@@ -26,7 +26,7 @@ INSTALL = {
     "node": "brew install node",
     "pytest": "python3 -m pip install pytest",
 }
-REQUIRED = ["README.md", "MODEL.bend", "LAWS.bend", "PROOF.bend", "examples.json",
+REQUIRED = ["README.md", "rule.json", "MODEL.bend", "LAWS.bend", "PROOF.bend", "examples.json",
             "run_model.mjs", "mutation_check.py", "test_model.py", "build.sh", "challenges.json"]
 OUTCOMES = ("changed", "held", "open")
 
@@ -107,10 +107,23 @@ def module_is_current(rule: Path) -> tuple[bool, str]:
     return True, ""
 
 
+def rule_description(rule: Path) -> tuple[bool, str]:
+    # rule.json must describe the rule fully, and its worked examples must fit that description.
+    ok, out = run(["node", str(ROOT / "lib" / "check_rule.mjs"), str(rule)], ROOT)
+    return ok, out
+
+
+def library_steps() -> list[tuple[str, object]]:
+    tests = sorted(str(p) for p in (ROOT / "tests").glob("*.test.mjs"))
+    return [("one way to call any rule, and the tool server (node --test tests/)",
+             lambda: run(["node", "--test", *tests], ROOT) if tests else (False, "no tests/*.test.mjs"))]
+
+
 def steps(rule: Path, verdict: bool) -> list[tuple[str, object]]:
     py = sys.executable
     return [
         ("required files", lambda: files_present(rule)),
+        ("rule description (rule.json)", lambda: rule_description(rule)),
         ("nothing is marked @unsafe", lambda: no_unsafe(rule)),
         ("model checks (bend MODEL.bend --check-only)",
          lambda: run(["bend", "MODEL.bend", "--check-only"], rule)),
@@ -127,7 +140,7 @@ def steps(rule: Path, verdict: bool) -> list[tuple[str, object]]:
 
 
 def step_shows_tally(label: str, detail: str) -> bool:
-    return label.startswith(("planted mistakes", "challenge record")) and bool(detail.strip())
+    return label.startswith(("planted mistakes", "challenge record", "rule description")) and bool(detail.strip())
 
 
 def main() -> int:
@@ -158,11 +171,14 @@ def main() -> int:
         print("No such rule folder: " + ", ".join(map(str, bad or ["(none under rules/)"])))
         return 2
 
+    sections: list[tuple[str, list[tuple[str, object]]]] = [
+        (rule.name, steps(rule, not args.no_verdict)) for rule in folders]
+    sections.append(("the library", library_steps()))
     results: dict[str, list[str]] = {}
-    for rule in folders:
-        print(f"\n== {rule.name}")
-        results[rule.name] = []
-        for label, step in steps(rule, not args.no_verdict):
+    for name, section in sections:
+        print(f"\n== {name}")
+        results[name] = []
+        for label, step in section:
             if step is None:
                 state, detail = "skipped", ""
                 print(f"  skipped  {label} (--no-verdict: the Lean kernel recheck was NOT run)")
@@ -174,7 +190,10 @@ def main() -> int:
                 state = "ok" if ok else "FAILED"
                 tally = detail.splitlines()[-1] if ok and step_shows_tally(label, detail) else ""
                 print(f"  {state:8} {label}" + (f": {tally}" if tally else ""))
-            results[rule.name].append(state)
+                for line in detail.splitlines():
+                    if ok and line.startswith("WARNING"):
+                        print(f"           {line}")
+            results[name].append(state)
             if state == "FAILED":
                 print("\n".join("      | " + line for line in detail.splitlines()[-40:]))
 

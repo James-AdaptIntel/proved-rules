@@ -1,0 +1,103 @@
+# The tool server
+
+A small program that offers each rule in this library to an AI assistant as a tool, over
+the Model Context Protocol (MCP). It has no dependencies. It runs on your own machine,
+reads the rule files in this repository, and sends nothing anywhere.
+
+Every folder under `rules/` that has a `rule.json` becomes one tool, named after the folder.
+A new rule needs no change here.
+
+## Connect it
+
+From a clone of this repository, with Node 18 or later:
+
+```bash
+node mcp/server.mjs
+```
+
+Or straight from GitHub (the package is not on the npm registry):
+
+```bash
+npx -y github:James-AdaptIntel/uk-proved-rules
+```
+
+Most assistants that support MCP take a configuration like this. The exact place to put it
+depends on the assistant:
+
+```json
+{
+  "mcpServers": {
+    "uk-proved-rules": {
+      "command": "npx",
+      "args": ["-y", "github:James-AdaptIntel/uk-proved-rules"]
+    }
+  }
+}
+```
+
+For a clone, use `"command": "node"` and `"args": ["/full/path/to/mcp/server.mjs"]`.
+
+The server talks over standard input and output, one JSON message per line, and exits when
+the input closes. It speaks MCP revision 2026-07-28 (no opening handshake; each request
+carries its own version) and the earlier revisions 2025-11-25, 2025-06-18, 2025-03-26 and
+2024-11-05 (with the `initialize` handshake). It has been tested here only by this
+repository's own tests, which play a client's side of both. It has not been tested with any
+particular assistant product.
+
+## What an answer looks like
+
+A tool call returns the rule's answer inside an envelope that also carries its status, its
+caution and its sources. This is a real result for `cdpa_duration`, called with a work made
+in 1990 whose one UK author died in 2000:
+
+```json
+{
+  "rule": "cdpa_duration",
+  "title": "How long copyright lasts (section 12, Copyright, Designs and Patents Act 1988)",
+  "answer": {
+    "expires_end_of": 2070
+  },
+  "status": "proved",
+  "reviewed_by": null,
+  "caution": "Proved by machine to keep its own stated claims. That does not show the reading of the source is right. No lawyer has checked this reading of section 12. This is not legal advice, and it cannot tell you whether a real older work is in copyright, because the transitional provisions are not included.",
+  "sources": [
+    {
+      "title": "Copyright, Designs and Patents Act 1988, section 12",
+      "url": "https://www.legislation.gov.uk/ukpga/1988/48/section/12"
+    }
+  ],
+  "applies_in": null,
+  "checked_on": "2026-12-08",
+  "review_by": "2027-12-08",
+  "past_review_date": false,
+  "not_covered": [
+    "Transitional provisions: the current section 12 took effect on 1 January 1996, and older works follow further rules, so do not use this to date a real work.",
+    "Crown copyright, Parliamentary copyright and certain international organisations (subsection (9)).",
+    "Sound recordings, films, broadcasts and typographical arrangements, which have their own sections.",
+    "Whether copyright exists at all, who owns it, moral rights and performers' rights.",
+    "Whether an author's identity could be found by reasonable inquiry (section 9(5)); you supply the answer.",
+    "Whether a work was made available by an authorised act; you supply the year, or null.",
+    "Whether a work is computer-generated (section 178); you supply the answer.",
+    "An author's nationality, the work's country of origin (section 15A) and the term that country gives; you supply them.",
+    "Whether the years you give are consistent with each other; the model does not check."
+  ],
+  "module_sha256": "c89d536cdb5e25571a9f9caee25936b26cb4e2ea2fe7c88be4f4c6bb8cb07ed3"
+}
+```
+
+The assistant is told, in the server's instructions and in each tool's description, to pass
+the status and caution on to the person. If the facts do not fit what the rule asks for, the
+call comes back as an error result that lists each problem, so the assistant can correct it
+and try again.
+
+## Limits
+
+- There are two rules: how long copyright lasts (section 12 of the Copyright, Designs and
+  Patents Act 1988) and the Carer's Allowance weekly earnings limit.
+- Neither has been checked by a specialist. "Proved" means the program keeps the claims
+  written about it. It does not show the rule reads the source correctly.
+- The server never supplies a rate or a limit. The caller must give every figure. A rule
+  may list the figures it has on file (`figures_on_file`), but those are for reference, not
+  defaults.
+- Each rule leaves things out, listed in its `not_covered`. None of this is legal or other
+  advice, and it does not decide anyone's case.

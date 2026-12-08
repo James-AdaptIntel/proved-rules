@@ -1,0 +1,35 @@
+{
+  "name": "uk-proved-rules",
+  "version": "0.1.0",
+  "description": "UK rules written as small programs with machine-checked proofs, callable from code or from an AI assistant over the Model Context Protocol.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "bin": {
+    "uk-proved-rules-mcp": "mcp/server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "index.mjs",
+    "lib/",
+    "mcp/",
+    "rules/*/rule.json",
+    "rules/*/*.mjs",
+    "rules/*/*.mjs.sha256",
+    "rules/*/README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/James-AdaptIntel/uk-proved-rules.git"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}

@@ -1,0 +1,177 @@
+#!/usr/bin/env node
+// A Model Context Protocol server over stdio, with no dependencies. It offers every rule
+// that has a rule.json as one tool, so a new rule needs no change here.
+//
+// It speaks two eras of the protocol (https://modelcontextprotocol.io/specification):
+//   modern  2026-07-28: no handshake; every request carries params._meta with the protocol
+//           version and client capabilities; results carry resultType; server/discover.
+//   legacy  2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05: the initialize handshake.
+// A request with params._meta["io.modelcontextprotocol/protocolVersion"] is modern. Any
+// other request is served the legacy way, even if initialize was never sent.
+//
+// Messages are one JSON object per line. Only protocol messages go to stdout; anything
+// else goes to stderr. The server exits when stdin closes.
+import { readFileSync } from 'node:fs';
+import { createInterface } from 'node:readline';
+
+import { RuleInputError, describe, list, run, statusSentence } from '../index.mjs';
+
+const MODERN = '2026-07-28';
+const LEGACY = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
+const PV = 'io.modelcontextprotocol/protocolVersion';
+const CAPS = 'io.modelcontextprotocol/clientCapabilities';
+const SERVER_INFO = 'io.modelcontextprotocol/serverInfo';
+
+const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+const serverInfo = { name: 'uk-proved-rules', version };
+
+const INSTRUCTIONS =
+  'These tools work out UK rules from facts the caller supplies. Every answer carries a status and a caution: ' +
+  'pass both on to the person, in your own words if you like, but do not drop them. ' +
+  'The server never supplies figures such as rates or limits unless the answer says they are in figures_on_file, ' +
+  'so ask the person for any other figure. This is not legal or other advice.';
+
+// How long a client may reuse tools/list and server/discover (one hour). The tools do not
+// change while the process runs.
+const CACHE = { ttlMs: 3600000, cacheScope: 'public' };
+
+class ProtocolError extends Error {
+  constructor(code, message, data) {
+    super(message);
+    this.code = code;
+    this.data = data;
+  }
+}
+
+const isObject = v => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+function tools() {
+  return list().map(name => {
+    const rule = describe(name);
+    const status = statusSentence(rule);
+    const figures = rule.figures_on_file
+      ? ` Figures on file (not defaults: you must still supply them): ${rule.figures_on_file.map(f => `${f.name} = ${f.value} (${f.period})`).join('; ')}.`
+      : '';
+    return {
+      name: rule.name,
+      title: rule.title,
+      description: `${rule.question} ${status} ${rule.caution} Not covered: ${rule.not_covered.join(' ')}${figures}`,
+      inputSchema: rule.input,
+      annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+    };
+  });
+}
+
+async function callTool(params) {
+  if (!isObject(params) || typeof params.name !== 'string') throw new ProtocolError(-32602, 'tools/call needs a tool name');
+  if (!list().includes(params.name)) throw new ProtocolError(-32602, `Unknown tool: ${params.name}`);
+  const args = params.arguments ?? {};
+  if (!isObject(args)) throw new ProtocolError(-32602, 'arguments must be an object');
+  try {
+    const envelope = await run(params.name, args);
+    return {
+      content: [{ type: 'text', text: JSON.stringify(envelope, null, 2) }],
+      structuredContent: envelope,
+      isError: false,
+    };
+  } catch (error) {
+    if (error instanceof RuleInputError) {
+      const text = `These facts were not accepted, so nothing was worked out. Correct them and call again:\n${error.problems.map(p => `- ${p}`).join('\n')}`;
+      return { content: [{ type: 'text', text }], isError: true };
+    }
+    throw error;
+  }
+}
+
+async function modern(method, params) {
+  const meta = params._meta;
+  if (meta[PV] !== MODERN) {
+    throw new ProtocolError(-32022, 'Unsupported protocol version', { supported: [MODERN, ...LEGACY], requested: meta[PV] });
+  }
+  if (!isObject(meta[CAPS])) {
+    throw new ProtocolError(-32602, `Invalid params: _meta["${CAPS}"] is required`);
+  }
+  const wrap = result => ({ resultType: 'complete', ...result, _meta: { [SERVER_INFO]: serverInfo } });
+  switch (method) {
+    case 'server/discover':
+      return wrap({ supportedVersions: [MODERN], capabilities: { tools: {} }, instructions: INSTRUCTIONS, ...CACHE });
+    case 'tools/list':
+      return wrap({ tools: tools(), ...CACHE });
+    case 'tools/call':
+      return wrap(await callTool(params));
+    default:
+      throw new ProtocolError(-32601, `Method not found: ${method}`);
+  }
+}
+
+async function legacy(method, params) {
+  switch (method) {
+    case 'initialize': {
+      if (typeof params.protocolVersion !== 'string') throw new ProtocolError(-32602, 'initialize needs a protocolVersion');
+      return {
+        protocolVersion: LEGACY.includes(params.protocolVersion) ? params.protocolVersion : LEGACY[0],
+        capabilities: { tools: {} },
+        serverInfo,
+        instructions: INSTRUCTIONS,
+      };
+    }
+    case 'ping':
+      return {};
+    case 'tools/list':
+      return { tools: tools() };
+    case 'tools/call':
+      return callTool(params);
+    case 'server/discover':
+      throw new ProtocolError(-32602, `Invalid params: server/discover needs _meta["${PV}"]`);
+    default:
+      throw new ProtocolError(-32601, `Method not found: ${method}`);
+  }
+}
+
+// Returns the message to send back, or null when none is due.
+async function handle(message) {
+  if (!isObject(message) || Array.isArray(message)) {
+    return { jsonrpc: '2.0', error: { code: -32600, message: 'Invalid request: expected one JSON object' } };
+  }
+  if (typeof message.method !== 'string') return null; // a response from the client: nothing to answer
+  if (!('id' in message)) return null; // a notification: never answered
+  const { id } = message;
+  if (typeof id !== 'string' && typeof id !== 'number') {
+    return { jsonrpc: '2.0', error: { code: -32600, message: 'Invalid request: id must be a string or a number' } };
+  }
+  const params = message.params ?? {};
+  try {
+    if (!isObject(params)) throw new ProtocolError(-32602, 'params must be an object');
+    const isModern = isObject(params._meta) && params._meta[PV] !== undefined;
+    const result = isModern ? await modern(message.method, params) : await legacy(message.method, params);
+    return { jsonrpc: '2.0', id, result };
+  } catch (error) {
+    if (error instanceof ProtocolError) {
+      return { jsonrpc: '2.0', id, error: { code: error.code, message: error.message, ...(error.data ? { data: error.data } : {}) } };
+    }
+    console.error(error);
+    return { jsonrpc: '2.0', id, error: { code: -32603, message: `Internal error: ${error.message}` } };
+  }
+}
+
+const send = message => process.stdout.write(`${JSON.stringify(message)}\n`);
+process.stdout.on('error', () => {}); // the client went away
+
+const pending = new Set();
+const lines = createInterface({ input: process.stdin, crlfDelay: Infinity });
+lines.on('line', line => {
+  if (line.trim() === '') return;
+  let message;
+  try {
+    message = JSON.parse(line);
+  } catch {
+    send({ jsonrpc: '2.0', error: { code: -32700, message: 'Parse error' } });
+    return;
+  }
+  const job = handle(message).then(reply => reply && send(reply));
+  pending.add(job);
+  job.finally(() => pending.delete(job));
+});
+lines.on('close', async () => {
+  await Promise.allSettled([...pending]);
+});

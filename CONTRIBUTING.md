@@ -22,7 +22,8 @@ Each rule is one folder under `rules/`, named in lower case with underscores, ho
 | `LAWS.bend` | Claims about the rule that must hold in every case |
 | `PROOF.bend` | A proof of each claim (helpers such as `NAT.bend` may sit beside it) |
 | `examples.json` | Cases worked out by hand from the wording, each with its expected answer |
-| `run_model.mjs` | A small wrapper that passes JSON to the built module and returns its answer |
+| `rule.json` | The rule described for programs and AI assistants: the question, the inputs and answer, status, sources and dates |
+| `run_model.mjs` | A small wrapper that passes JSON to the built module and returns its answer, and exports `run(facts)` |
 | `test_model.py` | Runs the worked examples through the built module |
 | `mutation_check.py` | Deliberate mistakes, each of which the proofs and the examples must catch |
 | `build.sh` | Builds `<name>.mjs` from `MODEL.bend` and records its hash |
@@ -132,7 +133,25 @@ Use invented cases or ones already public. Do not put a real person's details in
 `run_model.mjs` passes a case to the built module, and `test_model.py` runs them all and
 compares. Copy both from an existing rule and change the names and fields.
 
-### 6. Plant mistakes
+### 6. Describe the rule in `rule.json`
+
+`rule.json` is how a program, or an AI assistant, learns what your rule is for and what to
+give it. Copy one from an existing rule. It holds the plain question the rule answers, a
+`status` (`"proved"` until a specialist has reviewed it), the `caution` that must travel with
+every answer, the `sources` with links, `checked_on` (the date you read the source) and
+`review_by` (when it should be read again), and `not_covered`. Two parts are schemas:
+`input` describes the facts the rule takes and `output` the answer it gives, each property in
+plain words with its units. Describe only what the wrapper really accepts. Do not fill in a
+figure such as a rate or a limit as a default: the caller must supply it.
+
+Your wrapper must export `run(facts)`, which takes the facts and returns an object. The check
+refuses a rule whose worked examples do not fit its own description, or whose answers do not
+fit `output`, so the description cannot drift from the rule. A schema may use only the
+keywords `lib/schema.mjs` enforces, and the check says so if you use another. Once the file
+passes, the rule is a tool for assistants with no other change: `index.mjs` and
+`mcp/server.mjs` find it by its `rule.json`.
+
+### 7. Plant mistakes
 
 `mutation_check.py` holds a list of deliberate errors: a number off by one, a condition
 swapped, a clause dropped. It applies each to a copy of your rule. Every one must be
@@ -141,7 +160,7 @@ mistake gets through, you are missing a claim or an example. Add it.
 
 Ten is a reasonable floor. Plant the mistakes a tired person would make.
 
-### 7. Have a second model challenge it
+### 8. Have a second model challenge it
 
 Give the source, your `README.md`, the rule and the claims to a model from a different
 maker than the one that drafted them. Ask it where the code departs from the wording, what
@@ -156,7 +175,7 @@ whether it led to a change (`changed`) or the rule stood (`held`). Copy the shap
 existing rule. This is the first page of the record that other people's challenges will be
 added to.
 
-### 8. Build and check
+### 9. Build and check
 
 ```bash
 ./build.sh
@@ -166,12 +185,12 @@ added to.
 python3 check.py rules/your_rule
 ```
 
-`check.py` runs everything: the required files, that nothing is `@unsafe`, both checkers,
+`check.py` runs everything: the required files, that `rule.json` describes the rule and fits its worked examples, that nothing is `@unsafe`, both checkers,
 that the built module is the one your `MODEL.bend` produces, the worked examples and the
-planted mistakes. If you do not have Lean, add `--no-verdict`; the pull request will run
+planted mistakes, and then the tests for the library and the tool server. If you do not have Lean, add `--no-verdict`; the pull request will run
 the second checker for you.
 
-### 9. Open a pull request
+### 10. Open a pull request
 
 Add a row for your rule to the table in the front page `README.md`, with status "Proved"
 and the tally `check.py` prints for your challenge record, and open a pull request. Then:

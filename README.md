@@ -227,11 +227,73 @@ node run_model.mjs examples.json
 ## Using the rules
 
 Each rule ships as a plain JavaScript module (`cdpa_duration.mjs`,
-`carers_allowance_earnings.mjs`), built by Bend from `MODEL.bend`, with a small wrapper
-(`run_model.mjs`) that takes and returns JSON. They have no dependencies, need no key or
-server, and run in a browser or in Node. The copyright rule is a 12-kilobyte file. Anything
-that can call a function can call them, a language model's tool call included: the model
-handles the words, and the rule decides.
+`carers_allowance_earnings.mjs`), built by Bend from `MODEL.bend`. The modules have no
+dependencies, need no key or server, and run in a browser or in Node. The copyright rule is
+a 12-kilobyte file. Each rule folder also holds a `rule.json`, which says in plain words
+what the rule answers, what facts it needs, what it hands back, how far it can be trusted
+and when its source was last read. `index.mjs` at the top of the repository calls any rule
+the same way and keeps that information with the answer.
+
+### Call a rule from a program
+
+This is not on the npm registry. Install it from GitHub:
+
+```bash
+npm install github:James-AdaptIntel/uk-proved-rules
+```
+
+```js
+import { run } from 'uk-proved-rules';
+
+const facts = {
+  work: { computer_generated: false, made: 1990, available: null, uk_origin: true, origin_term: null },
+  authors: [{ known_from: 1990, died: 2000, uk_national: true }],
+};
+const result = await run('cdpa_duration', facts);
+console.log(result.answer, result.status, result.caution);
+```
+
+`result.answer` is `{ expires_end_of: 2070 }`. The answer always arrives with its `status`
+(`proved` or `reviewed`), a `caution` to pass on to the person, the `sources`, the dates the
+source was read and is due to be read again, and what the rule leaves out. If the facts do
+not fit what the rule asks for, `run` throws a `RuleInputError` listing each problem by
+path. `list()` gives the rule names and `describe(name)` gives a rule's `rule.json`.
+
+### How fast they run
+
+`node benchmark.mjs` times both rules on your machine. On an Apple M2 desktop it put a
+million made-up works through the copyright rule in under a second, and assessed 100,000
+Carer's Allowance claims, 1.1 million benefit weeks, in under two seconds. The records are
+made up: the works are generated, and the claims are the rule's 71 worked examples
+repeated.
+
+### Give the rules to an AI assistant
+
+The rules can be offered to any assistant that supports the Model Context Protocol, as one
+tool per rule. The server speaks protocol revision 2026-07-28 and the earlier revisions
+2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05. Start it with:
+
+```bash
+npx -y github:James-AdaptIntel/uk-proved-rules
+```
+
+or, from a clone of this repository, `node mcp/server.mjs`. Most assistants take a
+configuration like this:
+
+```json
+{
+  "mcpServers": {
+    "uk-proved-rules": {
+      "command": "npx",
+      "args": ["-y", "github:James-AdaptIntel/uk-proved-rules"]
+    }
+  }
+}
+```
+
+It runs on your own machine and sends nothing anywhere. The assistant supplies the facts;
+the rule decides; the status and caution come back with every answer. More in
+[mcp/README.md](mcp/README.md).
 
 ## How it was made
 

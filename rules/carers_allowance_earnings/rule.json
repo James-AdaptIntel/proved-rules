@@ -1,0 +1,304 @@
+{
+  "name": "carers_allowance_earnings",
+  "title": "Carer's Allowance and the weekly earnings limit",
+  "question": "For each week assessed, is a carer treated as gainfully employed because earnings in the week before were over the weekly limit, and so how many weeks of Carer's Allowance are lost? It works from the payments received (which week each is due, what period it covers), the limit and the weekly rate you supply, and the averaging choices you tell it to use.",
+  "status": "proved",
+  "reviewed_by": null,
+  "caution": "No welfare rights adviser or other specialist has checked this reading of the regulations. It covers one condition of entitlement only, not whether anyone qualifies, what they must repay, or how their case was or should be decided. It is not advice about anyone's claim.",
+  "applies_in": null,
+  "sources": [
+    {
+      "title": "Social Security Benefit (Computation of Earnings) Regulations 1996",
+      "url": "https://www.legislation.gov.uk/uksi/1996/2745"
+    },
+    {
+      "title": "Social Security (Invalid Care Allowance) Regulations 1976, regulation 8",
+      "url": "https://www.legislation.gov.uk/uksi/1976/409/regulation/8"
+    },
+    {
+      "title": "DWP Decision Makers' Guide, chapter 15 (guidance, not law; the copy dated February 2026)",
+      "url": "https://assets.publishing.service.gov.uk/media/69a04ed307d7bff3604d6dc3/dmgch15.pdf"
+    },
+    {
+      "title": "Independent review of Carer's Allowance overpayments",
+      "url": "https://www.gov.uk/government/publications/review-of-carers-allowance-overpayments/independent-review-of-carers-allowance-overpayments"
+    }
+  ],
+  "checked_on": "2026-12-08",
+  "review_by": "2027-04-01",
+  "not_covered": [
+    "Whether someone qualifies at all, overpayments and recovery, and appeals.",
+    "Working out net earnings (1996 regulation 10) and self-employment: you supply net earnings.",
+    "A change of job or work pattern part-way: one set of facts covers all the weeks.",
+    "The special payments of regulation 9(1)(b) to (j) (pay in lieu, holiday pay and so on), regulation 6(4) to (8) and regulation 8(4).",
+    "A one-off payment that starts before the regular pay it overlaps, and two one-offs moved into the same weeks (both are refused).",
+    "Leaving an unusually high week out of an average (guide 15456).",
+    "Calendar dates: you say which benefit week each payment is due in.",
+    "A taper, or any proposal for changing the rule."
+  ],
+  "figures_on_file": [
+    {
+      "name": "limit_pence",
+      "value": 20400,
+      "period": "from April 2026"
+    },
+    {
+      "name": "weekly_rate_pence",
+      "value": 8645,
+      "period": "2026 figures"
+    }
+  ],
+  "entry": {
+    "module": "run_model.mjs",
+    "export": "run"
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "description": "The facts about one carer's pay and the weeks to assess. Time is counted in benefit weeks numbered from 0, the week before the first week assessed. Money is whole pence.",
+    "required": [
+      "limit_pence",
+      "weekly_rate_pence",
+      "weeks",
+      "pays"
+    ],
+    "properties": {
+      "limit_pence": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The weekly earnings limit in whole pence. You must supply it; the rule does not assume a figure."
+      },
+      "weekly_rate_pence": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The weekly rate of the allowance in whole pence, used to say how much is lost. You must supply it."
+      },
+      "weeks": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "How many weeks to assess: weeks 1 to this number, from earnings in weeks 0 to this number minus 1."
+      },
+      "pays": {
+        "type": "array",
+        "description": "The payments received, in any order.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pence",
+            "due",
+            "period"
+          ],
+          "properties": {
+            "pence": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "The amount in whole pence of net earnings, not take-home pay. The regulations test net earnings worked out their own way (1996 regulation 10), which this rule does not do for you."
+            },
+            "due": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "The benefit week the payment is due, numbered from 0 (the week before the first week assessed)."
+            },
+            "next": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "The benefit week the next payment is due, or would have been had the job gone on. Required for every period except \"none\", where it must be left out. It must be later than due."
+            },
+            "source": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "A number for the employer, so payments from different employers are kept apart. Default 0."
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "regular",
+                "one_off",
+                "arrears"
+              ],
+              "description": "\"regular\" (the default), \"one_off\" (a bonus or other different kind of payment) or \"arrears\" (back pay beside the regular pay)."
+            },
+            "period": {
+              "type": "string",
+              "enum": [
+                "days",
+                "month",
+                "three_months",
+                "year",
+                "none"
+              ],
+              "description": "What the payment is made in respect of: \"days\" (give days), \"month\", \"three_months\", \"year\", or \"none\" for a payment not made in respect of a period."
+            },
+            "days": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "The number of days the payment covers. Used, and needed, only when period is \"days\"."
+            },
+            "spread_limit_pence": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Only for period \"none\": the limit in whole pence used to spread the payment. Default: the limit in force in the week it is due."
+            },
+            "least_weeks": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Only for period \"none\": 0 (the default) or 1, the least number of weeks the payment is spread over."
+            }
+          }
+        }
+      },
+      "facts": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Facts about the work pattern.",
+        "properties": {
+          "not_every_week": {
+            "type": "boolean",
+            "description": "True if the person does not work every week. Default false."
+          },
+          "cycle_weeks": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The length in weeks of a recognisable work cycle. 0 or absent means no recognisable cycle."
+          }
+        }
+      },
+      "averaging": {
+        "type": "array",
+        "description": "Averaging to apply (regulation 8(3)). This is a choice for whoever decides the case, so you tell the rule what was chosen. If a choice is not open under the regulation, nothing is averaged and averaging_used is false.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rule",
+            "from_week",
+            "weeks",
+            "apply_from_week",
+            "apply_weeks"
+          ],
+          "properties": {
+            "rule": {
+              "type": "string",
+              "enum": [
+                "cycle",
+                "other"
+              ],
+              "description": "\"cycle\" (average over a work cycle) or \"other\"."
+            },
+            "from_week": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "The first week of the averaging period."
+            },
+            "weeks": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "The length of the averaging period in weeks. It must lie within weeks 0 to weeks minus 1."
+            },
+            "apply_from_week": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "The first week the average is applied to. It must be below weeks."
+            },
+            "apply_weeks": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "How many weeks the average is applied to."
+            }
+          }
+        }
+      },
+      "absent_weeks": {
+        "type": "array",
+        "description": "Week numbers the person was absent. In a cycle, absences outside the pattern are left out of the average.",
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "disregarded_weeks": {
+        "type": "array",
+        "description": "Week numbers to disregard.",
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "limit_changes": {
+        "type": "array",
+        "description": "Changes to the limit part-way through: the limit that applies from a given week.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "from_week",
+            "limit_pence"
+          ],
+          "properties": {
+            "from_week": {
+              "type": "integer",
+              "description": "The first benefit week the new limit applies to."
+            },
+            "limit_pence": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "The new weekly limit in whole pence."
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "description": "The answer.",
+    "required": [
+      "treated_as_employed",
+      "weeks_lost",
+      "allowance_lost_pence",
+      "averaging_used",
+      "earnings_pence",
+      "assessed_pence"
+    ],
+    "properties": {
+      "treated_as_employed": {
+        "type": "array",
+        "items": {
+          "type": "boolean"
+        },
+        "description": "For each week assessed, true if the person is treated as gainfully employed that week. Entry i is about week i + 1."
+      },
+      "weeks_lost": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The number of weeks in which the allowance is lost."
+      },
+      "allowance_lost_pence": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The allowance lost in whole pence: weeks lost times the weekly rate you supplied."
+      },
+      "averaging_used": {
+        "type": "boolean",
+        "description": "False when no averaging was asked for, or what was asked for is not open under regulation 8(3); then nothing is averaged."
+      },
+      "earnings_pence": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        },
+        "description": "Weekly earnings in whole pence for weeks 0 to weeks minus 1, before averaging. Any fraction of a penny is dropped."
+      },
+      "assessed_pence": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        },
+        "description": "Weekly earnings in whole pence for weeks 0 to weeks minus 1, after averaging. Any fraction of a penny is dropped."
+      }
+    }
+  }
+}

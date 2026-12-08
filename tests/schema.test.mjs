@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { checkSchema, validate } from '../lib/schema.mjs';
+
+const ok = (schema, value) => assert.deepEqual(validate(schema, value), []);
+const no = (schema, value, fragment) => {
+  const problems = validate(schema, value);
+  assert.ok(problems.length > 0, `expected a problem for ${JSON.stringify(value)}`);
+  if (fragment) assert.ok(problems.some(p => p.includes(fragment)), problems.join(' | '));
+};
+
+test('type: each type accepts and rejects', () => {
+  ok({ type: 'object' }, {});
+  no({ type: 'object' }, []);
+  ok({ type: 'array' }, []);
+  no({ type: 'array' }, {});
+  ok({ type: 'string' }, 'a');
+  no({ type: 'string' }, 1);
+  ok({ type: 'boolean' }, false);
+  no({ type: 'boolean' }, 0);
+  ok({ type: 'null' }, null);
+  no({ type: 'null' }, 0);
+  ok({ type: 'number' }, 1.5);
+  no({ type: 'number' }, '1.5');
+  no({ type: 'number' }, Infinity);
+  ok({ type: 'integer' }, 7);
+  no({ type: 'integer' }, 7.5);
+  no({ type: 'integer' }, 2 ** 53, 'too large');
+});
+
+test('type: a list of types accepts any of them', () => {
+  ok({ type: ['integer', 'null'] }, null);
+  ok({ type: ['integer', 'null'] }, 3);
+  no({ type: ['integer', 'null'] }, 'x', 'integer or null');
+});
+
+test('properties and required, with paths', () => {
+  const schema = { type: 'object', required: ['a'], properties: { a: { type: 'integer' } } };
+  ok(schema, { a: 1 });
+  no(schema, {}, 'a: is required');
+  no(schema, { a: 'x' }, 'a: expected integer');
+});
+
+test('additionalProperties false refuses unknown names', () => {
+  const schema = { type: 'object', properties: { a: {} }, additionalProperties: false };
+  ok(schema, { a: 1 });
+  no(schema, { a: 1, b: 2 }, 'b: is not an expected property');
+  ok({ type: 'object', properties: { a: {} } }, { a: 1, b: 2 });
+});
+
+test('items checks every element and names it', () => {
+  const schema = { type: 'object', properties: { pays: { type: 'array', items: { type: 'object', properties: { pence: { type: 'integer' } } } } } };
+  ok(schema, { pays: [{ pence: 1 }] });
+  no(schema, { pays: [{ pence: 1 }, { pence: 'x' }] }, 'pays[1].pence: expected integer');
+});
+
+test('enum', () => {
+  ok({ enum: ['a', 1, null] }, null);
+  no({ enum: ['a', 1] }, 'b', 'must be one of');
+});
+
+test('minimum and maximum', () => {
+  ok({ type: 'integer', minimum: 0, maximum: 5 }, 5);
+  no({ type: 'integer', minimum: 0 }, -1, 'at least 0');
+  no({ type: 'integer', maximum: 5 }, 6, 'at most 5');
+});
+
+test('minItems', () => {
+  ok({ type: 'array', minItems: 1 }, [1]);
+  no({ type: 'array', minItems: 1 }, [], 'at least 1');
+});
+
+test('description, title and default are annotations only', () => {
+  ok({ type: 'integer', description: 'x', title: 'y', default: 'not applied' }, 3);
+  assert.deepEqual(checkSchema({ type: 'integer', description: 'x', title: 'y', default: 1 }), []);
+});
+
+test('the root is called $ in a problem', () => {
+  assert.match(validate({ type: 'object' }, 1)[0], /^\$: /);
+});
+
+test('checkSchema flags keywords outside the subset', () => {
+  assert.match(checkSchema({ type: 'string', pattern: '^a' })[0], /"pattern" is not supported/);
+  assert.match(checkSchema({ oneOf: [{ type: 'string' }] })[0], /"oneOf"/);
+  const nested = checkSchema({ type: 'object', properties: { a: { type: 'array', items: { format: 'date' } } } });
+  assert.match(nested[0], /^a\[\]: keyword "format"/);
+});
+
+test('checkSchema flags malformed supported keywords', () => {
+  assert.ok(checkSchema({ type: 'integr' }).length > 0);
+  assert.ok(checkSchema({ type: 'object', additionalProperties: {} }).length > 0);
+  assert.ok(checkSchema({ type: 'object', required: ['x'], properties: {} }).length > 0);
+  assert.ok(checkSchema('nope').length > 0);
+});

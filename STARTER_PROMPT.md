@@ -62,7 +62,9 @@ Work in this order, and stop after step 1 for me to read it.
 5. **Worked examples.** Write at least 15 cases in `examples.json`, each worked out from
    the wording and not from the rule, with the expected answer and the provision it comes
    from. Aim them at the edges. Use invented facts, never a real person's. Then write
-   `run_model.mjs` and `test_model.py`, following the ones in `rules/cdpa_duration/`.
+   `run_model.mjs` (exporting `run(facts)`) and `test_model.py`, following the ones in
+   `rules/cdpa_duration/`. Also write `rule.json`, describing the inputs and the answer, the
+   status, the sources with links and the dates, as in `rules/cdpa_duration/rule.json`.
 
 6. **Planted mistakes.** Write `mutation_check.py` with at least 10 deliberate errors in
    the rule (a number off by one, a condition swapped, a clause dropped). Each must be

@@ -132,6 +132,9 @@ export function assess(input) {
   }
 }
 
+// Every rule's wrapper exports `run(facts)`: the same call for every rule, returning an object.
+export const run = assess;
+
 function judged(input) {
   const weeks = whole(input.weeks, 'weeks', 1);
   const limit = whole(input.limit_pence, 'limit_pence');

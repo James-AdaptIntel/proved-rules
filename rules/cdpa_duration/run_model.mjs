@@ -30,6 +30,9 @@ export function expiresEndOf({ work, authors }) {
   return term.$ === 'EndOfYear' ? term.year : null;
 }
 
+// Every rule's wrapper exports `run(facts)`: the same call for every rule, returning an object.
+export const run = facts => ({ expires_end_of: expiresEndOf(facts) });
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (process.argv[2]) {
     for (const c of JSON.parse(readFileSync(process.argv[2], 'utf8')).cases) {
