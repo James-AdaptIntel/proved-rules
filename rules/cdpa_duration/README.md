@@ -225,7 +225,7 @@ Two inputs behave in ways worth knowing:
 ## Worked examples
 
 `examples.json` holds them with answers worked out from the wording;
-[`tests/test_cdpa_duration_model.py`](../tests/test_cdpa_duration_model.py) runs them through the model. All are
+[`test_model.py`](test_model.py) runs them through the model. All are
 invented works.
 
 | Facts | Expires with |
@@ -270,7 +270,7 @@ laws passes.
 | `LAWS.bend` | The 18 laws as 26 open claims. The human's file: proofs never change a claim. | 317 |
 | `PROOF.bend`, `NAT.bend` | The proofs and the arithmetic they need. No `@unsafe`. | 1128 |
 | `cdpa_duration.mjs`, `.sha256`, `build.sh` | The JavaScript module built from `MODEL.bend`, its pinned hashes, and the rebuild command. | |
-| `run_model.mjs`, `examples.json` | Runner and worked examples. | |
+| `run_model.mjs`, `examples.json`, `test_model.py` | Runner, worked examples, and the test that runs them. | |
 | `mutation_check.py` | The deliberate-errors check. | 104 |
 
 Built with bend 2.0.40, Lean 4.34.0 and Node 26.
@@ -279,5 +279,5 @@ Built with bend 2.0.40, Lean 4.34.0 and Node 26.
 
 A second model, from a different maker, read the model, the laws and this page against the
 statute. Its twelve findings, and what was done with each, are in
-[`reviews/cdpa_duration/`](../reviews/cdpa_duration/). The first is why a foreign work with
+[`reviews/`](reviews/). The first is why a foreign work with
 a living author can now get a date (reading choice 7).

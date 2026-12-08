@@ -1,0 +1,207 @@
+# How to add a rule
+
+This library holds UK rules written as small programs, with statements about each one
+proved by machine. Two pieces of law are here already. This page is how to add the next
+rule, whether it is law or not: a benefit regulation, a compensation scheme, a planning
+limit, a pay calculation, a published policy.
+
+You do not need to be a specialist in proofs. The checker refuses logic that does not
+hold. What it cannot do is tell you whether you have read the words correctly, so most of
+the care goes there.
+
+**Not writing code?** Skip to [Help without writing code](#help-without-writing-code).
+
+## What a rule is made of
+
+Each rule is one folder under `rules/`, named in lower case with underscores, holding:
+
+| File | What it is |
+|---|---|
+| `README.md` | The source quoted, with a link. Every choice of reading. What is left out. The claims in plain words |
+| `MODEL.bend` | The rule: facts in, answer out |
+| `LAWS.bend` | Claims about the rule that must hold in every case |
+| `PROOF.bend` | A proof of each claim (helpers such as `NAT.bend` may sit beside it) |
+| `examples.json` | Cases worked out by hand from the wording, each with its expected answer |
+| `run_model.mjs` | A small wrapper that passes JSON to the built module and returns its answer |
+| `test_model.py` | Runs the worked examples through the built module |
+| `mutation_check.py` | Deliberate mistakes, each of which the proofs and the examples must catch |
+| `build.sh` | Builds `<name>.mjs` from `MODEL.bend` and records its hash |
+| `<name>.mjs`, `<name>.mjs.sha256` | The built module and the hashes that tie it to its source |
+| `reviews/` | What a second model was asked, what it said, and what you did about each finding |
+
+[`rules/cdpa_duration/`](rules/cdpa_duration/) is the smaller of the two and the better one
+to copy from.
+
+## The steps
+
+### 1. Pick a rule with edges
+
+Start with one section, one schedule or one scheme, where:
+
+- the source is public and specific, and you can link to it;
+- the facts it needs are concrete: dates, amounts, counts, yes or no;
+- getting it wrong costs someone time or money.
+
+The front page has [a list of rules worth doing](README.md#rules-worth-doing-next). Open an
+issue to say which one you are taking, so two people do not do the same work.
+
+Leave things out on the first pass, such as transitional provisions and rare cases, and say
+so. A small rule that is honest about its edges is worth more than a large one that is not.
+
+### 2. Set up
+
+You need [Bend](https://bend-lang.com) 2.0.40, Node and Python with pytest, and Lean 4.34.0
+for the second checker. On a Mac:
+
+```bash
+brew install bend node elan-init
+```
+
+```bash
+elan toolchain install leanprover/lean4:v4.34.0
+```
+
+```bash
+python3 -m pip install pytest
+```
+
+Then check that the two existing rules pass on your machine before you change anything:
+
+```bash
+python3 check.py
+```
+
+### 3. Write the readings down first
+
+Before any code, write the top of your rule's `README.md`:
+
+- the source, quoted, with a link and the date you read it;
+- every place where the words leave a choice, and the reading you take. Number them. Where
+  you can, say what the other reading would change;
+- the facts your rule takes as already decided (for example "the work's country of origin"
+  or "net earnings after the deductions the regulations allow");
+- what is left out.
+
+This list is the part a lawyer or adviser will read, and the part a proof cannot check.
+Both existing rules show the shape:
+[the copyright readings](rules/cdpa_duration/README.md#which-reading-this-takes) and
+[the earnings readings](rules/carers_allowance_earnings/README.md#readings-taken-and-the-other-readings).
+
+Quote only text you are allowed to reproduce. Legislation and most government guidance are
+under the Open Government Licence. If your source is not under an open licence, link to it
+and quote only the short passages the rule turns on.
+
+### 4. Write the rule, the claims and the proofs
+
+`MODEL.bend` is the rule as a function from facts to an answer. Keep it small and keep it
+close to the wording, so someone can read the two side by side.
+
+`LAWS.bend` holds the claims. Good ones are statements a reader of the source would expect
+to be true of every case:
+
+- **Edges.** Exactly the limit is not over it; a penny more is.
+- **Order.** The order the authors are listed in makes no difference.
+- **Direction.** A later death never gives a shorter term.
+- **Bounds.** The answer is never earlier than this or more than that.
+- **Each provision.** One claim for each thing the source says in terms.
+
+Write the numbers out in the claims. Do not borrow them from the rule, or a wrong number in
+the rule carries its own claim with it.
+
+`PROOF.bend` proves each claim. Nothing in a rule may be marked `@unsafe`: Bend does not
+vouch for a definition marked that way. Run the checker after every change:
+
+```bash
+bend PROOF.bend
+```
+
+Most people will draft all three with a coding assistant.
+[STARTER_PROMPT.md](STARTER_PROMPT.md) is a prompt for that. Bend 2 is new, so a model
+should learn the syntax from the two rules here and from the checker's messages, not from
+memory.
+
+### 5. Work examples by hand
+
+Put 15 or more cases in `examples.json`, each worked out from the wording, not from your
+rule, with the expected answer and a note of the provision it comes from. Aim them at the
+edges: the limit exactly, the day before and the day after, the empty list.
+
+Use invented cases or ones already public. Do not put a real person's details in.
+
+`run_model.mjs` passes a case to the built module, and `test_model.py` runs them all and
+compares. Copy both from an existing rule and change the names and fields.
+
+### 6. Plant mistakes
+
+`mutation_check.py` holds a list of deliberate errors: a number off by one, a condition
+swapped, a clause dropped. It applies each to a copy of your rule. Every one must be
+refused by `bend PROOF.bend` **and** must change at least one worked example. If a planted
+mistake gets through, you are missing a claim or an example. Add it.
+
+Ten is a reasonable floor. Plant the mistakes a tired person would make.
+
+### 7. Have a second model challenge it
+
+Give the source, your `README.md`, the rule and the claims to a model from a different
+maker than the one that drafted them. Ask it where the code departs from the wording, what
+you have assumed without saying, and which cases you have not thought about.
+
+Save what you asked and what it said, as received, in `reviews/`, with a `README.md`
+saying what you did about each finding. Check every finding against the code and the
+wording before you act on it. Some will be wrong. Record those too, and why.
+
+### 8. Build and check
+
+```bash
+./build.sh
+```
+
+```bash
+python3 check.py rules/your_rule
+```
+
+`check.py` runs everything: the required files, that nothing is `@unsafe`, both checkers,
+that the built module is the one your `MODEL.bend` produces, the worked examples and the
+planted mistakes. If you do not have Lean, add `--no-verdict`; the pull request will run
+the second checker for you.
+
+### 9. Open a pull request
+
+Add a row for your rule to the table in the front page `README.md`, with status "Proved",
+and open a pull request. Then:
+
+1. The same `check.py` runs automatically. Nothing is merged until it passes.
+2. A maintainer reads the readings, the claims in plain words and the review record. Expect
+   questions about readings more than about code.
+3. Once merged, the rule is listed as **Proved**. It becomes **Reviewed** when a lawyer,
+   adviser or other specialist has checked the list of readings and their review is linked.
+
+By opening a pull request you agree that your contribution is under the
+[MIT licence](LICENSE), like the rest of the library.
+
+## What gets merged
+
+- The source is public, linked and quoted accurately.
+- Every choice of reading is listed, and what is left out is stated.
+- `python3 check.py rules/your_rule` passes, second checker included.
+- Each planted mistake is caught by the proofs and by an example.
+- The review record is there, including the findings you rejected.
+- The page says plainly that it is not advice and decides no one's case.
+
+## Help without writing code
+
+The most useful contributions need no code at all.
+
+- **Challenge a reading.** Every rule lists the readings it takes. If one is wrong, or a
+  court or tribunal has said otherwise,
+  [open an issue](https://github.com/James-AdaptIntel/uk-proved-rules/issues/new?template=challenge-a-reading.md)
+  quoting the words that say so.
+- **Send a case the rule gets wrong.** A set of facts where the rule's answer is not the
+  one the source gives is worth more than any amount of general comment. Leave out anything
+  that identifies a real person.
+- **Suggest a rule.** [Tell us](https://github.com/James-AdaptIntel/uk-proved-rules/issues/new?template=suggest-a-rule.md)
+  which rule, where it is written, and who is hurt when it is applied wrongly. A few worked
+  cases make it much easier for someone to pick up.
+- **Review a rule.** If you are a specialist in an area a rule covers and are willing to
+  check its readings, say so in an issue. That review is what moves a rule from Proved to
+  Reviewed.

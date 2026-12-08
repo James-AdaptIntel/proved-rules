@@ -1,6 +1,6 @@
 """The section 12 CDPA 1988 model gives the hand-worked answers.
 
-The model is ``cdpa_duration/MODEL.bend``, run here through the ES
+The model is ``rules/cdpa_duration/MODEL.bend``, run here through the ES
 module ``bend`` emits from it. No production code implements section 12, so there is no
 parity comparison: this pins the module to its source and to the worked examples.
 """
@@ -16,8 +16,7 @@ from pathlib import Path
 
 import pytest
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-MODEL_DIR = REPO_ROOT / "cdpa_duration"
+MODEL_DIR = Path(__file__).resolve().parent
 
 
 def test_module_matches_the_committed_bend_source() -> None:
@@ -30,7 +29,7 @@ def test_module_matches_the_committed_bend_source() -> None:
         actual = hashlib.sha256((MODEL_DIR / name).read_bytes()).hexdigest()
         assert actual == recorded[name], (
             f"{name} drifted from cdpa_duration.mjs.sha256: "
-            "run cdpa_duration/build.sh"
+            "run rules/cdpa_duration/build.sh"
         )
 
 

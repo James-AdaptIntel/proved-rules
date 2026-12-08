@@ -46,26 +46,7 @@ jobs:
           path: ~/.bend
           key: bendtt-kernel-${{ steps.bend.outputs.version }}-lean-4.34.0
 
-      - name: Section 12, duration of copyright
-        working-directory: cdpa_duration
-        run: |
-          bend MODEL.bend --check-only
-          bend PROOF.bend
-          bend PROOF.bend --verdict
-
-      - name: Carer's Allowance earnings limit
-        working-directory: carers_allowance_earnings
-        run: |
-          bend MODEL.bend --check-only
-          bend PROOF.bend
-          bend PROOF.bend --verdict
-
-      - name: Built modules match their source, and the worked examples
+      - name: Check every rule
         run: |
           python -m pip install --quiet pytest
-          python -m pytest tests
-
-      - name: Planted mistakes are all refused
-        run: |
-          python cdpa_duration/mutation_check.py
-          python carers_allowance_earnings/mutation_check.py
+          python check.py

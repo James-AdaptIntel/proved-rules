@@ -1,14 +1,25 @@
-# UK law, written so a machine can check it
+# UK rules, written so a machine can check them
 
-Two pieces of UK law, each written as a small program, with statements about that program
-proved by machine. One is commercial, one is about public money.
+An open library of UK rules. Each one is written as a small program, with statements about
+that program proved by machine, and built into a plain JavaScript file anyone can run.
 
-| Folder | The law | What is there |
-|---|---|---|
-| [`cdpa_duration/`](cdpa_duration/) | How long copyright lasts: section 12 of the Copyright, Designs and Patents Act 1988 | 18 laws (26 formal claims) proved, 21 worked examples, 12 planted mistakes all refused |
-| [`carers_allowance_earnings/`](carers_allowance_earnings/) | The Carer's Allowance weekly earnings limit: regulation 8 of the 1976 Regulations and regulations 5 to 8 of the Computation of Earnings Regulations 1996 | 54 claims proved, 71 worked examples, 31 planted mistakes all refused |
+It starts with two pieces of law. Law is the first example, not the limit: the same method
+fits any written rule that decides an outcome for people, such as a benefit regulation, a
+compensation scheme, a planning limit or a pay calculation. The library is meant to grow,
+and [anyone can add to it](#add-to-it).
 
-Each folder has its own page in plain words: the wording of the law, what has been proved
+## The library
+
+| Rule | Area | Where the rule is written | What is there | Status |
+|---|---|---|---|---|
+| [How long copyright lasts](rules/cdpa_duration/) | Copyright | Section 12 of the Copyright, Designs and Patents Act 1988 | 18 laws (26 formal claims) proved, 21 worked examples, 12 planted mistakes all refused | Proved |
+| [The Carer's Allowance weekly earnings limit](rules/carers_allowance_earnings/) | Benefits | Regulation 8 of the 1976 Regulations and regulations 5 to 8 of the Computation of Earnings Regulations 1996 | 54 claims proved, 71 worked examples, 31 planted mistakes all refused | Proved |
+
+**Proved** means every check described below passes. **Reviewed** means a lawyer, adviser
+or other specialist has also checked the list of readings the rule takes, and their review
+is linked. Neither rule has been reviewed yet.
+
+Each rule has its own page in plain words: the wording of the source, what has been proved
 beside it, the choices of reading that were made, and what is left out.
 
 You can try both in a browser, with nothing to install:
@@ -17,7 +28,40 @@ You can try both in a browser, with nothing to install:
   also sets out the case for the method.
 - [Carer's Allowance and earnings: check the weeks yourself](https://www.adaptiveintelligence.tech/prototypes/carers-allowance).
 
-Neither is legal advice, and neither decides anyone's case.
+Nothing here is legal advice, and nothing here decides anyone's case.
+
+## Add to it
+
+One shared, checked library is more use than many separate copies, so the aim is for new
+rules to come back here. There are three ways to help, and only one of them needs code.
+
+- **If you build software:** add a rule. [CONTRIBUTING.md](CONTRIBUTING.md) is the
+  step-by-step guide, and [STARTER_PROMPT.md](STARTER_PROMPT.md) is a prompt you can give
+  a coding assistant to draft one with you. One command, `python3 check.py`, runs every
+  check, and the same check runs on every pull request.
+- **If you know a subject** (law, welfare advice, planning, payroll, any field with written
+  rules): you do not need to read code. Read the list of readings on a rule's page and
+  [say where one is wrong](https://github.com/James-AdaptIntel/uk-proved-rules/issues/new?template=challenge-a-reading.md),
+  or [suggest a rule](https://github.com/James-AdaptIntel/uk-proved-rules/issues/new?template=suggest-a-rule.md)
+  that is worth doing.
+- **If you run an advice service, a charity or a product:** take the built modules and use
+  them. See [Using the rules](#using-the-rules).
+
+### Rules worth doing next
+
+Suggestions, chosen because the rule is public, the facts it needs are concrete, and
+getting it wrong costs people time or money. None has been started. To take one, open an
+issue saying so, so that two people do not do the same work.
+
+| Rule | Area | Where the rule is written | Why it suits |
+|---|---|---|---|
+| Compensation for cancelled and long-delayed flights | Consumer | [Regulation (EC) No 261/2004](https://www.legislation.gov.uk/eur/2004/261/contents) as it applies in the UK | Fixed sums set by the length of the flight, with stated exceptions |
+| Statutory redundancy pay | Work | [Employment Rights Act 1996, section 162](https://www.legislation.gov.uk/ukpga/1996/18/section/162) | Age, years of service and a capped week's pay decide the sum |
+| Statutory Sick Pay | Work | [Social Security Contributions and Benefits Act 1992, Part XI](https://www.legislation.gov.uk/ukpga/1992/4/part/XI) and the 1982 Regulations | Entitlement turns on days and periods counted in a set way |
+| A single-storey rear extension without planning permission | Planning | [General Permitted Development Order 2015, Schedule 2, Part 1](https://www.legislation.gov.uk/uksi/2015/596/schedule/2/part/1), Class A (England) | Limits on depth, height and position, each a number |
+| Student loan repayments | Education | [Education (Student Loans) (Repayment) Regulations 2009](https://www.legislation.gov.uk/uksi/2009/470/contents) | Thresholds and rates that differ by plan |
+| The 20-week timetable for an education, health and care plan | Education | [Special Educational Needs and Disability Regulations 2014](https://www.legislation.gov.uk/uksi/2014/1530/contents) | Deadlines counted in weeks from set events, with listed exceptions |
+| Rail Delay Repay | Transport | The National Rail Conditions of Travel and each operator's scheme | Refund bands by length of delay, differing between operators |
 
 ## What "proved" means here
 
@@ -26,11 +70,11 @@ at once: any years, any number of authors, any amount of pay. "The order the aut
 listed in makes no difference" is one. "Earning exactly the limit is not over it; a penny
 more is" is another.
 
-Each folder follows the same five steps.
+Each rule follows the same five steps.
 
 | Step | File | What it is |
 |---|---|---|
-| The law | quoted in `README.md` | The words as made, from legislation.gov.uk |
+| The source | quoted in `README.md` | The words as made, for law from legislation.gov.uk |
 | A reading | listed in `README.md` | The choices made where the words leave room, written down so they can be disputed |
 | The rule | `MODEL.bend` | A small program: facts in, answer out |
 | The claims | `LAWS.bend` | Statements about the rule that must hold in every case |
@@ -41,8 +85,8 @@ is itself rechecked by a small kernel that has been proved correct in
 [Lean](https://lean-lang.org), a theorem prover, so the result does not rest on trusting
 one program.
 
-**What a proof does not show:** that the reading of the law is the right one. A mistake of
-interpretation written into both the rule and the claims would pass. That is why every
+**What a proof does not show:** that the reading of the source is the right one. A mistake
+of interpretation written into both the rule and the claims would pass. That is why every
 choice of reading is listed, and why the part worth a lawyer's or an adviser's time is that
 list and not the logic.
 
@@ -64,27 +108,30 @@ the reading taken, and a court or tribunal might read the words differently.
   the ways the regulation allows, loses anything from no weeks to five. Averaging can save
   weeks and it can cost them.
 
-The folder pages give the working for each.
+The rule pages give the working for each.
 
-## How it was checked
+## How it is checked
+
+Every rule in the library passes the same five checks, and a new rule has to pass them
+before it is merged.
 
 1. **The proof checker.** `bend PROOF.bend` checks every claim.
 2. **A second, proved checker.** `bend PROOF.bend --verdict` rechecks them with the kernel
    proved correct in Lean.
 3. **Worked examples.** Answers worked out by hand from the wording (`examples.json`), run
-   through the rule.
+   through the built module, which must be the one the rule produces.
 4. **Planted mistakes.** `mutation_check.py` puts deliberate errors into copies of the
    rule: 69 years for 70, a month taken as four weeks, averaging without the conditions
    the regulation sets. Every one must be refused by the proofs and must change at least
    one worked example. All 43 are.
-5. **An outside review.** A second model, from a different maker, read each piece against
-   the law and looked for where the two part. Its findings, including the ones that were
-   right, are in [`reviews/`](reviews/) with what was done about each.
+5. **An outside review.** A second model, from a different maker, read each rule against
+   its source and looked for where the two part. Its findings, including the ones that were
+   right, are in each rule's `reviews/` folder with what was done about each.
 
 ## Run it yourself
 
-You need [Bend](https://bend-lang.com) 2.0.40 and Node. For the second checker you also
-need Lean 4.34.0. On a Mac:
+You need [Bend](https://bend-lang.com) 2.0.40, Node and Python with pytest. For the second
+checker you also need Lean 4.34.0. On a Mac:
 
 ```bash
 brew install bend node elan-init
@@ -94,43 +141,40 @@ brew install bend node elan-init
 elan toolchain install leanprover/lean4:v4.34.0
 ```
 
-Then, in either folder:
-
 ```bash
-bend PROOF.bend
+python3 -m pip install pytest
 ```
 
+Then, from the top of the repository, check every rule:
+
 ```bash
-bend PROOF.bend --verdict
+python3 check.py
 ```
+
+Or one rule, leaving out the second checker if you do not have Lean:
+
+```bash
+python3 check.py rules/cdpa_duration --no-verdict
+```
+
+The first run with the second checker builds the kernel, which takes about a minute. To see
+a mistake refused, change `70n` to `69n` in `rules/cdpa_duration/MODEL.bend` and run the
+check again.
+
+To print a rule's worked examples, run this in its folder:
 
 ```bash
 node run_model.mjs examples.json
 ```
 
-```bash
-python3 mutation_check.py
-```
-
-The first `--verdict` on a machine builds the kernel, which takes about a minute. To see a
-mistake refused, change `70n` to `69n` in `cdpa_duration/MODEL.bend` and run
-`bend PROOF.bend`: it reports `SOME PROOFS FAIL`.
-
-The tests in [`tests/`](tests/) tie each built JavaScript module to its source by hash and
-run the worked examples:
-
-```bash
-python3 -m pytest tests
-```
-
 ## Using the rules
 
-Each folder ships the rule as a plain JavaScript module (`cdpa_duration.mjs`,
+Each rule ships as a plain JavaScript module (`cdpa_duration.mjs`,
 `carers_allowance_earnings.mjs`), built by Bend from `MODEL.bend`, with a small wrapper
-(`run_model.mjs`) that takes and returns JSON. They have no dependencies and run in a
-browser or in Node. The copyright rule is a 12-kilobyte file. Anything that can call a
-function can call them, a language model's tool call included: the model handles the
-words, and the rule decides.
+(`run_model.mjs`) that takes and returns JSON. They have no dependencies, need no key or
+server, and run in a browser or in Node. The copyright rule is a 12-kilobyte file. Anything
+that can call a function can call them, a language model's tool call included: the model
+handles the words, and the rule decides.
 
 ## How it was made
 
@@ -141,7 +185,7 @@ code and the wording before anything was changed. Section 12 took a day. The ear
 rules, two sets of regulations, took less than a day more.
 
 What is left for people is the part only they can do: deciding whether each reading is the
-right one. That is a short list for each piece of law, and it needs no logic to review.
+right one. That is a short list for each rule, and it needs no logic to review.
 
 ## Where this comes from
 
@@ -153,13 +197,13 @@ written as proved models and the production code is tested against them.
 This was prompted by [Lexifina's work](https://lexifina.com/blog/logical-errors-in-us-law)
 on United States federal law and by a public call for anyone doing the same for UK law.
 
-## Take it
+## Licence
 
-The code is under the [MIT licence](LICENSE): copy it, change it, build on it.
+The code is under the [MIT licence](LICENSE): copy it, change it, build on it. Work added
+to the library is under the same licence.
 
-The most useful things to send back are a reading you think is wrong, with the wording
-that says so, and a set of facts where the rule gives an answer the law does not. Open an
-issue, or [get in touch](https://www.adaptiveintelligence.tech/contact).
+If you would like to back a larger piece of work, such as taking an area of rules through
+specialist review, [get in touch](https://www.adaptiveintelligence.tech/contact).
 
 ## Sources
 

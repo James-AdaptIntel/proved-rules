@@ -315,7 +315,7 @@ minutes. This tests the claims and examples against the model, not the reading o
 regulations.
 
 One piece has no general proof: that adding two weekly fractions is exact. The test
-[`tests/test_carers_allowance_earnings_model.py`](../tests/test_carers_allowance_earnings_model.py) checks it against
+[`test_model.py`](test_model.py) checks it against
 Python's exact fractions.
 
 ## Files
@@ -329,5 +329,5 @@ Python's exact fractions.
 | `run_model.mjs` | The input and output shape above |
 | `examples.json` | Hand-worked cases |
 | `mutation_check.py`, `build.sh` | The mistake check; rebuild |
-| [`reviews/carers_allowance_design/`](../reviews/carers_allowance_design/) | An outside review of the design, made before it was built |
-| [`reviews/carers_allowance_code/`](../reviews/carers_allowance_code/) | An outside review of the code and claims. Taken: the findings on disregarded weeks, partial cycles, the limit used for a one-off, claims shown as general that were not, care charges, the guide's date and unstated behaviours. Not taken: advice for a public calculator (for whoever builds one). `NOTE.md` there goes through all eleven |
+| [`reviews/design/`](reviews/design/) | An outside review of the design, made before it was built |
+| [`reviews/code/`](reviews/code/) | An outside review of the code and claims. Taken: the findings on disregarded weeks, partial cycles, the limit used for a one-off, claims shown as general that were not, care charges, the guide's date and unstated behaviours. Not taken: advice for a public calculator (for whoever builds one). `reviews/README.md` goes through all eleven |

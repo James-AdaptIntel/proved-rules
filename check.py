@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Check every rule under rules/ (or the ones you name) with one command.
+
+    python3 check.py                          check every rule
+    python3 check.py rules/cdpa_duration      check one rule (or just: cdpa_duration)
+    python3 check.py --no-verdict             skip the Lean kernel recheck (no Lean needed)
+
+Needs bend, node and pytest: brew install bend node; python3 -m pip install pytest
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+INSTALL = {
+    "bend": "brew install bend",
+    "node": "brew install node",
+    "pytest": "python3 -m pip install pytest",
+}
+REQUIRED = ["README.md", "MODEL.bend", "LAWS.bend", "PROOF.bend", "examples.json",
+            "run_model.mjs", "mutation_check.py", "test_model.py", "build.sh"]
+
+
+def run(command: list[str], cwd: Path) -> tuple[bool, str]:
+    done = subprocess.run(command, cwd=cwd, capture_output=True, text=True, check=False)
+    return done.returncode == 0, (done.stdout + done.stderr).strip()
+
+
+def proofs_hold(command: list[str], cwd: Path) -> tuple[bool, str]:
+    # bend exits non-zero when a proof fails; also insist on its own all-clear line.
+    ok, out = run(command, cwd)
+    return ok and "ALL PROOFS CHECK" in out, out
+
+
+def files_present(rule: Path) -> tuple[bool, str]:
+    wanted = REQUIRED + [f"{rule.name}.mjs", f"{rule.name}.mjs.sha256"]
+    missing = [name for name in wanted if not (rule / name).is_file()]
+    if not list((rule / "reviews").glob("**/*.md")):
+        missing.append("reviews/ with at least one .md file")
+    return not missing, "missing: " + ", ".join(missing)
+
+
+def no_unsafe(rule: Path) -> tuple[bool, str]:
+    # bend does not vouch for a definition marked @unsafe, so a rule may not contain one.
+    found = [f"{path.name}:{number}" for path in sorted(rule.glob("*.bend"))
+             for number, line in enumerate(path.read_text().splitlines(), 1) if "@unsafe" in line]
+    return not found, "@unsafe is not allowed in a rule: " + ", ".join(found)
+
+
+def module_is_current(rule: Path) -> tuple[bool, str]:
+    module = f"{rule.name}.mjs"
+    recorded = {}
+    for line in (rule / f"{module}.sha256").read_text().splitlines():
+        digest, _, name = line.partition("  ")
+        recorded[name] = digest
+    for name in ("MODEL.bend", module):
+        if hashlib.sha256((rule / name).read_bytes()).hexdigest() != recorded.get(name):
+            return False, f"{name} does not match {module}.sha256: run rules/{rule.name}/build.sh"
+    with tempfile.TemporaryDirectory() as scratch:
+        built = Path(scratch) / module
+        ok, out = run(["bend", "MODEL.bend", "-o", str(built)], rule)
+        if not ok:
+            return False, out
+        if built.read_bytes() != (rule / module).read_bytes():
+            return False, f"{module} is not what MODEL.bend builds: run rules/{rule.name}/build.sh"
+    return True, ""
+
+
+def steps(rule: Path, verdict: bool) -> list[tuple[str, object]]:
+    py = sys.executable
+    return [
+        ("required files", lambda: files_present(rule)),
+        ("nothing is marked @unsafe", lambda: no_unsafe(rule)),
+        ("model checks (bend MODEL.bend --check-only)",
+         lambda: run(["bend", "MODEL.bend", "--check-only"], rule)),
+        ("claims have proofs (bend PROOF.bend)",
+         lambda: proofs_hold(["bend", "PROOF.bend"], rule)),
+        ("proofs rechecked by the Lean kernel (--verdict)",
+         (lambda: proofs_hold(["bend", "PROOF.bend", "--verdict"], rule)) if verdict else None),
+        ("built module is the one MODEL.bend produces", lambda: module_is_current(rule)),
+        ("worked examples (pytest)",
+         lambda: run([py, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(rule)], rule)),
+        ("planted mistakes are all caught", lambda: run([py, "mutation_check.py"], rule)),
+    ]
+
+
+def step_shows_tally(label: str, detail: str) -> bool:
+    return label.startswith("planted mistakes") and bool(detail.strip())
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("rules", nargs="*", help="rule folders (default: every folder under rules/)")
+    parser.add_argument("--no-verdict", action="store_true",
+                        help="skip the Lean kernel recheck of the proofs")
+    args = parser.parse_args()
+
+    missing = [tool for tool in ("bend", "node") if shutil.which(tool) is None]
+    try:
+        import pytest  # noqa: F401
+    except ImportError:
+        missing.append("pytest")
+    if missing:
+        for tool in missing:
+            print(f"{tool} is not installed. Install it with: {INSTALL[tool]}")
+        return 2
+
+    if args.rules:
+        folders = [Path(r) if (Path(r) / "MODEL.bend").is_file() else ROOT / "rules" / Path(r).name
+                   for r in args.rules]
+    else:
+        folders = sorted(p for p in (ROOT / "rules").iterdir() if p.is_dir())
+    folders = [f.resolve() for f in folders]
+    bad = [f for f in folders if not f.is_dir()]
+    if bad or not folders:
+        print("No such rule folder: " + ", ".join(map(str, bad or ["(none under rules/)"])))
+        return 2
+
+    results: dict[str, list[str]] = {}
+    for rule in folders:
+        print(f"\n== {rule.name}")
+        results[rule.name] = []
+        for label, step in steps(rule, not args.no_verdict):
+            if step is None:
+                state, detail = "skipped", ""
+                print(f"  skipped  {label} (--no-verdict: the Lean kernel recheck was NOT run)")
+            else:
+                try:
+                    ok, detail = step()
+                except Exception as error:  # a broken file should not stop the other steps
+                    ok, detail = False, f"{type(error).__name__}: {error}"
+                state = "ok" if ok else "FAILED"
+                tally = detail.splitlines()[-1] if ok and step_shows_tally(label, detail) else ""
+                print(f"  {state:8} {label}" + (f": {tally}" if tally else ""))
+            results[rule.name].append(state)
+            if state == "FAILED":
+                print("\n".join("      | " + line for line in detail.splitlines()[-40:]))
+
+    failed = sum(s == "FAILED" for states in results.values() for s in states)
+    print("\nSummary")
+    for name, states in results.items():
+        word = "FAILED" if "FAILED" in states else "ok"
+        note = f", {states.count('skipped')} skipped" if "skipped" in states else ""
+        print(f"  {name:30} {word} ({states.count('ok')} of {len(states)} steps ok{note})")
+    print("All rules passed." if not failed else f"{failed} step(s) failed.")
+    if args.no_verdict:
+        print("Note: the Lean kernel recheck was skipped; CI runs it.")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

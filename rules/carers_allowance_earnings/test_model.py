@@ -1,6 +1,6 @@
 """The Carer's Allowance earnings model gives the hand-worked answers.
 
-The model is ``carers_allowance_earnings/MODEL.bend``, run here through
+The model is ``rules/carers_allowance_earnings/MODEL.bend``, run here through
 the ES module ``bend`` emits from it. No production code implements these regulations, so
 there is no parity comparison: this pins the module to its source and to the examples, and
 checks the one piece of arithmetic with no general proof against Python's exact fractions.
@@ -19,8 +19,7 @@ from pathlib import Path
 
 import pytest
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-MODEL_DIR = REPO_ROOT / "carers_allowance_earnings"
+MODEL_DIR = Path(__file__).resolve().parent
 
 
 def _node(arguments: list[str], stdin: str) -> str:
@@ -50,7 +49,7 @@ def test_module_matches_the_committed_bend_source() -> None:
         actual = hashlib.sha256((MODEL_DIR / name).read_bytes()).hexdigest()
         assert actual == recorded[name], (
             f"{name} drifted from carers_allowance_earnings.mjs.sha256: "
-            "run carers_allowance_earnings/build.sh"
+            "run rules/carers_allowance_earnings/build.sh"
         )
 
 
