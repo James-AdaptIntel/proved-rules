@@ -1,0 +1,149 @@
+{
+  "about": "Worked examples for section 12 CDPA 1988 with answers worked out by hand from the statutory wording. Hypothetical works. 'expires_end_of' is the year at whose end copyright expires; null means no year is fixed yet. Not a test of any real work: transitional provisions are not modelled.",
+  "cases": [
+    {
+      "name": "One known author, died 2000",
+      "work": {"computer_generated": false, "made": 1990, "available": null, "uk_origin": true, "origin_term": null},
+      "authors": [{"known_from": 1990, "died": 2000, "uk_national": true}],
+      "expires_end_of": 2070
+    },
+    {
+      "name": "Author still living",
+      "work": {"computer_generated": false, "made": 2020, "available": 2021, "uk_origin": true, "origin_term": null},
+      "authors": [{"known_from": 2020, "died": null, "uk_national": true}],
+      "expires_end_of": null
+    },
+    {
+      "name": "Song: composer died 1980, lyricist died 2015",
+      "work": {"computer_generated": false, "made": 1975, "available": 1975, "uk_origin": true, "origin_term": null},
+      "authors": [
+        {"known_from": 1975, "died": 1980, "uk_national": true},
+        {"known_from": 1975, "died": 2015, "uk_national": true}
+      ],
+      "expires_end_of": 2085
+    },
+    {
+      "name": "The same song, authors listed the other way round",
+      "work": {"computer_generated": false, "made": 1975, "available": 1975, "uk_origin": true, "origin_term": null},
+      "authors": [
+        {"known_from": 1975, "died": 2015, "uk_national": true},
+        {"known_from": 1975, "died": 1980, "uk_national": true}
+      ],
+      "expires_end_of": 2085
+    },
+    {
+      "name": "Author never identified, never made available",
+      "work": {"computer_generated": false, "made": 1990, "available": null, "uk_origin": true, "origin_term": null},
+      "authors": [{"known_from": null, "died": null, "uk_national": false}],
+      "expires_end_of": 2060
+    },
+    {
+      "name": "Author never identified, first made available 2040 (in time)",
+      "work": {"computer_generated": false, "made": 1990, "available": 2040, "uk_origin": true, "origin_term": null},
+      "authors": [{"known_from": null, "died": null, "uk_national": false}],
+      "expires_end_of": 2110
+    },
+    {
+      "name": "Author never identified, first made available 2065 (too late)",
+      "work": {"computer_generated": false, "made": 1990, "available": 2065, "uk_origin": true, "origin_term": null},
+      "authors": [{"known_from": null, "died": null, "uk_national": false}],
+      "expires_end_of": 2060
+    },
+    {
+      "name": "Author identified in 2070, after the anonymous term ran out in 2060",
+      "work": {"computer_generated": false, "made": 1990, "available": null, "uk_origin": true, "origin_term": null},
+      "authors": [{"known_from": 2070, "died": 2050, "uk_national": true}],
+      "expires_end_of": 2060
+    },
+    {
+      "name": "Two authors, one never identified: the known one's death counts",
+      "work": {"computer_generated": false, "made": 1990, "available": 1991, "uk_origin": true, "origin_term": null},
+      "authors": [
+        {"known_from": 1990, "died": 2000, "uk_national": true},
+        {"known_from": null, "died": 2050, "uk_national": false}
+      ],
+      "expires_end_of": 2070
+    },
+    {
+      "name": "Computer-generated work made 2026",
+      "work": {"computer_generated": true, "made": 2026, "available": 2027, "uk_origin": true, "origin_term": null},
+      "authors": [],
+      "expires_end_of": 2076
+    },
+    {
+      "name": "Foreign work, no UK author, protection at home ends 2050",
+      "work": {"computer_generated": false, "made": 1990, "available": 1990, "uk_origin": false, "origin_term": 2050},
+      "authors": [{"known_from": 1990, "died": 2000, "uk_national": false}],
+      "expires_end_of": 2050
+    },
+    {
+      "name": "The same foreign work with a UK co-author who died earlier",
+      "work": {"computer_generated": false, "made": 1990, "available": 1990, "uk_origin": false, "origin_term": 2050},
+      "authors": [
+        {"known_from": 1990, "died": 2000, "uk_national": false},
+        {"known_from": 1990, "died": 1995, "uk_national": true}
+      ],
+      "expires_end_of": 2070
+    },
+    {
+      "name": "Foreign work protected longer at home: the UK term is the ceiling",
+      "work": {"computer_generated": false, "made": 1990, "available": 1990, "uk_origin": false, "origin_term": 2090},
+      "authors": [{"known_from": 1990, "died": 2000, "uk_national": false}],
+      "expires_end_of": 2070
+    },
+    {
+      "name": "Foreign work, living author, home date 2120: our term might end sooner, so no date yet",
+      "work": {"computer_generated": false, "made": 2020, "available": 2020, "uk_origin": false, "origin_term": 2120},
+      "authors": [{"known_from": 2020, "died": null, "uk_national": false}],
+      "expires_end_of": null
+    },
+    {
+      "name": "Foreign work, living author, home date 2070: ours cannot end before 2090",
+      "work": {"computer_generated": false, "made": 2020, "available": 2020, "uk_origin": false, "origin_term": 2070},
+      "authors": [{"known_from": 2020, "died": null, "uk_national": false}],
+      "expires_end_of": 2070
+    },
+    {
+      "name": "Foreign work whose home country has fixed no date: the UK term",
+      "work": {"computer_generated": false, "made": 1990, "available": 1990, "uk_origin": false, "origin_term": null},
+      "authors": [{"known_from": 1990, "died": 2000, "uk_national": false}],
+      "expires_end_of": 2070
+    },
+    {
+      "name": "Author identified in 2100, work first made available 2010 (name too late)",
+      "work": {"computer_generated": false, "made": 2000, "available": 2010, "uk_origin": true, "origin_term": null},
+      "authors": [{"known_from": 2100, "died": 2001, "uk_national": true}],
+      "expires_end_of": 2080
+    },
+    {
+      "name": "Odd result 1a: anonymous work made 2000, published 2060",
+      "work": {"computer_generated": false, "made": 2000, "available": 2060, "uk_origin": true, "origin_term": null},
+      "authors": [{"known_from": null, "died": 2001, "uk_national": true}],
+      "expires_end_of": 2130
+    },
+    {
+      "name": "Odd result 1b: the same work, author identified in 2100",
+      "work": {"computer_generated": false, "made": 2000, "available": 2060, "uk_origin": true, "origin_term": null},
+      "authors": [{"known_from": 2100, "died": 2001, "uk_national": true}],
+      "expires_end_of": 2071
+    },
+    {
+      "name": "Odd result 2a: known author died 2001, co-author not yet identified",
+      "work": {"computer_generated": false, "made": 2000, "available": null, "uk_origin": true, "origin_term": null},
+      "authors": [
+        {"known_from": 2000, "died": 2001, "uk_national": true},
+        {"known_from": null, "died": 2050, "uk_national": true}
+      ],
+      "expires_end_of": 2071
+    },
+    {
+      "name": "Odd result 2b: co-author who died 2050 identified in 2090",
+      "work": {"computer_generated": false, "made": 2000, "available": null, "uk_origin": true, "origin_term": null},
+      "authors": [
+        {"known_from": 2000, "died": 2001, "uk_national": true},
+        {"known_from": 2090, "died": 2050, "uk_national": true}
+      ],
+      "expires_end_of": 2120
+    }
+  ]
+}

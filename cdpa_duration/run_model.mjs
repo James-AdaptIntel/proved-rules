@@ -1,0 +1,43 @@
+// Runs works through the module emitted from MODEL.bend.
+//
+//   node run_model.mjs examples.json   a readable list of the worked examples
+//   node run_model.mjs < cases.json    JSON in, JSON out, for the pytest
+//
+// A case is {work: {computer_generated, made, available, uk_origin, origin_term},
+// authors: [{known_from, died, uk_national}]}: years are whole numbers, null means
+// "never" for available and known_from, "still living" for died, and "not fixed" for
+// origin_term. The answer is the year at whose end copyright expires, or null.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+import model from './cdpa_duration.mjs';
+
+const maybe = v => (v === null ? { $: 'None' } : { $: 'Some', value: v });
+const list = xs => xs.reduceRight((tail, head) => ({ $: 'Con', head, tail }), { $: 'Nil' });
+
+const author = a => ({
+  $: 'Author',
+  known_from: maybe(a.known_from),
+  life: a.died === null ? { $: 'Living' } : { $: 'Died', year: a.died },
+  uk_national: a.uk_national,
+});
+
+export function expiresEndOf({ work, authors }) {
+  const term = model['duration'](
+    { $: 'Work', ...work, available: maybe(work.available), origin_term: maybe(work.origin_term) },
+    list(authors.map(author)),
+  );
+  return term.$ === 'EndOfYear' ? term.year : null;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  if (process.argv[2]) {
+    for (const c of JSON.parse(readFileSync(process.argv[2], 'utf8')).cases) {
+      const year = expiresEndOf(c);
+      console.log(`${year === null ? 'not fixed' : `end of ${year}`}\t${c.name}`);
+    }
+  } else {
+    const cases = JSON.parse(readFileSync(0, 'utf8'));
+    process.stdout.write(JSON.stringify(cases.map(expiresEndOf)));
+  }
+}

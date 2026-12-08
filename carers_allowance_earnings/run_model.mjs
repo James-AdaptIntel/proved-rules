@@ -1,0 +1,203 @@
+// Runs a case through the module emitted from MODEL.bend.
+//
+//   node run_model.mjs examples.json   a readable list of the worked examples
+//   node run_model.mjs < cases.json    JSON in, JSON out, for the pytest
+//
+// A page imports `assess`; Node's own modules are loaded only for the command line.
+//
+// Time is in benefit weeks, numbered from 0 (the week before the first week assessed).
+// Money is whole pence of net earnings. A case is
+//   {limit_pence, weekly_rate_pence, weeks,
+//    pays: [{pence, due, next?, source?, kind?, period, days?, spread_limit_pence?, least_weeks?}],
+//    facts?: {not_every_week?, cycle_weeks?},
+//    averaging?: [{rule: "cycle"|"other", from_week, weeks, apply_from_week, apply_weeks}],
+//    absent_weeks?, disregarded_weeks?, limit_changes?: [{from_week, limit_pence}]}
+// weeks: how many weeks to assess (weeks 1 to `weeks`, from earnings in weeks 0 to weeks-1).
+// due: the week the payment is due. next: the week the next regular payment is due.
+// source: a number for the employer (default 0). kind: "regular" (default), "one_off" (a
+// bonus or other different kind) or "arrears" (back pay beside the regular pay).
+// period: "days" (with days), "month", "three_months", "year", or "none" for a payment not
+// made in respect of a period, which takes spread_limit_pence (default: the limit in the
+// week it is due) and least_weeks (0, the default, or 1) and no `next`.
+// The answer is
+//   {treated_as_employed: [...], weeks_lost, allowance_lost_pence, averaging_used,
+//    earnings_pence: [...], assessed_pence: [...]}
+// treated_as_employed[i] is about week i+1. earnings_pence and assessed_pence are weekly
+// earnings in weeks 0 to weeks-1, before and after averaging, with any fraction of a penny
+// dropped.
+import model from './carers_allowance_earnings.mjs';
+
+const whole = (value, name, least = 0) => {
+  if (!Number.isSafeInteger(value) || value < least) {
+    throw new RangeError(`${name} must be a whole number of at least ${least}`);
+  }
+  return value;
+};
+
+const list = xs => xs.reduceRight((tail, head) => ({ $: 'Con', head, tail }), { $: 'Nil' });
+
+const array = xs => {
+  const out = [];
+  for (let node = xs; node.$ === 'Con'; node = node.tail) out.push(node.head);
+  return out;
+};
+
+const PERIODS = { month: 'Month', three_months: 'ThreeMonths', year: 'Year' };
+const KINDS = { regular: 'Regular', one_off: 'OneOff', arrears: 'Arrears' };
+
+const period = (p, limit) => {
+  if (p.period === 'days') return { $: 'Days', days: whole(p.days, 'days', 1) };
+  if (p.period === 'none') {
+    const least = whole(p.least_weeks ?? 0, 'least_weeks');
+    if (least > 1) throw new RangeError('least_weeks is 0 or 1');
+    return { $: 'NoPeriod', limit: whole(p.spread_limit_pence ?? limit, 'spread_limit_pence'), least };
+  }
+  if (!Object.hasOwn(PERIODS, p.period)) throw new RangeError(`unknown period: ${p.period}`);
+  return { $: PERIODS[p.period] };
+};
+
+const payment = (p, limit) => {
+  const kind = p.kind ?? 'regular';
+  if (!Object.hasOwn(KINDS, kind)) throw new RangeError(`unknown kind: ${kind}`);
+  const due = whole(p.due, 'due');
+  return {
+    $: 'Pay',
+    pence: whole(p.pence, 'pence'),
+    due,
+    next: p.period === 'none' ? due : whole(p.next, 'next', due + 1),
+    source: whole(p.source ?? 0, 'source'),
+    kind: { $: KINDS[kind] },
+    period: period(p, limit),
+  };
+};
+
+// Regulation 6(3) is modelled only where one one-off payment falls due inside a regular
+// payment's weeks (or none follows within its own weeks).
+const refuseUnmodelledOverlap = pays => {
+  const regular = pays.filter(p => p.kind.$ === 'Regular');
+  const moved = [];
+  for (const p of pays.filter(q => q.kind.$ === 'OneOff')) {
+    const mine = regular.filter(r => r.source === p.source);
+    const inside = mine.some(r => r.due <= p.due && p.due < r.due + model['Pay.weeks'](r));
+    const runsInto = mine.some(r => p.due < r.due && r.due < p.due + model['Pay.weeks'](p));
+    if (!inside && runsInto) {
+      throw new RangeError('a one-off payment that starts before the regular pay it overlaps is not modelled');
+    }
+    const weeks = model['Pay.weeks'](p);
+    if (!inside || weeks === 0) continue;
+    const first = model['Pay.first_week'](p, list(pays));
+    if (moved.some(m => m.source === p.source && first < m.end && m.first < first + weeks)) {
+      throw new RangeError('two one-off payments moved past regular pay into the same weeks are not modelled');
+    }
+    moved.push({ source: p.source, first, end: first + weeks });
+  }
+};
+
+// An average is taken over weeks that were supplied, never over part of what was asked.
+const step = (s, weeks, absent) => {
+  if (s.rule !== 'cycle' && s.rule !== 'other') throw new RangeError(`unknown rule: ${s.rule}`);
+  const first = whole(s.from_week, 'from_week');
+  const length = whole(s.weeks, 'averaging.weeks', 1);
+  const applyFirst = whole(s.apply_from_week, 'apply_from_week');
+  if (first + length > weeks) throw new RangeError('an averaging period must lie within weeks 0 to weeks - 1');
+  if (applyFirst >= weeks) throw new RangeError('apply_from_week must be below weeks');
+  if (s.rule === 'cycle' && absent.slice(first, first + length).every(Boolean)) {
+    throw new RangeError('every week of the cycle is marked absent: nothing to average');
+  }
+  return {
+    $: 'Step',
+    by_cycle: s.rule === 'cycle',
+    first,
+    weeks: length,
+    apply_first: applyFirst,
+    apply_weeks: whole(s.apply_weeks, 'apply_weeks', 1),
+  };
+};
+
+const marks = (weeks, chosen = [], name) => {
+  chosen.forEach(w => {
+    if (whole(w, name) >= weeks) throw new RangeError(`${name} must be below ${weeks}`);
+  });
+  const set = new Set(chosen);
+  return Array.from({ length: weeks }, (_, i) => set.has(i));
+};
+
+export function assess(input) {
+  try {
+    return judged(input);
+  } catch (error) {
+    // The module throws a string when exact fractions outgrow JavaScript's numbers.
+    if (typeof error === 'string') throw new RangeError(`too large to work out exactly (${error})`);
+    throw error;
+  }
+}
+
+function judged(input) {
+  const weeks = whole(input.weeks, 'weeks', 1);
+  const limit = whole(input.limit_pence, 'limit_pence');
+  const rate = whole(input.weekly_rate_pence, 'weekly_rate_pence');
+  const changes = [...(input.limit_changes ?? [])].sort((a, b) => a.from_week - b.from_week);
+  const limitIn = week =>
+    changes.reduce((l, c) => (week >= c.from_week ? whole(c.limit_pence, 'limit_changes') : l), limit);
+  const limits = Array.from({ length: weeks }, (_, i) => limitIn(i + 1));
+  if (!Array.isArray(input.pays)) throw new RangeError('pays must be a list');
+  // Listed in the order treated as paid. A one-off is spread by the limit when it is due.
+  const pays = input.pays.map(p => payment(p, limitIn(p.due))).sort((a, b) => a.due - b.due);
+  refuseUnmodelledOverlap(pays);
+  const notEveryWeek = input.facts?.not_every_week ?? false;
+  if (typeof notEveryWeek !== 'boolean') throw new RangeError('not_every_week must be true or false');
+  const facts = {
+    $: 'Facts',
+    not_every_week: notEveryWeek,
+    cycle: whole(input.facts?.cycle_weeks ?? 0, 'cycle_weeks'),
+  };
+  const absent = marks(weeks, input.absent_weeks, 'absent_weeks');
+  const steps = (input.averaging ?? []).map(s => step(s, weeks, absent));
+  const disregarded = marks(weeks, input.disregarded_weeks, 'disregarded_weeks');
+
+  const before = model['earnings'](list(pays), weeks);
+  const used = steps.length > 0 && model['permitted'](facts, list(steps), before);
+  const after = model['averaged'](facts, list(steps), list(absent), before);
+  const answers = model['judge'](list(limits), after, list(disregarded));
+  const pence = amounts => array(amounts).map(a => Math.floor(a.num / a.den));
+  return {
+    treated_as_employed: array(answers),
+    weeks_lost: model['count'](answers),
+    allowance_lost_pence: model['allowance_lost'](rate, answers),
+    averaging_used: used,
+    earnings_pence: pence(before),
+    assessed_pence: pence(after),
+  };
+}
+
+// examples.json writes a payment repeated at a fixed interval once:
+// {..., "repeat": {"times": n, "every": weeks}}.
+export function expand({ pays, ...rest }) {
+  return {
+    ...rest,
+    pays: pays.flatMap(({ repeat = { times: 1, every: 0 }, ...p }) =>
+      Array.from({ length: repeat.times }, (_, i) => ({
+        ...p,
+        due: p.due + i * repeat.every,
+        ...(p.next === undefined ? {} : { next: p.next + i * repeat.every }),
+      })),
+    ),
+  };
+}
+
+if (globalThis.process?.argv?.[1]) {
+  const { readFileSync, realpathSync } = await import('node:fs');
+  const { fileURLToPath } = await import('node:url');
+  if (fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
+    if (process.argv[2]) {
+      const file = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+      for (const c of file.cases) {
+        const got = assess(expand({ ...file.defaults, ...c }));
+        console.log(`${got.weeks_lost} lost\t£${(got.allowance_lost_pence / 100).toFixed(2)}\t${c.name}`);
+      }
+    } else {
+      const cases = JSON.parse(readFileSync(0, 'utf8'));
+      process.stdout.write(JSON.stringify(cases.map(c => assess(expand(c)))));
+    }
+  }
+}

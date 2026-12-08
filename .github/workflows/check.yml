@@ -1,0 +1,71 @@
+name: Check the proofs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  proofs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+
+      # Homebrew is on the runner image but not on its PATH.
+      - name: Install bend
+        id: bend
+        run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew install bend
+          echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
+          echo "version=$(bend version | tr -c 'A-Za-z0-9.\n' '-')" >> "$GITHUB_OUTPUT"
+          bend version
+
+      - name: Install Lean 4.34.0 for the kernel verdict
+        run: |
+          curl -sSL -o "$RUNNER_TEMP/elan.tar.gz" https://github.com/leanprover/elan/releases/download/v4.1.2/elan-x86_64-unknown-linux-gnu.tar.gz
+          tar -C "$RUNNER_TEMP" -xzf "$RUNNER_TEMP/elan.tar.gz"
+          "$RUNNER_TEMP/elan-init" -y --no-modify-path --default-toolchain leanprover/lean4:v4.34.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Cache the built verdict kernel
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~/.bend
+          key: bendtt-kernel-${{ steps.bend.outputs.version }}-lean-4.34.0
+
+      - name: Section 12, duration of copyright
+        working-directory: cdpa_duration
+        run: |
+          bend MODEL.bend --check-only
+          bend PROOF.bend
+          bend PROOF.bend --verdict
+
+      - name: Carer's Allowance earnings limit
+        working-directory: carers_allowance_earnings
+        run: |
+          bend MODEL.bend --check-only
+          bend PROOF.bend
+          bend PROOF.bend --verdict
+
+      - name: Built modules match their source, and the worked examples
+        run: |
+          python -m pip install --quiet pytest
+          python -m pytest tests
+
+      - name: Planted mistakes are all refused
+        run: |
+          python cdpa_duration/mutation_check.py
+          python carers_allowance_earnings/mutation_check.py

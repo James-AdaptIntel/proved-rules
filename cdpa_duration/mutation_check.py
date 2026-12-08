@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Put deliberate errors into copies of MODEL.bend and show that each one is caught.
+
+For every mutant, in a temporary copy of this folder: ``bend PROOF.bend`` must refuse it,
+and at least one worked example in ``examples.json`` must change. This tests the laws and
+examples against the model, not the reading of the statute. Needs bend and Node.
+
+    python3 mutation_check.py
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+
+# (what the error is, the model text it replaces, the replacement)
+MUTANTS: list[tuple[str, str, str]] = [
+    ("69 years for 70", "Nat.add(70n, year)", "Nat.add(69n, year)"),
+    ("first joint author to die", "Died{Nat.max(x, y)}", "Died{Nat.min(x, y)}"),
+    (
+        "unidentified deaths counted",
+        "          Died{0n}\n        case Some{year}:\n          life",
+        "          life\n        case Some{year}:\n          life",
+    ),
+    (
+        "late publication still extends",
+        "    case False{}:\n      seventy_years_from(made)\n",
+        "    case False{}:\n      seventy_years_from(first)\n",
+    ),
+    ("foreign term longer than ours", "EndOfYear{Nat.min(x, y)}", "EndOfYear{x}"),
+    ("foreign work expired in year 0", "EndOfYear{Nat.min(x, y)}", "EndOfYear{0n}"),
+    (
+        "UK co-author ignored",
+        "Bool.or(uk_origin, Authors.any_uk(authors))",
+        "uk_origin",
+    ),
+    ("70 years for computer-generated", "Nat.add(50n, year)", "Nat.add(70n, year)"),
+    ("a late name counted", "      Nat.is_le(year, period_end)", "      True{}"),
+    (
+        "foreign limit ignored",
+        "      Term.shorter(origin_term, floor, here)",
+        "      here",
+    ),
+    (
+        "early home date left undated",
+        "Term.under_floor(Nat.is_le(x, floor), x)",
+        "NotYetFixed{}",
+    ),
+    (
+        "late home date taken as fixed",
+        "Term.under_floor(Nat.is_le(x, floor), x)",
+        "EndOfYear{x}",
+    ),
+]
+
+
+def _run(command: list[str], cwd: Path, stdin: str = "") -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        command, cwd=cwd, input=stdin, capture_output=True, text=True, check=False
+    )
+
+
+def _wrong_examples(folder: Path) -> int:
+    cases = json.loads((folder / "examples.json").read_text())["cases"]
+    build = _run(["bend", "MODEL.bend", "-o", "cdpa_duration.mjs"], folder)
+    answers = _run(["node", "run_model.mjs"], folder, json.dumps(cases))
+    if build.returncode or answers.returncode:
+        raise RuntimeError(f"the mutant did not build or run: {answers.stderr}")
+    pairs = zip(json.loads(answers.stdout), cases, strict=True)
+    return sum(answer != case["expires_end_of"] for answer, case in pairs)
+
+
+def _check(name: str, old: str, new: str, scratch: Path) -> bool:
+    folder = scratch / "mutant"
+    shutil.rmtree(folder, ignore_errors=True)
+    shutil.copytree(HERE, folder)
+    model = folder / "MODEL.bend"
+    source = model.read_text()
+    if source.count(old) != 1:
+        raise RuntimeError(f"{name}: the text to replace is not in MODEL.bend once")
+    model.write_text(source.replace(old, new))
+    proofs = _run(["bend", "PROOF.bend"], folder)
+    refused = "ALL PROOFS CHECK" not in proofs.stdout
+    wrong = _wrong_examples(folder)
+    verdict = "refused" if refused else "PASSED"
+    print(f"{name}: proofs {verdict}, {wrong} worked examples changed")
+    return refused and wrong > 0
+
+
+def main() -> int:
+    with tempfile.TemporaryDirectory() as scratch:
+        caught = [_check(*mutant, Path(scratch)) for mutant in MUTANTS]
+    print(f"{sum(caught)} of {len(MUTANTS)} caught")
+    return 0 if all(caught) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
