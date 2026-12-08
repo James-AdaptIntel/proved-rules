@@ -96,19 +96,24 @@ that were tried.
 
 ### Rules worth doing next
 
-Suggestions, chosen because the rule is public, the facts it needs are concrete, and
-getting it wrong costs people time or money. None has been started. To take one, open an
-issue saying so, so that two people do not do the same work.
+[WISHLIST.md](WISHLIST.md) lists rules worth writing down and proving, grouped into tracks:
+a large system broken into pieces small enough for one person to finish. Each piece says
+where the rule is written, what it would settle, how big the system it governs is, whether
+an official calculator already exists, and where to start. Every figure there was read from
+its source.
 
-| Rule | Area | Where the rule is written | Why it suits |
-|---|---|---|---|
-| Compensation for cancelled and long-delayed flights | Consumer | [Regulation (EC) No 261/2004](https://www.legislation.gov.uk/eur/2004/261/contents) as it applies in the UK | Fixed sums set by the length of the flight, with stated exceptions |
-| Statutory redundancy pay | Work | [Employment Rights Act 1996, section 162](https://www.legislation.gov.uk/ukpga/1996/18/section/162) | Age, years of service and a capped week's pay decide the sum |
-| Statutory Sick Pay | Work | [Social Security Contributions and Benefits Act 1992, Part XI](https://www.legislation.gov.uk/ukpga/1992/4/part/XI) and the 1982 Regulations | Entitlement turns on days and periods counted in a set way |
-| A single-storey rear extension without planning permission | Planning | [General Permitted Development Order 2015, Schedule 2, Part 1](https://www.legislation.gov.uk/uksi/2015/596/schedule/2/part/1), Class A (England) | Limits on depth, height and position, each a number |
-| Student loan repayments | Education | [Education (Student Loans) (Repayment) Regulations 2009](https://www.legislation.gov.uk/uksi/2009/470/contents) | Thresholds and rates that differ by plan |
-| The 20-week timetable for an education, health and care plan | Education | [Special Educational Needs and Disability Regulations 2014](https://www.legislation.gov.uk/uksi/2014/1530/contents) | Deadlines counted in weeks from set events, with listed exceptions |
-| Rail Delay Repay | Transport | The National Rail Conditions of Travel and each operator's scheme | Refund bands by length of delay, differing between operators |
+| Track | Proved | Wanted |
+|---|---|---|
+| Benefits | 1 | 2 |
+| Tax on buying a home | 0 | 1 |
+| Planning | 0 | 2 |
+| Education | 0 | 2 |
+| Pay and work | 0 | 4 |
+| Buying for the public | 0 | 1 |
+| Travel and trade | 0 | 3 |
+| Copyright | 1 | 0 |
+
+To take one, open an issue saying so, so that two people do not do the same work.
 
 ## What "proved" means here
 
