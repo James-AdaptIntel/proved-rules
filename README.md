@@ -49,11 +49,12 @@ is linked. Neither rule has been reviewed yet.
 Each rule has its own page in plain words: the wording of the source, what has been proved
 beside it, the choices of reading that were made, and what is left out.
 
-You can try both in a browser, with nothing to install:
+You can try both in a browser, with nothing to install, at
+[The Rules](https://www.adaptiveintelligence.tech/the-rules), which also sets out the case
+for the method:
 
-- [When copyright ends](https://www.adaptiveintelligence.tech/prototypes/legal-ai), which
-  also sets out the case for the method.
-- [Carer's Allowance and earnings: check the weeks yourself](https://www.adaptiveintelligence.tech/prototypes/carers-allowance).
+- [When copyright ends](https://www.adaptiveintelligence.tech/the-rules#copyright).
+- [Carer's Allowance and earnings: check the weeks yourself](https://www.adaptiveintelligence.tech/the-rules#carers).
 
 Nothing here is legal advice, and nothing here decides anyone's case.
 
