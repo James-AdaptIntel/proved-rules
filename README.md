@@ -8,6 +8,26 @@ fits any written rule that decides an outcome for people, such as a benefit regu
 compensation scheme, a planning limit or a pay calculation. The library is meant to grow,
 and [anyone can add to it](#add-to-it).
 
+## Not another calculator
+
+Some of these rules already have a calculator on a website somewhere. This is a different
+thing, and the difference is the point.
+
+- **It is a part, not a page.** A web calculator serves one person filling in one form. A
+  proved rule is a small file that other software calls: an advice service's own website, the
+  tests of a payroll or conveyancing system, an AI assistant that needs the answer and must
+  not make it up, or a check run across thousands of past cases in one go.
+- **You can see how it reads the source.** The code is open, and every choice of reading is
+  listed where it can be disputed. Where the words leave room, the rule says which reading it
+  takes and, where it can, what the other reading would give.
+- **It is written from the source, not from a summary of it.** Each rule starts from the
+  legislation or the scheme itself and quotes it.
+- **It is something to test against.** Where a calculator or a system already exists, an
+  open rule with proofs is a reference its answers can be compared with, case by case.
+
+The two calculators on our pages are there to show the rules working. The rule underneath
+is what this library is for.
+
 ## The library
 
 | Rule | Area | Where the rule is written | What is there | Challenged | Status |
