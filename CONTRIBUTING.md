@@ -28,6 +28,7 @@ Each rule is one folder under `rules/`, named in lower case with underscores, ho
 | `build.sh` | Builds `<name>.mjs` from `MODEL.bend` and records its hash |
 | `<name>.mjs`, `<name>.mjs.sha256` | The built module and the hashes that tie it to its source |
 | `reviews/` | What a second model was asked, what it said, and what you did about each finding |
+| `challenges.json` | The running record of every challenge to the rule and what came of it |
 
 [`rules/cdpa_duration/`](rules/cdpa_duration/) is the smaller of the two and the better one
 to copy from.
@@ -150,6 +151,11 @@ Save what you asked and what it said, as received, in `reviews/`, with a `README
 saying what you did about each finding. Check every finding against the code and the
 wording before you act on it. Some will be wrong. Record those too, and why.
 
+Then start the rule's `challenges.json` with one entry for each finding: what was said, and
+whether it led to a change (`changed`) or the rule stood (`held`). Copy the shape from an
+existing rule. This is the first page of the record that other people's challenges will be
+added to.
+
 ### 8. Build and check
 
 ```bash
@@ -167,8 +173,8 @@ the second checker for you.
 
 ### 9. Open a pull request
 
-Add a row for your rule to the table in the front page `README.md`, with status "Proved",
-and open a pull request. Then:
+Add a row for your rule to the table in the front page `README.md`, with status "Proved"
+and the tally `check.py` prints for your challenge record, and open a pull request. Then:
 
 1. The same `check.py` runs automatically. Nothing is merged until it passes.
 2. A maintainer reads the readings, the claims in plain words and the review record. Expect
@@ -188,17 +194,36 @@ By opening a pull request you agree that your contribution is under the
 - The review record is there, including the findings you rejected.
 - The page says plainly that it is not advice and decides no one's case.
 
+## How a challenge is handled
+
+Whoever looks after the rule runs the case through the built module and reads the words
+quoted. Then one of two things happens, and both are logged in the rule's
+`challenges.json` with the date, who sent it and the model they used:
+
+- **Changed.** The challenge was right. The rule, its claims or its page is put right, the
+  case is added to `examples.json` so it can never slip back, and where the proofs let the
+  fault through, a claim or a planted mistake is added so the same kind of fault is caught
+  next time.
+- **Held.** The rule stood. The record says why, usually by pointing at the reading the
+  rule takes or at what it says it leaves out. If the reading itself is in doubt, that is
+  a question for a specialist, and the challenge stays `open` until one has answered.
+
+A report that a model tried and found nothing is logged as held if it lists the cases it
+tried. General comment without a case is not logged.
+
 ## Help without writing code
 
 The most useful contributions need no code at all.
 
+- **Try to break a rule.** Give [CHALLENGE_PROMPT.md](CHALLENGE_PROMPT.md) to a model of
+  your choice with a rule's page and its source, and
+  [send what it finds](https://github.com/James-AdaptIntel/uk-proved-rules/issues/new?template=challenge-a-reading.md).
+  A challenge must give a concrete case: the facts, the answer the rule gives, the answer
+  the source gives, and the words that say so. Leave out anything that identifies a real
+  person.
 - **Challenge a reading.** Every rule lists the readings it takes. If one is wrong, or a
-  court or tribunal has said otherwise,
-  [open an issue](https://github.com/James-AdaptIntel/uk-proved-rules/issues/new?template=challenge-a-reading.md)
-  quoting the words that say so.
-- **Send a case the rule gets wrong.** A set of facts where the rule's answer is not the
-  one the source gives is worth more than any amount of general comment. Leave out anything
-  that identifies a real person.
+  court or tribunal has said otherwise, open the same kind of issue quoting the words that
+  say so.
 - **Suggest a rule.** [Tell us](https://github.com/James-AdaptIntel/uk-proved-rules/issues/new?template=suggest-a-rule.md)
   which rule, where it is written, and who is hurt when it is applied wrongly. A few worked
   cases make it much easier for someone to pick up.

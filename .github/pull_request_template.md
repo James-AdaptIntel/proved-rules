@@ -8,6 +8,7 @@
 - [ ] Every planted mistake is refused by the proofs and changes at least one worked example
 - [ ] The worked examples were worked out from the wording, not from the rule, and contain no real person's details
 - [ ] `reviews/` holds what a second model was asked, what it said, and what I did about each finding
+- [ ] `challenges.json` has an entry for each of those findings, and the front page row shows the tally `check.py` prints
 - [ ] The front page table has a row for the rule
 
 **The readings I am least sure of:**

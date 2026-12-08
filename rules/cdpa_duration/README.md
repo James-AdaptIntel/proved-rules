@@ -281,3 +281,11 @@ A second model, from a different maker, read the model, the laws and this page a
 statute. Its twelve findings, and what was done with each, are in
 [`reviews/`](reviews/). The first is why a foreign work with
 a living author can now get a date (reading choice 7).
+
+## Challenges
+
+[`challenges.json`](challenges.json) records every attempt to find fault with this rule and
+what came of it: 12 so far, of which 12 led to a change and 0 left the rule as
+it was. To make one, see
+[CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
+facts, the answer this rule gives, the answer the source gives, and the words that say so.

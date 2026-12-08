@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
+import re
 import shutil
 import subprocess
 import sys
@@ -25,7 +27,8 @@ INSTALL = {
     "pytest": "python3 -m pip install pytest",
 }
 REQUIRED = ["README.md", "MODEL.bend", "LAWS.bend", "PROOF.bend", "examples.json",
-            "run_model.mjs", "mutation_check.py", "test_model.py", "build.sh"]
+            "run_model.mjs", "mutation_check.py", "test_model.py", "build.sh", "challenges.json"]
+OUTCOMES = ("changed", "held", "open")
 
 
 def run(command: list[str], cwd: Path) -> tuple[bool, str]:
@@ -52,6 +55,37 @@ def no_unsafe(rule: Path) -> tuple[bool, str]:
     found = [f"{path.name}:{number}" for path in sorted(rule.glob("*.bend"))
              for number, line in enumerate(path.read_text().splitlines(), 1) if "@unsafe" in line]
     return not found, "@unsafe is not allowed in a rule: " + ", ".join(found)
+
+
+def tally(challenges: list[dict]) -> str:
+    count = {o: sum(c.get("outcome") == o for c in challenges) for o in OUTCOMES}
+    text = f"{len(challenges)} challenges: {count['changed']} changed, {count['held']} held"
+    return text + (f", {count['open']} open" if count["open"] else "")
+
+
+def challenge_record(rule: Path) -> tuple[bool, str]:
+    # The record must be well formed, and the front page must show the tally it gives.
+    record = json.loads((rule / "challenges.json").read_text())
+    challenges = record.get("challenges")
+    if record.get("rule") != rule.name or not isinstance(challenges, list):
+        return False, 'challenges.json needs "rule" (the folder name) and a "challenges" list'
+    for position, entry in enumerate(challenges, 1):
+        where = f"challenge {position}"
+        if entry.get("id") != position:
+            return False, f"{where}: ids must run 1, 2, 3 in order"
+        for field in ("date", "from", "using", "challenge", "outcome", "done"):
+            if not isinstance(entry.get(field), str) or not entry[field].strip():
+                if not (field == "done" and entry.get("outcome") == "open"):
+                    return False, f"{where}: {field} is missing or empty"
+        if entry["outcome"] not in OUTCOMES:
+            return False, f"{where}: outcome must be one of {', '.join(OUTCOMES)}"
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", entry["date"]):
+            return False, f"{where}: date must be YYYY-MM-DD"
+    want = tally(challenges)
+    row = [line for line in (ROOT / "README.md").read_text().splitlines() if f"(rules/{rule.name}/)" in line]
+    if not any(want in line for line in row):
+        return False, f'the front page row for this rule must say "{want}"'
+    return True, want
 
 
 def module_is_current(rule: Path) -> tuple[bool, str]:
@@ -88,11 +122,12 @@ def steps(rule: Path, verdict: bool) -> list[tuple[str, object]]:
         ("worked examples (pytest)",
          lambda: run([py, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(rule)], rule)),
         ("planted mistakes are all caught", lambda: run([py, "mutation_check.py"], rule)),
+        ("challenge record", lambda: challenge_record(rule)),
     ]
 
 
 def step_shows_tally(label: str, detail: str) -> bool:
-    return label.startswith("planted mistakes") and bool(detail.strip())
+    return label.startswith(("planted mistakes", "challenge record")) and bool(detail.strip())
 
 
 def main() -> int:

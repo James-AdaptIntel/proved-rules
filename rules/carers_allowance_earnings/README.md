@@ -331,3 +331,11 @@ Python's exact fractions.
 | `mutation_check.py`, `build.sh` | The mistake check; rebuild |
 | [`reviews/design/`](reviews/design/) | An outside review of the design, made before it was built |
 | [`reviews/code/`](reviews/code/) | An outside review of the code and claims. Taken: the findings on disregarded weeks, partial cycles, the limit used for a one-off, claims shown as general that were not, care charges, the guide's date and unstated behaviours. Not taken: advice for a public calculator (for whoever builds one). `reviews/README.md` goes through all eleven |
+
+## Challenges
+
+[`challenges.json`](challenges.json) records every attempt to find fault with this rule and
+what came of it: 12 so far, of which 11 led to a change and 1 left the rule as
+it was. To make one, see
+[CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
+facts, the answer this rule gives, the answer the source gives, and the words that say so.

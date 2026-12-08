@@ -1,0 +1,126 @@
+{
+  "rule": "carers_allowance_earnings",
+  "about": "Every attempt to find fault with this rule, and what happened. 'changed' means something was changed as a result (the rule, its claims, its examples, its page or its tooling; 'done' says which). 'held' means nothing needed changing, with the reason. 'open' means not yet settled. How to add one: CHALLENGE_PROMPT.md at the top of the repository.",
+  "challenges": [
+    {
+      "id": 1,
+      "date": "2026-12-08",
+      "from": "The authors' outside review of the design",
+      "using": "Gemini 4 Neon",
+      "challenge": "The draft design left out regulations 6 and 7 of the 1996 Regulations, which decide which weeks a payment belongs to.",
+      "outcome": "changed",
+      "done": "The design was changed before anything was built. The draft got the number of weeks wrong for monthly pay and for a one-off bonus; the rule as built starts from those two regulations. The review's other seven findings were carried into the build and gone over again by the review of the code, so they are not counted separately here.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 2,
+      "date": "2026-12-08",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "Disregarded weeks feeding an average",
+      "outcome": "changed",
+      "done": "The claim is narrowed and both readings are stated. The behaviour is unchanged.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 3,
+      "date": "2026-12-08",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "Averaging periods running past the weeks supplied",
+      "outcome": "changed",
+      "done": "Taken. The model now declines to average them and the runner refuses them.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 4,
+      "date": "2026-12-08",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "Which limit is used to spread a one-off",
+      "outcome": "changed",
+      "done": "Taken. It is the limit in force when the payment is due.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 5,
+      "date": "2026-12-08",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "Claims shown as general that were not",
+      "outcome": "changed",
+      "done": "Taken in part. The claims on the conditions for averaging, whole cycles, absences and the allowance are now general, and the page says which claims are about one step. The claims about the cliff and the row on a rise in the limit stay as they were: they were checked and say what the page says.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 6,
+      "date": "2026-12-08",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "Care charges, and which figure to enter",
+      "outcome": "changed",
+      "done": "Taken in the wording. They are still not worked out by the program.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 7,
+      "date": "2026-12-08",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "Sources not in what was sent",
+      "outcome": "changed",
+      "done": "The guide was re-read in its current copy.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 8,
+      "date": "2026-12-08",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "Behaviours not stated",
+      "outcome": "changed",
+      "done": "Taken. Two one-offs moved into the same weeks are now refused.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 9,
+      "date": "2026-12-08",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "Exact fractions outgrowing JavaScript numbers",
+      "outcome": "changed",
+      "done": "The built module stops and does not answer wrongly, and the runner reports a `RangeError`.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 10,
+      "date": "2026-12-08",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "Method",
+      "outcome": "changed",
+      "done": "Planted mistakes added for the order of averaging and where a period starts. A change of work pattern part-way and leaving out an unusually high week remain unmodelled, and the page says so.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 11,
+      "date": "2026-12-08",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "Safeguards for a public calculator",
+      "outcome": "held",
+      "done": "Not a matter for the model. They were carried into the design of the calculator page.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 12,
+      "date": "2026-12-08",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "Rounding in two working notes",
+      "outcome": "changed",
+      "done": "Taken.",
+      "record": "reviews/README.md"
+    }
+  ]
+}

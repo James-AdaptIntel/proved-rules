@@ -10,10 +10,15 @@ and [anyone can add to it](#add-to-it).
 
 ## The library
 
-| Rule | Area | Where the rule is written | What is there | Status |
-|---|---|---|---|---|
-| [How long copyright lasts](rules/cdpa_duration/) | Copyright | Section 12 of the Copyright, Designs and Patents Act 1988 | 18 laws (26 formal claims) proved, 21 worked examples, 12 planted mistakes all refused | Proved |
-| [The Carer's Allowance weekly earnings limit](rules/carers_allowance_earnings/) | Benefits | Regulation 8 of the 1976 Regulations and regulations 5 to 8 of the Computation of Earnings Regulations 1996 | 54 claims proved, 71 worked examples, 31 planted mistakes all refused | Proved |
+| Rule | Area | Where the rule is written | What is there | Challenged | Status |
+|---|---|---|---|---|---|
+| [How long copyright lasts](rules/cdpa_duration/) | Copyright | Section 12 of the Copyright, Designs and Patents Act 1988 | 18 laws (26 formal claims) proved, 21 worked examples, 12 planted mistakes all refused | [12 challenges: 12 changed, 0 held](rules/cdpa_duration/challenges.json) | Proved |
+| [The Carer's Allowance weekly earnings limit](rules/carers_allowance_earnings/) | Benefits | Regulation 8 of the 1976 Regulations and regulations 5 to 8 of the Computation of Earnings Regulations 1996 | 54 claims proved, 71 worked examples, 31 planted mistakes all refused | [12 challenges: 11 changed, 1 held](rules/carers_allowance_earnings/challenges.json) | Proved |
+
+**Challenged** counts every attempt to find fault with the rule, and what came of it:
+"changed" means something was put right as a result, "held" means the rule stood. So far
+every challenge has come from the outside reviews we commissioned ourselves. The next ones
+should come from you: see [Try to break a rule](#try-to-break-a-rule).
 
 **Proved** means every check described below passes. **Reviewed** means a lawyer, adviser
 or other specialist has also checked the list of readings the rule takes, and their review
@@ -33,8 +38,11 @@ Nothing here is legal advice, and nothing here decides anyone's case.
 ## Add to it
 
 One shared, checked library is more use than many separate copies, so the aim is for new
-rules to come back here. There are three ways to help, and only one of them needs code.
+rules, and faults found in the existing ones, to come back here. There are four ways to
+help, and only one of them needs code.
 
+- **The quickest: [try to break a rule](#try-to-break-a-rule).** Point a model of your
+  choice at one and send us what it finds.
 - **If you build software:** add a rule. [CONTRIBUTING.md](CONTRIBUTING.md) is the
   step-by-step guide, and [STARTER_PROMPT.md](STARTER_PROMPT.md) is a prompt you can give
   a coding assistant to draft one with you. One command, `python3 check.py`, runs every
@@ -46,6 +54,25 @@ rules to come back here. There are three ways to help, and only one of them need
   that is worth doing.
 - **If you run an advice service, a charity or a product:** take the built modules and use
   them. See [Using the rules](#using-the-rules).
+
+### Try to break a rule
+
+A rule that has been attacked many times, by different people with different models, and
+put right each time it was wrong, is worth more than one nobody has tested. So every rule
+keeps a public record of the challenges made to it, in its `challenges.json`, and the table
+above shows the count.
+
+To add to it, give [CHALLENGE_PROMPT.md](CHALLENGE_PROMPT.md) to any capable model along
+with a rule's page and its source, and
+[send us what it finds](https://github.com/James-AdaptIntel/uk-proved-rules/issues/new?template=challenge-a-reading.md).
+One condition keeps this useful: a challenge must give a concrete case. The facts, the
+answer the rule gives, the answer the source gives, and the words of the source that say
+so.
+
+Every challenge is logged, whether it leads to a change or not. If it shows a fault, the
+rule is fixed and your case joins its worked examples for good. If the rule stands, the
+record says why. An honest attempt that finds nothing is worth logging too, with the cases
+that were tried.
 
 ### Rules worth doing next
 
