@@ -1,4 +1,6 @@
-# UK rules, written so a machine can check them
+# The Rules
+
+**UK rules, written so a machine can check them.**
 
 An open library of UK rules. Each one is written as a small program, with statements about
 that program proved by machine, and built into a plain JavaScript file anyone can run.
@@ -105,10 +107,13 @@ its source.
 | Track | Proved | Wanted |
 |---|---|---|
 | Benefits | 1 | 2 |
-| Tax on buying a home | 0 | 1 |
-| Planning | 0 | 2 |
+| Tax | 0 | 3 |
+| Planning | 0 | 5 |
+| Renting | 0 | 2 |
 | Education | 0 | 2 |
-| Pay and work | 0 | 4 |
+| Pay and work | 0 | 5 |
+| Councils | 0 | 2 |
+| Money and consumer rights | 0 | 4 |
 | Buying for the public | 0 | 1 |
 | Travel and trade | 0 | 3 |
 | Copyright | 1 | 0 |

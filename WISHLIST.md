@@ -16,7 +16,8 @@ argue with it.
 **What the figures mean.** Each figure shows the size of the system a rule governs. None is
 a forecast of savings. A proved rule catches a rule being worked out wrongly; it does not
 supply missing facts or settle a question of judgement. Every figure was read on the page
-linked, on 8 December 2026.
+linked, on 8 December 2026. An entry with no Scale line is one where we have not yet read an
+official figure.
 
 **What is deliberately missing.** No rates, thresholds or amounts appear below. They change,
 often every April, and whoever builds a rule must read them from the source on the day.
@@ -34,16 +35,19 @@ a set of regulations.
 | Track | Proved | Wanted |
 |---|---|---|
 | [Benefits](#benefits) | 1 | 2 |
-| [Tax on buying a home](#tax-on-buying-a-home) | 0 | 1 |
-| [Planning](#planning) | 0 | 2 |
+| [Tax](#tax) | 0 | 3 |
+| [Planning](#planning) | 0 | 5 |
+| [Renting](#renting) | 0 | 2 |
 | [Education](#education) | 0 | 2 |
-| [Pay and work](#pay-and-work) | 0 | 4 |
+| [Pay and work](#pay-and-work) | 0 | 5 |
+| [Councils](#councils) | 0 | 2 |
+| [Money and consumer rights](#money-and-consumer-rights) | 0 | 4 |
 | [Buying for the public](#buying-for-the-public) | 0 | 1 |
 | [Travel and trade](#travel-and-trade) | 0 | 3 |
 | [Copyright](#copyright) | 1 | 0 |
 
-More tracks are being checked against their sources and will be added: renting, councils,
-and money and consumer rights.
+Ten more were checked and left off for now, each for a stated reason: see
+[Looked at and left for now](#looked-at-and-left-for-now).
 
 ---
 
@@ -91,7 +95,7 @@ and money and consumer rights.
   housing costs and the additional amounts in Schedule I for a second piece.
 - **Size:** medium.
 
-## Tax on buying a home
+## Tax
 
 ### Stamp Duty Land Tax on a residential purchase
 
@@ -118,6 +122,41 @@ and money and consumer rights.
 - **Watch:** the thresholds changed on 1 April 2025 and the higher-rate surcharge on
   31 October 2024.
 - **Size:** medium.
+
+### The High Income Child Benefit Charge
+
+- **Where it is written:** Income Tax (Earnings and Pensions) Act 2003, sections
+  [681B](https://www.legislation.gov.uk/ukpga/2003/1/section/681B) to 681H.
+- **What it would settle:** the charge for a tax year, from adjusted net income and the
+  Child Benefit received, and which of two partners pays it.
+- **Already out there:** [HMRC's Child Benefit tax calculator](https://www.gov.uk/child-benefit-tax-calculator).
+- **Start with:** the amount of the charge ([section 681C](https://www.legislation.gov.uk/ukpga/2003/1/section/681C))
+  for one tax year, with adjusted net income as a fact supplied.
+- **Watch:** the threshold and the taper changed from the 2024 to 2025 tax year, so the
+  rule must take the tax year as one of its facts.
+- **Size:** small. A reference to test other calculators against.
+
+### Inheritance Tax: the bands, and the relief for farms and businesses
+
+- **Where it is written:** Inheritance Tax Act 1984:
+  [Schedule 1](https://www.legislation.gov.uk/ukpga/1984/51/schedule/1) (the rates),
+  [section 8D](https://www.legislation.gov.uk/ukpga/1984/51/section/8D) (the residence nil-rate band), and sections
+  [104](https://www.legislation.gov.uk/ukpga/1984/51/section/104) and [116](https://www.legislation.gov.uk/ukpga/1984/51/section/116) (business
+  and agricultural property), as amended by
+  [Schedule 12 to the Finance Act 2026](https://www.legislation.gov.uk/ukpga/2026/11/schedule/12).
+- **What it would settle:** the tax on an estate at death from its values: the nil-rate
+  band, the residence band and its taper, and how much business and agricultural property
+  is relieved in full.
+- **Already out there:** HMRC lists
+  [several Inheritance Tax tools](https://www.gov.uk/guidance/hmrc-tools-and-calculators).
+  We did not open them and do not know whether they cover the 2026 change.
+- **Start with:** the bands and the taper, then the relief allowance as a second piece.
+  Whether property counts as business or agricultural property is a judgement: take it as a
+  fact supplied.
+- **Watch:** the reliefs changed for transfers on or after 6 April 2026, and the bands are
+  frozen until the 2030 to 2031 tax year
+  ([Finance Act 2021, section 86](https://www.legislation.gov.uk/ukpga/2021/26/section/86)).
+- **Size:** large. Best taken as two or three pieces.
 
 ## Planning
 
@@ -162,6 +201,92 @@ and money and consumer rights.
 - **Watch:** the same letter says the government proposes to consult on changes for
   householders and self-builders. Check before you start.
 - **Size:** medium. A sequence of steps and dates, not sums.
+
+### Loft conversions and other roof changes
+
+- **Where it is written:** General Permitted Development Order 2015,
+  [Schedule 2, Part 1](https://www.legislation.gov.uk/uksi/2015/596/schedule/2/part/1), Classes B and C. England.
+- **What it would settle:** whether a roof extension or alteration is within the limits,
+  with the paragraph that decides it.
+- **Already out there:** the Planning Portal's
+  [volume calculators](https://www.planningportal.co.uk/services/professional-portal/volume-calculator),
+  which work out the cubic metres added and stop there, and its
+  [guidance on loft conversions](https://www.planningportal.co.uk/permission/common-projects/loft-conversion/planning-permission).
+- **Start with:** the limits in paragraph B.1 and the conditions in B.2, taking the volume
+  added and whether the house is on protected land as facts. Whether materials are of "a
+  similar appearance" is a judgement: take it as a fact supplied.
+- **Watch:** B.1 refers across to Class AA, which was amended in April 2026 (S.I. 2026/313).
+- **Size:** medium. It shares many of its facts with the rear extension above.
+
+### Outbuildings and garden rooms
+
+- **Where it is written:** the same Part, Class E. England.
+- **What it would settle:** whether a shed, garden room or other outbuilding is within the
+  limits on where it stands, how high it is and how much of the plot is covered.
+- **Already out there:** the Planning Portal's
+  [guidance on outbuildings](https://www.planningportal.co.uk/permission/common-projects/outbuildings/planning-permission).
+  We found no calculator for this class there or on GOV.UK.
+- **Start with:** the limits in paragraph E.1 and the extra limits on protected land in E.2
+  and E.3. Whether the building is "required for a purpose incidental to the enjoyment of
+  the dwellinghouse" is about use, not measurement: take it as a fact supplied.
+- **Size:** small to medium.
+
+### Biodiversity net gain: is this application exempt?
+
+- **Where it is written:** [Biodiversity Gain Requirements (Exemptions) Regulations 2024](https://www.legislation.gov.uk/uksi/2024/47).
+- **What it would settle:** from the date and kind of a planning application and the size
+  of the site, whether the biodiversity gain condition applies to it at all.
+- **Already out there:** GOV.UK sets out
+  [the exemptions in words](https://www.gov.uk/guidance/biodiversity-net-gain-exempt-developments).
+  Natural England's
+  [statutory metric tool](https://www.gov.uk/guidance/calculate-biodiversity-value-with-the-statutory-biodiversity-metric)
+  works out biodiversity value, which is a different question.
+- **Start with:** the exemptions that turn on dates, site area and the kind of application.
+  Whether a habitat is affected needs the metric: take it as a fact supplied.
+- **Watch:** the regulations were amended on 6 August 2026
+  ([S.I. 2026/790](https://www.legislation.gov.uk/uksi/2026/790)): an exemption by site area and one for temporary
+  development were added, and the self-build exemption ended for new applications. A
+  [consultation on a further exemption](https://www.gov.uk/government/consultations/biodiversity-net-gain-considering-a-targeted-exemption-for-brownfield-residential-development)
+  has closed. Expect more change.
+- **Size:** small.
+
+## Renting
+
+Renting law in England changed on 1 May 2026 and is still being brought into force in
+stages. Two rules here are steady enough to write; possession notices and deposit penalties
+are in [Looked at and left for now](#looked-at-and-left-for-now).
+
+### Does a shared house need a licence, and are its bedrooms big enough?
+
+- **Where it is written:** [Licensing of Houses in Multiple Occupation (Prescribed Description) (England) Order 2018](https://www.legislation.gov.uk/uksi/2018/221)
+  and paragraph 1A of [Schedule 4 to the Housing Act 2004](https://www.legislation.gov.uk/ukpga/2004/34/schedule/4).
+  England.
+- **What it would settle:** from the number of people and households and the kind of
+  building, whether the national licensing rule applies; and from each bedroom's floor area
+  and who sleeps in it, whether the room meets the minimum.
+- **Already out there:** none found on GOV.UK, which has guidance written for councils.
+- **Start with:** article 4 of the Order, taking the kind of building as a fact supplied,
+  then the room sizes.
+- **Watch:** a council can also require licences under local schemes of its own, which this
+  rule would not cover.
+- **Size:** small. A good first rule.
+
+### Tenant Fees Act 2019: which payments can be asked for
+
+- **Where it is written:** Tenant Fees Act 2019, [section 1](https://www.legislation.gov.uk/ukpga/2019/4/section/1),
+  [Schedule 1](https://www.legislation.gov.uk/ukpga/2019/4/schedule/1) (permitted payments) and
+  [Schedule 2](https://www.legislation.gov.uk/ukpga/2019/4/schedule/2) (holding deposits). England.
+- **What it would settle:** whether a payment a landlord or agent asks for is allowed, the
+  most that can be taken as a deposit or a holding deposit for a given rent, and when a
+  holding deposit must be repaid.
+- **Already out there:** GOV.UK has
+  [guidance](https://www.gov.uk/guidance/fees-you-can-charge-as-part-of-a-tenancy). We found
+  no checker on it.
+- **Start with:** the list in Schedule 1 and the two caps. "Reasonable" costs are a
+  judgement: take them as facts supplied.
+- **Watch:** Schedule 1 was amended from 1 May 2026 for some tenancies, and
+  legislation.gov.uk prints the old and new wording side by side.
+- **Size:** small to medium.
 
 ## Education
 
@@ -269,6 +394,109 @@ and money and consumer rights.
 - **Size:** small. A good first rule for learning the method, and a reference to test other
   calculators against.
 
+### Statutory Maternity Pay and Statutory Paternity Pay
+
+- **Where it is written:** Social Security Contributions and Benefits Act 1992,
+  [Part XII](https://www.legislation.gov.uk/ukpga/1992/4/part/XII) and [Part 12ZA](https://www.legislation.gov.uk/ukpga/1992/4/part/12ZA), and the
+  [Statutory Maternity Pay (General) Regulations 1986](https://www.legislation.gov.uk/uksi/1986/1960/contents).
+- **What it would settle:** whether an employee qualifies, from the qualifying week, the
+  length of employment and average earnings, and what is due each week.
+- **Already out there:** [GOV.UK's calculator for employers](https://www.gov.uk/maternity-paternity-calculator).
+- **Start with:** maternity pay for one employee on regular weekly pay. Adoption pay and
+  shared parental pay have their own Parts of the Act and can follow.
+- **Watch:** the flat weekly rate changes each April, and the Employment Rights Act 2025
+  changed the paternity pay rules in 2026.
+- **Size:** medium.
+
+## Councils
+
+Rules that every council in England applies for itself.
+
+### Council tax premiums on empty and second homes
+
+- **Where it is written:** Local Government Finance Act 1992, sections
+  [11B](https://www.legislation.gov.uk/ukpga/1992/14/section/11B) and [11C](https://www.legislation.gov.uk/ukpga/1992/14/section/11C), with the
+  exceptions in the
+  [Council Tax (Prescribed Classes of Dwellings) (England) Regulations 2003](https://www.legislation.gov.uk/uksi/2003/3011/contents)
+  as [amended in 2024](https://www.legislation.gov.uk/uksi/2024/1007). England.
+- **What it would settle:** whether a home can be charged a premium in a given year and the
+  most a council may charge, from how long it has been empty, whether it is furnished and
+  whether an exception applies.
+- **Already out there:** none found on GOV.UK.
+- **Start with:** the premium on empty homes in section 11B, including how short spells of
+  occupation are treated, then the exceptions. Whether a home is marketed "at a price that
+  is reasonable" is a judgement: take it as a fact supplied.
+- **Watch:** the Act sets only the most a council may charge. What a council does charge is
+  its own decision and is not part of the rule.
+- **Size:** medium.
+
+### Blue Badge: who qualifies without a further assessment
+
+- **Where it is written:** [Disabled Persons (Badges for Motor Vehicles) (England) Regulations 2000](https://www.legislation.gov.uk/uksi/2000/682),
+  regulation 4. England.
+- **What it would settle:** whether a person falls within one of the descriptions that turn
+  on a benefit, a score or a register, and so needs no further assessment.
+- **Already out there:** [GOV.UK's application service](https://www.gov.uk/apply-blue-badge)
+  checks eligibility as part of applying.
+- **Start with:** the descriptions in regulation 4(2) that depend on a benefit award or a
+  registration. Leave the one that needs an expert assessor.
+- **Watch:** read the scores from the regulation itself. The amendments we saw to
+  regulation 4 date from 2019.
+- **Size:** small. A good first rule.
+
+## Money and consumer rights
+
+### The price cap on high-cost short-term credit
+
+- **Where it is written:** the Financial Conduct Authority's Handbook,
+  [CONC 5A.2](https://handbook.fca.org.uk/handbook/conc5a/conc5as2). A regulator's rulebook,
+  not legislation.
+- **What it would settle:** whether the charges under a loan stay within the daily cap, the
+  cap on default charges and the cap on the total.
+- **Already out there:** none found in the Handbook pages or on GOV.UK.
+- **Start with:** one loan with no refinancing, taking as a fact that it counts as
+  high-cost short-term credit (the Handbook's Glossary defines that).
+- **Watch:** the FCA's page shows these rules as last updated on 2 January 2015.
+- **Size:** small. Nearly all arithmetic, and it would be the library's first rule from a
+  regulator's handbook.
+
+### Faulty goods: which remedy, and by when
+
+- **Where it is written:** Consumer Rights Act 2015, sections
+  [19](https://www.legislation.gov.uk/ukpga/2015/15/section/19) to [24](https://www.legislation.gov.uk/ukpga/2015/15/section/24).
+- **What it would settle:** on a given day after delivery, which remedy is open: rejecting
+  the goods for a refund, repair or replacement, or a price reduction or final rejection,
+  and how the days are counted.
+- **Already out there:** none found on GOV.UK.
+- **Start with:** the order of the remedies in section 19 and the time limit in
+  [section 22](https://www.legislation.gov.uk/ukpga/2015/15/section/22). Whether the goods are faulty at all is a
+  judgement: take it as a fact supplied.
+- **Size:** small.
+
+### Card purchases: is the card issuer liable too?
+
+- **Where it is written:** [Consumer Credit Act 1974, section 75](https://www.legislation.gov.uk/ukpga/1974/39/section/75).
+- **What it would settle:** whether section 75 applies to a purchase, from the cash price
+  of the item and the kind of credit used.
+- **Already out there:** none found on GOV.UK.
+- **Start with:** the exclusions in section 75(3). Whether the seller broke the contract is
+  a legal question: take it as a fact supplied.
+- **Watch:** the test is the price of the single item, not of the whole order.
+- **Size:** small.
+
+### Payments from water companies for missed service standards
+
+- **Where it is written:** [Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008](https://www.legislation.gov.uk/uksi/2008/594),
+  as [amended in 2025](https://www.legislation.gov.uk/uksi/2025/662/contents). England and Wales.
+- **What it would settle:** whether a payment is due and how much, for a missed
+  appointment, a late reply to a complaint or an interruption to supply.
+- **Already out there:** none found on GOV.UK. We could not open Ofwat's site to look
+  there.
+- **Start with:** appointments and complaints for a company in England.
+- **Watch:** since 2025 the rules for companies in England and in Wales differ, with
+  different amounts. We have not yet read the exceptions.
+- **Size:** medium.
+
 ## Buying for the public
 
 ### Procurement Act 2023: is a contract covered, which notices, and when it can be signed
@@ -344,3 +572,22 @@ and money and consumer rights.
 **Proved:** [how long copyright lasts](rules/cdpa_duration/) (section 12 of the Copyright,
 Designs and Patents Act 1988). Sound recordings, films, broadcasts and Crown copyright have
 their own sections and are open to anyone who wants them.
+
+## Looked at and left for now
+
+These were suggested and checked against their sources on 8 December 2026. Each was left
+off the list for the reason given. If you think a piece of one can be cut out cleanly,
+[say so in an issue](https://github.com/James-AdaptIntel/uk-proved-rules/issues/new?template=suggest-a-rule.md).
+
+| Rule | Where it is written | Why it was left |
+|---|---|---|
+| Notice periods and grounds for possession | [Housing Act 1988, section 8](https://www.legislation.gov.uk/ukpga/1988/50/section/8) and Schedule 2 | Changed on 1 May 2026 for private tenancies only, so the old and new versions apply side by side. [GOV.UK says](https://www.gov.uk/guidance/repossessing-your-privately-rented-property-after-1-may-2026) the changes reach social landlords from 2027 |
+| The penalty for an unprotected tenancy deposit | [Housing Act 2004, sections 213 to 215](https://www.legislation.gov.uk/ukpga/2004/34/section/214) | Changed on the same date, and the amount is a judge's choice within a range |
+| Keeper liability for private parking charges | [Protection of Freedoms Act 2012, Schedule 4](https://www.legislation.gov.uk/ukpga/2012/9/schedule/4) | A new [Private Parking Code of Practice](https://www.gov.uk/government/publications/private-parking-code-of-practice) is due on 21 December 2026. Worth another look after that |
+| The deposit protection limit | [PRA Rulebook, Depositor Protection](https://www.prarulebook.co.uk/pra-rules/depositor-protection) | The scheme has [its own checker](https://www.fscs.org.uk/check/check-your-money-is-protected/), and the PRA opened [a consultation on changes](https://www.bankofengland.co.uk/prudential-regulation/publication/2026/december/depositor-protection-and-further-fscs-related-policy-changes-consultation-paper) on 8 December 2026 |
+| Right to Buy discounts | Housing Act 1985, Part 5, and the [2024 Order on limits](https://www.legislation.gov.uk/uksi/2024/1073/contents) | We have read the discount rules but not the rules on who qualifies |
+| Reimbursement after push payment fraud | The Payment Systems Regulator's requirement and the Faster Payments rules | The main questions, such as gross negligence, are judgements, and the limit is set on [the regulator's website](https://www.psr.org.uk/information-for-consumers/app-fraud-reimbursement-protections/), not in the rules |
+| Free travel to school | [Education Act 1996, Schedule 35B](https://www.legislation.gov.uk/ukpga/1996/56/schedule/35B) | Most cases turn on what a child can reasonably be expected to do |
+| Homelessness: the prevention and relief duties | [Housing Act 1996, sections 189B](https://www.legislation.gov.uk/ukpga/1996/52/section/189B) and [195](https://www.legislation.gov.uk/ukpga/1996/52/section/195) | The time limits are simple. What starts and ends them is the council's judgement |
+| Charging for adult social care | [Care and Support (Charging and Assessment of Resources) Regulations 2014](https://www.legislation.gov.uk/uksi/2014/2672/contents) | The amounts are reset each April and key tests are judgements |
+| Commercial buildings to homes | General Permitted Development Order 2015, [Schedule 2, Part 3](https://www.legislation.gov.uk/uksi/2015/596/schedule/2/part/3), Class MA | Most of the decision is the council's prior approval |
