@@ -4,7 +4,7 @@
   "question": "For an authorised push payment scam claim over Faster Payments: is each payment within the reimbursement requirement at all, and is the claim rejected, or does it go on to be assessed? It tests whether the payer is a Consumer (a service user who is an individual, a microenterprise or a charity under the income limit), whether each payment is an FPS APP scam payment between relevant accounts, and whether it was made on or after 7 October 2024. Given the grounds app_scam_reimbursement found, it says whether the claim includes a reimbursable payment. It names the reason codes of the regulator's reporting standard that match each refusal.",
   "status": "proved",
   "reviewed_by": null,
-  "caution": "No payments lawyer or other specialist has checked this reading of the rules. Whether a payment was an APP scam, whether the payer authorised it, whether they control the account paid into, where an account is held, whether the payer takes part in Faster Payments, and the payer's staff and figures are facts and judgements you give it; it does not make them. Answer app_scam for whether the sending firm takes the payment as part of an APP scam claim to be assessed: a private civil dispute, the payer being party to the fraud and a dishonest claim are found in that assessment and given back as grounds, and the README's reading 11 says how the other reading would move the 13 months. It takes the grounds for refusing a payment from app_scam_reimbursement and does not work them out again. The reason codes come from a part of the regulator's reporting standard (Reporting Standard B) that had not come into effect when this was checked, and the standard does not say how a claim refused for several reasons is counted. A payment outside this requirement may still be refunded another way: as an unauthorised payment under the Payment Services Regulations 2017, voluntarily (for instance under the CRM Code, for payments before 7 October 2024), or after a complaint to the Financial Ombudsman Service. This rule says only whether the Faster Payments reimbursement requirement applies.",
+  "caution": "No payments lawyer or other specialist has checked this reading of the rules. Whether a payment was an APP scam, whether the payer authorised it, whether they control the account paid into, where an account is held, whether the payer takes part in Faster Payments, and the payer's staff and figures are facts and judgements you give it; it does not make them. Answer app_scam for whether the sending firm takes the payment as part of an APP scam claim to be assessed: a private civil dispute, the payer being party to the fraud and a dishonest claim are found in that assessment and given back as grounds, and on that reading a later payment found to be a civil dispute, or one the payer was party to the fraud in, is given to app_scam_reimbursement and can set the date from which the 13 months run; the README's reading 11 gives the other readings. It takes the grounds for refusing a payment from app_scam_reimbursement and does not work them out again. The reason codes come from a part of the regulator's reporting standard (Reporting Standard B) that had not come into effect when this was checked, and the standard does not say how a claim refused for several reasons is counted. A code says what a claim would be reported under, not that it must be reported: firms need not report issues unambiguously outside the requirement, and code vii for a failure the standard names no code for is this rule's reading. A payment outside this requirement may still be refunded another way: as an unauthorised payment under the Payment Services Regulations 2017, voluntarily (for instance under the CRM Code, for payments before 7 October 2024), or after a complaint to the Financial Ombudsman Service. This rule says only whether the Faster Payments reimbursement requirement applies.",
   "applies_in": "United Kingdom. Payments made over Faster Payments on or after 7 October 2024.",
   "sources": [
     {
@@ -87,7 +87,7 @@
           },
           "individual": {
             "type": "boolean",
-            "description": "The payer is an individual. An individual is a Consumer whatever their business."
+            "description": "The payer is an individual, holding the account in their own right (reading 3). An individual who is a service user is a Consumer whatever the size or kind of their business."
           },
           "enterprise": {
             "type": "object",
@@ -125,7 +125,7 @@
             "required": [
               "annual_income_pence"
             ],
-            "description": "Optional: give it only for a payer that is a charity as defined by the Charities Act 2011, the Charities and Trustee Investment (Scotland) Act 2005 or the Charities Act (Northern Ireland) 2008. It is a Consumer if its annual income is less than 1 million pounds.",
+            "description": "Optional: give it only for a payer that is a charity as defined by the Charities Act 2011, the Charities and Trustee Investment (Scotland) Act 2005 or the Charities Act (Northern Ireland) 2008. It is a Consumer if it is a service user and its annual income is less than 1 million pounds.",
             "properties": {
               "annual_income_pence": {
                 "type": "integer",
@@ -173,7 +173,7 @@
             },
             "app_scam": {
               "type": "boolean",
-              "description": "The payment was an APP scam by the definition: a person used a fraudulent or dishonest act or course of conduct to manipulate, deceive or persuade the payer into making it, and the recipient was not who the payer meant to pay, or it was not for the purpose they meant; and the payment went to the account named in the payer's payment order (rule 3.10(5)). A judgement for the sending firm: answer it for whether the firm takes the payment as part of an APP scam claim to be assessed. A private civil dispute, the payer being party to the fraud and a dishonest claim are found in that assessment and given as grounds for refusal instead."
+              "description": "A judgement for the sending firm: whether it takes the payment as part of an APP scam claim to be assessed (reading 11). That is: a person used a fraudulent or dishonest act or course of conduct to manipulate, deceive or persuade the payer into making it, and the recipient was not who the payer meant to pay, or it was not for the purpose they meant; and the payment went to the account named in the payer's payment order (rule 3.10(5)). A private civil dispute, the payer being party to the fraud and a dishonest claim are found in that assessment and given as grounds for refusal, not here. False for, say, a payment sent to the wrong account by the payer's own mistake, with no one deceiving them, or one the firm sent to an account other than the one in the payment order."
             },
             "sending_account": {
               "type": "object",
@@ -187,7 +187,7 @@
               "properties": {
                 "held_by_the_payer": {
                   "type": "boolean",
-                  "description": "The payer is a customer of the sending firm and holds this account with it (rule 3.10(1))."
+                  "description": "The payer is a customer of the sending firm and holds this account with it (rule 3.10(1)): the account is provided to the payer, with at least a record, for the payer, of the money passing in, out and through it. Without that record there is no relevant account, and the answer is false."
                 },
                 "held_in_the_uk": {
                   "type": "boolean",
@@ -292,7 +292,7 @@
           "properties": {
             "in_scope": {
               "type": "boolean",
-              "description": "The payment is an FPS APP scam payment made on or after 7 October 2024 by a payer who is a Consumer: it fails none of the tests. Give only the payments in scope to app_scam_reimbursement."
+              "description": "The payment is taken to be an FPS APP scam payment (reading 11 says how app_scam is answered) made on or after 7 October 2024 by a payer who is a Consumer: it fails none of the tests. Give only the payments in scope to app_scam_reimbursement."
             },
             "outside_scope_because": {
               "type": "array",
@@ -337,7 +337,7 @@
                   "x"
                 ]
               },
-              "description": "The codes of the tests the payment failed and of its grounds, in the standard's order. The reason codes of metric 2.3 of the regulator's Compliance Data Reporting Standard, in its order: i before 7 October 2024; ii unlawful purpose; iii not Faster Payments; iv international; v civil dispute; vi not a Consumer; vii not an APP scam: not authorised, not an APP scam, from an account the payer does not hold, into an account the payer controls, or from or into an account that is not a relevant account because of the firm that provided it or because it is not provided to a service user; viii consumer standard of caution; ix reported late; x first-party fraud. Every failure gives at least one code. The codes belong to Reporting Standard B, which had not come into effect when this was checked."
+              "description": "The codes of the tests the payment failed and of its grounds, in the standard's order. The reason codes of metric 2.3 of the regulator's Compliance Data Reporting Standard, in its order: i before 7 October 2024; ii unlawful purpose; iii not Faster Payments; iv international; v civil dispute; vi not a Consumer; vii not an APP scam: not authorised, not an APP scam, from an account the payer does not hold, into an account the payer controls, from or into an account provided by a credit union, a municipal bank or a national savings bank, or into an account not provided to a service user (a payer who is not a service user is vi); viii consumer standard of caution; ix reported late; x first-party fraud. Every failure gives at least one code. A code says what a claim would be reported under, not that it must be reported. The codes belong to Reporting Standard B, which had not come into effect when this was checked."
             }
           }
         }
@@ -369,7 +369,7 @@
             "x"
           ]
         },
-        "description": "The codes of every payment of the claim, in the standard's order, when the claim is no_payment_in_scope or rejected; empty otherwise. The reason codes of metric 2.3 of the regulator's Compliance Data Reporting Standard, in its order: i before 7 October 2024; ii unlawful purpose; iii not Faster Payments; iv international; v civil dispute; vi not a Consumer; vii not an APP scam: not authorised, not an APP scam, from an account the payer does not hold, into an account the payer controls, or from or into an account that is not a relevant account because of the firm that provided it or because it is not provided to a service user; viii consumer standard of caution; ix reported late; x first-party fraud. Every failure gives at least one code. The codes belong to Reporting Standard B, which had not come into effect when this was checked."
+        "description": "The codes of every payment of the claim, in the standard's order, when the claim is no_payment_in_scope or rejected; empty otherwise. The reason codes of metric 2.3 of the regulator's Compliance Data Reporting Standard, in its order: i before 7 October 2024; ii unlawful purpose; iii not Faster Payments; iv international; v civil dispute; vi not a Consumer; vii not an APP scam: not authorised, not an APP scam, from an account the payer does not hold, into an account the payer controls, from or into an account provided by a credit union, a municipal bank or a national savings bank, or into an account not provided to a service user (a payer who is not a service user is vi); viii consumer standard of caution; ix reported late; x first-party fraud. Every failure gives at least one code. A code says what a claim would be reported under, not that it must be reported. The codes belong to Reporting Standard B, which had not come into effect when this was checked."
       }
     }
   },

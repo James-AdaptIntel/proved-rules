@@ -88,10 +88,11 @@ type Provider is Data:
 # provided by credit unions, municipal banks and national savings banks". Each part is a
 # test of its own below, except two. The third: an account a payment went from or to over
 # Faster Payments can send or receive payments using it, and a payment that did not go
-# over Faster Payments is outside scope already. The first, of the account paid from: it
-# is provided to the payer, who holds it, so it is provided to a service user exactly
-# when the payer is one, which is asked of the payer. Was the account provided by one of
-# the three?
+# over Faster Payments is outside scope already. The first, of the account paid from, has
+# two parts. That the account is provided to the payer, as an account with at least a
+# record, for the payer, of the money passing in, out and through it (PS25/5, question
+# 18), is asked with whether the payer holds it. That the one it is provided to is a
+# service user is asked of the payer. Was the account provided by one of the three?
 def excluded(provider: Provider) -> Bool:
   match provider:
     case CreditUnion{}:
@@ -124,7 +125,10 @@ type Grounds is Data:
 
 # One payment. fps: it was executed and settled through the Faster Payments Scheme.
 # in_uk: the sending firm executed it in the UK. authorised: the payer gave "their explicit
-# consent" to it. scam: it was an APP scam, by the definition, as the sending firm judged.
+# consent" to it. scam: the sending firm takes it as part of an APP scam claim to be
+# assessed: an APP scam by the definition, paid to the account in the payer's payment order
+# (rule 3.10(5)), with a civil dispute, the payer's part in the fraud and a dishonest claim
+# left to the grounds (reading 11).
 type Payment is Data:
   Payment{made: Date, fps: Bool, in_uk: Bool, authorised: Bool, scam: Bool, sending: Sending, receiving: Receiving, grounds: Grounds}
 
@@ -200,8 +204,10 @@ def both(a: Codes, b: Codes) -> Codes:
 # failure of the definition of an APP scam, of transferring funds "from the consumer's
 # relevant account to a relevant account not controlled by the consumer" that the consumer
 # authorised, and is (vii): a payment not authorised by the payer, not an APP scam, from an
-# account the payer does not hold, into an account the payer controls, or from or to an
-# account that is not a relevant account because of who provided it or to whom.
+# account the payer does not hold, into an account the payer controls, from or into an
+# account provided by one of the three excluded firms, or into an account not provided to a
+# service user. (That the account paid from is provided to a service user is asked of the
+# payer, and gives (vi).)
 def test_codes(t: Tests) -> Codes:
   match t:
     case Tests{not_consumer, before, not_fps, not_in_uk, not_authorised, not_scam, not_holder, s_not_uk, s_excluded, controlled, r_not_uk, r_not_user, r_excluded}:

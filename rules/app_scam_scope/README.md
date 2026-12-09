@@ -58,7 +58,7 @@ here; read them at the links.
   quoted only in short passages.
 - The regulator's
   [consolidated policy statement PS25/5](https://www.psr.org.uk/media/rhelv4op/ps25-5-app-scams-reimbursement-consolidated-policy-statement-may-2025.pdf)
-  (May 2025), chapter 3, paragraph 4.9 of chapter 4 on reporting, and its questions and
+  (May 2025), chapter 3, paragraphs 4.5 and 4.9 of chapter 4 on reporting, and its questions and
   answers in chapter 5;
   [policy statement PS23/3](https://www.psr.org.uk/media/iolpbw0u/ps23-3-app-fraud-reimbursement-policy-statement-final-june-2023.pdf)
   (June 2023), paragraphs 2.23 and 2.24 on scams in more than one step; its
@@ -86,7 +86,8 @@ here; read them at the links.
    each payment back to this rule, and it says whether the claim includes a reimbursable
    payment or is rejected.
 5. **Which reason codes?** Each way a payment can fail, here or in the reimbursement rule,
-   is matched to the reason code in metric 2.3 of the CDRS, where the CDRS names one.
+   is matched to a reason code in metric 2.3 of the CDRS. A failure of the definition of an
+   APP scam that has no code of its own is given code `vii` (readings 14 and 15).
 
 ## How to use it with the reimbursement rule
 
@@ -125,7 +126,7 @@ For each payment, all of these:
 | `through_faster_payments` | It was executed and settled through the Faster Payments Scheme |
 | `executed_in_the_uk` | The sending firm executed it in the UK |
 | `authorised_by_the_payer` | The payer gave their explicit consent to it, or to a series of payments it was part of |
-| `app_scam` | A person used "a fraudulent or dishonest act or course of conduct to manipulate, deceive or persuade" the payer into making it, and the recipient was not who the payer meant to pay, or it was not for the purpose they meant (the definition of an APP scam); and the payment went to the account named in the payer's payment order (rule 3.10(5)). A judgement for the sending firm: answer it for whether the firm takes the payment as part of an APP scam claim to be assessed, and give a civil dispute, the payer's part in the fraud and a dishonest claim as grounds (reading 11) |
+| `app_scam` | A judgement for the sending firm: whether it takes the payment as part of an APP scam claim to be assessed (reading 11). That is: a person used "a fraudulent or dishonest act or course of conduct to manipulate, deceive or persuade" the payer into making it, and the recipient was not who the payer meant to pay, or it was not for the purpose they meant (the definition of an APP scam); and the payment went to the account named in the payer's payment order (rule 3.10(5)). A civil dispute, the payer's part in the fraud and a dishonest claim are found in that assessment and given as grounds, not here. It is `false` for, say, a payment sent to the wrong account by the payer's own mistake, with no one deceiving them, or one the firm sent to an account other than the one in the payment order |
 | `sending_account` | The account it was paid from: `{held_by_the_payer, held_in_the_uk, provided_by}` |
 | `receiving_account` | The account it was paid into: `{controlled_by_the_payer, held_in_the_uk, provided_to_a_service_user, provided_by}` |
 | `grounds_for_refusal` | Optional, for a payment in scope only: the grounds `app_scam_reimbursement` returned for it, `[]` if none. Give it for every payment in scope or for none |
@@ -134,7 +135,7 @@ And for each account:
 
 | Input | Meaning |
 |---|---|
-| `held_by_the_payer` | The payer is a customer of the sending firm and holds this account with it (rule 3.10(1)) |
+| `held_by_the_payer` | The payer is a customer of the sending firm and holds this account with it (rule 3.10(1)): the account is provided to the payer, with at least a record, for the payer, of the money passing in, out and through it. Without that record there is no relevant account (reading 4), and the answer is `false` |
 | `controlled_by_the_payer` | The payer can access this account and make payments from it. Being in their name is not enough (the definition of an account controlled by the consumer) |
 | `held_in_the_uk` | The account is held in the UK: Great Britain and Northern Ireland, not the Channel Islands or the Isle of Man. A virtual account with a UK sort code and account number can be, wherever its holder lives (reading 6) |
 | `provided_to_a_service_user` | The account paid into only. It is provided to someone who is not a participant in Faster Payments. An account provided to a payment firm, such as a money remittance firm, by an indirect access provider is not, and there is no relevant account without at least a record, for each customer, of the money passing through it (reading 4) |
@@ -171,6 +172,12 @@ here. Every way a payment can fail gives at least one:
 | `ix` | "Time limit for FPS APP scam claims (13 months)" | The ground `reported_late` |
 | `x` | "First-party fraud" | The grounds `party_to_the_fraud` and `claiming_dishonestly` |
 
+A code says what a claim would be reported under, not that it must be reported. Metric
+2.3 counts claims "deemed ‘in-scope’ for assessment", and PS25/5 says firms need not report
+"issues reported by consumers which are unambiguously not in scope of the APP scams
+reimbursement requirement". Code `vii` for a failure the CDRS names no code for is this
+rule's reading (readings 14 and 15).
+
 **The codes are listed in the CDRS, but the part of it that asks for them had not come into
 effect when this was checked.** The CDRS marks metric 2.3 for reporting standard B only.
 Standard A, under which the sending firm reports, has the number and value of claims that
@@ -206,9 +213,10 @@ four kinds of firm, and ten particular claims). In plain words:
 - A charity with income under one million pounds is a Consumer; one with one million pounds
   or more is not a Consumer as a charity. Anything under one whole million is less than the
   limit, and exactly one million is not.
-- A payer who is none of the three is not a Consumer. Nor is a payer that is both an
-  enterprise and a charity and fails both tests: ten or more persons, or over two million
-  euros on both figures, with an income of one million pounds or more. The figures of an
+- A payer who is none of the three is not a Consumer. Nor is a payer that is not an
+  individual and is both an enterprise and a charity failing both tests: ten or more
+  persons, or over two million euros on both figures, with an income of one million pounds
+  or more. The figures of an
   enterprise the payer is not, and the income of a charity the payer is not, make no
   difference.
 
@@ -284,8 +292,9 @@ tested but not proved.
 ## What writing it down brought out
 
 - **A payment into a credit union account is not covered, on the words.** The definition of
-  a relevant account excludes accounts provided by credit unions, and rule 3.10 asks for a
-  relevant account at both ends. So a victim who sends money by Faster Payments from a bank
+  a relevant account excludes accounts provided by credit unions, municipal banks and
+  national savings banks, and rule 3.10 and SD20's own definitions ask for a relevant
+  account at both ends. So a victim who sends money by Faster Payments from a bank
   to a fraudster's credit union account is outside the requirement. See reading 4.
 - **The 13 months can be set by the wrong payment.** The reimbursement rule counts from the
   latest payment it is given. If a later payment to the payer's own account is given too,
@@ -344,12 +353,15 @@ tested but not proved.
      Payments, whether directly or indirectly, cannot also be a service user for the
      purposes of Specific Direction 20". So a firm that takes part in Faster Payments is not
      a Consumer, however small. SD20 also asks that a relevant account be "provided to a
-     service user"; for the account paid from, which the payer holds, that is the same
-     question, so it is asked once, of the payer. Another reading would ask it of the
-     account separately; it could differ only if the payer could hold an account that is
-     provided to someone else.
-   - **An individual is a Consumer with no test of size or purpose**, so a sole trader is
-     one whatever their business. The definition puts no condition on individuals. Another
+     service user". For the account paid from this is asked in two parts. That the
+     account is provided to the payer, with at least a record for the payer of the money
+     passing through it (the test reading 4 gives), is asked with `held_by_the_payer`. That
+     the one it is provided to is a service user is asked of the payer, once. Another
+     reading would ask the second part of the account as a test of its own; a payer who is
+     not a service user would then fail it too, and the payment would have code `vii` as
+     well as `vi`.
+   - **An individual is a Consumer with no test of size or purpose**, so a sole trader who
+     is a service user is one whatever their business. The definition puts no condition on individuals. Another
      reading would test an individual in business as an enterprise.
    - **"fewer than ten persons"**: nine is fewer; ten is not.
    - **"either an annual turnover or annual balance sheet total that does not exceed €2
@@ -390,8 +402,9 @@ tested but not proved.
    without saying more about the account paid into. A specialist should look at this
    consequence. The cases are among the worked examples.
 
-   Whether an account is provided to a service user is your fact. PS25/5 gives two tests
-   of it. A relevant account "cannot be an account provided to a Payment Service Provider,
+   Whether an account is provided to a service user is your fact: of the account paid
+   into, `provided_to_a_service_user`; of the account paid from, `held_by_the_payer` and
+   the payer's `service_user` (reading 2). PS25/5 gives two tests of it. A relevant account "cannot be an account provided to a Payment Service Provider,
    such as a money remittance firm, by an indirect access provider". And "There must be,
    at least, a unique record, for each consumer, of funds passing in, out, and through an
    account provided by a PSP. If this is not present, there is no 'relevant account'".
@@ -412,10 +425,11 @@ tested but not proved.
    and asks nothing more of the receiving firm. Where the payer or the recipient lives
    does not matter: "Our policy does not require that the sender or recipient of funds be
    physically domiciled in the UK to fall within its scope". A virtual account with a UK
-   sort code and account number, held in the recipient's name, is a relevant account
-   "regardless of where the recipient is domiciled", and one held in the sender's name
-   brings a payment from it into scope, though the sender, "wherever they are domiciled",
-   must still be a Consumer.
+   sort code and account number, issued by a firm in the UK and meeting the other tests of
+   a relevant account, can be one "regardless of where the recipient is domiciled" when it
+   is held in the recipient's name; one held in the sender's name can bring a payment from
+   it into scope, though the sender, "wherever they are domiciled", must still be a
+   Consumer.
 7. **Control is a test of what the payer can do with the account paid into, not of whose
    name it is in.** An account controlled by the consumer is "a relevant account that a
    consumer can access and make payments from. It is not sufficient for it to be in the
@@ -453,10 +467,11 @@ tested but not proved.
     repeat the tests.
 11. **`app_scam` asks whether the firm takes a payment as part of an APP scam claim to be
     assessed. A civil dispute, the payer being party to the fraud and a dishonest claim
-    are grounds found in that assessment.** All three could be called "not an APP scam":
-    PS25/5 says "Civil disputes do not meet our definition of an APP fraud as the consumer
-    has not been deceived", and the definition of an APP scam says "if the consumer is
-    party to the fraud or dishonesty, this is not an APP scam". But rule 3.11 tests them
+    are grounds found in that assessment.** The first two could each be called "not an APP
+    scam": PS25/5 says "Civil disputes do not meet our definition of an APP fraud as the
+    consumer has not been deceived", and the definition of an APP scam says "if the
+    consumer is party to the fraud or dishonesty, this is not an APP scam". A dishonest
+    claim is a fault of the claim, not of the payment, which can be a real APP scam. But rule 3.11 tests them
     of a payment that is already an FPS APP scam payment: it is reimbursable if, among
     other things, "the Victim is not party to the fraud" and "the Victim is not claiming
     for an amount which is the subject of a Private civil dispute". Those tests would have
@@ -467,12 +482,17 @@ tested but not proved.
     `app_scam_reimbursement`, whose grounds give codes `v` and `x`.
 
     The choice moves the 13 months. Rule 3.11 counts them from "the final FPS APP scam
-    payment of the claim". On rule 3.11's reading, a later payment found to be a civil
-    dispute is still an FPS APP scam payment, and can be the final one. On the
-    definition's reading, it is not an APP scam, is out of scope with code `vii`, and does
-    not set the limit. The texts do not settle which; a specialist should look at this.
-    Until then, answer as this reading says, and know that a payment the assessment finds
-    to be a civil dispute may move the date from which the 13 months run.
+    payment of the claim", and `app_scam_reimbursement` counts from the latest payment it
+    is given, whether or not that payment is reimbursable. On this reading a later payment
+    that the assessment finds to be a civil dispute, or one the payer was party to the
+    fraud in, is given to it and can be the final one, so an earlier payment reported more
+    than 13 months after it was made can be in time. On the definition's reading such a
+    payment is not an APP scam, is out of scope with code `vii`, and does not set the
+    limit: to take that reading, answer `app_scam: false` for it. A third reading would
+    report it under code `v` or `x`, as this rule does, and still not let it set the limit;
+    `app_scam_reimbursement` does not take that reading. The texts do not settle which; a
+    specialist should look at this. Until then, know that on this reading such a payment
+    may move the date from which the 13 months run.
 12. **Being party to the fraud and claiming dishonestly are both "First-party fraud".**
     The CDRS does not define the term. PS25/5 describes the exception "Where the consumer
     has acted fraudulently ('first-party fraud')". Another reading would report a payer who
@@ -504,7 +524,14 @@ tested but not proved.
     an issue that may be in the scope of the APP scams reimbursement requirement, PSPs must
     collate, retain and include it in the data reported to Pay.UK". Whether a payment into
     a credit union account is unambiguously out of scope is itself the question of reading
-    4, so this rule gives the code for when such a claim is reported.
+    4, so this rule gives the code for when such a claim is reported. Two more points bear
+    on it. Metric 2.3 counts claims "deemed ‘in-scope’ for assessment" (the CDRS), so
+    `vii` for these failures is this rule's reading, not a code the CDRS names for them.
+    And a credit union, a municipal bank or a national savings bank provides no relevant
+    accounts, so it is not a firm SD20 directs: it "applies to all PSPs participating in
+    the Faster Payments Scheme that provide relevant accounts". For a payment sent from an
+    account one of them provides, no firm reports under the CDRS at all, and the code is
+    only what such a claim would be given if it were reported.
 16. **Every code that applies is given, in the CDRS's order.** The CDRS does not say
     whether a claim is counted under one code or several, or which comes first.
 17. **A claim is rejected when it includes no reimbursable payment**, and its codes are
@@ -614,9 +641,9 @@ Lean, the third prints the worked examples. After changing `MODEL.bend`, run `./
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 34 cases worked by hand, at least one for each of the
+[`examples.json`](examples.json) has 35 cases worked by hand, at least one for each of the
 thirteen tests, each kind of excluded firm, each ground and each code. The sources give no
-worked example of these tests, so all 34 are invented claims. A few:
+worked example of these tests, so all 35 are invented claims. A few:
 
 | Case | Claim | Codes |
 |---|---|---|
@@ -628,6 +655,7 @@ worked example of these tests, so all 34 are invented claims. A few:
 | Into an account held in Jersey | `no_payment_in_scope` | `iv` |
 | Into an account at a credit union | `no_payment_in_scope` | `vii` |
 | A firm of ten that is also a charity with income of one million pounds | `no_payment_in_scope` | `vi` |
+| A firm of nine that is also a charity with income of two million pounds | `in_scope` | none |
 | Paid on 31 December 2023 and on 30 September 2024 | `no_payment_in_scope` | `i`, once for both payments |
 | Assessed: reported late, with a payment to the payer's own account | `rejected` | `vii`, `ix` |
 | Assessed: one payment refused, one reimbursable | `includes_reimbursable_payments` | none |
@@ -640,18 +668,20 @@ python3 mutation_check.py rules/app_scam_scope
 
 Run from the top of the library. The mistakes are listed in [`mistakes.py`](mistakes.py).
 
-Puts 40 deliberate mistakes into copies of the model (a payer who is not a service user
+Puts 46 deliberate mistakes into copies of the model (a payer who is not a service user
 let in, ten persons let in as a microenterprise, two million euros read as a limit to stay
 under, the cents over two million not looked at, one million pounds read as a limit to
-reach,
-an enterprise and a charity that each fail let in together, an earlier year not before the
-start, October counted from nought, a credit union, a municipal bank or a national savings
+reach, an enterprise's figures looked at for a payer that is not one, a charity tested as
+a charity only, an enterprise and a charity that each fail let in together, an earlier
+year not before the start, the year left out of the test for a day before October 2024,
+October counted from nought, a credit union, a municipal bank or a national savings
 bank not excluded, only the account paid from checked for an excluded firm, a payment to
-the payer's own account let in, two tests of the answer put in each other's places, a
-civil dispute given the code for an unlawful purpose, claiming dishonestly given no code, a
-code two payments share cancelled out, a payment outside scope made reimbursable, only the
+the payer's own account let in, the test of an account the payer controls turned round,
+two tests of the answer put in each other's places, a civil dispute given the code for an
+unlawful purpose, claiming dishonestly given no code, the second of two payments' code
+`vii` dropped, a code two payments share cancelled out, a payment outside scope made reimbursable, only the
 first payment looked at for scope, for being reimbursable or for its codes, and so on).
-All 40 are refused by the proofs **and** change at least one worked example. Refused means a proof as written no
+All 46 are refused by the proofs **and** change at least one worked example. Refused means a proof as written no
 longer checks against the changed model, at a place the checker names. Each mistake also
 names the claim it is said to make false, and the check shows that this claim's proof,
 checked on its own with only the proofs it rests on, is refused. That shows the proof
@@ -686,6 +716,6 @@ refuses what it should.
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 36 challenges: 35 changed, 1 held. To make one, see
+what came of it: 52 challenges: 51 changed, 1 held. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.

@@ -23,7 +23,7 @@ below, so they will not always match the files here.
 |---|---|---|
 | [`sources/`](sources/) | The rule's page, model, claims, rule.json, worked examples and wrapper against Pay.UK's rules, SD20, SR1, the CDRS, Pay.UK's compliance monitoring regime, PS25/5, PS23/3, the regulator's clarifications, roadmap and dashboard, sent in full | $1.41 |
 | [`code/`](code/) | The page, the model, the claims, the proofs, the wrapper, the tests, the planted mistakes, rule.json and the worked examples | $1.40, and $1.40 for a second run |
-| [`confirm/`](confirm/) | The files after the changes below, with this record of them, in three parts: the reading against Pay.UK's rules, SD20, the CDRS and PS25/5; the claims and the planted mistakes; and the wrapper, its description, the tests and the worked examples | CONFIRM_COST |
+| [`confirm/`](confirm/) | The files after the changes below, with this record of them, in three parts: the reading against Pay.UK's rules, SD20, the CDRS and PS25/5; the claims and the planted mistakes; and the wrapper, its description, the tests and the worked examples | $2.72 for the three |
 | [`first-code/`](first-code/) | The first version of the rule: the model, the claims and proofs, the wrapper, the tests, the worked examples and the planted mistakes (Gemini 4 Carbon) | $1.50 |
 
 **The code audit stopped at the reviewer's length limit, twice.** Gemini 4 Neon writes at
@@ -34,7 +34,8 @@ allowance, but the limit is the model's own, and the second reply, in
 `code/review-second-run.md`, stops part-way through its ninth finding too. The second reply
 finds most of what the first found, in another order, and adds three points: the
 start-date test's random days repeated (taken under 4 below), each payment's grounds were
-read twice (10) and the proof file was long (11). Both are kept as received. The confirming review was split so that each part could finish.
+read twice (10) and the proof file was long (11). Both are kept as received. The confirming review was split into three parts, each with
+only the files it needed, and each part finished.
 
 An earlier attempt at the review against the sources, with Gemini 4 Carbon through the
 library's review tool, spent its $1.55 allowance reasoning and returned nothing; two
@@ -153,7 +154,83 @@ Numbered as in the first reply; the second reply's own points come last.
 
 ## The confirming review: what was done with each finding
 
-CONFIRM_FINDINGS
+Each part was sent the files as changed and this record, and asked whether each finding in
+its scope was done as the record says, and what the changes got wrong or missed. Each
+folder under [`confirm/`](confirm/) holds that part's prompt and reply. The parts found
+earlier findings done, except where they say "in part" (findings 1 and 10 against the
+sources, and finding 8 of the code audit); what was left of those is in the findings
+below.
+
+**The reading against the sources** ([`confirm/reading/`](confirm/reading/), $0.89):
+
+1. **The record test was lost from the account paid from.** Right. When the account
+   paid from stopped being asked whether it is provided to a service user, PS25/5's test
+   that there be at least a record, for each consumer, of the money passing through it went
+   with it. Taken: it is asked with `held_by_the_payer`, and reading 2 says how the two parts
+   of "provided to a service user" are asked, with the other reading. No claim or answer
+   changes: a payment failing it is out of scope with code `vii` either way.
+2. **`rule.json` said an individual is a Consumer whatever their business.** Right: only an
+   individual who is a service user is. Corrected there, for the charity, and in the first
+   worked example's working.
+3. **An excluded sending firm is not a firm SD20 directs, and reports nothing.** Right,
+   and taken in part: code `vii` is kept, and reading 15 now quotes SD20 10.1 and says that
+   for such a payment no firm reports under the CDRS, so the code is only what such a claim
+   would be given if it were reported.
+4. **Reading 11 left out the payer party to the fraud, and a third reading.** Right.
+   Reading 11 now names both, says that `app_scam_reimbursement` counts the 13 months from
+   the latest payment it is given, gives a third reading (codes `v` and `x` without setting
+   the limit), says how to take the definition's reading instead, and separates a dishonest
+   claim, a fault of the claim, from the two that are faults of the payment. `app_scam` in
+   `rule.json` and on the page now begins with the question to answer, with two cases where
+   it is `false`; `in_scope` says the payment is taken to be an FPS APP scam payment; the
+   caution warns of the 13 months.
+5. **Step 5 still said "where the CDRS names one".** Right. Corrected.
+6. **Nothing said a code is not a duty to report.** Right. A paragraph under the codes
+   table, the caution and the descriptions of the codes now say that metric 2.3 counts
+   claims "deemed ‘in-scope’ for assessment", that firms need not report issues
+   unambiguously out of scope, and that `vii` for a failure the CDRS names no code for is
+   this rule's reading.
+7. **Smaller points.** Reading 6 on virtual accounts was stronger than PS25/5 (now "can
+   be", when the identifier is issued in the UK and the other tests are met); the list of
+   sources did not name paragraph 4.5; a finding under "What writing it down brought out"
+   named only credit unions. All corrected.
+
+**The claims and the planted mistakes** ([`confirm/claims/`](confirm/claims/), $0.96).
+The reviewer found that the ten claims on putting codes together, with the rest, leave no
+other way of combining them, and that every kind of payer is fixed by the claims.
+
+1. **One plain-words sentence was stronger than its claims.** Right: the sentence on a
+   payer that is both an enterprise and a charity failing both did not say the payer is
+   not an individual. Corrected.
+2. **Three plausible mistakes were not planted.** Right. Planted: an enterprise's or a
+   charity's figures looked at without asking whether the payer is one, the test of an
+   account the payer controls turned round, and the year left out of the test for a day
+   before October 2024. All caught.
+3. **Two planted mistakes were the review's own witnesses, not a person's mistakes.**
+   Right. Both are kept, with a comment saying why, and two a person would make are added:
+   the second payment's code `vii` dropped when two payments' codes are put together, and a
+   charity tested as a charity only, with a new worked example (a firm of nine that is also
+   a charity with an income of two million pounds, a Consumer as a microenterprise). All 46
+   planted mistakes are caught.
+
+**The wrapper, its description and the tests** ([`confirm/wrapper/`](confirm/wrapper/),
+$0.86). The reviewer worked by hand the nine worked examples that give code `vii` and the
+six new ones, and agreed with all of them.
+
+1. **`rule.json`'s description of code `vii` named an account paid from that is not
+   provided to a service user.** Right: a payer who is not a service user gives `vi`.
+   Corrected, with the model's comment.
+2. **Other facts than the grounds were still read more than once.** Right, so a getter
+   could pass one check and fail the next. Taken: each object's own facts are read once
+   into a plain copy, and a test shows eight getters each read exactly once.
+3. **Tests the record named were missing.** Right: seven and eight grounds, grounds that
+   are not a list where the other payment has none, the names every object has from
+   `Object.prototype`, and the kinds of payer in the coverage count. All added.
+4. **The message said no more than 7 grounds.** Right. It now says 6.
+5. **Lists were copied with `Array.from`, which walks them their own way.** Right. Taken:
+   copied slot by slot, with tests.
+6. **Smaller points.** A random day thrown away, a stale comment, and no test of running
+   through a link or importing from `node -e`. All corrected or added.
 
 ## The first review (Gemini 4 Carbon): what was done with each finding
 

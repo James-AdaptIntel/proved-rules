@@ -51,6 +51,26 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "a_million_or_more_is_not_less_than_1_million",
     ),
     (
+        "an enterprise's size tested without asking whether the payer is an enterprise",
+        "Bool.and(enterprise, microenterprise(persons, turnover, balance_sheet))",
+        "microenterprise(persons, turnover, balance_sheet)",
+        "the_figures_of_an_enterprise_the_payer_is_not_count_for_nothing",
+    ),
+    (
+        "a charity's income tested without asking whether the payer is a charity",
+        "Bool.and(charity, under_1_million(income))",
+        "under_1_million(income)",
+        "a_payer_who_is_none_of_the_three_is_not_a_consumer",
+    ),
+    (
+        "a charity tested as a charity only, never as an enterprise",
+        "Payer{service_user, individual, enterprise, persons, turnover, balance_sheet, charity, income}:\n      Bool.and(service_user, Bool.or(individual, Bool.or(Bool.and(enterprise, microenterprise(persons, turnover, balance_sheet)), Bool.and(charity, under_1_million(income)))))",
+        "Payer{service_user, individual, enterprise, persons, turnover, balance_sheet, +charity, income}:\n      Bool.and(service_user, Bool.or(individual, Bool.or(Bool.and(Bool.not(charity), Bool.and(enterprise, microenterprise(persons, turnover, balance_sheet))), Bool.and(charity, under_1_million(income)))))",
+        "fewer_than_ten_with_turnover_within_2_million_is_a_consumer",
+    ),
+    # Not a mistake a person would be likely to make: it is the case a review showed no claim
+    # refused, kept so that the claims added then are shown to refuse it.
+    (
         "an enterprise and a charity that each fail let in together",
         "Payer{service_user, individual, enterprise, persons, turnover, balance_sheet, charity, income}:\n      Bool.and(service_user, Bool.or(individual, Bool.or(Bool.and(enterprise, microenterprise(persons, turnover, balance_sheet)), Bool.and(charity, under_1_million(income)))))",
         "Payer{service_user, individual, +enterprise, persons, turnover, balance_sheet, +charity, income}:\n      Bool.and(service_user, Bool.or(individual, Bool.or(Bool.and(enterprise, microenterprise(persons, turnover, balance_sheet)), Bool.or(Bool.and(enterprise, charity), Bool.and(charity, under_1_million(income))))))",
@@ -74,6 +94,12 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "Nat.is_lt(day, 7n)",
         "Nat.is_lt(day, 8n)",
         "the_7th_of_october_2024_and_after_is_not_before_the_start",
+    ),
+    (
+        "the year left out of the test for a day before October 2024",
+        "Bool.and(Nat.is_eq(year, 2024n), Bool.or(Nat.is_lt(month, 10n),",
+        "Bool.and(True{}, Bool.or(Nat.is_lt(month, 10n),",
+        "a_day_in_a_later_year_is_not_before_the_start",
     ),
     # The accounts
     (
@@ -129,6 +155,12 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "excluded(s_provider), controlled, Bool.not(r_uk)",
         "excluded(s_provider), False{}, Bool.not(r_uk)",
         "a_payment_into_an_account_the_payer_controls_is_not_in_scope",
+    ),
+    (
+        "the test of an account the payer controls turned round",
+        "excluded(s_provider), controlled, Bool.not(r_uk)",
+        "excluded(s_provider), Bool.not(controlled), Bool.not(r_uk)",
+        "the_test_receiving_account_controlled_by_the_payer_is_its_fact",
     ),
     (
         "an account held outside the UK taken for one held in it",
@@ -197,6 +229,14 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "caution, late, dishonest",
         "code_x_is_given_exactly_for_party_to_the_fraud_or_claiming_dishonestly",
     ),
+    (
+        "the second payment's code vii dropped when two are put together",
+        "Bool.or(a7, b7)",
+        "a7",
+        "code_vii_of_two_together_is_code_vii_of_either",
+    ),
+    # Kept, like the enterprise and charity let in together, to show the claims added for a
+    # gap refuse it.
     (
         "a code given by two payments cancelled out",
         "case Codes{a1, a2, a3, a4, a5, a6, a7, a8, a9, a10}:\n      match b:\n        case Codes{b1, b2, b3, b4, b5, b6, b7, b8, b9, b10}:\n          Codes{Bool.or(a1, b1),",

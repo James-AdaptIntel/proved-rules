@@ -357,6 +357,166 @@
       "outcome": "changed",
       "done": "Taken in part. Three small lemmas, chained, replace the ladders, and PROOF.bend is about 330 lines shorter. The two relisting proofs are left as they are: both are written by one function of the generator, so they cannot drift apart.",
       "record": "reviews/README.md"
+    },
+    {
+      "id": 37,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "With the account paid from no longer asked whether it is provided to a service user, PS25/5's test that there be at least a record, for each consumer, of the money passing through an account was not asked of it, and reading 2 said the two questions could differ only in a case that does not arise.",
+      "outcome": "changed",
+      "done": "Right. The record test is now asked of the account paid from with held_by_the_payer: the account is provided to the payer, with at least such a record, and without it the answer is false. Reading 2 says the service-user part is asked of the payer and the record part with held_by_the_payer, and gives the other reading with what it would change (code vii as well as vi). The model's comment, rule.json and the input table say the same. No test or claim changes: a payment failing it is out of scope with code vii either way.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 38,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "rule.json said an individual is a Consumer whatever their business, and a charity under the limit is one, without the service-user test; the first worked example's working said the same.",
+      "outcome": "changed",
+      "done": "Right. Both descriptions, the reading and the working now say a service user.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 39,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "A credit union, a municipal bank or a national savings bank provides no relevant accounts, so it is not a firm SD20 directs and reports nothing under the CDRS; yet a payment sent from an account one of them provides is given code vii.",
+      "outcome": "changed",
+      "done": "Right, and taken in part. The code is kept, so that every failure has one. Reading 15 now quotes SD20 10.1 and says that for such a payment no firm reports under the CDRS at all, and the code is only what the claim would be given if it were reported.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 40,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "Reading 11 left the payer being party to the fraud out of its warning about the 13 months, presented two readings where there is a third, and grouped a dishonest claim with failures of the payment. rule.json and the model's comment did not say plainly how to answer app_scam or warn of the 13 months.",
+      "outcome": "changed",
+      "done": "Right. Reading 11 now names both, says app_scam_reimbursement counts from the latest payment it is given, gives the third reading (codes v and x without setting the limit), says how to take the definition's reading, and says a dishonest claim is a fault of the claim, not of the payment. app_scam's description in rule.json and the page now starts with the question to answer and gives two cases where it is false. in_scope says the payment is taken to be an FPS APP scam payment. The caution warns of the 13 months, and the model's comment follows reading 11.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 41,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "Step 5 of the page still said a failure is matched to a code where the CDRS names one, which the change to code vii had made untrue.",
+      "outcome": "changed",
+      "done": "Right. Corrected.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 42,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "Neither the page nor rule.json said that metric 2.3 counts claims deemed in scope for assessment, that firms need not report issues unambiguously outside the requirement, or that code vii for a failure the CDRS names no code for is this rule's reading.",
+      "outcome": "changed",
+      "done": "Right. A paragraph under the codes table, the caution and the descriptions of the codes now say so, each in the sources' words.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 43,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "Reading 6 said a virtual account with a UK sort code is a relevant account, more strongly than PS25/5, which asks also that its identifier be issued by a firm in the UK and that it meet the other tests; the list of sources did not name PS25/5's paragraph 4.5, which the page quotes; and the first finding of what writing it down brought out named only credit unions.",
+      "outcome": "changed",
+      "done": "Right. Reading 6 now says it can be one when it meets those tests; the sources list names paragraphs 4.5 and 4.9; the finding names all three firms and SD20's own definitions.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 44,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "The plain-words sentence for a payer that is both an enterprise and a charity failing both tests did not say the payer is not an individual, which both claims assume.",
+      "outcome": "changed",
+      "done": "Right. The sentence now says it.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 45,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "Three plausible mistakes were not planted: an enterprise's or a charity's figures looked at without asking whether the payer is one, the test of an account the payer controls turned round, and the year left out of the test for a day before October 2024.",
+      "outcome": "changed",
+      "done": "Right. All planted, each refused by the claim named and changing worked examples.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 46,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "Two of the planted mistakes added after the first review, an enterprise and a charity let in together and a shared code cancelled out, are not mistakes a person would make, but the cases the review used to show a gap.",
+      "outcome": "changed",
+      "done": "Right. Both are kept, with a comment saying why. Two that a person would make are added beside them: the second payment's code vii dropped when two payments' codes are put together, and a charity tested as a charity only. For the second a worked example is added, a firm of nine that is also a charity with an income of two million pounds, which is a Consumer as a microenterprise. All 46 planted mistakes are caught.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 47,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "rule.json's description of code vii said an account paid from that is not provided to a service user gives code vii, where a payer who is not a service user gives code vi.",
+      "outcome": "changed",
+      "done": "Right. The description now lists exactly what gives vii and says a payer who is not a service user is vi; the model's comment says the same.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 48,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "Facts other than the grounds were still read from the input several times, so a getter could pass one check and fail the next, or make the wrapper throw a TypeError.",
+      "outcome": "changed",
+      "done": "Right. Each object's own facts are now read once into a plain copy, and every check reads the copy. A test with getters for the payer, the payments, the enterprise, the charity, the date, both accounts and the persons employed, each good on the first read and bad after, shows the claim is answered from the first values and each getter is read exactly once.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 49,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "Some tests named by the record were missing or did not test what they meant to: seven grounds, null grounds where the other payment has none, the names every object has from Object.prototype, and the kinds of payer in the coverage count.",
+      "outcome": "changed",
+      "done": "Right. Each is added: seven grounds with before_7_october_2024 and with a repeat, eight grounds, grounds that are not a list where the other payment has none, toString, __proto__, constructor and hasOwnProperty as providers and as grounds, and counts of seven kinds of payer, each reached at least 20 times.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 50,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "For a list of more than seven grounds the wrapper said no more than 7, though the description says at most six and no list of seven can be taken.",
+      "outcome": "changed",
+      "done": "Right. The message now says no more than 6. A list of seven is still read, so that before_7_october_2024 or a repeat is named.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 51,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "The wrapper copied a list with Array.from, which walks it the list's own way, so a list of one could give a thousand and one payments.",
+      "outcome": "changed",
+      "done": "Right. Lists are now copied slot by slot, reading the length once and each own slot once. Tests: a list whose own way of being walked gives 1001 payments, one with none, and an array subclass with a slot only on its prototype.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 52,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "Smaller points: a random day computed and thrown away in the tests, a comment that no longer said what the test does, and no test of running the wrapper through a link or importing it from node -e.",
+      "outcome": "changed",
+      "done": "Right. The first two are corrected, and both command-line cases are tested.",
+      "record": "reviews/README.md"
     }
   ]
 }

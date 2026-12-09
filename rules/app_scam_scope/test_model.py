@@ -429,7 +429,7 @@ def _random_claim(rng: random.Random, grounds: bool | None = None) -> dict[str, 
         claim["payer"]["service_user"] = True
         claim["payer"]["individual"] = True
         claim["payments"] = [
-            {**_payment(_random_day(rng)), **{"made_on": _random_day(rng)}}
+            _payment(_random_day(rng))
             if rng.random() < 0.7
             else _random_payment(rng)
             for _ in claim["payments"]
@@ -456,9 +456,38 @@ def _hits(claims: list[dict[str, object]], entries: list[dict[str, object]]) -> 
     hits.update({f"sending {name}": 0 for name in PROVIDERS})
     hits.update({f"receiving {name}": 0 for name in PROVIDERS})
     hits.update({"service user": 0, "not a service user": 0})
+    hits.update({
+        key: 0
+        for key in (
+            "individual",
+            "microenterprise",
+            "enterprise that is not a microenterprise",
+            "charity under 1 million pounds",
+            "charity at or over 1 million pounds",
+            "enterprise and charity",
+            "neither individual, enterprise nor charity",
+        )
+    })
     for claim, entry in zip(claims, entries, strict=True):
         answer = entry["answer"]
-        hits["service user" if claim["payer"]["service_user"] else "not a service user"] += 1
+        payer = claim["payer"]
+        hits["service user" if payer["service_user"] else "not a service user"] += 1
+        enterprise = payer.get("enterprise")
+        charity = payer.get("charity")
+        hits["individual"] += bool(payer["individual"])
+        if enterprise is not None:
+            micro = enterprise["persons_employed"] < 10 and (
+                enterprise["annual_turnover_euro_cents"] <= TWO_MILLION_EURO_CENTS
+                or enterprise["annual_balance_sheet_euro_cents"] <= TWO_MILLION_EURO_CENTS
+            )
+            hits["microenterprise" if micro else "enterprise that is not a microenterprise"] += 1
+        if charity is not None:
+            small = charity["annual_income_pence"] < ONE_MILLION_POUNDS_PENCE
+            hits["charity under 1 million pounds" if small else "charity at or over 1 million pounds"] += 1
+        hits["enterprise and charity"] += enterprise is not None and charity is not None
+        hits["neither individual, enterprise nor charity"] += (
+            not payer["individual"] and enterprise is None and charity is None
+        )
         for code in answer["cdrs_reason_codes"]:
             hits[f"claim code {code}"] += 1
         for given, shown in zip(claim["payments"], answer["payments"], strict=True):
@@ -744,7 +773,7 @@ const claim = ([day, reported]) => ({
   }],
   excess_chosen_pence: 0, maximum_reimbursement_pence: 8500000, maximum_excess_pence: 10000,
 });
-// A pair the other rule refuses is answered with null, and left out of the comparison.
+// A pair the other rule refuses is answered with null. The test then asserts there is none.
 const before = pair => {
   try {
     return run(claim(pair)).payments[0].grounds_for_refusal.includes('before_7_october_2024');
@@ -884,6 +913,22 @@ def _spoilt() -> list[tuple[str, object, str]]:
         add(f"grounds {value!r}", _with(assessed, ["payments", 1, "grounds_for_refusal"], value), "must be a list")
     add("grounds null", _with(assessed, ["payments", 0, "grounds_for_refusal"], None), "must be a list")
     add("a ground twice", _with(assessed, ["payments", 0, "grounds_for_refusal"], ["reported_late", "reported_late"]), "twice")
+    six = list(GROUNDS)
+    for name, grounds, says in (
+        ("seven grounds with before_7_october_2024", [*six, "before_7_october_2024"], "cannot have found"),
+        ("seven grounds with one twice", [*six, "reported_late"], "twice"),
+        ("eight grounds", [*six, "reported_late", "party_to_the_fraud"], "no more than 6 grounds"),
+    ):
+        add(name, _with(assessed, ["payments", 0, "grounds_for_refusal"], grounds), says)
+    # The grounds of the first payment are checked as a list before the second payment's
+    # (which has no grounds at all) is looked at.
+    for value in (None, "reported_late"):
+        add(f"grounds {value!r} where the other payment has none", _with(good, ["payments", 0, "grounds_for_refusal"], value), "must be a list")
+    # Names that every object has, from Object.prototype, are not providers or grounds.
+    for name in ("toString", "__proto__", "constructor", "hasOwnProperty"):
+        add(f"sending provider {name}", _with(good, ["payments", 0, "sending_account", "provided_by"], name), "provided_by")
+        add(f"receiving provider {name}", _with(good, ["payments", 0, "receiving_account", "provided_by"], name), "provided_by")
+        add(f"ground {name}", _with(assessed, ["payments", 0, "grounds_for_refusal"], [name]), "not a ground")
     add("before the start as a ground", _with(assessed, ["payments", 0, "grounds_for_refusal"], ["before_7_october_2024"]), "before_7_october_2024")
     # Grounds on a payment not in scope.
     outside = _claim([_payment("2024-10-06", grounds_for_refusal=[])])
@@ -915,6 +960,8 @@ def test_the_wrapper_refuses_what_it_cannot_answer() -> None:
     for (name, _, says), entry in zip(cases, entries[1:], strict=True):
         assert set(entry) == {"refused"}, name
         assert says in entry["refused"], (name, entry["refused"])
+        # Only a RangeError comes back as a refusal; anything else would have stopped node.
+        assert not entry["refused"].startswith("other"), name
 
 
 def test_a_ground_is_refused_in_plain_words() -> None:
@@ -981,7 +1028,7 @@ def test_a_list_with_a_gap_is_refused() -> None:
     assert "no more than 1000" in too_many["refused"]
     assert thousand == "in_scope"
     assert "no more than 1000" in huge["refused"]
-    assert "no more than 7 grounds" in huge_grounds["refused"]
+    assert "no more than 6 grounds" in huge_grounds["refused"]
     for entry in (big_int, symbol):
         assert "must be the name of a ground, written as a string" in entry["refused"]
     assert "not in scope" in early["refused"]
@@ -999,6 +1046,109 @@ def test_a_list_with_a_gap_is_refused() -> None:
     assert changing_grounds["answer"]["claim"] == "includes_reimbursable_payments"
 
 
+_GETTERS = """
+import { run } from %(path)s;
+const payment = %(payment)s;
+const reads = {};
+// A fact that is read through a getter: the first reading gives the good value and every
+// later one the bad value. The reads are counted by name.
+const once = (object, key, good, bad) => {
+  reads[key] = 0;
+  Object.defineProperty(object, key, {
+    enumerable: true,
+    get() { return reads[key]++ === 0 ? good : bad; },
+  });
+  return object;
+};
+const enterprise = once({annual_turnover_euro_cents: 1, annual_balance_sheet_euro_cents: 1},
+  'persons_employed', 5, {not: 'a number'});
+const sending = {held_by_the_payer: true, held_in_the_uk: true, provided_by: 'another_firm'};
+const receiving = {controlled_by_the_payer: false, held_in_the_uk: true, provided_to_a_service_user: true, provided_by: 'another_firm'};
+const made = {...payment};
+for (const key of ['made_on', 'sending_account', 'receiving_account']) delete made[key];
+once(made, 'made_on', '2025-02-03', null);
+once(made, 'sending_account', sending, {extra: 1});
+once(made, 'receiving_account', receiving, {extra: 1});
+const payer = {service_user: true, individual: false};
+once(payer, 'enterprise', enterprise, null);
+once(payer, 'charity', {annual_income_pence: 5}, null);
+const claim = {};
+once(claim, 'payer', payer, null);
+once(claim, 'payments', [made], null);
+const outcome = () => { try { return {answer: run(claim)}; } catch (e) { return {refused: e instanceof RangeError ? e.message : 'other: ' + e}; } };
+const got = outcome();
+const plain = run({
+  payer: {service_user: true, individual: false,
+    enterprise: {persons_employed: 5, annual_turnover_euro_cents: 1, annual_balance_sheet_euro_cents: 1},
+    charity: {annual_income_pence: 5}},
+  payments: [payment],
+});
+process.stdout.write(JSON.stringify({got, plain, reads}));
+"""
+
+
+def test_a_fact_that_answers_differently_when_read_again_is_read_once() -> None:
+    """Every object's facts are read once into a copy. A claim whose payer, payments,
+    enterprise, charity, date, accounts and persons employed are getters that give a good
+    value the first time and a bad one afterwards is answered from the first values, and
+    each getter is read exactly once."""
+    path = json.dumps((MODEL_DIR / "run_model.mjs").as_uri())
+    code = _GETTERS % {"path": path, "payment": json.dumps(_payment())}
+    result = json.loads(_node(["--input-type=module", "-e", code], ""))
+    assert "answer" in result["got"], result["got"]
+    assert result["got"]["answer"] == result["plain"]
+    assert result["got"]["answer"]["payer_is_a_consumer"] is True
+    assert result["reads"] == {
+        key: 1
+        for key in (
+            "payer", "payments", "enterprise", "charity", "made_on", "sending_account",
+            "receiving_account", "persons_employed",
+        )
+    }
+
+
+_LISTS = """
+import { run } from %(path)s;
+const outcome = claim => { try { return {answer: run(claim)}; } catch (e) { return {refused: e instanceof RangeError ? e.message : 'other: ' + e}; } };
+const payment = %(payment)s;
+const payer = {service_user: true, individual: true};
+const walked = [payment];
+Object.defineProperty(walked, Symbol.iterator, {
+  value: function* () { for (let i = 0; i < 1001; i++) yield payment; },
+});
+const nothing = [payment];
+Object.defineProperty(nothing, Symbol.iterator, {value: null});
+class Sub extends Array {}
+Sub.prototype[1] = payment;
+const sub = new Sub(3);
+sub[0] = payment;
+sub[2] = payment;
+process.stdout.write(JSON.stringify([
+  outcome({payer, payments: walked}),
+  outcome({payer, payments: nothing}),
+  outcome({payer, payments: sub}),
+  Array.isArray(sub) && sub.length === 3 && !Object.hasOwn(sub, 1),
+]));
+"""
+
+
+def test_a_list_is_copied_slot_by_slot_and_never_walked() -> None:
+    """A list's own way of being walked is not used. A payments list of one whose
+    Symbol.iterator would give 1001 payments is answered with one, and one whose
+    Symbol.iterator is null is answered as normal. A list of three of an array subclass
+    whose middle slot is only on its prototype has a gap, and is refused."""
+    path = json.dumps((MODEL_DIR / "run_model.mjs").as_uri())
+    code = _LISTS % {"path": path, "payment": json.dumps(_payment())}
+    walked, nothing, sub, built = json.loads(_node(["--input-type=module", "-e", code], ""))
+    assert built is True
+    assert len(walked["answer"]["payments"]) == 1
+    assert nothing["answer"]["claim"] == "in_scope"
+    assert len(nothing["answer"]["payments"]) == 1
+    assert set(sub) == {"refused"}
+    assert not sub["refused"].startswith("other"), sub
+    assert "payments[1]" in sub["refused"] or "payment" in sub["refused"], sub
+
+
 def test_the_listing_reads_the_examples() -> None:
     """``node run_model.mjs examples.json`` gives one line for each worked case: the
     outcome of the claim, its codes and the case's name."""
@@ -1007,6 +1157,31 @@ def test_the_listing_reads_the_examples() -> None:
     assert len(lines) == len(doc["cases"])
     for line, case in zip(lines, doc["cases"], strict=True):
         assert line.endswith("\t" + case["name"])
+
+
+def test_the_listing_runs_through_a_link_to_the_wrapper(tmp_path: Path) -> None:
+    """Run through a symbolic link, ``node run_model.mjs examples.json`` still gives one
+    line for each worked case (the cases are counted from the file)."""
+    link = tmp_path / "run_model.mjs"
+    try:
+        link.symlink_to(MODEL_DIR / "run_model.mjs")
+    except OSError:
+        pytest.skip("symbolic links are not available here")
+    doc = json.loads(EXAMPLES.read_text())
+    lines = _node([str(link), str(EXAMPLES)], "").splitlines()
+    assert len(lines) == len(doc["cases"])
+    for line, case in zip(lines, doc["cases"], strict=True):
+        assert line.endswith("\t" + case["name"])
+
+
+def test_importing_the_wrapper_from_node_e_does_not_run_it() -> None:
+    """From ``node -e`` the first argument after the code is not a file. Node puts it in
+    process.argv[1], and the wrapper must see it is not the file being run, and so import
+    cleanly and not read it: it prints the type of ``run`` and exits 0."""
+    uri = json.dumps((MODEL_DIR / "run_model.mjs").as_uri())
+    code = f"import {{ run }} from {uri}; console.log(process.argv[1], typeof run);"
+    out = _node(["--input-type=module", "-e", code, "not-a-file"], "")
+    assert out.split() == ["not-a-file", "function"]
 
 
 def test_the_names_the_answer_prints_are_at_the_places_the_proofs_speak_of() -> None:

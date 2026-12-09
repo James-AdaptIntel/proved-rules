@@ -68,21 +68,35 @@ const only = (object, names, what) => {
   }
 };
 
-// Every fact the object must have is checked as it is read, so a missing one is named.
-// Only the object's own facts are read, never one it would take from elsewhere.
+// A copy of an object's own facts, each read from it once, after checking it has no others.
+// Everything after reads the copy, so a fact that answers differently each time it is read
+// cannot pass one check and fail the next. A fact it would take from elsewhere is not copied.
+const facts = (object, names, what) => {
+  only(object, names, what);
+  const copy = {};
+  for (const key of names) if (Object.hasOwn(object, key)) copy[key] = object[key];
+  return copy;
+};
+
+// Every fact the copy must have is checked as it is read, so a missing one is named.
 const given = (object, names, what) => {
   for (const key of names) {
     if (!Object.hasOwn(object, key) || object[key] === undefined) refuse(`${key} must be given for ${what}`);
   }
 };
 
-// A list of at most `most` entries. Its length is checked before it is copied, so a huge
-// list with gaps is refused at once. Array.from reads a gap as a missing entry, which is
-// then refused.
-const each = (value, name, most, things) => {
+// A list of at most `most` entries, copied slot by slot. Its length is read once and checked
+// before it is copied, so a huge list with gaps is refused at once. Only the list's own
+// slots are read, each once, and a gap is copied as a missing entry, which is then refused.
+// The list's own way of being walked, if it has one, is not used. `said` is the most the
+// message gives, when that is fewer than may be read.
+const each = (value, name, most, things, said = most) => {
   if (!Array.isArray(value)) refuse(`${name} must be a list`);
-  if (value.length > most) refuse(`${name} must list no more than ${most} ${things}`);
-  return Array.from(value);
+  const length = value.length;
+  if (length > most) refuse(`${name} must list no more than ${said} ${things}`);
+  const copy = [];
+  for (let i = 0; i < length; i++) copy.push(Object.hasOwn(value, i) ? value[i] : undefined);
+  return copy;
 };
 
 const list = xs => xs.reduceRight((tail, head) => ({ $: 'Con', head, tail }), { $: 'Nil' });
@@ -133,34 +147,34 @@ const provider = (value, name) => {
   return { $: PROVIDERS[value] };
 };
 
-const payerOf = input => {
-  only(input, PAYER, 'the payer');
+const payerOf = given_payer => {
+  const input = facts(given_payer, PAYER, 'the payer');
   given(input, ['service_user', 'individual'], 'the payer');
   const payer = {
     $: 'Payer',
     service_user: yesOrNo(input.service_user, 'payer.service_user'),
     individual: yesOrNo(input.individual, 'payer.individual'),
   };
-  if (!Object.hasOwn(input, 'enterprise') || input.enterprise === undefined) {
+  if (input.enterprise === undefined) {
     Object.assign(payer, { enterprise: false, persons: 0, turnover: NOTHING, balance_sheet: NOTHING });
   } else {
-    only(input.enterprise, ENTERPRISE, 'an enterprise');
-    given(input.enterprise, ENTERPRISE, 'an enterprise');
+    const e = facts(input.enterprise, ENTERPRISE, 'an enterprise');
+    given(e, ENTERPRISE, 'an enterprise');
     Object.assign(payer, {
       enterprise: true,
-      persons: whole(input.enterprise.persons_employed, 'payer.enterprise.persons_employed'),
-      turnover: millions(whole(input.enterprise.annual_turnover_euro_cents, 'payer.enterprise.annual_turnover_euro_cents')),
-      balance_sheet: millions(whole(input.enterprise.annual_balance_sheet_euro_cents, 'payer.enterprise.annual_balance_sheet_euro_cents')),
+      persons: whole(e.persons_employed, 'payer.enterprise.persons_employed'),
+      turnover: millions(whole(e.annual_turnover_euro_cents, 'payer.enterprise.annual_turnover_euro_cents')),
+      balance_sheet: millions(whole(e.annual_balance_sheet_euro_cents, 'payer.enterprise.annual_balance_sheet_euro_cents')),
     });
   }
-  if (!Object.hasOwn(input, 'charity') || input.charity === undefined) {
+  if (input.charity === undefined) {
     Object.assign(payer, { charity: false, income: NOTHING });
   } else {
-    only(input.charity, CHARITY, 'a charity');
-    given(input.charity, CHARITY, 'a charity');
+    const c = facts(input.charity, CHARITY, 'a charity');
+    given(c, CHARITY, 'a charity');
     Object.assign(payer, {
       charity: true,
-      income: millions(whole(input.charity.annual_income_pence, 'payer.charity.annual_income_pence')),
+      income: millions(whole(c.annual_income_pence, 'payer.charity.annual_income_pence')),
     });
   }
   return payer;
@@ -169,9 +183,12 @@ const payerOf = input => {
 const NO_GROUNDS = { $: 'Grounds', caution: false, party: false, dishonest: false, dispute: false, unlawful: false, late: false };
 
 // The grounds of one payment as the module takes them, from the list the reimbursement
-// rule gave. That rule gives at most seven: the six here and before_7_october_2024.
+// rule gave. That rule gives at most seven: the six here and before_7_october_2024. A list
+// of seven is read, so that before_7_october_2024 or a repeat is named; no list of more than
+// six can be taken, and the message says so.
 const groundsOf = (value, name) => {
-  const names = each(value, name, Object.keys(GROUNDS).length + 1, 'grounds');
+  const six = Object.keys(GROUNDS).length;
+  const names = each(value, name, six + 1, 'grounds', six);
   const grounds = { ...NO_GROUNDS };
   const seen = [];
   names.forEach((ground, i) => {
@@ -189,26 +206,26 @@ const groundsOf = (value, name) => {
   return grounds;
 };
 
-const paymentOf = (p, at) => {
-  only(p, PAYMENT, 'a payment');
+// A payment as the module takes it, and the grounds given for it, read once and kept to be
+// checked later.
+const paymentOf = (given_payment, at) => {
+  const p = facts(given_payment, PAYMENT, 'a payment');
   given(p, PAYMENT.filter(key => key !== 'grounds_for_refusal'), `${at}`);
   const made = date(p.made_on, `${at}.made_on`);
   const fps = yesOrNo(p.through_faster_payments, `${at}.through_faster_payments`);
   const inUk = yesOrNo(p.executed_in_the_uk, `${at}.executed_in_the_uk`);
   const authorised = yesOrNo(p.authorised_by_the_payer, `${at}.authorised_by_the_payer`);
   const scam = yesOrNo(p.app_scam, `${at}.app_scam`);
-  only(p.sending_account, SENDING, 'a sending account');
-  given(p.sending_account, SENDING, `${at}.sending_account`);
-  const s = p.sending_account;
+  const s = facts(p.sending_account, SENDING, 'a sending account');
+  given(s, SENDING, `${at}.sending_account`);
   const sending = {
     $: 'Sending',
     holder: yesOrNo(s.held_by_the_payer, `${at}.sending_account.held_by_the_payer`),
     uk: yesOrNo(s.held_in_the_uk, `${at}.sending_account.held_in_the_uk`),
     provider: provider(s.provided_by, `${at}.sending_account.provided_by`),
   };
-  only(p.receiving_account, RECEIVING, 'a receiving account');
-  given(p.receiving_account, RECEIVING, `${at}.receiving_account`);
-  const r = p.receiving_account;
+  const r = facts(p.receiving_account, RECEIVING, 'a receiving account');
+  given(r, RECEIVING, `${at}.receiving_account`);
   const receiving = {
     $: 'Receiving',
     controlled: yesOrNo(r.controlled_by_the_payer, `${at}.receiving_account.controlled_by_the_payer`),
@@ -216,26 +233,28 @@ const paymentOf = (p, at) => {
     service_user: yesOrNo(r.provided_to_a_service_user, `${at}.receiving_account.provided_to_a_service_user`),
     provider: provider(r.provided_by, `${at}.receiving_account.provided_by`),
   };
-  // The grounds are read later, once the payment is known to be in scope.
-  return { $: 'Payment', made, fps, in_uk: inUk, authorised, scam, sending, receiving, grounds: NO_GROUNDS };
+  // The grounds are checked later, once the payment is known to be in scope.
+  const payment = { $: 'Payment', made, fps, in_uk: inUk, authorised, scam, sending, receiving, grounds: NO_GROUNDS };
+  return { payment, grounds: p.grounds_for_refusal };
 };
 
 // The names of the fields of a module record that are true, in the module's order.
 const trueNames = record => Object.keys(record).filter(name => name !== '$' && record[name] === true);
 
-export function assess(input) {
-  only(input, CLAIM, 'a claim');
+export function assess(facts_given) {
+  const input = facts(facts_given, CLAIM, 'a claim');
   given(input, CLAIM, 'a claim');
   const payer = payerOf(input.payer);
   const consumer = model['consumer'](payer);
 
   const entries = each(input.payments, 'payments', MOST_PAYMENTS, 'payments');
   if (entries.length === 0) refuse('payments must list at least one payment');
-  const payments = entries.map((p, i) => paymentOf(p, `payments[${i}]`));
+  const read = entries.map((p, i) => paymentOf(p, `payments[${i}]`));
+  const payments = read.map(r => r.payment);
 
-  // Grounds belong to a payment in scope, and are given for every one of them or none.
-  // Each payment's grounds are read once, here, and must be a list.
-  const givenGrounds = entries.map(p => (Object.hasOwn(p, 'grounds_for_refusal') ? p.grounds_for_refusal : undefined));
+  // Grounds belong to a payment in scope, and are given for every one of them or none. Each
+  // payment's grounds were read once, with the payment, and must be a list.
+  const givenGrounds = read.map(r => r.grounds);
   const withGrounds = givenGrounds.map(g => g !== undefined);
   withGrounds.forEach((has, i) => {
     if (has && !Array.isArray(givenGrounds[i])) refuse(`payments[${i}].grounds_for_refusal must be a list`);

@@ -30,7 +30,7 @@
     {
       "name": "An individual pays a fraudster by Faster Payments",
       "source": "Pay.UK, FPS reimbursement rules, Schedule 4, version 4.0, rule 3.10 and the definition of an FPS APP scam payment; PSR Specific Direction 20 (July 2024), the definition of a consumer",
-      "working": "An individual is a Consumer whatever else is true of them. The payment on 3 March 2025 is after 7 October 2024, went by Faster Payments, was executed in the UK and authorised by the payer, and was an APP scam. Both accounts are held in the UK, provided to a service user and not by a credit union, municipal bank or national savings bank. The payer holds the sending account and does not control the receiving one. Every test is passed, so the payment is in scope. No grounds were given, so the claim goes on to be assessed and has no code.",
+      "working": "An individual who is a service user is a Consumer whatever else is true of them. The payment on 3 March 2025 is after 7 October 2024, went by Faster Payments, was executed in the UK and authorised by the payer, and was an APP scam. Both accounts are held in the UK, provided to a service user and not by a credit union, municipal bank or national savings bank. The payer holds the sending account and does not control the receiving one. Every test is passed, so the payment is in scope. No grounds were given, so the claim goes on to be assessed and has no code.",
       "payments": [
         {
           "made_on": "2025-03-03",
@@ -423,6 +423,55 @@
         },
         "charity": {
           "annual_income_pence": 50000000
+        }
+      },
+      "payments": [
+        {
+          "made_on": "2025-03-03",
+          "through_faster_payments": true,
+          "executed_in_the_uk": true,
+          "authorised_by_the_payer": true,
+          "app_scam": true,
+          "sending_account": {
+            "held_by_the_payer": true,
+            "held_in_the_uk": true,
+            "provided_by": "another_firm"
+          },
+          "receiving_account": {
+            "controlled_by_the_payer": false,
+            "held_in_the_uk": true,
+            "provided_to_a_service_user": true,
+            "provided_by": "another_firm"
+          }
+        }
+      ],
+      "expect": {
+        "payer_is_a_consumer": true,
+        "payments": [
+          {
+            "in_scope": true,
+            "outside_scope_because": [],
+            "cdrs_reason_codes": []
+          }
+        ],
+        "claim": "in_scope",
+        "cdrs_reason_codes": []
+      }
+    },
+    {
+      "name": "A firm of nine that is also a charity with income of two million pounds",
+      "source": "PSR Specific Direction 20 (July 2024), the definition of a consumer",
+      "working": "The payer is both an enterprise and a charity. Nine persons is fewer than ten and a turnover of 50,000 euros does not exceed two million euros, so it is a microenterprise. Its income of 200,000,000 pence is two million pounds, not less than one million, so it is not a charity within the definition, but any one of the three is enough: a Consumer, and the payment is in scope (reading 2).",
+      "payer": {
+        "service_user": true,
+        "individual": false,
+        "enterprise": {
+          "persons_employed": 9,
+          "annual_turnover_euro_cents": 5000000,
+          "annual_balance_sheet_euro_cents": 1000000
+        },
+        "charity": {
+          "annual_income_pence": 200000000
         }
       },
       "payments": [
