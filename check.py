@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -132,6 +133,69 @@ def challenge_record(rule: Path) -> tuple[bool, str]:
     return True, want
 
 
+def claim_counts(laws_text: str) -> tuple[int, int]:
+    # How many of a LAWS.bend's claims hold in every case, and how many are about a single
+    # case. A law with at least one variable (a `for +made: Nat` line) holds in every case;
+    # a law with none is about one case. A hypothesis (`for h: {...}`) is not a variable.
+    # A block runs from a `law` line to the next blank line or line at column 0, and neither
+    # `def` blocks nor comments hold claims.
+    every_case = single_case = 0
+    in_def = in_law = has_variable = False
+    for line in laws_text.splitlines():
+        stripped = line.strip()
+        if not stripped or not line[:1].isspace():
+            # A blank line or a line at column 0 ends the block that is open.
+            if in_law:
+                if has_variable:
+                    every_case += 1
+                else:
+                    single_case += 1
+                in_law = has_variable = False
+            in_def = bool(stripped) and line.startswith("def ")
+            in_law = bool(stripped) and re.match(r"law\s+[\w.]+\s*:", line) is not None
+        elif in_law and not in_def and not stripped.startswith("#"):
+            match = re.match(r"for\s+\+?[\w.]+\s*:\s*(\S)", stripped)
+            if match and match.group(1) != "{":
+                has_variable = True
+    if in_law:
+        if has_variable:
+            every_case += 1
+        else:
+            single_case += 1
+    return every_case, single_case
+
+
+def claims_text(general: int, cases: int) -> str:
+    return f"{general} for every case, {cases} single cases"
+
+
+def planted_mistakes(rule: Path) -> int:
+    # How many mistakes the rule's mutation_check.py plants: the length of its MUTANTS list.
+    spec = importlib.util.spec_from_file_location(f"{rule.name}_mutation_check", rule / "mutation_check.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return len(module.MUTANTS)
+
+
+def front_page_counts(rule: Path) -> tuple[bool, str]:
+    # The front page must give what the files hold: how many claims there are, which of them
+    # hold in every case and which are about a single case, how many worked examples the
+    # rule has and how many mistakes are planted.
+    general, single = claim_counts((rule / "LAWS.bend").read_text())
+    total = general + single
+    cases = len(json.loads((rule / "examples.json").read_text())["cases"])
+    planted = planted_mistakes(rule)
+    split = claims_text(general, single)
+    row = [line for line in (ROOT / "README.md").read_text().splitlines() if f"(rules/{rule.name}/)" in line]
+    want = f"{total} claims: {split}; {cases} worked examples; {planted} planted mistakes"
+    if not any(split in line and re.search(rf"\b{total} (?:formal )?claims\b", line)
+               and re.search(rf"\b{cases} worked examples\b", line)
+               and re.search(rf"\b{planted} planted mistakes\b", line) for line in row):
+        return False, (f'the front page row for this rule must give "{total} claims" (or "{total} formal claims"), '
+                       f'"{split}", "{cases} worked examples" and "{planted} planted mistakes"')
+    return True, want
+
+
 def module_is_current(rule: Path) -> tuple[bool, str]:
     module = f"{rule.name}.mjs"
     recorded = {}
@@ -194,11 +258,13 @@ def steps(rule: Path, verdict: bool) -> list[tuple[str, object]]:
          lambda: run([py, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(rule)], rule)),
         ("planted mistakes are all caught", lambda: run([py, "mutation_check.py"], rule)),
         ("challenge record", lambda: challenge_record(rule)),
+        ("front page counts", lambda: front_page_counts(rule)),
     ]
 
 
 def step_shows_tally(label: str, detail: str) -> bool:
-    return label.startswith(("planted mistakes", "challenge record", "rule description")) and bool(detail.strip())
+    prefixes = ("planted mistakes", "challenge record", "front page counts", "rule description")
+    return label.startswith(prefixes) and bool(detail.strip())
 
 
 def main() -> int:

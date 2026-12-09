@@ -311,6 +311,146 @@ def test_challenge_record_fails_when_the_rule_name_is_wrong(tmp_path, monkeypatc
     assert not ok
 
 
+# ---- front_page_counts ------------------------------------------------------------------
+
+LAWS_WITH_A_VARIABLE_AND_A_SINGLE_CASE = """\
+def helper(x: Nat) -> Bool:
+  # for x: Nat
+  match x:
+    case 1n:
+      True{}
+
+# law commented_out:
+#   for +x: Nat
+
+law with_two_variables:
+  for +made: Nat
+  for +available: +Maybe<Nat>
+  for h: {Nat.is_le(made, available) == True{} : Bool}
+  {made == available : Bool}
+
+law about_one_case:
+  {M.next(6n) == 0n : Nat}
+"""
+
+FRONT_LAWS = """\
+law first_every_case:
+  for +made: Nat
+  {made == made : Nat}
+
+law second_every_case:
+  for +made: Nat
+  for h: {made == made : Bool}
+  {made == made : Nat}
+
+law single_one:
+  {1n == 1n : Nat}
+
+law single_two:
+  {2n == 2n : Nat}
+
+law single_three:
+  {3n == 3n : Nat}
+"""
+
+
+def make_front_page(tmp_path, monkeypatch, laws_text, cases, row_text=None, planted=3):
+    rule = tmp_path / "rules" / "made_up"
+    rule.mkdir(parents=True)
+    (rule / "LAWS.bend").write_text(laws_text)
+    (rule / "examples.json").write_text(json.dumps({"cases": [{"case": n} for n in range(cases)]}))
+    (rule / "mutation_check.py").write_text(f"MUTANTS = {list(range(planted))!r}\n")
+    if row_text is None:
+        general, single = check.claim_counts(laws_text)
+        row_text = (f"{general + single} claims: {check.claims_text(general, single)}; {cases} worked examples, "
+                    f"{planted} planted mistakes all refused")
+    (tmp_path / "README.md").write_text(f"| [made up](rules/made_up/) | {row_text} |\n")
+    monkeypatch.setattr(check, "ROOT", tmp_path)
+    return rule
+
+
+def test_claim_counts_splits_claims_that_hold_in_every_case_from_single_cases():
+    # The def and the commented-out law hold no claim, whatever their lines say.
+    assert check.claim_counts(LAWS_WITH_A_VARIABLE_AND_A_SINGLE_CASE) == (1, 1)
+
+
+def test_claim_counts_treats_a_law_with_only_a_hypothesis_as_a_single_case():
+    text = "law hypothesis_only:\n  for h: {Nat.is_le(1n, 2n) == True{} : Bool}\n  {1n == 1n : Nat}\n"
+    assert check.claim_counts(text) == (0, 1)
+
+
+@pytest.mark.parametrize("rule", RULE_NAMES)
+def test_claim_counts_totals_the_law_blocks_of_a_real_rule(rule):
+    text = (ROOT / "rules" / rule / "LAWS.bend").read_text()
+    general, single = check.claim_counts(text)
+    laws = sum(1 for line in text.splitlines() if line.startswith("law "))
+    assert general + single == laws
+
+
+def test_front_page_counts_passes_and_returns_the_split(tmp_path, monkeypatch):
+    rule = make_front_page(tmp_path, monkeypatch, FRONT_LAWS, 4)
+    ok, message = check.front_page_counts(rule)
+    assert ok, message
+    assert message == "5 claims: 2 for every case, 3 single cases; 4 worked examples; 3 planted mistakes"
+
+
+def test_front_page_counts_fails_when_the_split_is_wrong(tmp_path, monkeypatch):
+    rule = make_front_page(tmp_path, monkeypatch, FRONT_LAWS, 4,
+                           row_text="5 claims: 3 for every case, 2 single cases; 4 worked examples, 3 planted mistakes")
+    ok, message = check.front_page_counts(rule)
+    assert not ok
+    assert "the front page row for this rule must give" in message
+    assert "2 for every case, 3 single cases" in message
+
+
+def test_front_page_counts_fails_when_the_total_is_wrong(tmp_path, monkeypatch):
+    # A number ending in the right digits must not do: 126 claims is not 26 claims.
+    laws = "".join(f"law single_{n}:\n  {{{n}n == {n}n : Nat}}\n\n" for n in range(26))
+    rule = make_front_page(tmp_path, monkeypatch, laws, 2,
+                           row_text="126 claims: 0 for every case, 26 single cases; 2 worked examples, "
+                                    "3 planted mistakes")
+    ok, message = check.front_page_counts(rule)
+    assert not ok
+    assert '"26 claims" (or "26 formal claims")' in message
+
+
+def test_front_page_counts_fails_when_the_number_of_worked_examples_is_wrong(tmp_path, monkeypatch):
+    rule = make_front_page(tmp_path, monkeypatch, FRONT_LAWS, 4,
+                           row_text="5 claims: 2 for every case, 3 single cases; 9 worked examples, 3 planted mistakes")
+    ok, message = check.front_page_counts(rule)
+    assert not ok
+    assert "4 worked examples" in message
+
+
+def test_front_page_counts_fails_when_the_number_of_planted_mistakes_is_wrong(tmp_path, monkeypatch):
+    # 13 planted mistakes on the page must not do for 3 in the file.
+    rule = make_front_page(tmp_path, monkeypatch, FRONT_LAWS, 4,
+                           row_text="5 claims: 2 for every case, 3 single cases; 4 worked examples, 13 planted mistakes")
+    ok, message = check.front_page_counts(rule)
+    assert not ok
+    assert "3 planted mistakes" in message
+
+
+def test_front_page_counts_accepts_formal_claims(tmp_path, monkeypatch):
+    rule = make_front_page(tmp_path, monkeypatch, FRONT_LAWS, 4,
+                           row_text="5 formal claims: 2 for every case, 3 single cases; 4 worked examples, "
+                                    "3 planted mistakes")
+    ok, message = check.front_page_counts(rule)
+    assert ok, message
+
+
+@pytest.mark.parametrize("rule", RULE_NAMES)
+def test_front_page_counts_passes_on_the_real_front_page(rule):
+    ok, message = check.front_page_counts(ROOT / "rules" / rule)
+    assert ok, message
+
+
+def test_the_front_page_total_of_planted_mistakes_is_the_sum_over_the_rules():
+    # The front page says of the planted mistakes "All N are" refused: N is every rule's count added up.
+    planted = sum(check.planted_mistakes(ROOT / "rules" / rule) for rule in RULE_NAMES)
+    assert f"All {planted} are." in (ROOT / "README.md").read_text()
+
+
 # ---- proofs_hold -------------------------------------------------------------------------
 
 
