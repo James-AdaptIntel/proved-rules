@@ -605,6 +605,88 @@ function $agrees(_actual_0, _ruled_0) {
   return $Nat_is_eq(_actual_0, _ruled_0);
 }
 
+function $maximum_left(_maximum_0, _paid_before_0, _excess_before_0) {
+  const _x_0 = nat_chk(_paid_before_0 + _excess_before_0);
+  return (_maximum_0 < _x_0 ? 0 : _maximum_0 - _x_0);
+}
+
+function $linked_to_victim(_reported_0, _payments_0, _maximum_0, _paid_before_0, _excess_before_0) {
+  return $required(true, $$maximum_left(_maximum_0, _paid_before_0, _excess_before_0), 0, 0, $$sent(_reported_0, _payments_0));
+}
+
+function $linked_over_maximum(_reported_0, _payments_0, _maximum_0, _paid_before_0, _excess_before_0) {
+  return $above_maximum($$maximum_left(_maximum_0, _paid_before_0, _excess_before_0), $$value(_reported_0, _payments_0));
+}
+
+function $linked_firms_owe(_reported_0, _payments_0, _maximum_0, _paid_before_0, _excess_before_0) {
+  return $owed(true, $$maximum_left(_maximum_0, _paid_before_0, _excess_before_0), 0, $$sent(_reported_0, _payments_0));
+}
+
+function $linked_firms_owe_in_all(_reported_0, _payments_0, _maximum_0, _paid_before_0, _excess_before_0) {
+  return $total($$linked_firms_owe(_reported_0, _payments_0, _maximum_0, _paid_before_0, _excess_before_0));
+}
+
+function $linked_sending_firm_bears(_reported_0, _payments_0, _maximum_0, _paid_before_0, _excess_before_0) {
+  return $borne(true, $$maximum_left(_maximum_0, _paid_before_0, _excess_before_0), 0, 0, $$sent(_reported_0, _payments_0));
+}
+
+function $paid_across(_reported_0, _payments_0, _maximum_0, _paid_before_0, _excess_before_0) {
+  const _x_0 = $$linked_to_victim(_reported_0, _payments_0, _maximum_0, _paid_before_0, _excess_before_0);
+  return nat_chk(_paid_before_0 + _x_0);
+}
+
+function $excess_on_a_linked_claim(_linked_0, _chosen_0) {
+  return $Bool_and(_linked_0, (0 < _chosen_0));
+}
+
+function $linked_excess_allowed(_chosen_0) {
+  return $excess_allowed(true, 0, _chosen_0);
+}
+
+function $linked_excess_refused(_chosen_0) {
+  return $excess_refused(true, 0, _chosen_0);
+}
+
+function $linked_excess_taken(_reported_0, _payments_0, _maximum_0, _paid_before_0, _excess_before_0) {
+  return $excess_off(true, $$maximum_left(_maximum_0, _paid_before_0, _excess_before_0), 0, 0, $$sent(_reported_0, _payments_0));
+}
+
+function $earlier_claims_over_the_maximum(_maximum_0, _paid_before_0, _excess_before_0) {
+  const _x_0 = nat_chk(_paid_before_0 + _excess_before_0);
+  return (_maximum_0 < _x_0);
+}
+
+function $earlier_excess_over_the_limit(_maximum_excess_0, _excess_before_0) {
+  return (_maximum_excess_0 < _excess_before_0);
+}
+
+function $returned_to_receiving(_paid_0, _recovered_0, _contribution_0) {
+  if (!_paid_0) {
+    return 0;
+  } else {
+    const _x_0 = $$Nat_div(_recovered_0, 2);
+    return (_x_0 < _contribution_0 ? _x_0 : _contribution_0);
+  }
+}
+
+function $returned_to_sending(_paid_0, _recovered_0, _required_0, _contribution_0) {
+  if (!_paid_0) {
+    return 0;
+  } else {
+    const _x_0 = $$returned_to_receiving(true, _recovered_0, _contribution_0);
+    const _x_1 = (_recovered_0 < _x_0 ? 0 : _recovered_0 - _x_0);
+    const _x_2 = (_required_0 < _contribution_0 ? 0 : _required_0 - _contribution_0);
+    return (_x_1 < _x_2 ? _x_1 : _x_2);
+  }
+}
+
+function $returned_to_victim(_paid_0, _recovered_0, _required_0, _contribution_0) {
+  const _x_0 = $$returned_to_receiving(_paid_0, _recovered_0, _contribution_0);
+  const _x_1 = (_recovered_0 < _x_0 ? 0 : _recovered_0 - _x_0);
+  const _x_2 = $$returned_to_sending(_paid_0, _recovered_0, _required_0, _contribution_0);
+  return (_x_1 < _x_2 ? 0 : _x_1 - _x_2);
+}
+
 function $Bool_and(_a_0, _b_0) {
   if (!_a_0) {
     return false;
@@ -703,7 +785,12 @@ const $$uncounted = $uncounted;
 const $$refused = $refused;
 const $$sent = $sent;
 const $$value = $value;
-const $$firms_owe = $firms_owe;export default {
+const $$firms_owe = $firms_owe;
+const $$maximum_left = $maximum_left;
+const $$linked_firms_owe = $linked_firms_owe;
+const $$linked_to_victim = $linked_to_victim;
+const $$returned_to_receiving = $returned_to_receiving;
+const $$returned_to_sending = $returned_to_sending;export default {
   "months": run_lib((a0,a1) => run_loop($months(nat_in(a0),nat_in(a1))), 2),
   "not_after": run_lib((a0,a1,a2,a3) => run_loop($not_after(nat_in(a0),nat_in(a1),nat_in(a2),nat_in(a3))), 4),
   "no_later": run_lib((a0,a1) => run_loop($no_later(a0,a1)), 2),
@@ -763,4 +850,20 @@ const $$firms_owe = $firms_owe;export default {
   "more_than": run_lib((a0,a1) => run_loop($more_than(nat_in(a0),nat_in(a1))), 2),
   "less_than": run_lib((a0,a1) => run_loop($less_than(nat_in(a0),nat_in(a1))), 2),
   "agrees": run_lib((a0,a1) => run_loop($agrees(nat_in(a0),nat_in(a1))), 2),
+  "maximum_left": run_lib((a0,a1,a2) => run_loop($maximum_left(nat_in(a0),nat_in(a1),nat_in(a2))), 3),
+  "linked_to_victim": run_lib((a0,a1,a2,a3,a4) => run_loop($linked_to_victim(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
+  "linked_over_maximum": run_lib((a0,a1,a2,a3,a4) => run_loop($linked_over_maximum(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
+  "linked_firms_owe": run_lib((a0,a1,a2,a3,a4) => run_loop($linked_firms_owe(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
+  "linked_firms_owe_in_all": run_lib((a0,a1,a2,a3,a4) => run_loop($linked_firms_owe_in_all(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
+  "linked_sending_firm_bears": run_lib((a0,a1,a2,a3,a4) => run_loop($linked_sending_firm_bears(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
+  "paid_across": run_lib((a0,a1,a2,a3,a4) => run_loop($paid_across(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
+  "excess_on_a_linked_claim": run_lib((a0,a1) => run_loop($excess_on_a_linked_claim(a0,nat_in(a1))), 2),
+  "linked_excess_allowed": run_lib((a0) => run_loop($linked_excess_allowed(nat_in(a0))), 1),
+  "linked_excess_refused": run_lib((a0) => run_loop($linked_excess_refused(nat_in(a0))), 1),
+  "linked_excess_taken": run_lib((a0,a1,a2,a3,a4) => run_loop($linked_excess_taken(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
+  "earlier_claims_over_the_maximum": run_lib((a0,a1,a2) => run_loop($earlier_claims_over_the_maximum(nat_in(a0),nat_in(a1),nat_in(a2))), 3),
+  "earlier_excess_over_the_limit": run_lib((a0,a1) => run_loop($earlier_excess_over_the_limit(nat_in(a0),nat_in(a1))), 2),
+  "returned_to_receiving": run_lib((a0,a1,a2) => run_loop($returned_to_receiving(a0,nat_in(a1),nat_in(a2))), 3),
+  "returned_to_sending": run_lib((a0,a1,a2,a3) => run_loop($returned_to_sending(a0,nat_in(a1),nat_in(a2),nat_in(a3))), 4),
+  "returned_to_victim": run_lib((a0,a1,a2,a3) => run_loop($returned_to_victim(a0,nat_in(a1),nat_in(a2),nat_in(a3))), 4),
 };

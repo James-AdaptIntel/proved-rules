@@ -998,6 +998,314 @@ law turning_two_firms_round_turns_their_contributions_round:
   {M.owed(barred, maximum, maximum_excess, joined(before, b <> a <> after))
     == swapped_after(before, M.owed(barred, maximum, maximum_excess, joined(before, a <> b <> after))) : +List<Nat>}
 
+# Linked claims, rule 4.4
+# -----------------------
+
+# What is paid on a claim and the excess taken from it are, together, its reimbursable
+# payments up to the maximum. That is what a claim uses of the one maximum.
+law what_is_paid_and_the_excess_taken_are_the_payments_up_to_the_maximum:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +maximum: Nat
+  for +maximum_excess: Nat
+  for +chosen: Nat
+  {Nat.add(M.to_victim(reported, payments, maximum, maximum_excess, chosen), M.excess_taken(reported, payments, maximum, maximum_excess, chosen))
+    == Nat.min(M.value(reported, payments), maximum) : Nat}
+
+# On a linked claim the victim is paid its reimbursable payments up to what is left of
+# the maximum. The excess the firm entered is not among the things M.linked_to_victim is
+# given, so no new excess is taken, whatever was entered and whoever the victim is.
+law a_linked_claim_is_paid_up_to_what_is_left_of_the_maximum_with_no_new_excess:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +maximum: Nat
+  for +paid_before: Nat
+  for +excess_before: Nat
+  {M.linked_to_victim(reported, payments, maximum, paid_before, excess_before)
+    == Nat.min(M.value(reported, payments), Nat.sub(maximum, Nat.add(paid_before, excess_before))) : Nat}
+
+# No excess is allowed on a linked claim, and none is taken, whatever was entered.
+law no_excess_is_allowed_on_a_linked_claim:
+  for +chosen: Nat
+  {M.linked_excess_allowed(chosen) == 0n : Nat}
+
+law no_excess_is_taken_on_a_linked_claim:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +maximum: Nat
+  for +paid_before: Nat
+  for +excess_before: Nat
+  {M.linked_excess_taken(reported, payments, maximum, paid_before, excess_before) == 0n : Nat}
+
+# An excess entered on a linked claim is not allowed, any of it ...
+law an_excess_entered_on_a_linked_claim_is_not_allowed_at_all:
+  for +chosen: Nat
+  {M.linked_excess_refused(chosen) == chosen : Nat}
+
+# ... and the answer says so ...
+law an_excess_entered_on_a_linked_claim_is_flagged:
+  for +chosen: Nat
+  {M.excess_on_a_linked_claim(True{}, 1n+chosen) == True{} : Bool}
+
+# ... but not where none was entered, or the claim is not linked to another.
+law a_linked_claim_with_no_excess_entered_is_not_flagged:
+  {M.excess_on_a_linked_claim(True{}, 0n) == False{} : Bool}
+
+law a_claim_that_is_not_linked_is_not_flagged:
+  for +chosen: Nat
+  {M.excess_on_a_linked_claim(False{}, chosen) == False{} : Bool}
+
+# "the maximum level of reimbursement will also apply across all linked claims": if the
+# earlier claims were within the maximum, then with this claim they still are ...
+law a_linked_claim_keeps_the_claims_within_the_one_maximum:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +maximum: Nat
+  for +paid_before: Nat
+  for +excess_before: Nat
+  for h: {Nat.is_le(Nat.add(paid_before, excess_before), maximum) == True{} : Bool}
+  {Nat.is_le(Nat.add(M.paid_across(reported, payments, maximum, paid_before, excess_before), excess_before), maximum) == True{} : Bool}
+
+# ... and exactly: what the claims have used of the maximum, this one included, is what
+# the earlier claims used and this claim's reimbursable payments, up to the one maximum.
+# So linked claims are paid as one claim holding all their payments would be.
+law linked_claims_are_paid_as_their_payments_together_up_to_one_maximum:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +maximum: Nat
+  for +paid_before: Nat
+  for +excess_before: Nat
+  for h: {Nat.is_le(Nat.add(paid_before, excess_before), maximum) == True{} : Bool}
+  {Nat.add(Nat.add(paid_before, excess_before), M.linked_to_victim(reported, payments, maximum, paid_before, excess_before))
+    == Nat.min(Nat.add(Nat.add(paid_before, excess_before), M.value(reported, payments)), maximum) : Nat}
+
+# Every penny of a linked claim's reimbursable payments is paid to the victim or is above
+# what is left of the maximum.
+law every_penny_of_a_linked_claim_is_paid_or_is_above_the_maximum:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +maximum: Nat
+  for +paid_before: Nat
+  for +excess_before: Nat
+  {Nat.add(M.linked_to_victim(reported, payments, maximum, paid_before, excess_before), M.linked_over_maximum(reported, payments, maximum, paid_before, excess_before))
+    == M.value(reported, payments) : Nat}
+
+# What the receiving firms share on a linked claim is what the victim is paid on it:
+# nothing is deducted for an excess the sending firm had no choice about.
+law on_a_linked_claim_the_firms_share_what_is_paid:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +maximum: Nat
+  for +paid_before: Nat
+  for +excess_before: Nat
+  {M.linked_firms_owe(reported, payments, maximum, paid_before, excess_before)
+    == M.contributions(M.linked_to_victim(reported, payments, maximum, paid_before, excess_before), M.value(reported, payments), M.sent(reported, payments)) : +List<Nat>}
+
+# On a linked claim too, the sending firm bears at least half ...
+law on_a_linked_claim_too_the_sending_firm_bears_at_least_half:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +maximum: Nat
+  for +paid_before: Nat
+  for +excess_before: Nat
+  {Nat.is_le(Nat.mul(2n, M.linked_firms_owe_in_all(reported, payments, maximum, paid_before, excess_before)),
+             M.linked_to_victim(reported, payments, maximum, paid_before, excess_before)) == True{} : Bool}
+
+# ... and what the firms owe and what it bears make the payment.
+law on_a_linked_claim_what_the_firms_owe_and_what_the_sending_firm_bears_make_the_payment:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +maximum: Nat
+  for +paid_before: Nat
+  for +excess_before: Nat
+  {Nat.add(M.linked_sending_firm_bears(reported, payments, maximum, paid_before, excess_before), M.linked_firms_owe_in_all(reported, payments, maximum, paid_before, excess_before))
+    == M.linked_to_victim(reported, payments, maximum, paid_before, excess_before) : Nat}
+
+# The figures given for the earlier claims: within the one maximum they are not flagged,
+# beyond it they are ...
+law earlier_claims_within_the_maximum_are_not_flagged:
+  for +maximum: Nat
+  for +paid_before: Nat
+  for +excess_before: Nat
+  for h: {Nat.is_le(Nat.add(paid_before, excess_before), maximum) == True{} : Bool}
+  {M.earlier_claims_over_the_maximum(maximum, paid_before, excess_before) == False{} : Bool}
+
+law earlier_claims_beyond_the_maximum_are_flagged:
+  for +maximum: Nat
+  for +paid_before: Nat
+  for +excess_before: Nat
+  for h: {Nat.is_le(Nat.add(paid_before, excess_before), maximum) == False{} : Bool}
+  {M.earlier_claims_over_the_maximum(maximum, paid_before, excess_before) == True{} : Bool}
+
+# ... and the same for the excess taken on them, against the maximum excess.
+law an_earlier_excess_within_the_maximum_excess_is_not_flagged:
+  for +maximum_excess: Nat
+  for +excess_before: Nat
+  for h: {Nat.is_le(excess_before, maximum_excess) == True{} : Bool}
+  {M.earlier_excess_over_the_limit(maximum_excess, excess_before) == False{} : Bool}
+
+law an_earlier_excess_beyond_the_maximum_excess_is_flagged:
+  for +maximum_excess: Nat
+  for +excess_before: Nat
+  for h: {Nat.is_le(excess_before, maximum_excess) == False{} : Bool}
+  {M.earlier_excess_over_the_limit(maximum_excess, excess_before) == True{} : Bool}
+
+# Any number of linked claims, one after another. Each is a day reported and a list of
+# payments.
+type Claim is Data:
+  Claim{reported: M.Date, payments: +List<M.Payment>}
+
+# What the victim has been paid across the linked claims once each of these further
+# claims has been added in turn, each working from the figures left by those before it.
+def paid_after(claims: +List<Claim>, +maximum: Nat, paid: Nat, +excess: Nat) -> Nat:
+  match claims:
+    case Nil{}:
+      paid
+    case c <> rest:
+      match c:
+        case Claim{reported, payments}:
+          paid_after(rest, maximum, M.paid_across(reported, payments, maximum, paid, excess), excess)
+
+# However many claims are linked, what the victim is paid across them and the one excess
+# never pass the one maximum.
+law however_many_claims_are_linked_they_stay_within_the_one_maximum:
+  for +claims: +List<Claim>
+  for +maximum: Nat
+  for +paid: Nat
+  for +excess: Nat
+  for h: {Nat.is_le(Nat.add(paid, excess), maximum) == True{} : Bool}
+  {Nat.is_le(Nat.add(paid_after(claims, maximum, paid, excess), excess), maximum) == True{} : Bool}
+
+# From the first claim on: take any first claim and any further claims linked to it. The
+# only excess across them is the one taken on the first claim, which is never more than
+# the maximum excess, and what is paid across them with that excess is within the maximum.
+law from_the_first_claim_on_linked_claims_stay_within_one_maximum:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +maximum: Nat
+  for +maximum_excess: Nat
+  for +chosen: Nat
+  for +claims: +List<Claim>
+  {Nat.is_le(Nat.add(paid_after(claims, maximum, M.to_victim(reported, payments, maximum, maximum_excess, chosen), M.excess_taken(reported, payments, maximum, maximum_excess, chosen)),
+                     M.excess_taken(reported, payments, maximum, maximum_excess, chosen)), maximum) == True{} : Bool}
+
+# Money recovered, rules 6.2 and 6.3
+# ----------------------------------
+
+# Rule 6.2: before the victim has been paid, all of it goes to the victim ...
+law before_the_victim_is_paid_all_that_is_recovered_goes_to_the_victim:
+  for +recovered: Nat
+  for +required: Nat
+  for +contribution: Nat
+  {M.returned_to_victim(False{}, recovered, required, contribution) == recovered : Nat}
+
+# ... and none to either firm.
+law before_the_victim_is_paid_nothing_goes_to_the_sending_firm:
+  for +recovered: Nat
+  for +required: Nat
+  for +contribution: Nat
+  {M.returned_to_sending(False{}, recovered, required, contribution) == 0n : Nat}
+
+law before_the_victim_is_paid_nothing_goes_to_the_receiving_firm:
+  for +recovered: Nat
+  for +contribution: Nat
+  {M.returned_to_receiving(False{}, recovered, contribution) == 0n : Nat}
+
+# Whenever it is recovered, every penny of it goes to one of the three, and no more than
+# was recovered.
+law nothing_recovered_is_lost_or_made:
+  for +paid: Bool
+  for +recovered: Nat
+  for +required: Nat
+  for +contribution: Nat
+  {Nat.add(M.returned_to_receiving(paid, recovered, contribution), Nat.add(M.returned_to_sending(paid, recovered, required, contribution), M.returned_to_victim(paid, recovered, required, contribution)))
+    == recovered : Nat}
+
+# Rule 6.3: "No party should receive back more funds than they paid out". The receiving
+# firm never gets back more than its contribution ...
+law the_receiving_firm_never_gets_back_more_than_it_paid:
+  for +paid: Bool
+  for +recovered: Nat
+  for +contribution: Nat
+  {Nat.is_le(M.returned_to_receiving(paid, recovered, contribution), contribution) == True{} : Bool}
+
+# ... nor the sending firm more than it bore: what it paid the victim less the contribution.
+law the_sending_firm_never_gets_back_more_than_it_bore:
+  for +paid: Bool
+  for +recovered: Nat
+  for +required: Nat
+  for +contribution: Nat
+  {Nat.is_le(M.returned_to_sending(paid, recovered, required, contribution), Nat.sub(required, contribution)) == True{} : Bool}
+
+# After the victim and the contribution are paid: while what is recovered is no more than
+# twice the contribution, the receiving firm gets half of it, an odd penny dropped ...
+law while_half_is_within_its_contribution_the_receiving_firm_gets_half:
+  for +recovered: Nat
+  for +contribution: Nat
+  for h: {Nat.is_le(recovered, Nat.mul(2n, contribution)) == True{} : Bool}
+  {M.returned_to_receiving(True{}, recovered, contribution) == Nat.div(recovered, 2n) : Nat}
+
+# ... and from there on it has its contribution back in full.
+law beyond_that_the_receiving_firm_has_its_contribution_back:
+  for +recovered: Nat
+  for +contribution: Nat
+  for h: {Nat.is_le(Nat.mul(2n, contribution), recovered) == True{} : Bool}
+  {M.returned_to_receiving(True{}, recovered, contribution) == contribution : Nat}
+
+# Until all that the sending firm paid the victim has been recovered, the sending firm
+# gets the rest (the contribution being no more than half of what it paid, as it always
+# is) ...
+law until_all_that_was_paid_is_recovered_the_sending_firm_gets_the_rest:
+  for +recovered: Nat
+  for +required: Nat
+  for +contribution: Nat
+  for h1: {Nat.is_le(recovered, required) == True{} : Bool}
+  for h2: {Nat.is_le(Nat.mul(2n, contribution), required) == True{} : Bool}
+  {M.returned_to_sending(True{}, recovered, required, contribution) == Nat.sub(recovered, M.returned_to_receiving(True{}, recovered, contribution)) : Nat}
+
+# ... and nothing goes to the victim.
+law until_all_that_was_paid_is_recovered_nothing_goes_to_the_victim:
+  for +recovered: Nat
+  for +required: Nat
+  for +contribution: Nat
+  for h1: {Nat.is_le(recovered, required) == True{} : Bool}
+  for h2: {Nat.is_le(Nat.mul(2n, contribution), required) == True{} : Bool}
+  {M.returned_to_victim(True{}, recovered, required, contribution) == 0n : Nat}
+
+# Rule 6.3 in its own words: once all that was paid is recovered, the sending firm gets
+# what it paid the victim less the contribution (the receiving firm, its contribution,
+# as above) ...
+law once_all_that_was_paid_is_recovered_the_sending_firm_has_back_what_it_bore:
+  for +recovered: Nat
+  for +required: Nat
+  for +contribution: Nat
+  for +h1: {Nat.is_le(required, recovered) == True{} : Bool}
+  for h2: {Nat.is_le(Nat.mul(2n, contribution), required) == True{} : Bool}
+  {M.returned_to_sending(True{}, recovered, required, contribution) == Nat.sub(required, contribution) : Nat}
+
+# ... and "any remainder to the Victim".
+law and_the_remainder_goes_to_the_victim:
+  for +recovered: Nat
+  for +required: Nat
+  for +contribution: Nat
+  for +h1: {Nat.is_le(required, recovered) == True{} : Bool}
+  for +h2: {Nat.is_le(Nat.mul(2n, contribution), required) == True{} : Bool}
+  {M.returned_to_victim(True{}, recovered, required, contribution) == Nat.sub(recovered, required) : Nat}
+
+# For a claim: with what comes back, the victim never has more than the reimbursable
+# payments, so long as no more than those was recovered.
+law with_what_comes_back_the_victim_never_has_more_than_the_reimbursable_payments:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +maximum: Nat
+  for +maximum_excess: Nat
+  for +chosen: Nat
+  for +recovered: Nat
+  for h: {Nat.is_le(recovered, M.value(reported, payments)) == True{} : Bool}
+  {Nat.is_le(Nat.add(M.to_victim(reported, payments, maximum, maximum_excess, chosen),
+                     M.returned_to_victim(True{}, recovered, M.to_victim(reported, payments, maximum, maximum_excess, chosen), M.firms_owe_in_all(reported, payments, maximum, maximum_excess))),
+             M.value(reported, payments)) == True{} : Bool}
+
 # Worked cases
 # ------------
 
@@ -1156,3 +1464,53 @@ law material_impact_at_one_payment_saves_them_all:
 law the_grounds_for_one_payment_by_name:
   {M.payment_grounds(M.Date{2026n, 3n, 4n}, [M.Payment{M.Date{2024n, 10n, 6n}, 20n, 0n, M.Found{False{}, False{}, False{}, True{}, False{}, False{}, False{}, False{}}}])
     == [M.Grounds{False{}, False{}, False{}, True{}, False{}, True{}, True{}}] : +List<M.Grounds>}
+
+# Linked claims. A first claim of 84,000 pounds with the 100 pound excess: 83,900 paid
+# and 100 taken. A linked claim of 2,000 pounds a month later is paid the 1,000 pounds
+# left of the maximum, and the receiving firm owes half of that.
+law a_linked_claim_is_paid_what_is_left_of_the_maximum:
+  {M.linked_to_victim(M.Date{2025n, 4n, 3n}, [clean(M.Date{2025n, 3n, 10n}, 40n, 0n)], 1700n, 1678n, 2n) == 20n : Nat}
+
+law the_receiving_firm_of_a_linked_claim_owes_half_of_what_is_paid_on_it:
+  {M.linked_firms_owe(M.Date{2025n, 4n, 3n}, [clean(M.Date{2025n, 3n, 10n}, 40n, 0n)], 1700n, 1678n, 2n) == [10n] : +List<Nat>}
+
+# A first claim of 50 pounds from which 50 pounds was taken as the excess, nothing paid.
+# A linked claim of 1,000 pounds is paid in full: no new excess.
+law a_claim_linked_to_one_smaller_than_the_excess_is_paid_in_full:
+  {M.linked_to_victim(M.Date{2025n, 4n, 3n}, [clean(M.Date{2025n, 3n, 10n}, 20n, 0n)], 1700n, 0n, 1n) == 20n : Nat}
+
+# A first claim of 50,000 pounds with the 100 pound excess, then two linked claims of
+# 20,000 pounds each: 49,900, then 20,000, then the 15,000 left. 84,900 in all.
+law three_linked_claims_are_paid_up_to_the_one_maximum:
+  {paid_after([Claim{M.Date{2025n, 4n, 3n}, [clean(M.Date{2025n, 3n, 10n}, 400n, 0n)]}, Claim{M.Date{2025n, 5n, 6n}, [clean(M.Date{2025n, 4n, 20n}, 400n, 1n)]}], 1700n, 998n, 2n) == 1698n : Nat}
+
+# Money recovered. What goes to the victim, to the sending firm and to the receiving firm.
+def returned(+paid: Bool, +recovered: Nat, +required: Nat, +contribution: Nat) -> +List<Nat>:
+  [M.returned_to_victim(paid, recovered, required, contribution), M.returned_to_sending(paid, recovered, required, contribution), M.returned_to_receiving(paid, recovered, contribution)]
+
+# The 1,000 pound scam with the 100 pound excess: 900 paid, the receiving firm paid 450.
+# All 1,000 pounds recovered: each firm has its 450 back and the victim the 100 pounds
+# that was taken as the excess (the regulator's example in PS23/3, paragraph 5.43).
+law everything_recovered_returns_the_excess_to_the_victim:
+  {returned(True{}, 20n, 18n, 9n) == [2n, 9n, 9n] : +List<Nat>}
+
+# Half of it recovered: 250 pounds to each firm, nothing to the victim.
+law half_recovered_is_shared_between_the_firms:
+  {returned(True{}, 10n, 18n, 9n) == [0n, 5n, 5n] : +List<Nat>}
+
+# 350 pounds recovered, in units that do not halve: the odd unit goes to the sending firm.
+law an_odd_amount_recovered_leaves_the_odd_unit_with_the_sending_firm:
+  {returned(True{}, 7n, 18n, 9n) == [0n, 4n, 3n] : +List<Nat>}
+
+# The same scam with no excess taken: 1,000 paid, the receiving firm paid 450, the sending
+# firm bore 550. With 950 pounds recovered the receiving firm has its 450 and the sending
+# firm 500; with all 1,000, the sending firm has its 550 and nothing is left over.
+law with_no_excess_taken_the_sending_firm_gets_what_the_receiving_firm_cannot:
+  {returned(True{}, 19n, 20n, 9n) == [0n, 10n, 9n] : +List<Nat>}
+
+law with_no_excess_taken_everything_recovered_goes_to_the_firms:
+  {returned(True{}, 20n, 20n, 9n) == [0n, 11n, 9n] : +List<Nat>}
+
+# Recovered before the victim was paid: all of it to the victim.
+law recovered_before_the_victim_is_paid:
+  {returned(False{}, 20n, 18n, 9n) == [20n, 0n, 0n] : +List<Nat>}

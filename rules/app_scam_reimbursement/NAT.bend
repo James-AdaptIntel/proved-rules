@@ -1246,3 +1246,226 @@ def Nat.le_not_eq_gives_lt(a, b, h1, h2):
       Empty.absurd({Nat.is_lt(1n+ap, 0n) == True{} : Bool}, Bool.false_is_not_true(h1))
     case 1n+ap 1n+bp:
       Nat.le_not_eq_gives_lt(ap, bp, h1, h2)
+
+# Facts for linked claims and for money recovered
+# -----------------------------------------------
+
+# (b + a) - b == a
+law Nat.sub_add_same:
+  for +b: Nat
+  for a: Nat
+  {Nat.sub(Nat.add(b, a), b) == a : Nat}
+
+def Nat.sub_add_same(b, a):
+  match b:
+    case 0n:
+      Nat.sub_zero(a)
+    case 1n+bp:
+      Nat.sub_add_same(bp, a)
+
+# a - a == 0
+law Nat.sub_same:
+  for +a: Nat
+  {Nat.sub(a, a) == 0n : Nat}
+
+def Nat.sub_same(a):
+  match a:
+    case 0n:
+      {==}
+    case 1n+p:
+      Nat.sub_same(p)
+
+# What is taken off and what is left make the whole, when there is enough to take it from.
+law Nat.add_then_sub:
+  for +x: Nat
+  for +t: Nat
+  for h: {Nat.is_le(t, x) == True{} : Bool}
+  {Nat.add(t, Nat.sub(x, t)) == x : Nat}
+
+def Nat.add_then_sub(x, t, h):
+  %Nat.min_when_ge(x, t, h) :
+    {Nat.add(_, Nat.sub(x, t)) == x : Nat}
+  Nat.min_add_sub(x, t)
+
+# (a + b) + c == (a + c) + b
+law Nat.add_right_swap:
+  for +a: Nat
+  for +b: Nat
+  for +c: Nat
+  {Nat.add(Nat.add(a, b), c) == Nat.add(Nat.add(a, c), b) : Nat}
+
+def Nat.add_right_swap(a, b, c):
+  match a:
+    case 0n:
+      Nat.add_comm(b, c)
+    case 1n+p:
+      Equal.cong(Nat, Nat, x => 1n+x, Nat.add(Nat.add(p, b), c), Nat.add(Nat.add(p, c), b), Nat.add_right_swap(p, b, c))
+
+# min(u + v, u + w) == u + min(v, w)
+law Nat.min_add_same:
+  for +u: Nat
+  for +v: Nat
+  for +w: Nat
+  {Nat.min(Nat.add(u, v), Nat.add(u, w)) == Nat.add(u, Nat.min(v, w)) : Nat}
+
+def Nat.min_add_same(u, v, w):
+  match u:
+    case 0n:
+      {==}
+    case 1n+p:
+      Equal.cong(Nat, Nat, x => 1n+x, Nat.min(Nat.add(p, v), Nat.add(p, w)), Nat.add(p, Nat.min(v, w)), Nat.min_add_same(p, v, w))
+
+# (r - c) - (q - c) == r - q, when c is within q.
+law Nat.sub_sub_cancel:
+  for +c: Nat
+  for +q: Nat
+  for +r: Nat
+  for h: {Nat.is_le(c, q) == True{} : Bool}
+  {Nat.sub(Nat.sub(r, c), Nat.sub(q, c)) == Nat.sub(r, q) : Nat}
+
+def Nat.sub_sub_cancel(c, q, r, h):
+  match c q r:
+    case 0n _ _:
+      %Equal.sym(Nat, Nat.sub(r, 0n), r, Nat.sub_zero(r)) :
+        {Nat.sub(_, Nat.sub(q, 0n)) == Nat.sub(r, q) : Nat}
+      %Equal.sym(Nat, Nat.sub(q, 0n), q, Nat.sub_zero(q)) :
+        {Nat.sub(r, _) == Nat.sub(r, q) : Nat}
+      {==}
+    case 1n+cp 0n _:
+      Empty.absurd({Nat.sub(Nat.sub(r, 1n+cp), 0n) == Nat.sub(r, 0n) : Nat}, Bool.false_is_not_true(h))
+    case 1n+cp 1n+qp 0n:
+      {==}
+    case 1n+cp 1n+qp 1n+rp:
+      Nat.sub_sub_cancel(cp, qp, rp, h)
+
+# Twice a number, written as a sum.
+law Nat.twice:
+  for +a: Nat
+  {Nat.mul(2n, a) == Nat.add(a, a) : Nat}
+
+def Nat.twice(a):
+  Equal.cong(Nat, Nat, x => Nat.add(a, x), Nat.add(a, 0n), a, Nat.add_zero_r(a))
+
+# A number is within twice itself.
+law Nat.le_twice:
+  for +a: Nat
+  {Nat.is_le(a, Nat.mul(2n, a)) == True{} : Bool}
+
+def Nat.le_twice(a):
+  Nat.le_add_right(a, a, Nat.add(a, 0n), Nat.le_refl(a))
+
+# Twice half a number is within the number ...
+law Nat.twice_half_le:
+  for +a: Nat
+  {Nat.is_le(Nat.mul(2n, Nat.div(a, 2n)), a) == True{} : Bool}
+
+def Nat.twice_half_le(a):
+  %Nat.mul_comm(Nat.div(a, 2n), 2n) :
+    {Nat.is_le(_, a) == True{} : Bool}
+  Nat.div_not_more(a, 1n)
+
+# ... so half a number is within the number.
+law Nat.half_le:
+  for +a: Nat
+  {Nat.is_le(Nat.div(a, 2n), a) == True{} : Bool}
+
+def Nat.half_le(a):
+  Nat.le_trans(Nat.div(a, 2n), Nat.mul(2n, Nat.div(a, 2n)), a, Nat.le_twice(Nat.div(a, 2n)), Nat.twice_half_le(a))
+
+# A number is less than twice one more than its half.
+law Nat.lt_twice_next_half:
+  for +a: Nat
+  {Nat.is_lt(a, Nat.mul(2n, 1n+Nat.div(a, 2n))) == True{} : Bool}
+
+def Nat.lt_twice_next_half(a):
+  %Nat.mul_comm(1n+Nat.div(a, 2n), 2n) :
+    {Nat.is_lt(a, _) == True{} : Bool}
+  Nat.div_not_one_fewer(a, 1n)
+
+# If twice c is within a, then c is within half of a.
+law Nat.le_half.either:
+  for +b: Bool
+  for +c: Nat
+  for +a: Nat
+  for e: {Nat.is_le(c, Nat.div(a, 2n)) == b : Bool}
+  for h: {Nat.is_le(Nat.mul(2n, c), a) == True{} : Bool}
+  {b == True{} : Bool}
+
+def Nat.le_half.either(b, c, a, e, h):
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      Equal.trans(Bool, False{}, Nat.is_le(Nat.mul(2n, 1n+Nat.div(a, 2n)), a), True{},
+        Equal.sym(Bool, Nat.is_le(Nat.mul(2n, 1n+Nat.div(a, 2n)), a), False{},
+          Nat.lt_gives_not_le(a, Nat.mul(2n, 1n+Nat.div(a, 2n)), Nat.lt_twice_next_half(a))),
+        Nat.le_trans(Nat.mul(2n, 1n+Nat.div(a, 2n)), Nat.mul(2n, c), a,
+          Equal.trans(Bool, Nat.is_le(Nat.mul(2n, 1n+Nat.div(a, 2n)), Nat.mul(2n, c)), Nat.is_le(1n+Nat.div(a, 2n), c), True{},
+            Nat.le_cancel_mul(1n, 1n+Nat.div(a, 2n), c),
+            Equal.trans(Bool, Nat.is_le(1n+Nat.div(a, 2n), c), Nat.is_lt(Nat.div(a, 2n), c), True{},
+              Nat.lt_is_succ_le(Nat.div(a, 2n), c),
+              Nat.not_le_gives_lt(Nat.div(a, 2n), c, e))),
+          h))
+
+law Nat.le_half:
+  for +c: Nat
+  for +a: Nat
+  for h: {Nat.is_le(Nat.mul(2n, c), a) == True{} : Bool}
+  {Nat.is_le(c, Nat.div(a, 2n)) == True{} : Bool}
+
+def Nat.le_half(c, a, h):
+  Nat.le_half.either(Nat.is_le(c, Nat.div(a, 2n)), c, a, {==}, h)
+
+# If a is within twice c, then half of a is within c.
+law Nat.half_le_when:
+  for +a: Nat
+  for +c: Nat
+  for h: {Nat.is_le(a, Nat.mul(2n, c)) == True{} : Bool}
+  {Nat.is_le(Nat.div(a, 2n), c) == True{} : Bool}
+
+def Nat.half_le_when(a, c, h):
+  Equal.trans(Bool, Nat.is_le(Nat.div(a, 2n), c), Nat.is_le(Nat.mul(2n, Nat.div(a, 2n)), Nat.mul(2n, c)), True{},
+    Equal.sym(Bool, Nat.is_le(Nat.mul(2n, Nat.div(a, 2n)), Nat.mul(2n, c)), Nat.is_le(Nat.div(a, 2n), c), Nat.le_cancel_mul(1n, Nat.div(a, 2n), c)),
+    Nat.le_trans(Nat.mul(2n, Nat.div(a, 2n)), a, Nat.mul(2n, c), Nat.twice_half_le(a), h))
+
+# If a is within b + c, then a - b is within c.
+law Nat.sub_le_when:
+  for +a: Nat
+  for +b: Nat
+  for +c: Nat
+  for h: {Nat.is_le(a, Nat.add(b, c)) == True{} : Bool}
+  {Nat.is_le(Nat.sub(a, b), c) == True{} : Bool}
+
+def Nat.sub_le_when(a, b, c, h):
+  %Nat.sub_add_same(b, c) :
+    {Nat.is_le(Nat.sub(a, b), _) == True{} : Bool}
+  Nat.sub_le_mono(a, Nat.add(b, c), b, h)
+
+# A number is within its half and one more than its half.
+law Nat.le_half_and_next:
+  for +a: Nat
+  {Nat.is_le(a, Nat.add(Nat.div(a, 2n), 1n+Nat.div(a, 2n))) == True{} : Bool}
+
+def Nat.le_half_and_next(a):
+  %Nat.add_zero_r(Nat.div(a, 2n)) :
+    {Nat.is_le(a, Nat.add(Nat.div(a, 2n), 1n+_)) == True{} : Bool}
+  Equal.trans(Bool, Nat.is_le(1n+a, Nat.mul(2n, 1n+Nat.div(a, 2n))), Nat.is_lt(a, Nat.mul(2n, 1n+Nat.div(a, 2n))), True{},
+    Nat.lt_is_succ_le(a, Nat.mul(2n, 1n+Nat.div(a, 2n))),
+    Nat.lt_twice_next_half(a))
+
+# If half of a is less than c, then what is left of a after its half is within c.
+law Nat.rest_after_half:
+  for +a: Nat
+  for +c: Nat
+  for h: {Nat.is_lt(Nat.div(a, 2n), c) == True{} : Bool}
+  {Nat.is_le(Nat.sub(a, Nat.div(a, 2n)), c) == True{} : Bool}
+
+def Nat.rest_after_half(a, c, h):
+  Nat.sub_le_when(a, Nat.div(a, 2n), c,
+    Nat.le_trans(a, Nat.add(Nat.div(a, 2n), 1n+Nat.div(a, 2n)), Nat.add(Nat.div(a, 2n), c),
+      Nat.le_half_and_next(a),
+      Equal.trans(Bool, Nat.is_le(Nat.add(Nat.div(a, 2n), 1n+Nat.div(a, 2n)), Nat.add(Nat.div(a, 2n), c)), Nat.is_le(1n+Nat.div(a, 2n), c), True{},
+        Nat.le_cancel_add(Nat.div(a, 2n), 1n+Nat.div(a, 2n), c),
+        Equal.trans(Bool, Nat.is_le(1n+Nat.div(a, 2n), c), Nat.is_lt(Nat.div(a, 2n), c), True{},
+          Nat.lt_is_succ_le(Nat.div(a, 2n), c),
+          h))))

@@ -16,6 +16,10 @@
 // out. A firm testing its own figures may add what it used:
 //   paid_to_victim_pence, and
 //   claimed_from_receiving_firms_pence: [{receiving_firm, claimed_pence}, ...]
+// A claim linked to earlier claims for the same scam (rule 4.4) adds
+//   earlier_linked_claims: {required_reimbursement_pence, excess_taken_pence}
+// and money recovered from the payments (section 6) is given as
+//   recovered_funds: {amount_pence, when}
 // The answer is described in rule.json. Every figure and every yes or no in it comes from
 // the module. This file checks what it is given, gives each receiving firm a number in the
 // order the firms first appear, and lays the module's answers out, and does no working.
@@ -72,7 +76,12 @@ const array = xs => {
 const CLAIM = [
   'reported_on', 'payments', 'excess_chosen_pence', 'maximum_reimbursement_pence', 'maximum_excess_pence',
   'paid_to_victim_pence', 'claimed_from_receiving_firms_pence',
+  'earlier_linked_claims', 'recovered_funds',
 ];
+
+// When the money was recovered: rule 6.2 or rule 6.3.
+const BEFORE = 'before_the_victim_was_paid';
+const AFTER = 'after_the_victim_and_the_contribution_were_paid';
 
 const FOUND = [
   ['negligent', 'gross_negligence_shown'],
@@ -152,12 +161,28 @@ function worked(input) {
     };
   }));
 
+  // A claim linked to earlier claims for the same scam is worked out by the module's
+  // functions for linked claims, from what the earlier claims required and took.
+  const linked = input.earlier_linked_claims !== undefined;
+  let before = [];
+  if (linked) {
+    only(input.earlier_linked_claims, ['required_reimbursement_pence', 'excess_taken_pence'], 'earlier_linked_claims');
+    before = [
+      whole(input.earlier_linked_claims.required_reimbursement_pence, 'earlier_linked_claims.required_reimbursement_pence'),
+      whole(input.earlier_linked_claims.excess_taken_pence, 'earlier_linked_claims.excess_taken_pence'),
+    ];
+  }
+  const first = [reported, payments, maximum, maximumExcess];
+  const later = [reported, payments, maximum, ...before];
+
   const barred = model['barred'](payments);
   const grounds = array(model['payment_grounds'](reported, payments));
   const reimbursable = array(model['payments_reimbursable'](reported, payments));
   const sent = array(model['sent'](reported, payments));
-  const owed = array(model['firms_owe'](reported, payments, maximum, maximumExcess));
-  const required = model['to_victim'](reported, payments, maximum, maximumExcess, chosen);
+  const owed = array(linked ? model['linked_firms_owe'](...later) : model['firms_owe'](...first));
+  const owedInAll = linked ? model['linked_firms_owe_in_all'](...later) : model['firms_owe_in_all'](...first);
+  const required = linked ? model['linked_to_victim'](...later) : model['to_victim'](...first, chosen);
+  const value = model['value'](reported, payments);
 
   const answer = {
     claim_reported_in_time: model['in_time'](reported, payments),
@@ -169,22 +194,52 @@ function worked(input) {
     })),
     claimed_pence: model['claimed'](payments),
     not_reimbursable_pence: model['not_reimbursable'](reported, payments),
-    reimbursable_pence: model['value'](reported, payments),
+    reimbursable_pence: value,
     required_reimbursement_pence: required,
-    excess_allowed_pence: model['excess_allowed'](barred, maximumExcess, chosen),
-    excess_not_allowed_pence: model['excess_refused'](barred, maximumExcess, chosen),
+    excess_allowed_pence: linked ? model['linked_excess_allowed'](chosen) : model['excess_allowed'](barred, maximumExcess, chosen),
+    excess_not_allowed_pence: linked ? model['linked_excess_refused'](chosen) : model['excess_refused'](barred, maximumExcess, chosen),
     excess_above_the_maximum_excess: model['excess_over_the_limit'](barred, maximumExcess, chosen),
     excess_entered_where_none_is_allowed: model['excess_where_barred'](barred, chosen),
-    excess_taken_pence: model['excess_taken'](reported, payments, maximum, maximumExcess, chosen),
-    above_maximum_pence: model['over_maximum'](reported, payments, maximum),
+    excess_entered_on_a_linked_claim: model['excess_on_a_linked_claim'](linked, chosen),
+    excess_taken_pence: linked ? model['linked_excess_taken'](...later) : model['excess_taken'](...first, chosen),
+    above_maximum_pence: linked ? model['linked_over_maximum'](...later) : model['over_maximum'](reported, payments, maximum),
     receiving_firms: firms.map((name, i) => ({
       receiving_firm: name,
       reimbursable_sent_pence: sent[i],
       owes_pence: owed[i],
     })),
-    receiving_firms_owe_total_pence: model['firms_owe_in_all'](reported, payments, maximum, maximumExcess),
-    sending_firm_bears_pence: model['sending_firm_bears'](reported, payments, maximum, maximumExcess, chosen),
+    receiving_firms_owe_total_pence: owedInAll,
+    sending_firm_bears_pence: linked ? model['linked_sending_firm_bears'](...later) : model['sending_firm_bears'](...first, chosen),
   };
+  if (linked) {
+    answer.linked_claims = {
+      maximum_left_pence: model['maximum_left'](maximum, ...before),
+      reimbursed_across_linked_claims_pence: model['paid_across'](...later),
+      excess_across_linked_claims_pence: before[1],
+      earlier_claims_above_the_maximum: model['earlier_claims_over_the_maximum'](maximum, ...before),
+      earlier_excess_above_the_maximum_excess: model['earlier_excess_over_the_limit'](maximumExcess, before[1]),
+    };
+  }
+
+  if (input.recovered_funds !== undefined) {
+    only(input.recovered_funds, ['amount_pence', 'when'], 'recovered_funds');
+    const recovered = whole(input.recovered_funds.amount_pence, 'recovered_funds.amount_pence');
+    const when = input.recovered_funds.when;
+    if (when !== BEFORE && when !== AFTER) refuse(`recovered_funds.when must be ${BEFORE} or ${AFTER}`);
+    // Money recovered from payments that are not reimbursable is outside these rules.
+    if (recovered > value) refuse('recovered_funds.amount_pence is more than the reimbursable payments of the claim');
+    // Rule 6.3 is written for one receiving firm. How the money is shared when a claim has
+    // several is not settled by the texts this rule reads, so it is not answered.
+    if (when === AFTER && firms.length !== 1) {
+      refuse('money recovered after the victim was paid is worked out only for a claim with one receiving firm');
+    }
+    const paid = when === AFTER;
+    answer.recovered_funds = {
+      to_victim_pence: model['returned_to_victim'](paid, recovered, required, owedInAll),
+      to_sending_firm_pence: model['returned_to_sending'](paid, recovered, required, owedInAll),
+      to_receiving_firm_pence: model['returned_to_receiving'](paid, recovered, owedInAll),
+    };
+  }
 
   const beside = (actual, ruled) => ({
     agrees: model['agrees'](actual, ruled),

@@ -46,6 +46,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -88,6 +89,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 5000,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -130,6 +132,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 10000,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -175,6 +178,7 @@
     "excess_not_allowed_pence": 10000,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": true,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -216,6 +220,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -257,6 +262,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 1,
     "receiving_firms": [
@@ -299,6 +305,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 10000,
     "above_maximum_pence": 5000,
     "receiving_firms": [
@@ -341,6 +348,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 5000,
     "above_maximum_pence": 500000,
     "receiving_firms": [
@@ -385,6 +393,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 11500000,
     "receiving_firms": [
@@ -427,6 +436,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 6000,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -468,6 +478,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -512,6 +523,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -556,6 +568,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -598,6 +611,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 10000,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -648,6 +662,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 10000,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -703,6 +718,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 10000,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -774,6 +790,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -833,6 +850,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -882,6 +900,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -927,6 +946,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -974,6 +994,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -1018,6 +1039,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -1062,6 +1084,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -1109,6 +1132,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -1155,6 +1179,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -1197,6 +1222,7 @@
     "excess_not_allowed_pence": 5000,
     "excess_above_the_maximum_excess": true,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 10000,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -1238,6 +1264,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -1282,6 +1309,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -1324,6 +1352,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 10000,
     "above_maximum_pence": 31500000,
     "receiving_firms": [
@@ -1379,6 +1408,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 31500000,
     "receiving_firms": [
@@ -1445,6 +1475,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 5000,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -1515,6 +1546,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 10000,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -1574,6 +1606,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -1630,6 +1663,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -1678,6 +1712,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -1723,6 +1758,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -1766,6 +1802,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -1811,6 +1848,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -1854,6 +1892,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -1906,6 +1945,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -1967,6 +2007,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -2028,6 +2069,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 10000,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -2083,6 +2125,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 10000,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -2128,6 +2171,7 @@
     "excess_not_allowed_pence": 10000,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": true,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -2177,6 +2221,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 5000,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -2251,6 +2296,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 10000,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -2317,6 +2363,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 500000,
     "receiving_firms": [
@@ -2369,6 +2416,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -2427,6 +2475,7 @@
     "excess_not_allowed_pence": 0,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 10000,
     "above_maximum_pence": 499991500001,
     "receiving_firms": [
@@ -2482,6 +2531,7 @@
     "excess_not_allowed_pence": 15000,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": true,
+    "excess_entered_on_a_linked_claim": false,
     "excess_taken_pence": 0,
     "above_maximum_pence": 0,
     "receiving_firms": [
@@ -2493,6 +2543,1087 @@
     ],
     "receiving_firms_owe_total_pence": 50000,
     "sending_firm_bears_pence": 50000
+   }
+  },
+  {
+   "name": "Linked claim: £500 found later, after a £1,000 claim with the £100 excess",
+   "source": "Rule 4.4 (\"must not involve any additional or new excess being applied to the Victim\"; \"the maximum level of reimbursement will also apply across all linked claims\")",
+   "working": "The first claim paid £900 and took £100. The linked claim takes no new excess: £500 is paid. £84,000 was left of the maximum. Across the two claims £1,400 is paid. The receiving firm owes half of £500: £250.",
+   "reported_on": "2025-03-20",
+   "payments": [
+    {
+     "made_on": "2025-02-20",
+     "amount_pence": 50000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "earlier_linked_claims": {
+    "required_reimbursement_pence": 90000,
+    "excess_taken_pence": 10000
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 50000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 50000,
+    "required_reimbursement_pence": 50000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 50000,
+      "owes_pence": 25000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 25000,
+    "sending_firm_bears_pence": 25000,
+    "linked_claims": {
+     "maximum_left_pence": 8400000,
+     "reimbursed_across_linked_claims_pence": 140000,
+     "excess_across_linked_claims_pence": 10000,
+     "earlier_claims_above_the_maximum": false,
+     "earlier_excess_above_the_maximum_excess": false
+    }
+   }
+  },
+  {
+   "name": "Linked claim: the firm entered a £100 excess on it",
+   "source": "Rule 4.4 (\"must not involve any additional or new excess being applied to the Victim\"; \"the maximum level of reimbursement will also apply across all linked claims\")",
+   "working": "No new excess may be taken on a linked claim. The £100 entered is not allowed, the answer says so, and £500 is paid.",
+   "reported_on": "2025-03-20",
+   "excess_chosen_pence": 10000,
+   "payments": [
+    {
+     "made_on": "2025-02-20",
+     "amount_pence": 50000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "earlier_linked_claims": {
+    "required_reimbursement_pence": 90000,
+    "excess_taken_pence": 10000
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 50000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 50000,
+    "required_reimbursement_pence": 50000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 10000,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": true,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 50000,
+      "owes_pence": 25000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 25000,
+    "sending_firm_bears_pence": 25000,
+    "linked_claims": {
+     "maximum_left_pence": 8400000,
+     "reimbursed_across_linked_claims_pence": 140000,
+     "excess_across_linked_claims_pence": 10000,
+     "earlier_claims_above_the_maximum": false,
+     "earlier_excess_above_the_maximum_excess": false
+    }
+   }
+  },
+  {
+   "name": "Linked claim that reaches the maximum",
+   "source": "Rule 4.4 (\"must not involve any additional or new excess being applied to the Victim\"; \"the maximum level of reimbursement will also apply across all linked claims\"); rule 4.15(ii) (\"The maximum level of reimbursement is to be applied across all linked claims\")",
+   "working": "The first claim was £84,000 with the £100 excess: £83,900 paid, £100 taken, so £84,000 of the maximum is used and £1,000 is left. Of the £2,000 now claimed, £1,000 is paid and £1,000 is above the maximum. The receiving firm owes half of £1,000: £500. Across the claims £84,900 is paid, as it would be on one claim of £86,000.",
+   "reported_on": "2025-03-20",
+   "payments": [
+    {
+     "made_on": "2025-02-20",
+     "amount_pence": 200000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "earlier_linked_claims": {
+    "required_reimbursement_pence": 8390000,
+    "excess_taken_pence": 10000
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 200000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 200000,
+    "required_reimbursement_pence": 100000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 100000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 200000,
+      "owes_pence": 50000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 50000,
+    "sending_firm_bears_pence": 50000,
+    "linked_claims": {
+     "maximum_left_pence": 100000,
+     "reimbursed_across_linked_claims_pence": 8490000,
+     "excess_across_linked_claims_pence": 10000,
+     "earlier_claims_above_the_maximum": false,
+     "earlier_excess_above_the_maximum_excess": false
+    }
+   }
+  },
+  {
+   "name": "Linked claim after the maximum was reached",
+   "source": "Rule 4.4 (\"must not involve any additional or new excess being applied to the Victim\"; \"the maximum level of reimbursement will also apply across all linked claims\")",
+   "working": "The earlier claims paid £84,900 and took £100: the whole £85,000 is used. Nothing is left, so nothing is paid on the £500 now claimed and no firm owes anything. All £500 is above the maximum.",
+   "reported_on": "2025-03-20",
+   "payments": [
+    {
+     "made_on": "2025-02-20",
+     "amount_pence": 50000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "earlier_linked_claims": {
+    "required_reimbursement_pence": 8490000,
+    "excess_taken_pence": 10000
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 50000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 50000,
+    "required_reimbursement_pence": 0,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 50000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 50000,
+      "owes_pence": 0
+     }
+    ],
+    "receiving_firms_owe_total_pence": 0,
+    "sending_firm_bears_pence": 0,
+    "linked_claims": {
+     "maximum_left_pence": 0,
+     "reimbursed_across_linked_claims_pence": 8490000,
+     "excess_across_linked_claims_pence": 10000,
+     "earlier_claims_above_the_maximum": false,
+     "earlier_excess_above_the_maximum_excess": false
+    }
+   }
+  },
+  {
+   "name": "Linked to a first claim that was smaller than the excess",
+   "source": "Rule 4.4 (\"must not involve any additional or new excess being applied to the Victim\"; \"the maximum level of reimbursement will also apply across all linked claims\")",
+   "working": "The first claim was £60 with a £100 excess entered: £60 was taken and nothing paid. The linked claim of £1,000 takes no new excess, so all £1,000 is paid. (Reading: the £40 of excess that could not be taken from the first claim is not taken from this one.)",
+   "reported_on": "2025-03-20",
+   "payments": [
+    {
+     "made_on": "2025-02-20",
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "earlier_linked_claims": {
+    "required_reimbursement_pence": 0,
+    "excess_taken_pence": 6000
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 100000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 100000,
+    "required_reimbursement_pence": 100000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 50000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 50000,
+    "sending_firm_bears_pence": 50000,
+    "linked_claims": {
+     "maximum_left_pence": 8494000,
+     "reimbursed_across_linked_claims_pence": 100000,
+     "excess_across_linked_claims_pence": 6000,
+     "earlier_claims_above_the_maximum": false,
+     "earlier_excess_above_the_maximum_excess": false
+    }
+   }
+  },
+  {
+   "name": "Linked claim to two firms, one payment not reimbursable",
+   "source": "Rule 4.4 (\"must not involve any additional or new excess being applied to the Victim\"; \"the maximum level of reimbursement will also apply across all linked claims\"); rules 3.11(4) and 5.5",
+   "working": "£600 to Firm A and £400 to Firm B are reimbursable; £70 to Firm B is the subject of a private civil dispute. £1,000 is paid, with no excess and no deduction. Firm A owes 600/1,000 of half: £300. Firm B owes 400/1,000 of half: £200.",
+   "reported_on": "2025-03-20",
+   "payments": [
+    {
+     "made_on": "2025-02-20",
+     "amount_pence": 60000,
+     "receiving_firm": "Firm A"
+    },
+    {
+     "made_on": "2025-02-20",
+     "amount_pence": 40000,
+     "receiving_firm": "Firm B"
+    },
+    {
+     "made_on": "2025-02-20",
+     "amount_pence": 7000,
+     "receiving_firm": "Firm B",
+     "private_civil_dispute": true
+    }
+   ],
+   "earlier_linked_claims": {
+    "required_reimbursement_pence": 90000,
+    "excess_taken_pence": 10000
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     },
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     },
+     {
+      "reimbursable": false,
+      "grounds_for_refusal": [
+       "private_civil_dispute"
+      ]
+     }
+    ],
+    "claimed_pence": 107000,
+    "not_reimbursable_pence": 7000,
+    "reimbursable_pence": 100000,
+    "required_reimbursement_pence": 100000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 60000,
+      "owes_pence": 30000
+     },
+     {
+      "receiving_firm": "Firm B",
+      "reimbursable_sent_pence": 40000,
+      "owes_pence": 20000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 50000,
+    "sending_firm_bears_pence": 50000,
+    "linked_claims": {
+     "maximum_left_pence": 8400000,
+     "reimbursed_across_linked_claims_pence": 190000,
+     "excess_across_linked_claims_pence": 10000,
+     "earlier_claims_above_the_maximum": false,
+     "earlier_excess_above_the_maximum_excess": false
+    }
+   }
+  },
+  {
+   "name": "Linked claim, vulnerable victim, an excess entered",
+   "source": "Rule 4.4 (\"must not involve any additional or new excess being applied to the Victim\"; \"the maximum level of reimbursement will also apply across all linked claims\"); rule 4.15(iii)",
+   "working": "The excess is barred twice over: by rule 4.15(iii), and because the claim is linked. Both warnings are given, none of the £50 entered is allowed, and £500 is paid.",
+   "reported_on": "2025-03-20",
+   "excess_chosen_pence": 5000,
+   "payments": [
+    {
+     "made_on": "2025-02-20",
+     "amount_pence": 50000,
+     "receiving_firm": "Firm A",
+     "vulnerable_when_made": true,
+     "vulnerability_material_impact": true,
+     "vulnerability_affected_ability": true
+    }
+   ],
+   "earlier_linked_claims": {
+    "required_reimbursement_pence": 100000,
+    "excess_taken_pence": 0
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": true,
+    "excess_barred": true,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 50000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 50000,
+    "required_reimbursement_pence": 50000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 5000,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": true,
+    "excess_entered_on_a_linked_claim": true,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 50000,
+      "owes_pence": 25000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 25000,
+    "sending_firm_bears_pence": 25000,
+    "linked_claims": {
+     "maximum_left_pence": 8400000,
+     "reimbursed_across_linked_claims_pence": 150000,
+     "excess_across_linked_claims_pence": 0,
+     "earlier_claims_above_the_maximum": false,
+     "earlier_excess_above_the_maximum_excess": false
+    }
+   }
+  },
+  {
+   "name": "Linked claim where the earlier figures are themselves beyond the rules",
+   "source": "Rule 4.4 (\"must not involve any additional or new excess being applied to the Victim\"; \"the maximum level of reimbursement will also apply across all linked claims\"); rule 4.15(i) (\"up to the maximum claim excess value set by the PSR\")",
+   "working": "The figures given for the earlier claims are £84,900 paid and £150 taken as the excess. £150 is more than the maximum excess, and together they are more than the maximum. The answer says both. Nothing is left of the maximum, so nothing is paid on this claim.",
+   "reported_on": "2025-03-20",
+   "payments": [
+    {
+     "made_on": "2025-02-20",
+     "amount_pence": 50000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "earlier_linked_claims": {
+    "required_reimbursement_pence": 8490000,
+    "excess_taken_pence": 15000
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 50000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 50000,
+    "required_reimbursement_pence": 0,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 50000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 50000,
+      "owes_pence": 0
+     }
+    ],
+    "receiving_firms_owe_total_pence": 0,
+    "sending_firm_bears_pence": 0,
+    "linked_claims": {
+     "maximum_left_pence": 0,
+     "reimbursed_across_linked_claims_pence": 8490000,
+     "excess_across_linked_claims_pence": 15000,
+     "earlier_claims_above_the_maximum": true,
+     "earlier_excess_above_the_maximum_excess": true
+    }
+   }
+  },
+  {
+   "name": "Linked claim reported late",
+   "source": "Rule 4.4 (\"must not involve any additional or new excess being applied to the Victim\"; \"the maximum level of reimbursement will also apply across all linked claims\"); rules 3.8 and 3.11(6)",
+   "working": "A linked claim is a new claim with its own payments and its own report. Its payment was made on 3 February 2025 and it was reported on 4 March 2026, a day past 13 months. Nothing in it is reimbursable and nothing is paid on it. The earlier claims are as they were.",
+   "reported_on": "2026-03-04",
+   "payments": [
+    {
+     "made_on": "2025-02-03",
+     "amount_pence": 50000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "earlier_linked_claims": {
+    "required_reimbursement_pence": 90000,
+    "excess_taken_pence": 10000
+   },
+   "expect": {
+    "claim_reported_in_time": false,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": false,
+      "grounds_for_refusal": [
+       "reported_late"
+      ]
+     }
+    ],
+    "claimed_pence": 50000,
+    "not_reimbursable_pence": 50000,
+    "reimbursable_pence": 0,
+    "required_reimbursement_pence": 0,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 0,
+      "owes_pence": 0
+     }
+    ],
+    "receiving_firms_owe_total_pence": 0,
+    "sending_firm_bears_pence": 0,
+    "linked_claims": {
+     "maximum_left_pence": 8400000,
+     "reimbursed_across_linked_claims_pence": 90000,
+     "excess_across_linked_claims_pence": 10000,
+     "earlier_claims_above_the_maximum": false,
+     "earlier_excess_above_the_maximum_excess": false
+    }
+   }
+  },
+  {
+   "name": "Money recovered: all of a £1,000 scam, after £900 was paid with the £100 excess",
+   "source": "Rule 6.3 (\"any remainder to the Victim\"; \"No party should receive back more funds than they paid out\"); SR1 paragraph 5.17 (\"50% each to the sending and receiving PSPs, subject to the following maximum amounts\"); PS23/3 paragraph 5.43 (\"if 100% of funds are recovered, the victim should be reimbursed their claim excess by the sending PSP\")",
+   "working": "The sending firm paid £900 and the receiving firm contributed £450. Of the £1,000 recovered, the receiving firm gets its £450, the sending firm the £450 it bore, and the remaining £100 goes to the victim: the excess.",
+   "excess_chosen_pence": 10000,
+   "payments": [
+    {
+     "made_on": "2025-02-03",
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "recovered_funds": {
+    "amount_pence": 100000,
+    "when": "after_the_victim_and_the_contribution_were_paid"
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 100000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 100000,
+    "required_reimbursement_pence": 90000,
+    "excess_allowed_pence": 10000,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 45000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 45000,
+    "sending_firm_bears_pence": 45000,
+    "recovered_funds": {
+     "to_victim_pence": 10000,
+     "to_sending_firm_pence": 45000,
+     "to_receiving_firm_pence": 45000
+    }
+   }
+  },
+  {
+   "name": "Money recovered: half of it",
+   "source": "Rule 6.3 (\"any remainder to the Victim\"; \"No party should receive back more funds than they paid out\"); SR1 paragraph 5.17 (\"50% each to the sending and receiving PSPs, subject to the following maximum amounts\")",
+   "working": "£500 recovered after £900 was paid. Half to each firm: £250 and £250. Nothing to the victim until both firms have back what they paid.",
+   "excess_chosen_pence": 10000,
+   "payments": [
+    {
+     "made_on": "2025-02-03",
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "recovered_funds": {
+    "amount_pence": 50000,
+    "when": "after_the_victim_and_the_contribution_were_paid"
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 100000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 100000,
+    "required_reimbursement_pence": 90000,
+    "excess_allowed_pence": 10000,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 45000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 45000,
+    "sending_firm_bears_pence": 45000,
+    "recovered_funds": {
+     "to_victim_pence": 0,
+     "to_sending_firm_pence": 25000,
+     "to_receiving_firm_pence": 25000
+    }
+   }
+  },
+  {
+   "name": "Money recovered: an odd penny",
+   "source": "Rule 6.3 (\"any remainder to the Victim\"; \"No party should receive back more funds than they paid out\"); SR1 paragraph 5.17 (\"50% each to the sending and receiving PSPs, subject to the following maximum amounts\")",
+   "working": "£500.01 recovered. Half is £250.005. The receiving firm gets £250.00 and the sending firm £250.01 (reading: the fraction of a penny is dropped from the receiving firm's half, as it is from its contribution).",
+   "excess_chosen_pence": 10000,
+   "payments": [
+    {
+     "made_on": "2025-02-03",
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "recovered_funds": {
+    "amount_pence": 50001,
+    "when": "after_the_victim_and_the_contribution_were_paid"
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 100000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 100000,
+    "required_reimbursement_pence": 90000,
+    "excess_allowed_pence": 10000,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 45000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 45000,
+    "sending_firm_bears_pence": 45000,
+    "recovered_funds": {
+     "to_victim_pence": 0,
+     "to_sending_firm_pence": 25001,
+     "to_receiving_firm_pence": 25000
+    }
+   }
+  },
+  {
+   "name": "Money recovered: £950 where no excess was taken",
+   "source": "Rule 6.3 (\"any remainder to the Victim\"; \"No party should receive back more funds than they paid out\"); SR1 paragraph 5.17 (\"50% each to the sending and receiving PSPs, subject to the following maximum amounts\")",
+   "working": "No excess was taken, so the sending firm paid £1,000 and bore £550; the receiving firm contributed £450. Of £950 recovered, half would be £475, but the receiving firm gets no more than the £450 it paid. The sending firm gets the other £500. (Reading: what the receiving firm cannot take goes to the sending firm, up to what it bore.)",
+   "payments": [
+    {
+     "made_on": "2025-02-03",
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "recovered_funds": {
+    "amount_pence": 95000,
+    "when": "after_the_victim_and_the_contribution_were_paid"
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 100000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 100000,
+    "required_reimbursement_pence": 100000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 45000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 45000,
+    "sending_firm_bears_pence": 55000,
+    "recovered_funds": {
+     "to_victim_pence": 0,
+     "to_sending_firm_pence": 50000,
+     "to_receiving_firm_pence": 45000
+    }
+   }
+  },
+  {
+   "name": "Money recovered: all £1,000 where no excess was taken",
+   "source": "Rule 6.3 (\"any remainder to the Victim\"; \"No party should receive back more funds than they paid out\"); SR1 paragraph 5.17 (\"50% each to the sending and receiving PSPs, subject to the following maximum amounts\")",
+   "working": "The receiving firm gets its £450 and the sending firm the £550 it bore. Nothing is left over: the victim was paid in full.",
+   "payments": [
+    {
+     "made_on": "2025-02-03",
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "recovered_funds": {
+    "amount_pence": 100000,
+    "when": "after_the_victim_and_the_contribution_were_paid"
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 100000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 100000,
+    "required_reimbursement_pence": 100000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 45000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 45000,
+    "sending_firm_bears_pence": 55000,
+    "recovered_funds": {
+     "to_victim_pence": 0,
+     "to_sending_firm_pence": 55000,
+     "to_receiving_firm_pence": 45000
+    }
+   }
+  },
+  {
+   "name": "Money recovered before the victim was paid",
+   "source": "Rule 6.2 (\"all repatriated funds must be transferred by the Receiving PSP back to the Sending PSP\")",
+   "working": "The sending firm had not yet paid the victim, so all £1,000 goes back to the victim through the sending firm. What the sending firm must then still pay is not settled by the rules read here, and is not worked out.",
+   "excess_chosen_pence": 10000,
+   "payments": [
+    {
+     "made_on": "2025-02-03",
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "recovered_funds": {
+    "amount_pence": 100000,
+    "when": "before_the_victim_was_paid"
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 100000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 100000,
+    "required_reimbursement_pence": 90000,
+    "excess_allowed_pence": 10000,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 45000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 45000,
+    "sending_firm_bears_pence": 45000,
+    "recovered_funds": {
+     "to_victim_pence": 100000,
+     "to_sending_firm_pence": 0,
+     "to_receiving_firm_pence": 0
+    }
+   }
+  },
+  {
+   "name": "Money recovered: all of a £200,000 scam, vulnerable victim",
+   "source": "Rule 6.3 (\"any remainder to the Victim\"; \"No party should receive back more funds than they paid out\"); SR1 paragraph 5.17 (\"50% each to the sending and receiving PSPs, subject to the following maximum amounts\"); rule 3.7",
+   "working": "£85,000 was paid, the maximum, and the receiving firm contributed £42,500. Of the £200,000 recovered, each firm gets its £42,500 and the remaining £115,000 goes to the victim, who then has the whole £200,000.",
+   "payments": [
+    {
+     "made_on": "2025-02-03",
+     "amount_pence": 20000000,
+     "receiving_firm": "Firm A",
+     "vulnerable_when_made": true,
+     "vulnerability_material_impact": true,
+     "vulnerability_affected_ability": true
+    }
+   ],
+   "recovered_funds": {
+    "amount_pence": 20000000,
+    "when": "after_the_victim_and_the_contribution_were_paid"
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": true,
+    "excess_barred": true,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 20000000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 20000000,
+    "required_reimbursement_pence": 8500000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 11500000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 20000000,
+      "owes_pence": 4250000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 4250000,
+    "sending_firm_bears_pence": 4250000,
+    "recovered_funds": {
+     "to_victim_pence": 11500000,
+     "to_sending_firm_pence": 4250000,
+     "to_receiving_firm_pence": 4250000
+    }
+   }
+  },
+  {
+   "name": "Money recovered: a £60 claim the sending firm bore alone",
+   "source": "Rule 6.3 (\"any remainder to the Victim\"; \"No party should receive back more funds than they paid out\"); SR1 paragraph 5.17 (\"50% each to the sending and receiving PSPs, subject to the following maximum amounts\")",
+   "working": "No excess was taken on £60, so £60 was paid and the receiving firm owed nothing. All £60 recovered goes to the sending firm.",
+   "payments": [
+    {
+     "made_on": "2025-02-03",
+     "amount_pence": 6000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "recovered_funds": {
+    "amount_pence": 6000,
+    "when": "after_the_victim_and_the_contribution_were_paid"
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 6000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 6000,
+    "required_reimbursement_pence": 6000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 6000,
+      "owes_pence": 0
+     }
+    ],
+    "receiving_firms_owe_total_pence": 0,
+    "sending_firm_bears_pence": 6000,
+    "recovered_funds": {
+     "to_victim_pence": 0,
+     "to_sending_firm_pence": 6000,
+     "to_receiving_firm_pence": 0
+    }
+   }
+  },
+  {
+   "name": "Money recovered on a linked claim",
+   "source": "Rule 4.4 (\"must not involve any additional or new excess being applied to the Victim\"; \"the maximum level of reimbursement will also apply across all linked claims\"); Rule 6.3 (\"any remainder to the Victim\"; \"No party should receive back more funds than they paid out\"); SR1 paragraph 5.17 (\"50% each to the sending and receiving PSPs, subject to the following maximum amounts\")",
+   "working": "On the linked claim £500 was paid and the receiving firm contributed £250. All £500 is recovered: £250 to each firm.",
+   "reported_on": "2025-03-20",
+   "payments": [
+    {
+     "made_on": "2025-02-20",
+     "amount_pence": 50000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "earlier_linked_claims": {
+    "required_reimbursement_pence": 90000,
+    "excess_taken_pence": 10000
+   },
+   "recovered_funds": {
+    "amount_pence": 50000,
+    "when": "after_the_victim_and_the_contribution_were_paid"
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 50000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 50000,
+    "required_reimbursement_pence": 50000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 50000,
+      "owes_pence": 25000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 25000,
+    "sending_firm_bears_pence": 25000,
+    "linked_claims": {
+     "maximum_left_pence": 8400000,
+     "reimbursed_across_linked_claims_pence": 140000,
+     "excess_across_linked_claims_pence": 10000,
+     "earlier_claims_above_the_maximum": false,
+     "earlier_excess_above_the_maximum_excess": false
+    },
+    "recovered_funds": {
+     "to_victim_pence": 0,
+     "to_sending_firm_pence": 25000,
+     "to_receiving_firm_pence": 25000
+    }
+   }
+  },
+  {
+   "name": "Money recovered before the victim was paid, two receiving firms",
+   "source": "Rule 6.2 (\"all repatriated funds must be transferred by the Receiving PSP back to the Sending PSP\")",
+   "working": "£300 comes back from one of two receiving firms before the victim is paid. All of it goes to the victim.",
+   "payments": [
+    {
+     "made_on": "2025-02-03",
+     "amount_pence": 60000,
+     "receiving_firm": "Firm A"
+    },
+    {
+     "made_on": "2025-02-03",
+     "amount_pence": 40000,
+     "receiving_firm": "Firm B"
+    }
+   ],
+   "recovered_funds": {
+    "amount_pence": 30000,
+    "when": "before_the_victim_was_paid"
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     },
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 100000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 100000,
+    "required_reimbursement_pence": 100000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 60000,
+      "owes_pence": 27000
+     },
+     {
+      "receiving_firm": "Firm B",
+      "reimbursable_sent_pence": 40000,
+      "owes_pence": 18000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 45000,
+    "sending_firm_bears_pence": 55000,
+    "recovered_funds": {
+     "to_victim_pence": 30000,
+     "to_sending_firm_pence": 0,
+     "to_receiving_firm_pence": 0
+    }
    }
   }
  ]

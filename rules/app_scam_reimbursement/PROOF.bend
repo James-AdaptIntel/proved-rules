@@ -1840,6 +1840,339 @@ def Laws.turning_two_firms_round_turns_their_contributions_round(barred, maximum
   turned_round(M.shared(barred, maximum, maximum_excess, M.total(Laws.joined(before, a <> b <> after))),
     M.total(Laws.joined(before, a <> b <> after)), before, a, b, after)
 
+# Linked claims, rule 4.4
+# -----------------------
+
+def Laws.what_is_paid_and_the_excess_taken_are_the_payments_up_to_the_maximum(reported, payments, maximum, maximum_excess, chosen):
+  N.Nat.sub_add_min(Nat.min(M.value(reported, payments), maximum), M.excess_allowed(M.barred(payments), maximum_excess, chosen))
+
+def Laws.a_linked_claim_is_paid_up_to_what_is_left_of_the_maximum_with_no_new_excess(reported, payments, maximum, paid_before, excess_before):
+  N.Nat.sub_zero(Nat.min(M.value(reported, payments), Nat.sub(maximum, Nat.add(paid_before, excess_before))))
+
+def Laws.no_excess_is_allowed_on_a_linked_claim(chosen):
+  {==}
+
+def Laws.no_excess_is_taken_on_a_linked_claim(reported, payments, maximum, paid_before, excess_before):
+  {==}
+
+def Laws.an_excess_entered_on_a_linked_claim_is_not_allowed_at_all(chosen):
+  N.Nat.sub_zero(chosen)
+
+def Laws.an_excess_entered_on_a_linked_claim_is_flagged(chosen):
+  {==}
+
+def Laws.a_linked_claim_with_no_excess_entered_is_not_flagged():
+  {==}
+
+def Laws.a_claim_that_is_not_linked_is_not_flagged(chosen):
+  {==}
+
+# What is paid on a linked claim is within what is left of the maximum.
+law a_linked_claim_is_within_what_is_left:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +maximum: Nat
+  for +paid_before: Nat
+  for +excess_before: Nat
+  {Nat.is_le(M.linked_to_victim(reported, payments, maximum, paid_before, excess_before), Nat.sub(maximum, Nat.add(paid_before, excess_before))) == True{} : Bool}
+
+def a_linked_claim_is_within_what_is_left(reported, payments, maximum, paid_before, excess_before):
+  N.Nat.le_trans(
+    Nat.sub(Nat.min(M.value(reported, payments), Nat.sub(maximum, Nat.add(paid_before, excess_before))), 0n),
+    Nat.min(M.value(reported, payments), Nat.sub(maximum, Nat.add(paid_before, excess_before))),
+    Nat.sub(maximum, Nat.add(paid_before, excess_before)),
+    N.Nat.sub_le(Nat.min(M.value(reported, payments), Nat.sub(maximum, Nat.add(paid_before, excess_before))), 0n),
+    N.Nat.min_le_r(M.value(reported, payments), Nat.sub(maximum, Nat.add(paid_before, excess_before))))
+
+def Laws.a_linked_claim_keeps_the_claims_within_the_one_maximum(reported, payments, maximum, paid_before, excess_before, h):
+  %N.Nat.add_right_swap(paid_before, excess_before, M.linked_to_victim(reported, payments, maximum, paid_before, excess_before)) :
+    {Nat.is_le(_, maximum) == True{} : Bool}
+  %N.Nat.add_then_sub(maximum, Nat.add(paid_before, excess_before), h) :
+    {Nat.is_le(Nat.add(Nat.add(paid_before, excess_before), M.linked_to_victim(reported, payments, maximum, paid_before, excess_before)), _) == True{} : Bool}
+  Equal.trans(Bool,
+    Nat.is_le(Nat.add(Nat.add(paid_before, excess_before), M.linked_to_victim(reported, payments, maximum, paid_before, excess_before)),
+              Nat.add(Nat.add(paid_before, excess_before), Nat.sub(maximum, Nat.add(paid_before, excess_before)))),
+    Nat.is_le(M.linked_to_victim(reported, payments, maximum, paid_before, excess_before), Nat.sub(maximum, Nat.add(paid_before, excess_before))),
+    True{},
+    N.Nat.le_cancel_add(Nat.add(paid_before, excess_before), M.linked_to_victim(reported, payments, maximum, paid_before, excess_before), Nat.sub(maximum, Nat.add(paid_before, excess_before))),
+    a_linked_claim_is_within_what_is_left(reported, payments, maximum, paid_before, excess_before))
+
+def Laws.linked_claims_are_paid_as_their_payments_together_up_to_one_maximum(reported, payments, maximum, paid_before, excess_before, h):
+  %Equal.sym(Nat, Nat.sub(Nat.min(M.value(reported, payments), Nat.sub(maximum, Nat.add(paid_before, excess_before))), 0n),
+      Nat.min(M.value(reported, payments), Nat.sub(maximum, Nat.add(paid_before, excess_before))),
+      N.Nat.sub_zero(Nat.min(M.value(reported, payments), Nat.sub(maximum, Nat.add(paid_before, excess_before))))) :
+    {Nat.add(Nat.add(paid_before, excess_before), _)
+      == Nat.min(Nat.add(Nat.add(paid_before, excess_before), M.value(reported, payments)), maximum) : Nat}
+  %N.Nat.add_then_sub(maximum, Nat.add(paid_before, excess_before), h) :
+    {Nat.add(Nat.add(paid_before, excess_before), Nat.min(M.value(reported, payments), Nat.sub(maximum, Nat.add(paid_before, excess_before))))
+      == Nat.min(Nat.add(Nat.add(paid_before, excess_before), M.value(reported, payments)), _) : Nat}
+  Equal.sym(Nat,
+    Nat.min(Nat.add(Nat.add(paid_before, excess_before), M.value(reported, payments)), Nat.add(Nat.add(paid_before, excess_before), Nat.sub(maximum, Nat.add(paid_before, excess_before)))),
+    Nat.add(Nat.add(paid_before, excess_before), Nat.min(M.value(reported, payments), Nat.sub(maximum, Nat.add(paid_before, excess_before)))),
+    N.Nat.min_add_same(Nat.add(paid_before, excess_before), M.value(reported, payments), Nat.sub(maximum, Nat.add(paid_before, excess_before))))
+
+def Laws.every_penny_of_a_linked_claim_is_paid_or_is_above_the_maximum(reported, payments, maximum, paid_before, excess_before):
+  %Equal.sym(Nat, Nat.sub(Nat.min(M.value(reported, payments), Nat.sub(maximum, Nat.add(paid_before, excess_before))), 0n),
+      Nat.min(M.value(reported, payments), Nat.sub(maximum, Nat.add(paid_before, excess_before))),
+      N.Nat.sub_zero(Nat.min(M.value(reported, payments), Nat.sub(maximum, Nat.add(paid_before, excess_before))))) :
+    {Nat.add(_, Nat.sub(M.value(reported, payments), Nat.sub(maximum, Nat.add(paid_before, excess_before)))) == M.value(reported, payments) : Nat}
+  N.Nat.min_add_sub(M.value(reported, payments), Nat.sub(maximum, Nat.add(paid_before, excess_before)))
+
+def Laws.on_a_linked_claim_the_firms_share_what_is_paid(reported, payments, maximum, paid_before, excess_before):
+  {==}
+
+def Laws.on_a_linked_claim_too_the_sending_firm_bears_at_least_half(reported, payments, maximum, paid_before, excess_before):
+  the_firms_owe_no_more_than_half_the_payment(True{}, M.maximum_left(maximum, paid_before, excess_before), 0n, 0n, M.sent(reported, payments))
+
+def Laws.on_a_linked_claim_what_the_firms_owe_and_what_the_sending_firm_bears_make_the_payment(reported, payments, maximum, paid_before, excess_before):
+  owed_and_borne_make_the_payment(True{}, M.maximum_left(maximum, paid_before, excess_before), 0n, 0n, M.sent(reported, payments))
+
+def Laws.earlier_claims_within_the_maximum_are_not_flagged(maximum, paid_before, excess_before, h):
+  N.Nat.le_gives_not_lt(Nat.add(paid_before, excess_before), maximum, h)
+
+def Laws.earlier_claims_beyond_the_maximum_are_flagged(maximum, paid_before, excess_before, h):
+  N.Nat.not_le_gives_lt(maximum, Nat.add(paid_before, excess_before), h)
+
+def Laws.an_earlier_excess_within_the_maximum_excess_is_not_flagged(maximum_excess, excess_before, h):
+  N.Nat.le_gives_not_lt(excess_before, maximum_excess, h)
+
+def Laws.an_earlier_excess_beyond_the_maximum_excess_is_flagged(maximum_excess, excess_before, h):
+  N.Nat.not_le_gives_lt(maximum_excess, excess_before, h)
+
+def Laws.however_many_claims_are_linked_they_stay_within_the_one_maximum(claims, maximum, paid, excess, h):
+  match claims:
+    case Nil{}:
+      h
+    case c <> rest:
+      match c:
+        case Laws.Claim{+reported, +payments}:
+          Laws.however_many_claims_are_linked_they_stay_within_the_one_maximum(rest, maximum, M.paid_across(reported, payments, maximum, paid, excess), excess,
+            Laws.a_linked_claim_keeps_the_claims_within_the_one_maximum(reported, payments, maximum, paid, excess, h))
+
+# A first claim is itself within the maximum, the excess taken on it included.
+law a_first_claim_is_within_the_maximum:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +maximum: Nat
+  for +maximum_excess: Nat
+  for +chosen: Nat
+  {Nat.is_le(Nat.add(M.to_victim(reported, payments, maximum, maximum_excess, chosen), M.excess_taken(reported, payments, maximum, maximum_excess, chosen)), maximum) == True{} : Bool}
+
+def a_first_claim_is_within_the_maximum(reported, payments, maximum, maximum_excess, chosen):
+  %Equal.sym(Nat,
+      Nat.add(M.to_victim(reported, payments, maximum, maximum_excess, chosen), M.excess_taken(reported, payments, maximum, maximum_excess, chosen)),
+      Nat.min(M.value(reported, payments), maximum),
+      Laws.what_is_paid_and_the_excess_taken_are_the_payments_up_to_the_maximum(reported, payments, maximum, maximum_excess, chosen)) :
+    {Nat.is_le(_, maximum) == True{} : Bool}
+  N.Nat.min_le_r(M.value(reported, payments), maximum)
+
+def Laws.from_the_first_claim_on_linked_claims_stay_within_one_maximum(reported, payments, maximum, maximum_excess, chosen, claims):
+  Laws.however_many_claims_are_linked_they_stay_within_the_one_maximum(claims, maximum,
+    M.to_victim(reported, payments, maximum, maximum_excess, chosen),
+    M.excess_taken(reported, payments, maximum, maximum_excess, chosen),
+    a_first_claim_is_within_the_maximum(reported, payments, maximum, maximum_excess, chosen))
+
+# Money recovered, rules 6.2 and 6.3
+# ----------------------------------
+
+def Laws.before_the_victim_is_paid_all_that_is_recovered_goes_to_the_victim(recovered, required, contribution):
+  Equal.trans(Nat, Nat.sub(Nat.sub(recovered, 0n), 0n), Nat.sub(recovered, 0n), recovered,
+    N.Nat.sub_zero(Nat.sub(recovered, 0n)),
+    N.Nat.sub_zero(recovered))
+
+def Laws.before_the_victim_is_paid_nothing_goes_to_the_sending_firm(recovered, required, contribution):
+  {==}
+
+def Laws.before_the_victim_is_paid_nothing_goes_to_the_receiving_firm(recovered, contribution):
+  {==}
+
+# The receiving firm's part is within what was recovered.
+law the_receiving_firms_part_is_within_what_was_recovered:
+  for +recovered: Nat
+  for +contribution: Nat
+  {Nat.is_le(Nat.min(Nat.div(recovered, 2n), contribution), recovered) == True{} : Bool}
+
+def the_receiving_firms_part_is_within_what_was_recovered(recovered, contribution):
+  N.Nat.le_trans(Nat.min(Nat.div(recovered, 2n), contribution), Nat.div(recovered, 2n), recovered,
+    N.Nat.min_le_l(Nat.div(recovered, 2n), contribution),
+    N.Nat.half_le(recovered))
+
+def Laws.nothing_recovered_is_lost_or_made(paid, recovered, required, contribution):
+  match paid:
+    case False{}:
+      Laws.before_the_victim_is_paid_all_that_is_recovered_goes_to_the_victim(recovered, required, contribution)
+    case True{}:
+      %Equal.sym(Nat,
+          Nat.add(Nat.min(Nat.sub(recovered, Nat.min(Nat.div(recovered, 2n), contribution)), Nat.sub(required, contribution)),
+                  Nat.sub(Nat.sub(recovered, Nat.min(Nat.div(recovered, 2n), contribution)), Nat.min(Nat.sub(recovered, Nat.min(Nat.div(recovered, 2n), contribution)), Nat.sub(required, contribution)))),
+          Nat.sub(recovered, Nat.min(Nat.div(recovered, 2n), contribution)),
+          N.Nat.add_then_sub(Nat.sub(recovered, Nat.min(Nat.div(recovered, 2n), contribution)),
+            Nat.min(Nat.sub(recovered, Nat.min(Nat.div(recovered, 2n), contribution)), Nat.sub(required, contribution)),
+            N.Nat.min_le_l(Nat.sub(recovered, Nat.min(Nat.div(recovered, 2n), contribution)), Nat.sub(required, contribution)))) :
+        {Nat.add(Nat.min(Nat.div(recovered, 2n), contribution), _) == recovered : Nat}
+      N.Nat.add_then_sub(recovered, Nat.min(Nat.div(recovered, 2n), contribution), the_receiving_firms_part_is_within_what_was_recovered(recovered, contribution))
+
+def Laws.the_receiving_firm_never_gets_back_more_than_it_paid(paid, recovered, contribution):
+  match paid:
+    case False{}:
+      N.Nat.zero_le(contribution)
+    case True{}:
+      N.Nat.min_le_r(Nat.div(recovered, 2n), contribution)
+
+def Laws.the_sending_firm_never_gets_back_more_than_it_bore(paid, recovered, required, contribution):
+  match paid:
+    case False{}:
+      N.Nat.zero_le(Nat.sub(required, contribution))
+    case True{}:
+      N.Nat.min_le_r(Nat.sub(recovered, Nat.min(Nat.div(recovered, 2n), contribution)), Nat.sub(required, contribution))
+
+def Laws.while_half_is_within_its_contribution_the_receiving_firm_gets_half(recovered, contribution, h):
+  N.Nat.min_when_le(Nat.div(recovered, 2n), contribution, N.Nat.half_le_when(recovered, contribution, h))
+
+def Laws.beyond_that_the_receiving_firm_has_its_contribution_back(recovered, contribution, h):
+  N.Nat.min_when_ge(Nat.div(recovered, 2n), contribution, N.Nat.le_half(contribution, recovered, h))
+
+# A contribution that is no more than half of what was paid is within what the sending
+# firm bore.
+law the_contribution_is_within_what_the_sending_firm_bore:
+  for +required: Nat
+  for +contribution: Nat
+  for h2: {Nat.is_le(Nat.mul(2n, contribution), required) == True{} : Bool}
+  {Nat.is_le(contribution, Nat.sub(required, contribution)) == True{} : Bool}
+
+def the_contribution_is_within_what_the_sending_firm_bore(required, contribution, h2):
+  %Equal.trans(Nat, Nat.sub(Nat.mul(2n, contribution), contribution), Nat.add(contribution, 0n), contribution,
+      N.Nat.sub_add_same(contribution, Nat.add(contribution, 0n)),
+      N.Nat.add_zero_r(contribution)) :
+    {Nat.is_le(_, Nat.sub(required, contribution)) == True{} : Bool}
+  N.Nat.sub_le_mono(Nat.mul(2n, contribution), required, contribution, h2)
+
+# Until all that was paid is recovered, what is left after the receiving firm's part is
+# within what the sending firm bore.
+law the_rest_is_within_what_the_sending_firm_bore_either_way:
+  for +b: Bool
+  for +recovered: Nat
+  for +required: Nat
+  for +contribution: Nat
+  for +e: {Nat.is_le(contribution, Nat.div(recovered, 2n)) == b : Bool}
+  for h1: {Nat.is_le(recovered, required) == True{} : Bool}
+  for h2: {Nat.is_le(Nat.mul(2n, contribution), required) == True{} : Bool}
+  {Nat.is_le(Nat.sub(recovered, Nat.min(Nat.div(recovered, 2n), contribution)), Nat.sub(required, contribution)) == True{} : Bool}
+
+def the_rest_is_within_what_the_sending_firm_bore_either_way(b, recovered, required, contribution, e, h1, h2):
+  match b:
+    case True{}:
+      %Equal.sym(Nat, Nat.min(Nat.div(recovered, 2n), contribution), contribution, N.Nat.min_when_ge(Nat.div(recovered, 2n), contribution, e)) :
+        {Nat.is_le(Nat.sub(recovered, _), Nat.sub(required, contribution)) == True{} : Bool}
+      N.Nat.sub_le_mono(recovered, required, contribution, h1)
+    case False{}:
+      %Equal.sym(Nat, Nat.min(Nat.div(recovered, 2n), contribution), Nat.div(recovered, 2n),
+          N.Nat.min_when_le(Nat.div(recovered, 2n), contribution, N.Nat.lt_to_le(Nat.div(recovered, 2n), contribution, N.Nat.not_le_gives_lt(Nat.div(recovered, 2n), contribution, e)))) :
+        {Nat.is_le(Nat.sub(recovered, _), Nat.sub(required, contribution)) == True{} : Bool}
+      N.Nat.le_trans(Nat.sub(recovered, Nat.div(recovered, 2n)), contribution, Nat.sub(required, contribution),
+        N.Nat.rest_after_half(recovered, contribution, N.Nat.not_le_gives_lt(Nat.div(recovered, 2n), contribution, e)),
+        the_contribution_is_within_what_the_sending_firm_bore(required, contribution, h2))
+
+law the_rest_is_within_what_the_sending_firm_bore:
+  for +recovered: Nat
+  for +required: Nat
+  for +contribution: Nat
+  for h1: {Nat.is_le(recovered, required) == True{} : Bool}
+  for h2: {Nat.is_le(Nat.mul(2n, contribution), required) == True{} : Bool}
+  {Nat.is_le(Nat.sub(recovered, Nat.min(Nat.div(recovered, 2n), contribution)), Nat.sub(required, contribution)) == True{} : Bool}
+
+def the_rest_is_within_what_the_sending_firm_bore(recovered, required, contribution, h1, h2):
+  the_rest_is_within_what_the_sending_firm_bore_either_way(Nat.is_le(contribution, Nat.div(recovered, 2n)), recovered, required, contribution, {==}, h1, h2)
+
+def Laws.until_all_that_was_paid_is_recovered_the_sending_firm_gets_the_rest(recovered, required, contribution, h1, h2):
+  N.Nat.min_when_le(Nat.sub(recovered, Nat.min(Nat.div(recovered, 2n), contribution)), Nat.sub(required, contribution),
+    the_rest_is_within_what_the_sending_firm_bore(recovered, required, contribution, h1, h2))
+
+def Laws.until_all_that_was_paid_is_recovered_nothing_goes_to_the_victim(recovered, required, contribution, h1, h2):
+  %Equal.sym(Nat,
+      Nat.min(Nat.sub(recovered, Nat.min(Nat.div(recovered, 2n), contribution)), Nat.sub(required, contribution)),
+      Nat.sub(recovered, Nat.min(Nat.div(recovered, 2n), contribution)),
+      N.Nat.min_when_le(Nat.sub(recovered, Nat.min(Nat.div(recovered, 2n), contribution)), Nat.sub(required, contribution),
+        the_rest_is_within_what_the_sending_firm_bore(recovered, required, contribution, h1, h2))) :
+    {Nat.sub(Nat.sub(recovered, Nat.min(Nat.div(recovered, 2n), contribution)), _) == 0n : Nat}
+  N.Nat.sub_same(Nat.sub(recovered, Nat.min(Nat.div(recovered, 2n), contribution)))
+
+# Once all that was paid is recovered, the receiving firm has its contribution back.
+law once_all_is_recovered_the_receiving_firm_has_its_contribution:
+  for +recovered: Nat
+  for +required: Nat
+  for +contribution: Nat
+  for h1: {Nat.is_le(required, recovered) == True{} : Bool}
+  for h2: {Nat.is_le(Nat.mul(2n, contribution), required) == True{} : Bool}
+  {Nat.min(Nat.div(recovered, 2n), contribution) == contribution : Nat}
+
+def once_all_is_recovered_the_receiving_firm_has_its_contribution(recovered, required, contribution, h1, h2):
+  N.Nat.min_when_ge(Nat.div(recovered, 2n), contribution,
+    N.Nat.le_half(contribution, recovered, N.Nat.le_trans(Nat.mul(2n, contribution), required, recovered, h2, h1)))
+
+def Laws.once_all_that_was_paid_is_recovered_the_sending_firm_has_back_what_it_bore(recovered, required, contribution, h1, h2):
+  %Equal.sym(Nat, Nat.min(Nat.div(recovered, 2n), contribution), contribution,
+      once_all_is_recovered_the_receiving_firm_has_its_contribution(recovered, required, contribution, h1, h2)) :
+    {Nat.min(Nat.sub(recovered, _), Nat.sub(required, contribution)) == Nat.sub(required, contribution) : Nat}
+  N.Nat.min_when_ge(Nat.sub(recovered, contribution), Nat.sub(required, contribution),
+    N.Nat.sub_le_mono(required, recovered, contribution, h1))
+
+def Laws.and_the_remainder_goes_to_the_victim(recovered, required, contribution, h1, h2):
+  %Equal.sym(Nat, Nat.min(Nat.div(recovered, 2n), contribution), contribution,
+      once_all_is_recovered_the_receiving_firm_has_its_contribution(recovered, required, contribution, h1, h2)) :
+    {Nat.sub(Nat.sub(recovered, _), Nat.min(Nat.sub(recovered, _), Nat.sub(required, contribution))) == Nat.sub(recovered, required) : Nat}
+  %Equal.sym(Nat, Nat.min(Nat.sub(recovered, contribution), Nat.sub(required, contribution)), Nat.sub(required, contribution),
+      N.Nat.min_when_ge(Nat.sub(recovered, contribution), Nat.sub(required, contribution),
+        N.Nat.sub_le_mono(required, recovered, contribution, h1))) :
+    {Nat.sub(Nat.sub(recovered, contribution), _) == Nat.sub(recovered, required) : Nat}
+  N.Nat.sub_sub_cancel(contribution, required, recovered,
+    N.Nat.le_trans(contribution, Nat.mul(2n, contribution), required, N.Nat.le_twice(contribution), h2))
+
+# What the victim was paid and what comes back to the victim are within the reimbursable
+# payments, whether or not all that was paid has been recovered.
+law paid_and_back_are_within_the_payments_either_way:
+  for +b: Bool
+  for +recovered: Nat
+  for +required: Nat
+  for +contribution: Nat
+  for +value: Nat
+  for +e: {Nat.is_le(recovered, required) == b : Bool}
+  for +h2: {Nat.is_le(Nat.mul(2n, contribution), required) == True{} : Bool}
+  for hq: {Nat.is_le(required, value) == True{} : Bool}
+  for hr: {Nat.is_le(recovered, value) == True{} : Bool}
+  {Nat.is_le(Nat.add(required, M.returned_to_victim(True{}, recovered, required, contribution)), value) == True{} : Bool}
+
+def paid_and_back_are_within_the_payments_either_way(b, recovered, required, contribution, value, e, h2, hq, hr):
+  match b:
+    case True{}:
+      %Equal.sym(Nat, M.returned_to_victim(True{}, recovered, required, contribution), 0n,
+          Laws.until_all_that_was_paid_is_recovered_nothing_goes_to_the_victim(recovered, required, contribution, e, h2)) :
+        {Nat.is_le(Nat.add(required, _), value) == True{} : Bool}
+      %Equal.sym(Nat, Nat.add(required, 0n), required, N.Nat.add_zero_r(required)) :
+        {Nat.is_le(_, value) == True{} : Bool}
+      hq
+    case False{}:
+      %Equal.sym(Nat, M.returned_to_victim(True{}, recovered, required, contribution), Nat.sub(recovered, required),
+          Laws.and_the_remainder_goes_to_the_victim(recovered, required, contribution,
+            N.Nat.lt_to_le(required, recovered, N.Nat.not_le_gives_lt(required, recovered, e)), h2)) :
+        {Nat.is_le(Nat.add(required, _), value) == True{} : Bool}
+      %Equal.sym(Nat, Nat.add(required, Nat.sub(recovered, required)), recovered,
+          N.Nat.add_then_sub(recovered, required, N.Nat.lt_to_le(required, recovered, N.Nat.not_le_gives_lt(required, recovered, e)))) :
+        {Nat.is_le(_, value) == True{} : Bool}
+      hr
+
+def Laws.with_what_comes_back_the_victim_never_has_more_than_the_reimbursable_payments(reported, payments, maximum, maximum_excess, chosen, recovered, h):
+  paid_and_back_are_within_the_payments_either_way(
+    Nat.is_le(recovered, M.to_victim(reported, payments, maximum, maximum_excess, chosen)),
+    recovered,
+    M.to_victim(reported, payments, maximum, maximum_excess, chosen),
+    M.firms_owe_in_all(reported, payments, maximum, maximum_excess),
+    M.value(reported, payments),
+    {==},
+    Laws.the_sending_firm_bears_at_least_half(reported, payments, maximum, maximum_excess, chosen),
+    Laws.never_more_than_the_reimbursable_payments(reported, payments, maximum, maximum_excess, chosen),
+    h)
+
 # The worked cases
 # ----------------
 
@@ -1937,4 +2270,34 @@ def Laws.material_impact_at_one_payment_saves_them_all():
   {==}
 
 def Laws.the_grounds_for_one_payment_by_name():
+  {==}
+
+def Laws.a_linked_claim_is_paid_what_is_left_of_the_maximum():
+  {==}
+
+def Laws.the_receiving_firm_of_a_linked_claim_owes_half_of_what_is_paid_on_it():
+  {==}
+
+def Laws.a_claim_linked_to_one_smaller_than_the_excess_is_paid_in_full():
+  {==}
+
+def Laws.three_linked_claims_are_paid_up_to_the_one_maximum():
+  {==}
+
+def Laws.everything_recovered_returns_the_excess_to_the_victim():
+  {==}
+
+def Laws.half_recovered_is_shared_between_the_firms():
+  {==}
+
+def Laws.an_odd_amount_recovered_leaves_the_odd_unit_with_the_sending_firm():
+  {==}
+
+def Laws.with_no_excess_taken_the_sending_firm_gets_what_the_receiving_firm_cannot():
+  {==}
+
+def Laws.with_no_excess_taken_everything_recovered_goes_to_the_firms():
+  {==}
+
+def Laws.recovered_before_the_victim_is_paid():
   {==}

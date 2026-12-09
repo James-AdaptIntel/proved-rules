@@ -449,9 +449,10 @@ Rules that every council in England applies for itself.
 **Proved:** [reimbursing the victim of a push payment scam](rules/app_scam_reimbursement/)
 (the Payment Systems Regulator's Specific Requirement 1 and Pay.UK's Faster Payments
 reimbursement rules). It covers the arithmetic once the sending firm has assessed a claim:
-what the victim must be paid and what each receiving firm owes. The judgements, such as
-gross negligence and vulnerability, are facts you supply. CHAPS payments, the time limits
-and money recovered from the fraudster are open to anyone who wants them.
+what the victim must be paid and what each receiving firm owes, across linked claims, and
+where money recovered goes in the cases the rules settle. The judgements, such as gross
+negligence and vulnerability, are facts you supply. CHAPS payments and the time limits are
+open to anyone who wants them.
 
 ### The price cap on high-cost short-term credit
 

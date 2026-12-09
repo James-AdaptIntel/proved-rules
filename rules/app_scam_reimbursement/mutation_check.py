@@ -330,6 +330,104 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "required(barred, maximum, maximum_excess, chosen, sent)",
         "what_the_firms_owe_and_what_the_sending_firm_bears_make_the_payment",
     ),
+    # Linked claims
+    (
+        "the earlier excess left out of what the earlier claims used",
+        "Nat.sub(maximum, Nat.add(paid_before, excess_before))",
+        "Nat.sub(maximum, paid_before)",
+        "linked_claims_are_paid_as_their_payments_together_up_to_one_maximum",
+    ),
+    (
+        "what the earlier claims were paid left out of what they used",
+        "Nat.sub(maximum, Nat.add(paid_before, excess_before))",
+        "Nat.sub(maximum, excess_before)",
+        "a_linked_claim_keeps_the_claims_within_the_one_maximum",
+    ),
+    (
+        "a pound of excess taken on every linked claim",
+        "required(True{}, maximum_left(maximum, paid_before, excess_before), 0n, 0n, sent(reported, payments))",
+        "required(False{}, maximum_left(maximum, paid_before, excess_before), 100n, 100n, sent(reported, payments))",
+        "a_linked_claim_is_paid_up_to_what_is_left_of_the_maximum_with_no_new_excess",
+    ),
+    (
+        "the excess entered on a linked claim allowed up to 100 pounds",
+        "excess_allowed(True{}, 0n, chosen)",
+        "excess_allowed(False{}, 10000n, chosen)",
+        "no_excess_is_allowed_on_a_linked_claim",
+    ),
+    (
+        "a deduction made from what the firms share on a linked claim",
+        "owed(True{}, maximum_left(maximum, paid_before, excess_before), 0n, sent(reported, payments))",
+        "owed(False{}, maximum_left(maximum, paid_before, excess_before), 100n, sent(reported, payments))",
+        "on_a_linked_claim_the_firms_share_what_is_paid",
+    ),
+    (
+        "the linked-claim warning given on claims that are not linked",
+        "Bool.and(linked, Nat.is_lt(0n, chosen))",
+        "Bool.and(Bool.not(linked), Nat.is_lt(0n, chosen))",
+        "a_claim_that_is_not_linked_is_not_flagged",
+    ),
+    (
+        "earlier claims exactly at the maximum flagged",
+        "Nat.is_lt(maximum, Nat.add(paid_before, excess_before))",
+        "Nat.is_le(maximum, Nat.add(paid_before, excess_before))",
+        "earlier_claims_within_the_maximum_are_not_flagged",
+    ),
+    (
+        "an earlier excess exactly at the maximum excess flagged",
+        "Nat.is_lt(maximum_excess, excess_before)",
+        "Nat.is_le(maximum_excess, excess_before)",
+        "an_earlier_excess_within_the_maximum_excess_is_not_flagged",
+    ),
+    (
+        "what is paid on the linked claim left out of the total across the claims",
+        "Nat.add(paid_before, linked_to_victim(reported, payments, maximum, paid_before, excess_before))",
+        "Nat.add(paid_before, linked_over_maximum(reported, payments, maximum, paid_before, excess_before))",
+        "a_linked_claim_keeps_the_claims_within_the_one_maximum",
+    ),
+    (
+        "a linked claim's part above the maximum measured against the whole maximum",
+        "above_maximum(maximum_left(maximum, paid_before, excess_before), value(reported, payments))",
+        "above_maximum(maximum, value(reported, payments))",
+        "every_penny_of_a_linked_claim_is_paid_or_is_above_the_maximum",
+    ),
+    # Money recovered
+    (
+        "the receiving firm's half not held to its contribution",
+        "Nat.min(Nat.div(recovered, 2n), contribution)",
+        "Nat.div(recovered, 2n)",
+        "the_receiving_firm_never_gets_back_more_than_it_paid",
+    ),
+    (
+        "a third of what is recovered to the receiving firm",
+        "Nat.div(recovered, 2n)",
+        "Nat.div(recovered, 3n)",
+        "while_half_is_within_its_contribution_the_receiving_firm_gets_half",
+    ),
+    (
+        "the sending firm held to all it paid the victim, not to what it bore",
+        "Nat.sub(required, contribution))",
+        "required)",
+        "the_sending_firm_never_gets_back_more_than_it_bore",
+    ),
+    (
+        "the sending firm given the whole of the rest",
+        "Nat.min(Nat.sub(recovered, returned_to_receiving(True{}, recovered, contribution)), Nat.sub(required, contribution))",
+        "Nat.sub(recovered, returned_to_receiving(True{}, recovered, contribution))",
+        "once_all_that_was_paid_is_recovered_the_sending_firm_has_back_what_it_bore",
+    ),
+    (
+        "half to the receiving firm before the victim is paid",
+        "    case False{}:\n      0n\n    case True{}:\n      Nat.min(Nat.div(recovered, 2n), contribution)",
+        "    case False{}:\n      Nat.div(recovered, 2n)\n    case True{}:\n      Nat.min(Nat.div(recovered, 2n), contribution)",
+        "before_the_victim_is_paid_nothing_goes_to_the_receiving_firm",
+    ),
+    (
+        "the victim given the sending firm's part as well",
+        "Nat.sub(Nat.sub(recovered, returned_to_receiving(paid, recovered, contribution)), returned_to_sending(paid, recovered, required, contribution))",
+        "Nat.sub(recovered, returned_to_receiving(paid, recovered, contribution))",
+        "nothing_recovered_is_lost_or_made",
+    ),
 ]
 
 

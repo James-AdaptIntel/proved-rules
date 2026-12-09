@@ -44,7 +44,9 @@ texts word for word. The sources themselves are not copied here; read them at th
   £100, and the
   [maximum level of reimbursement](https://www.psr.org.uk/media/0w1fmnr5/sr1-max-limit-value-supplementary-sept-2024-publication-version.pdf),
   £85,000.
-- [Policy statement PS23/4](https://www.psr.org.uk/media/kwlgyzti/ps23-4-app-scams-policy-statement-dec-2023.pdf)
+- [Policy statement PS23/3](https://www.psr.org.uk/media/iolpbw0u/ps23-3-app-fraud-reimbursement-policy-statement-final-june-2023.pdf)
+  (June 2023), paragraphs 5.41 to 5.44 on money recovered;
+  [policy statement PS23/4](https://www.psr.org.uk/media/kwlgyzti/ps23-4-app-scams-policy-statement-dec-2023.pdf)
   (December 2023), Table 5, the regulator's worked example; the
   [consolidated policy statement PS25/5](https://www.psr.org.uk/media/rhelv4op/ps25-5-app-scams-reimbursement-consolidated-policy-statement-may-2025.pdf)
   (May 2025); the regulator's
@@ -54,7 +56,7 @@ texts word for word. The sources themselves are not copied here; read them at th
   These are policy and guidance, not legal instruments. PS25/5 says that where it differs
   from the legal instruments or the Faster Payments rules, those prevail.
 
-## The rule in five steps
+## The rule in seven steps
 
 1. **Which payments are reimbursable?** (rules 3.2, 3.6, 3.8 and 3.11) Rule 3.11 tests each
    payment. A payment is not reimbursable if the sending firm found a ground for refusing
@@ -73,6 +75,11 @@ texts word for word. The sources themselves are not copied here; read them at th
 5. **Do the firm's own figures match?** If you give the excess the firm entered, what it
    actually paid the victim and what it actually claimed from each receiving firm, the
    answer says where each differs from what the rules give, and by how much.
+6. **Is the claim linked to earlier claims for the same scam?** (rules 4.4 and 4.15) Then
+   it takes no new excess, and it has only what is left of the one maximum.
+7. **Did money come back?** (rules 6.2 and 6.3) Before the victim is paid, it all goes to
+   the victim. After the victim and the contribution are paid, it goes first to the two
+   firms, each up to what it paid, and any remainder to the victim.
 
 ## What to enter
 
@@ -87,6 +94,8 @@ Money is whole pence. Dates are written `YYYY-MM-DD`. For the claim:
 | `maximum_excess_pence` | The maximum claim excess. `10000` (£100) since 7 October 2024 |
 | `paid_to_victim_pence` | Optional: what the sending firm actually paid the victim |
 | `claimed_from_receiving_firms_pence` | Optional: what it actually claimed from each receiving firm, as a list of `{receiving_firm, claimed_pence}` naming every receiving firm once |
+| `earlier_linked_claims` | Optional: give it when the claim is linked to earlier claims for the same scam. `{required_reimbursement_pence, excess_taken_pence}`: what the sending firm had to pay the victim on the earlier claims, and the excess taken on them |
+| `recovered_funds` | Optional: money recovered from the reimbursable payments of this claim. `{amount_pence, when}`, where `when` is `before_the_victim_was_paid` or `after_the_victim_and_the_contribution_were_paid` |
 
 For each payment, all of these; none is assumed:
 
@@ -113,15 +122,30 @@ already made. The last two vulnerability facts cannot be true of a payment made 
 victim was not vulnerable, and such input is refused too.
 
 It is for you to know that the rules apply at all: that the payer, the accounts and the
-payments are ones the rules cover (rule 3.10 and the definitions in section 10). And the
-rule takes it that nothing was recovered from the fraudster.
+payments are ones the rules cover (rule 3.10 and the definitions in section 10).
+
+**Linked claims.** Rule 4.4 says that payments found to be part of the same scam after
+the first claim was reported are raised as a new claim, linked to the first. Whether
+claims are linked is for you to say. Work the first claim out as usual. Give the next one
+`earlier_linked_claims` with the first claim's `required_reimbursement_pence` and
+`excess_taken_pence`. Its answer then carries a `linked_claims` part with the two figures
+to give the claim after it: `reimbursed_across_linked_claims_pence` and
+`excess_across_linked_claims_pence`. The figures are what the rules required, not anything
+more a firm chose to pay. Figures that are themselves beyond the maximum or the maximum
+excess are answered, with a warning.
+
+**Money recovered.** Give the amount and when it came back. It may not be more than the
+reimbursable payments of the claim. Once the victim has been paid, the sharing is worked
+out only for a claim with one receiving firm; with more than one it is refused in plain
+words, for the reason given under what is left out. Without `recovered_funds`, the answer
+takes it that nothing was recovered.
 
 ## What is proved
 
 **Proved** means checked by machine for **every** claim the statement allows: any number
 of payments, any dates, amounts, firms and findings, any maximum and any excess. It is not
-tested on samples. There are 112 claims in [`LAWS.bend`](LAWS.bend): 80 general ones, set
-out below, and 32 about one particular claim each, which say so. A proof shows that the
+tested on samples. There are 155 claims in [`LAWS.bend`](LAWS.bend): 113 general ones, set
+out below, and 42 about one particular claim each, which say so. A proof shows that the
 program does what the statement says. It does not show that the reading of the rules is
 right.
 
@@ -190,6 +214,31 @@ right.
 | What the receiving firms owe and what is left with the sending firm add up to what the sending firm must pay. | |
 | However the firms are ordered, each keeps its contribution and the payment to the victim is the same. This is proved for any reordering. | |
 
+### Linked claims
+
+| What follows | The wording |
+|---|---|
+| On any first claim, what the victim is paid and the excess taken add up to the reimbursable payments, or to the maximum if that is lower. That sum is what a claim uses of the maximum. | rule 4.15 |
+| A linked claim is paid its reimbursable payments, up to what is left of the maximum: the maximum less what the earlier claims required and the excess taken on them. | rule 4.4: "the maximum level of reimbursement will also apply across all linked claims" |
+| No excess is allowed on a linked claim and none is taken, whatever was entered and whoever the victim is. Any excess entered is shown as not allowed, with a warning; with none entered, or on a claim that is not linked, there is no such warning. | rule 4.4: "must not involve any additional or new excess being applied to the Victim" |
+| If the earlier claims were within the maximum, then with this claim they still are. Exactly: what the claims have used, this one included, is what the earlier ones used and this claim's reimbursable payments, up to the one maximum. So linked claims are paid as one claim holding all their payments would be. | rule 4.15(ii) |
+| **However many claims are linked**, one after another, each working from the figures left by those before it: what the victim is paid across them, with the excess, never passes the one maximum. And from any first claim on: the only excess across them is the one taken on the first claim, and with it the payments stay within the maximum. | rules 4.4 and 4.15 |
+| Every penny of a linked claim's reimbursable payments is paid to the victim or is above what is left of the maximum. | |
+| On a linked claim the receiving firms share what the victim is paid on it, with nothing deducted for an excess. The sending firm still bears at least half, and what the firms owe and what it bears add up to the payment. | rule 5.5; see the readings |
+| Earlier figures within the maximum are not warned about, and figures beyond it are; the same for the earlier excess against the maximum excess. | |
+
+### Money recovered
+
+| What follows | The wording |
+|---|---|
+| Before the victim is paid, all that is recovered goes to the victim and none to either firm. | rule 6.2: "all repatriated funds must be transferred by the Receiving PSP back to the Sending PSP" |
+| Whenever it comes back, every penny goes to the victim, the sending firm or the receiving firm, and no more than was recovered. | |
+| The receiving firm never gets back more than its contribution, nor the sending firm more than it bore: what it had to pay the victim less the contribution. | rule 6.3: "No party should receive back more funds than they paid out" |
+| After the victim and the contribution are paid: while what is recovered is no more than twice the contribution, the receiving firm gets half of it, an odd penny dropped. From there on it has its contribution back in full. | SR1 paragraph 5.17: "50% each to the sending and receiving PSPs, subject to the following maximum amounts" |
+| Until all that the sending firm had to pay the victim has been recovered, the sending firm gets the rest and nothing goes to the victim. | see the readings |
+| Once that much has been recovered, the sending firm has back what it bore, the receiving firm its contribution, and the remainder goes to the victim. | rule 6.3: "any remainder to the Victim" |
+| On a claim that is not linked, with what comes back the victim never has more than the reimbursable payments, so long as no more than those was recovered. | PS23/3 paragraph 5.43: "There should not be any cases where victims receive more than 100% of their original claim." |
+
 ### Particular claims
 
 With the £85,000 maximum and £100 maximum excess (the proofs count in units of £50, which
@@ -212,6 +261,13 @@ is exact for these claims), and real dates:
 | Gross negligence on two payments of £1,000, vulnerable at the second only, no material impact | the first is refused, the second is not; with the £100 excess, £900 paid |
 | The same with a material impact at the second | both are reimbursable |
 | A payment on 6 October 2024, the subject of a private civil dispute, reported late | refused on those three grounds, by name, and no other |
+| £2,000 linked to earlier claims that paid £83,900 and took £100 | £1,000 paid, the rest of the maximum; the receiving firm owes £500 |
+| £1,000 linked to a first claim of £50 that went wholly to the excess | £1,000 paid in full |
+| £50,000 with the £100 excess, then two linked claims of £20,000 each | £49,900, then £20,000, then the £15,000 left: £84,900 across the three |
+| £1,000 with the £100 excess, all recovered afterwards (the example in PS23/3 paragraph 5.43) | £100 to the victim, £450 to each firm |
+| The same, £500 recovered; £350 recovered | £250 to each firm; £200 to the sending firm and £150 to the receiving firm |
+| £1,000 with no excess taken, £950 recovered; all recovered | £500 and £450; £550 and £450; nothing to the victim |
+| £1,000 recovered before the victim is paid | all of it to the victim |
 
 ## What writing it down brought out
 
@@ -259,6 +315,16 @@ is exact for these claims), and real dates:
 9. **Odd pennies.** Half of £100.01 is not a whole number of pence, and three firms'
    proportions of £500 can come to £166.665 each. Neither text says what happens to the
    fraction. See the readings.
+10. **Linked claims come to what one claim would have.** Because a claim's payment and
+    its excess together are its reimbursable payments up to the maximum, carrying those
+    two figures forward is enough: any number of linked claims are paid, across them, what
+    a single claim holding all their payments would be paid. That is proved for any
+    number of claims.
+11. **Halves of recovered money do not always fit.** A sending firm that took less than
+    the full excess bore more than the receiving firm did. On £1,000 with no excess it
+    bore £550 and the receiving firm £450. If £950 comes back, half each would be £475,
+    which is more than the receiving firm paid. The texts cap each firm at what it paid;
+    where the other firm's share then goes is a reading, below.
 
 ## Readings taken, and the other readings
 
@@ -341,6 +407,60 @@ is exact for these claims), and real dates:
 - **A claim with nothing reimbursable** draws no contribution, takes no excess and counts
   nothing as above the maximum. Anything the sending firm pays on it is voluntary, which
   rule 3.9 puts "outside of the scope of the FPS reimbursement requirement".
+- **A linked claim takes no excess at all.** Rule 4.4 says it "must not involve any
+  additional or new excess being applied to the Victim". That is taken word for word, even
+  where the first claim was smaller than the excess, so that less than the full excess was
+  taken on it. Another reading would let the firm take the unused part of its one excess
+  from the linked claim.
+- **What earlier claims used of the maximum is what they required the victim to be paid,
+  and the excess taken on them.** Rule 4.15 takes the excess off after the maximum, so a
+  first claim of £85,000 with a £100 excess has used the whole maximum though only £84,900
+  was paid. Another reading would count only what was paid, and leave £100 of the maximum
+  for a linked claim. With the reading taken, linked claims are paid what one claim
+  holding all their payments would be paid.
+- **Nothing is deducted from the receiving firms' shares on a linked claim.** Rule 5.6
+  reduces what is shared by the maximum excess, and its words do not except linked claims.
+  The regulator's clarification on vulnerable consumers ties that deduction to the
+  sending firm having a choice about the excess: "no such choice is open to the sending
+  PSP". Rule 4.4 leaves no choice on a linked claim either, so the firms share what is
+  paid on it. Read by its words alone, rule 5.6 would deduct the maximum excess again on
+  each linked claim, and the receiving firms would owe up to £50 less on each.
+- **Each linked claim is its own claim for the time limit and the caution exception.**
+  It has its own report date and its own payments; the 13 months run from its own final
+  payment, and vulnerability at one of its payments lifts the exception for its payments.
+  Rule 4.4 calls it "a new claim". Another reading would take the linked claims as one
+  for these purposes too.
+- **The earlier figures are what the rules required.** Rule 4.15(ii) says "Any
+  reimbursement to the Victim over the maximum level of reimbursement will be treated as
+  a Voluntary reimbursement", so a firm that chose to pay more on an earlier claim has not
+  used up more of the maximum.
+- **Money recovered in part goes to the two firms first.** Rule 6.3 lists the sending
+  firm's part, the receiving firm's part and then "any remainder to the Victim", and a
+  footnote sends the reader to Pay.UK's Best Practice Guide for part recoveries. SR1
+  paragraph 5.17 says "50% each to the sending and receiving PSPs, subject to the following
+  maximum amounts", and then "Any remainder to the victim". The reading taken: the
+  receiving firm gets half, up to its contribution; the sending firm gets the rest, up to
+  what it bore; and the victim gets what is left once both are covered. So where the
+  receiving firm's half is more than it paid, the surplus goes to the sending firm if it
+  is still out of pocket. This follows PS23/3 paragraph 5.43, "Any repatriated funds
+  remaining after the PSPs have fully covered their reimbursement costs must go to the
+  victim". Read word for word, SR1 paragraph 5.17 could instead send that surplus to the
+  victim while the sending firm is still out of pocket: on £1,000 with no excess and £950
+  recovered, £25 to the victim and £475 to the sending firm, where this rule gives the
+  sending firm £500.
+- **The receiving firm's limit is what it actually contributed**, after the deduction of
+  rule 5.6. SR1 paragraph 5.17 says "not including any amount deducted under paragraph
+  5.15".
+- **The odd penny of recovered money goes to the sending firm.** The receiving firm's half
+  drops the fraction, as its contribution does.
+- **Money the sending firm itself recovers is shared in the same way.** The rules speak
+  only of money the receiving firm sends back. The regulator's clarification says "we
+  would expect the same principle to apply to funds repatriated by the sending PSP". That
+  is policy, not a rule.
+- **A court, a regulator, the police or a disputes body can direct otherwise.** Rule 6.1
+  applies the sharing "subject to any alternative instructions received from a court,
+  regulator, law enforcement or disputes body". This rule gives the sharing where there
+  is no such instruction.
 
 ## What is left out
 
@@ -353,10 +473,29 @@ is exact for these claims), and real dates:
 - **The deadlines.** The five business days to pay, stopping the clock and the limit of 35
   business days (rules 3.3 and 4.5 to 4.9), and the receiving firm's five business days
   (rule 5.7).
-- **Linked claims** (rule 4.4): a later claim for the same scam, which "must not involve
-  any additional or new excess being applied to the Victim", with one maximum across them.
-  Each claim is worked out on its own here.
-- **Money recovered from the fraudster** (repatriation, section 6) and how it is shared.
+- **Whether claims are linked** (rule 4.4): whether later payments are part of the same
+  scam as an earlier claim. You say so by giving the earlier claims' figures.
+- **Money recovered, where the text read here does not settle it.** A footnote to rule
+  6.3 says "Further advice and examples on repatriation, including partial repatriation, is
+  included in the APP Fraud Reimbursement Best Practice Guide." That guide is Pay.UK's. We
+  have not read it and did not find it published. It is the document that would settle
+  the points below, and the reading of part recoveries above.
+  - *More than one receiving firm, once the victim has been paid.* The texts speak of one
+    receiving firm that sends money back. They do not say whether money traced to one
+    firm is shared with that firm alone or with all of them. It is refused, in plain
+    words.
+  - *Money that comes back after the victim is paid but before the receiving firm has
+    paid its contribution.* Rule 6.3 covers only the case where both have been paid.
+  - *What the sending firm must still pay a victim who had money back first.* Rule 6.2
+    sends all of it "to reimburse the Relevant account of the Victim". Whether the firm
+    then owes the rest of what it had to pay, and what the receiving firm then
+    contributes, is not said. The answer gives where the recovered money goes; its other
+    figures are as they stand without the recovery.
+  - *Money recovered from payments that are not reimbursable.* PS25/5 says "Our policy
+    does not affect how PSPs should account for any out-of-scope APP scam payments that
+    are successfully repatriated."
+  - *The timing*: the three business days of rule 6.4 and the 13 months of rule 6.5.
+  - *A claim later found not to be covered*, which PS23/3 paragraph 5.44 touches on.
 - **Voluntary reimbursement**: anything a firm pays beyond what the rules require, except
   that the answer can show how much more a firm paid.
 - **Cases with a victim beneficiary**: a second victim whose account the money passed
@@ -410,6 +549,7 @@ assess({
 //   required_reimbursement_pence: 395000,
 //   excess_allowed_pence: 5000, excess_not_allowed_pence: 0,
 //   excess_above_the_maximum_excess: false, excess_entered_where_none_is_allowed: false,
+//   excess_entered_on_a_linked_claim: false,
 //   excess_taken_pence: 5000, above_maximum_pence: 0,
 //   receiving_firms: [
 //     { receiving_firm: 'Firm A', reimbursable_sent_pence: 300000, owes_pence: 146250 },
@@ -423,11 +563,39 @@ assess({
 `private_civil_dispute`, `unlawful_purpose`, `reported_late`, `before_7_october_2024`.
 The receiving firms are listed in the order they first appear among the payments.
 
+With `earlier_linked_claims` the answer also has `linked_claims`; with `recovered_funds` it
+also has a part of the same name. A linked claim of £500 after a first claim that paid
+£900 and took the £100 excess, with all £500 recovered afterwards:
+
+```js
+assess({
+  reported_on: '2025-03-20', excess_chosen_pence: 0,
+  maximum_reimbursement_pence: 8500000, maximum_excess_pence: 10000,
+  payments: [
+    { made_on: '2025-02-20', amount_pence: 50000, receiving_firm: 'Firm A', ...found },
+  ],
+  earlier_linked_claims: { required_reimbursement_pence: 90000, excess_taken_pence: 10000 },
+  recovered_funds: { amount_pence: 50000,
+                     when: 'after_the_victim_and_the_contribution_were_paid' },
+})
+// { ..., required_reimbursement_pence: 50000, excess_taken_pence: 0,
+//   receiving_firms_owe_total_pence: 25000, sending_firm_bears_pence: 25000,
+//   linked_claims: { maximum_left_pence: 8400000,
+//                    reimbursed_across_linked_claims_pence: 140000,
+//                    excess_across_linked_claims_pence: 10000,
+//                    earlier_claims_above_the_maximum: false,
+//                    earlier_excess_above_the_maximum_excess: false },
+//   recovered_funds: { to_victim_pence: 0, to_sending_firm_pence: 25000,
+//                      to_receiving_firm_pence: 25000 } }
+```
+
 Bad input throws `RangeError`: an amount that is missing, negative or not a whole number,
 a date that is not a real day, a report dated before a payment, no payments or a list with
 a gap in it, a yes-or-no fact that is not `true` or `false`, a fact that is not one of
-those above, a list of sums claimed that does not name each receiving firm once, or a
-claim too large to work out to the penny. These refusals are the runner's own checks, not
+those above, a list of sums claimed that does not name each receiving firm once, more
+recovered than the reimbursable payments of the claim, money recovered after the victim
+was paid on a claim with more than one receiving firm, or a claim too large to work out
+to the penny. These refusals are the runner's own checks, not
 proved claims.
 
 ## Run it
@@ -451,11 +619,13 @@ Lean, the third prints the worked examples. After changing `MODEL.bend`, run `./
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 50 cases with the working written out by hand: the
+[`examples.json`](examples.json) has 69 cases with the working written out by hand: the
 regulator's table, the boundaries, each ground for refusal, the calendar, the three
-vulnerability facts, the firm's own figures and each reading above. Only the first three
-come from a published example, the three rows of the regulator's Table 5. We found no
-other worked example with figures in the sources listed above. The rest are invented
+vulnerability facts, the firm's own figures, linked claims, money recovered and each
+reading above. The first three are the three rows of the regulator's Table 5. One more
+follows an example the regulator gives in words, in PS23/3 paragraph 5.43: "if 100% of
+funds are recovered, the victim should be reimbursed their claim excess by the sending
+PSP". We found no other worked example in the sources listed above. The rest are invented
 claims. A few, at £85,000 and £100:
 
 | Case | Paid to the victim | Receiving firms owe | Sending firm bears |
@@ -471,6 +641,19 @@ claims. A few, at £85,000 and £100:
 | £600 and £400 reimbursable, £70 in a private civil dispute, £50 excess | £950.00 | £270.00, £180.00 and £0.00 | £500.00 |
 | £500 on 6 October 2024 and £500 on 7 October 2024 | £500.00 | £200.00 | £300.00 |
 | £1,000 with gross negligence shown, not vulnerable | £0.00 | £0.00 | £0.00 |
+| £500 linked to a £1,000 claim that took the £100 excess | £500.00 | £250.00 | £250.00 |
+| £2,000 linked to an £84,000 claim that took the £100 excess | £1,000.00 | £500.00 | £500.00 |
+
+Money recovered on a £1,000 claim with one receiving firm, after the victim and the
+contribution were paid:
+
+| Case | To the victim | To the sending firm | To the receiving firm |
+|---|---|---|---|
+| £100 excess taken, £1,000 recovered (PS23/3 paragraph 5.43) | £100.00 | £450.00 | £450.00 |
+| £100 excess taken, £500 recovered | £0.00 | £250.00 | £250.00 |
+| £100 excess taken, £500.01 recovered | £0.00 | £250.01 | £250.00 |
+| No excess taken, £950 recovered | £0.00 | £500.00 | £450.00 |
+| No excess taken, £1,000 recovered | £0.00 | £550.00 | £450.00 |
 
 ## Does the check catch mistakes?
 
@@ -478,9 +661,11 @@ claims. A few, at £85,000 and £100:
 python3 mutation_check.py
 ```
 
-Puts 47 deliberate mistakes into copies of the model (twelve months for thirteen, the
+Puts 63 deliberate mistakes into copies of the model (twelve months for thirteen, the
 start put a day late, the exception lifted without a material impact, the excess taken
-before the maximum, a third for a half, a step of the sharing dropped, and so on). All 47
+before the maximum, a third for a half, a step of the sharing dropped, the earlier excess
+left out of what linked claims have used, an excess allowed on a linked claim, the
+receiving firm's half of recovered money not held to its contribution, and so on). All 63
 are refused by the proofs **and** change at least one worked example. Refused means the
 proofs as written no longer check against the changed model. On its own that could mean
 only that a proof's wording stopped fitting, so each mistake in the list also names a
@@ -490,7 +675,8 @@ claims and examples against the model, not the reading of the rules.
 Division in the proofs is Bend's own definition; the built module uses the machine's
 whole-number division. [`test_model.py`](test_model.py) checks the built module against
 plain arithmetic written out again in Python, with real calendar dates, on 4,000 made-up
-claims, and checks the refusals.
+claims, on 2,000 more with money recovered after the victim was paid, and on 300 chains of
+linked claims worked through one after another, and checks the refusals.
 
 ## Files
 
@@ -510,6 +696,6 @@ claims, and checks the refusals.
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 26 challenges: 24 changed, 2 held. To make one, see
+what came of it: 32 challenges: 29 changed, 3 held. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.

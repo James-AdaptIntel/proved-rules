@@ -261,6 +261,66 @@
       "outcome": "changed",
       "done": "Corrected. Paragraph 3.34 is quoted on the page for what it says itself.",
       "record": "README.md"
+    },
+    {
+      "id": 27,
+      "date": "2026-12-09",
+      "from": "The authors, adding linked claims and money recovered",
+      "using": "No outside reviewer",
+      "challenge": "Each claim was worked out on its own, so a later claim for the same scam could be given a second excess and a second maximum, where rule 4.4 allows one of each across linked claims",
+      "outcome": "changed",
+      "done": "Linked claims added: an optional input for what the earlier claims required and the excess taken on them. A linked claim takes no excess and has what is left of the one maximum. Proved for any number of linked claims: across them the payments and the one excess never pass the one maximum, and they come to what one claim holding all the payments would be paid. Nine worked examples and ten planted mistakes.",
+      "record": "README.md"
+    },
+    {
+      "id": 28,
+      "date": "2026-12-09",
+      "from": "The authors, adding linked claims and money recovered",
+      "using": "No outside reviewer",
+      "challenge": "The rule took it that nothing was recovered, though section 6 of the rules says where recovered money goes",
+      "outcome": "changed",
+      "done": "Money recovered added where the text settles it: before the victim is paid (rule 6.2), and after the victim and the contribution are paid, for one receiving firm (rule 6.3 and SR1 paragraph 5.17). Proved: every penny goes to one of the three, neither firm gets back more than it paid, and the victim gets only what is left once both are covered. Part recoveries are a stated reading; the cases the text does not settle are refused or listed as left out, with the document that would settle them named.",
+      "record": "README.md"
+    },
+    {
+      "id": 29,
+      "date": "2026-12-09",
+      "from": "The authors, adding linked claims and money recovered",
+      "using": "No outside reviewer",
+      "challenge": "Rule 5.6 deducts the maximum excess from what the receiving firms share. Applied to a linked claim, on which the sending firm may take no excess, it would have the receiving firms owe less on every linked claim",
+      "outcome": "changed",
+      "done": "Taken as a reading and stated with the other one: no deduction on a linked claim, on the strength of the regulator's clarification that ties the deduction to the sending firm having a choice. Proved: on a linked claim the firms share what is paid on it.",
+      "record": "README.md"
+    },
+    {
+      "id": 30,
+      "date": "2026-12-09",
+      "from": "The authors, adding linked claims and money recovered",
+      "using": "No outside reviewer",
+      "challenge": "SR1 paragraph 5.17 read word for word (half each, each up to a maximum, any remainder to the victim) could give the victim money while the sending firm is still out of pocket; rule 6.3 and PS23/3 paragraph 5.43 put the firms first",
+      "outcome": "changed",
+      "done": "Taken as a reading and stated with the figures of both: what the receiving firm cannot take of its half goes to the sending firm, up to what it bore, before anything goes to the victim. Proved, with a worked example at £950 recovered of £1,000.",
+      "record": "README.md"
+    },
+    {
+      "id": 31,
+      "date": "2026-12-09",
+      "from": "The authors, adding linked claims and money recovered",
+      "using": "No outside reviewer",
+      "challenge": "For money recovered before the victim is paid, the answer shows all of it going to the victim beside the full figure the sending firm must pay, which could be read as the victim being due both",
+      "outcome": "changed",
+      "done": "The model is as rule 6.2 says and is unchanged. The page and rule.json now say that the other figures are as they stand without the recovery, and that what the sending firm must then still pay is not settled by the text read and is not worked out. Found while extending the tests, when a statement about the answer was checked against the model.",
+      "record": "README.md"
+    },
+    {
+      "id": 32,
+      "date": "2026-12-09",
+      "from": "The authors, adding linked claims and money recovered",
+      "using": "No outside reviewer",
+      "challenge": "Could a planted mistake in the new parts slip past the proofs or the examples? Sixteen were tried: the earlier excess left out of what linked claims have used, an excess allowed on a linked claim, a deduction made on a linked claim, the receiving firm's half not held to its contribution, the sending firm held to all it paid, the victim paid before the firms are covered, and others",
+      "outcome": "held",
+      "done": "All sixteen are refused by the proofs and change at least one worked example. One of the first sixteen was not a well-formed change and was replaced before the run that counted.",
+      "record": "mutation_check.py"
     }
   ]
 }

@@ -125,7 +125,8 @@ def _by_hand(claim: dict[str, object]) -> dict[str, object]:
     """The contract's plain arithmetic for one claim, worked out again in Python.
 
     Every answer key, in the contract's order, including the two optional comparisons
-    when the matching input was given.
+    when the matching input was given, the object about the earlier linked claims on
+    a linked claim, and the object about money recovered when that was given.
     """
     payments = claim["payments"]
     assert isinstance(payments, list)
@@ -179,11 +180,32 @@ def _by_hand(claim: dict[str, object]) -> dict[str, object]:
     maximum_excess = int(claim["maximum_excess_pence"])
     chosen = int(claim["excess_chosen_pence"])
     capped = min(value, maximum)
-    excess_allowed = 0 if barred else min(chosen, maximum_excess)
-    shared = max(capped - (0 if barred else maximum_excess), 0)
-    owes = [(shared * s) // (2 * value) for s in sent] if value else [0] * len(sent)
-    owe_total = sum(owes)
-    required = max(capped - excess_allowed, 0)
+    linked = "earlier_linked_claims" in claim
+    if linked:
+        earlier = claim["earlier_linked_claims"]
+        assert isinstance(earlier, dict)
+        # What the earlier linked claims paid and took. Nothing more than that is left
+        # of the maximum, no excess is taken again, and each firm owes half of what
+        # this claim pays, to the penny.
+        paid_before = int(earlier["required_reimbursement_pence"])
+        taken_before = int(earlier["excess_taken_pence"])
+        left = max(maximum - (paid_before + taken_before), 0)
+        excess_allowed = 0
+        required = min(value, left)
+        owes = (
+            [(required * s) // (2 * value) for s in sent] if value else [0] * len(sent)
+        )
+        owe_total = sum(owes)
+        above_maximum = max(value - left, 0)
+        taken = 0
+    else:
+        excess_allowed = 0 if barred else min(chosen, maximum_excess)
+        shared = max(capped - (0 if barred else maximum_excess), 0)
+        owes = [(shared * s) // (2 * value) for s in sent] if value else [0] * len(sent)
+        owe_total = sum(owes)
+        required = max(capped - excess_allowed, 0)
+        above_maximum = max(value - maximum, 0)
+        taken = min(excess_allowed, capped)
     answer: dict[str, object] = {
         "claim_reported_in_time": in_time,
         "caution_exception_lifted": lifted,
@@ -200,8 +222,9 @@ def _by_hand(claim: dict[str, object]) -> dict[str, object]:
         "excess_not_allowed_pence": chosen - excess_allowed,
         "excess_above_the_maximum_excess": (not barred) and chosen > maximum_excess,
         "excess_entered_where_none_is_allowed": barred and chosen > 0,
-        "excess_taken_pence": min(excess_allowed, capped),
-        "above_maximum_pence": max(value - maximum, 0),
+        "excess_entered_on_a_linked_claim": linked and chosen > 0,
+        "excess_taken_pence": taken,
+        "above_maximum_pence": above_maximum,
         "receiving_firms": [
             {"receiving_firm": firm, "reimbursable_sent_pence": s, "owes_pence": o}
             for firm, s, o in zip(firms, sent, owes)
@@ -209,6 +232,31 @@ def _by_hand(claim: dict[str, object]) -> dict[str, object]:
         "receiving_firms_owe_total_pence": owe_total,
         "sending_firm_bears_pence": required - owe_total,
     }
+    if linked:
+        answer["linked_claims"] = {
+            "maximum_left_pence": left,
+            "reimbursed_across_linked_claims_pence": paid_before + required,
+            "excess_across_linked_claims_pence": taken_before,
+            "earlier_claims_above_the_maximum": (paid_before + taken_before) > maximum,
+            "earlier_excess_above_the_maximum_excess": taken_before > maximum_excess,
+        }
+    if "recovered_funds" in claim:
+        recovered = claim["recovered_funds"]
+        assert isinstance(recovered, dict)
+        amount = int(recovered["amount_pence"])
+        if str(recovered["when"]) == "after_the_victim_and_the_contribution_were_paid":
+            # The receiving firm gets half of what came back, up to what it paid; the
+            # sending firm the rest, up to what it bore; the victim what is left.
+            to_receiving = min(amount // 2, owe_total)
+            to_sending = min(amount - to_receiving, required - owe_total)
+            to_victim = amount - to_receiving - to_sending
+        else:
+            to_victim, to_sending, to_receiving = amount, 0, 0
+        answer["recovered_funds"] = {
+            "to_victim_pence": to_victim,
+            "to_sending_firm_pence": to_sending,
+            "to_receiving_firm_pence": to_receiving,
+        }
     if "paid_to_victim_pence" in claim:
         answer["paid_to_victim"] = _beside(int(claim["paid_to_victim_pence"]), required)
     if "claimed_from_receiving_firms_pence" in claim:
@@ -234,6 +282,8 @@ _CLAIM_KEYS = (
     "maximum_excess_pence",
     "paid_to_victim_pence",
     "claimed_from_receiving_firms_pence",
+    "earlier_linked_claims",
+    "recovered_funds",
 )
 
 
@@ -425,6 +475,67 @@ def _random_claim(rng: random.Random, payments_at_least: int = 1) -> dict[str, o
                 }
                 for firm in worked["receiving_firms"]
             ]
+    if rng.random() < 0.33:
+        # A claim linked to earlier claims for the same scam. What was paid and taken
+        # before sits well below the maximum, exactly at it, just under it by less than
+        # this claim, or above it, and the excess already taken is nought, at the
+        # maximum excess, or above it.
+        kind = rng.randrange(3)
+        if kind == 0:
+            taken_before = 0
+        elif kind == 1:
+            taken_before = maximum_excess
+        else:
+            taken_before = maximum_excess + 1 + rng.randrange(0, 50_001)
+        kind = rng.randrange(4)
+        if kind == 0:
+            target = rng.randrange(0, max(maximum // 2, 1))
+        elif kind == 1:
+            target = maximum
+        elif kind == 2:
+            short = rng.randrange(1, total + 1) if total else 1
+            target = maximum - short
+        else:
+            target = maximum + rng.randrange(1, 10_000_001)
+        claim["earlier_linked_claims"] = {
+            "required_reimbursement_pence": max(target, taken_before) - taken_before,
+            "excess_taken_pence": taken_before,
+        }
+    if rng.random() < 0.33:
+        # Money recovered from the payments: nought, all of it, or round twice what the
+        # firms owe in all and round what is required, one penny either side. The
+        # later case needs exactly one receiving firm among the payments.
+        worked = _by_hand(claim)
+        value_here = int(worked["reimbursable_pence"])
+        owed_here = int(worked["receiving_firms_owe_total_pence"])
+        needed_here = int(worked["required_reimbursement_pence"])
+        when = "before_the_victim_was_paid"
+        if (
+            rng.random() < 0.5
+            and len({str(p["receiving_firm"]) for p in payments}) == 1
+        ):
+            when = "after_the_victim_and_the_contribution_were_paid"
+        kind = rng.randrange(8)
+        if kind == 0:
+            amount = 0
+        elif kind == 1:
+            amount = value_here
+        elif kind == 2:
+            amount = 2 * owed_here
+        elif kind == 3:
+            amount = 2 * owed_here - 1
+        elif kind == 4:
+            amount = 2 * owed_here + 1
+        elif kind == 5:
+            amount = needed_here
+        elif kind == 6:
+            amount = needed_here - 1
+        else:
+            amount = needed_here + 1
+        claim["recovered_funds"] = {
+            "amount_pence": max(0, min(amount, value_here)),
+            "when": when,
+        }
     return claim
 
 
@@ -436,8 +547,9 @@ def test_answers_match_exact_arithmetic_on_random_claims() -> None:
     before 7 October 2024 and on the named days, reported on the limit, the day either
     side and anywhere up to 16 months on, every finding mixed within a claim, the three
     vulnerability facts in every allowed combination, the figures on file and any
-    others, excesses of nought, below, at and above the maximum excess, and the firm's
-    own figures beside the rules' on a third of the claims.
+    others, excesses of nought, below, at and above the maximum excess, the firm's own
+    figures beside the rules' on a third of the claims, a third of the claims linked to
+    earlier claims for the same scam, and a third carrying money recovered.
     """
     rng = random.Random(2024)
     claims = [_random_claim(rng) for _ in range(4_000)]
@@ -452,7 +564,9 @@ def test_what_the_proofs_say_holds_on_random_claims() -> None:
     The loss splits into what is paid, the excess taken and the part above the maximum;
     the required amount passes neither the maximum nor the loss; the firms owe no more
     than half of what is shared, each within a penny of its exact share; and a refused
-    claim leaves every firm owing nought.
+    claim leaves every firm owing nought. A linked claim takes no excess and stays
+    within what is left of the maximum, and recovered money is shared among the victim,
+    the sending firm and the receiving firm as the contract says.
     """
     rng = random.Random(2024)
     claims = [_random_claim(rng) for _ in range(4_000)]
@@ -482,6 +596,7 @@ def test_what_the_proofs_say_holds_on_random_claims() -> None:
         if not (
             answer["excess_above_the_maximum_excess"]
             or answer["excess_entered_where_none_is_allowed"]
+            or "earlier_linked_claims" in claim
         ):
             assert answer["excess_allowed_pence"] == chosen
         assert (
@@ -500,11 +615,15 @@ def test_what_the_proofs_say_holds_on_random_claims() -> None:
             == required
         )
         if answer["reimbursable_pence"] > 0:
-            shared = max(
-                min(answer["reimbursable_pence"], maximum)
-                - (0 if answer["excess_barred"] else maximum_excess),
-                0,
-            )
+            if "earlier_linked_claims" in claim:
+                # On a linked claim it is the required amount that is shared out.
+                shared = required
+            else:
+                shared = max(
+                    min(answer["reimbursable_pence"], maximum)
+                    - (0 if answer["excess_barred"] else maximum_excess),
+                    0,
+                )
             for firm in answer["receiving_firms"]:
                 exact = Fraction(
                     shared * firm["reimbursable_sent_pence"],
@@ -522,6 +641,176 @@ def test_what_the_proofs_say_holds_on_random_claims() -> None:
             assert answer["excess_taken_pence"] == 0
             assert answer["above_maximum_pence"] == 0
             assert all(f["owes_pence"] == 0 for f in answer["receiving_firms"])
+        if "earlier_linked_claims" in claim:
+            earlier = claim["earlier_linked_claims"]
+            assert isinstance(earlier, dict)
+            paid = int(earlier["required_reimbursement_pence"])
+            taken = int(earlier["excess_taken_pence"])
+            linked = answer["linked_claims"]
+            left = linked["maximum_left_pence"]
+            assert answer["excess_taken_pence"] == 0
+            assert answer["excess_allowed_pence"] == 0
+            assert answer["excess_not_allowed_pence"] == chosen
+            assert required <= left
+            if paid + taken <= maximum:
+                assert paid + taken + required <= maximum
+                assert paid + taken + required == min(
+                    paid + taken + answer["reimbursable_pence"], maximum
+                )
+                assert linked["earlier_claims_above_the_maximum"] is False
+            else:
+                assert linked["earlier_claims_above_the_maximum"] is True
+                assert required == 0
+        if "recovered_funds" in claim:
+            given = claim["recovered_funds"]
+            assert isinstance(given, dict)
+            recovered = int(given["amount_pence"])
+            owed = answer["receiving_firms_owe_total_pence"]
+            parts = answer["recovered_funds"]
+            to_victim = parts["to_victim_pence"]
+            to_sending = parts["to_sending_firm_pence"]
+            to_receiving = parts["to_receiving_firm_pence"]
+            assert to_victim + to_sending + to_receiving == recovered
+            assert to_receiving <= owed
+            assert to_sending <= required - owed
+            if str(given["when"]) == "before_the_victim_was_paid":
+                assert (to_victim, to_sending, to_receiving) == (recovered, 0, 0)
+            else:
+                if recovered <= 2 * owed:
+                    assert to_receiving == recovered // 2
+                if recovered >= 2 * owed:
+                    assert to_receiving == owed
+                if recovered <= required:
+                    assert to_victim == 0
+                    assert to_sending == recovered - to_receiving
+                if recovered >= required:
+                    assert to_sending == required - owed
+                    assert to_victim == recovered - required
+                assert required + to_victim <= answer["reimbursable_pence"]
+
+
+def test_money_recovered_after_payment_matches_exact_arithmetic() -> None:
+    """Money recovered after the victim and the contribution were paid, on 2,000 claims.
+
+    Each claim has one receiving firm, since that is the case the rule answers, and an
+    amount recovered anywhere from nought to the whole of its reimbursable payments,
+    with the turning points (twice what the firm owes, and what the victim was paid)
+    and a penny either side of each among them. A third of the claims are linked. The
+    whole answer is compared with the arithmetic worked out again in Python.
+    """
+    rng = random.Random(6_3)
+    claims: list[dict[str, object]] = []
+    while len(claims) < 2_000:
+        claim = _random_claim(rng)
+        for key in ("recovered_funds", "claimed_from_receiving_firms_pence"):
+            claim.pop(key, None)
+        payments = claim["payments"]
+        assert isinstance(payments, list)
+        for payment in payments:
+            payment["receiving_firm"] = "Firm A"
+        worked = _by_hand(claim)
+        value = int(worked["reimbursable_pence"])
+        owed = int(worked["receiving_firms_owe_total_pence"])
+        required = int(worked["required_reimbursement_pence"])
+        turning = [0, value, 2 * owed, required]
+        amount = rng.choice(
+            [rng.randrange(0, value + 1)]
+            + [point + step for point in turning for step in (-1, 0, 1)]
+        )
+        claim["recovered_funds"] = {
+            "amount_pence": max(0, min(amount, value)),
+            "when": "after_the_victim_and_the_contribution_were_paid",
+        }
+        claims.append(claim)
+    entries = json.loads(_node([str(MODEL_DIR / "run_model.mjs")], json.dumps(claims)))
+    assert len(entries) == len(claims)
+    to_the_victim = 0
+    for claim, entry in zip(claims, entries, strict=True):
+        assert entry["answer"] == _by_hand(claim), claim
+        parts = entry["answer"]["recovered_funds"]
+        assert sum(parts.values()) == claim["recovered_funds"]["amount_pence"]
+        to_the_victim += parts["to_victim_pence"] > 0
+    # Some of the claims must reach the point where something is left for the victim.
+    assert to_the_victim > 50
+
+
+def test_linked_claims_stay_within_one_maximum_and_one_excess() -> None:
+    """A scam's linked claims share one maximum and one excess between them.
+
+    Each of 300 seeded scams is a first claim followed by one to four linked claims,
+    each told what the claim before it paid and took; in about half of them, those where
+    the claims before the last have money to pay, the maximum is placed within that
+    money, so it is reached part-way through, and every claim of a scam keeps the first
+    claim's maximum and maximum excess. No excess is then taken but on the first claim,
+    the scam as a whole stays within the one maximum, and what is paid across the linked
+    claims is what one claim of the same payments would have been paid.
+    """
+    rng = random.Random(2025)
+    scams: list[list[dict[str, object]]] = []
+    while len(scams) < 300:
+        first = _random_claim(rng)
+        first.pop("earlier_linked_claims", None)
+        first.pop("recovered_funds", None)
+        scam = [first]
+        for _ in range(rng.randrange(1, 5)):
+            claim = _random_claim(rng)
+            claim.pop("recovered_funds", None)
+            claim.pop("earlier_linked_claims", None)
+            claim["maximum_reimbursement_pence"] = first["maximum_reimbursement_pence"]
+            claim["maximum_excess_pence"] = first["maximum_excess_pence"]
+            scam.append(claim)
+        # In about half the scams the maximum is placed within what the claims before
+        # the last of them can pay, so it is reached part-way through.
+        within = sum(int(_by_hand(claim)["reimbursable_pence"]) for claim in scam[:-1])
+        if within:
+            small = rng.randrange(0, within + 1)
+            for claim in scam:
+                claim["maximum_reimbursement_pence"] = small
+        scams.append(scam)
+    answers: list[list[dict[str, object]]] = [[] for _ in scams]
+    entries = json.loads(
+        _node([str(MODEL_DIR / "run_model.mjs")], json.dumps([s[0] for s in scams]))
+    )
+    for chain, entry in zip(answers, entries, strict=True):
+        chain.append(entry["answer"])
+    # Each linked claim needs the answer to the claim before it, so the claims are run
+    # batch by batch: all the first claims, then all the second claims, and so on.
+    for place in range(1, max(len(s) for s in scams)):
+        at = [i for i, s in enumerate(scams) if len(s) > place]
+        for i in at:
+            before = answers[i][place - 1]
+            if place == 1:
+                paid, taken = (
+                    before["required_reimbursement_pence"],
+                    before["excess_taken_pence"],
+                )
+            else:
+                linked = before["linked_claims"]
+                paid = linked["reimbursed_across_linked_claims_pence"]
+                taken = linked["excess_across_linked_claims_pence"]
+            scams[i][place]["earlier_linked_claims"] = {
+                "required_reimbursement_pence": paid,
+                "excess_taken_pence": taken,
+            }
+        entries = json.loads(
+            _node(
+                [str(MODEL_DIR / "run_model.mjs")],
+                json.dumps([scams[i][place] for i in at]),
+            )
+        )
+        for i, entry in zip(at, entries, strict=True):
+            answers[i].append(entry["answer"])
+    for scam, chain in zip(scams, answers, strict=True):
+        maximum = int(scam[0]["maximum_reimbursement_pence"])
+        maximum_excess = int(scam[0]["maximum_excess_pence"])
+        first = chain[0]
+        assert first["excess_taken_pence"] <= maximum_excess
+        for later in chain[1:]:
+            assert later["excess_taken_pence"] == 0
+        across = chain[-1]["linked_claims"]["reimbursed_across_linked_claims_pence"]
+        assert across + first["excess_taken_pence"] <= maximum
+        whole_scam = sum(a["reimbursable_pence"] for a in chain)
+        assert across == min(whole_scam, maximum) - first["excess_taken_pence"]
 
 
 def _firms_sorted(answer: dict[str, object]) -> dict[str, object]:
@@ -785,6 +1074,98 @@ def _spoilt_claims() -> list[dict[str, object]]:
     ):
         cases.append({**good, "claimed_from_receiving_firms_pence": bad})
     cases.append({**good, "paid_to_victim_pence": -1})
+    # The two optional objects: not objects, a key too many, a key missing, figures
+    # below nought and not whole, and money recovered in ways the rule does not answer.
+    cases.append({**good, "earlier_linked_claims": 7})
+    cases.append(
+        {
+            **good,
+            "earlier_linked_claims": {
+                "required_reimbursement_pence": 50_000,
+                "excess_taken_pence": 5_000,
+                "extra_field": 1,
+            },
+        }
+    )
+    cases.append(
+        {
+            **good,
+            "earlier_linked_claims": {"required_reimbursement_pence": 50_000},
+        }
+    )
+    cases.append(
+        {
+            **good,
+            "earlier_linked_claims": {
+                "required_reimbursement_pence": -1,
+                "excess_taken_pence": 0,
+            },
+        }
+    )
+    cases.append(
+        {
+            **good,
+            "earlier_linked_claims": {
+                "required_reimbursement_pence": 1.5,
+                "excess_taken_pence": 0,
+            },
+        }
+    )
+    cases.append({**good, "recovered_funds": 7})
+    cases.append(
+        {
+            **good,
+            "recovered_funds": {
+                "amount_pence": 100_000,
+                "when": "before_the_victim_was_paid",
+                "extra_field": 1,
+            },
+        }
+    )
+    cases.append({**good, "recovered_funds": {"amount_pence": 100_000}})
+    cases.append(
+        {
+            **good,
+            "recovered_funds": {
+                "amount_pence": -1,
+                "when": "before_the_victim_was_paid",
+            },
+        }
+    )
+    cases.append(
+        {
+            **good,
+            "recovered_funds": {
+                "amount_pence": 1.5,
+                "when": "before_the_victim_was_paid",
+            },
+        }
+    )
+    cases.append(
+        {
+            **good,
+            "recovered_funds": {"amount_pence": 100_000, "when": "whenever"},
+        }
+    )
+    # The good claim is reimbursable up to 200,000 pence and has two receiving firms.
+    cases.append(
+        {
+            **good,
+            "recovered_funds": {
+                "amount_pence": 200_001,
+                "when": "before_the_victim_was_paid",
+            },
+        }
+    )
+    cases.append(
+        {
+            **good,
+            "recovered_funds": {
+                "amount_pence": 100_000,
+                "when": "after_the_victim_and_the_contribution_were_paid",
+            },
+        }
+    )
     # A report dated before one of its payments (the second was made on 2025-02-04).
     cases.append({**good, "reported_on": "2025-02-03"})
     return cases

@@ -424,3 +424,95 @@ def less_than(actual: Nat, ruled: Nat) -> Nat:
 # Whether the firm's figure is the figure the rules give.
 def agrees(actual: Nat, ruled: Nat) -> Bool:
   Nat.is_eq(actual, ruled)
+
+# Linked claims, rule 4.4
+# -----------------------
+
+# Payments found to be part of the same scam after the first claim was reported are raised
+# as a new claim, linked to the earlier one. Rule 4.4: the new claim "must not involve any
+# additional or new excess being applied to the Victim and the maximum level of
+# reimbursement will also apply across all linked claims".
+
+# What is left of the one maximum for a linked claim: the maximum, less what the earlier
+# linked claims required the victim to be paid and what was taken from them as the excess.
+# Those two together are the reimbursable payments of the earlier claims, counted up to
+# the maximum.
+def maximum_left(maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
+  Nat.sub(maximum, Nat.add(paid_before, excess_before))
+
+# What the sending firm must pay the victim on a linked claim: its reimbursable payments,
+# up to what is left of the maximum. The excess the firm entered is not among the things
+# this is given: no new excess is taken.
+def linked_to_victim(reported: Date, payments: +List<Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
+  required(True{}, maximum_left(maximum, paid_before, excess_before), 0n, 0n, sent(reported, payments))
+
+def linked_over_maximum(reported: Date, payments: +List<Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
+  above_maximum(maximum_left(maximum, paid_before, excess_before), value(reported, payments))
+
+# What each receiving firm owes on a linked claim. The sending firm has no choice about
+# the excess, so nothing is deducted for it: what is shared is what is paid.
+def linked_firms_owe(reported: Date, payments: +List<Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> +List<Nat>:
+  owed(True{}, maximum_left(maximum, paid_before, excess_before), 0n, sent(reported, payments))
+
+def linked_firms_owe_in_all(reported: Date, payments: +List<Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
+  total(linked_firms_owe(reported, payments, maximum, paid_before, excess_before))
+
+def linked_sending_firm_bears(reported: Date, payments: +List<Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
+  borne(True{}, maximum_left(maximum, paid_before, excess_before), 0n, 0n, sent(reported, payments))
+
+# What the victim has been paid across the linked claims, this one included.
+def paid_across(reported: Date, payments: +List<Payment>, maximum: Nat, +paid_before: Nat, excess_before: Nat) -> Nat:
+  Nat.add(paid_before, linked_to_victim(reported, payments, maximum, paid_before, excess_before))
+
+# An excess was entered on a claim that is linked to an earlier one.
+def excess_on_a_linked_claim(linked: Bool, chosen: Nat) -> Bool:
+  Bool.and(linked, Nat.is_lt(0n, chosen))
+
+# The part of the excess entered on a linked claim that the rules allow, and the part
+# they do not: none of it, and all of it.
+def linked_excess_allowed(chosen: Nat) -> Nat:
+  excess_allowed(True{}, 0n, chosen)
+
+def linked_excess_refused(+chosen: Nat) -> Nat:
+  excess_refused(True{}, 0n, chosen)
+
+# The excess taken on a linked claim.
+def linked_excess_taken(reported: Date, payments: +List<Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
+  excess_off(True{}, maximum_left(maximum, paid_before, excess_before), 0n, 0n, sent(reported, payments))
+
+# The figures given for the earlier linked claims are themselves beyond the one maximum,
+# or beyond the maximum excess.
+def earlier_claims_over_the_maximum(maximum: Nat, paid_before: Nat, excess_before: Nat) -> Bool:
+  Nat.is_lt(maximum, Nat.add(paid_before, excess_before))
+
+def earlier_excess_over_the_limit(maximum_excess: Nat, excess_before: Nat) -> Bool:
+  Nat.is_lt(maximum_excess, excess_before)
+
+# Money recovered, section 6
+# --------------------------
+
+# `paid` says that the sending firm has paid the victim and the receiving firm has paid
+# its contribution (rule 6.3). Before the victim is paid, all of it goes back to the
+# victim through the sending firm (rule 6.2). `required` is what the sending firm had to
+# pay the victim and `contribution` what the receiving firm had to pay towards it.
+
+# To the receiving firm: half of what is recovered, up to the contribution it paid.
+def returned_to_receiving(paid: Bool, recovered: Nat, contribution: Nat) -> Nat:
+  match paid:
+    case False{}:
+      0n
+    case True{}:
+      Nat.min(Nat.div(recovered, 2n), contribution)
+
+# To the sending firm: the rest, up to what it bore, which is what it paid the victim
+# less the contribution.
+def returned_to_sending(+paid: Bool, +recovered: Nat, required: Nat, +contribution: Nat) -> Nat:
+  match paid:
+    case False{}:
+      0n
+    case True{}:
+      Nat.min(Nat.sub(recovered, returned_to_receiving(True{}, recovered, contribution)), Nat.sub(required, contribution))
+
+# To the victim: whatever is left.
+def returned_to_victim(+paid: Bool, +recovered: Nat, required: Nat, +contribution: Nat) -> Nat:
+  Nat.sub(Nat.sub(recovered, returned_to_receiving(paid, recovered, contribution)), returned_to_sending(paid, recovered, required, contribution))
