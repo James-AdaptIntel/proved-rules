@@ -5,7 +5,7 @@
   "status": "proved",
   "reviewed_by": null,
   "caution": "No welfare rights adviser or other specialist has checked this reading of the regulations. It covers one condition of entitlement only, not whether anyone qualifies, what they must repay, or how their case was or should be decided. It is not advice about anyone's claim.",
-  "applies_in": null,
+  "applies_in": "England and Wales. Not Scotland, where Carer Support Payment takes the place of Carer's Allowance, or Northern Ireland, which has its own regulations.",
   "sources": [
     {
       "title": "Social Security Benefit (Computation of Earnings) Regulations 1996",
@@ -70,17 +70,20 @@
       "limit_pence": {
         "type": "integer",
         "minimum": 0,
-        "description": "The weekly earnings limit in whole pence. You must supply it; the rule does not assume a figure."
+        "description": "The weekly earnings limit in whole pence. You must supply it; the rule does not assume a figure.",
+        "maximum": 281474976710655
       },
       "weekly_rate_pence": {
         "type": "integer",
         "minimum": 0,
-        "description": "The weekly rate of the allowance in whole pence, used to say how much is lost. You must supply it."
+        "description": "The weekly rate of the allowance in whole pence, used to say how much is lost. You must supply it.",
+        "maximum": 281474976710655
       },
       "weeks": {
         "type": "integer",
         "minimum": 1,
-        "description": "How many weeks to assess: weeks 1 to this number, from earnings in weeks 0 to this number minus 1."
+        "description": "How many weeks to assess, at most 1,000: weeks 1 to this number, from earnings in weeks 0 to this number minus 1.",
+        "maximum": 1000
       },
       "pays": {
         "type": "array",
@@ -97,22 +100,26 @@
             "pence": {
               "type": "integer",
               "minimum": 0,
-              "description": "The amount in whole pence of net earnings, not take-home pay. The regulations test net earnings worked out their own way (1996 regulation 10), which this rule does not do for you."
+              "description": "The amount in whole pence of net earnings, not take-home pay. The regulations test net earnings worked out their own way (1996 regulation 10), which this rule does not do for you.",
+              "maximum": 281474976710655
             },
             "due": {
               "type": "integer",
               "minimum": 0,
-              "description": "The benefit week the payment is due, numbered from 0 (the week before the first week assessed)."
+              "description": "The benefit week the payment is due, numbered from 0 (the week before the first week assessed).",
+              "maximum": 281474976710655
             },
             "next": {
               "type": "integer",
               "minimum": 1,
-              "description": "The benefit week the next payment is due, or would have been had the job gone on. Required for every period except \"none\", where it must be left out. It must be later than due."
+              "description": "The benefit week the next payment is due, or would have been had the job gone on. Required for every period except \"none\", where it must be left out. It must be later than due.",
+              "maximum": 281474976710655
             },
             "source": {
               "type": "integer",
               "minimum": 0,
-              "description": "A number for the employer, so payments from different employers are kept apart. Default 0."
+              "description": "A number for the employer, so payments from different employers are kept apart. Default 0.",
+              "maximum": 281474976710655
             },
             "kind": {
               "type": "string",
@@ -137,21 +144,24 @@
             "days": {
               "type": "integer",
               "minimum": 1,
-              "description": "The number of days the payment covers. Used, and needed, only when period is \"days\"."
+              "description": "The number of days the payment covers. Only for period \"days\", where it is needed; leave it out otherwise.",
+              "maximum": 281474976710655
             },
             "spread_limit_pence": {
               "type": "integer",
               "minimum": 0,
-              "description": "Only for period \"none\": the limit in whole pence used to spread the payment. Default: the limit in force in the week it is due."
+              "description": "Only for period \"none\", and left out otherwise: the limit in whole pence used to spread the payment. Default: the limit in force in the week it is due.",
+              "maximum": 281474976710655
             },
             "least_weeks": {
               "type": "integer",
               "minimum": 0,
               "maximum": 1,
-              "description": "Only for period \"none\": 0 (the default) or 1, the least number of weeks the payment is spread over."
+              "description": "Only for period \"none\", and left out otherwise: 0 (the default) or 1, the least number of weeks the payment is spread over."
             }
           }
-        }
+        },
+        "maxItems": 1000
       },
       "facts": {
         "type": "object",
@@ -165,7 +175,8 @@
           "cycle_weeks": {
             "type": "integer",
             "minimum": 0,
-            "description": "The length in weeks of a recognisable work cycle. 0 or absent means no recognisable cycle."
+            "description": "The length in weeks of a recognisable work cycle. 0 or absent means no recognisable cycle.",
+            "maximum": 281474976710655
           }
         }
       },
@@ -194,41 +205,50 @@
             "from_week": {
               "type": "integer",
               "minimum": 0,
-              "description": "The first week of the averaging period."
+              "description": "The first week of the averaging period.",
+              "maximum": 281474976710655
             },
             "weeks": {
               "type": "integer",
               "minimum": 1,
-              "description": "The length of the averaging period in weeks. It must lie within weeks 0 to weeks minus 1."
+              "description": "The length of the averaging period in weeks. It must lie within weeks 0 to weeks minus 1.",
+              "maximum": 281474976710655
             },
             "apply_from_week": {
               "type": "integer",
               "minimum": 0,
-              "description": "The first week the average is applied to. It must be below weeks."
+              "description": "The first week the average is applied to. It must be below weeks.",
+              "maximum": 281474976710655
             },
             "apply_weeks": {
               "type": "integer",
               "minimum": 1,
-              "description": "How many weeks the average is applied to."
+              "description": "How many weeks the average is applied to. They must lie within weeks 0 to weeks minus 1.",
+              "maximum": 281474976710655
             }
           }
-        }
+        },
+        "maxItems": 1000
       },
       "absent_weeks": {
         "type": "array",
         "description": "Week numbers the person was absent. In a cycle, absences outside the pattern are left out of the average.",
         "items": {
           "type": "integer",
-          "minimum": 0
-        }
+          "minimum": 0,
+          "maximum": 281474976710655
+        },
+        "maxItems": 1000
       },
       "disregarded_weeks": {
         "type": "array",
         "description": "Week numbers to disregard.",
         "items": {
           "type": "integer",
-          "minimum": 0
-        }
+          "minimum": 0,
+          "maximum": 281474976710655
+        },
+        "maxItems": 1000
       },
       "limit_changes": {
         "type": "array",
@@ -243,15 +263,19 @@
           "properties": {
             "from_week": {
               "type": "integer",
+              "minimum": 0,
+              "maximum": 281474976710655,
               "description": "The first benefit week the new limit applies to."
             },
             "limit_pence": {
               "type": "integer",
               "minimum": 0,
-              "description": "The new weekly limit in whole pence."
+              "description": "The new weekly limit in whole pence.",
+              "maximum": 281474976710655
             }
           }
-        }
+        },
+        "maxItems": 1000
       }
     }
   },

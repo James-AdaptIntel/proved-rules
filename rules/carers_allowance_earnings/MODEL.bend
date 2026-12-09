@@ -60,23 +60,17 @@ def over(limit: Nat, amount: Amount) -> Bool:
 # Regulation 6(2): the weeks a payment counts for
 # ------------------------------------------------
 
-# How many whole (limit + 1p) there are in `pence`, "less any fraction". `room` is what the
-# unit being filled still needs, less one.
-def whole(pence: Nat, +limit: Nat, room: Nat) -> Nat:
-  match pence room:
-    case 0n _:
-      0n
-    case 1n+p 0n:
-      1n+whole(p, limit, limit)
-    case 1n+p 1n+r:
-      whole(p, limit, r)
+# How many whole (limit + 1p) there are in `pence`, "less any fraction": Bend's own
+# division, which the built module runs as one step however large the payment.
+def whole(pence: Nat, limit: Nat) -> Nat:
+  Nat.div(pence, 1n+limit)
 
 # 6(2)(a): from the week it is treated as paid to the week before the next one, and at
 # least one week. 6(2)(b): pence / (limit + 1p) weeks.
 def weeks_counted(period: Period, +pence: Nat, due: Nat, next: Nat) -> Nat:
   match period:
     case NoPeriod{+limit, least}:
-      Nat.max(least, whole(pence, limit, limit))
+      Nat.max(least, whole(pence, limit))
     case Days{days}:
       Nat.max(1n, Nat.sub(next, due))
     case Month{}:

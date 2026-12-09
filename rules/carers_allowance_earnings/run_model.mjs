@@ -27,12 +27,42 @@
 // dropped.
 import model from './carers_allowance_earnings.mjs';
 
+const refuse = text => {
+  throw new RangeError(text);
+};
+
+// The largest number the built module takes: 2^48 - 1.
+const LARGEST = 281474976710655;
+// The most weeks, and the most entries in any list. The built module walks its lists one
+// call deep for each entry; at 4,000 weeks with an average Node runs out of call stack.
+const MOST = 1000;
+
 const whole = (value, name, least = 0) => {
-  if (!Number.isSafeInteger(value) || value < least) {
-    throw new RangeError(`${name} must be a whole number of at least ${least}`);
-  }
+  if (!Number.isSafeInteger(value) || value < least) refuse(`${name} must be a whole number of at least ${least}`);
+  if (value > LARGEST) refuse(`${name} must be no more than ${LARGEST}`);
   return value;
 };
+
+const only = (object, names, what) => {
+  if (typeof object !== 'object' || object === null || Array.isArray(object)) refuse(`${what} must be an object`);
+  for (const key of Object.keys(object)) {
+    if (!names.includes(key)) refuse(`${key} is not one of the facts of ${what}`);
+  }
+};
+
+// Array.from reads a gap in a list as a missing entry, which is then refused.
+const each = (value, name) => {
+  if (!Array.isArray(value)) refuse(`${name} must be a list`);
+  if (value.length > MOST) refuse(`${name} may hold at most ${MOST} entries`);
+  return Array.from(value);
+};
+
+const INPUT = ['limit_pence', 'weekly_rate_pence', 'weeks', 'pays', 'facts', 'averaging', 'absent_weeks',
+  'disregarded_weeks', 'limit_changes'];
+const PAYMENT = ['pence', 'due', 'next', 'source', 'kind', 'period', 'days', 'spread_limit_pence', 'least_weeks'];
+// The facts of a payment that only some periods use. rule.json says to leave the others out.
+const USED_ONLY_BY = { next: ['days', 'month', 'three_months', 'year'], days: ['days'],
+  spread_limit_pence: ['none'], least_weeks: ['none'] };
 
 const list = xs => xs.reduceRight((tail, head) => ({ $: 'Con', head, tail }), { $: 'Nil' });
 
@@ -52,11 +82,14 @@ const period = (p, limit) => {
     if (least > 1) throw new RangeError('least_weeks is 0 or 1');
     return { $: 'NoPeriod', limit: whole(p.spread_limit_pence ?? limit, 'spread_limit_pence'), least };
   }
-  if (!Object.hasOwn(PERIODS, p.period)) throw new RangeError(`unknown period: ${p.period}`);
   return { $: PERIODS[p.period] };
 };
 
 const payment = (p, limit) => {
+  if (p.period !== 'days' && p.period !== 'none' && !Object.hasOwn(PERIODS, p.period)) refuse(`unknown period: ${p.period}`);
+  for (const [key, periods] of Object.entries(USED_ONLY_BY)) {
+    if (p[key] !== undefined && !periods.includes(p.period)) refuse(`${key} is not used with period "${p.period}": leave it out`);
+  }
   const kind = p.kind ?? 'regular';
   if (!Object.hasOwn(KINDS, kind)) throw new RangeError(`unknown kind: ${kind}`);
   const due = whole(p.due, 'due');
@@ -95,12 +128,14 @@ const refuseUnmodelledOverlap = pays => {
 
 // An average is taken over weeks that were supplied, never over part of what was asked.
 const step = (s, weeks, absent) => {
+  only(s, ['rule', 'from_week', 'weeks', 'apply_from_week', 'apply_weeks'], 'an averaging step');
   if (s.rule !== 'cycle' && s.rule !== 'other') throw new RangeError(`unknown rule: ${s.rule}`);
   const first = whole(s.from_week, 'from_week');
   const length = whole(s.weeks, 'averaging.weeks', 1);
   const applyFirst = whole(s.apply_from_week, 'apply_from_week');
-  if (first + length > weeks) throw new RangeError('an averaging period must lie within weeks 0 to weeks - 1');
-  if (applyFirst >= weeks) throw new RangeError('apply_from_week must be below weeks');
+  const applyLength = whole(s.apply_weeks, 'apply_weeks', 1);
+  if (first + length > weeks) refuse('an averaging period must lie within weeks 0 to weeks - 1');
+  if (applyFirst + applyLength > weeks) refuse('the weeks an average is applied to must lie within weeks 0 to weeks - 1');
   if (s.rule === 'cycle' && absent.slice(first, first + length).every(Boolean)) {
     throw new RangeError('every week of the cycle is marked absent: nothing to average');
   }
@@ -110,11 +145,12 @@ const step = (s, weeks, absent) => {
     first,
     weeks: length,
     apply_first: applyFirst,
-    apply_weeks: whole(s.apply_weeks, 'apply_weeks', 1),
+    apply_weeks: applyLength,
   };
 };
 
-const marks = (weeks, chosen = [], name) => {
+const marks = (weeks, given = [], name) => {
+  const chosen = each(given, name);
   chosen.forEach(w => {
     if (whole(w, name) >= weeks) throw new RangeError(`${name} must be below ${weeks}`);
   });
@@ -136,17 +172,29 @@ export function assess(input) {
 export const run = assess;
 
 function judged(input) {
+  only(input, INPUT, 'a case');
   const weeks = whole(input.weeks, 'weeks', 1);
+  if (weeks > MOST) refuse(`weeks must be no more than ${MOST}`);
   const limit = whole(input.limit_pence, 'limit_pence');
   const rate = whole(input.weekly_rate_pence, 'weekly_rate_pence');
-  const changes = [...(input.limit_changes ?? [])].sort((a, b) => a.from_week - b.from_week);
-  const limitIn = week =>
-    changes.reduce((l, c) => (week >= c.from_week ? whole(c.limit_pence, 'limit_changes') : l), limit);
+  // Every change is checked here, whether or not it falls within the weeks assessed.
+  const changes = each(input.limit_changes ?? [], 'limit_changes')
+    .map(c => {
+      only(c, ['from_week', 'limit_pence'], 'a limit change');
+      return { from: whole(c.from_week, 'limit_changes.from_week'), limit: whole(c.limit_pence, 'limit_changes.limit_pence') };
+    })
+    .sort((a, b) => a.from - b.from);
+  const limitIn = week => changes.reduce((l, c) => (week >= c.from ? c.limit : l), limit);
   const limits = Array.from({ length: weeks }, (_, i) => limitIn(i + 1));
-  if (!Array.isArray(input.pays)) throw new RangeError('pays must be a list');
   // Listed in the order treated as paid. A one-off is spread by the limit when it is due.
-  const pays = input.pays.map(p => payment(p, limitIn(p.due))).sort((a, b) => a.due - b.due);
+  const pays = each(input.pays, 'pays')
+    .map(p => {
+      only(p, PAYMENT, 'a payment');
+      return payment(p, limitIn(whole(p.due, 'due')));
+    })
+    .sort((a, b) => a.due - b.due);
   refuseUnmodelledOverlap(pays);
+  if (input.facts !== undefined) only(input.facts, ['not_every_week', 'cycle_weeks'], 'facts');
   const notEveryWeek = input.facts?.not_every_week ?? false;
   if (typeof notEveryWeek !== 'boolean') throw new RangeError('not_every_week must be true or false');
   const facts = {
@@ -155,7 +203,7 @@ function judged(input) {
     cycle: whole(input.facts?.cycle_weeks ?? 0, 'cycle_weeks'),
   };
   const absent = marks(weeks, input.absent_weeks, 'absent_weeks');
-  const steps = (input.averaging ?? []).map(s => step(s, weeks, absent));
+  const steps = each(input.averaging ?? [], 'averaging').map(s => step(s, weeks, absent));
   const disregarded = marks(weeks, input.disregarded_weeks, 'disregarded_weeks');
 
   const before = model['earnings'](list(pays), weeks);
@@ -188,6 +236,9 @@ export function expand({ pays, ...rest }) {
   };
 }
 
+// A worked example also carries its name, expected answer, working and source.
+const keep = facts => Object.fromEntries(Object.entries(facts).filter(([key]) => INPUT.includes(key)));
+
 if (globalThis.process?.argv?.[1]) {
   const { readFileSync, realpathSync } = await import('node:fs');
   const { fileURLToPath } = await import('node:url');
@@ -195,12 +246,12 @@ if (globalThis.process?.argv?.[1]) {
     if (process.argv[2]) {
       const file = JSON.parse(readFileSync(process.argv[2], 'utf8'));
       for (const c of file.cases) {
-        const got = assess(expand({ ...file.defaults, ...c }));
+        const got = assess(keep(expand({ ...file.defaults, ...c })));
         console.log(`${got.weeks_lost} lost\t£${(got.allowance_lost_pence / 100).toFixed(2)}\t${c.name}`);
       }
     } else {
       const cases = JSON.parse(readFileSync(0, 'utf8'));
-      process.stdout.write(JSON.stringify(cases.map(c => assess(expand(c)))));
+      process.stdout.write(JSON.stringify(cases.map(c => assess(keep(expand(c))))));
     }
   }
 }

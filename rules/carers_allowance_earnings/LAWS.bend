@@ -216,12 +216,12 @@ law a_monthly_salary_catches_every_week_until_the_next:
 law spread_weeks_are_not_more_than_the_money:
   for +pence: Nat
   for +limit: Nat
-  {Nat.is_le(Nat.mul(M.whole(pence, limit, limit), 1n+limit), pence) == True{} : Bool}
+  {Nat.is_le(Nat.mul(M.whole(pence, limit), 1n+limit), pence) == True{} : Bool}
 
 law spread_weeks_are_not_one_fewer:
   for +pence: Nat
   for +limit: Nat
-  {Nat.is_lt(pence, Nat.mul(1n+M.whole(pence, limit, limit), 1n+limit)) == True{} : Bool}
+  {Nat.is_lt(pence, Nat.mul(1n+M.whole(pence, limit), 1n+limit)) == True{} : Bool}
 
 # 14. On its own, a payment with no period catches exactly that many weeks.
 law a_one_off_catches_its_spread_weeks:
@@ -229,15 +229,15 @@ law a_one_off_catches_its_spread_weeks:
   for +pence: Nat
   for +due: Nat
   for +after: Nat
-  {caught(limit, Nat.add(due, Nat.add(M.whole(pence, limit, limit), after)), no_facts(), Nil{}, [one_off(pence, due, limit)])
-    == M.whole(pence, limit, limit) : Nat}
+  {caught(limit, Nat.add(due, Nat.add(M.whole(pence, limit), after)), no_facts(), Nil{}, [one_off(pence, due, limit)])
+    == M.whole(pence, limit) : Nat}
 
 # 15. A one-off no bigger than the limit counts for no week at all, on the literal reading.
 law a_small_one_off_counts_for_no_week:
   for +limit: Nat
   for +pence: Nat
   for h: {Nat.is_le(pence, limit) == True{} : Bool}
-  {M.whole(pence, limit, limit) == 0n : Nat}
+  {M.whole(pence, limit) == 0n : Nat}
 
 # 16. The same money added to a month's salary catches every week of that month.
 law the_same_money_added_to_a_month:

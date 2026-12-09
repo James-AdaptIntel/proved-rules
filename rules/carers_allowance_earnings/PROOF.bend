@@ -377,147 +377,15 @@ def Laws.the_same_money_added_to_a_month(limit, salary, bonus, due, extra, after
 # A payment with no period
 # ------------------------
 
-law comm:
-  for +a: Nat
-  for +b: Nat
-  {Nat.add(a, b) == Nat.add(b, a) : Nat}
-
-def comm(a, b):
-  match a:
-    case 0n:
-      Equal.sym(Nat, Nat.add(b, 0n), b, N.Nat.add_zero_r(b))
-    case 1n+p:
-      %Equal.sym(Nat, Nat.add(b, 1n+p), 1n+Nat.add(b, p), N.Nat.add_succ_r(b, p)) : {1n+Nat.add(p, b) == _ : Nat}
-      Equal.cong(Nat, Nat, x => 1n+x, Nat.add(p, b), Nat.add(b, p), comm(p, b))
-
-law one_less:
-  for +a: Nat
-  for +b: Nat
-  for h: {Nat.is_le(1n+a, b) == True{} : Bool}
-  {Nat.is_le(a, b) == True{} : Bool}
-
-def one_less(a, b, h):
-  N.Nat.lt_to_le(a, b, Equal.trans(Bool, Nat.is_lt(a, b), Nat.is_le(1n+a, b), True{},
-    Equal.sym(Bool, Nat.is_le(1n+a, b), Nat.is_lt(a, b), N.Nat.lt_is_succ_le(a, b)), h))
-
-# The weeks, times the unit, never pass the money (with the part-filled unit counted).
-law not_more:
-  for +pence: Nat
-  for +limit: Nat
-  for +room: Nat
-  for +h: {Nat.is_le(room, limit) == True{} : Bool}
-  {Nat.is_le(Nat.add(Nat.mul(M.whole(pence, limit, room), 1n+limit), room), Nat.add(pence, limit)) == True{} : Bool}
-
-def not_more(pence, limit, room, h):
-  match pence room:
-    case 0n _:
-      h
-    case 1n+p 0n:
-      %Equal.sym(Nat, Nat.add(Nat.mul(1n+M.whole(p, limit, limit), 1n+limit), 0n), Nat.mul(1n+M.whole(p, limit, limit), 1n+limit), N.Nat.add_zero_r(Nat.mul(1n+M.whole(p, limit, limit), 1n+limit))) :
-        {Nat.is_le(_, 1n+Nat.add(p, limit)) == True{} : Bool}
-      %comm(Nat.mul(M.whole(p, limit, limit), 1n+limit), limit) : {Nat.is_le(_, Nat.add(p, limit)) == True{} : Bool}
-      not_more(p, limit, limit, N.Nat.le_refl(limit))
-    case 1n+p 1n+r:
-      %Equal.sym(Nat, Nat.add(Nat.mul(M.whole(p, limit, r), 1n+limit), 1n+r), 1n+Nat.add(Nat.mul(M.whole(p, limit, r), 1n+limit), r), N.Nat.add_succ_r(Nat.mul(M.whole(p, limit, r), 1n+limit), r)) :
-        {Nat.is_le(_, 1n+Nat.add(p, limit)) == True{} : Bool}
-      not_more(p, limit, r, one_less(r, limit, h))
-
-law flip:
-  for +u: Nat
-  for +a: Nat
-  for +b: Nat
-  for h: {Nat.is_le(Nat.add(a, u), Nat.add(b, u)) == True{} : Bool}
-  {Nat.is_le(Nat.add(u, a), Nat.add(u, b)) == True{} : Bool}
-
-def flip(u, a, b, h):
-  %comm(a, u) : {Nat.is_le(_, Nat.add(u, b)) == True{} : Bool}
-  %comm(b, u) : {Nat.is_le(Nat.add(a, u), _) == True{} : Bool}
-  h
-
+# Laws 13 and 15 are Bend's own division, rounded down, proved in NAT.bend.
 def Laws.spread_weeks_are_not_more_than_the_money(pence, limit):
-  Equal.trans(Bool,
-    Nat.is_le(Nat.mul(M.whole(pence, limit, limit), 1n+limit), pence),
-    Nat.is_le(Nat.add(limit, Nat.mul(M.whole(pence, limit, limit), 1n+limit)), Nat.add(limit, pence)),
-    True{},
-    Equal.sym(Bool,
-      Nat.is_le(Nat.add(limit, Nat.mul(M.whole(pence, limit, limit), 1n+limit)), Nat.add(limit, pence)),
-      Nat.is_le(Nat.mul(M.whole(pence, limit, limit), 1n+limit), pence),
-      N.Nat.le_cancel_add(limit, Nat.mul(M.whole(pence, limit, limit), 1n+limit), pence)),
-    flip(limit, Nat.mul(M.whole(pence, limit, limit), 1n+limit), pence, not_more(pence, limit, limit, N.Nat.le_refl(limit))))
-
-law beyond:
-  for +a: Nat
-  for +r: Nat
-  {Nat.is_lt(a, Nat.add(1n+Nat.add(a, 0n), r)) == True{} : Bool}
-
-def beyond(a, r):
-  match a:
-    case 0n:
-      {==}
-    case 1n+p:
-      beyond(p, r)
-
-law flip_lt:
-  for +u: Nat
-  for +a: Nat
-  for +b: Nat
-  for h: {Nat.is_lt(Nat.add(a, u), Nat.add(b, u)) == True{} : Bool}
-  {Nat.is_lt(Nat.add(u, a), Nat.add(u, b)) == True{} : Bool}
-
-def flip_lt(u, a, b, h):
-  %comm(a, u) : {Nat.is_lt(_, Nat.add(u, b)) == True{} : Bool}
-  %comm(b, u) : {Nat.is_lt(Nat.add(a, u), _) == True{} : Bool}
-  h
-
-law not_fewer:
-  for +pence: Nat
-  for +limit: Nat
-  for +room: Nat
-  {Nat.is_lt(Nat.add(pence, limit), Nat.add(Nat.mul(1n+M.whole(pence, limit, room), 1n+limit), room)) == True{} : Bool}
-
-def not_fewer(pence, limit, room):
-  match pence room:
-    case 0n _:
-      beyond(limit, room)
-    case 1n+p 0n:
-      %Equal.sym(Nat, Nat.add(Nat.mul(2n+M.whole(p, limit, limit), 1n+limit), 0n), Nat.mul(2n+M.whole(p, limit, limit), 1n+limit), N.Nat.add_zero_r(Nat.mul(2n+M.whole(p, limit, limit), 1n+limit))) :
-        {Nat.is_lt(1n+Nat.add(p, limit), _) == True{} : Bool}
-      %comm(Nat.mul(1n+M.whole(p, limit, limit), 1n+limit), limit) : {Nat.is_lt(Nat.add(p, limit), _) == True{} : Bool}
-      not_fewer(p, limit, limit)
-    case 1n+p 1n+r:
-      %Equal.sym(Nat, Nat.add(Nat.mul(1n+M.whole(p, limit, r), 1n+limit), 1n+r), 1n+Nat.add(Nat.mul(1n+M.whole(p, limit, r), 1n+limit), r), N.Nat.add_succ_r(Nat.mul(1n+M.whole(p, limit, r), 1n+limit), r)) :
-        {Nat.is_lt(1n+Nat.add(p, limit), _) == True{} : Bool}
-      not_fewer(p, limit, r)
+  N.Nat.div_not_more(pence, limit)
 
 def Laws.spread_weeks_are_not_one_fewer(pence, limit):
-  Equal.trans(Bool,
-    Nat.is_lt(pence, Nat.mul(1n+M.whole(pence, limit, limit), 1n+limit)),
-    Nat.is_lt(Nat.add(limit, pence), Nat.add(limit, Nat.mul(1n+M.whole(pence, limit, limit), 1n+limit))),
-    True{},
-    Equal.sym(Bool,
-      Nat.is_lt(Nat.add(limit, pence), Nat.add(limit, Nat.mul(1n+M.whole(pence, limit, limit), 1n+limit))),
-      Nat.is_lt(pence, Nat.mul(1n+M.whole(pence, limit, limit), 1n+limit)),
-      N.Nat.lt_cancel_add(limit, pence, Nat.mul(1n+M.whole(pence, limit, limit), 1n+limit))),
-    flip_lt(limit, pence, Nat.mul(1n+M.whole(pence, limit, limit), 1n+limit), not_fewer(pence, limit, limit)))
-
-law small_is_none:
-  for +pence: Nat
-  for +limit: Nat
-  for +room: Nat
-  for h: {Nat.is_le(pence, room) == True{} : Bool}
-  {M.whole(pence, limit, room) == 0n : Nat}
-
-def small_is_none(pence, limit, room, h):
-  match pence room:
-    case 0n _:
-      {==}
-    case 1n+p 0n:
-      Empty.absurd({M.whole(1n+p, limit, 0n) == 0n : Nat}, N.Bool.false_is_not_true(h))
-    case 1n+p 1n+r:
-      small_is_none(p, limit, r, h)
+  N.Nat.div_not_one_fewer(pence, limit)
 
 def Laws.a_small_one_off_counts_for_no_week(limit, pence, h):
-  small_is_none(pence, limit, limit, h)
+  Equal.sym(Nat, 0n, Nat.div(pence, 1n+limit), N.Nat.div_is(pence, 0n, pence, limit, {==}, h))
 
 law at_least_none:
   for +n: Nat
@@ -551,21 +419,21 @@ law spread_amount:
   for +limit: Nat
   for +pence: Nat
   for +due: Nat
-  {M.week_amount([M.Pay.entry(Laws.one_off(pence, due, limit))]) == M.Amount{pence, Nat.max(1n, M.whole(pence, limit, limit))} : M.Amount}
+  {M.week_amount([M.Pay.entry(Laws.one_off(pence, due, limit))]) == M.Amount{pence, Nat.max(1n, M.whole(pence, limit))} : M.Amount}
 
 def spread_amount(limit, pence, due):
-  %at_least_none(M.whole(pence, limit, limit)) :
-    {M.Amount{pence, Nat.max(1n, Nat.max(0n, M.whole(pence, limit, limit)))} == M.Amount{pence, Nat.max(1n, _)} : M.Amount}
+  %at_least_none(M.whole(pence, limit)) :
+    {M.Amount{pence, Nat.max(1n, Nat.max(0n, M.whole(pence, limit)))} == M.Amount{pence, Nat.max(1n, _)} : M.Amount}
   {==}
 
 def Laws.a_one_off_catches_its_spread_weeks(limit, pence, due, after):
   Equal.trans(Nat,
-    Laws.caught(limit, Nat.add(due, Nat.add(M.whole(pence, limit, limit), after)), Laws.no_facts(), Nil{}, [Laws.one_off(pence, due, limit)]),
-    Laws.lost_if(M.over(limit, M.Amount{pence, Nat.max(1n, M.whole(pence, limit, limit))}), M.whole(pence, limit, limit)),
-    M.whole(pence, limit, limit),
-    one_payment(limit, Laws.one_off(pence, due, limit), due, M.whole(pence, limit, limit), after, M.Amount{pence, Nat.max(1n, M.whole(pence, limit, limit))},
-      {==}, at_least_none(M.whole(pence, limit, limit)), spread_amount(limit, pence, due)),
-    spread_is_over(limit, pence, M.whole(pence, limit, limit), Laws.spread_weeks_are_not_more_than_the_money(pence, limit)))
+    Laws.caught(limit, Nat.add(due, Nat.add(M.whole(pence, limit), after)), Laws.no_facts(), Nil{}, [Laws.one_off(pence, due, limit)]),
+    Laws.lost_if(M.over(limit, M.Amount{pence, Nat.max(1n, M.whole(pence, limit))}), M.whole(pence, limit)),
+    M.whole(pence, limit),
+    one_payment(limit, Laws.one_off(pence, due, limit), due, M.whole(pence, limit), after, M.Amount{pence, Nat.max(1n, M.whole(pence, limit))},
+      {==}, at_least_none(M.whole(pence, limit)), spread_amount(limit, pence, due)),
+    spread_is_over(limit, pence, M.whole(pence, limit), Laws.spread_weeks_are_not_more_than_the_money(pence, limit)))
 
 # The later of a week and a week before it is the later one.
 law the_later_week_is_kept:

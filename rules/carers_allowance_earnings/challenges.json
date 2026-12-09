@@ -161,6 +161,86 @@
       "outcome": "changed",
       "done": "Reproduced: a £400 one-off due in the week the limit rises from £196 to £204 is one week of £400 with the rise entered in that week and two weeks of £200 with it entered a week later. No new input: spread_limit_pence already holds the spread still. The page now says so under the reading, and three worked examples show the rise entered in each week and the spread held.",
       "record": "reviews/README.md"
+    },
+    {
+      "id": 17,
+      "date": "2026-12-09",
+      "from": "A second outside review of this rule's code, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "whole(), which spreads a payment with no period, counted out a penny at a time, so a £200 bonus spread by a limit of 0 ran out of call stack and £10 million took a billion steps (1.1)",
+      "outcome": "changed",
+      "done": "Reproduced: the £200 case threw 'Maximum call stack size exceeded' and a £1 million one-off took 348 ms. whole() is now Bend's own division, run as one step; the three claims about it (13 and 15) are now proved from lemmas about that division, copied into NAT.bend from app_scam_reimbursement, where they were first proved. Both cases now take under a millisecond, and a test runs them. The planted mistake that divided by the limit, not the limit and a penny, was restated for the new line.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 18,
+      "date": "2026-12-09",
+      "from": "A second outside review of this rule's code, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "limit_changes was checked only for changes that fell within the weeks assessed, from_week not at all, and rule.json set no least from_week (1.2)",
+      "outcome": "changed",
+      "done": "Reproduced: a change of -500 pence from week 99, and from_week -3 or \"x\", were all answered. Every change is now checked before anything is worked out, from_week must be a whole number of at least 0 (week 0 is the week before the first assessed, as for due), and rule.json says the same. The review suggested a least of 1; 0 is kept because a one-off due in week 0 is spread by the limit in force that week.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 19,
+      "date": "2026-12-09",
+      "from": "A second outside review of this rule's code, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "next on a payment with no period, days on any period but days, and spread_limit_pence or least_weeks on any but none were ignored, though rule.json says to leave them out (2.1)",
+      "outcome": "changed",
+      "done": "Reproduced for next on \"none\". Each is now refused, naming the fact and the period, and rule.json says each is to be left out otherwise.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 20,
+      "date": "2026-12-09",
+      "from": "A second outside review of this rule's code, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "Nothing bounded weeks, the length of a list or any number, though the built module runs out of call stack past a few thousand weeks and takes numbers only up to 2^48 - 1 (2.2)",
+      "outcome": "changed",
+      "done": "Reproduced: 10,000 weeks threw 'Maximum call stack size exceeded'; Node ran out at 4,000 weeks with an average and answered 2,000. weeks and every list are now at most 1,000, and every number at most 2^48 - 1, in the runner and in rule.json, as in the scam rules.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 21,
+      "date": "2026-12-09",
+      "from": "A second outside review of this rule's code, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "Called directly, assess() accepted facts it does not have, such as limit_pences (2.3)",
+      "outcome": "changed",
+      "done": "Reproduced. The runner now refuses any fact it does not have, at every level (the case, a payment, facts, an averaging step, a limit change), as the scam rules' runners do. A worked example's name, expected answer, working and source are dropped before it is run.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 22,
+      "date": "2026-12-09",
+      "from": "A second outside review of this rule's code, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "rule.json said nothing of where the rule applies (applies_in was null) (2.4)",
+      "outcome": "changed",
+      "done": "applies_in now says England and Wales, and not Scotland, where Carer Support Payment takes the place of Carer's Allowance, or Northern Ireland, which has its own regulations. The page says the same under what is left out.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 23,
+      "date": "2026-12-09",
+      "from": "A second outside review of this rule's code, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "An average could be applied to weeks past the weeks supplied, which were then dropped without a word (3.1)",
+      "outcome": "changed",
+      "done": "Reproduced. Refused, as an averaging period running past the weeks already was, and rule.json says so.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 24,
+      "date": "2026-12-09",
+      "from": "A second outside review of this rule's code, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "The runner works out whether averaging is open twice, once for averaging_used and again inside averaged (3.2)",
+      "outcome": "held",
+      "done": "True, and kept. The runner calls averaged, the function the claims in LAWS.bend are about, so the figures returned are the ones proved. The second pass is a scan of at most 1,000 weeks.",
+      "record": "reviews/README.md"
     }
   ]
 }

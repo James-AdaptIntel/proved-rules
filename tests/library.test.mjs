@@ -178,7 +178,7 @@ test('facts too large to work through are refused in plain words', async () => {
   const facts = { limit_pence: 20400, weekly_rate_pence: 8645, weeks: 1_000_000, pays: [] };
   await assert.rejects(run('carers_allowance_earnings', facts), error => {
     assert.ok(error instanceof RuleInputError);
-    assert.match(error.problems[0], /too large/);
+    assert.match(error.problems[0], /weeks: must be at most 1000/);
     assert.doesNotMatch(error.message, /call stack/i);
     return true;
   });

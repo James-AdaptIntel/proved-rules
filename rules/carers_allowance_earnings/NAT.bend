@@ -533,3 +533,266 @@ def Nat.le_rescale(g, c, d, x, y):
   %Nat.mul_assoc(1n+g, c, x) : {Nat.is_le(_, Nat.mul(Nat.mul(1n+g, d), y)) == Nat.is_le(Nat.mul(c, x), Nat.mul(d, y)) : Bool}
   %Nat.mul_assoc(1n+g, d, y) : {Nat.is_le(Nat.mul(1n+g, Nat.mul(c, x)), _) == Nat.is_le(Nat.mul(c, x), Nat.mul(d, y)) : Bool}
   Nat.le_cancel_mul(g, Nat.mul(c, x), Nat.mul(d, y))
+
+# The lemmas from here to the end are copied from rules/app_scam_reimbursement/NAT.bend,
+# where they were first proved. They are about Bend's own Nat.div, which the built module
+# runs as one division.
+
+# More addition and multiplication
+# --------------------------------
+law Nat.add_comm:
+  for +a: Nat
+  for +b: Nat
+  {Nat.add(a, b) == Nat.add(b, a) : Nat}
+
+def Nat.add_comm(a, b):
+  match a:
+    case 0n:
+      Equal.sym(Nat, Nat.add(b, 0n), b, Nat.add_zero_r(b))
+    case 1n+p:
+      %Equal.sym(Nat, Nat.add(b, 1n+p), 1n+Nat.add(b, p), Nat.add_succ_r(b, p)) : {1n+Nat.add(p, b) == _ : Nat}
+      Equal.cong(Nat, Nat, x => 1n+x, Nat.add(p, b), Nat.add(b, p), Nat.add_comm(p, b))
+
+# Division
+# --------
+# 1 + ((r + x) + n) == x + (r + (1 + n))
+law Nat.div_shuffle:
+  for +x: Nat
+  for +r: Nat
+  for +n: Nat
+  {1n+Nat.add(Nat.add(r, x), n) == Nat.add(x, Nat.add(r, 1n+n)) : Nat}
+
+def Nat.div_shuffle(x, r, n):
+  %Equal.sym(Nat, Nat.add(r, 1n+n), 1n+Nat.add(r, n), Nat.add_succ_r(r, n)) : {1n+Nat.add(Nat.add(r, x), n) == Nat.add(x, _) : Nat}
+  %Equal.sym(Nat, Nat.add(x, 1n+Nat.add(r, n)), 1n+Nat.add(x, Nat.add(r, n)), Nat.add_succ_r(x, Nat.add(r, n))) : {1n+Nat.add(Nat.add(r, x), n) == _ : Nat}
+  Equal.cong(Nat, Nat, y => 1n+y, Nat.add(Nat.add(r, x), n), Nat.add(x, Nat.add(r, n)),
+    Equal.trans(Nat, Nat.add(Nat.add(r, x), n), Nat.add(r, Nat.add(x, n)), Nat.add(x, Nat.add(r, n)),
+      Nat.add_assoc(r, x, n), Nat.add_swap(r, x, n)))
+
+# Bend's own division, by its definition: with m + r == bp, the quotient q and remainder s
+# that Nat.divmod.go(n, m, d, r) returns satisfy q * (1 + bp) + s == d * (1 + bp) + r + n.
+law Nat.divmod_go_sum:
+  for +n: Nat
+  for +m: Nat
+  for +d: Nat
+  for +r: Nat
+  for +bp: Nat
+  for e: {Nat.add(m, r) == bp : Nat}
+  {Nat.add(Nat.mul(Pair.fst(Nat, Nat, Nat.divmod.go(n, m, d, r)), 1n+bp), Pair.snd(Nat, Nat, Nat.divmod.go(n, m, d, r)))
+    == Nat.add(Nat.mul(d, 1n+bp), Nat.add(r, n)) : Nat}
+
+def Nat.divmod_go_sum(n, m, d, r, bp, e):
+  match n:
+    case 0n:
+      %Equal.sym(Nat, Nat.add(r, 0n), r, Nat.add_zero_r(r)) : {Nat.add(Nat.mul(d, 1n+bp), r) == Nat.add(Nat.mul(d, 1n+bp), _) : Nat}
+      {==}
+    case 1n+np:
+      match m:
+        case 0n:
+          +e = e
+          %Equal.sym(Nat, r, bp, e) :
+            {Nat.add(Nat.mul(Pair.fst(Nat, Nat, Nat.divmod.go(np, r, 1n+d, 0n)), 1n+bp), Pair.snd(Nat, Nat, Nat.divmod.go(np, r, 1n+d, 0n)))
+              == Nat.add(Nat.mul(d, 1n+bp), Nat.add(_, 1n+np)) : Nat}
+          Equal.trans(Nat,
+            Nat.add(Nat.mul(Pair.fst(Nat, Nat, Nat.divmod.go(np, r, 1n+d, 0n)), 1n+bp), Pair.snd(Nat, Nat, Nat.divmod.go(np, r, 1n+d, 0n))),
+            1n+Nat.add(Nat.add(bp, Nat.mul(d, 1n+bp)), np),
+            Nat.add(Nat.mul(d, 1n+bp), Nat.add(bp, 1n+np)),
+            Nat.divmod_go_sum(np, r, 1n+d, 0n, bp, Equal.trans(Nat, Nat.add(r, 0n), r, bp, Nat.add_zero_r(r), e)),
+            Nat.div_shuffle(Nat.mul(d, 1n+bp), bp, np))
+        case 1n+mp:
+          %Equal.sym(Nat, Nat.add(r, 1n+np), 1n+Nat.add(r, np), Nat.add_succ_r(r, np)) :
+            {Nat.add(Nat.mul(Pair.fst(Nat, Nat, Nat.divmod.go(np, mp, d, 1n+r)), 1n+bp), Pair.snd(Nat, Nat, Nat.divmod.go(np, mp, d, 1n+r)))
+              == Nat.add(Nat.mul(d, 1n+bp), _) : Nat}
+          Nat.divmod_go_sum(np, mp, d, 1n+r, bp, Equal.trans(Nat, Nat.add(mp, 1n+r), 1n+Nat.add(mp, r), bp, Nat.add_succ_r(mp, r), e))
+
+# ... and the remainder is at most bp.
+law Nat.divmod_go_rem:
+  for +n: Nat
+  for +m: Nat
+  for +d: Nat
+  for +r: Nat
+  for +bp: Nat
+  for e: {Nat.add(m, r) == bp : Nat}
+  {Nat.is_le(Pair.snd(Nat, Nat, Nat.divmod.go(n, m, d, r)), bp) == True{} : Bool}
+
+def Nat.divmod_go_rem(n, m, d, r, bp, e):
+  match n:
+    case 0n:
+      %e : {Nat.is_le(r, _) == True{} : Bool}
+      Nat.le_add_left(r, m, r, Nat.le_refl(r))
+    case 1n+np:
+      match m:
+        case 0n:
+          Nat.divmod_go_rem(np, r, 1n+d, 0n, bp, Equal.trans(Nat, Nat.add(r, 0n), r, bp, Nat.add_zero_r(r), e))
+        case 1n+mp:
+          Nat.divmod_go_rem(np, mp, d, 1n+r, bp, Equal.trans(Nat, Nat.add(mp, 1n+r), 1n+Nat.add(mp, r), bp, Nat.add_succ_r(mp, r), e))
+
+# (a / b) * b + (a mod b) == a, for b = 1 + bp.
+law Nat.div_mod:
+  for +a: Nat
+  for +bp: Nat
+  {Nat.add(Nat.mul(Nat.div(a, 1n+bp), 1n+bp), Nat.mod(a, 1n+bp)) == a : Nat}
+
+def Nat.div_mod(a, bp):
+  Nat.divmod_go_sum(a, bp, 0n, 0n, bp, Nat.add_zero_r(bp))
+
+law Nat.mod_small:
+  for +a: Nat
+  for +bp: Nat
+  {Nat.is_le(Nat.mod(a, 1n+bp), bp) == True{} : Bool}
+
+def Nat.mod_small(a, bp):
+  Nat.divmod_go_rem(a, bp, 0n, 0n, bp, Nat.add_zero_r(bp))
+
+# Rounded down: (a / b) * b <= a ...
+law Nat.div_not_more:
+  for +a: Nat
+  for +bp: Nat
+  {Nat.is_le(Nat.mul(Nat.div(a, 1n+bp), 1n+bp), a) == True{} : Bool}
+
+def Nat.div_not_more(a, bp):
+  %Nat.div_mod(a, bp) : {Nat.is_le(Nat.mul(Nat.div(a, 1n+bp), 1n+bp), _) == True{} : Bool}
+  Nat.le_add_right(Nat.mul(Nat.div(a, 1n+bp), 1n+bp), Nat.mul(Nat.div(a, 1n+bp), 1n+bp), Nat.mod(a, 1n+bp),
+    Nat.le_refl(Nat.mul(Nat.div(a, 1n+bp), 1n+bp)))
+
+# ... and a < (a / b + 1) * b.
+law Nat.div_not_one_fewer:
+  for +a: Nat
+  for +bp: Nat
+  {Nat.is_lt(a, Nat.mul(1n+Nat.div(a, 1n+bp), 1n+bp)) == True{} : Bool}
+
+def Nat.div_not_one_fewer(a, bp):
+  %Nat.lt_is_succ_le(a, Nat.mul(1n+Nat.div(a, 1n+bp), 1n+bp)) : {_ == True{} : Bool}
+  %Nat.div_mod(a, bp) : {Nat.is_le(_, Nat.add(bp, Nat.mul(Nat.div(a, 1n+bp), 1n+bp))) == True{} : Bool}
+  %Nat.add_comm(Nat.mod(a, 1n+bp), Nat.mul(Nat.div(a, 1n+bp), 1n+bp)) :
+    {Nat.is_le(_, Nat.add(bp, Nat.mul(Nat.div(a, 1n+bp), 1n+bp))) == True{} : Bool}
+  Nat.add_le_add(Nat.mod(a, 1n+bp), bp, Nat.mul(Nat.div(a, 1n+bp), 1n+bp), Nat.mul(Nat.div(a, 1n+bp), 1n+bp),
+    Nat.mod_small(a, bp), Nat.le_refl(Nat.mul(Nat.div(a, 1n+bp), 1n+bp)))
+
+# One quotient
+# ------------
+def Nat.before(n: Nat) -> Nat:
+  match n:
+    case 0n:
+      0n
+    case 1n+p:
+      p
+
+law Nat.not_le_past:
+  for +a: Nat
+  for +x: Nat
+  {Nat.is_le(1n+Nat.add(a, x), a) == False{} : Bool}
+
+def Nat.not_le_past(a, x):
+  match a:
+    case 0n:
+      {==}
+    case 1n+p:
+      Nat.not_le_past(p, x)
+
+law Nat.add_cancel:
+  for +c: Nat
+  for +a: Nat
+  for +b: Nat
+  for h: {Nat.add(c, a) == Nat.add(c, b) : Nat}
+  {a == b : Nat}
+
+def Nat.add_cancel(c, a, b, h):
+  match c:
+    case 0n:
+      h
+    case 1n+p:
+      Nat.add_cancel(p, a, b, Equal.cong(Nat, Nat, x => Nat.before(x), 1n+Nat.add(p, a), 1n+Nat.add(p, b), h))
+
+law Nat.too_big.turned:
+  for +r: Nat
+  for +dp: Nat
+  for +m: Nat
+  for +t: Nat
+  for e: {r == 1n+Nat.add(Nat.add(dp, m), t) : Nat}
+  for h: {Nat.is_le(r, dp) == True{} : Bool}
+  {Nat.is_le(1n+Nat.add(dp, Nat.add(m, t)), dp) == True{} : Bool}
+
+def Nat.too_big.turned(r, dp, m, t, e, h):
+  %Nat.add_assoc(dp, m, t) : {Nat.is_le(1n+_, dp) == True{} : Bool}
+  %e : {Nat.is_le(_, dp) == True{} : Bool}
+  h
+
+# r == 1 + ((dp + m) + t) cannot be at most dp.
+law Nat.too_big:
+  for +r: Nat
+  for +dp: Nat
+  for +m: Nat
+  for +t: Nat
+  for e: {r == 1n+Nat.add(Nat.add(dp, m), t) : Nat}
+  for h: {Nat.is_le(r, dp) == True{} : Bool}
+  Empty
+
+def Nat.too_big(r, dp, m, t, e, h):
+  Bool.false_is_not_true(
+    Equal.trans(Bool, False{}, Nat.is_le(1n+Nat.add(dp, Nat.add(m, t)), dp), True{},
+      Equal.sym(Bool, Nat.is_le(1n+Nat.add(dp, Nat.add(m, t)), dp), False{}, Nat.not_le_past(dp, Nat.add(m, t))),
+      Nat.too_big.turned(r, dp, m, t, e, h)))
+
+# (c + a) + r == (c + b) + t gives a + r == b + t.
+law Nat.add_cancel_inner:
+  for +c: Nat
+  for +a: Nat
+  for +r: Nat
+  for +b: Nat
+  for +t: Nat
+  for e: {Nat.add(Nat.add(c, a), r) == Nat.add(Nat.add(c, b), t) : Nat}
+  {Nat.add(a, r) == Nat.add(b, t) : Nat}
+
+def Nat.add_cancel_inner(c, a, r, b, t, e):
+  Nat.add_cancel(c, Nat.add(a, r), Nat.add(b, t),
+    Equal.trans(Nat, Nat.add(c, Nat.add(a, r)), Nat.add(Nat.add(c, a), r), Nat.add(c, Nat.add(b, t)),
+      Equal.sym(Nat, Nat.add(Nat.add(c, a), r), Nat.add(c, Nat.add(a, r)), Nat.add_assoc(c, a, r)),
+      Equal.trans(Nat, Nat.add(Nat.add(c, a), r), Nat.add(Nat.add(c, b), t), Nat.add(c, Nat.add(b, t)), e, Nat.add_assoc(c, b, t))))
+
+# Dividing by 1 + dp has one answer: if q * (1 + dp) + r and k * (1 + dp) + t are the same
+# number and both r and t are at most dp, then q is k.
+law Nat.one_quotient:
+  for +q: Nat
+  for +k: Nat
+  for +r: Nat
+  for +t: Nat
+  for +dp: Nat
+  for e: {Nat.add(Nat.mul(q, 1n+dp), r) == Nat.add(Nat.mul(k, 1n+dp), t) : Nat}
+  for hr: {Nat.is_le(r, dp) == True{} : Bool}
+  for ht: {Nat.is_le(t, dp) == True{} : Bool}
+  {q == k : Nat}
+
+def Nat.one_quotient(q, k, r, t, dp, e, hr, ht):
+  match q k:
+    case 0n 0n:
+      {==}
+    case 0n 1n+kp:
+      Empty.absurd({0n == 1n+kp : Nat}, Nat.too_big(r, dp, Nat.mul(kp, 1n+dp), t, e, hr))
+    case 1n+qp 0n:
+      Empty.absurd({1n+qp == 0n : Nat}, Nat.too_big(t, dp, Nat.mul(qp, 1n+dp), r,
+        Equal.sym(Nat, 1n+Nat.add(Nat.add(dp, Nat.mul(qp, 1n+dp)), r), t, e), ht))
+    case 1n+qp 1n+kp:
+      Equal.cong(Nat, Nat, x => 1n+x, qp, kp,
+        Nat.one_quotient(qp, kp, r, t, dp,
+          Nat.add_cancel_inner(dp, Nat.mul(qp, 1n+dp), r, Nat.mul(kp, 1n+dp), t,
+            Equal.cong(Nat, Nat, x => Nat.before(x),
+              1n+Nat.add(Nat.add(dp, Nat.mul(qp, 1n+dp)), r),
+              1n+Nat.add(Nat.add(dp, Nat.mul(kp, 1n+dp)), t), e)),
+          hr, ht))
+
+# So a number written as q * (1 + dp) + r with r at most dp has q for its quotient.
+law Nat.div_is:
+  for +n: Nat
+  for +q: Nat
+  for +r: Nat
+  for +dp: Nat
+  for e: {Nat.add(Nat.mul(q, 1n+dp), r) == n : Nat}
+  for hr: {Nat.is_le(r, dp) == True{} : Bool}
+  {q == Nat.div(n, 1n+dp) : Nat}
+
+def Nat.div_is(n, q, r, dp, e, hr):
+  Nat.one_quotient(q, Nat.div(n, 1n+dp), r, Nat.mod(n, 1n+dp), dp,
+    Equal.trans(Nat, Nat.add(Nat.mul(q, 1n+dp), r), n, Nat.add(Nat.mul(Nat.div(n, 1n+dp), 1n+dp), Nat.mod(n, 1n+dp)),
+      e, Equal.sym(Nat, Nat.add(Nat.mul(Nat.div(n, 1n+dp), 1n+dp), Nat.mod(n, 1n+dp)), n, Nat.div_mod(n, dp))),
+    hr, Nat.mod_small(n, dp))

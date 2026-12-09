@@ -179,35 +179,15 @@ function $over(_limit_0, _amount_0) {
   return $Nat_is_le(nat_chk(_den_0 * _x_0), _num_0);
 }
 
-function $whole($0, $1, $2) {
-  for (;;) {
-    {
-      const _pence_0 = $0;
-      const _limit_0 = $1;
-      const _room_0 = $2;
-      if (_pence_0 == 0) {
-        return 0;
-      } else {
-        const _p_0 = (_pence_0 - 1);
-        if (_room_0 == 0) {
-          return nat_chk($$whole(_p_0, _limit_0, _limit_0) + 1);
-        } else {
-          const _r_0 = (_room_0 - 1);
-          $0 = _p_0;
-          $1 = _limit_0;
-          $2 = _r_0;
-          continue;
-        }
-      }
-    }
-  }
+function $whole(_pence_0, _limit_0) {
+  return $Nat_div(_pence_0, nat_chk(_limit_0 + 1));
 }
 
 function $weeks_counted(_period_0, _pence_0, _due_0, _next_0) {
   if (_period_0.$ === "NoPeriod") {
     const _limit_0 = _period_0["limit"];
     const _least_0 = _period_0["least"];
-    const _x_0 = $$whole(_pence_0, _limit_0, _limit_0);
+    const _x_0 = $$whole(_pence_0, _limit_0);
     return (_least_0 > _x_0 ? _least_0 : _x_0);
   } else if (_period_0.$ === "Days") {
     const _x_1 = (_next_0 < _due_0 ? 0 : _next_0 - _due_0);
@@ -767,6 +747,10 @@ function $Nat_is_le(_a_0, _b_0) {
   return $Cmp_is_le(cmp_new(_a_0, _b_0));
 }
 
+function $Nat_div(_a_0, _b_0) {
+  return $Pair_fst(nat_divmod(_a_0, _b_0));
+}
+
 function $Bool_and(_a_0, _b_0) {
   if (!_a_0) {
     return false;
@@ -801,10 +785,6 @@ function $Nat_mod(_a_0, _b_0) {
   return $Pair_snd(nat_divmod(_a_0, _b_0));
 }
 
-function $Nat_div(_a_0, _b_0) {
-  return $Pair_fst(nat_divmod(_a_0, _b_0));
-}
-
 function $List_length(_xs_0) {
   if (_xs_0.$ === "Nil") {
     return 0;
@@ -830,6 +810,11 @@ function $Cmp_is_le(_c_0) {
   }
 }
 
+function $Pair_fst(_p_0) {
+  const _a_0 = _p_0["fst"];
+  return _a_0;
+}
+
 function $Cmp_is_eq(_c_0) {
   if (_c_0.$ === "EQ") {
     return true;
@@ -841,11 +826,6 @@ function $Cmp_is_eq(_c_0) {
 function $Pair_snd(_p_0) {
   const _b_0 = _p_0["snd"];
   return _b_0;
-}
-
-function $Pair_fst(_p_0) {
-  const _a_0 = _p_0["fst"];
-  return _a_0;
 }
 
 const $$whole = $whole;
@@ -893,7 +873,7 @@ const $$averaged = $averaged;
 const $$count = $count;
 const $$Week_allowance = $Week_allowance;export default {
   "over": run_lib((a0,a1) => run_loop($over(nat_in(a0),a1)), 2),
-  "whole": run_lib((a0,a1,a2) => run_loop($whole(nat_in(a0),nat_in(a1),nat_in(a2))), 3),
+  "whole": run_lib((a0,a1) => run_loop($whole(nat_in(a0),nat_in(a1))), 2),
   "weeks_counted": run_lib((a0,a1,a2,a3) => run_loop($weeks_counted(a0,nat_in(a1),nat_in(a2),nat_in(a3))), 4),
   "days_amount": run_lib((a0,a1,a2) => run_loop($days_amount(a0,nat_in(a1),nat_in(a2))), 3),
   "weekly": run_lib((a0,a1,a2) => run_loop($weekly(a0,nat_in(a1),nat_in(a2))), 3),
