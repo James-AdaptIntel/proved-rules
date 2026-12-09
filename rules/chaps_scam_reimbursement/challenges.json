@@ -327,6 +327,16 @@
       "outcome": "changed",
       "done": "Right. A test was added for both.",
       "record": "reviews/README.md"
+    },
+    {
+      "id": 34,
+      "date": "2026-12-09",
+      "from": "The outside code review of app_scam_scope (rules/app_scam_scope/reviews/code/review.md), applied to this rule at James's request on 9 December 2026",
+      "using": "Gemini 4 Neon",
+      "challenge": "run_model.mjs, which uses app_scam_reimbursement's command-line part, crashed when imported where node's first argument is not a file (as from node -e with an argument), and did nothing when run through a link where node keeps the link's path (--preserve-symlinks-main).",
+      "outcome": "changed",
+      "done": "Right, and reproduced: importing it from node -e with an argument threw ENOENT, and run through a linked copy of the library with --preserve-symlinks-main it printed nothing. Both paths are now resolved inside a try, so a link runs it and a first argument that is not a file means it is not being run. The library's tests/wrappers.test.mjs tests both cases for every rule; on the old wrapper both failed. No answer changes. The fix is in app_scam_reimbursement's command-line part, which this rule's wrapper calls.",
+      "record": "tests/wrappers.test.mjs"
     }
   ]
 }

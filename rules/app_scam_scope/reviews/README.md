@@ -114,9 +114,13 @@ Numbered as in the first reply; the second reply's own points come last.
    either gives it; a worked example has two payments that share code `i`; a planted
    mistake cancels a shared code and is refused.
 2. **The wrapper crashed when imported where node's first argument is not a file, and did
-   nothing when run through a link.** Right. Taken: both paths are resolved, and a first
-   argument that is not a file means the file is not being run as a command. The other
-   rules' wrappers share the old pattern; they are not changed here.
+   nothing when run through a link.** Right, the second only where node keeps the link's
+   path (`--preserve-symlinks-main`): by default node follows the link and the wrapper
+   ran. Taken: both paths are resolved, and a first argument that is not a file means the
+   file is not being run as a command. Four other wrappers shared the old pattern, and five
+   rules failed the same way (`chaps_scam_reimbursement` runs through
+   `app_scam_reimbursement`'s); they were fixed afterwards, and the library's
+   `tests/wrappers.test.mjs` now tests both cases for every rule.
 3. **A payer that is both an enterprise and a charity, failing both, was unconstrained.**
    Right. Taken: two claims, two worked examples and a planted mistake.
 4. **The start-date test reported each payment on the day it was made.** Right, so a rule
@@ -230,7 +234,10 @@ six new ones, and agreed with all of them.
 5. **Lists were copied with `Array.from`, which walks them their own way.** Right. Taken:
    copied slot by slot, with tests.
 6. **Smaller points.** A random day thrown away, a stale comment, and no test of running
-   through a link or importing from `node -e`. All corrected or added.
+   through a link or importing from `node -e`. All corrected or added. The two
+   command-line tests added here were later replaced by `tests/wrappers.test.mjs`, which
+   tests every rule's wrapper, and through a link keeps the link's path, the case that
+   failed.
 
 ## The first review (Gemini 4 Carbon): what was done with each finding
 
