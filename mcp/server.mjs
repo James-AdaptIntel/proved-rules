@@ -16,6 +16,7 @@ import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 
 import { RuleInputError, describe, list, run, statusSentence } from '../index.mjs';
+import { supersededSentence } from '../lib/envelope.mjs';
 import { resourcesFor } from './resources.mjs';
 
 const MODERN = '2026-07-28';
@@ -53,13 +54,15 @@ function tools() {
   return list().map(name => {
     const rule = describe(name);
     const status = statusSentence(rule);
+    // For a rule whose source has since been replaced: which rule follows it now.
+    const superseded = supersededSentence(rule) ? ` ${supersededSentence(rule)}` : '';
     const figures = rule.figures_on_file
       ? ` Figures on file (not defaults: you must still supply them): ${rule.figures_on_file.map(f => `${f.name} = ${f.value} (${f.period})`).join('; ')}.`
       : '';
     return {
       name: rule.name,
       title: rule.title,
-      description: `${rule.question} ${status} ${rule.caution} Not covered: ${rule.not_covered.join(' ')}${figures}`,
+      description: `${rule.question} ${status} ${rule.caution}${superseded} Not covered: ${rule.not_covered.join(' ')}${figures}`,
       inputSchema: rule.input,
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
     };

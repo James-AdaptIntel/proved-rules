@@ -155,7 +155,9 @@ compares. Copy both from an existing rule and change the names and fields.
 give it. Copy one from an existing rule. It holds the plain question the rule answers, a
 `status` (`"proved"` until a specialist has reviewed it), the `caution` that must travel with
 every answer, the `sources` with links, `checked_on` (the date you read the source) and
-`review_by` (when it should be read again), and `not_covered`. Two parts are schemas:
+`review_by` (when it should be read again), and `not_covered`. Three more fields are
+optional and are for a rule whose source has been replaced: see
+[When a source changes](#when-a-source-changes). Two parts are schemas:
 `input` describes the facts the rule takes and `output` the answer it gives, each property in
 plain words with its units. Describe only what the wrapper really accepts. Do not fill in a
 figure such as a rate or a limit as a default: the caller must supply it.
@@ -274,6 +276,57 @@ quoted. Then one of two things happens, and both are logged in the rule's
 
 A report that a model tried and found nothing is logged as held if it lists the cases it
 tried. General comment without a case is not logged.
+
+## When a source changes
+
+Every Monday a workflow ([`watch-sources.yml`](.github/workflows/watch-sources.yml))
+fetches each source named in a rule's `sources.json` again and looks for every quotation in
+it, as `python3 check_quotations.py --watch report.md` does on your own machine. If a
+source is no longer the file that was read, or a quotation is no longer found, it opens an
+issue, or adds a comment to the one already open. A source that could not be fetched is
+listed in the run's summary as that, and is not reported as a change: some publishers
+refuse requests from GitHub's machines, and their documents are checked only when someone
+runs the check with a copy saved by hand. The watch does not replace `review_by`, which is
+the day a person reads the source again whether or not anything has been reported.
+
+When that issue arrives, or you learn another way that a source has changed, read what
+changed against the rule's page. It is one of three things.
+
+- **Nothing the rule rests on changed.** A page was laid out again, or an amendment touched
+  a part the rule does not use. Run `python3 check_quotations.py rules/your_rule --record`
+  to record the new copy, set `checked_on`, and say in the pull request what changed and
+  why it makes no difference.
+- **Only a figure changed.** A limit or a rate went up and the words stayed the same. The
+  rule keeps its name and its code. The caller supplies the figure, so a case from an
+  earlier year is still answered with the figure of its day. Update `figures_on_file`, the
+  page, any worked example that is meant to show the current figure, and the record of the
+  sources.
+- **The words changed, so that the same facts could get a different answer.** Do not edit
+  the rule. A rule's name stays tied to one version of its source: someone looking at a
+  case from before the change still needs the old answer, and a caller who has been using
+  the rule must not find it answering a different question under the same name. Add the
+  new version as a new rule, in its own folder under a new name, by the steps above. The
+  old name with the year the new version takes effect is a reasonable choice, such as
+  `app_scam_reimbursement_2028`. The old rule stays in the library and can still be called.
+
+When a rule is replaced this way, three optional fields in `rule.json` record it:
+
+| Field | On which rule | What it holds |
+|---|---|---|
+| `in_force_to` | the old one | The last day the version of the source it follows was in force, as `YYYY-MM-DD` |
+| `superseded_by` | the old one | The name of the rule that follows the source as it stands after that day |
+| `in_force_from` | the new one | The first day the version of the source it follows was in force |
+
+From then on every answer from the old rule says in its `caution` which rule to use for the
+source as it now stands, the answer carries the fields, and the rule's description to an AI
+assistant says the same. The check refuses a `superseded_by` that names the rule itself or
+a rule that is not in the library, one given without `in_force_to`, and dates that are not
+dates or are the wrong way round.
+
+The library does not choose between versions for a caller. Which version applies to a case
+turns on dates the rule may not be given, such as the day a payment was made or the week a
+claim is for, so the caller chooses the rule, and the caution says when there is a later
+one. No rule here has been replaced yet, so none has these fields.
 
 ## Help without writing code
 
