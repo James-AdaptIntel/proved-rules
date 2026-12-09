@@ -309,8 +309,13 @@ own.
    first. A version made false on purpose was refused at that claim. The rule has 158
    claims, 115 for every case.
 5. **The two wrappers are nearly the same (3.1).** True: 33 lines of about 310 differ, and
-   this change made the same edits to both. Not done here. One shared wrapper changes the
-   code every caller of both rules runs, and is a change of its own.
+   the changes above had to make the same edits to both. Done afterwards, as a change of its
+   own: this rule's `run_model.mjs` holds the checks and the answer for both rules, and the
+   CHAPS rule's gives it the CHAPS model and the CHAPS way of sharing money recovered after
+   the victim was paid. Before and after were compared on every worked example of both
+   rules, 4,000 made-up claims and 386 claims aimed at money recovered, the CHAPS-only
+   refusal and claims too large. Every answer and every refusal is the same, character for
+   character, and so is what the command line prints.
 6. **`times_over` does work in proportion to the square of its steps (3.2).** True.
    Measured: a claim of ten payments takes 0.08 ms with one receiving firm and 0.56 ms
    with ten. Proving the sharing again for that is not worth it, so it is left as it is.

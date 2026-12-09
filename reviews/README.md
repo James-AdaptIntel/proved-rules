@@ -696,7 +696,7 @@ records and their `challenges.json`:
 | 1.2 The flag for an excess entered where none is allowed is false on a linked claim | both | Taken: `rule.json` says what the flag means and how to tell whether any excess is not allowed |
 | 2.1 Money recovered on a linked claim is worked out against that claim only | both | Taken: now among what is left out |
 | 2.2 The claim about what comes back was made only for a claim that is not linked | [`app_scam_reimbursement`](../rules/app_scam_reimbursement/reviews/) | Taken: proved for a linked claim too |
-| 3.1 The two wrappers are nearly the same | both | Not taken here: a change of its own |
+| 3.1 The two wrappers are nearly the same | both | Taken afterwards, as a change of its own: one shared wrapper, every answer and refusal the same before and after |
 | 3.2 `times_over` does work in proportion to the square of its steps | [`app_scam_reimbursement`](../rules/app_scam_reimbursement/reviews/) | Measured and not taken: 0.05 ms for each further receiving firm |
 
 Two are about the library and the website.

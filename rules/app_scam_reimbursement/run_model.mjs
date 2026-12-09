@@ -23,9 +23,13 @@
 // The answer is described in rule.json. Every figure and every yes or no in it comes from
 // the module. This file checks what it is given, gives each receiving firm a number in the
 // order the firms first appear, and lays the module's answers out, and does no working.
-import model from './app_scam_reimbursement.mjs';
+//
+// The CHAPS rule's wrapper is this one with its own model and its own way of sharing money
+// recovered after the victim was paid: it calls claimRunner() and commandLine() below, so
+// a change to the checks or the answer is made once, for both rules.
+import fasterPayments from './app_scam_reimbursement.mjs';
 
-const refuse = text => {
+export const refuse = text => {
   throw new RangeError(text);
 };
 
@@ -87,8 +91,8 @@ const CLAIM = [
 ];
 
 // When the money was recovered: rule 6.2 or rule 6.3.
-const BEFORE = 'before_the_victim_was_paid';
-const AFTER = 'after_the_victim_and_the_contribution_were_paid';
+export const BEFORE = 'before_the_victim_was_paid';
+export const AFTER = 'after_the_victim_and_the_contribution_were_paid';
 
 const FOUND = [
   ['negligent', 'gross_negligence_shown'],
@@ -108,19 +112,35 @@ const PAYMENT = ['made_on', 'amount_pence', 'receiving_firm', ...FOUND.map(([, n
 // claim may be too large for the module's whole numbers.
 const ALWAYS_ANSWERED_PENCE = 56294995342131;
 
-export function assess(input) {
-  try {
-    return worked(input);
-  } catch (error) {
-    // The module throws a string when a number outgrows the whole numbers it can hold exactly.
-    if (typeof error === 'string') {
-      refuse('this claim is too large for this rule to work out to the penny, so it gives no answer. '
-        + `Every claim whose payments come to £${(ALWAYS_ANSWERED_PENCE / 100).toLocaleString('en-GB', { minimumFractionDigits: 2 })} or less in all is answered, `
-        + 'counting those that are not reimbursable and, on a linked claim, the earlier claims\' required reimbursement and excess taken.');
+// The wrapper for one model. `recovery(model, paid, recovered, required, owedInAll)` gives
+// where money recovered goes, once the checks every rule shares have passed; `paid` is
+// whether it came back after the victim and the contribution were paid.
+export function claimRunner(model, recovery) {
+  const assess = input => {
+    try {
+      return worked(model, recovery, input);
+    } catch (error) {
+      // The module throws a string when a number outgrows the whole numbers it can hold exactly.
+      if (typeof error === 'string') {
+        refuse('this claim is too large for this rule to work out to the penny, so it gives no answer. '
+          + `Every claim whose payments come to £${(ALWAYS_ANSWERED_PENCE / 100).toLocaleString('en-GB', { minimumFractionDigits: 2 })} or less in all is answered, `
+          + 'counting those that are not reimbursable and, on a linked claim, the earlier claims\' required reimbursement and excess taken.');
+      }
+      throw error;
     }
-    throw error;
-  }
+  };
+  return assess;
 }
+
+// Money recovered under the Faster Payments rules: rule 6.2 before the victim is paid, and
+// after, the working this rule reads from rule 6.3 and SR1 paragraph 5.17.
+const fasterPaymentsRecovery = (model, paid, recovered, required, owedInAll) => ({
+  to_victim_pence: model['returned_to_victim'](paid, recovered, required, owedInAll),
+  to_sending_firm_pence: model['returned_to_sending'](paid, recovered, required, owedInAll),
+  to_receiving_firm_pence: model['returned_to_receiving'](paid, recovered, owedInAll),
+});
+
+export const assess = claimRunner(fasterPayments, fasterPaymentsRecovery);
 
 // Every rule's wrapper exports `run(facts)`: the same call for every rule, returning an object.
 export const run = assess;
@@ -133,7 +153,7 @@ export function expand(example) {
   return { ...rest, payments: rest.payments.map(p => ({ ...defaults, ...p })) };
 }
 
-function worked(input) {
+function worked(model, recovery, input) {
   only(input, CLAIM, 'a claim');
   const reported = date(input.reported_on, 'reported_on');
   const maximum = whole(input.maximum_reimbursement_pence, 'maximum_reimbursement_pence');
@@ -243,12 +263,7 @@ function worked(input) {
     if (when === AFTER && firms.length !== 1) {
       refuse('money recovered after the victim was paid is worked out only for a claim with one receiving firm');
     }
-    const paid = when === AFTER;
-    answer.recovered_funds = {
-      to_victim_pence: model['returned_to_victim'](paid, recovered, required, owedInAll),
-      to_sending_firm_pence: model['returned_to_sending'](paid, recovered, required, owedInAll),
-      to_receiving_firm_pence: model['returned_to_receiving'](paid, recovered, owedInAll),
-    };
+    answer.recovered_funds = recovery(model, when === AFTER, recovered, required, owedInAll);
   }
 
   const beside = (actual, ruled) => ({
@@ -283,10 +298,13 @@ function worked(input) {
 
 const pounds = pence => `£${(pence / 100).toFixed(2)}`;
 
-if (globalThis.process?.argv?.[1]) {
-  const { readFileSync, realpathSync } = await import('node:fs');
-  const { fileURLToPath } = await import('node:url');
-  if (fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
+// Run from the command line: `node run_model.mjs examples.json` or JSON on standard input.
+// Each wrapper passes its own address, so this runs only for the file node was asked to run.
+export async function commandLine(address, assess) {
+  if (globalThis.process?.argv?.[1]) {
+    const { readFileSync, realpathSync } = await import('node:fs');
+    const { fileURLToPath } = await import('node:url');
+    if (fileURLToPath(address) !== realpathSync(process.argv[1])) return;
     if (process.argv[2]) {
       const file = JSON.parse(readFileSync(process.argv[2], 'utf8'));
       const keep = facts => Object.fromEntries(Object.entries(facts).filter(([key]) => CLAIM.includes(key)));
@@ -309,3 +327,4 @@ if (globalThis.process?.argv?.[1]) {
     }
   }
 }
+await commandLine(import.meta.url, assess);
