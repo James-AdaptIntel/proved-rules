@@ -246,6 +246,9 @@ assessed separately).
 - Leaving an unusually high week out of an average (guide 15456).
 - Calendar dates: you say which benefit week each payment is due in.
 - A taper, or any proposal for changing the rule.
+- Scotland, where Carer Support Payment, a Scottish benefit, takes the place of Carer's
+  Allowance, and Northern Ireland, which has its own regulations. This covers England and
+  Wales.
 
 ## Use it
 
@@ -277,8 +280,13 @@ In the answer, `treated_as_employed[i]` is about week `i + 1`. `averaging_used` 
 when none was asked for, or what was asked is not open under reg 8(3): then nothing is
 averaged. `earnings_pence` and `assessed_pence` are the weekly figures before and after
 averaging, with fractions of a penny dropped. Bad input throws `RangeError`, as does an
-averaging period running past the weeks supplied, a cycle with every week marked absent,
-either unmodelled overlap, or figures too large to add exactly. These refusals are the
+averaging period, or the weeks an average is applied to, running past the weeks supplied,
+a cycle with every week marked absent, either unmodelled overlap, or figures too large to
+add exactly. So does a fact the input does not have, or one its payment's period does not
+use (`next` with `"none"`, `days` with any period but `"days"`, `spread_limit_pence` and
+`least_weeks` with any but `"none"`). Every number must be at most 2^48 − 1, `weeks` at
+most 1,000 and every list at most 1,000 long: the built module walks its lists one call
+deep for each entry. These refusals are the
 runner's own checks, not proved claims; the model itself also declines to average a period
 running past the weeks.
 
@@ -357,7 +365,7 @@ periods, against Python's exact fractions.
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 16 so far, of which 15 led to a change and 1 left the rule as
+what came of it: 24 so far, of which 22 led to a change and 2 left the rule as
 it was. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.

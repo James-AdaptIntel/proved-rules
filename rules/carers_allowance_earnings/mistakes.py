@@ -18,21 +18,21 @@ MUTANTS: list[tuple[str, str, str, str]] = [
     # weeks a payment counts for
     (
         "a small one-off always counts for a week",
-        "Nat.max(least, whole(pence, limit, limit))",
-        "Nat.max(1n, whole(pence, limit, limit))",
+        "Nat.max(least, whole(pence, limit))",
+        "Nat.max(1n, whole(pence, limit))",
         "a_one_off_catches_its_spread_weeks",
     ),
     (
         "a part week counted as a whole one",
-        "Nat.max(least, whole(pence, limit, limit))",
-        "Nat.max(least, 1n+whole(pence, limit, limit))",
+        "Nat.max(least, whole(pence, limit))",
+        "Nat.max(least, 1n+whole(pence, limit))",
         "the_bonus_apart_catches_one_week",
     ),
     (
         "a one-off divided by the limit, not the limit and a penny",
-        "      1n+whole(p, limit, limit)",
-        "      1n+whole(p, limit, Nat.sub(limit, 1n))",
-        "spread_weeks_are_not_one_fewer",
+        "  Nat.div(pence, 1n+limit)",
+        "  Nat.div(pence, Nat.max(1n, limit))",
+        "spread_weeks_are_not_more_than_the_money",
     ),
     (
         "a month's salary counted in one week only",

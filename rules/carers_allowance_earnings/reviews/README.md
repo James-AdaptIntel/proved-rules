@@ -94,3 +94,45 @@ was checked by running the code before anything was changed, and each is an entr
 
 The rule now has 58 claims (42 that hold in every case and 16 about a single case), 78
 worked examples and 34 planted mistakes.
+
+## A second review of the code: what was done with each finding
+
+A second outside review of this rule's code, passed on by James on 9 December 2026, is kept
+as it was received in [`second-outside/review.md`](second-outside/review.md). It read the
+rule as it stood at commit `ae4c6c1`. This project did not send for it, so there is no
+prompt and no cost to record, and which model wrote it is not recorded. Every finding was
+reproduced by running the code before anything was changed, and each is an entry in
+[`challenges.json`](../challenges.json) (17 to 24). The numbers in brackets are the review's
+own.
+
+1. **Spreading a payment with no period a penny at a time (1.1).** Right: a £200 bonus
+   spread by a limit of 0 ran out of call stack, and a £1 million one-off took 348 ms.
+   Taken. `whole` is now Bend's own division, which the built module runs as one step. The
+   claims about it (13 and 15) are proved from lemmas about that division, copied into
+   `NAT.bend` from `app_scam_reimbursement`, where they were first proved; the proofs that
+   counted out the old `whole` are gone. Both cases now take under a millisecond, and a
+   test runs them. The largest amount the module takes, spread at 1p a week, is refused at
+   once as too large to compare exactly.
+2. **Limit changes checked only when they fell within the weeks assessed (1.2).** Right.
+   Every change is now checked first, and `from_week` must be a whole number of at least 0.
+   The review suggested 1; 0 is kept because a one-off due in week 0 is spread by the limit
+   in force that week.
+3. **Facts a payment's period does not use were ignored (2.1).** Taken: refused.
+4. **No bounds on weeks, lists or numbers (2.2).** Right: 10,000 weeks ran out of call
+   stack, and Node ran out at 4,000 weeks with an average. Taken: `weeks` and every list at
+   most 1,000 and every number at most 2^48 − 1, in the runner and in `rule.json`, as in
+   the scam rules.
+5. **Facts the input does not have were accepted when `assess` was called directly
+   (2.3).** Taken, at every level.
+6. **Where the rule applies (2.4).** Taken: `applies_in` says England and Wales, and the
+   page names Scotland and Northern Ireland among what is left out.
+7. **An average applied past the weeks supplied (3, first point).** Taken: refused.
+8. **Whether averaging is open is worked out twice (3, second point).** True and kept. The
+   runner calls `averaged`, the function the claims are about, and the second pass is a
+   scan of at most 1,000 weeks.
+
+The review's last point, that the calculator page on the website still gave the old counts
+of claims and worked examples, is about the website, not this repository, and is dealt with
+there.
+
+The rule still has 58 claims, 78 worked examples and 34 planted mistakes.

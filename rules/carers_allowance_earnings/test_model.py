@@ -183,8 +183,79 @@ def test_the_runner_refuses_what_the_model_does_not_cover() -> None:
             "absent_weeks": [0, 1, 2, 3],
         },
         {**base, "pays": pays, "facts": {"not_every_week": "no"}},
+        # the weeks an average is applied to running past the weeks supplied
+        {
+            **base,
+            "pays": pays,
+            "facts": {"cycle_weeks": 4},
+            "averaging": [{**cycle(0), "apply_from_week": 6}],
+        },
+        # a limit change is checked even when it falls after the weeks assessed
+        {**base, "pays": pays, "limit_changes": [{"from_week": 99, "limit_pence": -500}]},
+        {**base, "pays": pays, "limit_changes": [{"from_week": -3, "limit_pence": 50000}]},
+        {**base, "pays": pays, "limit_changes": [{"from_week": "x", "limit_pence": 100}]},
+        {**base, "pays": pays, "limit_changes": {"from_week": 1, "limit_pence": 100}},
+        # a fact the input does not have, at each level
+        {**base, "pays": pays, "limit_pences": 1},
+        {**base, "pays": [{**week(0), "nxt": 1}]},
+        {**base, "pays": pays, "facts": {"cycle": 4}},
+        {**base, "pays": pays, "averaging": [{**cycle(0), "rules": "cycle"}]},
+        {**base, "pays": pays, "limit_changes": [{"from_week": 1, "limit": 100}]},
+        # a fact the payment's period does not use
+        {**base, "pays": [{**one_off(2), "next": 3}]},
+        {**base, "pays": [{**month, "days": 30}]},
+        {**base, "pays": [{**week(0), "spread_limit_pence": 100}]},
+        {**base, "pays": [{**month, "least_weeks": 1}]},
+        # more weeks or entries than the built module's call stack allows, or a number
+        # larger than it takes
+        {**base, "weeks": 1001, "pays": pays},
+        {**base, "pays": [week(0)] * 1001},
+        {**base, "pays": pays, "absent_weeks": [0] * 1001},
+        {**base, "pays": [{**month, "pence": 2**48}]},
+        # the most the module takes, spread at 1p a week: too large to compare exactly
+        {**base, "pays": [{**one_off(2), "pence": 2**48 - 1, "spread_limit_pence": 0}]},
     ]
     outcomes = json.loads(
         _node(["--input-type=module", "-e", REFUSE], json.dumps(cases))
     )
     assert outcomes == ["RangeError"] * len(cases)
+
+
+# Runs each case through ``assess`` and writes how long it took and what it said.
+TIMED = """
+import { assess } from './run_model.mjs';
+import { readFileSync } from 'node:fs';
+process.stdout.write(JSON.stringify(JSON.parse(readFileSync(0, 'utf8')).map(input => {
+  const start = performance.now();
+  const answer = assess(input);
+  return { ms: performance.now() - start, weeks_lost: answer.weeks_lost };
+})));
+"""
+
+
+def test_a_payment_with_no_period_is_spread_in_one_step() -> None:
+    """Regulation 6(2)(b) is one division, however large the payment or small the limit.
+
+    It was once counted out a penny at a time: a £200 bonus spread by a limit of 0 ran
+    out of call stack, and £10 million took a billion steps.
+    """
+    base = {"limit_pence": 20400, "weekly_rate_pence": 8645, "weeks": 5}
+
+    def one_off(pence: int, spread: int) -> dict[str, object]:
+        return {
+            "pence": pence,
+            "due": 0,
+            "period": "none",
+            "kind": "one_off",
+            "spread_limit_pence": spread,
+        }
+
+    cases = [
+        {**base, "pays": [one_off(20000, 0)]},
+        {**base, "pays": [one_off(1_000_000_000, 20400)]},
+    ]
+    found = json.loads(_node(["--input-type=module", "-e", TIMED], json.dumps(cases)))
+    # 20,000 weeks of 1p, and 49,017 weeks of £204.01 and a fraction, over the £204 limit
+    # in every week assessed.
+    assert [f["weeks_lost"] for f in found] == [0, 5]
+    assert all(f["ms"] < 1000 for f in found)
