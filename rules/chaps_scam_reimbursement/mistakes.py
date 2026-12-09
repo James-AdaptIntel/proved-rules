@@ -132,4 +132,47 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "recovered",
         "once_all_that_was_paid_is_recovered_each_firm_gets_back_what_it_paid_and_the_victim_the_rest",
     ),
+    # The figures on file
+    (
+        'the figures on file begin a day late',
+        'Nat.is_le(7n, day)',
+        'Nat.is_le(8n, day)',
+        'the_figures_on_file_cover_the_7th_of_october_2024_and_after',
+    ),
+    (
+        'the day test turned round, so October 2024 before the 7th is covered',
+        'Nat.is_le(7n, day)',
+        'Nat.is_le(day, 7n)',
+        'no_figures_are_on_file_for_a_claim_reported_in_october_2024_before_the_7th',
+    ),
+    (
+        'the year test turned round, so the years before 2024 are covered',
+        'Nat.is_lt(2024n, year)',
+        'Nat.is_lt(year, 2024n)',
+        'no_figures_are_on_file_for_a_claim_reported_in_an_earlier_year',
+    ),
+    (
+        'the Maximum Reimbursement Amount read as 84,000 pounds',
+        'Nat.mul(85n, Nat.mul(F.a_thousand(), pound))',
+        'Nat.mul(84n, Nat.mul(F.a_thousand(), pound))',
+        'the_maximum_on_file_is_85000_pounds',
+    ),
+    (
+        'the Maximum Claim Excess read as 50 pounds',
+        'F.on_file_if(figures_cover(reported), Nat.mul(100n, pound))',
+        'F.on_file_if(figures_cover(reported), Nat.mul(50n, pound))',
+        'the_maximum_excess_on_file_is_100_pounds',
+    ),
+    (
+        'the Maximum Reimbursement Amount used for the Maximum Claim Excess',
+        'F.used(figure, maximum_excess_on_file(reported, pound))',
+        'F.used(figure, maximum_on_file(reported, pound))',
+        'a_maximum_excess_left_out_is_the_maximum_excess_given_as_on_file',
+    ),
+    (
+        'a figure left out refused where it is on file, and answered where none is',
+        'F.known(figure, figures_cover(reported))',
+        'F.known(figure, Bool.not(figures_cover(reported)))',
+        'a_figure_left_out_is_refused_where_none_is_on_file',
+    ),
 ]

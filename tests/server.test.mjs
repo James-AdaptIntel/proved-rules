@@ -58,6 +58,23 @@ test('legacy flow: initialize, initialized, list, call, ping', async () => {
   assert.deepEqual(JSON.parse(call.content[0].text), call.structuredContent);
 });
 
+test('a tool says which figures on file it fills in and which are for reference only', async () => {
+  const { replies } = await session([{ jsonrpc: '2.0', id: 1, method: 'tools/list' }]);
+  const described = Object.fromEntries(byId(replies, 1).result.tools.map(t => [t.name, t.description]));
+  const rules = list().map(name => [name, JSON.parse(readFileSync(new URL(`../rules/${name}/rule.json`, import.meta.url), 'utf8'))]);
+  for (const [name, rule] of rules) {
+    const onFile = rule.figures_on_file ?? [];
+    const used = onFile.filter(f => f.used_when_left_out === true);
+    const reference = onFile.filter(f => f.used_when_left_out !== true);
+    assert.equal(/used when you leave that input out/.test(described[name]), used.length > 0, name);
+    assert.equal(/for reference only \(you must still supply them\)/.test(described[name]), reference.length > 0, name);
+    for (const f of onFile) assert.ok(described[name].includes(`${f.name} = ${f.value} (${f.period})`), `${name}: ${f.name}`);
+  }
+  // At least one rule of each kind, so neither branch goes untested.
+  assert.ok(rules.some(([, r]) => (r.figures_on_file ?? []).some(f => f.used_when_left_out === true)));
+  assert.ok(rules.some(([, r]) => (r.figures_on_file ?? []).some(f => f.used_when_left_out !== true)));
+});
+
 test('legacy: an unsupported protocolVersion gets a supported one back', async () => {
   const { replies } = await session([{ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '1999-01-01', capabilities: {} } }]);
   assert.equal(replies[0].result.protocolVersion, '2025-11-25');

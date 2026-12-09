@@ -50,6 +50,60 @@ MOST_REQUESTS = 100
 # The module counts no further than this many days past the day it counts from.
 SEARCH = 366
 
+# The bank holidays the rule holds when none are given: GOV.UK's lists for England and Wales,
+# Scotland and Northern Ireland (https://www.gov.uk/bank-holidays.json, read on 9 December
+# 2026, SHA-256 d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c) from 7
+# October 2024 to 31 December 2029, in four groups by who has them. Generated from the
+# file, not typed, and kept here in a shape of their own, apart from the model's three lists.
+EVERY_PART = (
+    "2024-12-25", "2024-12-26",
+    "2025-01-01", "2025-04-18", "2025-05-05", "2025-05-26", "2025-12-25", "2025-12-26",
+    "2026-01-01", "2026-04-03", "2026-05-04", "2026-05-25", "2026-12-25", "2026-12-28",
+    "2027-01-01", "2027-03-26", "2027-05-03", "2027-05-31", "2027-12-27", "2027-12-28",
+    "2028-01-03", "2028-04-14", "2028-05-01", "2028-05-29", "2028-12-25", "2028-12-26",
+    "2029-01-01", "2029-03-30", "2029-05-07", "2029-05-28", "2029-12-25", "2029-12-26",
+)
+
+SCOTLAND_ONLY = (
+    "2024-12-02",
+    "2025-01-02", "2025-08-04", "2025-12-01",
+    "2026-01-02", "2026-06-15", "2026-08-03", "2026-11-30",
+    "2027-01-04", "2027-08-02", "2027-11-30",
+    "2028-01-04", "2028-08-07", "2028-11-30",
+    "2029-01-02", "2029-08-06", "2029-11-30",
+)
+
+ENGLAND_WALES_NORTHERN_IRELAND = (
+    "2025-04-21", "2025-08-25",
+    "2026-04-06", "2026-08-31",
+    "2027-03-29", "2027-08-30",
+    "2028-04-17", "2028-08-28",
+    "2029-04-02", "2029-08-27",
+)
+
+NORTHERN_IRELAND_ONLY = (
+    "2025-03-17", "2025-07-14",
+    "2026-03-17", "2026-07-13",
+    "2027-03-17", "2027-07-12",
+    "2028-03-17", "2028-07-12",
+    "2029-03-19", "2029-07-12",
+)
+ON_FILE = {
+    day
+    for group in (
+        EVERY_PART,
+        SCOTLAND_ONLY,
+        ENGLAND_WALES_NORTHERN_IRELAND,
+        NORTHERN_IRELAND_ONLY,
+    )
+    for day in group
+}
+ON_FILE_DAYS = {date.fromisoformat(day) for day in ON_FILE}
+# The last day the list covers.
+LAST_ON_FILE = date(2029, 12, 31)
+
+SOURCES = json.loads((MODEL_DIR / "sources.json").read_text())["sources"]
+
 
 def _node(arguments: list[str], stdin: str) -> str:
     if shutil.which("node") is None:
@@ -95,7 +149,12 @@ def _the_days(
     """The report, the bank holidays, and each request with the day it was answered,
     or None when it has not been answered yet."""
     reported = date.fromisoformat(str(claim["reported_on"]))
-    holidays = {date.fromisoformat(str(day)) for day in claim["bank_holidays"]}
+    # A claim that leaves the list out is counted with the list on file.
+    holidays = (
+        {date.fromisoformat(str(day)) for day in claim["bank_holidays"]}
+        if "bank_holidays" in claim
+        else set(ON_FILE_DAYS)
+    )
     pauses: list[tuple[date, date | None]] = []
     for request in claim.get("information_requests", []):
         asked = date.fromisoformat(str(request["requested_on"]))
@@ -147,6 +206,18 @@ def _time_limits(claim: dict[str, object]) -> tuple[date, date | None, date]:
     return close, fifth, fifth if fifth is not None else close
 
 
+def _on_file_used() -> dict[str, object]:
+    """What an answer says of the list on file, from sources.json and not from the wrapper."""
+    (source,) = [x for x in SOURCES if x["file"] == "govuk-bank-holidays.json"]
+    return {
+        "source": "on_file",
+        "list": source["url"],
+        "read_on": source["read_on"],
+        "sha256": source["sha256"],
+        "covers_to": LAST_ON_FILE.isoformat(),
+    }
+
+
 def _by_hand(claim: dict[str, object]) -> dict[str, object]:
     """The contract's plain arithmetic for one claim, worked out again in Python.
 
@@ -160,6 +231,11 @@ def _by_hand(claim: dict[str, object]) -> dict[str, object]:
     """
     close, fifth, limit = _time_limits(claim)
     answer: dict[str, object] = {
+        "bank_holidays_used": (
+            {"source": "given"}
+            if "bank_holidays" in claim
+            else _on_file_used()
+        ),
         "thirty_fifth_business_day": close.isoformat(),
         "fifth_counted_day": fifth.isoformat() if fifth is not None else None,
         "time_limit": limit.isoformat(),
@@ -526,10 +602,6 @@ def _spoilt_claims() -> list[tuple[dict[str, object], str]]:
             {**good, "reported_on": "1999-12-31"},
             "reported_on must be from 2000-01-01 to 2199-12-31",
         ),
-        (
-            {k: v for k, v in good.items() if k != "bank_holidays"},
-            "bank_holidays must be given",
-        ),
         ({**good, "extra_field": 1}, "extra_field is not one of the facts of a claim"),
         (
             {
@@ -638,6 +710,26 @@ def _spoilt_claims() -> list[tuple[dict[str, object], str]]:
             {"reported_on": "2199-12-01", "bank_holidays": []},
             "the 35th business day would fall after 2199-12-31",
         ),
+        # With the list on file, an answer after the last day it covers is not given.
+        (
+            {"reported_on": "2029-11-08"},
+            "the 35th business day after reported_on would fall after 2029-12-31, "
+            "the last day the bank holidays on file cover: give bank_holidays",
+        ),
+        (
+            {"reported_on": "2199-12-01"},
+            "the 35th business day after reported_on would fall after 2029-12-31, "
+            "the last day the bank holidays on file cover: give bank_holidays",
+        ),
+        (
+            {
+                "reported_on": "2029-11-05",
+                "contribution": {"notified_on": "2029-12-21"},
+            },
+            "the 5th business day after contribution.notified_on would fall after "
+            "2029-12-31, the last day the bank holidays on file cover: give bank_holidays",
+        ),
+        ({**good, "bank_holidays": None}, "bank_holidays must be a list"),
         (
             {
                 "reported_on": "2199-10-01",
@@ -713,3 +805,208 @@ def test_a_contribution_notified_before_the_victim_was_paid_is_refused() -> None
     assert refused["refused"].startswith("contribution.notified_on is before paid_on"), refused
     assert answered == {"answer": _by_hand(same_day)}, answered
     assert unchecked == {"answer": _by_hand(unpaid)}, unchecked
+
+
+# ---------------------------------------------------------------------------------------
+# The bank holidays on file
+
+
+def _module_list() -> list[str]:
+    """The list the built module holds, written out as YYYY-MM-DD, in its own order."""
+    script = (
+        "import m from './app_scam_deadlines.mjs';"
+        "const out = []; let l = m.holidays_on_file();"
+        "while (l.$ === 'Con') { const d = l.head;"
+        " out.push([2000 + Number(d.year), Number(d.month), Number(d.day)]); l = l.tail; }"
+        "console.log(JSON.stringify(out));"
+    )
+    found = json.loads(_node(["--input-type=module", "-e", script], ""))
+    return [date(y, m, d).isoformat() for y, m, d in found]
+
+
+def test_the_groups_of_the_list_on_file_are_as_the_gov_uk_file_gives_them() -> None:
+    """The four groups, written from the file apart from the model, hold 32, 17, 10 and
+    10 days, which are the 42 of England and Wales, the 49 of Scotland and the 52 of
+    Northern Ireland, 69 different days in all, from 7 October 2024 to 31 December
+    2029."""
+    groups = (
+        EVERY_PART,
+        SCOTLAND_ONLY,
+        ENGLAND_WALES_NORTHERN_IRELAND,
+        NORTHERN_IRELAND_ONLY,
+    )
+    assert [len(g) for g in groups] == [32, 17, 10, 10]
+    assert len(set().union(*groups)) == 69
+    assert len(EVERY_PART + ENGLAND_WALES_NORTHERN_IRELAND) == 42
+    assert len(EVERY_PART + SCOTLAND_ONLY) == 49
+    assert len(EVERY_PART + ENGLAND_WALES_NORTHERN_IRELAND + NORTHERN_IRELAND_ONLY) == 52
+    assert min(ON_FILE_DAYS) >= FIRST_DAY and max(ON_FILE_DAYS) <= LAST_ON_FILE
+
+
+def test_the_module_holds_exactly_the_list_on_file() -> None:
+    """What the built module lists as its bank holidays is, as a set, the union of the
+    three GOV.UK lists held above: no day more, none fewer."""
+    listed = _module_list()
+    assert {date.fromisoformat(day) for day in listed} == ON_FILE_DAYS
+    assert len(set(listed)) == 69
+
+
+def test_the_list_on_file_is_the_one_sources_json_records() -> None:
+    """The address, the day and the hash the wrapper names for the list on file are the
+    ones in sources.json, so one cannot be refreshed without the other."""
+    (source,) = [x for x in SOURCES if x["file"] == "govuk-bank-holidays.json"]
+    (entry,) = _answers([{"reported_on": "2025-04-03"}])
+    used = entry["answer"]["bank_holidays_used"]
+    assert used["list"] == source["url"] == "https://www.gov.uk/bank-holidays.json"
+    assert used["read_on"] == source["read_on"]
+    assert used["sha256"] == source["sha256"]
+    assert used["covers_to"] == LAST_ON_FILE.isoformat()
+    assert used == _on_file_used() | {"source": "on_file"}
+
+
+def test_a_claim_that_gives_a_list_says_so() -> None:
+    """A list given, even an empty one, is the list used, and the answer says so."""
+    first, second, third = _answers(
+        [
+            {"reported_on": "2025-11-27", "bank_holidays": []},
+            {"reported_on": "2025-11-27", "bank_holidays": ["2025-12-02"]},
+            {"reported_on": "2025-11-27"},
+        ]
+    )
+    assert first["answer"]["bank_holidays_used"] == {"source": "given"}
+    assert second["answer"]["bank_holidays_used"] == {"source": "given"}
+    assert third["answer"]["bank_holidays_used"]["source"] == "on_file"
+    # An empty list is used as it is: 1 December is a business day, so five days on is
+    # Thursday 4 December; the list on file, with St Andrew's Day on it, gives Friday 5.
+    assert first["answer"]["time_limit"] == "2025-12-04"
+    assert third["answer"]["time_limit"] == "2025-12-05"
+
+
+def test_leaving_the_list_out_is_giving_the_list_on_file() -> None:
+    """Every worked example that leaves bank_holidays out gives the same answer, apart
+    from which list it says it used, when the list on file is given as a list."""
+    doc = json.loads((MODEL_DIR / "examples.json").read_text())
+    left_out = [
+        {k: v for k, v in {**doc["defaults"], **case}.items() if k in FACT_KEYS}
+        for case in doc["cases"]
+        if "bank_holidays" not in {**doc["defaults"], **case}
+    ]
+    assert len(left_out) >= 25
+    given = [{**claim, "bank_holidays": sorted(ON_FILE)} for claim in left_out]
+    for claim, first, second in zip(
+        left_out, _answers(left_out), _answers(given), strict=True
+    ):
+        assert first["answer"].pop("bank_holidays_used")["source"] == "on_file", claim
+        assert second["answer"].pop("bank_holidays_used") == {"source": "given"}, claim
+        assert first == second, claim
+
+
+def test_every_report_day_to_the_end_of_the_list_is_answered_or_refused_as_the_calendar_says() -> None:
+    """Every report day from the day the rules began to 31 December 2030, the list left
+    out: answered exactly as the plain arithmetic with the list on file gives where the
+    35th business day falls on or before 31 December 2029, and refused where it falls
+    after it. The last report day answered is Wednesday 7 November 2029."""
+    claims: list[dict[str, object]] = []
+    day = FIRST_DAY
+    while day <= date(2030, 12, 31):
+        claims.append({"reported_on": day.isoformat()})
+        day += timedelta(days=1)
+    answers = _answers(claims)
+    answered = []
+    for claim, entry in zip(claims, answers, strict=True):
+        hand = _by_hand(claim)
+        if date.fromisoformat(str(hand["thirty_fifth_business_day"])) <= LAST_ON_FILE:
+            assert entry == {"answer": hand}, claim
+            answered.append(claim["reported_on"])
+        else:
+            assert entry == {
+                "refused": "the 35th business day after reported_on would fall after "
+                "2029-12-31, the last day the bank holidays on file cover: give "
+                "bank_holidays"
+            }, claim
+    assert answered[-1] == "2029-11-07"
+    assert "2029-11-08" not in answered
+    assert len(answered) == (date(2029, 11, 7) - FIRST_DAY).days + 1
+
+
+def test_the_receiving_firms_day_is_refused_after_the_end_of_the_list() -> None:
+    """Notified on every day of December 2029 on a claim reported on 5 November 2029, the
+    list left out: the fifth business day after is answered while it falls on or before
+    31 December 2029, and refused after it. The last notice answered is Thursday 20
+    December 2029, which is due on Monday 31 December."""
+    refusal = (
+        "the 5th business day after contribution.notified_on would fall after "
+        "2029-12-31, the last day the bank holidays on file cover: give bank_holidays"
+    )
+    claims = [
+        {
+            "reported_on": "2029-11-05",
+            "contribution": {"notified_on": date(2029, 12, d).isoformat()},
+        }
+        for d in range(1, 32)
+    ]
+    answered = []
+    for claim, entry in zip(claims, _answers(claims), strict=True):
+        hand = _by_hand(claim)
+        if date.fromisoformat(str(hand["contribution"]["due_by"])) <= LAST_ON_FILE:
+            assert entry == {"answer": hand}, claim
+            answered.append(claim["contribution"]["notified_on"])
+        else:
+            assert entry == {"refused": refusal}, claim
+    assert answered[-1] == "2029-12-20"
+    assert _by_hand(claims[19])["contribution"]["due_by"] == "2029-12-31"
+
+
+def test_a_list_given_is_never_refused_for_the_end_of_the_list_on_file() -> None:
+    """The refusal belongs to the list on file. The claims it refuses are answered when
+    a list is given, empty or not, up to the last day the wrapper accepts."""
+    claims = [
+        {"reported_on": "2029-11-08", "bank_holidays": []},
+        {"reported_on": "2029-11-08", "bank_holidays": ["2030-01-01"]},
+        {
+            "reported_on": "2029-11-05",
+            "bank_holidays": [],
+            "contribution": {"notified_on": "2029-12-21"},
+        },
+        {"reported_on": "2100-06-01", "bank_holidays": []},
+        {"reported_on": "2100-06-01", "bank_holidays": sorted(ON_FILE)},
+    ]
+    for claim, entry in zip(claims, _answers(claims), strict=True):
+        assert entry == {"answer": _by_hand(claim)}, claim
+        assert entry["answer"]["bank_holidays_used"] == {"source": "given"}
+    # Thursday 8 November 2029 with no holiday at all: 35 weekdays on is Thursday 27 December.
+    assert _answers(claims)[0]["answer"]["thirty_fifth_business_day"] == "2029-12-27"
+
+
+def test_answers_with_the_list_left_out_match_the_calendar_on_random_claims() -> None:
+    """2,000 made-up claims reported anywhere from the day the rules began to the middle
+    of 2030, with the list left out and with requests and contributions: each is
+    answered as the plain arithmetic gives, with the list on file, or refused exactly
+    when a day it counts to falls after 31 December 2029."""
+    rng = random.Random(2031)
+    claims: list[dict[str, object]] = []
+    for _ in range(2_000):
+        reported = FIRST_DAY + timedelta(days=rng.randrange(0, 2_000))
+        notified = reported + timedelta(days=rng.randrange(0, 80))
+        claim: dict[str, object] = {
+            "reported_on": reported.isoformat(),
+            "contribution": {"notified_on": notified.isoformat()},
+        }
+        if rng.random() < 0.5:
+            asked = reported + timedelta(days=rng.randrange(0, 30))
+            answered = asked + timedelta(days=rng.randrange(0, 20))
+            claim["information_requests"] = [
+                {"requested_on": asked.isoformat(), "answered_on": answered.isoformat()}
+            ]
+        claims.append(claim)
+    for claim, entry in zip(claims, _answers(claims), strict=True):
+        hand = _by_hand(claim)
+        late = (
+            date.fromisoformat(str(hand["thirty_fifth_business_day"])) > LAST_ON_FILE
+            or date.fromisoformat(str(hand["contribution"]["due_by"])) > LAST_ON_FILE
+        )
+        if late:
+            assert set(entry) == {"refused"}, claim
+            assert "would fall after 2029-12-31" in entry["refused"], claim
+        else:
+            assert entry == {"answer": hand}, claim

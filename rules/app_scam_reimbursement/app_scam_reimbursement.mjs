@@ -228,6 +228,78 @@ function $before_the_start(_made_0) {
   return (_x_3 || _x_4);
 }
 
+function $figures_cover(_reported_0) {
+  const _year_0 = _reported_0["year"];
+  const _month_0 = _reported_0["month"];
+  const _day_0 = _reported_0["day"];
+  const _x_0 = (2024 );
+  const _x_1 = (10 < _month_0);
+  const _x_2 = $$Bool_and($$Nat_is_eq(10, _month_0), $$Nat_is_le(7, _day_0));
+  const _x_3 = (_x_0 < _year_0);
+  const _x_4 = $$Bool_and($$Nat_is_eq((2024 ), _year_0), (_x_1 || _x_2));
+  return (_x_3 || _x_4);
+}
+
+function $figures_from() {
+  return {$: "Date", "year": (2024 ), "month": 10, "day": 7};
+}
+
+function $pence_in_a_pound() {
+  return 100;
+}
+
+function $a_thousand() {
+  const _x_0 = nat_chk(10 * 10);
+  return nat_chk(10 * _x_0);
+}
+
+function $on_file_if(_covered_0, _figure_0) {
+  if (_covered_0) {
+    return _figure_0;
+  } else {
+    return 0;
+  }
+}
+
+function $maximum_on_file(_reported_0, _pound_0) {
+  const _x_0 = $$a_thousand();
+  const _x_1 = nat_chk(_x_0 * _pound_0);
+  return $on_file_if($$figures_cover(_reported_0), nat_chk(85 * _x_1));
+}
+
+function $maximum_excess_on_file(_reported_0, _pound_0) {
+  return $on_file_if($$figures_cover(_reported_0), nat_chk(100 * _pound_0));
+}
+
+function $used(_figure_0, _on_file_0) {
+  if (_figure_0.$ === "Given") {
+    const _pence_0 = _figure_0["pence"];
+    return _pence_0;
+  } else {
+    return _on_file_0;
+  }
+}
+
+function $known(_figure_0, _covered_0) {
+  if (_figure_0.$ === "Given") {
+    return true;
+  } else {
+    return _covered_0;
+  }
+}
+
+function $maximum_used(_reported_0, _figure_0, _pound_0) {
+  return $used(_figure_0, $$maximum_on_file(_reported_0, _pound_0));
+}
+
+function $maximum_excess_used(_reported_0, _figure_0, _pound_0) {
+  return $used(_figure_0, $$maximum_excess_on_file(_reported_0, _pound_0));
+}
+
+function $figure_known(_reported_0, _figure_0) {
+  return $known(_figure_0, $$figures_cover(_reported_0));
+}
+
 function $made_on(_payment_0) {
   const _made_0 = _payment_0["made"];
   return _made_0;
@@ -758,6 +830,10 @@ const $$Nat_is_le = $Nat_is_le;
 const $$Bool_and = $Bool_and;
 const $$months = $months;
 const $$no_later = $no_later;
+const $$figures_cover = $figures_cover;
+const $$a_thousand = $a_thousand;
+const $$maximum_on_file = $maximum_on_file;
+const $$maximum_excess_on_file = $maximum_excess_on_file;
 const $$lifts = $lifts;
 const $$lifted = $lifted;
 const $$bars = $bars;
@@ -806,6 +882,18 @@ const $$returned_to_sending = $returned_to_sending;export default {
   "the_later": run_lib((a0,a1,a2) => run_loop($the_later(a0,a1,a2)), 3),
   "later": run_lib((a0,a1) => run_loop($later(a0,a1)), 2),
   "before_the_start": run_lib((a0) => run_loop($before_the_start(a0)), 1),
+  "figures_cover": run_lib((a0) => run_loop($figures_cover(a0)), 1),
+  "figures_from": run_lib(() => run_loop($figures_from()), 0),
+  "pence_in_a_pound": run_lib(() => run_loop($pence_in_a_pound()), 0),
+  "a_thousand": run_lib(() => run_loop($a_thousand()), 0),
+  "on_file_if": run_lib((a0,a1) => run_loop($on_file_if(a0,nat_in(a1))), 2),
+  "maximum_on_file": run_lib((a0,a1) => run_loop($maximum_on_file(a0,nat_in(a1))), 2),
+  "maximum_excess_on_file": run_lib((a0,a1) => run_loop($maximum_excess_on_file(a0,nat_in(a1))), 2),
+  "used": run_lib((a0,a1) => run_loop($used(a0,nat_in(a1))), 2),
+  "known": run_lib((a0,a1) => run_loop($known(a0,a1)), 2),
+  "maximum_used": run_lib((a0,a1,a2) => run_loop($maximum_used(a0,a1,nat_in(a2))), 3),
+  "maximum_excess_used": run_lib((a0,a1,a2) => run_loop($maximum_excess_used(a0,a1,nat_in(a2))), 3),
+  "figure_known": run_lib((a0,a1) => run_loop($figure_known(a0,a1)), 2),
   "made_on": run_lib((a0) => run_loop($made_on(a0)), 1),
   "pence_of": run_lib((a0) => run_loop($pence_of(a0)), 1),
   "firm_of": run_lib((a0) => run_loop($firm_of(a0)), 1),

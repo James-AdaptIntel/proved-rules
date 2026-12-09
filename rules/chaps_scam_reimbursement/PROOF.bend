@@ -255,6 +255,113 @@ def Laws.the_chaps_rule_never_pays_the_victim_more_than_the_faster_payments_rule
   FL.more_in_reimbursable_payments_never_gives_less(F.barred(payments), maximum, maximum_excess, chosen, M.sent(reported, payments), F.sent(reported, payments),
     Laws.the_chaps_rule_never_counts_more_as_reimbursable_than_the_faster_payments_rule(reported, payments))
 
+# The figures on file
+# -------------------
+
+def Laws.the_figures_on_file_cover_the_7th_of_october_2024_and_after(days_after_the_7th):
+  match days_after_the_7th:
+    case 0n:
+      {==}
+    case 1n+more:
+      {==}
+
+def Laws.the_figures_on_file_cover_any_day_of_november_or_december_2024(months_after_november, day):
+  {==}
+
+def Laws.the_figures_on_file_cover_any_day_of_a_later_year(years_after_2025, month, day):
+  {==}
+
+def Laws.no_figures_are_on_file_for_a_claim_reported_in_an_earlier_year(year, month, day, h):
+  %Equal.sym(Bool, Nat.is_lt(2024n, year), False{}, N.Nat.le_gives_not_lt(year, 2024n, N.Nat.lt_to_le(year, 2024n, h))) :
+    {Bool.or(_, Bool.and(Nat.is_eq(2024n, year), Bool.or(Nat.is_lt(10n, month), Bool.and(Nat.is_eq(10n, month), Nat.is_le(7n, day))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(2024n, year), False{}, N.Nat.lt_gives_not_eq(year, 2024n, h)) :
+    {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(10n, month), Bool.and(Nat.is_eq(10n, month), Nat.is_le(7n, day))))) == False{} : Bool}
+  {==}
+
+def Laws.no_figures_are_on_file_for_a_claim_reported_in_2024_before_october(month, day, h):
+  %Equal.sym(Bool, Nat.is_lt(10n, month), False{}, N.Nat.le_gives_not_lt(month, 10n, N.Nat.lt_to_le(month, 10n, h))) :
+    {Bool.or(_, Bool.and(Nat.is_eq(10n, month), Nat.is_le(7n, day))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(10n, month), False{}, N.Nat.lt_gives_not_eq(month, 10n, h)) :
+    {Bool.or(False{}, Bool.and(_, Nat.is_le(7n, day))) == False{} : Bool}
+  {==}
+
+def Laws.no_figures_are_on_file_for_a_claim_reported_in_october_2024_before_the_7th(day, h):
+  %Equal.sym(Bool, Nat.is_le(7n, day), False{}, N.Nat.lt_gives_not_le(day, 7n, h)) :
+    {_ == False{} : Bool}
+  {==}
+
+def Laws.the_figures_on_file_begin_on_the_7th_of_october_2024():
+  {==}
+
+def Laws.a_pound_is_a_hundred_pence():
+  {==}
+
+def Laws.the_maximum_on_file_is_85000_pounds(reported, pound, h):
+  %Equal.sym(Bool, M.figures_cover(reported), True{}, h) :
+    {F.on_file_if(_, Nat.mul(85n, Nat.mul(F.a_thousand(), pound))) == Nat.mul(85n, Nat.mul(1000n, pound)) : Nat}
+  {==}
+
+def Laws.the_maximum_excess_on_file_is_100_pounds(reported, pound, h):
+  %Equal.sym(Bool, M.figures_cover(reported), True{}, h) :
+    {F.on_file_if(_, Nat.mul(100n, pound)) == Nat.mul(100n, pound) : Nat}
+  {==}
+
+def Laws.a_maximum_given_is_the_maximum_used(reported, given, pound):
+  {==}
+
+def Laws.a_maximum_excess_given_is_the_maximum_excess_used(reported, given, pound):
+  {==}
+
+def Laws.a_figure_given_is_known_on_any_day(reported, given):
+  {==}
+
+def Laws.a_maximum_left_out_is_the_maximum_given_as_on_file(reported, pound, h):
+  Equal.trans(Nat, M.maximum_used(reported, F.Omitted{}, pound), Nat.mul(85n, Nat.mul(1000n, pound)),
+    M.maximum_used(reported, F.Given{Nat.mul(85n, Nat.mul(1000n, pound))}, pound),
+    Laws.the_maximum_on_file_is_85000_pounds(reported, pound, h),
+    {==})
+
+def Laws.a_maximum_excess_left_out_is_the_maximum_excess_given_as_on_file(reported, pound, h):
+  Equal.trans(Nat, M.maximum_excess_used(reported, F.Omitted{}, pound), Nat.mul(100n, pound),
+    M.maximum_excess_used(reported, F.Given{Nat.mul(100n, pound)}, pound),
+    Laws.the_maximum_excess_on_file_is_100_pounds(reported, pound, h),
+    {==})
+
+def Laws.with_the_figures_left_out_the_victim_is_paid_what_the_figures_on_file_give(reported, payments, chosen, pound, h):
+  Equal.trans(Nat,
+    M.to_victim(reported, payments, M.maximum_used(reported, F.Omitted{}, pound), M.maximum_excess_used(reported, F.Omitted{}, pound), chosen),
+    M.to_victim(reported, payments, Nat.mul(85n, Nat.mul(1000n, pound)), M.maximum_excess_used(reported, F.Omitted{}, pound), chosen),
+    M.to_victim(reported, payments, Nat.mul(85n, Nat.mul(1000n, pound)), Nat.mul(100n, pound), chosen),
+    Equal.cong(Nat, Nat, x => M.to_victim(reported, payments, x, M.maximum_excess_used(reported, F.Omitted{}, pound), chosen),
+      M.maximum_used(reported, F.Omitted{}, pound), Nat.mul(85n, Nat.mul(1000n, pound)),
+      Laws.the_maximum_on_file_is_85000_pounds(reported, pound, h)),
+    Equal.cong(Nat, Nat, x => M.to_victim(reported, payments, Nat.mul(85n, Nat.mul(1000n, pound)), x, chosen),
+      M.maximum_excess_used(reported, F.Omitted{}, pound), Nat.mul(100n, pound),
+      Laws.the_maximum_excess_on_file_is_100_pounds(reported, pound, h)))
+
+def Laws.with_the_figures_left_out_each_firm_owes_what_the_figures_on_file_give(reported, payments, pound, h):
+  Equal.trans(+List<Nat>,
+    M.firms_owe(reported, payments, M.maximum_used(reported, F.Omitted{}, pound), M.maximum_excess_used(reported, F.Omitted{}, pound)),
+    M.firms_owe(reported, payments, Nat.mul(85n, Nat.mul(1000n, pound)), M.maximum_excess_used(reported, F.Omitted{}, pound)),
+    M.firms_owe(reported, payments, Nat.mul(85n, Nat.mul(1000n, pound)), Nat.mul(100n, pound)),
+    Equal.cong(Nat, +List<Nat>, x => M.firms_owe(reported, payments, x, M.maximum_excess_used(reported, F.Omitted{}, pound)),
+      M.maximum_used(reported, F.Omitted{}, pound), Nat.mul(85n, Nat.mul(1000n, pound)),
+      Laws.the_maximum_on_file_is_85000_pounds(reported, pound, h)),
+    Equal.cong(Nat, +List<Nat>, x => M.firms_owe(reported, payments, Nat.mul(85n, Nat.mul(1000n, pound)), x),
+      M.maximum_excess_used(reported, F.Omitted{}, pound), Nat.mul(100n, pound),
+      Laws.the_maximum_excess_on_file_is_100_pounds(reported, pound, h)))
+
+def Laws.a_figure_left_out_is_refused_where_none_is_on_file(reported, h):
+  %Equal.sym(Bool, M.figures_cover(reported), False{}, h) :
+    {F.known(F.Omitted{}, _) == False{} : Bool}
+  {==}
+
+def Laws.a_figure_left_out_is_refused_for_a_claim_reported_on_6_october_2024():
+  {==}
+
+def Laws.a_figure_left_out_is_used_for_a_claim_reported_on_7_october_2024():
+  {==}
+
 # The amount
 # ----------
 

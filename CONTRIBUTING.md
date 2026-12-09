@@ -159,8 +159,19 @@ every answer, the `sources` with links, `checked_on` (the date you read the sour
 optional and are for a rule whose source has been replaced: see
 [When a source changes](#when-a-source-changes). Two parts are schemas:
 `input` describes the facts the rule takes and `output` the answer it gives, each property in
-plain words with its units. Describe only what the wrapper really accepts. Do not fill in a
-figure such as a rate or a limit as a default: the caller must supply it.
+plain words with its units. Describe only what the wrapper really accepts.
+
+A figure such as a rate, a limit or a list of bank holidays is the caller's to supply,
+unless the rule holds it on file. A rule may hold one only in `MODEL.bend`, for a stated
+period, with the source and the day it was read on its page. Then the input may be left
+out, and the wrapper uses the figure on file for the period the case falls in. It refuses a
+case that no figure on file covers rather than guess, uses a figure the caller gives in
+place of the one on file, and says in every answer which figure it used and whether it was
+given or on file. The claims must show that leaving the input out gives exactly the answer
+with the figure on file given, and that outside the period there is no answer; plant
+mistakes that those claims catch. List a numeric figure in `figures_on_file` with
+`"used_when_left_out": true`, and leave its input out of `required`. A figure listed
+without that mark is there for reference, and the caller must supply it.
 
 Your wrapper must export `run(facts)`, which takes the facts and returns an object. The check
 refuses a rule whose worked examples do not fit its own description, or whose answers do not
@@ -297,10 +308,14 @@ changed against the rule's page. It is one of three things.
   to record the new copy, set `checked_on`, and say in the pull request what changed and
   why it makes no difference.
 - **Only a figure changed.** A limit or a rate went up and the words stayed the same. The
-  rule keeps its name and its code. The caller supplies the figure, so a case from an
-  earlier year is still answered with the figure of its day. Update `figures_on_file`, the
-  page, any worked example that is meant to show the current figure, and the record of the
-  sources.
+  rule keeps its name. Where the caller supplies the figure, its code stays as it is, and a
+  case from an earlier year is still answered with the figure of its day. Where the rule
+  holds the figure on file, add the new figure to `MODEL.bend` for its own period, from the
+  day it takes effect, so that a case from an earlier period is still answered with the
+  figure of its day; give the new period its claims and planted mistakes. For a list such as
+  the bank holidays, refresh it from the source and record the new copy. Either way, update
+  `figures_on_file`, the page, any worked example that is meant to show the current figure,
+  and the record of the sources.
 - **The words changed, so that the same facts could get a different answer.** Do not edit
   the rule. A rule's name stays tied to one version of its source: someone looking at a
   case from before the change still needs the old answer, and a caller who has been using

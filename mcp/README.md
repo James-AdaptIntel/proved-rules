@@ -118,14 +118,22 @@ in revision 2026-07-28, and -32002 in the earlier revisions.
 
 ## Limits
 
-- There are five rules: how long copyright lasts (section 12 of the Copyright, Designs and
-  Patents Act 1988), the Carer's Allowance weekly earnings limit, and three on reimbursing
-  the victim of a push payment scam: the amounts for Faster Payments, the amounts for CHAPS,
-  and the time limits.
+- There are seven rules: how long copyright lasts (section 12 of the Copyright, Designs and
+  Patents Act 1988), the Carer's Allowance weekly earnings limit, whether a lender is liable
+  with a supplier (sections 75 and 75A of the Consumer Credit Act 1974), and four on
+  reimbursing the victim of a push payment scam: whether a Faster Payments claim is covered,
+  the amounts for Faster Payments, the amounts for CHAPS, and the time limits.
 - None has been checked by a specialist. "Proved" means the program keeps the claims
   written about it. It does not show the rule reads the source correctly.
-- The server never supplies a rate or a limit. The caller must give every figure. A rule
-  may list the figures it has on file (`figures_on_file`), but those are for reference, not
-  defaults.
+- A rule fills in a figure only where it holds that figure on file for the case's period
+  and its description says so: the two scam reimbursement rules hold the regulator's
+  maximum and maximum excess (`figures_on_file`, marked `used_when_left_out`), and the scam
+  time limits hold the published bank holidays. Left out, the figure on file is used, the
+  answer says which figure it used and whether it was given or on file, and a case outside
+  the period the figure covers is refused rather than guessed. A figure given is used in
+  its place. Any other rate or limit that can change without the rule the caller must
+  give; the figures on file of the other rules are for reference, not defaults. Where a
+  figure is written into the Act itself, as the price limits of section 75 are, it is part
+  of the rule and the caller does not give it.
 - Each rule leaves things out, listed in its `not_covered`. None of this is legal or other
   advice, and it does not decide anyone's case.

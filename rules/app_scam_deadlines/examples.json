@@ -1,65 +1,7 @@
 {
- "about": "Hand-worked cases for the time limits of the Faster Payments scam reimbursement rules. Each case is the defaults with its own facts written over them. The default bank_holidays are the bank holidays of England and Wales, Scotland and Northern Ireland from October 2024 to December 2028, taken together, as GOV.UK listed them on 9 December 2026. The sources read give no worked example that counts days, so every case here is worked by hand, and its working names the days counted.",
+ "about": "Hand-worked cases for the time limits of the Faster Payments scam reimbursement rules. Each case is the defaults with its own facts written over them. A case that gives no bank_holidays uses the list the rule holds: the bank holidays of England and Wales, Scotland and Northern Ireland taken together, from GOV.UK's file as it stood on 9 December 2026, to 31 December 2029. A case that gives bank_holidays uses its own list in its place, even an empty one. The sources read give no worked example that counts days, so every case here is worked by hand, and its working names the days counted.",
  "defaults": {
-  "reported_on": "2025-04-03",
-  "bank_holidays": [
-   "2024-12-02",
-   "2024-12-25",
-   "2024-12-26",
-   "2025-01-01",
-   "2025-01-02",
-   "2025-03-17",
-   "2025-04-18",
-   "2025-04-21",
-   "2025-05-05",
-   "2025-05-26",
-   "2025-07-14",
-   "2025-08-04",
-   "2025-08-25",
-   "2025-12-01",
-   "2025-12-25",
-   "2025-12-26",
-   "2026-01-01",
-   "2026-01-02",
-   "2026-03-17",
-   "2026-04-03",
-   "2026-04-06",
-   "2026-05-04",
-   "2026-05-25",
-   "2026-06-15",
-   "2026-07-13",
-   "2026-08-03",
-   "2026-08-31",
-   "2026-11-30",
-   "2026-12-25",
-   "2026-12-28",
-   "2027-01-01",
-   "2027-01-04",
-   "2027-03-17",
-   "2027-03-26",
-   "2027-03-29",
-   "2027-05-03",
-   "2027-05-31",
-   "2027-07-12",
-   "2027-08-02",
-   "2027-08-30",
-   "2027-11-30",
-   "2027-12-27",
-   "2027-12-28",
-   "2028-01-03",
-   "2028-01-04",
-   "2028-03-17",
-   "2028-04-14",
-   "2028-04-17",
-   "2028-05-01",
-   "2028-05-29",
-   "2028-07-12",
-   "2028-08-07",
-   "2028-08-28",
-   "2028-11-30",
-   "2028-12-25",
-   "2028-12-26"
-  ]
+  "reported_on": "2025-04-03"
  },
  "cases": [
   {
@@ -67,6 +9,13 @@
    "source": "Pay.UK, FPS reimbursement rules, Schedule 4, version 4.0, rules 3.3 and 4.9",
    "working": "Reported Thursday 3 April 2025. The five business days are 4, 7, 8, 9 and 10 April: pay by Thursday 10 April. Counting on past Good Friday 18 April, Easter Monday 21 April and the bank holidays of 5 and 26 May, the 35th business day is Wednesday 28 May 2025.",
    "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
     "thirty_fifth_business_day": "2025-05-28",
     "fifth_counted_day": "2025-04-10",
     "time_limit": "2025-04-10",
@@ -79,6 +28,13 @@
    "working": "Reported Monday 7 October 2024. The five business days are 8, 9, 10, 11 and 14 October.",
    "reported_on": "2024-10-07",
    "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
     "thirty_fifth_business_day": "2024-11-25",
     "fifth_counted_day": "2024-10-14",
     "time_limit": "2024-10-14",
@@ -91,6 +47,13 @@
    "working": "Reported Saturday 5 April 2025. Saturday and Sunday are not business days, so the first is Monday 7 April and the fifth is Friday 11 April.",
    "reported_on": "2025-04-05",
    "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
     "thirty_fifth_business_day": "2025-05-29",
     "fifth_counted_day": "2025-04-11",
     "time_limit": "2025-04-11",
@@ -103,6 +66,13 @@
    "working": "Reported Thursday 17 April 2025. Friday 18 April and Monday 21 April are bank holidays. The five business days are 22, 23, 24, 25 and 28 April.",
    "reported_on": "2025-04-17",
    "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
     "thirty_fifth_business_day": "2025-06-11",
     "fifth_counted_day": "2025-04-28",
     "time_limit": "2025-04-28",
@@ -115,6 +85,13 @@
    "working": "Reported Monday 5 May 2025, a bank holiday. The five business days are 6, 7, 8, 9 and 12 May.",
    "reported_on": "2025-05-05",
    "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
     "thirty_fifth_business_day": "2025-06-24",
     "fifth_counted_day": "2025-05-12",
     "time_limit": "2025-05-12",
@@ -127,6 +104,13 @@
    "working": "Reported Thursday 27 November 2025. Monday 1 December 2025 is a bank holiday in Scotland and not in the rest of the United Kingdom. The definition counts a bank holiday in any part of the United Kingdom, so it is not a business day for any claim: the five business days are 28 November and 2, 3, 4 and 5 December.",
    "reported_on": "2025-11-27",
    "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
     "thirty_fifth_business_day": "2026-01-22",
     "fifth_counted_day": "2025-12-05",
     "time_limit": "2025-12-05",
@@ -139,6 +123,13 @@
    "working": "Reported Thursday 10 July 2025. Monday 14 July 2025 is a bank holiday in Northern Ireland only. The five business days are 11, 15, 16, 17 and 18 July.",
    "reported_on": "2025-07-10",
    "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
     "thirty_fifth_business_day": "2025-09-02",
     "fifth_counted_day": "2025-07-18",
     "time_limit": "2025-07-18",
@@ -151,6 +142,13 @@
    "working": "Reported Monday 22 December 2025. 25 and 26 December are bank holidays and 27 and 28 a weekend. The five business days are 23, 24, 29, 30 and 31 December.",
    "reported_on": "2025-12-22",
    "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
     "thirty_fifth_business_day": "2026-02-13",
     "fifth_counted_day": "2025-12-31",
     "time_limit": "2025-12-31",
@@ -163,6 +161,13 @@
    "working": "Reported Thursday 24 February 2028, a leap year. The five business days are 25, 28 and 29 February and 1 and 2 March.",
    "reported_on": "2028-02-24",
    "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
     "thirty_fifth_business_day": "2028-04-18",
     "fifth_counted_day": "2028-03-02",
     "time_limit": "2028-03-02",
@@ -176,6 +181,9 @@
    "reported_on": "2100-02-25",
    "bank_holidays": [],
    "expect": {
+    "bank_holidays_used": {
+     "source": "given"
+    },
     "thirty_fifth_business_day": "2100-04-15",
     "fifth_counted_day": "2100-03-04",
     "time_limit": "2100-03-04",
@@ -193,6 +201,13 @@
     }
    ],
    "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
     "thirty_fifth_business_day": "2025-05-28",
     "fifth_counted_day": "2025-04-22",
     "time_limit": "2025-04-22",
@@ -210,6 +225,13 @@
     }
    ],
    "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
     "thirty_fifth_business_day": "2025-05-28",
     "fifth_counted_day": "2025-04-10",
     "time_limit": "2025-04-10",
@@ -227,6 +249,13 @@
     }
    ],
    "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
     "thirty_fifth_business_day": "2025-05-28",
     "fifth_counted_day": "2025-04-10",
     "time_limit": "2025-04-10",
@@ -248,6 +277,13 @@
     }
    ],
    "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
     "thirty_fifth_business_day": "2025-05-28",
     "fifth_counted_day": "2025-04-22",
     "time_limit": "2025-04-22",
@@ -269,6 +305,13 @@
     }
    ],
    "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
     "thirty_fifth_business_day": "2025-05-28",
     "fifth_counted_day": "2025-04-16",
     "time_limit": "2025-04-16",
@@ -285,6 +328,13 @@
     }
    ],
    "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
     "thirty_fifth_business_day": "2025-05-28",
     "fifth_counted_day": null,
     "time_limit": "2025-05-28",
@@ -302,6 +352,13 @@
     }
    ],
    "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
     "thirty_fifth_business_day": "2025-05-28",
     "fifth_counted_day": null,
     "time_limit": "2025-05-28",
@@ -319,6 +376,13 @@
     }
    ],
    "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
     "thirty_fifth_business_day": "2025-05-28",
     "fifth_counted_day": "2025-05-28",
     "time_limit": "2025-05-28",
@@ -336,6 +400,13 @@
     }
    ],
    "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
     "thirty_fifth_business_day": "2025-05-28",
     "fifth_counted_day": null,
     "time_limit": "2025-05-28",
@@ -348,6 +419,13 @@
    "working": "Reported Thursday 3 April 2025 and paid on Thursday 10 April, the fifth business day: within the time limit.",
    "paid_on": "2025-04-10",
    "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
     "thirty_fifth_business_day": "2025-05-28",
     "fifth_counted_day": "2025-04-10",
     "time_limit": "2025-04-10",
@@ -361,6 +439,13 @@
    "working": "Reported Thursday 3 April 2025 and paid on Friday 11 April, the day after the fifth business day: not within the time limit.",
    "paid_on": "2025-04-11",
    "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
     "thirty_fifth_business_day": "2025-05-28",
     "fifth_counted_day": "2025-04-10",
     "time_limit": "2025-04-10",
@@ -378,6 +463,13 @@
     "paid_on": "2025-04-29"
    },
    "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
     "thirty_fifth_business_day": "2025-05-28",
     "fifth_counted_day": "2025-04-10",
     "time_limit": "2025-04-10",
@@ -398,6 +490,13 @@
     "paid_on": "2025-04-30"
    },
    "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
     "thirty_fifth_business_day": "2025-05-28",
     "fifth_counted_day": "2025-04-10",
     "time_limit": "2025-04-10",
@@ -417,12 +516,121 @@
     "notified_on": "2025-12-22"
    },
    "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
     "thirty_fifth_business_day": "2026-02-06",
     "fifth_counted_day": "2025-12-22",
     "time_limit": "2025-12-22",
     "time_limit_is_the_fifth_counted_day": true,
     "contribution": {
      "due_by": "2025-12-31"
+    }
+   }
+  },
+  {
+   "name": "A bank holiday in Northern Ireland only, St Patrick's Day",
+   "source": "Pay.UK, FPS reimbursement rules, Schedule 4, version 4.0, rules 3.3 and 4.9 and the definition of a Business day",
+   "working": "Reported Friday 14 March 2025. Monday 17 March, St Patrick's Day, is a bank holiday in Northern Ireland only, and a business day is one that is not a bank holiday in any part of the United Kingdom. The five business days are 18, 19, 20, 21 and 24 March: pay by Monday 24 March. The 35th business day, after Good Friday 18 April, Easter Monday 21 April and the bank holiday of 5 May, is Thursday 8 May 2025.",
+   "reported_on": "2025-03-14",
+   "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
+    "thirty_fifth_business_day": "2025-05-08",
+    "fifth_counted_day": "2025-03-24",
+    "time_limit": "2025-03-24",
+    "time_limit_is_the_fifth_counted_day": true
+   }
+  },
+  {
+   "name": "A list given in place of the list on file, an empty one",
+   "source": "Pay.UK, FPS reimbursement rules, Schedule 4, version 4.0, rules 3.3 and 4.9 and the definition of a Business day",
+   "working": "Reported Thursday 27 November 2025, as in the Scotland-only case, but with an empty list of bank holidays given. The list given is used in place of the list on file, so 1 December is a business day. The five business days are 28 November and 1, 2, 3 and 4 December: pay by Thursday 4 December. The 35th business day is Thursday 15 January 2026, 49 days on, with no bank holiday to move it.",
+   "reported_on": "2025-11-27",
+   "bank_holidays": [],
+   "expect": {
+    "bank_holidays_used": {
+     "source": "given"
+    },
+    "thirty_fifth_business_day": "2026-01-15",
+    "fifth_counted_day": "2025-12-04",
+    "time_limit": "2025-12-04",
+    "time_limit_is_the_fifth_counted_day": true
+   }
+  },
+  {
+   "name": "A list given with a day added at short notice",
+   "source": "Pay.UK, FPS reimbursement rules, Schedule 4, version 4.0, rules 3.3 and 4.9 and the definition of a Business day",
+   "working": "Reported Thursday 27 November 2025, with a list given of Monday 1 December (St Andrew's Day, Scotland) and Tuesday 2 December, a made-up extra holiday. The list on file is not used, so nothing else is on it. The five business days are 28 November and 3, 4, 5 and 8 December: pay by Monday 8 December. The 35th business day is Monday 19 January 2026: two business days after the 15 January that an empty list would give.",
+   "reported_on": "2025-11-27",
+   "bank_holidays": [
+    "2025-12-01",
+    "2025-12-02"
+   ],
+   "expect": {
+    "bank_holidays_used": {
+     "source": "given"
+    },
+    "thirty_fifth_business_day": "2026-01-19",
+    "fifth_counted_day": "2025-12-08",
+    "time_limit": "2025-12-08",
+    "time_limit_is_the_fifth_counted_day": true
+   }
+  },
+  {
+   "name": "The 35th business day is the last day the list on file covers",
+   "source": "Pay.UK, FPS reimbursement rules, Schedule 4, version 4.0, rules 3.3 and 4.9 and the definition of a Business day",
+   "working": "Reported Wednesday 7 November 2029. The five business days are 8, 9, 12, 13 and 14 November: pay by Wednesday 14 November. Leaving out Saturdays and Sundays and the bank holidays of Friday 30 November (St Andrew's Day, Scotland) and of 25 and 26 December, the 35th business day is Monday 31 December 2029, 54 days on. That is the last day the list on file covers, so it is answered. Reported a day later, the 35th business day would be 1 January 2030, which the list does not cover, and the rule refuses the claim (test_model.py).",
+   "reported_on": "2029-11-07",
+   "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
+    "thirty_fifth_business_day": "2029-12-31",
+    "fifth_counted_day": "2029-11-14",
+    "time_limit": "2029-11-14",
+    "time_limit_is_the_fifth_counted_day": true
+   }
+  },
+  {
+   "name": "A contribution due on the last day the list on file covers",
+   "source": "Pay.UK, FPS reimbursement rules, Schedule 4, version 4.0, rules 3.3 and 4.9 and the definition of a Business day, rule 5.7",
+   "working": "Reported Monday 5 November 2029 and the victim paid on Monday 12 November, the fifth business day. The 35th business day is Thursday 27 December 2029, counting past the bank holiday of Friday 30 November and those of 25 and 26 December. The receiving firm is notified on Thursday 20 December. Its five business days are 21, 24, 27, 28 and 31 December, after 25 and 26 December: it must pay by Monday 31 December 2029, the last day the list on file covers. Notified a day later, its fifth business day would be 1 January 2030, and the rule refuses it (test_model.py).",
+   "reported_on": "2029-11-05",
+   "paid_on": "2029-11-12",
+   "contribution": {
+    "notified_on": "2029-12-20",
+    "paid_on": "2029-12-31"
+   },
+   "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
+    "thirty_fifth_business_day": "2029-12-27",
+    "fifth_counted_day": "2029-11-12",
+    "time_limit": "2029-11-12",
+    "time_limit_is_the_fifth_counted_day": true,
+    "paid_within_the_time_limit": true,
+    "contribution": {
+     "due_by": "2029-12-31",
+     "paid_in_time": true
     }
    }
   }

@@ -45,6 +45,46 @@ def all_plain(payments: +List<F.Payment>) -> +List<F.Payment>:
     case p <> rest:
       plain(p) <> all_plain(rest)
 
+# The figures on file
+# -------------------
+
+# The figures are written into the Annex's definitions. Maximum Reimbursement Amount: "for
+# a CHAPS APP scam claim and any linked claim(s), £85,000." Maximum Claim Excess: "for a
+# CHAPS APP Scam Claim, £100." The Annex says "7 October 2024 is the effective date for
+# this Annex A", and a claim "is deemed to be made when the Victim reports" (rule 3.4), so
+# the day the claim was reported decides which figures are on file for it (README, reading
+# 6). A change would come as a new version of the Annex, read when it is made. The pence
+# in a pound, the figure left out or given and the choice between them are the Faster
+# Payments model's, which F holds; only the figures and the period are this rule's own.
+# As there, the figures are written as pounds times `pound`, never as a closed number.
+
+# Do the figures on file cover a claim reported on this day? On or after 7 October 2024.
+def figures_cover(reported: F.Date) -> Bool:
+  match reported:
+    case F.Date{+year, +month, day}:
+      Bool.or(Nat.is_lt(2024n, year), Bool.and(Nat.is_eq(2024n, year), Bool.or(Nat.is_lt(10n, month), Bool.and(Nat.is_eq(10n, month), Nat.is_le(7n, day)))))
+
+# The first day the figures on file cover, for the answer to say.
+def figures_from() -> F.Date:
+  F.Date{2024n, 10n, 7n}
+
+# The Maximum Reimbursement Amount on file, £85,000, in pence.
+def maximum_on_file(reported: F.Date, pound: Nat) -> Nat:
+  F.on_file_if(figures_cover(reported), Nat.mul(85n, Nat.mul(F.a_thousand(), pound)))
+
+# The Maximum Claim Excess on file, £100, in pence.
+def maximum_excess_on_file(reported: F.Date, pound: Nat) -> Nat:
+  F.on_file_if(figures_cover(reported), Nat.mul(100n, pound))
+
+def maximum_used(reported: F.Date, figure: F.Figure, pound: Nat) -> Nat:
+  F.used(figure, maximum_on_file(reported, pound))
+
+def maximum_excess_used(reported: F.Date, figure: F.Figure, pound: Nat) -> Nat:
+  F.used(figure, maximum_excess_on_file(reported, pound))
+
+def figure_known(reported: F.Date, figure: F.Figure) -> Bool:
+  F.known(figure, figures_cover(reported))
+
 # The answer for a claim
 # ----------------------
 

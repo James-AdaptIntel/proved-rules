@@ -289,6 +289,16 @@
       "outcome": "open",
       "done": "Agreed that these belong here. Each is a new day for the rule to give, with its own reading of the rule's words and its own proofs and examples, and the CHAPS days need the CHAPS definition read clause by clause. Not done in this round; the page lists rule 4.2's three business days as not checked.",
       "record": "reviews/README.md"
+    },
+    {
+      "id": 30,
+      "date": "2026-12-09",
+      "from": "A check of the commercial plan, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "bank_holidays was a required input and the rule held no bank holidays, so a list left short, or wrong, made the business-day clock quietly wrong, and nothing in the answer showed it",
+      "outcome": "changed",
+      "done": "The rule now holds the bank holidays: GOV.UK's three lists (England and Wales, Scotland and Northern Ireland, taken together, as the definition of a Business day counts a bank holiday in any part of the United Kingdom) from 7 October 2024 to 31 December 2029, generated from the file read on 9 December 2026. bank_holidays is optional; left out, the list on file is used, and a list given is used in its place, even an empty one. Every answer says which list it used (bank_holidays_used), naming the file, the day, the hash and the last day covered. A claim whose 35th business day or contribution day would fall after 31 December 2029 is refused with the list on file, and is not counted on without holidays. Twenty-one claims are added and proved: the list on file holds every bank holiday of each part and nothing else; it covers every day of a year to 2029 and none after; past its end there is no answer; and single cases at the edges (7 and 8 November 2029, 20 and 21 December 2029) and for St Andrew's Day, St Patrick's Day and the Battle of the Boyne holiday. Ten planted mistakes aimed at them are each refused, 49 of 49 in all. Five worked examples are added, and a test that the address, day and hash in the answer are those in sources.json.",
+      "record": "reviews/README.md"
     }
   ]
 }

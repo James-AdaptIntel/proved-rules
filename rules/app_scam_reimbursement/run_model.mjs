@@ -6,7 +6,9 @@
 // Money is whole pence and dates are written YYYY-MM-DD. A claim is
 //   {reported_on, payments: [...], excess_chosen_pence,
 //    maximum_reimbursement_pence, maximum_excess_pence}
-// and each payment is
+// where the last two are optional: left out, the module's figure on file for the day the
+// claim was reported is used (a claim reported on a day no figure on file covers is
+// refused); given, the figure is used in place of the one on file. Each payment is
 //   {made_on, amount_pence, receiving_firm,
 //    gross_negligence_shown, victim_party_to_fraud, claiming_dishonestly,
 //    private_civil_dispute, unlawful_purpose,
@@ -21,7 +23,9 @@
 // and money recovered from the payments (section 6) is given as
 //   recovered_funds: {amount_pence, when}
 // The answer is described in rule.json. Every figure and every yes or no in it comes from
-// the module. This file checks what it is given, gives each receiving firm a number in the
+// the module, the figures on file and the day they begin included, and the answer says
+// which figure was used for each of the two and whether it was given or on file. This file
+// checks what it is given, gives each receiving firm a number in the
 // order the firms first appear, and lays the module's answers out, and does no working.
 //
 // The CHAPS rule's wrapper is this one with its own model and its own way of sharing money
@@ -44,6 +48,12 @@ const whole = (value, name) => {
   if (value > LARGEST) refuse(`${name} must be no more than ${LARGEST} pence`);
   return value;
 };
+
+// A figure the caller may leave out: the module's Omitted, or Given with the pence.
+const figure = (value, name) => (value === undefined ? { $: 'Omitted' } : { $: 'Given', pence: whole(value, name) });
+
+// A day of the module, written YYYY-MM-DD.
+const written = ({ year, month, day }) => [year, month, day].map((n, i) => String(n).padStart(i === 0 ? 4 : 2, '0')).join('-');
 
 const yesOrNo = (value, name) => {
   if (typeof value !== 'boolean') refuse(`${name} must be true or false`);
@@ -156,8 +166,17 @@ export function expand(example) {
 function worked(model, recovery, input) {
   only(input, CLAIM, 'a claim');
   const reported = date(input.reported_on, 'reported_on');
-  const maximum = whole(input.maximum_reimbursement_pence, 'maximum_reimbursement_pence');
-  const maximumExcess = whole(input.maximum_excess_pence, 'maximum_excess_pence');
+  const maximumFigure = figure(input.maximum_reimbursement_pence, 'maximum_reimbursement_pence');
+  const excessFigure = figure(input.maximum_excess_pence, 'maximum_excess_pence');
+  for (const [name, one] of [['maximum_reimbursement_pence', maximumFigure], ['maximum_excess_pence', excessFigure]]) {
+    if (!model['figure_known'](reported, one)) {
+      refuse(`${name} was not given, and no figure is on file for a claim reported on ${input.reported_on}: `
+        + `the figures on file are for claims reported on or after ${written(model['figures_from']())}. Give ${name}.`);
+    }
+  }
+  const pound = model['pence_in_a_pound']();
+  const maximum = model['maximum_used'](reported, maximumFigure, pound);
+  const maximumExcess = model['maximum_excess_used'](reported, excessFigure, pound);
   const chosen = whole(input.excess_chosen_pence, 'excess_chosen_pence');
 
   const given = each(input.payments, 'payments');
@@ -214,7 +233,16 @@ function worked(model, recovery, input) {
   const required = linked ? model['linked_to_victim'](...later) : model['to_victim'](...first, chosen);
   const value = model['value'](reported, payments);
 
+  const used = (one, pence) => ({
+    pence,
+    source: one.$ === 'Given' ? 'given' : 'on_file',
+    ...(one.$ === 'Given' ? {} : { period_from: written(model['figures_from']()) }),
+  });
   const answer = {
+    figures_used: {
+      maximum_reimbursement: used(maximumFigure, maximum),
+      maximum_excess: used(excessFigure, maximumExcess),
+    },
     claim_reported_in_time: model['in_time'](reported, payments),
     caution_exception_lifted: model['lifted'](payments),
     excess_barred: barred,

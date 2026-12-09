@@ -34,8 +34,8 @@ MUTANTS: list[tuple[str, str, str, str]] = [
     ),
     (
         "February given 28 days every year",
-        "29n",
-        "28n",
+        "    case True{}:\n      29n",
+        "    case True{}:\n      28n",
         "the_day_after_28_february_2024",
     ),
     (
@@ -246,5 +246,66 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "def contribution_days(+notified: Date, holidays: +List<Date>) -> Nat:\n  nth(flags(366n, notified, weekday(notified), holidays, []), 5n)",
         "def first_only(holidays: +List<Date>) -> +List<Date>:\n  match holidays:\n    case Nil{}:\n      []\n    case holiday <> +rest:\n      [holiday]\n\ndef contribution_days(+notified: Date, holidays: +List<Date>) -> Nat:\n  nth(flags(366n, notified, weekday(notified), first_only(holidays), []), 5n)",
         "another_bank_holiday_never_brings_the_contributions_day_forward",
+    ),
+    # The bank holidays on file
+    (
+        "Scotland's bank holidays left out of the list on file",
+        "put_together(england_and_wales(), put_together(scotland(), northern_ireland()))",
+        "put_together(england_and_wales(), northern_ireland())",
+        "every_scottish_bank_holiday_is_on_the_list_on_file",
+    ),
+    (
+        "Northern Ireland's bank holidays left out of the list on file",
+        "put_together(scotland(), northern_ireland())",
+        "scotland()",
+        "every_northern_ireland_bank_holiday_is_on_the_list_on_file",
+    ),
+    (
+        "Christmas Day 2025 left out of every list on file",
+        "def holidays_on_file() -> +List<Date>:\n  put_together(england_and_wales(), put_together(scotland(), northern_ireland()))",
+        "def leave_out(same_day: Bool, first: Date, rest: +List<Date>) -> +List<Date>:\n  match same_day:\n    case True{}:\n      rest\n    case False{}:\n      first <> rest\n\ndef without(+day: Date, +list: +List<Date>) -> +List<Date>:\n  match list:\n    case Nil{}:\n      []\n    case +first <> rest:\n      leave_out(same(day, first), first, without(day, rest))\n\ndef holidays_on_file() -> +List<Date>:\n  without(Date{25n, 12n, 25n}, put_together(england_and_wales(), put_together(scotland(), northern_ireland())))",
+        "every_england_and_wales_bank_holiday_is_on_the_list_on_file",
+    ),
+    (
+        "St Andrew's Day 2025 listed a day early",
+        "Date{25n, 12n, 1n}",
+        "Date{25n, 11n, 30n}",
+        "nothing_else_is_on_the_list_on_file",
+    ),
+    (
+        "the list taken to cover 2030",
+        "def last_year_on_file() -> Nat:\n  29n",
+        "def last_year_on_file() -> Nat:\n  30n",
+        "the_list_covers_no_day_of_a_year_after_2029",
+    ),
+    (
+        "the list taken to cover only to 2028",
+        "def last_year_on_file() -> Nat:\n  29n",
+        "def last_year_on_file() -> Nat:\n  28n",
+        "the_list_covers_every_day_of_a_year_up_to_2029",
+    ),
+    (
+        "the end of the list checked a day after the day counted to",
+        "kept(covered_by_the_list(ahead(days, start)), days)",
+        "kept(covered_by_the_list(ahead(1n+days, start)), days)",
+        "past_the_end_of_the_list_there_is_no_answer",
+    ),
+    (
+        "the end of the list checked a day after the day counted to, for the receiving firm",
+        "within_the_list(contribution_days(notified, holidays_on_file()), notified)",
+        "kept(covered_by_the_list(ahead(1n+contribution_days(notified, holidays_on_file()), notified)), contribution_days(notified, holidays_on_file()))",
+        "the_contributions_fifth_day_after_20_december_2029_is_answered",
+    ),
+    (
+        "a count within the list given a day too many",
+        "    case True{}:\n      days\n    case False{}:\n      0n",
+        "    case True{}:\n      1n+days\n    case False{}:\n      0n",
+        "within_the_list_the_count_is_unchanged",
+    ),
+    (
+        "an answer given only past the end of the list",
+        "    case True{}:\n      days\n    case False{}:\n      0n",
+        "    case True{}:\n      0n\n    case False{}:\n      days",
+        "past_the_end_of_the_list_there_is_no_answer",
     ),
 ]

@@ -33,8 +33,10 @@ const INSTRUCTIONS =
   'pass both on to the person, in your own words if you like, but do not drop them. ' +
   'Each rule also offers resources: the readings it takes, what it leaves out and its whole page. Read them when a ' +
   'case turns on how the source is read or may fall outside the rule. ' +
-  'The server never supplies figures such as rates or limits unless the answer says they are in figures_on_file, ' +
-  'so ask the person for any other figure. This is not legal or other advice.';
+  'A rule fills in a figure such as a rate, a limit or a list of bank holidays only where its description says it ' +
+  'holds that figure on file and uses it when the input is left out. The answer then says which figure it used and ' +
+  'whether it was given or on file, and a case outside the period the figure on file covers is refused, not guessed. ' +
+  'Ask the person for any other figure. This is not legal or other advice.';
 
 // How long a client may reuse tools/list, server/discover and the resources listings (one
 // hour). The tools and the rule pages do not change while the process runs.
@@ -56,9 +58,14 @@ function tools() {
     const status = statusSentence(rule);
     // For a rule whose source has since been replaced: which rule follows it now.
     const superseded = supersededSentence(rule) ? ` ${supersededSentence(rule)}` : '';
-    const figures = rule.figures_on_file
-      ? ` Figures on file (not defaults: you must still supply them): ${rule.figures_on_file.map(f => `${f.name} = ${f.value} (${f.period})`).join('; ')}.`
-      : '';
+    // Figures the rule fills in when their input is left out, and figures kept for reference
+    // only, which the caller must still supply.
+    const shown = list => list.map(f => `${f.name} = ${f.value} (${f.period})`).join('; ');
+    const onFile = rule.figures_on_file ?? [];
+    const used = onFile.filter(f => f.used_when_left_out === true);
+    const reference = onFile.filter(f => f.used_when_left_out !== true);
+    const figures = (used.length ? ` Figures on file, used when you leave that input out (the answer says which it used): ${shown(used)}.` : '')
+      + (reference.length ? ` Figures on file for reference only (you must still supply them): ${shown(reference)}.` : '');
     return {
       name: rule.name,
       title: rule.title,
