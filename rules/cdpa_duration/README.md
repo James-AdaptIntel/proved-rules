@@ -247,6 +247,15 @@ An author with no year of death is treated as living. The model does not check t
 years are consistent with each other. Law 12 assumes a work is not made available before it
 is made; law 10 is stated without that assumption and is only meaningful with it.
 
+`run_model.mjs` checks the shape of the facts however it is called, on its own or through
+the library: every fact present and no others, yes or no as `true` or `false`, every year a
+whole number from 0 to 281474976710585 (the largest the built module can add 70 to), and
+no more than 1000 authors. It refuses anything else with a `RangeError`. It does not refuse
+years out of order. A literary, dramatic or musical work is made when it is recorded
+(section 3(2)), by the author or by anyone else (section 3(3)), so a song performed in
+public before it was written down is made available before it is made, and one written
+down from dictation after its author died is made after the death.
+
 Two inputs behave in ways worth knowing:
 
 - No end date for the country of origin (`origin_term` empty) gives the full UK term. The
@@ -337,7 +346,7 @@ changed the model, and laws 2 and 5 were restated because of it; it is recorded 
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 13 so far, of which 13 led to a change and 0 left the rule as it was. To
+what came of it: 14 so far, of which 14 led to a change and 0 left the rule as it was. To
 make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.

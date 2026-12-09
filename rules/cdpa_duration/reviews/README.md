@@ -92,3 +92,21 @@ it was left out.
 
 The rule now has 24 worked examples and 15 planted mistakes. Its 18 laws are 34 formal
 claims: 28 hold in every case and 6 are about a single case.
+
+## The review of the wrapper and rule.json
+
+A second review, of this rule's `run_model.mjs` and `rule.json` against the stricter
+checks the payment scam rules were written with, was passed on by James on 9 December
+2026. It is kept as it was received in
+[`reviews/cdpa-wrapper/review.md`](../../../reviews/cdpa-wrapper/review.md) at the top of
+the repository. As with the last one, there is no prompt or cost to record and the model is
+not recorded. It found nothing wrong in the model or the laws. It is challenge 14 in
+[`challenges.json`](../challenges.json).
+
+| # | Finding | Verdict | What was done |
+|---|---|---|---|
+| 1 | Called on its own, `run_model.mjs` checks nothing: a missing `died`, `"false"` for a yes or no, a negative or fractional year and a misspelt fact all give a wrong answer, not a refusal | Right | Each reproduced. The wrapper now checks every fact as the scam wrappers do and refuses with a `RangeError`. |
+| 2.1 | `authors` has no `maxItems`, and the module walks the list one call deep per author | Right | At most 1000 authors, in `rule.json` and in the wrapper. |
+| 2.2 | No `maximum` on the years, so the overflow refusal is only found by running it | Right | Every year has the maximum 281474976710585, which is 2^48 - 1 - 70. The wrapper's catch for the module's overflow string could no longer be reached, so it was removed. |
+| 2.3 | `applies_in` is null | Right | Filled in, so the jurisdiction is carried in every answer. |
+| 3 | Optionally refuse a year made available, or a death, before the year made | Not taken | Both happen in law. A work is made when it is recorded (section 3(2)), by anyone (section 3(3)): a song performed in public before it was written down, or written down from dictation after its author died. The page says so. |
