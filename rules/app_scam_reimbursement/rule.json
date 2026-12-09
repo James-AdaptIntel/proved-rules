@@ -1,0 +1,223 @@
+{
+  "name": "app_scam_reimbursement",
+  "title": "Reimbursing the victim of a push payment scam (Faster Payments)",
+  "question": "For one authorised push payment scam claim made over Faster Payments, once the sending firm has assessed it: must the victim be reimbursed, how much must the sending firm pay them, and how much of that does each receiving firm owe the sending firm? It works from the amounts sent to each receiving firm, what the sending firm found, the excess it chose, and the regulator's maximum and maximum excess, which you supply.",
+  "status": "proved",
+  "reviewed_by": null,
+  "caution": "No payments lawyer or other specialist has checked this reading of the rules. It does the arithmetic that follows once a firm has assessed a claim; it does not decide whether a payment was a scam, whether a victim was vulnerable or grossly negligent, or how anyone's claim should be decided. It is not advice about anyone's claim.",
+  "applies_in": "United Kingdom. Payments made over Faster Payments on or after 7 October 2024.",
+  "sources": [
+    {
+      "title": "Pay.UK, Faster Payments Scheme rules, Schedule 4: FPS reimbursement rules, version 4.0 (1 May 2026)",
+      "url": "https://www.wearepay.uk/wp-content/uploads/2024/12/FPS-Reimbursement-Rules-Schedule-4-v4.0.pdf"
+    },
+    {
+      "title": "Payment Systems Regulator, Specific Requirement 1 (July 2024, corrected)",
+      "url": "https://www.psr.org.uk/media/xenefhgp/amended-specific-requirement-1-july-2024-corrected.pdf"
+    },
+    {
+      "title": "Payment Systems Regulator, Specific Direction 20 (amended July 2024)",
+      "url": "https://www.psr.org.uk/media/rqrpnb0w/amended-specific-direction-20-july-2024.pdf"
+    },
+    {
+      "title": "Payment Systems Regulator, The Consumer Standard of Caution Exception (December 2023)",
+      "url": "https://www.psr.org.uk/media/tbbdhkcx/sr1-consumer-standard-of-caution-exception-dec-2023.pdf"
+    },
+    {
+      "title": "Payment Systems Regulator, notice of the maximum claim excess (December 2023)",
+      "url": "https://www.psr.org.uk/media/maslkvyo/sr1-excess-value-supplementary-dec-2023.pdf"
+    },
+    {
+      "title": "Payment Systems Regulator, notice of the maximum level of reimbursement (September 2024)",
+      "url": "https://www.psr.org.uk/media/0w1fmnr5/sr1-max-limit-value-supplementary-sept-2024-publication-version.pdf"
+    },
+    {
+      "title": "Payment Systems Regulator, policy statement PS23/4 (December 2023), Table 5 (policy, not a legal instrument)",
+      "url": "https://www.psr.org.uk/media/kwlgyzti/ps23-4-app-scams-policy-statement-dec-2023.pdf"
+    },
+    {
+      "title": "Payment Systems Regulator, consolidated policy statement PS25/5 (May 2025), paragraph 3.34 (policy, not a legal instrument)",
+      "url": "https://www.psr.org.uk/media/rhelv4op/ps25-5-app-scams-reimbursement-consolidated-policy-statement-may-2025.pdf"
+    },
+    {
+      "title": "Payment Systems Regulator, policy clarifications (guidance, not a legal instrument)",
+      "url": "https://www.psr.org.uk/our-work/app-scams/policy-clarifications/"
+    },
+    {
+      "title": "Payment Systems Regulator, APP scams policy roadmap (consultation planned for December 2026, decision for May 2027)",
+      "url": "https://www.psr.org.uk/our-work/app-scams/app-scams-policy-roadmap/"
+    }
+  ],
+  "checked_on": "2026-12-08",
+  "review_by": "2027-05-31",
+  "not_covered": [
+    "Deciding the facts: whether a payment was an authorised push payment scam, whether the victim was vulnerable, whether gross negligence is shown, whether it is a private civil dispute. You supply what the sending firm found.",
+    "Payments by CHAPS, and claims that mix CHAPS and Faster Payments (the Bank of England's CHAPS reimbursement rules).",
+    "Time limits: the five business days to pay, stopping the clock and the 35 business day limit, and counting the 13 months. You say whether the report was late.",
+    "Linked claims (rule 4.4), where one excess and one maximum run across several claims.",
+    "Money recovered from the fraudster (repatriation, section 6 of the rules), before or after the sending firm pays, and how it is shared.",
+    "Voluntary reimbursement: anything a firm chooses to pay beyond what the rules require.",
+    "Cases with a 'victim beneficiary' (a second victim whose account the money passed through), where the footnotes to rules 4.11.1 and 5.5 say the Proceeds of Crime Act 2002 or the money laundering regulations may restrict what the victim is paid and what the receiving firm contributes.",
+    "A claim where only some payments are reimbursable: list only the reimbursable payments.",
+    "Payments made before 7 October 2024, and anything decided by the Financial Ombudsman Service or a court.",
+    "Whether the rules apply at all: that the payer and the account are ones the rules cover. And a firm's finding that a victim's vulnerability affected them but not materially, which rules 3.6 and 4.15(iii) word differently: there is one yes or no for vulnerability.",
+    "Some very large claims spread over two or more receiving firms: with the figures on file, where one of several firms was sent more than £331,147.03 (£331,537.07 if the victim is not vulnerable), and any such claim worth 140,737,488,355,328 pence or more. These are refused with no answer. A claim sent to one receiving firm is answered up to 281,474,976,710,655 pence.",
+    "Any change that follows the regulator's consultation planned for December 2026."
+  ],
+  "figures_on_file": [
+    {
+      "name": "maximum_reimbursement_pence",
+      "value": 8500000,
+      "period": "from 7 October 2024"
+    },
+    {
+      "name": "maximum_excess_pence",
+      "value": 10000,
+      "period": "from 7 October 2024"
+    }
+  ],
+  "entry": {
+    "module": "run_model.mjs",
+    "export": "run"
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "description": "One Faster Payments scam claim as the sending firm has assessed it. Money is whole pence. The six yes-or-no facts are the sending firm's findings; the rule does not work them out.",
+    "required": [
+      "maximum_reimbursement_pence",
+      "maximum_excess_pence",
+      "excess_chosen_pence",
+      "sent_to_receiving_firms_pence",
+      "vulnerable",
+      "gross_negligence_shown",
+      "victim_party_to_fraud_or_dishonest",
+      "private_civil_dispute",
+      "unlawful_purpose",
+      "reported_late"
+    ],
+    "properties": {
+      "maximum_reimbursement_pence": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The maximum level of reimbursement for one claim, in whole pence, as the regulator has set it. You must supply it; the rule does not assume a figure."
+      },
+      "maximum_excess_pence": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The maximum claim excess in whole pence, as the regulator has set it. You must supply it."
+      },
+      "excess_chosen_pence": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The excess the sending firm chose to take from this claim, in whole pence; 0 if none. Anything above the maximum excess is cut down to it, and it is ignored for a vulnerable victim, with no warning: compare it with excess_taken_pence in the answer."
+      },
+      "sent_to_receiving_firms_pence": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "description": "One entry for each receiving firm: the total, in whole pence, of the claim's reimbursable scam payments sent to accounts at that firm. Give one total for each firm, not one entry for each payment. Leave out any payment that is not a reimbursable Faster Payments scam payment."
+      },
+      "vulnerable": {
+        "type": "boolean",
+        "description": "The victim was a vulnerable consumer when at least one of the payments was made, and this had a material impact on their ability to protect themselves from the scam (rule 3.6; rule 4.15(iii) says 'affected'). One answer serves for the caution exception, the excess and the receiving firms' deduction."
+      },
+      "gross_negligence_shown": {
+        "type": "boolean",
+        "description": "The sending firm has shown that the victim, through gross negligence, did not meet the consumer standard of caution (rule 3.6). It refuses the claim only if the victim was not vulnerable."
+      },
+      "victim_party_to_fraud_or_dishonest": {
+        "type": "boolean",
+        "description": "The victim was party to the fraud, or is claiming fraudulently or dishonestly (rule 3.11(2) and (3))."
+      },
+      "private_civil_dispute": {
+        "type": "boolean",
+        "description": "The claim is a private civil dispute, not a scam (rule 3.11(4))."
+      },
+      "unlawful_purpose": {
+        "type": "boolean",
+        "description": "The payments were made for an unlawful purpose (rule 3.11(5))."
+      },
+      "reported_late": {
+        "type": "boolean",
+        "description": "The claim was reported more than 13 months after the final payment in it (rules 3.8 and 3.11(6)). You do the counting."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "reimbursable",
+      "grounds_for_refusal",
+      "loss_pence",
+      "required_reimbursement_pence",
+      "excess_taken_pence",
+      "above_maximum_pence",
+      "receiving_firms_owe_pence",
+      "receiving_firms_owe_total_pence",
+      "sending_firm_bears_pence"
+    ],
+    "properties": {
+      "reimbursable": {
+        "type": "boolean",
+        "description": "Whether the rules require the claim to be reimbursed, given the findings supplied."
+      },
+      "grounds_for_refusal": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "consumer_standard_of_caution",
+            "victim_party_to_fraud_or_dishonest",
+            "private_civil_dispute",
+            "unlawful_purpose",
+            "reported_late"
+          ]
+        },
+        "description": "Each ground on which the claim is not reimbursable; empty if it is reimbursable. Rule 3.11(2) and (3) are one ground here."
+      },
+      "loss_pence": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The total of the payments listed."
+      },
+      "required_reimbursement_pence": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "What the sending firm must pay the victim: the loss up to the maximum, less the excess allowed. 0 if the claim is not reimbursable."
+      },
+      "excess_taken_pence": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The excess actually left with the victim: the excess chosen, cut down to the maximum excess and to the loss up to the maximum. 0 for a vulnerable victim and 0 if the claim is not reimbursable."
+      },
+      "above_maximum_pence": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "On a reimbursable claim, the part of the loss above the maximum, which the rules do not require anyone to reimburse. 0 if the claim is not reimbursable."
+      },
+      "receiving_firms_owe_pence": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "description": "What each receiving firm owes the sending firm, in the order the firms were given. A fraction of a penny is dropped."
+      },
+      "receiving_firms_owe_total_pence": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The total the receiving firms owe."
+      },
+      "sending_firm_bears_pence": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "What is left with the sending firm: the required reimbursement less what the receiving firms owe. Always at least half of the required reimbursement."
+      }
+    }
+  }
+}

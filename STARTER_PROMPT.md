@@ -24,7 +24,7 @@ Its exact text:
 
 [PASTE THE SOURCE TEXT HERE]
 
-Bend 2 is a new language and you may not know it. Learn its syntax from the two rules in
+Bend 2 is a new language and you may not know it. Learn its syntax from the rules in
 `rules/` and from what the checker tells you, not from memory. Run `bend PROOF.bend` after
 every change and read its output. Do not tell me something passes unless you have run it
 and seen it pass.

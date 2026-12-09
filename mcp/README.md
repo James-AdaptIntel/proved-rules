@@ -92,9 +92,10 @@ and try again.
 
 ## Limits
 
-- There are two rules: how long copyright lasts (section 12 of the Copyright, Designs and
-  Patents Act 1988) and the Carer's Allowance weekly earnings limit.
-- Neither has been checked by a specialist. "Proved" means the program keeps the claims
+- There are three rules: how long copyright lasts (section 12 of the Copyright, Designs and
+  Patents Act 1988), the Carer's Allowance weekly earnings limit, and reimbursing the victim
+  of a push payment scam made over Faster Payments.
+- None has been checked by a specialist. "Proved" means the program keeps the claims
   written about it. It does not show the rule reads the source correctly.
 - The server never supplies a rate or a limit. The caller must give every figure. A rule
   may list the figures it has on file (`figures_on_file`), but those are for reference, not

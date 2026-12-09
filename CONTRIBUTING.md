@@ -1,7 +1,7 @@
 # How to add a rule
 
 This library holds UK rules written as small programs, with statements about each one
-proved by machine. Two pieces of law are here already. This page is how to add the next
+proved by machine. Three rules are here already. This page is how to add the next
 rule, whether it is law or not: a benefit regulation, a compensation scheme, a planning
 limit, a pay calculation, a published policy.
 
@@ -31,7 +31,7 @@ Each rule is one folder under `rules/`, named in lower case with underscores, ho
 | `reviews/` | What a second model was asked, what it said, and what you did about each finding |
 | `challenges.json` | The running record of every challenge to the rule and what came of it |
 
-[`rules/cdpa_duration/`](rules/cdpa_duration/) is the smaller of the two and the better one
+[`rules/cdpa_duration/`](rules/cdpa_duration/) is the one written first and the better one
 to copy from.
 
 ## The steps
@@ -67,7 +67,7 @@ elan toolchain install leanprover/lean4:v4.34.0
 python3 -m pip install pytest
 ```
 
-Then check that the two existing rules pass on your machine before you change anything:
+Then check that the existing rules pass on your machine before you change anything:
 
 ```bash
 python3 check.py
@@ -85,9 +85,10 @@ Before any code, write the top of your rule's `README.md`:
 - what is left out.
 
 This list is the part a lawyer or adviser will read, and the part a proof cannot check.
-Both existing rules show the shape:
-[the copyright readings](rules/cdpa_duration/README.md#which-reading-this-takes) and
-[the earnings readings](rules/carers_allowance_earnings/README.md#readings-taken-and-the-other-readings).
+The existing rules show the shape:
+[the copyright readings](rules/cdpa_duration/README.md#which-reading-this-takes),
+[the earnings readings](rules/carers_allowance_earnings/README.md#readings-taken-and-the-other-readings) and
+[the reimbursement readings](rules/app_scam_reimbursement/README.md#readings-taken-and-the-other-readings).
 
 Quote only text you are allowed to reproduce. Legislation and most government guidance are
 under the Open Government Licence. If your source is not under an open licence, link to it
@@ -119,7 +120,7 @@ bend PROOF.bend
 
 Most people will draft all three with a coding assistant.
 [STARTER_PROMPT.md](STARTER_PROMPT.md) is a prompt for that. Bend 2 is new, so a model
-should learn the syntax from the two rules here and from the checker's messages, not from
+should learn the syntax from the rules here and from the checker's messages, not from
 memory.
 
 ### 5. Work examples by hand

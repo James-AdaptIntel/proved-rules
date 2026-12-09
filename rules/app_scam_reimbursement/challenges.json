@@ -1,0 +1,196 @@
+{
+  "rule": "app_scam_reimbursement",
+  "about": "Every attempt to find fault with this rule, and what happened. 'changed' means something was changed as a result (the rule, its claims, its examples, its page or its tooling; 'done' says which). 'held' means nothing needed changing, with the reason. 'open' means not yet settled. How to add one: CHALLENGE_PROMPT.md at the top of the repository.",
+  "challenges": [
+    {
+      "id": 1,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "The claims about what the receiving firms owe were too weak: a model that made the deduction for a vulnerable victim too broke no claim",
+      "outcome": "changed",
+      "done": "Claims added about what the firms owe itself: what is shared out for a vulnerable victim and for anyone else, every firm's figure wherever it is listed, and three particular claims. Each planted mistake must now name a claim it makes false.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 2,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "A refused claim above the maximum still showed a part above the maximum (£15,000 on a refused £100,000 claim)",
+      "outcome": "changed",
+      "done": "The figure is worked out in the model and is nought on a refused claim, with two new claims and a worked example.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 3,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "Four rows of 'What is proved' said more than their claims",
+      "outcome": "changed",
+      "done": "Two rows narrowed to a reimbursable claim. The claims on a bigger loss and on the order of the firms made general.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 4,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "A large claim sent to one firm (£400,000) was refused as too large",
+      "outcome": "changed",
+      "done": "A firm sent the whole claim owes half of what is shared with nothing multiplied, proved to be the same proportion of half. The limit that remains for a claim spread over several firms is stated exactly.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 5,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "Cases with a 'victim beneficiary' were missing from rule.json and half stated on the page",
+      "outcome": "changed",
+      "done": "Both now cite the footnotes to rules 4.11.1 and 5.5.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 6,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "Three wordings for 'vulnerable' in the rules, one yes or no in the model",
+      "outcome": "changed",
+      "done": "The page sets out all three and says which is taken and that it serves all three purposes. Behaviour unchanged.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 7,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "Things that change an answer and were not proved or stated: a claim worth nothing, figures worked out in the wrapper, unknown keys",
+      "outcome": "changed",
+      "done": "A claim worth nothing is now an explicit case in the model. What the sending firm bears is worked out in the model with a claim. The page says which two things the wrapper still puts together. Unknown keys were left at first and taken after the code audit.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 8,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "Five small inaccuracies in the page, rule.json and the examples",
+      "outcome": "changed",
+      "done": "All five fixed: an unsourced sentence removed, the six tests of rule 3.11 explained, two sources added, one description completed, one cross-reference corrected.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 9,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "The reading on Specific Requirement 1, paragraph 5.15: found right, with one point on which text binds whom",
+      "outcome": "changed",
+      "done": "The page now says the requirement is placed on the operator and that Specific Direction 20 requires firms to comply with both.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 10,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "An excess entered above what is allowed is cut down without a warning",
+      "outcome": "changed",
+      "done": "Taken in the wording: the page and rule.json say there is no warning and what to compare. Behaviour unchanged.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 11,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "What each kind of specialist would attack first",
+      "outcome": "held",
+      "done": "A summary of the other findings. The two points it names beyond them (a claim where only some payments are reimbursable; the built module tested against the model, not proved equal to it) are stated on the page.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 12,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "A list of firms with a gap in it was answered with the gap dropped",
+      "outcome": "changed",
+      "done": "A gap is read as a missing amount and refused.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 13,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "Something that is not a claim threw the wrong kind of error, and a fact the rule does not know was ignored",
+      "outcome": "changed",
+      "done": "Both are refused with a RangeError.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 14,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "A second way to reach the size limit: twice the value of a claim spread over several firms",
+      "outcome": "changed",
+      "done": "Stated on the page and in rule.json, and held by a test.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 15,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "The made-up claims in the tests never had a loss between the excess and the maximum",
+      "outcome": "changed",
+      "done": "Such losses are now made.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 16,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "A function in the model that nothing used or checked",
+      "outcome": "changed",
+      "done": "Removed.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 17,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "The hash test does not rebuild the module, and build.sh does not run the second checker",
+      "outcome": "changed",
+      "done": "The test's description now says what it compares. Nothing else: the library's check rebuilds the module and reruns the proofs with the second checker on every push.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 18,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "A placeholder in the page, and a date in December 2026",
+      "outcome": "held",
+      "done": "The placeholder stood in for the tally in the copy that was sent. The date is right: the sources were read on 8 December 2026.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 19,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "Refusals not tested, and no planted mistake for an unlawful purpose",
+      "outcome": "changed",
+      "done": "Tests added for the untested refusals, and a twenty-second planted mistake.",
+      "record": "reviews/README.md"
+    }
+  ]
+}

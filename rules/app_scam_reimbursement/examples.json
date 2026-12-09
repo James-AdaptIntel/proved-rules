@@ -1,0 +1,642 @@
+{
+ "about": "Worked examples with answers worked out by hand from the wording of the Faster Payments reimbursement rules (Pay.UK, Schedule 4, version 4.0). Invented claims, except the first three, which are the regulator's own table. Money is whole pence. Unless a case says otherwise the figures are the maximum (£85,000) and maximum excess (£100) in the regulator's notices in force from 7 October 2024, no excess is chosen and none of the six findings is made. 'receiving_firms_owe_pence' is in the order the firms are given. Not advice about anyone's claim.",
+ "defaults": {
+  "maximum_reimbursement_pence": 8500000,
+  "maximum_excess_pence": 10000,
+  "excess_chosen_pence": 0,
+  "vulnerable": false,
+  "gross_negligence_shown": false,
+  "victim_party_to_fraud_or_dishonest": false,
+  "private_civil_dispute": false,
+  "unlawful_purpose": false,
+  "reported_late": false
+ },
+ "cases": [
+  {
+   "name": "The regulator's table: £1,000 scam, no excess",
+   "source": "PSR policy statement PS23/4 (December 2023), Table 5, 'Illustrative example of impact of levying an excess on a 50-50 liability split'",
+   "working": "The table's first row: £1,000 reimbursed, sending firm's liability £550, receiving firm's £450. Rule 5.6: half of (£1,000 less the £100 maximum excess) is £450.",
+   "sent_to_receiving_firms_pence": [
+    100000
+   ],
+   "expect": {
+    "reimbursable": true,
+    "grounds_for_refusal": [],
+    "required_reimbursement_pence": 100000,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     45000
+    ],
+    "sending_firm_bears_pence": 55000
+   }
+  },
+  {
+   "name": "The regulator's table: £1,000 scam, £50 excess",
+   "source": "PSR policy statement PS23/4 (December 2023), Table 5, 'Illustrative example of impact of levying an excess on a 50-50 liability split'",
+   "working": "Second row: £950 reimbursed, sending firm £500, receiving firm £450.",
+   "sent_to_receiving_firms_pence": [
+    100000
+   ],
+   "excess_chosen_pence": 5000,
+   "expect": {
+    "reimbursable": true,
+    "grounds_for_refusal": [],
+    "required_reimbursement_pence": 95000,
+    "excess_taken_pence": 5000,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     45000
+    ],
+    "sending_firm_bears_pence": 50000
+   }
+  },
+  {
+   "name": "The regulator's table: £1,000 scam, £100 excess",
+   "source": "PSR policy statement PS23/4 (December 2023), Table 5, 'Illustrative example of impact of levying an excess on a 50-50 liability split'",
+   "working": "Third row: £900 reimbursed, sending firm £450, receiving firm £450.",
+   "sent_to_receiving_firms_pence": [
+    100000
+   ],
+   "excess_chosen_pence": 10000,
+   "expect": {
+    "reimbursable": true,
+    "grounds_for_refusal": [],
+    "required_reimbursement_pence": 90000,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     45000
+    ],
+    "sending_firm_bears_pence": 45000
+   }
+  },
+  {
+   "name": "The same £1,000 scam, vulnerable victim, firm tried a £100 excess",
+   "source": "Rule 4.15(iii); rule 5.6 ('where the Victim is not assessed as a Vulnerable Consumer'); the regulator's policy clarification on vulnerable consumers",
+   "working": "No excess may be applied, so £1,000 is paid. Rule 5.6 does not apply, so the receiving firm pays half of £1,000 under rule 5.5: £500.",
+   "sent_to_receiving_firms_pence": [
+    100000
+   ],
+   "excess_chosen_pence": 10000,
+   "vulnerable": true,
+   "expect": {
+    "reimbursable": true,
+    "grounds_for_refusal": [],
+    "required_reimbursement_pence": 100000,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     50000
+    ],
+    "sending_firm_bears_pence": 50000
+   }
+  },
+  {
+   "name": "Loss of exactly the maximum, £85,000, no excess",
+   "source": "Rules 3.7, 4.15 and 5.6",
+   "working": "£85,000 is not above the maximum, so it is paid in full. Shared: £85,000 less £100 = £84,900; half is £42,450.",
+   "sent_to_receiving_firms_pence": [
+    8500000
+   ],
+   "expect": {
+    "reimbursable": true,
+    "grounds_for_refusal": [],
+    "required_reimbursement_pence": 8500000,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     4245000
+    ],
+    "sending_firm_bears_pence": 4255000
+   }
+  },
+  {
+   "name": "Loss one penny above the maximum, no excess",
+   "source": "Rule 3.7: 'not required to reimburse ... above the maximum level of reimbursement'",
+   "working": "£85,000.01 is paid up to £85,000; one penny is above the maximum. Contribution as for £85,000: £42,450.",
+   "sent_to_receiving_firms_pence": [
+    8500001
+   ],
+   "expect": {
+    "reimbursable": true,
+    "grounds_for_refusal": [],
+    "required_reimbursement_pence": 8500000,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 1,
+    "receiving_firms_owe_pence": [
+     4245000
+    ],
+    "sending_firm_bears_pence": 4255000
+   }
+  },
+  {
+   "name": "Loss of £85,050 with a £100 excess",
+   "source": "Rule 4.15: 'up to the maximum level of reimbursement and less any claim excess imposed'; rule 5.6(i)(a)",
+   "working": "The maximum first: £85,000. Then the excess: £84,900 (not £84,950). £50 is above the maximum. Half of £84,900 is £42,450.",
+   "sent_to_receiving_firms_pence": [
+    8505000
+   ],
+   "excess_chosen_pence": 10000,
+   "expect": {
+    "reimbursable": true,
+    "grounds_for_refusal": [],
+    "required_reimbursement_pence": 8490000,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 5000,
+    "receiving_firms_owe_pence": [
+     4245000
+    ],
+    "sending_firm_bears_pence": 4245000
+   }
+  },
+  {
+   "name": "Loss of £90,000 with a £50 excess",
+   "source": "Rules 4.15 and 5.6",
+   "working": "£85,000 less £50 = £84,950 paid. Shared as if the full £100 had been taken: £84,900, half £42,450. The sending firm bears £42,500.",
+   "sent_to_receiving_firms_pence": [
+    9000000
+   ],
+   "excess_chosen_pence": 5000,
+   "expect": {
+    "reimbursable": true,
+    "grounds_for_refusal": [],
+    "required_reimbursement_pence": 8495000,
+    "excess_taken_pence": 5000,
+    "above_maximum_pence": 500000,
+    "receiving_firms_owe_pence": [
+     4245000
+    ],
+    "sending_firm_bears_pence": 4250000
+   }
+  },
+  {
+   "name": "Loss of £200,000, vulnerable victim",
+   "source": "Rule 3.7: 'irrespective of whether the Consumer was assessed as Vulnerable'",
+   "working": "The maximum applies to a vulnerable victim too: £85,000 paid, £115,000 above it. No excess and no deduction: half of £85,000 is £42,500.",
+   "sent_to_receiving_firms_pence": [
+    20000000
+   ],
+   "vulnerable": true,
+   "expect": {
+    "reimbursable": true,
+    "grounds_for_refusal": [],
+    "required_reimbursement_pence": 8500000,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 11500000,
+    "receiving_firms_owe_pence": [
+     4250000
+    ],
+    "sending_firm_bears_pence": 4250000
+   }
+  },
+  {
+   "name": "Loss of £60 with a £100 excess",
+   "source": "Rule 4.15(i); PS23/4 paragraph 6.20 (the excess 'could impact scam reporting under £100')",
+   "working": "The excess is more than the loss, so nothing is left to pay; the excess actually taken is the £60. Nothing is shared.",
+   "sent_to_receiving_firms_pence": [
+    6000
+   ],
+   "excess_chosen_pence": 10000,
+   "expect": {
+    "reimbursable": true,
+    "grounds_for_refusal": [],
+    "required_reimbursement_pence": 0,
+    "excess_taken_pence": 6000,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     0
+    ],
+    "sending_firm_bears_pence": 0
+   }
+  },
+  {
+   "name": "Loss of £60, no excess taken",
+   "source": "Rule 5.6(i)(b): 'the total ... reduced by the maximum claim excess value'",
+   "working": "The firm pays the £60. What is shared is £60 less £100, which leaves nothing: the receiving firm owes nothing and the sending firm bears all £60.",
+   "sent_to_receiving_firms_pence": [
+    6000
+   ],
+   "expect": {
+    "reimbursable": true,
+    "grounds_for_refusal": [],
+    "required_reimbursement_pence": 6000,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     0
+    ],
+    "sending_firm_bears_pence": 6000
+   }
+  },
+  {
+   "name": "Loss of £60, vulnerable victim",
+   "source": "Rules 4.15(iii) and 5.5",
+   "working": "£60 paid; half, £30, from the receiving firm.",
+   "sent_to_receiving_firms_pence": [
+    6000
+   ],
+   "vulnerable": true,
+   "expect": {
+    "reimbursable": true,
+    "grounds_for_refusal": [],
+    "required_reimbursement_pence": 6000,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     3000
+    ],
+    "sending_firm_bears_pence": 3000
+   }
+  },
+  {
+   "name": "An odd penny: £100.01, vulnerable victim",
+   "source": "Rule 5.5 ('half the Reimbursable Amount'); the reading on fractions of a penny in README.md",
+   "working": "Half of £100.01 is £50.005. The fraction of a penny is dropped from the receiving firm's contribution: £50.00. The sending firm bears £50.01.",
+   "sent_to_receiving_firms_pence": [
+    10001
+   ],
+   "vulnerable": true,
+   "expect": {
+    "reimbursable": true,
+    "grounds_for_refusal": [],
+    "required_reimbursement_pence": 10001,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     5000
+    ],
+    "sending_firm_bears_pence": 5001
+   }
+  },
+  {
+   "name": "An odd penny after the excess: £150.01, £100 excess",
+   "source": "Rules 4.15 and 5.5; the reading on fractions of a penny in README.md",
+   "working": "£150.01 less £100 = £50.01 paid. Half is £25.005: the receiving firm owes £25.00 and the sending firm bears £25.01.",
+   "sent_to_receiving_firms_pence": [
+    15001
+   ],
+   "excess_chosen_pence": 10000,
+   "expect": {
+    "reimbursable": true,
+    "grounds_for_refusal": [],
+    "required_reimbursement_pence": 5001,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     2500
+    ],
+    "sending_firm_bears_pence": 2501
+   }
+  },
+  {
+   "name": "Two receiving firms: £3,000 and £1,000, £100 excess",
+   "source": "Rule 5.5: 'the total value ... sent to that Receiving PSP, divided by the total value ... in the FPS APP scam claim'",
+   "working": "£4,000 less £100 = £3,900 paid. Half is £1,950. Three quarters of it, £1,462.50, from the first firm; one quarter, £487.50, from the second.",
+   "sent_to_receiving_firms_pence": [
+    300000,
+    100000
+   ],
+   "excess_chosen_pence": 10000,
+   "expect": {
+    "reimbursable": true,
+    "grounds_for_refusal": [],
+    "required_reimbursement_pence": 390000,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     146250,
+     48750
+    ],
+    "sending_firm_bears_pence": 195000
+   }
+  },
+  {
+   "name": "The same two firms listed the other way round",
+   "source": "Rule 5.5",
+   "working": "The same contributions, in the order the firms are given.",
+   "sent_to_receiving_firms_pence": [
+    100000,
+    300000
+   ],
+   "excess_chosen_pence": 10000,
+   "expect": {
+    "reimbursable": true,
+    "grounds_for_refusal": [],
+    "required_reimbursement_pence": 390000,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     48750,
+     146250
+    ],
+    "sending_firm_bears_pence": 195000
+   }
+  },
+  {
+   "name": "Three receiving firms and fractions of a penny, vulnerable victim",
+   "source": "Rule 5.5; the reading on fractions of a penny in README.md",
+   "working": "£1,000 lost: £333.33, £333.33 and £333.34. Half is £500. The proportions give £166.665, £166.665 and £166.67; fractions dropped, £166.66, £166.66 and £166.67, together £499.99. The sending firm bears £500.01.",
+   "sent_to_receiving_firms_pence": [
+    33333,
+    33333,
+    33334
+   ],
+   "vulnerable": true,
+   "expect": {
+    "reimbursable": true,
+    "grounds_for_refusal": [],
+    "required_reimbursement_pence": 100000,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     16666,
+     16666,
+     16667
+    ],
+    "sending_firm_bears_pence": 50001
+   }
+  },
+  {
+   "name": "A firm named in the claim that received nothing",
+   "source": "Rule 5.5",
+   "working": "£500 to one firm and nothing to the other, no excess. Paid £500. Shared £400, half £200, all from the firm that received the money.",
+   "sent_to_receiving_firms_pence": [
+    50000,
+    0
+   ],
+   "expect": {
+    "reimbursable": true,
+    "grounds_for_refusal": [],
+    "required_reimbursement_pence": 50000,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     20000,
+     0
+    ],
+    "sending_firm_bears_pence": 30000
+   }
+  },
+  {
+   "name": "Gross negligence shown, victim not vulnerable",
+   "source": "Rule 3.6; rule 3.11(1)",
+   "working": "The consumer standard of caution exception applies: nothing is required, and no contribution may be asked for (rule 4.2).",
+   "sent_to_receiving_firms_pence": [
+    100000
+   ],
+   "gross_negligence_shown": true,
+   "expect": {
+    "reimbursable": false,
+    "grounds_for_refusal": [
+     "consumer_standard_of_caution"
+    ],
+    "required_reimbursement_pence": 0,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     0
+    ],
+    "sending_firm_bears_pence": 0
+   }
+  },
+  {
+   "name": "Gross negligence shown, victim vulnerable",
+   "source": "Rule 3.6: the exception 'does not apply if the Victim was a Vulnerable Consumer'",
+   "working": "The exception does not apply. £1,000 paid, no excess, £500 from the receiving firm.",
+   "sent_to_receiving_firms_pence": [
+    100000
+   ],
+   "gross_negligence_shown": true,
+   "vulnerable": true,
+   "expect": {
+    "reimbursable": true,
+    "grounds_for_refusal": [],
+    "required_reimbursement_pence": 100000,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     50000
+    ],
+    "sending_firm_bears_pence": 50000
+   }
+  },
+  {
+   "name": "Victim party to the fraud, and vulnerable",
+   "source": "Rule 3.11(2) and (3)",
+   "working": "Not reimbursable; vulnerability makes no difference to this ground.",
+   "sent_to_receiving_firms_pence": [
+    100000
+   ],
+   "victim_party_to_fraud_or_dishonest": true,
+   "vulnerable": true,
+   "expect": {
+    "reimbursable": false,
+    "grounds_for_refusal": [
+     "victim_party_to_fraud_or_dishonest"
+    ],
+    "required_reimbursement_pence": 0,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     0
+    ],
+    "sending_firm_bears_pence": 0
+   }
+  },
+  {
+   "name": "A private civil dispute",
+   "source": "Rule 3.11(4)",
+   "working": "Not reimbursable.",
+   "sent_to_receiving_firms_pence": [
+    100000
+   ],
+   "private_civil_dispute": true,
+   "expect": {
+    "reimbursable": false,
+    "grounds_for_refusal": [
+     "private_civil_dispute"
+    ],
+    "required_reimbursement_pence": 0,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     0
+    ],
+    "sending_firm_bears_pence": 0
+   }
+  },
+  {
+   "name": "Paid for an unlawful purpose",
+   "source": "Rule 3.11(5)",
+   "working": "Not reimbursable.",
+   "sent_to_receiving_firms_pence": [
+    100000
+   ],
+   "unlawful_purpose": true,
+   "expect": {
+    "reimbursable": false,
+    "grounds_for_refusal": [
+     "unlawful_purpose"
+    ],
+    "required_reimbursement_pence": 0,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     0
+    ],
+    "sending_firm_bears_pence": 0
+   }
+  },
+  {
+   "name": "Reported more than 13 months after the final payment, vulnerable victim",
+   "source": "Rule 3.8: 'irrespective of whether the Consumer was assessed as Vulnerable'; rule 3.11(6)",
+   "working": "Not required to be reimbursed. Anything the firm pays is a voluntary reimbursement, outside the rules.",
+   "sent_to_receiving_firms_pence": [
+    100000
+   ],
+   "reported_late": true,
+   "vulnerable": true,
+   "expect": {
+    "reimbursable": false,
+    "grounds_for_refusal": [
+     "reported_late"
+    ],
+    "required_reimbursement_pence": 0,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     0
+    ],
+    "sending_firm_bears_pence": 0
+   }
+  },
+  {
+   "name": "Two grounds at once",
+   "source": "Rule 3.11",
+   "working": "Gross negligence (victim not vulnerable) and a late report: both grounds are listed.",
+   "sent_to_receiving_firms_pence": [
+    100000
+   ],
+   "gross_negligence_shown": true,
+   "reported_late": true,
+   "expect": {
+    "reimbursable": false,
+    "grounds_for_refusal": [
+     "consumer_standard_of_caution",
+     "reported_late"
+    ],
+    "required_reimbursement_pence": 0,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     0
+    ],
+    "sending_firm_bears_pence": 0
+   }
+  },
+  {
+   "name": "The firm chose an excess above the maximum",
+   "source": "Rule 4.15(i): 'up to the maximum claim excess value'",
+   "working": "£150 was chosen; only £100 may be taken. £1,000 less £100 = £900 paid; £450 from the receiving firm.",
+   "sent_to_receiving_firms_pence": [
+    100000
+   ],
+   "excess_chosen_pence": 15000,
+   "expect": {
+    "reimbursable": true,
+    "grounds_for_refusal": [],
+    "required_reimbursement_pence": 90000,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     45000
+    ],
+    "sending_firm_bears_pence": 45000
+   }
+  },
+  {
+   "name": "A claim worth nothing",
+   "source": "Rule 4.15",
+   "working": "Nothing lost, nothing to pay, nothing to share.",
+   "sent_to_receiving_firms_pence": [
+    0
+   ],
+   "expect": {
+    "reimbursable": true,
+    "grounds_for_refusal": [],
+    "required_reimbursement_pence": 0,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     0
+    ],
+    "sending_firm_bears_pence": 0
+   }
+  },
+  {
+   "name": "A refused claim of £100,000",
+   "source": "Rules 3.6 and 3.11(1); the reading on a refused claim in README.md",
+   "working": "Gross negligence is shown and the victim is not vulnerable, so the claim is not reimbursable. Nothing is required, so no excess is taken, no firm owes anything, and nothing is counted as above the maximum.",
+   "sent_to_receiving_firms_pence": [
+    10000000
+   ],
+   "gross_negligence_shown": true,
+   "expect": {
+    "reimbursable": false,
+    "grounds_for_refusal": [
+     "consumer_standard_of_caution"
+    ],
+    "required_reimbursement_pence": 0,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms_owe_pence": [
+     0
+    ],
+    "sending_firm_bears_pence": 0
+   }
+  },
+  {
+   "name": "Loss of £400,000 sent to one firm, £100 excess",
+   "source": "Rules 3.7, 4.15, 5.5 and 5.6",
+   "working": "The maximum is £85,000; the £100 excess comes off it: £84,900 is paid, and £315,000 is above the maximum. What is shared is £85,000 less the maximum excess, £84,900. One firm received the whole claim, so it owes half: £42,450. The sending firm bears £42,450.",
+   "sent_to_receiving_firms_pence": [
+    40000000
+   ],
+   "excess_chosen_pence": 10000,
+   "expect": {
+    "reimbursable": true,
+    "grounds_for_refusal": [],
+    "required_reimbursement_pence": 8490000,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 31500000,
+    "receiving_firms_owe_pence": [
+     4245000
+    ],
+    "sending_firm_bears_pence": 4245000
+   }
+  },
+  {
+   "name": "Loss of £400,000 sent in equal parts to two firms, vulnerable victim",
+   "source": "Rules 3.7, 4.15(iii) and 5.5",
+   "working": "£85,000 is paid with no excess, and £315,000 is above the maximum. Each firm received half of the claim, so each owes half of half of £85,000: £21,250. The sending firm bears £42,500.",
+   "sent_to_receiving_firms_pence": [
+    20000000,
+    20000000
+   ],
+   "vulnerable": true,
+   "expect": {
+    "reimbursable": true,
+    "grounds_for_refusal": [],
+    "required_reimbursement_pence": 8500000,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 31500000,
+    "receiving_firms_owe_pence": [
+     2125000,
+     2125000
+    ],
+    "sending_firm_bears_pence": 4250000
+   }
+  }
+ ]
+}

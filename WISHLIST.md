@@ -41,12 +41,12 @@ a set of regulations.
 | [Education](#education) | 0 | 2 |
 | [Pay and work](#pay-and-work) | 0 | 5 |
 | [Councils](#councils) | 0 | 2 |
-| [Money and consumer rights](#money-and-consumer-rights) | 0 | 4 |
+| [Money and consumer rights](#money-and-consumer-rights) | 1 | 4 |
 | [Buying for the public](#buying-for-the-public) | 0 | 1 |
 | [Travel and trade](#travel-and-trade) | 0 | 3 |
 | [Copyright](#copyright) | 1 | 0 |
 
-Ten more were checked and left off for now, each for a stated reason: see
+Nine more were checked and left off for now, each for a stated reason: see
 [Looked at and left for now](#looked-at-and-left-for-now).
 
 ---
@@ -446,6 +446,13 @@ Rules that every council in England applies for itself.
 
 ## Money and consumer rights
 
+**Proved:** [reimbursing the victim of a push payment scam](rules/app_scam_reimbursement/)
+(the Payment Systems Regulator's Specific Requirement 1 and Pay.UK's Faster Payments
+reimbursement rules). It covers the arithmetic once the sending firm has assessed a claim:
+what the victim must be paid and what each receiving firm owes. The judgements, such as
+gross negligence and vulnerability, are facts you supply. CHAPS payments, the time limits
+and money recovered from the fraudster are open to anyone who wants them.
+
 ### The price cap on high-cost short-term credit
 
 - **Where it is written:** the Financial Conduct Authority's Handbook,
@@ -586,7 +593,6 @@ off the list for the reason given. If you think a piece of one can be cut out cl
 | Keeper liability for private parking charges | [Protection of Freedoms Act 2012, Schedule 4](https://www.legislation.gov.uk/ukpga/2012/9/schedule/4) | A new [Private Parking Code of Practice](https://www.gov.uk/government/publications/private-parking-code-of-practice) is due on 21 December 2026. Worth another look after that |
 | The deposit protection limit | [PRA Rulebook, Depositor Protection](https://www.prarulebook.co.uk/pra-rules/depositor-protection) | The scheme has [its own checker](https://www.fscs.org.uk/check/check-your-money-is-protected/), and the PRA opened [a consultation on changes](https://www.bankofengland.co.uk/prudential-regulation/publication/2026/december/depositor-protection-and-further-fscs-related-policy-changes-consultation-paper) on 8 December 2026 |
 | Right to Buy discounts | Housing Act 1985, Part 5, and the [2024 Order on limits](https://www.legislation.gov.uk/uksi/2024/1073/contents) | We have read the discount rules but not the rules on who qualifies |
-| Reimbursement after push payment fraud | The Payment Systems Regulator's requirement and the Faster Payments rules | The main questions, such as gross negligence, are judgements, and the limit is set on [the regulator's website](https://www.psr.org.uk/information-for-consumers/app-fraud-reimbursement-protections/), not in the rules |
 | Free travel to school | [Education Act 1996, Schedule 35B](https://www.legislation.gov.uk/ukpga/1996/56/schedule/35B) | Most cases turn on what a child can reasonably be expected to do |
 | Homelessness: the prevention and relief duties | [Housing Act 1996, sections 189B](https://www.legislation.gov.uk/ukpga/1996/52/section/189B) and [195](https://www.legislation.gov.uk/ukpga/1996/52/section/195) | The time limits are simple. What starts and ends them is the council's judgement |
 | Charging for adult social care | [Care and Support (Charging and Assessment of Resources) Regulations 2014](https://www.legislation.gov.uk/uksi/2014/2672/contents) | The amounts are reset each April and key tests are judgements |
