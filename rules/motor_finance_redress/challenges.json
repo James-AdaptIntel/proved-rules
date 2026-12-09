@@ -329,7 +329,7 @@
       "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, auditing the code",
       "challenge": "The comparisons for the switches count as true wherever either side has no figure, so they say nothing about whether a switch keeps a figure.",
       "outcome": "changed",
-      "done": "Right. For every_case and eight_percent a stronger comparison is now proved: wherever the rules as made give a figure, the switch gives one too, and never a smaller one. For 55_and_26 and by_year that is not true, since each can change whether there is a figure, so the page says their comparisons hold wherever both give one.",
+      "done": "Right. For every_case and eight_percent a stronger comparison is now proved: wherever the rules as made give a figure, the switch gives one too, and never a smaller one. For 55_and_26 and by_year it does not hold: by_year gives no figure in a hybrid case outside 2017 to 2020, and with by_year set, 55_and_26 can turn a commission repayment case into a hybrid one with no figure (the facts of Johnson dated 29 July 2015 give £2,404.32 under 39% and 10%, and no figure under 55% and 26%). So the page says their comparisons hold wherever both give one.",
       "record": "LAWS.bend"
     },
     {
@@ -441,6 +441,76 @@
       "outcome": "held",
       "done": "True, and kept. The runner answers about 600 agreements a second, and the claims are stated over the stage that decides, with the figures as its arguments. Working them out only where needed would change the shape every claim is stated over, for speed that no use of the rule needs.",
       "record": "MODEL.bend"
+    },
+    {
+      "id": 45,
+      "date": "2026-12-09",
+      "from": "A second reading, 9 December 2026",
+      "using": "Claude Opus, a second reader of the authors' own, reading the changes made after the outside review and running the code",
+      "challenge": "The page says a rebutted presumption of unfairness gives no unfair relationship, but no claim reads the answer's finding of unfairness: a model that reported an unfair relationship despite the rebuttal passed every proof.",
+      "outcome": "changed",
+      "done": "Right. Two claims are added and proved: the finding built from the facts reports no unfair relationship where the rebuttal is shown, and, on every path of the whole answer, the answer reports none. A planted mistake that keeps the loss rebutted but reports the relationship as unfair is refused and changes two worked examples.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 46,
+      "date": "2026-12-09",
+      "from": "A second reading, 9 December 2026",
+      "using": "Claude Opus, a second reader of the authors' own, reading the changes made after the outside review and running the code",
+      "challenge": "Nothing says what happens where a condition for rebuttal applies to some undisclosed arrangements and not others. The presumption then stands (5.3.15R), and the model still counts an arrangement whose failure a condition explains for the commission repayment remedy (5.4.3R) and for shutting out the loss rebuttal (5.3.22R(4)), which can change the answer.",
+      "outcome": "changed",
+      "done": "Right. The page sets it out as reading 13, and rule.json's description of unfairness_rebuttal_shown says the same: enter false, the relationship is unfair, and every undisclosed arrangement still counts. 5.4.3R speaks of an unfair relationship \"arising from\" the failures, and the reading says what the other view would change: a very high commission beside an explained tie, with no discretionary arrangement, would get the hybrid remedy in place of commission repayment.",
+      "record": "README.md"
+    },
+    {
+      "id": 47,
+      "date": "2026-12-09",
+      "from": "A second reading, 9 December 2026",
+      "using": "Claude Opus, a second reader of the authors' own, reading the changes made after the outside review and running the code",
+      "challenge": "The page says each figure is planted rounding the wrong way, but the compensatory interest and the monthly payment are not.",
+      "outcome": "changed",
+      "done": "Right. Two mistakes are planted: the interest rounded down in place of half up, and the monthly payment rounded down in place of half up. Each is refused and changes more than 30 worked examples.",
+      "record": "mistakes.py"
+    },
+    {
+      "id": 48,
+      "date": "2026-12-09",
+      "from": "A second reading, 9 December 2026",
+      "using": "Claude Opus, a second reader of the authors' own, reading the changes made after the outside review and running the code",
+      "challenge": "The claim that by_year gives no figure in a hybrid case outside 2017 to 2020 is stated for CONRED 5 only; for CONRED 6 only the missing multiplier is proved.",
+      "outcome": "changed",
+      "done": "Right. A claim now proves it for any scheme and year without a multiplier, and another for CONRED 6 in every year. The CONRED 5 claim is kept and proved from the general one.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 49,
+      "date": "2026-12-09",
+      "from": "A second reading, 9 December 2026",
+      "using": "Claude Opus, a second reader of the authors' own, reading the changes made after the outside review and running the code",
+      "challenge": "A comment at the top of MODEL.bend still says the order suspends the calculation rules.",
+      "outcome": "changed",
+      "done": "Right. It now says the order of 1 July 2026 suspends most of CONRED 5 and 6, with effect from 29 June 2026, and that the retained rules keep the definitions and scope and parts of 5.2.",
+      "record": "MODEL.bend"
+    },
+    {
+      "id": 50,
+      "date": "2026-12-09",
+      "from": "A second reading, 9 December 2026",
+      "using": "Claude Opus, a second reader of the authors' own, reading the changes made after the outside review and running the code",
+      "challenge": "The record says 55_and_26 can leave a case with no figure; it can only with by_year set.",
+      "outcome": "changed",
+      "done": "Right. The wording in the review record and in challenge 33 is corrected, with the reviewer's example, which was run: the facts of Johnson dated 29 July 2015, with by_year, give £2,404.32 under 39% and 10% and no figure under 55% and 26%.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 51,
+      "date": "2026-12-09",
+      "from": "A second reading, 9 December 2026",
+      "using": "Claude Opus, a second reader of the authors' own, reading the changes made after the outside review and running the code",
+      "challenge": "The claim that by_year with an APR at or below the 5th percentile gives nothing is a special case of an older claim, and is counted among the claims.",
+      "outcome": "changed",
+      "done": "Right. It is removed; nothing used it and no planted mistake named it.",
+      "record": "LAWS.bend"
     }
   ]
 }

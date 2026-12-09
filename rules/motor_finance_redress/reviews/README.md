@@ -5,7 +5,8 @@ This rule was read by a second model from a different maker (Google Gemini 4 Neo
 its sources, and once as a code audit. The reviewer was told the proofs already passed and
 was asked to look for what a proof cannot show: where the rule parts from the wording,
 where a claim says less than its plain-words sentence, where the code or the tests do less
-than they say, and what a reader is not told.
+than they say, and what a reader is not told. A confirming pass by the same model gave no
+reply, and a second reader of the authors' own (Claude Opus) read the changes instead.
 
 Every finding was then checked against the sources or by running the code before anything
 was changed. Where a finding was not taken, or taken only in part, that is said below.
@@ -20,7 +21,8 @@ the changes below, so they will not always match the files here.
 | [`sources/`](sources/) | The rule, its claims, its page, its wrapper and its examples against the two FCA instruments, the policy statement, the Upper Tribunal's order and directions, the FCA's list of the rules kept in force, two FCA pages, the four statements of grounds and *Johnson* | $1.79 |
 | [`code/`](code/) | The model, the claims, the wrapper, the description, the examples, the tests, the planted mistakes and the library's check of them, and the build script | $1.39 |
 | [`code/continuation/`](code/continuation/) | The same files, asked for what the first reply did not reach | $1.20 |
-| [`confirm/`](confirm/) | The files after the changes below, with this record of them | CONFIRM-COST |
+| [`confirm/`](confirm/) | The files after the changes below, with this record of them: asked three times, no reply (below) | $5.73 |
+| [`second-read/`](second-read/) | The same, read by a second reader of the authors' own (Claude Opus), which could run the code | none outside |
 
 The first reply to the code audit stopped at its length limit in the middle of finding 17.
 The same files were sent again with that reply, asking only for further findings, numbered
@@ -111,8 +113,10 @@ sent, not in the rule, and the confirming pass was sent the right excerpts.
 12. **The switch comparisons pass wherever either side has no figure.** Right. For
     `every_case` and `eight_percent` a stronger comparison is proved: wherever the rules as
     made give a figure, so does the switch, and never a smaller one. For `55_and_26` and
-    `by_year` that does not hold, since each can leave a case with no figure, and the page
-    says their comparisons hold wherever both give one.
+    `by_year` that does not hold: `by_year` gives no figure in a hybrid case outside 2017
+    to 2020, and with `by_year` set, `55_and_26` can turn a commission repayment case into
+    a hybrid one with no figure. The page says their comparisons hold wherever both give
+    one.
 13. **Quashing the redress rules was not proved to change nothing for agreements that are
     not scheme cases.** Right. Proved for every answer where the rules as made find no
     loss.
@@ -149,7 +153,45 @@ sent, not in the rule, and the confirming pass was sent the right excerpts.
 
 ## The confirming pass
 
-CONFIRM-SUMMARY
+The changed files were sent to the same model with this record, asking whether each change
+does what the record says and what the changes may have broken. It was sent three times and
+gave no reply: each time it spent the provider's limit of 65,536 tokens thinking and wrote
+nothing. Asking for more tokens, and then for a limit on its thinking, made no difference,
+and the attempts were stopped at $5.73. [`confirm/no-reply.md`](confirm/no-reply.md) gives
+the three tries.
 
-The rule now has 225 claims (132 that hold in every case and 93 about a single case), 73
-worked examples and 74 planted mistakes.
+## A second reading
+
+The same request was then given to a second reader of the authors' own (Claude Opus),
+which could run the code and try planted mistakes of its own. It is not from a different
+maker, as the outside review is, so it is kept apart from that review. Its report is in
+[`second-read/`](second-read/). It confirmed every change in the record but the ones
+below, found the counts on the page right, and found no input the wrapper takes or refuses
+wrongly. Each finding is an entry in [`challenges.json`](../challenges.json) (45 to 51).
+
+1. **"No unfair relationship" under the rebuttal was not proved.** Right: the claims proved
+   £0 and no remedy, and a model that reported an unfair relationship anyway passed every
+   proof. Two claims now prove that the answer reports no unfair relationship where the
+   rebuttal is shown, on every path of the answer, and a planted mistake that reports one
+   is refused.
+2. **Nothing said what happens where a condition for rebuttal applies to some failures and
+   not others.** Right. The page now sets it out as reading 13 and `rule.json` says the
+   same: the fact is false, the relationship unfair, and every undisclosed arrangement
+   still counts for the remedy, with what the other reading would change.
+3. **The page said each figure's rounding is planted the wrong way; the interest and the
+   payment were not.** Right. Both are now planted rounding down in place of half up;
+   each is refused and changes more than 30 worked examples.
+4. **The claim about `by_year` outside 2017 to 2020 was stated for CONRED 5 only.** Right.
+   A claim now proves it for any scheme and year without a multiplier, and another for
+   CONRED 6 in every year.
+5. **A comment in `MODEL.bend` still said only the calculation rules are suspended.**
+   Right. Corrected.
+6. **The record said `55_and_26` can leave a case with no figure; it can only with
+   `by_year` set.** Right. The wording here and in the challenge record is corrected, with
+   the reviewer's example: the facts of *Johnson* dated 29 July 2015 under `by_year` give
+   £2,404.32 under 39% and 10%, and no figure under 55% and 26%.
+7. **One claim was a special case of another, and was counted.** Right. It is removed.
+
+The rule now has 228 claims (135 that hold in every case and 93 about a single case), 73
+worked examples and 77 planted mistakes.
+

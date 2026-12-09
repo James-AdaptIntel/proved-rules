@@ -1,0 +1,30 @@
+[What follows is the request sent to the second reader, of the authors' own (Claude Opus), which had the files and could run them. Paths on the author's machine are replaced by plain descriptions in square brackets.]
+
+You are doing an independent confirming review of a finished rule in an open library of machine-checked UK rules. Read-only: do not edit any file, commit, push or call any outside service. You may run commands to check things.
+
+## Where
+- Library root (a git worktree): [the library, on the branch for this rule]
+- The rule: rules/motor_finance_redress/ — README.md (plain-words page), MODEL.bend (the rule), LAWS.bend (the claims), PROOF.bend, NAT.bend, run_model.mjs (hand-written JS wrapper), rule.json, examples.json (73 worked cases), test_model.py, mistakes.py (planted mistakes, run by the library's mutation_check.py), challenges.json, reviews/.
+- The record to confirm: rules/motor_finance_redress/reviews/README.md. It lists every finding of an outside review (against the sources, 14 findings; code audit, 23 findings) and what the author says was done. Ignore the placeholders CONFIRM-COST and CONFIRM-SUMMARY. The original reviews are in reviews/sources/review.md, reviews/code/review.md and reviews/code/continuation/review.md; they quote line numbers from before the changes.
+- Source texts (extracted): [a folder of text extracted from the sources] — fca-2026-19.c.txt (instrument making CONRED 5), fca-2026-20.c.txt (CONRED 6), ta1-excerpt.txt (PS26/3 Technical Annex 1, paras 4.144–4.148 and Table 11), ps26-3-excerpt.txt, ps26-3.txt, motor-finance-retained-scheme-rules.txt (FCA's list of rules kept in force), motor-finance-tribunal-suspension-order.txt, consumer-voice-statement-of-grounds.c.txt, mercedes-benz-statement-of-grounds.c.txt, vw-statement-of-grounds.c.txt, caaf-statement-of-grounds.c.txt. Originals (PDF/HTML) are in [the folder of downloaded sources].
+
+## Tools that work
+- `bend PROOF.bend` from the rule folder prints ALL PROOFS CHECK (takes a few minutes). Do not run the full check.py or mutation_check.py on all mistakes (they take ~25 minutes and were run: 225 claims, 74 of 74 mistakes caught, all tests pass). To test one planted mistake, apply its replacement to a scratch copy of the rule folder under [a scratch folder] and run bend there.
+- Run the wrapper: `node rules/motor_finance_redress/run_model.mjs rules/motor_finance_redress/examples.json`, or import `run` from it in `node -e`. Python for the tests: [a Python environment with pytest]. This Mac has 8 GB of RAM: run one heavy command at a time.
+
+## What to check
+A. Each finding recorded as taken: does the change in the files do what reviews/README.md says, completely and correctly? Name any finding where the record claims more than the files show, or the change is wrong or partial.
+B. Each finding not taken or taken in part (code 9, 15, 17, 20, 23; sources 7's packet fault): is the reason sound and is what remains stated accurately in README.md and rule.json?
+C. What the changes may have broken: a new claim in LAWS.bend that is vacuous, trivially true of any model, or weaker than its README sentence; a new or renamed planted mistake that does not make its named claim false (give a counter-case); a wrapper refusal that is wrong or disagrees with rule.json; a test that passes whatever the code does; README counts that disagree with the files.
+D. Particular points:
+ 1. The £25,000 rule (the Note to the table in CONRED 6.1.18R, and 6.1.1R): an agreement made before 6 April 2008 with credit over £25,000 is not a motor finance agreement, adapted vehicle or not; exactly £25,000 is in; one made on 6 April 2008 falls under the table's limit. The model rounds credit up to whole thousands of pounds before comparing (`thousands(credit)` vs 25): check £25,000.01 and whether that rounding is right for this limit.
+ 2. The rebuttal of the presumption of unfairness (CONRED 5.3.14R–5.3.19R and 6.3.x): is one all-or-nothing fact a fair reading of 5.3.15R; is the effect (no unfair relationship, no remedy, £0, undisclosed arrangements still listed) right; is anything about it that changes an answer left out unsaid?
+ 3. What is in force: README's opening, rule.json's caution and applies_in, against the retained-rules list and the order (including the date the suspension took effect).
+ 4. The four switches called illustrations, and by_year outside 2017–2020 (no figure in a hybrid case unless the APR is at or below the 5th percentile, which gives £0), against the grounds and Table 11.
+ 5. "Read, not proved": the README says the rate divisor (120,000,000), the interest divisor (10,000 × 365 × 366) and the wrapper's highest rate within the divisor are definitions read, not proved. Check against MODEL.bend (cfg, dd, kk_pred, base) and the wrapper. Is anything else the README calls proved only a definition or a test?
+ 6. `at_least_and_pay` in LAWS.bend and the claims using it: do they say "wherever the rules as made give a figure, so does the switch, and never a smaller one", and do the README's sentences and switch table about every_case, eight_percent, 55_and_26 and by_year match what is proved?
+ 7. The wrapper's new checks (each fact read once, plain objects only, an arrangement named twice refused, the command-line entry point): any input that gets through wrongly or is refused wrongly. Try some.
+E. Anything else plainly wrong you see in passing. Errors only, not taste.
+
+## How to report
+Numbered findings, most serious first, at most 25. For each: Severity (error, gap or improvement), Where (file:line or rule), Finding in one or two sentences, Evidence (exact code or wording and a concrete input with its result, from a command you ran where possible), Suggested change, Confidence. If nothing under a heading, say so in one line. Then "Confirmed": one line per finding in reviews/README.md whose change you traced and found right. Then "Things I could not check". No praise, no summary. Stop after about 90 minutes of work or if something blocks you, and report what you have.

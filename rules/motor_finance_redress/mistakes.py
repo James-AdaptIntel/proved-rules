@@ -463,4 +463,23 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "      Nat.add(segment(head(tbl), Nat.sub(year_length(leap(y)), os), leap(y)), walk(k, tail(tbl), 1n+y, 0n, oe))",
         "the_last_day_of_a_year_is_counted_at_that_years_rate_not_the_next",
     ),
+    # Rebuttal reported, and the rounding of the interest and the payment
+    (
+        "an unfairness rebuttal leaving the finding reported as an unfair relationship",
+        "Info{high, very, rel, und, not_rebutted(unfair_rebut, und), loss(not_rebutted(unfair_rebut, und), rebut, dca_of(und))}",
+        "Info{high, very, rel, und, unfair(und), loss(not_rebutted(unfair_rebut, und), rebut, dca_of(und))}",
+        "a_rebutted_unfair_relationship_is_found_not_unfair",
+    ),
+    (
+        "the interest rounded down in place of half up",
+        "def bump(up: Bool) -> Nat:\n  match up:\n    case True{}:\n      1n",
+        "def bump(up: Bool) -> Nat:\n  match up:\n    case True{}:\n      0n",
+        "interest_is_the_rounded_half_up_quotient",
+    ),
+    (
+        "the monthly payment rounded down in place of half up",
+        "quotient(bits, 0n, s, muladd(power, Nat.mul(2n, p), s, 0n, b), b)",
+        "quotient(bits, 0n, s, muladd(power, Nat.mul(2n, p), Nil{}, 0n, b), b)",
+        "the_payment_is_the_rounded_annuity",
+    ),
 ]

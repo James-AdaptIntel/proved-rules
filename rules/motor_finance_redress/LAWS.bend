@@ -743,6 +743,37 @@ law the_by_year_multiplier_is_missing_outside_both_schemes:
   for +year: Nat
   {M.mult(M.Outside{}, True{}, year) == M.Nope{} : M.Opt}
 
+# In general: wherever the by-year reading has no multiplier, a hybrid case whose APR is above the 5th
+# percentile has no figure (the Table 11 answer), in either scheme.
+law by_year_without_a_multiplier_gives_no_figure_unless_the_apr_is_minimal:
+  for +cf: M.Cfg
+  for +scope: M.Scheme
+  for +year: Nat
+  for +dca: M.Dca
+  for +apr: Nat
+  for +p: Nat
+  for +n: Nat
+  for +c: Nat
+  for +g: Nat
+  for +o: M.Opt
+  for +hn: {M.mult(scope, True{}, year) == M.Nope{} : M.Opt}
+  for +hm: {M.minimal(scope, year, apr) == False{} : Bool}
+  {M.hy_result(M.hybrid(cf, M.minimal(scope, year, apr), M.mult(scope, True{}, year), scope, year, dca, apr, p, n, c, g, o)) == M.NoFig{M.Table11{}} : M.Res}
+
+# For CONRED 6 there is no by-year multiplier in any year.
+law by_year_in_conred_6_gives_no_figure_unless_the_apr_is_minimal:
+  for +cf: M.Cfg
+  for +year: Nat
+  for +dca: M.Dca
+  for +apr: Nat
+  for +p: Nat
+  for +n: Nat
+  for +c: Nat
+  for +g: Nat
+  for +o: M.Opt
+  for +hm: {M.minimal(M.Conred6{}, year, apr) == False{} : Bool}
+  {M.hy_result(M.hybrid(cf, M.minimal(M.Conred6{}, year, apr), M.mult(M.Conred6{}, True{}, year), M.Conred6{}, year, dca, apr, p, n, c, g, o)) == M.NoFig{M.Table11{}} : M.Res}
+
 # So, under the by-year reading, in a CONRED 5 hybrid case of a year outside 2017 to 2020 there
 # is no figure (the Table 11 answer) unless the APR is at or below the 5th percentile, when the
 # hybrid remedy gives nothing (Pay 0).
@@ -759,21 +790,6 @@ law by_year_outside_2017_to_2020_gives_no_figure_unless_the_apr_is_minimal:
   for +ho: {Bool.or(Bool.not(Nat.is_le(2017n, year)), Bool.not(Nat.is_le(year, 2020n))) == True{} : Bool}
   for +hm: {M.minimal(M.Conred5{}, year, apr) == False{} : Bool}
   {M.hy_result(M.hybrid(cf, M.minimal(M.Conred5{}, year, apr), M.mult(M.Conred5{}, True{}, year), M.Conred5{}, year, dca, apr, p, n, c, g, o)) == M.NoFig{M.Table11{}} : M.Res}
-
-law by_year_with_a_minimal_apr_gives_nothing:
-  for +cf: M.Cfg
-  for +scope: M.Scheme
-  for +by_year: Bool
-  for +year: Nat
-  for +dca: M.Dca
-  for +apr: Nat
-  for +p: Nat
-  for +n: Nat
-  for +c: Nat
-  for +g: Nat
-  for +o: M.Opt
-  for +hm: {M.minimal(scope, year, apr) == True{} : Bool}
-  {M.hy_result(M.hybrid(cf, M.minimal(scope, year, apr), M.mult(scope, by_year, year), scope, year, dca, apr, p, n, c, g, o)) == M.Pay{0n} : M.Res}
 
 # A wider finding of loss, and a wider use of commission repayment, never gives a smaller
 # figure, where both give one.
@@ -1138,6 +1154,60 @@ law a_rebutted_unfair_relationship_gives_no_redress:
   for +hl: {liabq == False{} : Bool}
   for +hs: {Bool.and(Nat.is_eq(M.scheme_tag(scope), 6n), s1q) == False{} : Bool}
   {no_redress(M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, True{}, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight)) == True{} : Bool}
+
+# The unfairness finding itself, under the rebuttal: an unfairness rebuttal leaves no unfair relationship
+# (the unfair field of the findings is False), not only no loss.
+def info_unfair(+i: M.Info) -> Bool:
+  match i:
+    case M.Info{high, very, rel, und, unfair, loss}:
+      unfair
+
+def ans_info(+a: M.Ans) -> M.Info:
+  match a:
+    case M.Ans{scope, scase, nc, info, remedy, c, hy, res}:
+      info
+
+law a_rebutted_unfair_relationship_is_found_not_unfair:
+  for +high: Bool
+  for +very: Bool
+  for +rel: M.Rel
+  for +d_dca: Bool
+  for +d_high: Bool
+  for +d_tied: Bool
+  for +rebut: Bool
+  {info_unfair(M.info_of(high, very, rel, d_dca, d_high, d_tied, True{}, rebut)) == False{} : Bool}
+
+# On the whole answer: with the unfairness rebuttal made, the findings the answer reports have no unfair
+# relationship, on every path (outside both schemes, scheme 1 quashed, not covered, liability quashed, or
+# the findings themselves).
+law a_rebutted_unfair_relationship_is_reported_as_not_unfair_on_the_whole_answer:
+  for +cf: M.Cfg
+  for +scope: M.Scheme
+  for +agree: M.Date
+  for +first: M.Date
+  for +n: Nat
+  for +credit: Nat
+  for +tcc: Nat
+  for +comm: Nat
+  for +apr: Nat
+  for +dca: M.Dca
+  for +tied: Bool
+  for +exc: Bool
+  for +adapted: Bool
+  for +d_dca: Bool
+  for +d_high: Bool
+  for +d_tied: Bool
+  for +rebut: Bool
+  for +paid: M.Opt
+  for +redr: M.Date
+  for +s1q: Bool
+  for +liabq: Bool
+  for +redq: Bool
+  for +high55: Bool
+  for +every: Bool
+  for +by_year: Bool
+  for +eight: Bool
+  {info_unfair(ans_info(M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, True{}, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight))) == False{} : Bool}
 
 # Claim 17: 55_and_26. A commission that is high on the 55% and 26% test is high on the
 # 39% and 10% test.

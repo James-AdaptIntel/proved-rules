@@ -914,14 +914,16 @@ def Laws.the_by_year_multiplier_is_missing_in_conred_6(year):
 def Laws.the_by_year_multiplier_is_missing_outside_both_schemes(year):
   {==}
 
-def Laws.by_year_outside_2017_to_2020_gives_no_figure_unless_the_apr_is_minimal(cf, year, dca, apr, p, n, c, g, o, ho, hm):
-  %Equal.sym(Bool, M.minimal(M.Conred5{}, year, apr), False{}, hm) : {M.hy_result(M.hybrid(cf, _, M.mult(M.Conred5{}, True{}, year), M.Conred5{}, year, dca, apr, p, n, c, g, o)) == M.NoFig{M.Table11{}} : M.Res}
-  %Equal.sym(M.Opt, M.mult(M.Conred5{}, True{}, year), M.Nope{}, Laws.the_by_year_multiplier_is_missing_outside_2017_to_2020(year, ho)) : {M.hy_result(M.hybrid(cf, False{}, _, M.Conred5{}, year, dca, apr, p, n, c, g, o)) == M.NoFig{M.Table11{}} : M.Res}
+def Laws.by_year_without_a_multiplier_gives_no_figure_unless_the_apr_is_minimal(cf, scope, year, dca, apr, p, n, c, g, o, hn, hm):
+  %Equal.sym(Bool, M.minimal(scope, year, apr), False{}, hm) : {M.hy_result(M.hybrid(cf, _, M.mult(scope, True{}, year), scope, year, dca, apr, p, n, c, g, o)) == M.NoFig{M.Table11{}} : M.Res}
+  %Equal.sym(M.Opt, M.mult(scope, True{}, year), M.Nope{}, hn) : {M.hy_result(M.hybrid(cf, False{}, _, scope, year, dca, apr, p, n, c, g, o)) == M.NoFig{M.Table11{}} : M.Res}
   {==}
 
-def Laws.by_year_with_a_minimal_apr_gives_nothing(cf, scope, by_year, year, dca, apr, p, n, c, g, o, hm):
-  %Equal.sym(Bool, M.minimal(scope, year, apr), True{}, hm) : {M.hy_result(M.hybrid(cf, _, M.mult(scope, by_year, year), scope, year, dca, apr, p, n, c, g, o)) == M.Pay{0n} : M.Res}
-  {==}
+def Laws.by_year_outside_2017_to_2020_gives_no_figure_unless_the_apr_is_minimal(cf, year, dca, apr, p, n, c, g, o, ho, hm):
+  Laws.by_year_without_a_multiplier_gives_no_figure_unless_the_apr_is_minimal(cf, M.Conred5{}, year, dca, apr, p, n, c, g, o, Laws.the_by_year_multiplier_is_missing_outside_2017_to_2020(year, ho), hm)
+
+def Laws.by_year_in_conred_6_gives_no_figure_unless_the_apr_is_minimal(cf, year, dca, apr, p, n, c, g, o, hm):
+  Laws.by_year_without_a_multiplier_gives_no_figure_unless_the_apr_is_minimal(cf, M.Conred6{}, year, dca, apr, p, n, c, g, o, Laws.the_by_year_multiplier_is_missing_in_conred_6(year), hm)
 
 # Claim 17
 # --------
@@ -3261,3 +3263,61 @@ def Laws.the_rules_setup_has_the_digit_base():
 def Laws.the_rules_digit_base_is_64_times_64():
   {==}
 
+
+# Unfair field under the rebuttal
+def rebutted_not_unfair(+high: Bool, +very: Bool, +rel: M.Rel, +d_dca: Bool, +d_high: Bool, +d_tied: Bool, +rebut: Bool) -> {Laws.info_unfair(M.info_of(high, very, rel, d_dca, d_high, d_tied, True{}, rebut)) == False{} : Bool}:
+  and_false(M.unfair(M.undisclosed(rel, d_dca, d_high, d_tied)))
+
+def Laws.a_rebutted_unfair_relationship_is_found_not_unfair(high, very, rel, d_dca, d_high, d_tied, rebut):
+  rebutted_not_unfair(high, very, rel, d_dca, d_high, d_tied, rebut)
+
+def iu_b(+scope: M.Scheme, +nc: M.Nc, +liabq: Bool, +info: M.Info, +redq: Bool, +crr: Bool, +c: Nat, +hy: M.Hy, hu: {Laws.info_unfair(info) == False{} : Bool}) -> {Laws.info_unfair(Laws.ans_info(M.after_b(scope, nc, liabq, redq, info, crr, c, hy))) == False{} : Bool}:
+  match nc:
+    case M.NcOutside{}:
+      {==}
+    case M.NcNoCommission{}:
+      {==}
+    case M.NcAboveLimit{}:
+      {==}
+    case M.NcNotRegulated{}:
+      {==}
+    case M.NcNone{}:
+      match liabq:
+        case True{}:
+          {==}
+        case False{}:
+          match info:
+            case M.Info{+high, +very, +rel, +und, +unfair, +loss}:
+              match unfair:
+                case True{}:
+                  Empty.absurd({Laws.info_unfair(Laws.ans_info(M.after_b(scope, M.NcNone{}, False{}, redq, M.Info{high, very, rel, und, True{}, loss}, crr, c, hy))) == False{} : Bool}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, hu)))
+                case False{}:
+                  match loss:
+                    case False{}:
+                      {==}
+                    case True{}:
+                      match redq:
+                        case True{}:
+                          {==}
+                        case False{}:
+                          match crr:
+                            case True{}:
+                              {==}
+                            case False{}:
+                              {==}
+
+def iu_core(+scope: M.Scheme, +nc: M.Nc, +s1q: Bool, +liabq: Bool, +redq: Bool, +info: M.Info, +crr: Bool, +c: Nat, +hy: M.Hy, hu: {Laws.info_unfair(info) == False{} : Bool}) -> {Laws.info_unfair(Laws.ans_info(M.core(scope, nc, s1q, liabq, redq, info, crr, c, hy))) == False{} : Bool}:
+  match scope:
+    case M.Outside{}:
+      {==}
+    case M.Conred6{}:
+      match s1q:
+        case True{}:
+          {==}
+        case False{}:
+          iu_b(M.Conred6{}, nc, liabq, info, redq, crr, c, hy, hu)
+    case M.Conred5{}:
+      iu_b(M.Conred5{}, nc, liabq, info, redq, crr, c, hy, hu)
+
+def Laws.a_rebutted_unfair_relationship_is_reported_as_not_unfair_on_the_whole_answer(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight):
+  iu_core(scope, M.nc_of(scope, M.not_regulated(scope, agree, credit), Nat.is_eq(comm, 0n), Bool.not(M.credit_ok(adapted, M.cap_of(scope, agree), credit))), s1q, liabq, redq, M.info_of(M.high(high55, comm, tcc, credit), M.very_high(comm, tcc, credit), M.relevant(M.excluded(scope, comm, apr), M.high(high55, comm, tcc, credit), dca, tied, exc), d_dca, d_high, d_tied, True{}, rebut), M.repayment(every, M.undisclosed(M.relevant(M.excluded(scope, comm, apr), M.high(high55, comm, tcc, credit), dca, tied, exc), d_dca, d_high, d_tied), M.very_high(comm, tcc, credit)), M.crr_amount(cf, comm, M.between(M.table(eight), agree, redr)), M.hybrid(cf, M.minimal(scope, M.year_of(agree), apr), M.mult(scope, by_year, M.year_of(agree)), scope, M.year_of(agree), dca, apr, credit, n, M.crr_amount(cf, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(cf, paid, credit, M.between(M.table(eight), agree, redr))), rebutted_not_unfair(M.high(high55, comm, tcc, credit), M.very_high(comm, tcc, credit), M.relevant(M.excluded(scope, comm, apr), M.high(high55, comm, tcc, credit), dca, tied, exc), d_dca, d_high, d_tied, rebut))

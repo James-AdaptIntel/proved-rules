@@ -177,7 +177,7 @@ rules at the links.
 | `captive_or_white_label_exception_shown` | Whether the lender shows on evidence that the exception for captive and white label lenders applies (CONRED 5.2.20R). |
 | `adapted_vehicle` | Whether the vehicle was built or adapted for a disabled driver or passenger. |
 | `adequately_disclosed` | The arrangements the lender shows were adequately disclosed (CONRED 5.3.10R), each named once. |
-| `unfairness_rebuttal_shown` | Whether the lender shows on evidence that the presumption of unfairness is rebutted for every arrangement not adequately disclosed (CONRED 5.3.14R and 5.3.15R). |
+| `unfairness_rebuttal_shown` | Whether the lender shows on evidence that the presumption of unfairness is rebutted for every arrangement not adequately disclosed (CONRED 5.3.14R and 5.3.15R). Where a condition for rebuttal applies to some failures and not others, false (reading 13). |
 | `loss_rebuttal_shown` | Whether the lender shows on evidence that the consumer could not have had a lower APR elsewhere (CONRED 5.3.22R). |
 | `total_payments_made_pence` | Only if the lender can identify it: the total of "all actual payments made by the consumer under the motor finance agreement" (CONRED 5.4.21R). |
 | `redress_date` | The day the redress communication is sent. Not later than 31 December 2028, the last year with an interest rate. |
@@ -197,7 +197,7 @@ for insufficient evidence (5.2.29R, 5.3.7R).
 
 ## What is proved
 
-`bend PROOF.bend` checks 225 claims, written in [`LAWS.bend`](LAWS.bend). 132 hold
+`bend PROOF.bend` checks 228 claims, written in [`LAWS.bend`](LAWS.bend). 135 hold
 for every agreement, every figure or every date. 93 are single cases: each figure of the
 rules' tables written out (the 5th percentiles, the credit limits, the interest rates, the
 multipliers and Table 11), facts of the calendar, the payment worked on small numbers, the
@@ -238,8 +238,9 @@ The general ones, in plain words:
 
 - Where every relevant arrangement was adequately disclosed, there is no unfair
   relationship, no loss and £0.
-- Where the lender rebuts the presumption of unfairness, there is no unfair relationship,
-  no remedy and £0.
+- Where the lender rebuts the presumption of unfairness, the answer reports no unfair
+  relationship, whatever else it says, and, with the liability rules in force, no remedy
+  and £0.
 - Where an undisclosed discretionary arrangement is among them, showing no loss changes
   nothing. Otherwise it removes the loss.
 - The remedy is commission repayment exactly when the high commission arrangement was
@@ -392,6 +393,17 @@ them written out.
     at 50% and 22.5%. The commission repayment remedy needs "a high commission arrangement
     that was also a very high commission arrangement", so under this switch it needs 55%
     and 26%.
+13. **A rebuttal for some failures and not others.** CONRED 5.3.15R lets the presumption of
+    unfairness be rebutted only "if a condition for rebuttal applies in relation to each of
+    those failures". Where a condition applies to some failures and not to others, enter
+    `unfairness_rebuttal_shown` as false: the relationship is unfair. Every undisclosed
+    arrangement then still counts, both for the commission repayment remedy (5.4.3R) and for
+    shutting out the loss rebuttal (5.3.22R(4)), including one whose failure a condition
+    explains. 5.4.3R asks for an unfair relationship "arising from a failure to provide
+    adequate disclosure" of both arrangements, and another reading would leave out a failure
+    a condition explains. Under that reading, a very high commission beside a tie whose
+    failure is explained, with no discretionary arrangement, would get the hybrid remedy,
+    where this rule gives commission repayment.
 
 ## What is left out
 
@@ -556,7 +568,7 @@ python3 mutation_check.py rules/motor_finance_redress
 
 Run from the top of the library. The mistakes are listed in [`mistakes.py`](mistakes.py).
 
-Puts 74 deliberate mistakes into copies of the model. They include some that are easy to
+Puts 77 deliberate mistakes into copies of the model. They include some that are easy to
 make in building a calculator for the scheme:
 - the 90% cap applied to a commission repayment case;
 - a leap year counted as 365 days;
@@ -566,13 +578,14 @@ make in building a calculator for the scheme:
 - the rebuttal of unfairness ignored, or allowed only where one arrangement was undisclosed;
 - D or cap 2 worked out from the wrong pair of payments, and cap 3 without the credit taken
   off;
-- interest counted on the last day of a span instead of the first.
+- interest counted on the last day of a span instead of the first;
+- the interest, or the monthly payment, rounded down in place of half up.
 
 The others move each date of the schemes by a day, each threshold by a little, each figure
 of the tables by one step, and the rounding of each figure the wrong way. They also break
 the interest, the payment and the remedy in the ways a hand-written calculator might.
 
-All 74 are refused by the proofs **and** change at least one worked example.
+All 77 are refused by the proofs **and** change at least one worked example.
 Refused means a proof as written no longer checks against the changed model, at a place
 the checker names. Each mistake also names the claim it is said to make false, and the
 check shows that this claim's proof, checked on its own with only the proofs it rests on,
