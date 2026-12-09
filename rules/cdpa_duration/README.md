@@ -297,16 +297,20 @@ invented works.
 ## Does the check catch mistakes?
 
 ```bash
-python3 mutation_check.py
+python3 mutation_check.py rules/cdpa_duration
 ```
+
+Run from the top of the library. The mistakes are listed in [`mistakes.py`](mistakes.py).
 
 This puts fifteen deliberate errors into copies of the model, among them 69 years for 70,
 the first joint author to die instead of the last, a UK co-author ignored, a foreign
 term longer than ours and a recorded death that no longer holds the term up. It passes
 only if the proof check refuses every one and each also changes at least one worked
-example (3 s; 15 of 15 on 9 December 2026). This tests the
-laws, not the reading: a mistake of interpretation written into both the model and the
-laws passes.
+example (15 of 15 on 9 December 2026). Each mistake also names the claim it is said to make false, and the check shows that
+this claim's proof, checked on its own with only the proofs it rests on, is refused. That
+shows the proof written for the claim no longer checks; that the claim is false, and not
+only that its proof stopped fitting, is still a person's reading. This tests the laws, not the
+reading: a mistake of interpretation written into both the model and the laws passes.
 
 ## Files
 
@@ -317,7 +321,7 @@ laws passes.
 | `PROOF.bend`, `NAT.bend` | The proofs and the arithmetic they need. No `@unsafe`. | 1603 |
 | `cdpa_duration.mjs`, `.sha256`, `build.sh` | The JavaScript module built from `MODEL.bend`, its pinned hashes, and the rebuild command. | |
 | `run_model.mjs`, `examples.json`, `test_model.py` | Runner, worked examples, and the test that runs them. | |
-| `mutation_check.py` | The deliberate-errors check. | 143 |
+| `mistakes.py` | The planted mistakes, which the library's `mutation_check.py` runs. | 70 |
 
 Built with bend 2.0.40, Lean 4.34.0 and Node 26.
 

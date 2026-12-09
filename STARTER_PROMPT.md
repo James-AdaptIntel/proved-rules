@@ -66,9 +66,11 @@ Work in this order, and stop after step 1 for me to read it.
    `rules/cdpa_duration/`. Also write `rule.json`, describing the inputs and the answer, the
    status, the sources with links and the dates, as in `rules/cdpa_duration/rule.json`.
 
-6. **Planted mistakes.** Write `mutation_check.py` with at least 10 deliberate errors in
-   the rule (a number off by one, a condition swapped, a clause dropped). Each must be
-   refused by the proofs and must change at least one worked example. If one gets through,
+6. **Planted mistakes.** Write `mistakes.py` with at least 10 deliberate errors in the
+   rule (a number off by one, a condition swapped, a clause dropped), each naming the claim
+   in `LAWS.bend` it should make false, in the shape of `rules/cdpa_duration/mistakes.py`.
+   `python3 mutation_check.py rules/<name>` must show each refused by the proofs, refused
+   at the claim it names, and changing at least one worked example. If one gets through,
    add the claim or example that is missing; do not delete the mistake.
 
 7. **Build and check.** Write `build.sh`, run it, then run this from the top of the

@@ -24,7 +24,7 @@ SPEC.loader.exec_module(check)
 # Every rule in the library, so that a new rule's planted-mistakes check is tested too.
 RULE_NAMES = sorted(
     folder.name for folder in (ROOT / "rules").iterdir()
-    if (folder / "mutation_check.py").is_file()
+    if (folder / "mistakes.py").is_file()
 )
 
 
@@ -359,7 +359,7 @@ def make_front_page(tmp_path, monkeypatch, laws_text, cases, row_text=None, plan
     rule.mkdir(parents=True)
     (rule / "LAWS.bend").write_text(laws_text)
     (rule / "examples.json").write_text(json.dumps({"cases": [{"case": n} for n in range(cases)]}))
-    (rule / "mutation_check.py").write_text(f"MUTANTS = {list(range(planted))!r}\n")
+    (rule / "mistakes.py").write_text(f"MUTANTS = {list(range(planted))!r}\n")
     if row_text is None:
         general, single = check.claim_counts(laws_text)
         row_text = (f"{general + single} claims: {check.claims_text(general, single)}; {cases} worked examples, "
@@ -543,22 +543,46 @@ def test_run_reports_a_passing_command_with_its_output(tmp_path):
 
 # ---- the planted-mistakes checks ---------------------------------------------------------
 
+MSPEC = importlib.util.spec_from_file_location("mutation_check", ROOT / "mutation_check.py")
+mutation_check = importlib.util.module_from_spec(MSPEC)
+sys.modules["mutation_check"] = mutation_check
+MSPEC.loader.exec_module(mutation_check)
 
-def load_mutation_check(rule):
-    path = ROOT / "rules" / rule / "mutation_check.py"
-    name = f"mutation_check_{rule}"
-    spec = importlib.util.spec_from_file_location(name, path)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
-    return module
+
+def done(code, out="", err=""):
+    return subprocess.CompletedProcess([], code, out, err)
+
+
+FAILED_AT = "SOME PROOFS FAIL\nError:\n- expected : x\nLocation: {}\n12 | def ..."
+
+
+def test_mutation_check_refuses_to_pass_with_nothing_planted(capsys):
+    assert mutation_check.check(ROOT / "rules" / RULE_NAMES[0], [], lambda answer: answer) == 1
+    assert "nothing was shown" in capsys.readouterr().out
+
+
+def test_every_rule_keeps_only_its_list_and_no_runner_of_its_own():
+    for rule in RULE_NAMES:
+        assert not (ROOT / "rules" / rule / "mutation_check.py").exists(), rule
 
 
 @pytest.mark.parametrize("rule", RULE_NAMES)
-def test_mutation_check_refuses_to_pass_with_nothing_planted(rule, monkeypatch):
-    module = load_mutation_check(rule)
-    monkeypatch.setattr(module, "MUTANTS", [])
-    assert module.main() == 1
+def test_each_planted_mistake_names_a_claim_and_fits_the_model(rule):
+    # Each mistake has a name, text found once in MODEL.bend, its replacement, and a claim of
+    # LAWS.bend whose proof the check then shows to be refused. Names are not repeated.
+    folder = ROOT / "rules" / rule
+    model = (folder / "MODEL.bend").read_text()
+    claims = mutation_check.claims(folder)
+    mutants = mutation_check.load(folder).MUTANTS
+    assert mutants
+    for mutant in mutants:
+        assert len(mutant) == 4, mutant[0]
+        name, old, new, claim = mutant
+        assert model.count(old) == 1, name
+        assert old != new, name
+        assert claim in claims, name
+    names = [mutant[0] for mutant in mutants]
+    assert len(names) == len(set(names))
 
 
 @pytest.mark.parametrize("rule", RULE_NAMES)
@@ -567,7 +591,7 @@ def test_no_planted_mistake_holds_a_large_number(rule):
     # model took it to the edge of its call stack: refused on most runs, and on a few an
     # overflow with no verdict. Numbers in what is planted are kept well below that: a year
     # is allowed, a sum in pence of 3000 or more is not.
-    for mutant in load_mutation_check(rule).MUTANTS:
+    for mutant in mutation_check.load(ROOT / "rules" / rule).MUTANTS:
         name, planted = mutant[0], mutant[2]
         numbers = [int(digits) for digits in re.findall(r"(\d+)n\b", planted)]
         assert all(number < 3000 for number in numbers), name
@@ -583,23 +607,135 @@ def test_no_model_claim_or_proof_holds_a_number_above_5000(rule):
         assert all(number <= 5000 for number in numbers), path.name
 
 
-@pytest.mark.parametrize("rule", RULE_NAMES)
-def test_mutation_check_calls_a_clean_run_passed(rule):
-    module = load_mutation_check(rule)
-    clean = subprocess.CompletedProcess([], 0, "ALL PROOFS CHECK\n", "")
-    assert module._not_refused(clean) == "PASSED"
+def test_mutation_check_calls_a_clean_run_passed():
+    assert mutation_check.not_refused(done(0, "ALL PROOFS CHECK\n")) == "PASSED"
 
 
-@pytest.mark.parametrize("rule", RULE_NAMES)
-def test_mutation_check_reports_a_run_that_broke(rule):
-    module = load_mutation_check(rule)
-    killed = module._not_refused(subprocess.CompletedProcess([], -9, "", ""))
+def test_mutation_check_reports_a_run_that_broke():
+    killed = mutation_check.not_refused(done(-9))
     assert killed.startswith("NEITHER REFUSED NOR PASSED")
     assert "-9" in killed
-    errored = module._not_refused(subprocess.CompletedProcess([], 1, "", "Error: something broke\n"))
+    errored = mutation_check.not_refused(done(1, "", "Error: something broke\n"))
     assert errored.startswith("NEITHER REFUSED NOR PASSED")
     assert "1" in errored
     assert "Error: something broke" in errored
-    quiet = module._not_refused(subprocess.CompletedProcess([], 0, "no all-clear here\n", ""))
+    quiet = mutation_check.not_refused(done(0, "no all-clear here\n"))
     assert quiet.startswith("NEITHER REFUSED NOR PASSED")
     assert "0" in quiet
+
+
+def test_refused_needs_every_sign():
+    assert mutation_check.refused(done(1, "", FAILED_AT.format("Laws.a")))
+    # A crash, an all-clear, a clean exit or no place named is not a refusal.
+    assert not mutation_check.refused(done(1, "", "Maximum call stack size exceeded"))
+    assert not mutation_check.refused(done(1, "ALL PROOFS CHECK\n", FAILED_AT.format("Laws.a")))
+    assert not mutation_check.refused(done(0, "", FAILED_AT.format("Laws.a")))
+    assert not mutation_check.refused(done(1, "", "SOME PROOFS FAIL\nError: 3 TODOs found.\n"))
+
+
+def test_refused_at_looks_at_the_first_place_named():
+    assert mutation_check.refused_at(done(1, "", FAILED_AT.format("Laws.a")), "a")
+    assert not mutation_check.refused_at(done(1, "", FAILED_AT.format("Laws.b")), "a")
+    assert not mutation_check.refused_at(done(1, "", FAILED_AT.format("Laws.ab")), "a")
+
+
+def test_a_proof_left_alone_holds_only_when_bend_names_no_place():
+    todos = "SOME PROOFS FAIL\nError: 61 TODOs found.\nThe code is incomplete\n"
+    assert mutation_check.holds_alone(done(1, "", todos))
+    assert not mutation_check.holds_alone(done(1, "", FAILED_AT.format("Laws.a") + todos))
+    assert not mutation_check.holds_alone(done(1, "", "Maximum call stack size exceeded"))
+    assert not mutation_check.holds_alone(done(0, "ALL PROOFS CHECK\n"))
+
+
+PROOFS = """import Base
+import ./LAWS.bend as Laws
+
+# A helper claim, used by the proof of b.
+law step:
+  for x: Nat
+  {x == x : Nat}
+
+def step(x):
+  {==}
+
+def twice(x: Nat) -> Nat:
+  Nat.add(x, x)
+
+# The proof of a.
+def Laws.a(x):
+  {==}
+
+def Laws.b(x):
+  step(x)
+
+def Laws.c(x):
+  Laws.b(x)
+"""
+
+
+def names_kept(text):
+    return [mutation_check.proof_name(block) for block in mutation_check.blocks(text)
+            if mutation_check.proof_name(block)]
+
+
+def test_alone_keeps_one_proof_and_the_definitions_that_are_not_proofs():
+    kept = mutation_check.alone(PROOFS, "a")
+    assert names_kept(kept) == ["twice", "Laws.a"]
+    assert "law step:" in kept  # the helper claim is still stated, and left open
+    assert "# The proof of a." in kept
+
+
+def test_alone_keeps_the_proofs_a_proof_rests_on_in_turn():
+    assert names_kept(mutation_check.alone(PROOFS, "c")) == ["step", "twice", "Laws.b", "Laws.c"]
+    assert mutation_check.uses(PROOFS, "c") == {"step", "Laws.b", "Laws.c"}
+    assert mutation_check.uses(PROOFS, "a") == {"Laws.a"}
+
+
+def test_a_lemma_written_as_a_typed_def_is_traced_through():
+    # A lemma can be a def written with its type. A proof that uses it rests on it, and on
+    # whatever proofs of stated claims the lemma uses in turn, which must be kept.
+    text = PROOFS + """
+def lemma(x: Nat) -> {x == x : Nat}:
+  step(x)
+
+def Laws.d(x):
+  lemma(x)
+"""
+    assert mutation_check.uses(text, "d") == {"Laws.d", "lemma", "step"}
+    assert "step" in names_kept(mutation_check.alone(text, "d"))
+    assert "Laws.b" not in names_kept(mutation_check.alone(text, "d"))
+
+
+def test_alone_refuses_a_claim_with_no_proof():
+    with pytest.raises(RuntimeError):
+        mutation_check.alone(PROOFS, "d")
+
+
+def test_refused_for_counts_a_place_the_proof_rests_on_and_no_other():
+    assert mutation_check.refused_for(done(1, "", FAILED_AT.format("step")), PROOFS, "c")
+    assert mutation_check.refused_for(done(1, "", FAILED_AT.format("Laws.c")), PROOFS, "c")
+    assert not mutation_check.refused_for(done(1, "", FAILED_AT.format("Laws.a")), PROOFS, "c")
+
+
+def test_a_mistake_without_a_claim_is_not_planted(tmp_path):
+    (tmp_path / "MODEL.bend").write_text("def f() -> Nat:\n  1n\n")
+    (tmp_path / "LAWS.bend").write_text("law a:\n  {1n == 1n : Nat}\n")
+    with pytest.raises(RuntimeError, match="name one claim"):
+        mutation_check.plant(tmp_path, ("one for two", "1n", "2n"))
+    with pytest.raises(RuntimeError, match="no claim called b"):
+        mutation_check.plant(tmp_path, ("one for two", "1n", "2n", "b"))
+    with pytest.raises(RuntimeError, match="not in MODEL.bend once"):
+        mutation_check.plant(tmp_path, ("three for two", "3n", "2n", "a"))
+
+
+def test_neighbours_are_the_rules_a_rule_imports():
+    chaps = ROOT / "rules" / "chaps_scam_reimbursement"
+    assert mutation_check.neighbours(chaps) == {"app_scam_reimbursement"}
+    assert mutation_check.neighbours(ROOT / "rules" / "cdpa_duration") == set()
+
+
+def test_expected_answers_come_from_expect_or_from_the_answer_keys():
+    cdpa = mutation_check.expected(ROOT / "rules" / "cdpa_duration")
+    assert all(set(want) == {"expires_end_of"} for want in cdpa)
+    chaps = mutation_check.expected(ROOT / "rules" / "chaps_scam_reimbursement")
+    assert all(want and "claimed_pence" in want for want in chaps)

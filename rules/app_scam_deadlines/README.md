@@ -338,8 +338,10 @@ notified on Monday 22 December 2025 by Wednesday 31 December 2025.
 ## Does the check catch mistakes?
 
 ```bash
-python3 mutation_check.py
+python3 mutation_check.py rules/app_scam_deadlines
 ```
+
+Run from the top of the library. The mistakes are listed in [`mistakes.py`](mistakes.py).
 
 Puts 35 deliberate mistakes into copies of the model (February given 28 days every year,
 every fourth year a leap year, a leap year moving the day of the week on by one day,
@@ -350,9 +352,10 @@ business days for five, 34 for 35, the fifth counted day looked for past the 35t
 business day, the later of the two limits taken, the last day of a time limit counted as
 late, and so on). All 35 are refused by the proofs **and** change at least one worked
 example. Refused means a proof as written no longer checks against the changed model, at
-a place the checker names. On its own that
-could mean only that a proof's wording stopped fitting, so each mistake in the list also
-names a claim it makes false; that naming is a person's reading, not a machine's. This
+a place the checker names. Each mistake also names the claim it is said to make false, and the check shows that
+this claim's proof, checked on its own with only the proofs it rests on, is refused. That
+shows the proof written for the claim no longer checks; that the claim is false, and not
+only that its proof stopped fitting, is still a person's reading. This
 tests the claims and examples against the model, not the reading of the rules.
 
 [`test_model.py`](test_model.py) works every answer out again in Python with that
@@ -376,7 +379,7 @@ runner refuses what it should.
 | `rule.json` | What the rule answers, its sources and what it leaves out, for programs to read |
 | `sources.json` | The day each source was read and its SHA-256 |
 | `examples.json` | Hand-worked cases |
-| `test_model.py`, `mutation_check.py`, `build.sh` | The tests; the mistake check; rebuild |
+| `test_model.py`, `mistakes.py`, `build.sh` | The tests; the planted mistakes, which the library's `mutation_check.py` runs; rebuild |
 | [`reviews/`](reviews/) | An outside review of the rule against its sources and an audit of the code, with what was done about each finding |
 
 ## Challenges

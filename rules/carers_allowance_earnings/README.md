@@ -319,14 +319,18 @@ boundaries, the review's cases and each reading above. A few, at £204 and £86.
 ## Does the check catch mistakes?
 
 ```bash
-python3 mutation_check.py
+python3 mutation_check.py rules/carers_allowance_earnings
 ```
+
+Run from the top of the library. The mistakes are listed in [`mistakes.py`](mistakes.py).
 
 Puts 34 deliberate mistakes into copies of the model (a month as four weeks, averaging
 without the gateway, a bonus sharing weeks with salary, and so on). All 34 are refused by
-the proofs **and** change at least one worked example. It takes about two and a half
-minutes. This tests the claims and examples against the model, not the reading of the
-regulations.
+the proofs **and** change at least one worked example. Each mistake also names the claim it is said to make false, and the check shows that
+this claim's proof, checked on its own with only the proofs it rests on, is refused. That
+shows the proof written for the claim no longer checks; that the claim is false, and not
+only that its proof stopped fitting, is still a person's reading. This tests the
+claims and examples against the model, not the reading of the regulations.
 
 One piece has no general proof: that adding two weekly fractions is exact. The sum is put
 over the smallest number both periods divide, which keeps the figures small enough to
@@ -345,7 +349,7 @@ periods, against Python's exact fractions.
 | `carers_allowance_earnings.mjs` (+ `.sha256`) | The model as JavaScript, built by `bend`, tied to its source by hash |
 | `run_model.mjs` | The input and output shape above |
 | `examples.json` | Hand-worked cases |
-| `mutation_check.py`, `build.sh` | The mistake check; rebuild |
+| `mistakes.py`, `build.sh` | The planted mistakes, which the library's `mutation_check.py` runs; rebuild |
 | [`reviews/design/`](reviews/design/) | An outside review of the design, made before it was built |
 | [`reviews/code/`](reviews/code/) | An outside review of the code and claims. Taken: the findings on disregarded weeks, partial cycles, the limit used for a one-off, claims shown as general that were not, care charges, the guide's date and unstated behaviours. Not taken: advice for a public calculator (for whoever builds one). `reviews/README.md` goes through all eleven |
 | [`reviews/README.md`](reviews/README.md) | Also what was done with the four findings of a later review of all five rules: adding weekly amounts, two overlapping regular payments, the gateway's exact comparison and the week of a limit change |

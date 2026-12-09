@@ -1,9 +1,9 @@
 # How to add a rule
 
 This library holds UK rules written as small programs, with statements about each one
-proved by machine. Three rules are here already. This page is how to add the next
-rule, whether it is law or not: a benefit regulation, a compensation scheme, a planning
-limit, a pay calculation, a published policy.
+proved by machine. The rules already here are listed on the [front page](README.md). This
+page is how to add the next rule, whether it is law or not: a benefit regulation, a
+compensation scheme, a planning limit, a pay calculation, a published policy.
 
 You do not need to be a specialist in proofs. The checker refuses logic that does not
 hold. What it cannot do is tell you whether you have read the words correctly, so most of
@@ -25,7 +25,7 @@ Each rule is one folder under `rules/`, named in lower case with underscores, ho
 | `rule.json` | The rule described for programs and AI assistants: the question, the inputs and answer, status, sources and dates |
 | `run_model.mjs` | A small wrapper that passes JSON to the built module and returns its answer, and exports `run(facts)` |
 | `test_model.py` | Runs the worked examples through the built module |
-| `mutation_check.py` | Deliberate mistakes, each of which the proofs and the examples must catch |
+| `mistakes.py` | Deliberate mistakes, each naming the claim it breaks, which the proofs and the examples must catch |
 | `build.sh` | Builds `<name>.mjs` from `MODEL.bend` and records its hash |
 | `<name>.mjs`, `<name>.mjs.sha256` | The built module and the hashes that tie it to its source |
 | `reviews/` | What a second model was asked, what it said, and what you did about each finding |
@@ -164,10 +164,33 @@ passes, the rule is a tool for assistants with no other change: `index.mjs` and
 
 ### 7. Plant mistakes
 
-`mutation_check.py` holds a list of deliberate errors: a number off by one, a condition
-swapped, a clause dropped. It applies each to a copy of your rule. Every one must be
-refused by `bend PROOF.bend` **and** must change at least one worked example. If a planted
-mistake gets through, you are missing a claim or an example. Add it.
+`mistakes.py` holds a list of deliberate errors, `MUTANTS`: a number off by one, a condition
+swapped, a clause dropped. Each gives a name, the text of `MODEL.bend` it replaces, what
+goes in its place, and the claim in `LAWS.bend` it should make false. Copy the shape from
+an existing rule. The library's one runner applies each to a copy of your rule:
+
+```bash
+python3 mutation_check.py rules/your_rule
+```
+
+A mistake is caught only if `bend PROOF.bend` refuses it, the claim it names is refused on
+its own, and at least one worked example changes. bend stops at the first proof that
+fails, so "refused on its own" is checked separately: the runner keeps only the named
+claim's proof and the proofs it rests on, leaves every other claim open, and requires bend
+to name one of those as the place that fails. Each claim named must first hold that way on
+the rule as written. If a planted mistake gets through, you are missing a claim or an
+example. Add it.
+
+To find which claims a mistake breaks, run
+`python3 mutation_check.py rules/your_rule --suggest`. It lists, for each mistake, every
+claim whose proof it breaks on its own; name the one that says what the mistake gets
+wrong. A refused proof shows that the proof no longer checks, not that the claim is false:
+a change to a number can break the proof of a claim it leaves true. That the claim you name
+is false is your reading, and the page should say so.
+
+If your rule's answer is not in the terms its worked examples use, give `mistakes.py` an
+`as_worked(answer)` function that turns one into the other, as the Carer's Allowance rule
+does.
 
 Keep the numbers you plant small. bend writes a number out one step at a time, and a planted
 `10000n` once took it to the edge of its call stack: refused on most runs, and on a few an
@@ -204,7 +227,7 @@ python3 check.py rules/your_rule
 
 `check.py` runs everything: the required files, that `rule.json` describes the rule and fits its worked examples, that nothing is `@unsafe`, both checkers,
 that the built module is the one your `MODEL.bend` produces, the worked examples and the
-planted mistakes, and then the tests for the library and the tool server. If you do not have Lean, add `--no-verdict`; the pull request will run
+planted mistakes (`mutation_check.py`), and then the tests for the library and the tool server. If you do not have Lean, add `--no-verdict`; the pull request will run
 the second checker for you.
 
 ### 10. Open a pull request
@@ -226,7 +249,7 @@ By opening a pull request you agree that your contribution is under the
 - The source is public, linked and quoted accurately.
 - Every choice of reading is listed, and what is left out is stated.
 - `python3 check.py rules/your_rule` passes, second checker included.
-- Each planted mistake is caught by the proofs and by an example.
+- Each planted mistake is caught by the proofs, at the claim it names, and by an example.
 - The review record is there, including the findings you rejected.
 - The page says plainly that it is not advice and decides no one's case.
 

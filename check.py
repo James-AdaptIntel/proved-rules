@@ -30,7 +30,7 @@ INSTALL = {
     "pytest": "python3 -m pip install pytest",
 }
 REQUIRED = ["README.md", "rule.json", "MODEL.bend", "LAWS.bend", "PROOF.bend", "examples.json",
-            "run_model.mjs", "mutation_check.py", "test_model.py", "build.sh", "challenges.json"]
+            "run_model.mjs", "mistakes.py", "test_model.py", "build.sh", "challenges.json"]
 OUTCOMES = ("changed", "held", "open")
 # The bend the committed modules were built with (each build.sh says the same).
 BUILT_WITH = "2.0.40"
@@ -170,8 +170,8 @@ def claims_text(general: int, cases: int) -> str:
 
 
 def planted_mistakes(rule: Path) -> int:
-    # How many mistakes the rule's mutation_check.py plants: the length of its MUTANTS list.
-    spec = importlib.util.spec_from_file_location(f"{rule.name}_mutation_check", rule / "mutation_check.py")
+    # How many mistakes the rule's mistakes.py plants: the length of its MUTANTS list.
+    spec = importlib.util.spec_from_file_location(f"{rule.name}_mistakes", rule / "mistakes.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return len(module.MUTANTS)
@@ -256,7 +256,8 @@ def steps(rule: Path, verdict: bool) -> list[tuple[str, object]]:
         ("built module is the one MODEL.bend produces", lambda: module_is_current(rule)),
         ("worked examples (pytest)",
          lambda: run([py, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(rule)], rule)),
-        ("planted mistakes are all caught", lambda: run([py, "mutation_check.py"], rule)),
+        ("planted mistakes are all caught",
+         lambda: run([py, str(ROOT / "mutation_check.py"), str(rule)], ROOT)),
         ("challenge record", lambda: challenge_record(rule)),
         ("front page counts", lambda: front_page_counts(rule)),
     ]

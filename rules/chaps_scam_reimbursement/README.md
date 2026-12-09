@@ -361,17 +361,20 @@ On the first of these, £19,899.99 recovered is refused: it is less than what wa
 ## Does the check catch mistakes?
 
 ```bash
-python3 mutation_check.py
+python3 mutation_check.py rules/chaps_scam_reimbursement
 ```
+
+Run from the top of the library. The mistakes are listed in [`mistakes.py`](mistakes.py).
 
 Puts 20 deliberate mistakes into copies of this rule's layer (vulnerability at a payment
 left to save it, the exception looked for after the findings are set aside, an excess
 taken where it is barred, a linked claim given the whole maximum again, the victim given
 all that is recovered, and so on). All 20 are refused by the proofs **and** change at
 least one worked example. Refused means a proof as written no longer checks against the
-changed model, at a place the checker names. On its own that could mean only that a
-proof's wording stopped fitting, so each mistake in the list also names a claim it makes
-false; that naming is a person's reading, not a machine's. Mistakes in the shared
+changed model, at a place the checker names. Each mistake also names the claim it is said to make false, and the check shows that
+this claim's proof, checked on its own with only the proofs it rests on, is refused. That
+shows the proof written for the claim no longer checks; that the claim is false, and not
+only that its proof stopped fitting, is still a person's reading. Mistakes in the shared
 arithmetic are planted and caught in the Faster Payments folder's own check, not here.
 This tests the claims and examples against the model, not the reading of the rules.
 
@@ -401,7 +404,7 @@ claims above say; and checks the refusals.
 | `rule.json` | What the rule answers, its sources, the figures on file and what it leaves out, for programs to read |
 | `sources.json` | The day each source was read and its SHA-256 |
 | `examples.json` | Hand-worked cases |
-| `test_model.py`, `mutation_check.py`, `build.sh` | The tests; the mistake check; rebuild |
+| `test_model.py`, `mistakes.py`, `build.sh` | The tests; the planted mistakes, which the library's `mutation_check.py` runs; rebuild |
 | [`reviews/`](reviews/) | An outside review of the rule against its sources and an audit of the code, with what was done about each finding |
 
 ## Challenges

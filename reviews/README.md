@@ -85,7 +85,9 @@ that fails and names it. For the 119 planted mistakes of the three payment rules
 recorded where that was: for 63 it is the claim the mistake names; for 56 another claim or
 a helper proof fails first, so the run does not show whether the named claim would fail
 too. Each rule's page already says that the naming is a person's reading, checked only to
-the extent that the claim exists. The mistake in the failed run is one of the 63.
+the extent that the claim exists. The mistake in the failed run is one of the 63. Since then the check shows it for
+every planted mistake of every rule: see
+[One runner for the planted mistakes](#one-runner-for-the-planted-mistakes) below.
 
 ### What was done with each finding
 
@@ -99,7 +101,9 @@ the extent that the claim exists. The mistake in the failed run is one of the 63
    both is still refused under the stricter test: 12 of 12 and 31 of 31. Not taken: one
    shared runner for all five rules. The five differ in how they copy the folder and build
    the facts, and folding them into one is a piece of work of its own. Still true of the two
-   oldest rules: their planted mistakes do not each name the claim they make false.
+   oldest rules at the time: their planted mistakes did not each name the claim they make
+   false. Both are done since: see
+   [One runner for the planted mistakes](#one-runner-for-the-planted-mistakes) below.
 3. **The step on the built module checked two lines of the recorded hashes and ignored the
    rest.** Right, with a narrower effect than the reviewer gave it. The CHAPS rule is built
    over the Faster Payments model and records that model's hash too. A change to that model
@@ -277,3 +281,66 @@ Noted. Nothing in the repository changes for it. The front page already says tha
 the rules has been reviewed by a specialist and what that review would be, and every rule
 page lists its readings for that purpose. Whether to do this before the next rule is for
 the authors to decide.
+
+## One runner for the planted mistakes
+
+9 December 2026. Two things left open above, done together because they change the same
+files.
+
+**One runner.** Each rule had its own copy of the planted-mistakes check, five in all. There
+is now one, [`mutation_check.py`](../mutation_check.py) at the top of the library. Each rule
+keeps only its list, in `rules/<rule>/mistakes.py`, and, for the Carer's Allowance rule,
+the one function that turns its answer into the terms its worked examples use. The runner
+builds the facts for the worked examples the way the rest of the library does
+([`lib/examples.mjs`](../lib/examples.mjs)), copies any neighbouring rule a rule imports,
+and judges a run of the proofs as before: refused means a non-zero exit, no all-clear on
+standard output, and SOME PROOFS FAIL with a `Location:` line on standard error; a run that
+is neither refused nor passed is reported with its exit code and the tool's first lines and
+fails the check; an empty list fails; and each mistake must change a worked example. One
+difference: a worked example that the changed rule refuses outright counts as changed, as
+it did in the three payment rules' checks and not in the two oldest.
+
+**The claim each mistake breaks, shown.** bend stops at the first proof that fails, so a
+refusal of the whole proofs file does not show which claim a mistake breaks. Every planted
+mistake in every rule now names a claim, and the runner checks that claim's proof on its
+own: in a copy of `PROOF.bend` that keeps only that proof and the proofs it rests on (bend
+lets a proof use only a claim whose own proof is there), with every other claim left open,
+bend must name that proof, or one it rests on, as the place that fails. Before any mistake
+is tried, each claim named is checked the same way on the rule as written and must hold, so
+that a refusal is the mistake's doing.
+
+All 170 planted mistakes are caught this way. For each, the claim it names is shown to fail
+on its own: for 144 bend names that claim's own proof, and for 26 a proof that claim's proof
+rests on, and the runner's output says which. In the runs that check the whole proofs file,
+bend stopped first at the named claim for 83 of the 170; for the other 87, it was another
+claim or a helper that happened to come first.
+
+| Rule | Planted mistakes | At the claim's own proof | At a proof it rests on | Claims named |
+|---|---|---|---|---|
+| `cdpa_duration` | 15 | 10 | 5 | 13 |
+| `carers_allowance_earnings` | 34 | 27 | 7 | 30 |
+| `app_scam_reimbursement` | 66 | 56 | 10 | 59 |
+| `chaps_scam_reimbursement` | 20 | 20 | 0 | 16 |
+| `app_scam_deadlines` | 35 | 31 | 4 | 26 |
+
+The two oldest rules had no claim named for any mistake. Their 49 mistakes now each name
+one, chosen from the claims each mistake breaks on its own (below). In the three payment
+rules no name had to change: each mistake already named a claim whose proof it breaks on
+its own, including the 56 that the count above found failing first somewhere else.
+
+**What this shows, and what it does not.** It shows that the proof written for the named
+claim no longer checks once the mistake is planted. It does not show that the claim has
+become false: a proof can stop fitting a changed model while the claim it proves stays
+true. The runs show this happening. Checked one by one, "69 years for 70" breaks the proofs
+of 15 of the copyright rule's 34 claims. One of them says that copyright never runs past
+the end of the 70th year after the last known author's death
+(`no_later_than_the_last_known_death`), which stays true with 69 years. That the named
+claim is the one the mistake makes false is a person's reading, and the rule pages say so.
+`python3 mutation_check.py rules/<rule> --suggest` lists, for each mistake, every claim
+whose proof it breaks on its own, which is how the claims for the two oldest rules were
+chosen.
+
+Showing that a claim is false would take a counterexample: facts for which the changed
+rule and the claim disagree. For a claim about a single case whose proof is only that both
+sides compute to the same thing, a refusal already is one. For a claim that holds in every
+case it would mean recording, for each mistake, the facts that break it. That is not done.

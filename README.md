@@ -255,7 +255,9 @@ before it is merged.
 4. **Planted mistakes.** `mutation_check.py` puts deliberate errors into copies of the
    rule: 69 years for 70, a month taken as four weeks, averaging without the conditions
    the regulation sets, an excess taken before the maximum. Every one must be refused by
-   the proofs and must change at least one worked example. All 170 are.
+   the proofs, must break the proof of the claim it names when that proof is checked on
+   its own, and must change at least one worked example. All 170 are. That the named claim
+   is false, and not only that its proof no longer checks, is a person's reading.
 5. **An outside review.** A second model, from a different maker, read each rule against
    its source and looked for where the two part. Its findings, including the ones that were
    right, are in each rule's `reviews/` folder with what was done about each.
