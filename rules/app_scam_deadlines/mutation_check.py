@@ -291,6 +291,20 @@ def _wrong_examples(folder: Path) -> int:
     return sum(_changed(result, case["expect"]) for result, case in pairs)
 
 
+def _not_refused(proofs: subprocess.CompletedProcess[str]) -> str:
+    """How a proofs run that was not a refusal ended. Only a run that finished cleanly and
+    printed that every proof checks is called PASSED; anything else is a run that broke,
+    reported with what the tool said so that it can be looked into."""
+    if proofs.returncode == 0 and "ALL PROOFS CHECK" in proofs.stdout:
+        return "PASSED"
+    lines = (proofs.stderr or proofs.stdout).splitlines()[:6]
+    said = " | ".join(line.strip() for line in lines if line.strip())[:600]
+    return (
+        f"NEITHER REFUSED NOR PASSED (the run ended with code {proofs.returncode}"
+        f" and said: {said or 'nothing'})"
+    )
+
+
 def _check(
     number: int, mutant: tuple[str, str, str, str], scratch: Path
 ) -> tuple[bool, str]:
@@ -326,7 +340,7 @@ def _check(
     )
     wrong = _wrong_examples(folder)
     shutil.rmtree(folder.parent, ignore_errors=True)
-    verdict = "refused" if refused else "PASSED"
+    verdict = "refused" if refused else _not_refused(proofs)
     return (
         refused and wrong > 0,
         f"{name}: proofs {verdict}, {wrong} worked examples changed",
