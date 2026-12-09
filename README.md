@@ -367,6 +367,10 @@ files unchanged from a commit that passed the checks. They load as plain modules
 build step. A bundler has not been tried, and would have to be told to leave `node:fs` and
 `node:url` alone: each rule's wrapper asks for them only when run from the command line.
 
+```js
+import { run } from './uk-proved-rules/browser.mjs';
+```
+
 ### How fast they run
 
 `node benchmark.mjs` times the first two rules on your machine. On an Apple M2 desktop it put a
