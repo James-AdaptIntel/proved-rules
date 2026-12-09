@@ -361,7 +361,9 @@ path. `list()` gives the rule names and `describe(name)` gives a rule's `rule.js
 
 In a browser, import the same `list`, `describe` and `run` from `browser.mjs`, which is
 generated from each rule's `rule.json` and is where the package's `browser` condition
-points. It checks the facts and the answer the same way and returns the same thing. One
+points. It checks the facts and the answer the same way and returns the same thing. It
+loads a rule's code only when that rule is first run, and only once the facts fit, so a page
+that runs one rule downloads that rule and nothing of the others. One
 check is missing there: `index.mjs` hashes each built module before running it and refuses
 one that has been changed, and a page cannot do that to a file it has been served, so in a
 browser `module_sha256` is the hash recorded when `browser.mjs` was generated. Serve the

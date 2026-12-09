@@ -8,6 +8,10 @@
 //   import { list, describe, run } from './browser.mjs';
 //   const result = await run('cdpa_duration', facts);
 //
+// A rule's code is loaded the first time that rule is run, and only once its facts fit its
+// input description, so a page that runs one rule downloads only that rule. list() and
+// describe() need no rule's code: the descriptions are written into this file.
+//
 // What it checks, as index.mjs does: the facts against the rule's input description
 // (RuleInputError if they do not fit), the answer against its output description, and the
 // review date. Every answer carries the rule's status, caution, sources and review date.
@@ -20,18 +24,20 @@
 // files unchanged from a commit that passed check.py, which holds this file to the rule
 // descriptions and each built module to its hash.
 //
-// Nothing this file imports needs Node. Each rule's run_model.mjs asks for node:fs and
+// Nothing this file loads needs Node. Each rule's run_model.mjs asks for node:fs and
 // node:url only in its command-line part, behind a test for process.argv that a browser
 // does not pass. Loaded as plain modules that part is never reached. A bundler that
 // follows every import it can see has to be told to leave those two alone.
 import { RuleInputError, answerFrom, dayOf, statusSentence } from './lib/envelope.mjs';
-import { run as app_scam_deadlines } from './rules/app_scam_deadlines/run_model.mjs';
-import { run as app_scam_reimbursement } from './rules/app_scam_reimbursement/run_model.mjs';
-import { run as carers_allowance_earnings } from './rules/carers_allowance_earnings/run_model.mjs';
-import { run as cdpa_duration } from './rules/cdpa_duration/run_model.mjs';
-import { run as chaps_scam_reimbursement } from './rules/chaps_scam_reimbursement/run_model.mjs';
 
-const ENTRIES = { app_scam_deadlines, app_scam_reimbursement, carers_allowance_earnings, cdpa_duration, chaps_scam_reimbursement };
+// What loads each rule's code when it is first run.
+const LOADS = {
+  app_scam_deadlines: () => import('./rules/app_scam_deadlines/run_model.mjs').then(module => module.run),
+  app_scam_reimbursement: () => import('./rules/app_scam_reimbursement/run_model.mjs').then(module => module.run),
+  carers_allowance_earnings: () => import('./rules/carers_allowance_earnings/run_model.mjs').then(module => module.run),
+  cdpa_duration: () => import('./rules/cdpa_duration/run_model.mjs').then(module => module.run),
+  chaps_scam_reimbursement: () => import('./rules/chaps_scam_reimbursement/run_model.mjs').then(module => module.run),
+};
 
 const RULES = {
   app_scam_deadlines: {
@@ -2037,5 +2043,5 @@ export function describe(name) {
 export async function run(name, facts, { today } = {}) {
   const now = dayOf(today);
   const rule = describe(name);
-  return answerFrom(name, rule, facts, now, () => ENTRIES[name]);
+  return answerFrom(name, rule, facts, now, LOADS[name]);
 }

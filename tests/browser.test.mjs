@@ -30,15 +30,25 @@ test('browser.mjs is the file lib/build_browser.mjs generates', () => {
     'run  node lib/build_browser.mjs  and commit browser.mjs');
 });
 
-// Every file browser.mjs loads: the files its import and export statements name, and
-// theirs in turn.
+// Every file browser.mjs can load: the files its import and export statements and its
+// import() calls name, and theirs in turn. An import() whose address is not written out
+// could load anything, so it is a finding.
 const loadedBy = start => {
   const files = [];
   const visit = file => {
     if (files.includes(file)) return;
     files.push(file);
     const text = readFileSync(file, 'utf8');
-    for (const [, specifier] of text.matchAll(/^\s*(?:import|export)\b[^'"\n]*?from\s*['"]([^'"]+)['"]/gm)) {
+    const code = text.split('\n').map(line => (line.trimStart().startsWith('//') ? '' : line)).join('\n');
+    const named = [
+      ...[...text.matchAll(/^\s*(?:import|export)\b[^'"\n]*?from\s*['"]([^'"]+)['"]/gm)].map(found => found[1]),
+      ...[...code.matchAll(/\bimport\s*\(\s*'(\.\.?\/[^']+)'\s*\)/g)].map(found => found[1]),
+    ];
+    for (const found of code.matchAll(/\bimport\s*\(\s*([^)]*)\)/g)) {
+      if (/^'node:[a-z_/]+'$/.test(found[1].trim())) continue;  // checked by the test below
+      assert.match(found[1].trim(), /^'\.\.?\/[^']+'$/, `${relative(root, file)} has import(${found[1]}), whose address is not written out`);
+    }
+    for (const specifier of named) {
       assert.match(specifier, /^\.\.?\//, `${relative(root, file)} imports ${specifier}, which is not a file beside it`);
       const target = resolve(dirname(file), specifier);
       assert.ok(target.startsWith(root) && existsSync(target), `${relative(root, file)} imports ${specifier}, which is not in the library`);
@@ -71,6 +81,46 @@ test('nothing browser.mjs loads imports a Node module', () => {
       assert.ok(allowed, `${relative(root, file)} uses ${found[0]} outside a command-line part`);
     }
   }
+});
+
+test('browser.mjs loads a rule only when it is run, and only once its facts fit', { skip: typeof nodeModule.registerHooks !== 'function' && 'this Node has no module.registerHooks' }, async () => {
+  const asked = (await workedExamples(`${root}rules/cdpa_duration/`))[0].facts;
+  const script = `
+    import { registerHooks } from 'node:module';
+    import { readFileSync, writeSync } from 'node:fs';
+    const asked = JSON.parse(readFileSync(0, 'utf8'));
+    const loaded = [];
+    registerHooks({
+      load(url, context, next) {
+        const at = url.indexOf('/rules/');
+        if (at !== -1) loaded.push(url.slice(at + 1));
+        return next(url, context);
+      },
+    });
+    const browser = await import(${JSON.stringify(new URL('../browser.mjs', import.meta.url).href)});
+    const seen = {};
+    seen.imported = [...loaded];
+    for (const name of browser.list()) browser.describe(name);
+    seen.described = [...loaded];
+    try { await browser.run('carers_allowance_earnings', { not_a_fact: 1 }); } catch {}
+    seen.refused = [...loaded];
+    await browser.run('cdpa_duration', asked, { today: ${JSON.stringify(TODAY)} });
+    seen.run = [...loaded];
+    await browser.run('cdpa_duration', asked, { today: ${JSON.stringify(TODAY)} });
+    seen.again = [...loaded];
+    await browser.run('chaps_scam_reimbursement', ${JSON.stringify((await workedExamples(`${root}rules/chaps_scam_reimbursement/`))[0].facts)}, { today: ${JSON.stringify(TODAY)} });
+    seen.chaps = [...loaded];
+    writeSync(1, JSON.stringify(seen));
+  `;
+  const seen = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', script],
+    { input: JSON.stringify(asked), encoding: 'utf8', cwd: root, maxBuffer: 16 * 1024 * 1024 }));
+  assert.deepEqual(seen.imported, [], 'importing browser.mjs loads no rule');
+  assert.deepEqual(seen.described, [], 'list() and describe() load no rule');
+  assert.deepEqual(seen.refused, [], 'facts that do not fit are refused before the rule is loaded');
+  assert.deepEqual(seen.run.slice().sort(), ['rules/cdpa_duration/cdpa_duration.mjs', 'rules/cdpa_duration/run_model.mjs']);
+  assert.deepEqual(seen.again, seen.run, 'a rule is loaded once');
+  const chaps = seen.chaps.slice(seen.run.length);
+  assert.ok(chaps.length > 0 && chaps.every(file => /^rules\/(chaps|app)_scam_reimbursement\//.test(file)), chaps.join(', '));
 });
 
 test('browser.mjs lists and describes the rules as index.mjs does', () => {
