@@ -708,9 +708,18 @@ said 58 and 78. Those two numbers were typed into the page; every other count th
 from one table. They now come from it too. The page is in the website's own repository,
 not this one.
 
-**3.3 `browser.mjs` loads every rule when it is loaded.** True, and not taken now. The
-five rules' built modules come to about 208 KB, which the reviewer agrees is fine. Loading
-each rule only when it is first run is worth doing once there are many more rules.
+**3.3 `browser.mjs` loads every rule when it is loaded.** True. Not taken at first, then
+done the same day at James's request. `browser.mjs` now loads a rule's code the first time
+that rule is run, and only after its facts fit its input description; `list()` and
+`describe()` load none, since the descriptions are written into `browser.mjs`. Each address
+is written out in full, so a bundler can still find every rule's files. A page that loads
+`browser.mjs` gets about 108 KB of it and its two helpers, then only the rule it runs: from
+18 KB for the copyright rule to 104 KB for the CHAPS rule, which brings the Faster Payments
+rule's files with it, where before it got all five rules, about 184 KB. A test runs it in a
+Node process and checks that importing it, listing and describing load no rule, that facts
+which do not fit load nothing, and that running a rule loads that rule's files once. The
+test that nothing loaded asks for Node now follows `import()` too, and refuses one whose
+address is not written out.
 
 ## A third review of the payment scam rules
 
