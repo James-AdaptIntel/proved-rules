@@ -2,11 +2,12 @@
 # `bend PROOF.bend` is the gate. The plain-words reading of each, beside the wording of the
 # rules, is in README.md.
 #
-# The rules' one fixed number, the half that the receiving firms pay, is written out here
-# as 2n, not borrowed from the model. The maximum and the maximum excess are facts given to
-# the rule, so most claims hold for any value of them. The worked cases at the foot use the
-# values in the regulator's notices, in units of 50 pounds to keep the proof checker's
-# numbers small.
+# The rules' fixed numbers are written out here, not borrowed from the model: the half that
+# the receiving firms pay as 2n, the thirteen months as 13n, and 7 October 2024 as the
+# year 2024n, the month 10n and the day 7n. The maximum and the maximum excess are facts
+# given to the rule, so most claims hold for any value of them. The worked cases at the
+# foot use the values in the regulator's notices, in units of 50 pounds to keep the proof
+# checker's numbers small.
 
 import Base
 import ./MODEL.bend as M
@@ -14,9 +15,72 @@ import ./MODEL.bend as M
 # What the claims talk about
 # --------------------------
 
-# An assessment in which no ground for refusing was found.
-def clean(vulnerable: Bool) -> M.Found:
-  M.Found{vulnerable, False{}, False{}, False{}, False{}, False{}}
+# Was it made no more than thirteen months after at least one of these payments?
+def within_of_one(+reported: M.Date, payments: +List<M.Payment>) -> Bool:
+  match payments:
+    case Nil{}:
+      False{}
+    case p <> rest:
+      Bool.or(M.within(reported, M.made_on(p)), within_of_one(reported, rest))
+
+# One list of payments followed by another.
+def followed(before: +List<M.Payment>, rest: +List<M.Payment>) -> +List<M.Payment>:
+  match before:
+    case Nil{}:
+      rest
+    case p <> more:
+      p <> followed(more, rest)
+
+# The reimbursable payments, added up one by one.
+def worth(+lifted: Bool, +timely: Bool, payments: +List<M.Payment>) -> Nat:
+  match payments:
+    case Nil{}:
+      0n
+    case p <> rest:
+      Nat.add(M.counted(lifted, timely, p), worth(lifted, timely, rest))
+
+# A payment's amount if it went to this firm, nothing if it went to another.
+def if_to(same: Bool, pence: Nat) -> Nat:
+  match same:
+    case True{}:
+      pence
+    case False{}:
+      0n
+
+# The reimbursable payments sent to one firm, added up one by one.
+def sent_to(+firm: Nat, +lifted: Bool, +timely: Bool, payments: +List<M.Payment>) -> Nat:
+  match payments:
+    case Nil{}:
+      0n
+    case p <> rest:
+      match p:
+        case M.Payment{+made, +pence, +to, +found}:
+          Nat.add(if_to(Nat.is_eq(to, firm), M.counted(lifted, timely, M.Payment{made, pence, to, found})), sent_to(firm, lifted, timely, rest))
+
+# The figure at one place in a list, the first place being 0 (nothing beyond its end).
+def entry(xs: +List<Nat>, place: Nat) -> Nat:
+  match xs:
+    case Nil{}:
+      0n
+    case x <> rest:
+      match place:
+        case 0n:
+          x
+        case 1n+before:
+          entry(rest, before)
+
+# The plain sum of rule 5.5: what is shared, times what was sent to the firm, over twice
+# the reimbursable payments of the claim, a fraction dropped.
+def plain(base: Nat, value: Nat, sent: Nat) -> Nat:
+  Nat.div(Nat.mul(base, sent), Nat.mul(2n, value))
+
+# One list of figures followed by another.
+def joined(xs: +List<Nat>, ys: +List<Nat>) -> +List<Nat>:
+  match xs:
+    case Nil{}:
+      ys
+    case x <> rest:
+      x <> joined(rest, ys)
 
 # The same list with its first two entries the other way round.
 def swapped(xs: +List<Nat>) -> +List<Nat>:
@@ -27,14 +91,6 @@ def swapped(xs: +List<Nat>) -> +List<Nat>:
       a <> Nil{}
     case a <> b <> rest:
       b <> a <> rest
-
-# One list followed by another.
-def joined(xs: +List<Nat>, ys: +List<Nat>) -> +List<Nat>:
-  match xs:
-    case Nil{}:
-      ys
-    case x <> rest:
-      x <> joined(rest, ys)
 
 # The list xs with two neighbours the other way round: the pair that comes after as many
 # entries as `before` has.
@@ -49,259 +105,800 @@ def swapped_after(before: +List<Nat>, xs: +List<Nat>) -> +List<Nat>:
         case x <> rest:
           x <> swapped_after(more, rest)
 
-# The assessment, rules 3.6 and 3.11
-# ----------------------------------
+# Any reordering of a list. A reordering is made by choosing which entry comes first, then
+# which of those left comes second, and so on: `picks` holds the choices, each the place
+# (from 0) of the entry to take among those still left (the last, if the place is beyond
+# them). When the choices run out the entries still left keep their order. From x followed
+# by rest, taken_from gives the entry chosen and left_from the entries not chosen.
+def taken_from(rest: +List<Nat>, pick: Nat, x: Nat) -> Nat:
+  match rest:
+    case Nil{}:
+      x
+    case r <> more:
+      match pick:
+        case 0n:
+          x
+        case 1n+p:
+          taken_from(more, p, r)
 
-# Gross negligence never refuses a vulnerable victim.
-law a_vulnerable_victim_is_not_refused_for_lack_of_caution:
-  for +negligent: Bool
-  {M.reimbursable(M.Found{True{}, negligent, False{}, False{}, False{}, False{}}) == True{} : Bool}
+def left_from(rest: +List<Nat>, pick: Nat, x: Nat) -> +List<Nat>:
+  match rest:
+    case Nil{}:
+      Nil{}
+    case r <> more:
+      match pick:
+        case 0n:
+          r <> more
+        case 1n+p:
+          x <> left_from(more, p, r)
 
-# It does refuse a victim who was not vulnerable, whatever else was found.
-law gross_negligence_refuses_a_victim_who_was_not_vulnerable:
-  for +fraud: Bool
+def reordered(picks: +List<Nat>, xs: +List<Nat>) -> +List<Nat>:
+  match picks:
+    case Nil{}:
+      xs
+    case +p <> later:
+      match xs:
+        case Nil{}:
+          Nil{}
+        case +x <> +rest:
+          taken_from(rest, p, x) <> reordered(later, left_from(rest, p, x))
+
+# Any reordering of the payments of a claim, made the same way.
+def taken_payment(rest: +List<M.Payment>, pick: Nat, p: M.Payment) -> M.Payment:
+  match rest:
+    case Nil{}:
+      p
+    case r <> more:
+      match pick:
+        case 0n:
+          p
+        case 1n+q:
+          taken_payment(more, q, r)
+
+def left_payments(rest: +List<M.Payment>, pick: Nat, p: M.Payment) -> +List<M.Payment>:
+  match rest:
+    case Nil{}:
+      Nil{}
+    case r <> more:
+      match pick:
+        case 0n:
+          r <> more
+        case 1n+q:
+          p <> left_payments(more, q, r)
+
+def relisted(picks: +List<Nat>, payments: +List<M.Payment>) -> +List<M.Payment>:
+  match picks:
+    case Nil{}:
+      payments
+    case +pick <> later:
+      match payments:
+        case Nil{}:
+          Nil{}
+        case +p <> +rest:
+          taken_payment(rest, pick, p) <> relisted(later, left_payments(rest, pick, p))
+
+# Dates
+# -----
+
+# The model counts months from the year 0. These four say the count runs as the calendar
+# does. Within a year, the months are counted in order ...
+law the_months_of_a_year_are_counted_in_order:
+  for +year: Nat
+  for +month: Nat
+  for +gap: Nat
+  {Nat.is_lt(M.months(year, month), M.months(year, 1n+Nat.add(month, gap))) == True{} : Bool}
+
+# ... and every month of a year (the months being numbered up to 12) is counted before
+# every month of a later year (numbered from 1).
+law every_month_of_an_earlier_year_is_counted_first:
+  for +year: Nat
+  for +month: Nat
+  for +gap: Nat
+  for +later_month: Nat
+  for h: {Nat.is_le(month, 12n) == True{} : Bool}
+  {Nat.is_lt(M.months(year, month), M.months(1n+Nat.add(year, gap), 1n+later_month)) == True{} : Bool}
+
+# Thirteen months after a month before December is the month after it, a year on ...
+law thirteen_months_after_a_month_before_december:
+  for +year: Nat
+  for +month: Nat
+  {M.months(1n+year, 1n+month) == Nat.add(13n, M.months(year, month)) : Nat}
+
+# ... and thirteen months after December is the January after next.
+law thirteen_months_after_december:
+  for +year: Nat
+  {M.months(2n+year, 1n) == Nat.add(13n, M.months(year, 12n)) : Nat}
+
+# The time limit, rule 3.11(6)
+# ----------------------------
+
+# A report made in the month thirteen months after a payment is within thirteen months of
+# it exactly when its day of the month is not after the payment's. So the limit is the day
+# with the same number thirteen months on, or the end of that month where it has no such
+# day: thirteen months after 30 January is the end of February.
+law in_the_thirteenth_month_the_day_of_the_month_decides:
+  for +reported_year: Nat
+  for +reported_month: Nat
+  for +reported_day: Nat
+  for +year: Nat
+  for +month: Nat
+  for +day: Nat
+  for h: {M.months(reported_year, reported_month) == Nat.add(13n, M.months(year, month)) : Nat}
+  {M.within(M.Date{reported_year, reported_month, reported_day}, M.Date{year, month, day}) == Nat.is_le(reported_day, day) : Bool}
+
+# A report made in any month before that one is within thirteen months, whatever the days ...
+law before_the_thirteenth_month_a_report_is_in_time:
+  for +reported_year: Nat
+  for +reported_month: Nat
+  for +reported_day: Nat
+  for +year: Nat
+  for +month: Nat
+  for +day: Nat
+  for h: {Nat.is_lt(M.months(reported_year, reported_month), Nat.add(13n, M.months(year, month))) == True{} : Bool}
+  {M.within(M.Date{reported_year, reported_month, reported_day}, M.Date{year, month, day}) == True{} : Bool}
+
+# ... and one made in any month after it is not.
+law after_the_thirteenth_month_a_report_is_late:
+  for +reported_year: Nat
+  for +reported_month: Nat
+  for +reported_day: Nat
+  for +year: Nat
+  for +month: Nat
+  for +day: Nat
+  for +h: {Nat.is_lt(Nat.add(13n, M.months(year, month)), M.months(reported_year, reported_month)) == True{} : Bool}
+  {M.within(M.Date{reported_year, reported_month, reported_day}, M.Date{year, month, day}) == False{} : Bool}
+
+# "the date of the final FPS APP scam payment of the claim": a claim is in time exactly
+# when it is reported within thirteen months of at least one of its payments, whichever
+# that is and wherever it is listed. So the latest payment sets the limit, an earlier one
+# never shortens it, and a claim more than thirteen months after every payment is late.
+law time_runs_from_the_final_payment:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  {M.in_time(reported, payments) == within_of_one(reported, payments) : Bool}
+
+# So a claim reported more than thirteen months after every one of its payments has no
+# reimbursable payment in it.
+law a_claim_reported_late_has_nothing_reimbursable:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for h: {within_of_one(reported, payments) == False{} : Bool}
+  {M.value(reported, payments) == 0n : Nat}
+
+# The start, rules 3.2 and 3.8
+# ----------------------------
+
+# "The implementation date is 7 October 2024." A day in any year before 2024 is before it ...
+law a_day_in_an_earlier_year_is_before_the_start:
+  for +year: Nat
+  for +month: Nat
+  for +day: Nat
+  for h: {Nat.is_lt(year, 2024n) == True{} : Bool}
+  {M.before_the_start(M.Date{year, month, day}) == True{} : Bool}
+
+# ... and so is a day in 2024 in any month before October ...
+law a_day_in_2024_before_october_is_before_the_start:
+  for +month: Nat
+  for +day: Nat
+  for h: {Nat.is_lt(month, 10n) == True{} : Bool}
+  {M.before_the_start(M.Date{2024n, month, day}) == True{} : Bool}
+
+# ... and so are the first six days of October 2024.
+law a_day_in_october_2024_before_the_7th_is_before_the_start:
+  for +day: Nat
+  for h: {Nat.is_lt(day, 7n) == True{} : Bool}
+  {M.before_the_start(M.Date{2024n, 10n, day}) == True{} : Bool}
+
+# 7 October 2024 and every later day of that October are not before it ...
+law the_7th_of_october_2024_and_after_is_not_before_the_start:
+  for +days_after_the_7th: Nat
+  {M.before_the_start(M.Date{2024n, 10n, Nat.add(7n, days_after_the_7th)}) == False{} : Bool}
+
+# ... nor is any day of November or December 2024 ...
+law a_day_later_in_2024_is_not_before_the_start:
+  for +months_after_november: Nat
+  for +day: Nat
+  {M.before_the_start(M.Date{2024n, Nat.add(11n, months_after_november), day}) == False{} : Bool}
+
+# ... nor any day of a later year.
+law a_day_in_a_later_year_is_not_before_the_start:
+  for +years_after_2025: Nat
+  for +month: Nat
+  for +day: Nat
+  {M.before_the_start(M.Date{Nat.add(2025n, years_after_2025), month, day}) == False{} : Bool}
+
+# Each payment, rules 3.6, 3.8 and 3.11
+# -------------------------------------
+
+# A payment made on or after 7 October 2024, in a claim reported in time, about which no
+# ground was found, is reimbursable, whatever was found about vulnerability.
+law with_no_ground_found_a_payment_is_reimbursable:
+  for +lifted: Bool
+  for +made: M.Date
+  for +pence: Nat
+  for +firm: Nat
+  for +vulnerable: Bool
+  for +impact: Bool
+  for +affected: Bool
+  for h: {M.before_the_start(made) == False{} : Bool}
+  {M.reimbursable(lifted, True{}, M.Payment{made, pence, firm, M.Found{False{}, False{}, False{}, False{}, False{}, vulnerable, impact, affected}}) == True{} : Bool}
+
+# Rule 3.11(1). Gross negligence refuses a payment where the exception has not been lifted
+# from the claim and the victim was not vulnerable when the payment was authorised ...
+law gross_negligence_refuses_a_payment:
+  for +timely: Bool
+  for +made: M.Date
+  for +pence: Nat
+  for +firm: Nat
+  for +party: Bool
+  for +dishonest: Bool
   for +dispute: Bool
   for +unlawful: Bool
-  for +late: Bool
-  {M.reimbursable(M.Found{False{}, True{}, fraud, dispute, unlawful, late}) == False{} : Bool}
+  for +impact: Bool
+  for +affected: Bool
+  {M.reimbursable(False{}, timely, M.Payment{made, pence, firm, M.Found{True{}, party, dishonest, dispute, unlawful, False{}, impact, affected}}) == False{} : Bool}
 
-# 3 to 6. Each of the other grounds refuses on its own, vulnerable or not.
-law fraud_by_the_victim_refuses_even_a_vulnerable_victim:
-  for +vulnerable: Bool
+# ... but not a payment authorised while the victim was vulnerable ...
+law but_not_a_payment_made_while_the_victim_was_vulnerable:
+  for +lifted: Bool
+  for +made: M.Date
+  for +pence: Nat
+  for +firm: Nat
   for +negligent: Bool
+  for +impact: Bool
+  for +affected: Bool
+  for h: {M.before_the_start(made) == False{} : Bool}
+  {M.reimbursable(lifted, True{}, M.Payment{made, pence, firm, M.Found{negligent, False{}, False{}, False{}, False{}, True{}, impact, affected}}) == True{} : Bool}
+
+# ... nor any payment of a claim from which the exception has been lifted (rule 3.6).
+law nor_any_payment_once_the_exception_is_lifted:
+  for +made: M.Date
+  for +pence: Nat
+  for +firm: Nat
+  for +negligent: Bool
+  for +vulnerable: Bool
+  for +impact: Bool
+  for +affected: Bool
+  for h: {M.before_the_start(made) == False{} : Bool}
+  {M.reimbursable(True{}, True{}, M.Payment{made, pence, firm, M.Found{negligent, False{}, False{}, False{}, False{}, vulnerable, impact, affected}}) == True{} : Bool}
+
+# Rule 3.6: one payment made while the victim was vulnerable, where that had a material
+# impact, lifts the exception from the whole claim, wherever the payment is listed ...
+law one_payment_made_while_vulnerable_with_material_impact_lifts_the_exception:
+  for +before: +List<M.Payment>
+  for +made: M.Date
+  for +pence: Nat
+  for +firm: Nat
+  for +negligent: Bool
+  for +party: Bool
+  for +dishonest: Bool
   for +dispute: Bool
   for +unlawful: Bool
-  for +late: Bool
-  {M.reimbursable(M.Found{vulnerable, negligent, True{}, dispute, unlawful, late}) == False{} : Bool}
+  for +affected: Bool
+  for +after: +List<M.Payment>
+  {M.lifted(followed(before, M.Payment{made, pence, firm, M.Found{negligent, party, dishonest, dispute, unlawful, True{}, True{}, affected}} <> after)) == True{} : Bool}
 
-law a_private_civil_dispute_refuses:
-  for +vulnerable: Bool
+# ... and a payment without both leaves the claim as it was.
+law a_payment_without_material_impact_lifts_nothing:
+  for +made: M.Date
+  for +pence: Nat
+  for +firm: Nat
   for +negligent: Bool
-  for +fraud: Bool
-  for +unlawful: Bool
-  for +late: Bool
-  {M.reimbursable(M.Found{vulnerable, negligent, fraud, True{}, unlawful, late}) == False{} : Bool}
-
-law an_unlawful_purpose_refuses:
-  for +vulnerable: Bool
-  for +negligent: Bool
-  for +fraud: Bool
-  for +dispute: Bool
-  for +late: Bool
-  {M.reimbursable(M.Found{vulnerable, negligent, fraud, dispute, True{}, late}) == False{} : Bool}
-
-law a_report_after_13_months_refuses:
-  for +vulnerable: Bool
-  for +negligent: Bool
-  for +fraud: Bool
+  for +party: Bool
+  for +dishonest: Bool
   for +dispute: Bool
   for +unlawful: Bool
-  {M.reimbursable(M.Found{vulnerable, negligent, fraud, dispute, unlawful, True{}}) == False{} : Bool}
-
-# With no ground found, the claim is reimbursable.
-law with_no_ground_found_the_claim_is_reimbursable:
   for +vulnerable: Bool
-  {M.reimbursable(clean(vulnerable)) == True{} : Bool}
+  for +affected: Bool
+  for +rest: +List<M.Payment>
+  {M.lifted(M.Payment{made, pence, firm, M.Found{negligent, party, dishonest, dispute, unlawful, vulnerable, False{}, affected}} <> rest) == M.lifted(rest) : Bool}
 
-# A refused claim requires nothing: no payment to the victim, no excess, no contribution.
-law a_refused_claim_requires_nothing:
-  for +found: M.Found
-  for +maximum: Nat
-  for +maximum_excess: Nat
-  for +chosen: Nat
-  for +sent: +List<Nat>
-  for h: {M.reimbursable(found) == False{} : Bool}
-  {M.required(found, maximum, maximum_excess, chosen, sent) == 0n : Nat}
+law a_payment_made_while_not_vulnerable_lifts_nothing:
+  for +made: M.Date
+  for +pence: Nat
+  for +firm: Nat
+  for +negligent: Bool
+  for +party: Bool
+  for +dishonest: Bool
+  for +dispute: Bool
+  for +unlawful: Bool
+  for +impact: Bool
+  for +affected: Bool
+  for +rest: +List<M.Payment>
+  {M.lifted(M.Payment{made, pence, firm, M.Found{negligent, party, dishonest, dispute, unlawful, False{}, impact, affected}} <> rest) == M.lifted(rest) : Bool}
 
-law a_refused_claim_takes_no_excess:
-  for +found: M.Found
-  for +maximum: Nat
-  for +maximum_excess: Nat
-  for +chosen: Nat
-  for +sent: +List<Nat>
-  for h: {M.reimbursable(found) == False{} : Bool}
-  {M.excess_taken(found, maximum, maximum_excess, chosen, sent) == 0n : Nat}
+# Rule 3.11(2) to (5). Each of the other grounds refuses a payment on its own, whatever
+# else was found, vulnerable or not.
+law being_party_to_the_fraud_refuses_a_payment:
+  for +lifted: Bool
+  for +timely: Bool
+  for +made: M.Date
+  for +pence: Nat
+  for +firm: Nat
+  for +negligent: Bool
+  for +dishonest: Bool
+  for +dispute: Bool
+  for +unlawful: Bool
+  for +vulnerable: Bool
+  for +impact: Bool
+  for +affected: Bool
+  {M.reimbursable(lifted, timely, M.Payment{made, pence, firm, M.Found{negligent, True{}, dishonest, dispute, unlawful, vulnerable, impact, affected}}) == False{} : Bool}
 
-law a_refused_claim_draws_no_contribution:
-  for +found: M.Found
-  for +maximum: Nat
-  for +maximum_excess: Nat
-  for +sent: +List<Nat>
-  for h: {M.reimbursable(found) == False{} : Bool}
-  {M.total(M.owed(found, maximum, maximum_excess, sent)) == 0n : Nat}
+law claiming_dishonestly_refuses_a_payment:
+  for +lifted: Bool
+  for +timely: Bool
+  for +made: M.Date
+  for +pence: Nat
+  for +firm: Nat
+  for +negligent: Bool
+  for +party: Bool
+  for +dispute: Bool
+  for +unlawful: Bool
+  for +vulnerable: Bool
+  for +impact: Bool
+  for +affected: Bool
+  {M.reimbursable(lifted, timely, M.Payment{made, pence, firm, M.Found{negligent, party, True{}, dispute, unlawful, vulnerable, impact, affected}}) == False{} : Bool}
 
-law a_refused_claim_counts_nothing_as_above_the_maximum:
+law a_private_civil_dispute_refuses_a_payment:
+  for +lifted: Bool
+  for +timely: Bool
+  for +made: M.Date
+  for +pence: Nat
+  for +firm: Nat
+  for +negligent: Bool
+  for +party: Bool
+  for +dishonest: Bool
+  for +unlawful: Bool
+  for +vulnerable: Bool
+  for +impact: Bool
+  for +affected: Bool
+  {M.reimbursable(lifted, timely, M.Payment{made, pence, firm, M.Found{negligent, party, dishonest, True{}, unlawful, vulnerable, impact, affected}}) == False{} : Bool}
+
+law an_unlawful_purpose_refuses_a_payment:
+  for +lifted: Bool
+  for +timely: Bool
+  for +made: M.Date
+  for +pence: Nat
+  for +firm: Nat
+  for +negligent: Bool
+  for +party: Bool
+  for +dishonest: Bool
+  for +dispute: Bool
+  for +vulnerable: Bool
+  for +impact: Bool
+  for +affected: Bool
+  {M.reimbursable(lifted, timely, M.Payment{made, pence, firm, M.Found{negligent, party, dishonest, dispute, True{}, vulnerable, impact, affected}}) == False{} : Bool}
+
+# Rule 3.11(6). No payment of a claim reported late is reimbursable ...
+law no_payment_of_a_late_claim_is_reimbursable:
+  for +lifted: Bool
+  for +payment: M.Payment
+  {M.reimbursable(lifted, False{}, payment) == False{} : Bool}
+
+# ... and rule 3.8: nor is a payment made before 7 October 2024.
+law a_payment_before_the_start_is_not_reimbursable:
+  for +lifted: Bool
+  for +timely: Bool
+  for +made: M.Date
+  for +pence: Nat
+  for +firm: Nat
   for +found: M.Found
-  for +maximum: Nat
-  for +sent: +List<Nat>
-  for h: {M.reimbursable(found) == False{} : Bool}
-  {M.over_maximum(found, maximum, sent) == 0n : Nat}
+  for h: {M.before_the_start(made) == True{} : Bool}
+  {M.reimbursable(lifted, timely, M.Payment{made, pence, firm, found}) == False{} : Bool}
+
+# The grounds the answer names for a payment are the tests it failed, each under its own name.
+law each_ground_is_named_for_its_own_test:
+  for +lifted: Bool
+  for +timely: Bool
+  for +made: M.Date
+  for +pence: Nat
+  for +firm: Nat
+  for +negligent: Bool
+  for +party: Bool
+  for +dishonest: Bool
+  for +dispute: Bool
+  for +unlawful: Bool
+  for +vulnerable: Bool
+  for +impact: Bool
+  for +affected: Bool
+  {M.grounds(lifted, timely, M.Payment{made, pence, firm, M.Found{negligent, party, dishonest, dispute, unlawful, vulnerable, impact, affected}})
+    == M.Grounds{Bool.and(negligent, Bool.and(Bool.not(lifted), Bool.not(vulnerable))), party, dishonest, dispute, unlawful, Bool.not(timely), M.before_the_start(made)} : M.Grounds}
+
+# What each firm was sent, rule 5.5
+# ---------------------------------
+
+# A reimbursable payment counts in full ...
+law a_reimbursable_payment_counts_in_full:
+  for +lifted: Bool
+  for +timely: Bool
+  for +made: M.Date
+  for +pence: Nat
+  for +firm: Nat
+  for +found: M.Found
+  for h: {M.reimbursable(lifted, timely, M.Payment{made, pence, firm, found}) == True{} : Bool}
+  {M.counted(lifted, timely, M.Payment{made, pence, firm, found}) == pence : Nat}
+
+# ... and one that is not reimbursable counts for nothing.
+law a_payment_that_is_not_reimbursable_counts_for_nothing:
+  for +lifted: Bool
+  for +timely: Bool
+  for +made: M.Date
+  for +pence: Nat
+  for +firm: Nat
+  for +found: M.Found
+  for h: {M.reimbursable(lifted, timely, M.Payment{made, pence, firm, found}) == False{} : Bool}
+  {M.counted(lifted, timely, M.Payment{made, pence, firm, found}) == 0n : Nat}
+
+# "the total value of Reimbursable FPS APP scam payments sent to that Receiving PSP": each
+# firm's figure is the reimbursable payments sent to it, and to no other firm, added up ...
+law each_firms_figure_is_the_reimbursable_payments_sent_to_it:
+  for +firm: Nat
+  for +lifted: Bool
+  for +timely: Bool
+  for +payments: +List<M.Payment>
+  {entry(M.tally(lifted, timely, payments), firm) == sent_to(firm, lifted, timely, payments) : Nat}
+
+# ... and "the total value of Reimbursable FPS APP scam payments in the FPS APP scam
+# claim": the firms' figures together are the reimbursable payments of the claim.
+law the_firms_figures_add_up_to_the_reimbursable_payments:
+  for +lifted: Bool
+  for +timely: Bool
+  for +payments: +List<M.Payment>
+  {M.total(M.tally(lifted, timely, payments)) == worth(lifted, timely, payments) : Nat}
+
+# For a claim, each payment is judged on whether the claim was reported in time and on
+# whether the exception is lifted from it: the reimbursable payments of the claim are the
+# payments that are reimbursable given those two facts about it, added up ...
+law the_reimbursable_payments_of_a_claim:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  {M.value(reported, payments) == worth(M.lifted(payments), M.in_time(reported, payments), payments) : Nat}
+
+# ... and each firm's figure for the claim is the ones among them that were sent to it.
+law what_each_firm_was_sent_on_a_claim:
+  for +firm: Nat
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  {entry(M.sent(reported, payments), firm) == sent_to(firm, M.lifted(payments), M.in_time(reported, payments), payments) : Nat}
+
+# Every penny claimed is either reimbursable or not.
+law every_penny_claimed_is_reimbursable_or_not:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  {Nat.add(M.value(reported, payments), M.not_reimbursable(reported, payments)) == M.claimed(payments) : Nat}
+
+# The order of the payments
+# -------------------------
+
+# List the payments of a claim in any order at all, and the claim is the same claim. It is
+# in time or not as before ...
+law however_the_payments_are_listed_the_claim_is_in_time_or_not_as_before:
+  for +reported: M.Date
+  for +picks: +List<Nat>
+  for +payments: +List<M.Payment>
+  {M.in_time(reported, relisted(picks, payments)) == M.in_time(reported, payments) : Bool}
+
+# ... the exception is lifted or not as before ...
+law however_the_payments_are_listed_the_exception_is_lifted_or_not_as_before:
+  for +picks: +List<Nat>
+  for +payments: +List<M.Payment>
+  {M.lifted(relisted(picks, payments)) == M.lifted(payments) : Bool}
+
+# ... and the excess is barred or not as before. Each payment is judged on what was found
+# about it and on those first two facts about the claim (M.grounds is given nothing else),
+# so each payment is reimbursable or not as before.
+law however_the_payments_are_listed_the_excess_is_barred_or_not_as_before:
+  for +picks: +List<Nat>
+  for +payments: +List<M.Payment>
+  {M.barred(relisted(picks, payments)) == M.barred(payments) : Bool}
+
+# Each receiving firm was sent what it was sent before. Every amount in the answer for the
+# claim is worked out from this list and from whether the excess is barred, so every one
+# of them is as before.
+law however_the_payments_are_listed_each_firm_was_sent_the_same:
+  for +reported: M.Date
+  for +picks: +List<Nat>
+  for +payments: +List<M.Payment>
+  {M.sent(reported, relisted(picks, payments)) == M.sent(reported, payments) : +List<Nat>}
+
+# So are the two totals that are added up payment by payment.
+law however_the_payments_are_listed_the_same_is_claimed:
+  for +picks: +List<Nat>
+  for +payments: +List<M.Payment>
+  {M.claimed(relisted(picks, payments)) == M.claimed(payments) : Nat}
+
+law however_the_payments_are_listed_the_same_is_not_reimbursable:
+  for +reported: M.Date
+  for +picks: +List<Nat>
+  for +payments: +List<M.Payment>
+  {M.not_reimbursable(reported, relisted(picks, payments)) == M.not_reimbursable(reported, payments) : Nat}
 
 # The amount, rule 4.15
 # ---------------------
 
-# Never more than the maximum, whatever the facts, vulnerable or not (rule 3.7).
+# Never more than the maximum, whatever the facts (rule 3.7).
 law never_more_than_the_maximum:
-  for +found: M.Found
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
   for +chosen: Nat
-  for +sent: +List<Nat>
-  {Nat.is_le(M.required(found, maximum, maximum_excess, chosen, sent), maximum) == True{} : Bool}
+  {Nat.is_le(M.to_victim(reported, payments, maximum, maximum_excess, chosen), maximum) == True{} : Bool}
 
-# Never more than was lost.
-law never_more_than_the_loss:
-  for +found: M.Found
+# Never more than the reimbursable payments.
+law never_more_than_the_reimbursable_payments:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
   for +chosen: Nat
-  for +sent: +List<Nat>
-  {Nat.is_le(M.required(found, maximum, maximum_excess, chosen, sent), M.total(sent)) == True{} : Bool}
+  {Nat.is_le(M.to_victim(reported, payments, maximum, maximum_excess, chosen), M.value(reported, payments)) == True{} : Bool}
 
 # The excess taken is never more than the maximum excess, whatever the firm chose.
 law the_excess_is_never_more_than_the_maximum_excess:
-  for +found: M.Found
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
   for +chosen: Nat
-  for +sent: +List<Nat>
-  {Nat.is_le(M.excess_taken(found, maximum, maximum_excess, chosen, sent), maximum_excess) == True{} : Bool}
+  {Nat.is_le(M.excess_taken(reported, payments, maximum, maximum_excess, chosen), maximum_excess) == True{} : Bool}
 
-# No excess is taken from a vulnerable victim, whatever the firm chose ...
-law a_vulnerable_victim_pays_no_excess:
+# Rule 4.15(iii): one payment made while the victim was vulnerable, where that affected
+# their ability to protect themselves, bars the excess, wherever the payment is listed ...
+law one_payment_made_while_vulnerable_and_affected_bars_the_excess:
+  for +before: +List<M.Payment>
+  for +made: M.Date
+  for +pence: Nat
+  for +firm: Nat
   for +negligent: Bool
-  for +fraud: Bool
+  for +party: Bool
+  for +dishonest: Bool
   for +dispute: Bool
   for +unlawful: Bool
-  for +late: Bool
-  for +maximum: Nat
-  for +maximum_excess: Nat
-  for +chosen: Nat
-  for +sent: +List<Nat>
-  {M.excess_taken(M.Found{True{}, negligent, fraud, dispute, unlawful, late}, maximum, maximum_excess, chosen, sent) == 0n : Nat}
+  for +impact: Bool
+  for +after: +List<M.Payment>
+  {M.barred(followed(before, M.Payment{made, pence, firm, M.Found{negligent, party, dishonest, dispute, unlawful, True{}, impact, True{}}} <> after)) == True{} : Bool}
 
-# ... so a vulnerable victim, negligent or not, is paid the loss up to the maximum.
-law a_vulnerable_victim_is_paid_the_loss_up_to_the_maximum:
+# ... and a payment without both leaves the claim as it was.
+law a_payment_where_vulnerability_did_not_affect_the_victim_bars_nothing:
+  for +made: M.Date
+  for +pence: Nat
+  for +firm: Nat
   for +negligent: Bool
-  for +maximum: Nat
-  for +maximum_excess: Nat
-  for +chosen: Nat
-  for +sent: +List<Nat>
-  {M.required(M.Found{True{}, negligent, False{}, False{}, False{}, False{}}, maximum, maximum_excess, chosen, sent)
-    == Nat.min(M.total(sent), maximum) : Nat}
-
-# On a reimbursable claim, what is paid and the excess taken add up to the loss up to
-# the maximum: nothing else comes off, and a claim smaller than the excess leaves nought,
-# not less than nought.
-law the_payment_and_the_excess_make_the_loss_up_to_the_maximum:
-  for +found: M.Found
-  for +maximum: Nat
-  for +maximum_excess: Nat
-  for +chosen: Nat
-  for +sent: +List<Nat>
-  for h: {M.reimbursable(found) == True{} : Bool}
-  {Nat.add(M.required(found, maximum, maximum_excess, chosen, sent), M.excess_taken(found, maximum, maximum_excess, chosen, sent))
-    == Nat.min(M.total(sent), maximum) : Nat}
-
-# The loss up to the maximum and the part above it add up to the loss.
-law up_to_the_maximum_and_above_it_make_the_loss:
-  for +maximum: Nat
-  for +value: Nat
-  {Nat.add(Nat.min(value, maximum), M.above_maximum(maximum, value)) == value : Nat}
-
-# On a reimbursable claim every penny of the loss is in one of three places: paid to the
-# victim, taken as the excess, or above the maximum.
-law the_payment_the_excess_and_the_part_above_the_maximum_make_the_loss:
-  for +found: M.Found
-  for +maximum: Nat
-  for +maximum_excess: Nat
-  for +chosen: Nat
-  for +sent: +List<Nat>
-  for h: {M.reimbursable(found) == True{} : Bool}
-  {Nat.add(Nat.add(M.required(found, maximum, maximum_excess, chosen, sent), M.excess_taken(found, maximum, maximum_excess, chosen, sent)),
-           M.over_maximum(found, maximum, sent))
-    == M.total(sent) : Nat}
-
-# The maximum first, then the excess: a loss at or above the maximum gives the maximum
-# less the excess, however far above it the loss is.
-law at_or_above_the_maximum_the_excess_comes_off_the_maximum:
-  for +maximum: Nat
-  for +maximum_excess: Nat
-  for +chosen: Nat
-  for +sent: +List<Nat>
-  for h: {Nat.is_le(maximum, M.total(sent)) == True{} : Bool}
-  {M.required(clean(False{}), maximum, maximum_excess, chosen, sent) == Nat.sub(maximum, Nat.min(chosen, maximum_excess)) : Nat}
-
-# Within the maximum and with no excess chosen, the whole loss.
-law within_the_maximum_with_no_excess_the_whole_loss:
+  for +party: Bool
+  for +dishonest: Bool
+  for +dispute: Bool
+  for +unlawful: Bool
   for +vulnerable: Bool
+  for +impact: Bool
+  for +rest: +List<M.Payment>
+  {M.barred(M.Payment{made, pence, firm, M.Found{negligent, party, dishonest, dispute, unlawful, vulnerable, impact, False{}}} <> rest) == M.barred(rest) : Bool}
+
+law a_payment_made_while_not_vulnerable_bars_nothing:
+  for +made: M.Date
+  for +pence: Nat
+  for +firm: Nat
+  for +negligent: Bool
+  for +party: Bool
+  for +dishonest: Bool
+  for +dispute: Bool
+  for +unlawful: Bool
+  for +impact: Bool
+  for +affected: Bool
+  for +rest: +List<M.Payment>
+  {M.barred(M.Payment{made, pence, firm, M.Found{negligent, party, dishonest, dispute, unlawful, False{}, impact, affected}} <> rest) == M.barred(rest) : Bool}
+
+# Where the excess is barred none is taken, whatever the firm chose ...
+law where_the_excess_is_barred_none_is_taken:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
-  for +sent: +List<Nat>
-  for h: {Nat.is_le(M.total(sent), maximum) == True{} : Bool}
-  {M.required(clean(vulnerable), maximum, maximum_excess, 0n, sent) == M.total(sent) : Nat}
+  for +chosen: Nat
+  for h: {M.barred(payments) == True{} : Bool}
+  {M.excess_taken(reported, payments, maximum, maximum_excess, chosen) == 0n : Nat}
 
-# A bigger loss never gives less, however each loss is spread over the receiving firms.
-law a_bigger_loss_never_gives_less:
-  for +found: M.Found
+# ... so the victim is paid the reimbursable payments up to the maximum.
+law where_the_excess_is_barred_the_reimbursable_payments_are_paid_up_to_the_maximum:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +maximum: Nat
+  for +maximum_excess: Nat
+  for +chosen: Nat
+  for h: {M.barred(payments) == True{} : Bool}
+  {M.to_victim(reported, payments, maximum, maximum_excess, chosen) == Nat.min(M.value(reported, payments), maximum) : Nat}
+
+# Every penny of the reimbursable payments is in one of three places: paid to the victim,
+# taken as the excess, or above the maximum. Nothing else comes off, and a claim smaller
+# than the excess leaves nought, not less than nought.
+law the_payment_the_excess_and_the_part_above_the_maximum_make_the_reimbursable_payments:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +maximum: Nat
+  for +maximum_excess: Nat
+  for +chosen: Nat
+  {Nat.add(Nat.add(M.to_victim(reported, payments, maximum, maximum_excess, chosen), M.excess_taken(reported, payments, maximum, maximum_excess, chosen)),
+           M.over_maximum(reported, payments, maximum))
+    == M.value(reported, payments) : Nat}
+
+# The maximum first, then the excess: where an excess is open to the firm, reimbursable
+# payments at or above the maximum give the maximum less the excess, however far above.
+law at_or_above_the_maximum_the_excess_comes_off_the_maximum:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +maximum: Nat
+  for +maximum_excess: Nat
+  for +chosen: Nat
+  for b: {M.barred(payments) == False{} : Bool}
+  for h: {Nat.is_le(maximum, M.value(reported, payments)) == True{} : Bool}
+  {M.to_victim(reported, payments, maximum, maximum_excess, chosen) == Nat.sub(maximum, Nat.min(chosen, maximum_excess)) : Nat}
+
+# Within the maximum and with no excess chosen, the whole of the reimbursable payments.
+law within_the_maximum_with_no_excess_the_whole_of_the_reimbursable_payments:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +maximum: Nat
+  for +maximum_excess: Nat
+  for h: {Nat.is_le(M.value(reported, payments), maximum) == True{} : Bool}
+  {M.to_victim(reported, payments, maximum, maximum_excess, 0n) == M.value(reported, payments) : Nat}
+
+# More in reimbursable payments never gives less, however each sum is spread over the
+# receiving firms.
+law more_in_reimbursable_payments_never_gives_less:
+  for +barred: Bool
   for +maximum: Nat
   for +maximum_excess: Nat
   for +chosen: Nat
   for +smaller: +List<Nat>
   for +bigger: +List<Nat>
   for h: {Nat.is_le(M.total(smaller), M.total(bigger)) == True{} : Bool}
-  {Nat.is_le(M.required(found, maximum, maximum_excess, chosen, smaller),
-             M.required(found, maximum, maximum_excess, chosen, bigger)) == True{} : Bool}
+  {Nat.is_le(M.required(barred, maximum, maximum_excess, chosen, smaller),
+             M.required(barred, maximum, maximum_excess, chosen, bigger)) == True{} : Bool}
 
 # A bigger excess never gives more.
 law a_bigger_excess_never_gives_more:
-  for +found: M.Found
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
   for +chosen: Nat
   for +extra: Nat
-  for +sent: +List<Nat>
-  {Nat.is_le(M.required(found, maximum, maximum_excess, Nat.add(chosen, extra), sent),
-             M.required(found, maximum, maximum_excess, chosen, sent)) == True{} : Bool}
+  {Nat.is_le(M.to_victim(reported, payments, maximum, maximum_excess, Nat.add(chosen, extra)),
+             M.to_victim(reported, payments, maximum, maximum_excess, chosen)) == True{} : Bool}
+
+# A claim with nothing reimbursable in it requires nothing: no payment to the victim, no
+# excess, no contribution, and nothing counted as above the maximum.
+law with_nothing_reimbursable_nothing_is_paid:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +maximum: Nat
+  for +maximum_excess: Nat
+  for +chosen: Nat
+  for h: {M.value(reported, payments) == 0n : Nat}
+  {M.to_victim(reported, payments, maximum, maximum_excess, chosen) == 0n : Nat}
+
+law with_nothing_reimbursable_no_excess_is_taken:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +maximum: Nat
+  for +maximum_excess: Nat
+  for +chosen: Nat
+  for h: {M.value(reported, payments) == 0n : Nat}
+  {M.excess_taken(reported, payments, maximum, maximum_excess, chosen) == 0n : Nat}
+
+law with_nothing_reimbursable_no_firm_owes_anything:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +maximum: Nat
+  for +maximum_excess: Nat
+  for h: {M.value(reported, payments) == 0n : Nat}
+  {M.firms_owe_in_all(reported, payments, maximum, maximum_excess) == 0n : Nat}
+
+law with_nothing_reimbursable_nothing_is_above_the_maximum:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +maximum: Nat
+  for h: {M.value(reported, payments) == 0n : Nat}
+  {M.over_maximum(reported, payments, maximum) == 0n : Nat}
+
+# Where the firm's own figures break the rules
+# --------------------------------------------
+
+# The excess the firm entered is the part the rules allow and the part they do not.
+law the_excess_entered_is_the_part_allowed_and_the_part_not:
+  for +barred: Bool
+  for +maximum_excess: Nat
+  for +chosen: Nat
+  {Nat.add(M.excess_allowed(barred, maximum_excess, chosen), M.excess_refused(barred, maximum_excess, chosen)) == chosen : Nat}
+
+# With neither warning, the excess entered is allowed in full.
+law with_neither_warning_the_excess_entered_is_allowed_in_full:
+  for +barred: Bool
+  for +maximum_excess: Nat
+  for +chosen: Nat
+  for h1: {M.excess_over_the_limit(barred, maximum_excess, chosen) == False{} : Bool}
+  for h2: {M.excess_where_barred(barred, chosen) == False{} : Bool}
+  {M.excess_allowed(barred, maximum_excess, chosen) == chosen : Nat}
+
+# An excess above the maximum excess is cut down to it (rule 4.15(i)) ...
+law an_excess_above_the_maximum_excess_is_cut_down_to_it:
+  for +barred: Bool
+  for +maximum_excess: Nat
+  for +chosen: Nat
+  for h: {M.excess_over_the_limit(barred, maximum_excess, chosen) == True{} : Bool}
+  {M.excess_allowed(barred, maximum_excess, chosen) == maximum_excess : Nat}
+
+# ... and an excess entered where the excess is barred is not allowed at all (rule 4.15(iii)).
+law an_excess_where_it_is_barred_is_not_allowed_at_all:
+  for +barred: Bool
+  for +maximum_excess: Nat
+  for +chosen: Nat
+  for h: {M.excess_where_barred(barred, chosen) == True{} : Bool}
+  {M.excess_refused(barred, maximum_excess, chosen) == chosen : Nat}
+
+# A figure the firm used and the figure the rules give: the one, with what it falls short
+# by, is the other, with what it goes over by.
+law a_figure_and_its_shortfall_are_the_ruled_figure_and_the_overshoot:
+  for +actual: Nat
+  for +ruled: Nat
+  {Nat.add(actual, M.less_than(actual, ruled)) == Nat.add(ruled, M.more_than(actual, ruled)) : Nat}
+
+# A figure said to agree is the ruled figure ...
+law a_figure_that_agrees_is_the_ruled_figure:
+  for +actual: Nat
+  for +ruled: Nat
+  for h: {M.agrees(actual, ruled) == True{} : Bool}
+  {actual == ruled : Nat}
+
+# ... and one said not to agree is over or short by at least a penny.
+law a_figure_that_does_not_agree_is_over_or_short:
+  for +actual: Nat
+  for +ruled: Nat
+  for h: {M.agrees(actual, ruled) == False{} : Bool}
+  {Nat.is_lt(0n, Nat.add(M.more_than(actual, ruled), M.less_than(actual, ruled))) == True{} : Bool}
 
 # The receiving firms' contributions, rules 5.5 and 5.6
 # -----------------------------------------------------
 
-# Rule 5.6 in its own words: for a victim who is not vulnerable, what is shared is "the
-# lower of" the loss "reduced by the maximum claim excess value" and the maximum "reduced
-# by the maximum claim excess value". The excess the firm chose is not among the things
-# M.shared and M.owed are given, so it cannot change a contribution.
+# Rule 5.6 in its own words: where an excess was open to the sending firm, what is shared
+# is "the lower of" the reimbursable payments "reduced by the maximum claim excess value"
+# and the maximum "reduced by the maximum claim excess value". The excess the firm chose is
+# not among the things M.shared and M.firms_owe are given, so it cannot change a
+# contribution.
 law what_is_shared_is_the_lower_of_the_two_each_less_the_maximum_excess:
   for +maximum: Nat
   for +maximum_excess: Nat
   for +value: Nat
   {M.shared(False{}, maximum, maximum_excess, value) == Nat.min(Nat.sub(value, maximum_excess), Nat.sub(maximum, maximum_excess)) : Nat}
 
-# For a vulnerable victim nothing is deducted: what is shared is what is paid.
-law a_vulnerable_victims_claim_is_shared_without_the_deduction:
+# Where the excess is barred nothing is deducted: what is shared is what is paid.
+law where_the_excess_is_barred_what_is_shared_is_what_is_paid:
   for +maximum: Nat
   for +maximum_excess: Nat
   for +value: Nat
   {M.shared(True{}, maximum, maximum_excess, value) == Nat.min(value, maximum) : Nat}
 
-# What the receiving firms owe is that amount shared out, each firm's own contribution in
-# its own place. For a vulnerable victim whose claim is reimbursable it is the loss up to
-# the maximum that is shared out ...
-law a_vulnerable_victims_firms_share_the_loss_up_to_the_maximum:
-  for +negligent: Bool
+# What the receiving firms owe on a claim is that amount shared out over the firms' own
+# figures. Where the excess is barred it is the reimbursable payments up to the maximum
+# that are shared out ...
+law where_the_excess_is_barred_the_firms_share_the_payments_up_to_the_maximum:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
-  for +sent: +List<Nat>
-  {M.owed(M.Found{True{}, negligent, False{}, False{}, False{}, False{}}, maximum, maximum_excess, sent)
-    == M.contributions(Nat.min(M.total(sent), maximum), M.total(sent), sent) : +List<Nat>}
+  for h: {M.barred(payments) == True{} : Bool}
+  {M.firms_owe(reported, payments, maximum, maximum_excess)
+    == M.contributions(Nat.min(M.value(reported, payments), maximum), M.value(reported, payments), M.sent(reported, payments)) : +List<Nat>}
 
-# ... and for any other reimbursable claim it is that less the maximum excess.
-law another_victims_firms_share_it_less_the_maximum_excess:
+# ... and on any other claim it is that less the maximum excess.
+law on_any_other_claim_the_firms_share_it_less_the_maximum_excess:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
-  for +sent: +List<Nat>
-  {M.owed(clean(False{}), maximum, maximum_excess, sent)
-    == M.contributions(Nat.sub(Nat.min(M.total(sent), maximum), maximum_excess), M.total(sent), sent) : +List<Nat>}
+  for h: {M.barred(payments) == False{} : Bool}
+  {M.firms_owe(reported, payments, maximum, maximum_excess)
+    == M.contributions(Nat.sub(Nat.min(M.value(reported, payments), maximum), maximum_excess), M.value(reported, payments), M.sent(reported, payments)) : +List<Nat>}
 
 # Wherever a firm comes in the list, its figure is its own contribution, and the figures
 # for the firms before and after it are theirs.
@@ -314,8 +911,16 @@ law every_firm_wherever_listed_gets_its_own_contribution:
   {M.contributions(base, value, joined(before, s <> after))
     == joined(M.contributions(base, value, before), M.contribution(base, value, s) <> M.contributions(base, value, after)) : +List<Nat>}
 
-# "a proportion of half": a firm's contribution, times twice the value of the claim, is
-# not more than what is shared times what was sent to that firm ...
+# The model works a contribution out a step at a time, so that a large claim never needs a
+# number too large to hold. The answer is the plain sum of rule 5.5, for every claim.
+law worked_out_step_by_step_or_in_one_sum_the_contribution_is_the_same:
+  for +base: Nat
+  for +value: Nat
+  for +sent: Nat
+  {M.contribution(base, 1n+value, sent) == plain(base, 1n+value, sent) : Nat}
+
+# "a proportion of half": a firm's contribution, times twice the reimbursable payments of
+# the claim, is not more than what is shared times what was sent to that firm ...
 law no_firm_is_asked_for_more_than_its_proportion_of_half:
   for +base: Nat
   for +value: Nat
@@ -329,20 +934,8 @@ law nor_for_a_whole_penny_less:
   for +sent: Nat
   {Nat.is_lt(Nat.mul(base, sent), Nat.mul(1n+M.contribution(base, 1n+value, sent), Nat.mul(2n, 1n+value))) == True{} : Bool}
 
-# With one receiving firm, its contribution is half of what is shared, an odd penny
-# dropped: twice it is not more than what is shared, and not two pence less.
-law one_receiving_firm_pays_no_more_than_half:
-  for +base: Nat
-  for +value: Nat
-  {Nat.is_le(Nat.mul(2n, M.contribution(base, 1n+value, 1n+value)), base) == True{} : Bool}
-
-law one_receiving_firm_pays_half_less_at_most_the_odd_penny:
-  for +base: Nat
-  for +value: Nat
-  {Nat.is_le(base, 1n+Nat.mul(2n, M.contribution(base, 1n+value, 1n+value))) == True{} : Bool}
-
-# A firm that was sent the whole of the claim owes exactly half of what is shared, a
-# fraction of a penny dropped. Nothing is multiplied, so the size of the claim is no limit.
+# A firm that was sent all the reimbursable payments owes exactly half of what is shared,
+# an odd penny dropped.
 law a_firm_sent_the_whole_claim_owes_half:
   for +base: Nat
   for +value: Nat
@@ -351,97 +944,215 @@ law a_firm_sent_the_whole_claim_owes_half:
 # However many receiving firms there are, together they pay no more than half of what
 # the sending firm must pay the victim: the sending firm always bears at least half.
 law the_sending_firm_bears_at_least_half:
-  for +found: M.Found
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
   for +chosen: Nat
-  for +sent: +List<Nat>
-  {Nat.is_le(Nat.mul(2n, M.total(M.owed(found, maximum, maximum_excess, sent))),
-             M.required(found, maximum, maximum_excess, chosen, sent)) == True{} : Bool}
+  {Nat.is_le(Nat.mul(2n, M.firms_owe_in_all(reported, payments, maximum, maximum_excess)),
+             M.to_victim(reported, payments, maximum, maximum_excess, chosen)) == True{} : Bool}
 
 # What the receiving firms owe and what is left with the sending firm add up to what the
 # sending firm must pay the victim.
 law what_the_firms_owe_and_what_the_sending_firm_bears_make_the_payment:
-  for +found: M.Found
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
   for +chosen: Nat
+  {Nat.add(M.sending_firm_bears(reported, payments, maximum, maximum_excess, chosen), M.firms_owe_in_all(reported, payments, maximum, maximum_excess))
+    == M.to_victim(reported, payments, maximum, maximum_excess, chosen) : Nat}
+
+# The order in which the receiving firms are numbered makes no difference. Reorder the
+# firms' figures in any way at all, and each firm's contribution moves with its figure ...
+law however_the_firms_are_ordered_each_keeps_its_contribution:
+  for +barred: Bool
+  for +maximum: Nat
+  for +maximum_excess: Nat
+  for +picks: +List<Nat>
   for +sent: +List<Nat>
-  {Nat.add(M.borne(found, maximum, maximum_excess, chosen, sent), M.total(M.owed(found, maximum, maximum_excess, sent)))
-    == M.required(found, maximum, maximum_excess, chosen, sent) : Nat}
+  {M.owed(barred, maximum, maximum_excess, reordered(picks, sent))
+    == reordered(picks, M.owed(barred, maximum, maximum_excess, sent)) : +List<Nat>}
 
-# The order in which the receiving firms are listed makes no difference. Turn any two
-# neighbours in the list round, wherever they are, and the same two figures turn round with
-# them while every other figure stays as it was. (Any reordering can be made of such turns.)
-law the_order_of_the_firms_makes_no_difference:
-  for +found: M.Found
-  for +maximum: Nat
-  for +maximum_excess: Nat
-  for +before: +List<Nat>
-  for +a: Nat
-  for +b: Nat
-  for +after: +List<Nat>
-  {M.owed(found, maximum, maximum_excess, joined(before, b <> a <> after))
-    == swapped_after(before, M.owed(found, maximum, maximum_excess, joined(before, a <> b <> after))) : +List<Nat>}
-
-# Nor does it change what the victim is paid.
-law the_order_of_the_firms_does_not_change_the_payment:
-  for +found: M.Found
+# ... while what the victim is paid stays as it was.
+law however_the_firms_are_ordered_the_payment_is_the_same:
+  for +barred: Bool
   for +maximum: Nat
   for +maximum_excess: Nat
   for +chosen: Nat
+  for +picks: +List<Nat>
+  for +sent: +List<Nat>
+  {M.required(barred, maximum, maximum_excess, chosen, reordered(picks, sent))
+    == M.required(barred, maximum, maximum_excess, chosen, sent) : Nat}
+
+# The simplest reordering, said directly: turn any two neighbours round, wherever they are,
+# and the same two contributions turn round with them while every other stays as it was.
+law turning_two_firms_round_turns_their_contributions_round:
+  for +barred: Bool
+  for +maximum: Nat
+  for +maximum_excess: Nat
   for +before: +List<Nat>
   for +a: Nat
   for +b: Nat
   for +after: +List<Nat>
-  {M.required(found, maximum, maximum_excess, chosen, joined(before, b <> a <> after))
-    == M.required(found, maximum, maximum_excess, chosen, joined(before, a <> b <> after)) : Nat}
+  {M.owed(barred, maximum, maximum_excess, joined(before, b <> a <> after))
+    == swapped_after(before, M.owed(barred, maximum, maximum_excess, joined(before, a <> b <> after))) : +List<Nat>}
 
-# Worked cases, in units of 50 pounds, with the maximum (85,000 pounds: 1,700 units) and the
-# maximum excess (100 pounds: 2 units) of the regulator's notices
-# -----------------------------------------------------------------------------------------
+# Worked cases
+# ------------
 
-# The regulator's own table (PS23/4, Table 5): a 1,000 pound scam with an excess of 0,
-# 50 or 100 pounds is reimbursed 1,000, 950 or 900 pounds, and the receiving firm's
-# liability is 450 pounds each time.
+# Whole claims worked through from the payments. Amounts are in units of 50 pounds, so the
+# maximum of 85,000 pounds is 1700n and the maximum excess of 100 pounds is 2n.
+
+# A payment about which no ground was found, by a victim who was not vulnerable ...
+def clean(made: M.Date, pence: Nat, firm: Nat) -> M.Payment:
+  M.Payment{made, pence, firm, M.Found{False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}}}
+
+# ... and one made while the victim was vulnerable, where that had a material impact on
+# their ability to protect themselves and affected it.
+def while_vulnerable(made: M.Date, pence: Nat, firm: Nat) -> M.Payment:
+  M.Payment{made, pence, firm, M.Found{False{}, False{}, False{}, False{}, False{}, True{}, True{}, True{}}}
+
+# The regulator's own table (PS23/4, Table 5): a 1,000 pound scam paid on 3 February
+# 2025 and reported a month later. With no excess the victim is paid 1,000 pounds; with an
+# excess of 50 pounds, 950; with 100 pounds, 900. The receiving firm owes 450 pounds
+# whichever of the three the sending firm chose.
 law the_regulators_table_with_no_excess:
-  {M.required(clean(False{}), 1700n, 2n, 0n, [20n]) == 20n : Nat}
+  {M.to_victim(M.Date{2025n, 3n, 3n}, [clean(M.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 0n) == 20n : Nat}
 
 law the_regulators_table_with_an_excess_of_50:
-  {M.required(clean(False{}), 1700n, 2n, 1n, [20n]) == 19n : Nat}
+  {M.to_victim(M.Date{2025n, 3n, 3n}, [clean(M.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 1n) == 19n : Nat}
 
 law the_regulators_table_with_an_excess_of_100:
-  {M.required(clean(False{}), 1700n, 2n, 2n, [20n]) == 18n : Nat}
+  {M.to_victim(M.Date{2025n, 3n, 3n}, [clean(M.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 2n) == 18n : Nat}
 
 law the_regulators_table_receiving_firm:
-  {M.owed(clean(False{}), 1700n, 2n, [20n]) == [9n] : +List<Nat>}
+  {M.firms_owe(M.Date{2025n, 3n, 3n}, [clean(M.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n) == [9n] : +List<Nat>}
 
-# The same 1,000 pound scam with a vulnerable victim: no deduction, so the receiving firm
-# owes 500 pounds.
+# The same scam with a vulnerable victim: no excess whatever the firm entered, no
+# deduction, and the receiving firm owes 500 pounds.
 law the_same_scam_with_a_vulnerable_victim:
-  {M.owed(clean(True{}), 1700n, 2n, [20n]) == [10n] : +List<Nat>}
+  {M.to_victim(M.Date{2025n, 3n, 3n}, [while_vulnerable(M.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 2n) == 20n : Nat}
+
+law the_same_scam_with_a_vulnerable_victim_receiving_firm:
+  {M.firms_owe(M.Date{2025n, 3n, 3n}, [while_vulnerable(M.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n) == [10n] : +List<Nat>}
 
 # Two receiving firms. A vulnerable victim who sent 3,000 and 1,000 pounds: the firms owe
 # 1,500 and 500. Another victim who sent 550 pounds to each: 1,100 less 100 is shared, and
 # each firm owes 250.
 law two_firms_and_a_vulnerable_victim:
-  {M.owed(clean(True{}), 1700n, 2n, [60n, 20n]) == [30n, 10n] : +List<Nat>}
+  {M.firms_owe(M.Date{2025n, 3n, 3n}, [while_vulnerable(M.Date{2025n, 2n, 3n}, 60n, 0n), clean(M.Date{2025n, 2n, 4n}, 20n, 1n)], 1700n, 2n) == [30n, 10n] : +List<Nat>}
 
 law two_firms_and_another_victim:
-  {M.owed(clean(False{}), 1700n, 2n, [11n, 11n]) == [5n, 5n] : +List<Nat>}
+  {M.firms_owe(M.Date{2025n, 3n, 3n}, [clean(M.Date{2025n, 2n, 3n}, 11n, 0n), clean(M.Date{2025n, 2n, 4n}, 11n, 1n)], 1700n, 2n) == [5n, 5n] : +List<Nat>}
 
-# A refused claim above the maximum: nothing paid, and nothing counted as above the maximum.
-law a_refused_claim_above_the_maximum:
-  {M.over_maximum(M.Found{False{}, True{}, False{}, False{}, False{}, False{}}, 1700n, [2000n]) == 0n : Nat}
+# Reimbursable payments of 85,050 pounds with an excess of 100 pounds: 84,900 pounds is
+# paid, not 84,950, and 50 pounds is above the maximum.
+law reimbursable_payments_just_above_the_maximum:
+  {M.to_victim(M.Date{2025n, 3n, 3n}, [clean(M.Date{2025n, 2n, 3n}, 1701n, 0n)], 1700n, 2n, 2n) == 1698n : Nat}
 
-# A loss of 85,050 pounds with an excess of 100 pounds is paid 84,900 pounds, not 84,950.
-law a_loss_just_above_the_maximum:
-  {M.required(clean(False{}), 1700n, 2n, 2n, [1701n]) == 1698n : Nat}
+law the_part_just_above_the_maximum:
+  {M.over_maximum(M.Date{2025n, 3n, 3n}, [clean(M.Date{2025n, 2n, 3n}, 1701n, 0n)], 1700n) == 1n : Nat}
 
-# A loss of 50 pounds with an excess of 100 pounds is paid nothing; a vulnerable victim
-# is paid the 50 pounds.
-law a_loss_smaller_than_the_excess:
-  {M.required(clean(False{}), 1700n, 2n, 2n, [1n]) == 0n : Nat}
+# A payment of 50 pounds with an excess of 100 pounds: nothing is paid, and the excess
+# taken is the 50 pounds. A vulnerable victim is paid the 50 pounds.
+law a_claim_smaller_than_the_excess:
+  {M.to_victim(M.Date{2025n, 3n, 3n}, [clean(M.Date{2025n, 2n, 3n}, 1n, 0n)], 1700n, 2n, 2n) == 0n : Nat}
 
-law a_loss_smaller_than_the_excess_for_a_vulnerable_victim:
-  {M.required(clean(True{}), 1700n, 2n, 2n, [1n]) == 1n : Nat}
+law the_excess_taken_from_a_claim_smaller_than_it:
+  {M.excess_taken(M.Date{2025n, 3n, 3n}, [clean(M.Date{2025n, 2n, 3n}, 1n, 0n)], 1700n, 2n, 2n) == 1n : Nat}
+
+law a_claim_smaller_than_the_excess_for_a_vulnerable_victim:
+  {M.to_victim(M.Date{2025n, 3n, 3n}, [while_vulnerable(M.Date{2025n, 2n, 3n}, 1n, 0n)], 1700n, 2n, 2n) == 1n : Nat}
+
+# A claim where only some payments are reimbursable. 550 pounds to each of two firms, and
+# 350 pounds to a third that is the subject of a private civil dispute. The third payment
+# is not reimbursable: 1,100 pounds is reimbursable, 350 is not, 1,000 is paid with the
+# maximum excess, the first two firms owe 250 pounds each and the third nothing.
+def a_part_reimbursable_claim() -> +List<M.Payment>:
+  [clean(M.Date{2025n, 2n, 3n}, 11n, 0n), clean(M.Date{2025n, 2n, 4n}, 11n, 1n),
+   M.Payment{M.Date{2025n, 2n, 5n}, 7n, 2n, M.Found{False{}, False{}, False{}, True{}, False{}, False{}, False{}, False{}}}]
+
+law only_the_reimbursable_payments_count:
+  {M.payments_reimbursable(M.Date{2025n, 3n, 3n}, a_part_reimbursable_claim()) == [True{}, True{}, False{}] : +List<Bool>}
+
+law only_the_reimbursable_payments_are_shared:
+  {M.sent(M.Date{2025n, 3n, 3n}, a_part_reimbursable_claim()) == [11n, 11n, 0n] : +List<Nat>}
+
+law the_payment_that_is_not_reimbursable_is_set_apart:
+  {M.not_reimbursable(M.Date{2025n, 3n, 3n}, a_part_reimbursable_claim()) == 7n : Nat}
+
+law a_part_reimbursable_claim_is_paid_on_its_reimbursable_payments:
+  {M.to_victim(M.Date{2025n, 3n, 3n}, a_part_reimbursable_claim(), 1700n, 2n, 2n) == 20n : Nat}
+
+law a_firm_sent_only_a_payment_that_is_not_reimbursable_owes_nothing:
+  {M.firms_owe(M.Date{2025n, 3n, 3n}, a_part_reimbursable_claim(), 1700n, 2n) == [5n, 5n, 0n] : +List<Nat>}
+
+# The time limit on real dates. A last payment on 30 January 2025: reported on 28 February
+# 2026 the claim is in time, and on 1 March 2026 it is late. A last payment on 31 December
+# 2024: in time on 31 January 2026, late on 1 February 2026. An earlier payment does not
+# shorten the limit: with payments on 10 January and 20 June 2025, a report on 20 July
+# 2026 is in time.
+law the_end_of_february_is_in_time_for_the_30th_of_january:
+  {M.in_time(M.Date{2026n, 2n, 28n}, [clean(M.Date{2025n, 1n, 30n}, 20n, 0n)]) == True{} : Bool}
+
+law the_1st_of_march_is_late_for_the_30th_of_january:
+  {M.in_time(M.Date{2026n, 3n, 1n}, [clean(M.Date{2025n, 1n, 30n}, 20n, 0n)]) == False{} : Bool}
+
+law the_31st_of_january_is_in_time_for_the_31st_of_december:
+  {M.in_time(M.Date{2026n, 1n, 31n}, [clean(M.Date{2024n, 12n, 31n}, 20n, 0n)]) == True{} : Bool}
+
+law the_1st_of_february_is_late_for_the_31st_of_december:
+  {M.in_time(M.Date{2026n, 2n, 1n}, [clean(M.Date{2024n, 12n, 31n}, 20n, 0n)]) == False{} : Bool}
+
+law the_later_payment_sets_the_limit:
+  {M.in_time(M.Date{2026n, 7n, 20n}, [clean(M.Date{2025n, 6n, 20n}, 20n, 0n), clean(M.Date{2025n, 1n, 10n}, 20n, 0n)]) == True{} : Bool}
+
+law the_day_after_the_limit_is_late:
+  {M.in_time(M.Date{2026n, 7n, 21n}, [clean(M.Date{2025n, 1n, 10n}, 20n, 0n), clean(M.Date{2025n, 6n, 20n}, 20n, 0n)]) == False{} : Bool}
+
+# A claim reported late: nothing is paid, no firm owes anything, and nothing is counted as
+# above the maximum however large the claim.
+law a_late_claim_is_paid_nothing:
+  {M.to_victim(M.Date{2026n, 3n, 4n}, [clean(M.Date{2025n, 2n, 3n}, 2000n, 0n)], 1700n, 2n, 0n) == 0n : Nat}
+
+law a_late_claim_counts_nothing_as_above_the_maximum:
+  {M.over_maximum(M.Date{2026n, 3n, 4n}, [clean(M.Date{2025n, 2n, 3n}, 2000n, 0n)], 1700n) == 0n : Nat}
+
+# 7 October 2024. Of two payments of 500 pounds, one on 6 October 2024 and one on 7 October
+# 2024, only the second is reimbursable.
+law the_payment_on_the_6th_of_october_2024_is_not_reimbursable:
+  {M.payments_reimbursable(M.Date{2024n, 11n, 1n}, [clean(M.Date{2024n, 10n, 6n}, 10n, 0n), clean(M.Date{2024n, 10n, 7n}, 10n, 0n)]) == [False{}, True{}] : +List<Bool>}
+
+law the_payment_on_the_7th_of_october_2024_is_paid:
+  {M.to_victim(M.Date{2024n, 11n, 1n}, [clean(M.Date{2024n, 10n, 6n}, 10n, 0n), clean(M.Date{2024n, 10n, 7n}, 10n, 0n)], 1700n, 2n, 0n) == 10n : Nat}
+
+# The three vulnerability facts. Gross negligence is shown on both of two payments. The
+# victim was vulnerable when making the second only, and that had no material impact and
+# did not affect their ability to protect themselves. The exception is not lifted, so the
+# first payment is refused; the second is not refused, because the victim was vulnerable
+# when it was authorised (rule 3.11(1)); and the excess may still be taken.
+def negligent_throughout_and_vulnerable_at_the_second() -> +List<M.Payment>:
+  [M.Payment{M.Date{2025n, 2n, 3n}, 20n, 0n, M.Found{True{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}}},
+   M.Payment{M.Date{2025n, 2n, 4n}, 20n, 0n, M.Found{True{}, False{}, False{}, False{}, False{}, True{}, False{}, False{}}}]
+
+law vulnerable_at_one_payment_saves_that_payment:
+  {M.payments_reimbursable(M.Date{2025n, 3n, 3n}, negligent_throughout_and_vulnerable_at_the_second()) == [False{}, True{}] : +List<Bool>}
+
+law and_the_excess_may_still_be_taken:
+  {M.to_victim(M.Date{2025n, 3n, 3n}, negligent_throughout_and_vulnerable_at_the_second(), 1700n, 2n, 2n) == 18n : Nat}
+
+# Where it did have a material impact, the exception is lifted from the whole claim and
+# both payments are reimbursable (rule 3.6).
+law material_impact_at_one_payment_saves_them_all:
+  {M.payments_reimbursable(M.Date{2025n, 3n, 3n},
+      [M.Payment{M.Date{2025n, 2n, 3n}, 20n, 0n, M.Found{True{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}}},
+       M.Payment{M.Date{2025n, 2n, 4n}, 20n, 0n, M.Found{True{}, False{}, False{}, False{}, False{}, True{}, True{}, False{}}}])
+    == [True{}, True{}] : +List<Bool>}
+
+# The grounds are given by name. A payment made on 6 October 2024 that is the subject of a
+# private civil dispute, in a claim reported late, is refused on those three grounds and
+# no other.
+law the_grounds_for_one_payment_by_name:
+  {M.payment_grounds(M.Date{2026n, 3n, 4n}, [M.Payment{M.Date{2024n, 10n, 6n}, 20n, 0n, M.Found{False{}, False{}, False{}, True{}, False{}, False{}, False{}, False{}}}])
+    == [M.Grounds{False{}, False{}, False{}, True{}, False{}, True{}, True{}}] : +List<M.Grounds>}

@@ -1,0 +1,83 @@
+{
+  "about": "The sources this rule quotes: the file name each is saved under when it is fetched, the day it was read and the SHA-256 of what was read (of the file for a PDF, of the page's text for a web page). The sources themselves are not kept in this repository. From the top of the repository, python3 check_quotations.py rules/app_scam_reimbursement fetches them again, checks every quotation against them and says if any has changed.",
+  "sources": [
+    {
+      "file": "FPS-Reimbursement-Rules-Schedule-4-v4.0.pdf",
+      "url": "https://www.wearepay.uk/wp-content/uploads/2024/12/FPS-Reimbursement-Rules-Schedule-4-v4.0.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "be4b3100aabc6f029520080ad809cea199b2f1d28a597b11aab897a005514381"
+    },
+    {
+      "file": "amended-specific-requirement-1-july-2024-corrected.pdf",
+      "url": "https://www.psr.org.uk/media/xenefhgp/amended-specific-requirement-1-july-2024-corrected.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "8146f40a512955f9630752eb716845a13f180bb4ce7c2560e46bb073fb127a79"
+    },
+    {
+      "file": "amended-specific-direction-20-july-2024.pdf",
+      "url": "https://www.psr.org.uk/media/rqrpnb0w/amended-specific-direction-20-july-2024.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "6b63877be6bb1ee6dc565dd56173675dc577e7a877acd2c24af50ae7959c1a41"
+    },
+    {
+      "file": "sr1-consumer-standard-of-caution-exception-dec-2023.pdf",
+      "url": "https://www.psr.org.uk/media/tbbdhkcx/sr1-consumer-standard-of-caution-exception-dec-2023.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "0e004fb29de2f00761a2a1f665a5e285540411fbbd18fce0be2b15ef8686b9e3"
+    },
+    {
+      "file": "sr1-excess-value-supplementary-dec-2023.pdf",
+      "url": "https://www.psr.org.uk/media/maslkvyo/sr1-excess-value-supplementary-dec-2023.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "7b79ac4d2e70af1f4434009f68e75bb300e9da143cfd66d68490efe6a36408e5"
+    },
+    {
+      "file": "sr1-max-limit-value-supplementary-sept-2024-publication-version.pdf",
+      "url": "https://www.psr.org.uk/media/0w1fmnr5/sr1-max-limit-value-supplementary-sept-2024-publication-version.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "33c72a67490462666d5ebbc6f3db20fe007669aa24bc80df8d37c0876fac4edd"
+    },
+    {
+      "file": "sr1-consumer-standard-of-caution-guidance-dec-2023.pdf",
+      "url": "https://www.psr.org.uk/media/as3a0xan/sr1-consumer-standard-of-caution-guidance-dec-2023.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "acbb3e7de9b9281ee68989abcb1fd17f1d9cd3529624c4563fe18f23af643e2b"
+    },
+    {
+      "file": "ps23-4-app-scams-policy-statement-dec-2023.pdf",
+      "url": "https://www.psr.org.uk/media/kwlgyzti/ps23-4-app-scams-policy-statement-dec-2023.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "285d5d9851eadf6ca4d1e18693a91a0d5477567b7664a2048a849760c70fe015"
+    },
+    {
+      "file": "ps25-5-app-scams-reimbursement-consolidated-policy-statement-may-2025.pdf",
+      "url": "https://www.psr.org.uk/media/rhelv4op/ps25-5-app-scams-reimbursement-consolidated-policy-statement-may-2025.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "fdadda63d39a436912117a8b08fbca8f57eb1a7439f725903890d16d51b4a05a"
+    },
+    {
+      "file": "psr-policy-clarifications.html",
+      "url": "https://www.psr.org.uk/our-work/app-scams/policy-clarifications/",
+      "read_on": "2026-12-09",
+      "hash_of": "text",
+      "sha256": "5fb476b19aa49eced2dd23c9b6b6c70697fe776bae8f145c0ca505eeb68e03d9"
+    },
+    {
+      "file": "psr-app-scams-policy-roadmap.html",
+      "url": "https://www.psr.org.uk/our-work/app-scams/app-scams-policy-roadmap/",
+      "read_on": "2026-12-09",
+      "hash_of": "text",
+      "sha256": "5e25c658e2f9ba82fe685d9d8da74d7fbac2042f7845608bb2d32e43db4e436e"
+    }
+  ],
+  "not_quotations": []
+}

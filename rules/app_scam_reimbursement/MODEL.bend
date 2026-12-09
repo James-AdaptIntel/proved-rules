@@ -1,46 +1,225 @@
-# Faster Payments: for one authorised push payment (APP) scam claim, how much must the
-# sending firm reimburse the victim, and how much must each receiving firm pay towards it?
+# Faster Payments: for one authorised push payment (APP) scam claim, which of its payments
+# must be reimbursed, how much must the sending firm pay the victim, and how much must each
+# receiving firm pay towards it?
 #
 # The Faster Payments reimbursement rules (Pay.UK, Schedule 4, version 4.0, 1 May 2026;
-# "rule" below), made under the Payment Systems Regulator's Specific Requirement 1 (July
-# 2024; "SR1"). README.md quotes the wording beside each part, says which reading is taken
+# `rule` below), made under the Payment Systems Regulator's Specific Requirement 1 (July
+# 2024; `SR1`). README.md quotes the wording beside each part, says which reading is taken
 # and lists what is left out. This is not advice about anyone's claim.
 #
 # Money is in whole pence. The maximum level of reimbursement and the maximum claim excess
 # are set by the regulator in separate notices and can change, so they are facts given to
-# the rule, not numbers written into it. Whether the victim was vulnerable, whether an
-# exception applies and whether a payment is an APP scam payment at all are matters the
-# sending firm decides; here they are facts given to the rule.
+# the rule, not numbers written into it. What the sending firm found about each payment
+# (whether the victim was vulnerable when making it, whether gross negligence is shown, and
+# so on) is a fact given to the rule too: the rule does not judge a claim, it works out
+# what follows from the firm's findings.
 
 import Base
 
-# The assessment, rules 3.6 and 3.11
-# ----------------------------------
+# Dates
+# -----
 
-# What the sending firm found. vulnerable: the victim was a vulnerable consumer when making
-# at least one payment of the claim, and that affected their ability to protect themselves
-# from the scam. negligent: the firm can show that the consumer, through gross negligence,
-# did not meet the consumer standard of caution. fraud: the victim is party to the fraud,
-# or is claiming fraudulently or dishonestly. dispute: the claim is for an amount that is
-# the subject of a private civil dispute. unlawful: it is for an amount paid for an
-# unlawful purpose. late: it was reported more than 13 months after the final payment.
+type Date is Data:
+  Date{year: Nat, month: Nat, day: Nat}
+
+# The months from the year 0 to a month: a count that grows by one each month, across the
+# years. LAWS.bend proves it runs as the calendar does.
+def months(year: Nat, month: Nat) -> Nat:
+  Nat.add(Nat.mul(year, 12n), month)
+
+# Is one day not after another? Each is given as its month, counted as above, and its day
+# of the month: an earlier month, or the same month and not a later day.
+def not_after(+month_a: Nat, day_a: Nat, +month_b: Nat, day_b: Nat) -> Bool:
+  Bool.or(Nat.is_lt(month_a, month_b), Bool.and(Nat.is_eq(month_a, month_b), Nat.is_le(day_a, day_b)))
+
+def no_later(a: Date, b: Date) -> Bool:
+  match a:
+    case Date{year_a, month_a, day_a}:
+      match b:
+        case Date{year_b, month_b, day_b}:
+          not_after(months(year_a, month_a), day_a, months(year_b, month_b), day_b)
+
+# Rule 3.11(6): "no more than 13 months after". Is a report made on `reported` not after
+# the day with the same number thirteen months after `made`? In the thirteenth month the
+# day of the month decides, so thirteen months after 30 January ends with February.
+def within(reported: Date, made: Date) -> Bool:
+  match reported:
+    case Date{reported_year, reported_month, reported_day}:
+      match made:
+        case Date{year, month, day}:
+          not_after(months(reported_year, reported_month), reported_day, Nat.add(13n, months(year, month)), day)
+
+# The later of two days. not_later says whether the first is not after the second.
+def the_later(not_later: Bool, a: Date, b: Date) -> Date:
+  match not_later:
+    case True{}:
+      b
+    case False{}:
+      a
+
+def later(+a: Date, +b: Date) -> Date:
+  the_later(no_later(a, b), a, b)
+
+# Rule 3.2: "The implementation date is 7 October 2024." Was this day before it? An
+# earlier year, or 2024 and an earlier month, or October 2024 and a day before the 7th.
+def before_the_start(made: Date) -> Bool:
+  match made:
+    case Date{+year, +month, day}:
+      Bool.or(Nat.is_lt(year, 2024n), Bool.and(Nat.is_eq(year, 2024n), Bool.or(Nat.is_lt(month, 10n), Bool.and(Nat.is_eq(month, 10n), Nat.is_lt(day, 7n)))))
+
+# The payments and what the sending firm found, rules 3.6, 3.11 and 4.15(iii)
+# ---------------------------------------------------------------------------
+
+# What the sending firm found about one payment. negligent: the firm can show that the
+# consumer, through gross negligence, did not meet the consumer standard of caution.
+# party: the victim is party to the fraud. dishonest: the victim is claiming fraudulently
+# or dishonestly. dispute: the amount is the subject of a private civil dispute. unlawful:
+# the amount was paid for an unlawful purpose. vulnerable: the victim was a vulnerable
+# consumer when this payment was authorised. impact: and that had a material impact on
+# their ability to protect themselves from the scam (rule 3.6). affected: and it affected
+# their ability to protect themselves from the scam (rule 4.15(iii)).
 type Found is Data:
-  Found{vulnerable: Bool, negligent: Bool, fraud: Bool, dispute: Bool, unlawful: Bool, late: Bool}
+  Found{negligent: Bool, party: Bool, dishonest: Bool, dispute: Bool, unlawful: Bool, vulnerable: Bool, impact: Bool, affected: Bool}
 
-# Rule 3.6: the exception "does not apply if the Victim was a Vulnerable Consumer".
-def caution_exception(negligent: Bool, vulnerable: Bool) -> Bool:
-  Bool.and(negligent, Bool.not(vulnerable))
+# One payment of the claim: the day it was made, its amount, the receiving firm it went to
+# (firms are numbered from 0) and what was found about it.
+type Payment is Data:
+  Payment{made: Date, pence: Nat, firm: Nat, found: Found}
 
-# Rule 3.11: reimbursable only if none of the grounds applies.
-def reimbursable(found: Found) -> Bool:
-  match found:
-    case Found{vulnerable, negligent, fraud, dispute, unlawful, late}:
-      Bool.not(Bool.or(caution_exception(negligent, vulnerable), Bool.or(fraud, Bool.or(dispute, Bool.or(unlawful, late)))))
+def made_on(payment: Payment) -> Date:
+  match payment:
+    case Payment{made, pence, firm, found}:
+      made
+
+def pence_of(payment: Payment) -> Nat:
+  match payment:
+    case Payment{made, pence, firm, found}:
+      pence
+
+def firm_of(payment: Payment) -> Nat:
+  match payment:
+    case Payment{made, pence, firm, found}:
+      firm
+
+# Rule 3.6: the exception "does not apply if the Victim was a Vulnerable Consumer at the
+# time they made at least one of the FPS APP scam payment(s) in the FPS APP scam claim, and
+# this had a material impact". Does this payment lift the exception from the claim?
+def lifts(payment: Payment) -> Bool:
+  match payment:
+    case Payment{made, pence, firm, found}:
+      match found:
+        case Found{negligent, party, dishonest, dispute, unlawful, vulnerable, impact, affected}:
+          Bool.and(vulnerable, impact)
+
+def lifted(payments: +List<Payment>) -> Bool:
+  match payments:
+    case Nil{}:
+      False{}
+    case p <> rest:
+      Bool.or(lifts(p), lifted(rest))
+
+# Rule 4.15(iii): no excess "if the Victim was a Vulnerable Consumer at the time they made
+# at least one of the FPS APP scam payment(s) within the FPS APP scam claim and
+# vulnerability affected their ability to protect themselves from the scam". Does this
+# payment bar the excess?
+def bars(payment: Payment) -> Bool:
+  match payment:
+    case Payment{made, pence, firm, found}:
+      match found:
+        case Found{negligent, party, dishonest, dispute, unlawful, vulnerable, impact, affected}:
+          Bool.and(vulnerable, affected)
+
+def barred(payments: +List<Payment>) -> Bool:
+  match payments:
+    case Nil{}:
+      False{}
+    case p <> rest:
+      Bool.or(bars(p), barred(rest))
+
+# The day of the final payment: the latest of `first` and the days of the rest.
+def last_of(rest: +List<Payment>, first: Date) -> Date:
+  match rest:
+    case Nil{}:
+      first
+    case p <> more:
+      later(first, last_of(more, made_on(p)))
+
+# Rule 3.11(6): "reported no more than 13 months after the date of the final FPS APP scam
+# payment of the claim". A claim with no payment in it is not a claim (rule 3.4).
+def in_time(reported: Date, payments: +List<Payment>) -> Bool:
+  match payments:
+    case Nil{}:
+      False{}
+    case p <> rest:
+      within(reported, last_of(rest, made_on(p)))
+
+# The grounds on which rule 3.11 refuses a payment, by name. The names are the ones the
+# answer uses.
+type Grounds is Data:
+  Grounds{consumer_standard_of_caution: Bool, party_to_the_fraud: Bool, claiming_dishonestly: Bool, private_civil_dispute: Bool, unlawful_purpose: Bool, reported_late: Bool, before_7_october_2024: Bool}
+
+# Rule 3.11, test by test. (1) "the Consumer Standard of Caution Exception does not apply,
+# or the Victim was a Vulnerable Consumer at the time when the APP scam payment was
+# authorised"; (2) to (5) the victim's part in it and the amount claimed; (6) the claim
+# reported in time; and rule 3.8, the payment not made before 7 October 2024. lifted and
+# timely are the two facts about the whole claim.
+def grounds(lifted: Bool, timely: Bool, payment: Payment) -> Grounds:
+  match payment:
+    case Payment{made, pence, firm, found}:
+      match found:
+        case Found{negligent, party, dishonest, dispute, unlawful, vulnerable, impact, affected}:
+          Grounds{Bool.and(negligent, Bool.not(Bool.or(lifted, vulnerable))), party, dishonest, dispute, unlawful, Bool.not(timely), before_the_start(made)}
+
+def none(grounds: Grounds) -> Bool:
+  match grounds:
+    case Grounds{consumer_standard_of_caution, party_to_the_fraud, claiming_dishonestly, private_civil_dispute, unlawful_purpose, reported_late, before_7_october_2024}:
+      Bool.not(Bool.or(consumer_standard_of_caution, Bool.or(party_to_the_fraud, Bool.or(claiming_dishonestly, Bool.or(private_civil_dispute, Bool.or(unlawful_purpose, Bool.or(reported_late, before_7_october_2024)))))))
+
+# A payment is a reimbursable payment when no ground refuses it.
+def reimbursable(lifted: Bool, timely: Bool, payment: Payment) -> Bool:
+  none(grounds(lifted, timely, payment))
+
+# What a payment counts for: its amount if it is reimbursable, nothing if it is not.
+def if_so(so: Bool, pence: Nat) -> Nat:
+  match so:
+    case True{}:
+      pence
+    case False{}:
+      0n
+
+def counted(lifted: Bool, timely: Bool, payment: Payment) -> Nat:
+  match payment:
+    case Payment{+made, +pence, +firm, +found}:
+      if_so(reimbursable(lifted, timely, Payment{made, pence, firm, found}), pence)
+
+# Rule 5.5 needs "the total value of Reimbursable FPS APP scam payments sent to that
+# Receiving PSP": one figure for each receiving firm, firm 0 first. This adds an amount to
+# one firm's figure.
+def add_to(firm: Nat, pence: Nat, sent: +List<Nat>) -> +List<Nat>:
+  match firm:
+    case 0n:
+      match sent:
+        case Nil{}:
+          pence <> Nil{}
+        case s <> rest:
+          Nat.add(pence, s) <> rest
+    case 1n+f:
+      match sent:
+        case Nil{}:
+          0n <> add_to(f, pence, Nil{})
+        case s <> rest:
+          s <> add_to(f, pence, rest)
+
+def tally(+lifted: Bool, +timely: Bool, payments: +List<Payment>) -> +List<Nat>:
+  match payments:
+    case Nil{}:
+      Nil{}
+    case +p <> rest:
+      add_to(firm_of(p), counted(lifted, timely, p), tally(lifted, timely, rest))
 
 # The amount, rule 4.15
 # ---------------------
 
-# The value of the claim: everything sent, to every receiving firm.
 def total(sent: +List<Nat>) -> Nat:
   match sent:
     case Nil{}:
@@ -52,55 +231,67 @@ def total(sent: +List<Nat>) -> Nat:
 def capped(maximum: Nat, value: Nat) -> Nat:
   Nat.min(value, maximum)
 
-# The part of a loss above the maximum, which the rules do not require to be reimbursed.
+# The part of the reimbursable payments above the maximum, which the rules do not require
+# to be reimbursed.
 def above_maximum(maximum: Nat, value: Nat) -> Nat:
   Nat.sub(value, maximum)
 
-# The excess the rules let the firm take: none from a vulnerable victim (rule 4.15(iii)),
+# The excess the rules let the firm take: none where the excess is barred (rule 4.15(iii)),
 # and never more than the maximum claim excess (rule 4.15(i)).
-def excess_allowed(vulnerable: Bool, maximum_excess: Nat, chosen: Nat) -> Nat:
-  match vulnerable:
+def excess_allowed(barred: Bool, maximum_excess: Nat, chosen: Nat) -> Nat:
+  match barred:
     case True{}:
       0n
     case False{}:
       Nat.min(chosen, maximum_excess)
 
-# "the full value ... up to the maximum level of reimbursement and less any claim excess
-# imposed": the maximum first, then the excess. A claim smaller than the excess leaves 0.
-def amount(vulnerable: Bool, maximum: Nat, maximum_excess: Nat, chosen: Nat, value: Nat) -> Nat:
-  Nat.sub(capped(maximum, value), excess_allowed(vulnerable, maximum_excess, chosen))
+# "the full value of all Reimbursable FPS APP scam payments, up to the maximum level of
+# reimbursement and less any claim excess imposed": the maximum first, then the excess. A
+# claim smaller than the excess leaves 0.
+def amount(barred: Bool, maximum: Nat, maximum_excess: Nat, chosen: Nat, value: Nat) -> Nat:
+  Nat.sub(capped(maximum, value), excess_allowed(barred, maximum_excess, chosen))
 
 # The receiving firms' contributions, rules 5.5 and 5.6
 # -----------------------------------------------------
 
-# What is shared between the sending firm and the receiving firms. Rule 5.6: for a victim
-# who is not vulnerable it is worked out as if the maximum excess had been taken, whatever
-# excess the sending firm chose. For a vulnerable victim it is the amount reimbursed.
-def shared(vulnerable: Bool, maximum: Nat, +maximum_excess: Nat, value: Nat) -> Nat:
-  amount(vulnerable, maximum, maximum_excess, maximum_excess, value)
+# What is shared between the sending firm and the receiving firms. Rule 5.6: where an
+# excess was open to the sending firm it is worked out as if the maximum excess had been
+# taken, whatever excess the firm chose. Where the excess is barred it is the amount
+# reimbursed.
+def shared(barred: Bool, maximum: Nat, +maximum_excess: Nat, value: Nat) -> Nat:
+  amount(barred, maximum, maximum_excess, maximum_excess, value)
 
-# whole: this firm was sent the whole of the claim. Its proportion is then all of it, so it
-# owes half of what is shared, and there is nothing to multiply.
-def proportion(whole: Bool, base: Nat, value: Nat, sent: Nat) -> Nat:
-  match whole:
-    case True{}:
-      Nat.div(base, 2n)
-    case False{}:
-      Nat.div(Nat.mul(base, sent), Nat.mul(2n, value))
+# base * sent / divisor, a fraction dropped, worked out a binary digit of base at a time so
+# that no number on the way is much larger than the claim. left_over is what is left after
+# dividing; times_over is how many times the divisor goes. `steps` is how many digits are
+# taken before whatever is left of base is multiplied in one go; with 48 steps nothing is
+# left, as the numbers a computer runs this on have at most 48 binary digits. LAWS.bend
+# proves the answer is the plain sum, whatever the number of steps.
+def left_over(steps: Nat, +base: Nat, +sent: Nat, +divisor: Nat) -> Nat:
+  match steps:
+    case 0n:
+      Nat.mod(Nat.mul(base, sent), divisor)
+    case 1n+fewer:
+      Nat.mod(Nat.add(Nat.mul(left_over(fewer, Nat.div(base, 2n), sent, divisor), 2n), Nat.mul(Nat.mod(base, 2n), sent)), divisor)
 
-# The contribution on a claim worth one more than v.
-def of_a_claim(base: Nat, +v: Nat, +sent: Nat) -> Nat:
-  proportion(Nat.is_eq(sent, 1n+v), base, 1n+v, sent)
+def times_over(+steps: Nat, +base: Nat, +sent: Nat, +divisor: Nat) -> Nat:
+  match steps:
+    case 0n:
+      Nat.div(Nat.mul(base, sent), divisor)
+    case 1n+fewer:
+      Nat.add(Nat.mul(times_over(fewer, Nat.div(base, 2n), sent, divisor), 2n),
+        Nat.div(Nat.add(Nat.mul(left_over(fewer, Nat.div(base, 2n), sent, divisor), 2n), Nat.mul(Nat.mod(base, 2n), sent)), divisor))
 
-# Rule 5.5: "a proportion of half" of it, the proportion being what was sent to this firm
-# over the value of the claim. A fraction of a penny is dropped (README, readings). A claim
-# worth nothing has nothing to share.
+# Rule 5.5: "a proportion of half" of what is shared, the proportion being the reimbursable
+# payments sent to this firm over the reimbursable payments of the claim. A fraction of a
+# penny is dropped (README, readings). A claim with nothing reimbursable in it has nothing
+# to share.
 def contribution(base: Nat, value: Nat, sent: Nat) -> Nat:
   match value:
     case 0n:
       0n
     case 1n+v:
-      of_a_claim(base, v, sent)
+      times_over(48n, base, sent, Nat.mul(2n, 1n+v))
 
 def contributions(+base: Nat, +value: Nat, sent: +List<Nat>) -> +List<Nat>:
   match sent:
@@ -109,45 +300,127 @@ def contributions(+base: Nat, +value: Nat, sent: +List<Nat>) -> +List<Nat>:
     case s <> rest:
       contribution(base, value, s) <> contributions(base, value, rest)
 
-# The answer
-# ----------
+# The figures for a list of what was sent to each firm
+# ----------------------------------------------------
 
-# Nothing is required on a claim that is not reimbursable.
-def if_reimbursable(ok: Bool, pence: Nat) -> Nat:
-  match ok:
-    case True{}:
-      pence
-    case False{}:
-      0n
+# `sent` holds, for each receiving firm, the reimbursable payments sent to it. `barred`
+# says whether the excess is barred.
 
 # The amount the sending firm must pay the victim.
-def required(found: Found, maximum: Nat, maximum_excess: Nat, chosen: Nat, sent: +List<Nat>) -> Nat:
-  match found:
-    case Found{+vulnerable, negligent, fraud, dispute, unlawful, late}:
-      if_reimbursable(reimbursable(Found{vulnerable, negligent, fraud, dispute, unlawful, late}),
-        amount(vulnerable, maximum, maximum_excess, chosen, total(sent)))
+def required(barred: Bool, maximum: Nat, maximum_excess: Nat, chosen: Nat, sent: +List<Nat>) -> Nat:
+  amount(barred, maximum, maximum_excess, chosen, total(sent))
 
 # The excess taken off: what the rules allow, and no more than there is to take it from.
-def excess_taken(found: Found, maximum: Nat, maximum_excess: Nat, chosen: Nat, sent: +List<Nat>) -> Nat:
-  match found:
-    case Found{+vulnerable, negligent, fraud, dispute, unlawful, late}:
-      if_reimbursable(reimbursable(Found{vulnerable, negligent, fraud, dispute, unlawful, late}),
-        Nat.min(excess_allowed(vulnerable, maximum_excess, chosen), capped(maximum, total(sent))))
+def excess_off(barred: Bool, maximum: Nat, maximum_excess: Nat, chosen: Nat, sent: +List<Nat>) -> Nat:
+  Nat.min(excess_allowed(barred, maximum_excess, chosen), capped(maximum, total(sent)))
 
-# On a reimbursable claim, the part of the loss above the maximum. On a claim that is not
-# reimbursable nothing is required at all, so nothing is counted here.
-def over_maximum(found: Found, maximum: Nat, sent: +List<Nat>) -> Nat:
-  if_reimbursable(reimbursable(found), above_maximum(maximum, total(sent)))
-
-# What each receiving firm must pay the sending firm, in the order the firms were given.
-def owed(found: Found, maximum: Nat, maximum_excess: Nat, +sent: +List<Nat>) -> +List<Nat>:
-  match found:
-    case Found{+vulnerable, negligent, fraud, dispute, unlawful, late}:
-      contributions(
-        if_reimbursable(reimbursable(Found{vulnerable, negligent, fraud, dispute, unlawful, late}),
-          shared(vulnerable, maximum, maximum_excess, total(sent))),
-        total(sent), sent)
+# What each receiving firm must pay the sending firm, firm 0 first.
+def owed(barred: Bool, maximum: Nat, maximum_excess: Nat, +sent: +List<Nat>) -> +List<Nat>:
+  contributions(shared(barred, maximum, maximum_excess, total(sent)), total(sent), sent)
 
 # What is left with the sending firm: what it must pay, less what the receiving firms owe.
-def borne(+found: Found, +maximum: Nat, +maximum_excess: Nat, chosen: Nat, +sent: +List<Nat>) -> Nat:
-  Nat.sub(required(found, maximum, maximum_excess, chosen, sent), total(owed(found, maximum, maximum_excess, sent)))
+def borne(+barred: Bool, +maximum: Nat, +maximum_excess: Nat, chosen: Nat, +sent: +List<Nat>) -> Nat:
+  Nat.sub(required(barred, maximum, maximum_excess, chosen, sent), total(owed(barred, maximum, maximum_excess, sent)))
+
+# The answer for a claim
+# ----------------------
+
+# For each receiving firm, the reimbursable payments sent to it.
+def sent(reported: Date, +payments: +List<Payment>) -> +List<Nat>:
+  tally(lifted(payments), in_time(reported, payments), payments)
+
+# Payment by payment: the grounds on which it is refused, and whether it is reimbursable.
+def each_grounds(+lifted: Bool, +timely: Bool, payments: +List<Payment>) -> +List<Grounds>:
+  match payments:
+    case Nil{}:
+      Nil{}
+    case p <> rest:
+      grounds(lifted, timely, p) <> each_grounds(lifted, timely, rest)
+
+def payment_grounds(reported: Date, +payments: +List<Payment>) -> +List<Grounds>:
+  each_grounds(lifted(payments), in_time(reported, payments), payments)
+
+def each_reimbursable(+lifted: Bool, +timely: Bool, payments: +List<Payment>) -> +List<Bool>:
+  match payments:
+    case Nil{}:
+      Nil{}
+    case p <> rest:
+      reimbursable(lifted, timely, p) <> each_reimbursable(lifted, timely, rest)
+
+def payments_reimbursable(reported: Date, +payments: +List<Payment>) -> +List<Bool>:
+  each_reimbursable(lifted(payments), in_time(reported, payments), payments)
+
+# Everything claimed, reimbursable or not.
+def claimed(payments: +List<Payment>) -> Nat:
+  match payments:
+    case Nil{}:
+      0n
+    case p <> rest:
+      Nat.add(pence_of(p), claimed(rest))
+
+# What a payment that is not reimbursable counts for among the payments refused: its
+# amount, and nothing if it is reimbursable.
+def uncounted(lifted: Bool, timely: Bool, payment: Payment) -> Nat:
+  match payment:
+    case Payment{+made, +pence, +firm, +found}:
+      if_so(Bool.not(reimbursable(lifted, timely, Payment{made, pence, firm, found})), pence)
+
+# The payments that are not reimbursable.
+def refused(+lifted: Bool, +timely: Bool, payments: +List<Payment>) -> Nat:
+  match payments:
+    case Nil{}:
+      0n
+    case p <> rest:
+      Nat.add(uncounted(lifted, timely, p), refused(lifted, timely, rest))
+
+def not_reimbursable(reported: Date, +payments: +List<Payment>) -> Nat:
+  refused(lifted(payments), in_time(reported, payments), payments)
+
+# The reimbursable payments of the claim, added up.
+def value(reported: Date, payments: +List<Payment>) -> Nat:
+  total(sent(reported, payments))
+
+def to_victim(reported: Date, +payments: +List<Payment>, maximum: Nat, maximum_excess: Nat, chosen: Nat) -> Nat:
+  required(barred(payments), maximum, maximum_excess, chosen, sent(reported, payments))
+
+def excess_taken(reported: Date, +payments: +List<Payment>, maximum: Nat, maximum_excess: Nat, chosen: Nat) -> Nat:
+  excess_off(barred(payments), maximum, maximum_excess, chosen, sent(reported, payments))
+
+def over_maximum(reported: Date, payments: +List<Payment>, maximum: Nat) -> Nat:
+  above_maximum(maximum, value(reported, payments))
+
+def firms_owe(reported: Date, +payments: +List<Payment>, maximum: Nat, maximum_excess: Nat) -> +List<Nat>:
+  owed(barred(payments), maximum, maximum_excess, sent(reported, payments))
+
+def firms_owe_in_all(reported: Date, payments: +List<Payment>, maximum: Nat, maximum_excess: Nat) -> Nat:
+  total(firms_owe(reported, payments, maximum, maximum_excess))
+
+def sending_firm_bears(reported: Date, +payments: +List<Payment>, maximum: Nat, maximum_excess: Nat, chosen: Nat) -> Nat:
+  borne(barred(payments), maximum, maximum_excess, chosen, sent(reported, payments))
+
+# Where the firm's own figures break the rules
+# --------------------------------------------
+
+# The part of the excess the firm entered that the rules do not allow.
+def excess_refused(barred: Bool, maximum_excess: Nat, +chosen: Nat) -> Nat:
+  Nat.sub(chosen, excess_allowed(barred, maximum_excess, chosen))
+
+# Rule 4.15(i): the excess entered is more than the maximum claim excess.
+def excess_over_the_limit(barred: Bool, maximum_excess: Nat, chosen: Nat) -> Bool:
+  Bool.and(Bool.not(barred), Nat.is_lt(maximum_excess, chosen))
+
+# Rule 4.15(iii): an excess was entered where the excess is barred.
+def excess_where_barred(barred: Bool, chosen: Nat) -> Bool:
+  Bool.and(barred, Nat.is_lt(0n, chosen))
+
+# A figure the firm used, beside the figure the rules give: how much more, and how much
+# less. One of the two is always 0.
+def more_than(actual: Nat, ruled: Nat) -> Nat:
+  Nat.sub(actual, ruled)
+
+def less_than(actual: Nat, ruled: Nat) -> Nat:
+  Nat.sub(ruled, actual)
+
+# Whether the firm's figure is the figure the rules give.
+def agrees(actual: Nat, ruled: Nat) -> Bool:
+  Nat.is_eq(actual, ruled)

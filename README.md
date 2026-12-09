@@ -37,7 +37,7 @@ is what this library is for.
 |---|---|---|---|---|---|
 | [How long copyright lasts](rules/cdpa_duration/) | Copyright | Section 12 of the Copyright, Designs and Patents Act 1988 | 18 laws (26 formal claims) proved, 21 worked examples, 12 planted mistakes all refused | [12 challenges: 12 changed, 0 held](rules/cdpa_duration/challenges.json) | Proved |
 | [The Carer's Allowance weekly earnings limit](rules/carers_allowance_earnings/) | Benefits | Regulation 8 of the 1976 Regulations and regulations 5 to 8 of the Computation of Earnings Regulations 1996 | 54 claims proved, 71 worked examples, 31 planted mistakes all refused | [12 challenges: 11 changed, 1 held](rules/carers_allowance_earnings/challenges.json) | Proved |
-| [Reimbursing the victim of a push payment scam](rules/app_scam_reimbursement/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4) and the Payment Systems Regulator's Specific Requirement 1 | 48 claims proved, 30 worked examples, 22 planted mistakes all refused | [19 challenges: 17 changed, 2 held](rules/app_scam_reimbursement/challenges.json) | Proved |
+| [Reimbursing the victim of a push payment scam](rules/app_scam_reimbursement/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4) and the Payment Systems Regulator's Specific Requirement 1 | 112 claims proved, 50 worked examples, 47 planted mistakes all refused | [26 challenges: 24 changed, 2 held](rules/app_scam_reimbursement/challenges.json) | Proved |
 
 **Challenged** counts every attempt to find fault with the rule, and what came of it:
 "changed" means something was put right as a result, "held" means the rule stood. So far

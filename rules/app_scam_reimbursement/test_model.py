@@ -1,10 +1,12 @@
-"""The Faster Payments scam reimbursement model gives the hand-worked answers.
+"""The Faster Payments scam reimbursement model, reworked around each payment.
 
-The model is ``rules/app_scam_reimbursement/MODEL.bend``, run here through the ES module
-``bend`` emits from it and the wrapper ``run_model.mjs``. There is no second program of
-ours to compare it with, so this pins the module to its source and to the worked examples,
-and checks every answer key against the plain arithmetic written out again in Python, with
-the properties the proofs establish checked straight off the answers.
+The rule works out, for one Faster Payments scam claim, which of the payments are
+reimbursable and what each side owes. The model is ``MODEL.bend``, run here through the
+ES module ``bend`` emits from it and the wrapper ``run_model.mjs``. There is no second
+program of ours to compare it with, so this pins the module to its source, checks it
+against the hand-worked cases in ``examples.json``, works the whole of every answer out
+again in Python from the plain arithmetic of the contract, and checks the properties the
+proofs establish straight off the answers.
 """
 
 from __future__ import annotations
@@ -15,6 +17,8 @@ import os
 import random
 import shutil
 import subprocess
+from calendar import monthrange
+from datetime import date, timedelta
 from fractions import Fraction
 from pathlib import Path
 
@@ -25,29 +29,43 @@ MODEL_DIR = Path(__file__).resolve().parent
 # The figures the regulator has set, in force from 7 October 2024.
 MAXIMUM_ON_FILE = 8_500_000
 MAXIMUM_EXCESS_ON_FILE = 10_000
-# No single payment to a receiving firm is made larger than this in the random claims,
-# so nothing the model must answer is too large for it to work out exactly.
+# No single payment in the random claims is larger than this, so no random claim comes
+# anywhere near the size at which the module may refuse to answer.
 SENT_CAP = 30_000_000
 # The largest whole number the built module holds exactly: 2^48 - 1.
 LARGEST = 2**48 - 1
 
-_FLAG_NAMES = (
-    "vulnerable",
-    "gross_negligence_shown",
-    "victim_party_to_fraud_or_dishonest",
-    "private_civil_dispute",
-    "unlawful_purpose",
-    "reported_late",
-)
-
-
+# The grounds for refusing one payment, in the fixed order the contract gives.
 _GROUND_NAMES = (
     "consumer_standard_of_caution",
-    "victim_party_to_fraud_or_dishonest",
+    "party_to_the_fraud",
+    "claiming_dishonestly",
     "private_civil_dispute",
     "unlawful_purpose",
     "reported_late",
+    "before_7_october_2024",
 )
+# The five yes-or-no findings that can refuse a payment outright.
+_REFUSAL_FINDINGS = (
+    "gross_negligence_shown",
+    "victim_party_to_fraud",
+    "claiming_dishonestly",
+    "private_civil_dispute",
+    "unlawful_purpose",
+)
+# The three vulnerability facts, in every combination the wrapper allows: the second and
+# third may only be true when the first is.
+_VULNERABILITY_COMBOS = (
+    (False, False, False),
+    (True, False, False),
+    (True, True, False),
+    (True, False, True),
+    (True, True, True),
+)
+_FIRM_LABELS = ("Firm A", "Firm B", "Firm C", "Firm D", "Firm E")
+_SPECIAL_DAYS = ("2024-10-06", "2024-10-07", "2024-10-08", "2028-02-29")
+_FIRST_DAY = date(2024, 9, 1)
+_LAST_DAY = date(2028, 2, 29)
 
 
 def _node(arguments: list[str], stdin: str) -> str:
@@ -85,101 +103,236 @@ def test_module_matches_the_committed_bend_source() -> None:
         )
 
 
-def test_worked_examples_give_the_hand_worked_answers() -> None:
-    """The hand-worked cases in examples.json, all run through the wrapper at once.
-
-    Each case's input is the defaults with the case's own facts over them; every key the
-    case says to expect must come back with the answer worked out by hand.
-    """
-    doc = json.loads((MODEL_DIR / "examples.json").read_text())
-    skip = ("name", "source", "working", "expect")
-    cases = [
-        {**doc["defaults"], **{k: v for k, v in case.items() if k not in skip}}
-        for case in doc["cases"]
-    ]
-    answers = json.loads(_node([str(MODEL_DIR / "run_model.mjs")], json.dumps(cases)))
-    for case, answer in zip(doc["cases"], answers, strict=True):
-        for key, value in case["expect"].items():
-            assert answer[key] == value, (case["name"], key)
-    assert len({case["name"] for case in doc["cases"]}) == len(doc["cases"])
-    assert len(doc["cases"]) >= 25
+def _thirteen_months_on(day: date) -> date:
+    """The last day for reporting: the same day 13 calendar months on, or the last day
+    of that month when it has no such day."""
+    months = day.month - 1 + 13
+    year = day.year + months // 12
+    month = months % 12 + 1
+    return date(year, month, min(day.day, monthrange(year, month)[1]))
 
 
-def _by_hand(claim: dict[str, object]) -> dict[str, object]:
-    """The contract's plain arithmetic for one claim, worked out again in Python."""
-    sent = list(claim["sent_to_receiving_firms_pence"])
-    maximum = claim["maximum_reimbursement_pence"]
-    maximum_excess = claim["maximum_excess_pence"]
-    chosen = claim["excess_chosen_pence"]
-    vulnerable = claim["vulnerable"]
-    refused = (
-        (claim["gross_negligence_shown"] and not vulnerable)
-        or claim["victim_party_to_fraud_or_dishonest"]
-        or claim["private_civil_dispute"]
-        or claim["unlawful_purpose"]
-        or claim["reported_late"]
-    )
-    loss = sum(sent)
-    capped = min(loss, maximum)
-    excess_allowed = 0 if vulnerable else min(chosen, maximum_excess)
-    required = 0 if refused else max(capped - excess_allowed, 0)
-    shared = 0 if refused else max(capped - (0 if vulnerable else maximum_excess), 0)
-    owe = [(shared * s) // (2 * loss) for s in sent] if loss else [0] * len(sent)
-    grounds = [
-        name
-        for name, applies in zip(
-            _GROUND_NAMES,
-            (
-                claim["gross_negligence_shown"] and not vulnerable,
-                claim["victim_party_to_fraud_or_dishonest"],
-                claim["private_civil_dispute"],
-                claim["unlawful_purpose"],
-                claim["reported_late"],
-            ),
-        )
-        if applies
-    ]
+def _beside(actual: int, ruled: int) -> dict[str, object]:
+    """A figure the firm used, beside the figure the rules give."""
     return {
-        "reimbursable": not refused,
-        "grounds_for_refusal": grounds,
-        "loss_pence": loss,
-        "required_reimbursement_pence": required,
-        "excess_taken_pence": 0 if refused else min(excess_allowed, capped),
-        "above_maximum_pence": 0 if refused else max(loss - maximum, 0),
-        "receiving_firms_owe_pence": owe,
-        "receiving_firms_owe_total_pence": sum(owe),
-        "sending_firm_bears_pence": required - sum(owe),
+        "agrees": actual == ruled,
+        "more_pence": max(actual - ruled, 0),
+        "less_pence": max(ruled - actual, 0),
     }
 
 
-def _share(rng: random.Random, loss: int, firms: int) -> list[int]:
-    """Split the loss at random among the firms, none above SENT_CAP, some often nought."""
-    if loss == 0:
-        return [0] * firms
-    cuts = sorted(rng.randrange(0, loss + 1) for _ in range(firms - 1))
-    parts = [b - a for a, b in zip([0, *cuts], [*cuts, loss])]
-    for i, part in enumerate(parts):
-        if part > SENT_CAP:
-            spill = part - SENT_CAP
-            parts[i] = SENT_CAP
+def _by_hand(claim: dict[str, object]) -> dict[str, object]:
+    """The contract's plain arithmetic for one claim, worked out again in Python.
+
+    Every answer key, in the contract's order, including the two optional comparisons
+    when the matching input was given.
+    """
+    payments = claim["payments"]
+    assert isinstance(payments, list)
+    reported = date.fromisoformat(str(claim["reported_on"]))
+    in_time = reported <= _thirteen_months_on(
+        max(date.fromisoformat(str(p["made_on"])) for p in payments)
+    )
+    lifted = any(
+        p["vulnerable_when_made"] and p["vulnerability_material_impact"]
+        for p in payments
+    )
+    barred = any(
+        p["vulnerable_when_made"] and p["vulnerability_affected_ability"]
+        for p in payments
+    )
+    grounds = [
+        [
+            name
+            for name, holds in zip(
+                _GROUND_NAMES,
+                (
+                    p["gross_negligence_shown"]
+                    and not (lifted or p["vulnerable_when_made"]),
+                    p["victim_party_to_fraud"],
+                    p["claiming_dishonestly"],
+                    p["private_civil_dispute"],
+                    p["unlawful_purpose"],
+                    not in_time,
+                    date.fromisoformat(str(p["made_on"])) < date(2024, 10, 7),
+                ),
+            )
+            if holds
+        ]
+        for p in payments
+    ]
+    firms: list[str] = []
+    for p in payments:
+        if p["receiving_firm"] not in firms:
+            firms.append(str(p["receiving_firm"]))
+    sent = [
+        sum(
+            int(p["amount_pence"])
+            for p, refused in zip(payments, grounds)
+            if not refused and p["receiving_firm"] == firm
+        )
+        for firm in firms
+    ]
+    claimed = sum(int(p["amount_pence"]) for p in payments)
+    value = sum(sent)
+    maximum = int(claim["maximum_reimbursement_pence"])
+    maximum_excess = int(claim["maximum_excess_pence"])
+    chosen = int(claim["excess_chosen_pence"])
+    capped = min(value, maximum)
+    excess_allowed = 0 if barred else min(chosen, maximum_excess)
+    shared = max(capped - (0 if barred else maximum_excess), 0)
+    owes = [(shared * s) // (2 * value) for s in sent] if value else [0] * len(sent)
+    owe_total = sum(owes)
+    required = max(capped - excess_allowed, 0)
+    answer: dict[str, object] = {
+        "claim_reported_in_time": in_time,
+        "caution_exception_lifted": lifted,
+        "excess_barred": barred,
+        "payments": [
+            {"reimbursable": not refused, "grounds_for_refusal": refused}
+            for refused in grounds
+        ],
+        "claimed_pence": claimed,
+        "not_reimbursable_pence": claimed - value,
+        "reimbursable_pence": value,
+        "required_reimbursement_pence": required,
+        "excess_allowed_pence": excess_allowed,
+        "excess_not_allowed_pence": chosen - excess_allowed,
+        "excess_above_the_maximum_excess": (not barred) and chosen > maximum_excess,
+        "excess_entered_where_none_is_allowed": barred and chosen > 0,
+        "excess_taken_pence": min(excess_allowed, capped),
+        "above_maximum_pence": max(value - maximum, 0),
+        "receiving_firms": [
+            {"receiving_firm": firm, "reimbursable_sent_pence": s, "owes_pence": o}
+            for firm, s, o in zip(firms, sent, owes)
+        ],
+        "receiving_firms_owe_total_pence": owe_total,
+        "sending_firm_bears_pence": required - owe_total,
+    }
+    if "paid_to_victim_pence" in claim:
+        answer["paid_to_victim"] = _beside(int(claim["paid_to_victim_pence"]), required)
+    if "claimed_from_receiving_firms_pence" in claim:
+        firm_claims = {
+            str(c["receiving_firm"]): int(c["claimed_pence"])
+            for c in claim["claimed_from_receiving_firms_pence"]
+        }
+        answer["claimed_from_receiving_firms"] = [
+            {
+                "receiving_firm": firm,
+                **_beside(firm_claims[firm], o),
+            }
+            for firm, o in zip(firms, owes)
+        ]
+    return answer
+
+
+_CLAIM_KEYS = (
+    "reported_on",
+    "payments",
+    "excess_chosen_pence",
+    "maximum_reimbursement_pence",
+    "maximum_excess_pence",
+    "paid_to_victim_pence",
+    "claimed_from_receiving_firms_pence",
+)
+
+
+def test_worked_examples_give_the_hand_worked_answers() -> None:
+    """The hand-worked cases in examples.json, all run through the wrapper at once.
+
+    Each case's input is the defaults with the case's own facts over them, the payment
+    defaults written out on every payment, and only the seven claim keys kept; every key
+    the case says to expect must come back with the answer worked out by hand.
+    """
+    doc = json.loads((MODEL_DIR / "examples.json").read_text())
+    skip = ("name", "source", "working", "expect")
+
+    def expanded(case: dict[str, object]) -> dict[str, object]:
+        claim = {
+            **doc["defaults"],
+            **{k: v for k, v in case.items() if k not in skip},
+        }
+        claim = {k: v for k, v in claim.items() if k in _CLAIM_KEYS}
+        claim["payments"] = [
+            {**doc["defaults"]["payment_defaults"], **payment}
+            for payment in claim["payments"]
+        ]
+        return claim
+
+    cases = [expanded(case) for case in doc["cases"]]
+    answers = json.loads(_node([str(MODEL_DIR / "run_model.mjs")], json.dumps(cases)))
+    for case, entry in zip(doc["cases"], answers, strict=True):
+        assert "answer" in entry, case["name"]
+        for key, value in case["expect"].items():
+            assert entry["answer"][key] == value, (case["name"], key)
+    names = [case["name"] for case in doc["cases"]]
+    assert len(set(names)) == len(names)
+    assert len(names) >= 30
+
+
+def _share(rng: random.Random, total: int, parts: int) -> list[int]:
+    """Split a total at random among the payments, none above SENT_CAP."""
+    if total == 0:
+        return [0] * parts
+    cuts = sorted(rng.randrange(0, total + 1) for _ in range(parts - 1))
+    amounts = [b - a for a, b in zip([0, *cuts], [*cuts, total])]
+    for i, amount in enumerate(amounts):
+        if amount > SENT_CAP:
+            spill = amount - SENT_CAP
+            amounts[i] = SENT_CAP
             while spill:
-                j = rng.randrange(firms)
-                if j != i and parts[j] < SENT_CAP:
-                    give = min(SENT_CAP - parts[j], spill)
-                    parts[j] += give
+                j = rng.randrange(parts)
+                if j != i and amounts[j] < SENT_CAP:
+                    give = min(SENT_CAP - amounts[j], spill)
+                    amounts[j] += give
                     spill -= give
-    return parts
+    return amounts
 
 
-def _random_claim(rng: random.Random, firms_at_least: int = 1) -> dict[str, object]:
-    """One made-up claim: the figures on file or any others, and losses round the edges."""
+def _mixed(rng: random.Random, payments: int) -> list[bool]:
+    """A finding true on some payments and false on the others, or false throughout."""
+    if payments == 1 or rng.random() < 0.15:
+        return [False] * payments
+    trues = rng.randrange(1, payments)
+    pattern = [False] * payments
+    for i in rng.sample(range(payments), trues):
+        pattern[i] = True
+    return pattern
+
+
+def _random_day(rng: random.Random) -> str:
+    """A day the random claims are made on: some named days, some month ends, the rest
+    anywhere in the range."""
+    span = (_LAST_DAY - _FIRST_DAY).days
+    roll = rng.random()
+    if roll < 0.08:
+        return rng.choice(_SPECIAL_DAYS)
+    if roll < 0.2:
+        any_day = _FIRST_DAY + timedelta(days=rng.randrange(span + 1))
+        return date(
+            any_day.year, any_day.month, monthrange(any_day.year, any_day.month)[1]
+        ).isoformat()
+    return (_FIRST_DAY + timedelta(days=rng.randrange(span + 1))).isoformat()
+
+
+def _near(rng: random.Random, figure: int) -> int:
+    """The right figure, or one a little off either way, but never below nought,
+    which the wrapper refuses."""
+    return max(
+        0, figure + rng.choice((0, 0, rng.randrange(1, 101), -rng.randrange(1, 101)))
+    )
+
+
+def _random_claim(rng: random.Random, payments_at_least: int = 1) -> dict[str, object]:
+    """One made-up claim, covering every edge the contract names (see the docstrings
+    of the tests that use it)."""
+    count = rng.randrange(payments_at_least, 9)
+    firms = rng.sample(_FIRM_LABELS, rng.randrange(1, 6))
     if rng.random() < 0.3:
         maximum, maximum_excess = MAXIMUM_ON_FILE, MAXIMUM_EXCESS_ON_FILE
     else:
         maximum = rng.randrange(0, 9_000_001)
         maximum_excess = rng.randrange(0, 50_001)
-        if rng.random() < 0.1:
-            maximum_excess = maximum + 1 + rng.randrange(0, 50_000)
     kind = rng.randrange(5)
     if kind == 0:
         chosen = 0
@@ -189,138 +342,457 @@ def _random_claim(rng: random.Random, firms_at_least: int = 1) -> dict[str, obje
         chosen = maximum_excess
     else:
         chosen = maximum_excess + 1 + rng.randrange(0, 50_001)
+    # The value of the claim below the excess, just below, at and just above the maximum,
+    # and well above it; or else amounts off the menu, and the value what it is.
     kind = rng.randrange(9)
     if kind == 0:
-        loss = 0
+        total = 0
     elif kind == 1:
-        loss = rng.randrange(0, max(maximum_excess, chosen, 1))
+        total = rng.randrange(0, max(chosen, 1))
     elif kind == 2:
-        loss = max(maximum - 1, 0)
+        total = max(maximum - 1, 0)
     elif kind == 3:
-        loss = maximum
+        total = maximum
     elif kind == 4:
-        loss = maximum + 1
-    elif kind == 5 and maximum_excess + 1 < maximum:
-        loss = rng.randrange(maximum_excess + 1, maximum)
+        total = maximum + 1
+    elif kind == 5 and chosen + 1 < maximum:
+        total = rng.randrange(chosen + 1, maximum)
     else:
-        loss = maximum + 1 + rng.randrange(0, 90_000_000)
-    firms = max(rng.randrange(firms_at_least, 7), -(-loss // SENT_CAP))
-    vulnerable, negligent = rng.choice(
-        ((False, False), (False, True), (True, False), (True, True))
-    )
-    return {
+        total = maximum + 1 + rng.randrange(0, 90_000_000)
+    # No payment larger than SENT_CAP, so the total must fit the count of payments.
+    total = min(total, count * SENT_CAP)
+    if rng.random() < 0.4:
+        amounts = _share(rng, total, count)
+    else:
+        amounts = []
+        for _ in range(count):
+            kind = rng.randrange(4)
+            if kind == 0:
+                amounts.append(0)
+            elif kind == 1:
+                amounts.append(1 + rng.randrange(500))
+            elif kind == 2:
+                amounts.append(max(0, chosen + rng.randrange(-10, 11)))
+            else:
+                amounts.append(1 + rng.randrange(SENT_CAP))
+    patterns = {name: _mixed(rng, count) for name in _REFUSAL_FINDINGS}
+    payments: list[dict[str, object]] = []
+    for i, amount in enumerate(amounts):
+        vulnerable, impact, affected = rng.choice(_VULNERABILITY_COMBOS)
+        payments.append(
+            {
+                "made_on": _random_day(rng),
+                "amount_pence": amount,
+                "receiving_firm": rng.choice(firms),
+                **{name: patterns[name][i] for name in _REFUSAL_FINDINGS},
+                "vulnerable_when_made": vulnerable,
+                "vulnerability_material_impact": impact,
+                "vulnerability_affected_ability": affected,
+            }
+        )
+    last = max(date.fromisoformat(str(p["made_on"])) for p in payments)
+    limit = _thirteen_months_on(last)
+    roll = rng.random()
+    if roll < 0.25:
+        reported = limit
+    elif roll < 0.4:
+        reported = limit - timedelta(days=1)
+    elif roll < 0.55:
+        reported = limit + timedelta(days=1)
+    else:
+        # Otherwise anywhere from the last payment to 16 months on.
+        reported = last + timedelta(days=rng.randrange(0, 497))
+    claim: dict[str, object] = {
+        "reported_on": reported.isoformat(),
+        "excess_chosen_pence": chosen,
         "maximum_reimbursement_pence": maximum,
         "maximum_excess_pence": maximum_excess,
-        "excess_chosen_pence": chosen,
-        "sent_to_receiving_firms_pence": _share(rng, loss, firms),
-        "vulnerable": vulnerable,
-        "gross_negligence_shown": negligent,
-        "victim_party_to_fraud_or_dishonest": rng.random() < 0.2,
-        "private_civil_dispute": rng.random() < 0.2,
-        "unlawful_purpose": rng.random() < 0.2,
-        "reported_late": rng.random() < 0.2,
+        "payments": payments,
     }
+    if rng.random() < 0.33:
+        worked = _by_hand(claim)
+        give_paid = rng.random() < 0.5
+        give_claimed = rng.random() < 0.5 or not give_paid
+        if give_paid:
+            claim["paid_to_victim_pence"] = _near(
+                rng, int(worked["required_reimbursement_pence"])
+            )
+        if give_claimed:
+            claim["claimed_from_receiving_firms_pence"] = [
+                {
+                    "receiving_firm": firm["receiving_firm"],
+                    "claimed_pence": _near(rng, int(firm["owes_pence"])),
+                }
+                for firm in worked["receiving_firms"]
+            ]
+    return claim
 
 
 def test_answers_match_exact_arithmetic_on_random_claims() -> None:
-    """At least 3,000 seeded random claims, all sent in one call, match Python exactly.
+    """At least 4,000 seeded random claims, all sent in one call, match Python exactly.
 
-    The claims cover the figures on file and others, losses of nought, below the excess,
-    between the excess and the maximum, just below, at and just above the maximum and
-    well above it, one to six receiving
-    firms with some sent nought, every flag true somewhere and every pairing of a
-    vulnerable victim with shown gross negligence, and excesses of nought, below, at and
-    above the maximum excess.
+    The claims cover one to eight payments over one to five receiving firms with several
+    payments to one firm, amounts of nought, small, round the excess and large, days
+    before 7 October 2024 and on the named days, reported on the limit, the day either
+    side and anywhere up to 16 months on, every finding mixed within a claim, the three
+    vulnerability facts in every allowed combination, the figures on file and any
+    others, excesses of nought, below, at and above the maximum excess, and the firm's
+    own figures beside the rules' on a third of the claims.
     """
     rng = random.Random(2024)
-    claims = [_random_claim(rng) for _ in range(3_000)]
+    claims = [_random_claim(rng) for _ in range(4_000)]
     answers = json.loads(_node([str(MODEL_DIR / "run_model.mjs")], json.dumps(claims)))
-    for claim, answer in zip(claims, answers, strict=True):
-        assert answer == _by_hand(claim), claim
+    for claim, entry in zip(claims, answers, strict=True):
+        assert entry == {"answer": _by_hand(claim)}, claim
 
 
 def test_what_the_proofs_say_holds_on_random_claims() -> None:
-    """What PROOF.bend establishes must hold of every answer, checked straight off it.
+    """What the proofs establish must hold of every answer, checked straight off it.
 
-    The required amount never passes the maximum or the loss; on a reimbursable claim
-    the payment, the excess taken and the part above the maximum make the loss, and on a
-    refused claim all three are nought; the receiving firms owe at most
-    half of what is shared, each within a penny of its exact share; and the sending firm
-    bears the rest, never below nought.
+    The loss splits into what is paid, the excess taken and the part above the maximum;
+    the required amount passes neither the maximum nor the loss; the firms owe no more
+    than half of what is shared, each within a penny of its exact share; and a refused
+    claim leaves every firm owing nought.
     """
     rng = random.Random(2024)
-    claims = [_random_claim(rng) for _ in range(3_000)]
+    claims = [_random_claim(rng) for _ in range(4_000)]
     answers = json.loads(_node([str(MODEL_DIR / "run_model.mjs")], json.dumps(claims)))
-    for claim, answer in zip(claims, answers, strict=True):
-        loss = answer["loss_pence"]
+    for claim, entry in zip(claims, answers, strict=True):
+        answer = entry["answer"]
+        maximum = int(claim["maximum_reimbursement_pence"])
+        maximum_excess = int(claim["maximum_excess_pence"])
+        chosen = int(claim["excess_chosen_pence"])
         required = answer["required_reimbursement_pence"]
-        taken = answer["excess_taken_pence"]
-        maximum = claim["maximum_reimbursement_pence"]
+        assert (
+            answer["claimed_pence"]
+            == answer["reimbursable_pence"] + answer["not_reimbursable_pence"]
+        )
+        assert answer["reimbursable_pence"] == (
+            required + answer["excess_taken_pence"] + answer["above_maximum_pence"]
+        )
         assert required <= maximum
-        assert required <= loss
-        above = answer["above_maximum_pence"]
-        owe = answer["receiving_firms_owe_pence"]
-        owed_total = answer["receiving_firms_owe_total_pence"]
-        bears = answer["sending_firm_bears_pence"]
-        assert 2 * owed_total <= required
-        assert bears >= 0
-        assert bears + owed_total == required
-        if answer["reimbursable"]:
-            assert required + taken == min(loss, maximum)
-            assert required + taken + above == loss
-            assert answer["grounds_for_refusal"] == []
-            if loss > 0:
-                shared = max(
-                    min(loss, maximum)
-                    - (0 if claim["vulnerable"] else claim["maximum_excess_pence"]),
-                    0,
+        assert required <= answer["reimbursable_pence"]
+        assert answer["excess_taken_pence"] <= maximum_excess
+        if answer["excess_barred"]:
+            assert answer["excess_taken_pence"] == 0
+        assert (
+            answer["excess_allowed_pence"] + answer["excess_not_allowed_pence"]
+            == chosen
+        )
+        if not (
+            answer["excess_above_the_maximum_excess"]
+            or answer["excess_entered_where_none_is_allowed"]
+        ):
+            assert answer["excess_allowed_pence"] == chosen
+        assert (
+            sum(f["reimbursable_sent_pence"] for f in answer["receiving_firms"])
+            == answer["reimbursable_pence"]
+        )
+        assert (
+            sum(f["owes_pence"] for f in answer["receiving_firms"])
+            == answer["receiving_firms_owe_total_pence"]
+        )
+        assert 2 * answer["receiving_firms_owe_total_pence"] <= required
+        assert answer["sending_firm_bears_pence"] >= 0
+        assert (
+            answer["sending_firm_bears_pence"]
+            + answer["receiving_firms_owe_total_pence"]
+            == required
+        )
+        if answer["reimbursable_pence"] > 0:
+            shared = max(
+                min(answer["reimbursable_pence"], maximum)
+                - (0 if answer["excess_barred"] else maximum_excess),
+                0,
+            )
+            for firm in answer["receiving_firms"]:
+                exact = Fraction(
+                    shared * firm["reimbursable_sent_pence"],
+                    2 * answer["reimbursable_pence"],
                 )
-                for i, sent in enumerate(claim["sent_to_receiving_firms_pence"]):
-                    exact = Fraction(shared * sent, 2 * loss)
-                    assert owe[i] <= exact < owe[i] + 1
-        else:
+                assert firm["owes_pence"] <= exact < firm["owes_pence"] + 1
+        for payment in answer["payments"]:
+            assert payment["reimbursable"] == (payment["grounds_for_refusal"] == [])
+        if not answer["claim_reported_in_time"]:
+            for payment in answer["payments"]:
+                assert not payment["reimbursable"]
+                assert "reported_late" in payment["grounds_for_refusal"]
+        if not any(p["reimbursable"] for p in answer["payments"]):
             assert required == 0
-            assert taken == 0
-            assert above == 0
-            assert owe == [0] * len(owe)
-            assert answer["grounds_for_refusal"]
-        if claim["vulnerable"]:
-            assert taken == 0
+            assert answer["excess_taken_pence"] == 0
+            assert answer["above_maximum_pence"] == 0
+            assert all(f["owes_pence"] == 0 for f in answer["receiving_firms"])
 
 
-def test_the_order_of_the_firms_makes_no_difference() -> None:
-    """Listing the same firms the other way round only reverses their contributions."""
+def _firms_sorted(answer: dict[str, object]) -> dict[str, object]:
+    """The answer with the firms sorted by label, for comparing claims listed in
+    another order."""
+    out = dict(answer)
+    out["receiving_firms"] = sorted(
+        answer["receiving_firms"], key=lambda f: str(f["receiving_firm"])
+    )
+    if "claimed_from_receiving_firms" in answer:
+        out["claimed_from_receiving_firms"] = sorted(
+            answer["claimed_from_receiving_firms"],
+            key=lambda f: str(f["receiving_firm"]),
+        )
+    return out
+
+
+def test_the_order_of_the_payments_makes_no_difference() -> None:
+    """Listing the payments in another order only moves their own rows about.
+
+    For about 300 random claims with at least two payments, the payments are shuffled
+    and the answer is the same once its own rows are put back in the original order and
+    the firms are sorted by label.
+    """
     rng = random.Random(2024)
-    claims = []
-    while len(claims) < 200:
-        claims.append(_random_claim(rng, firms_at_least=2))
-    backwards = [
+    claims: list[dict[str, object]] = []
+    orders: list[list[int]] = []
+    while len(claims) < 300:
+        claim = _random_claim(rng, payments_at_least=2)
+        order = list(range(len(claim["payments"])))
+        rng.shuffle(order)
+        claims.append(claim)
+        orders.append(order)
+    shuffled = [
         {
             **claim,
-            "sent_to_receiving_firms_pence": [
-                *reversed(claim["sent_to_receiving_firms_pence"])
+            "payments": [claim["payments"][i] for i in order],  # type: ignore[index]
+        }
+        for claim, order in zip(claims, orders)
+    ]
+    answers = json.loads(
+        _node(
+            [str(MODEL_DIR / "run_model.mjs")],
+            json.dumps([*claims, *shuffled]),
+        )
+    )
+    for claim, order, first, second in zip(
+        claims, orders, answers[:300], answers[300:], strict=True
+    ):
+        expected = _firms_sorted(first["answer"])
+        other = _firms_sorted(second["answer"])
+        restored: list[object] = [None] * len(order)
+        for place, original in enumerate(order):
+            restored[original] = other["payments"][place]
+        other["payments"] = restored
+        assert other == expected, claim
+
+
+def test_the_labels_of_the_firms_make_no_difference() -> None:
+    """Renaming every receiving firm leaves every figure as it was.
+
+    For about 100 random claims, each label is renamed through a one-to-one mapping and
+    the answer carries the new labels and the same figures.
+    """
+    mapping = {label: f"zz-{i}" for i, label in enumerate(_FIRM_LABELS, start=1)}
+    rng = random.Random(2024)
+    claims = [_random_claim(rng) for _ in range(100)]
+    renamed = [
+        {
+            **claim,
+            "payments": [
+                {**p, "receiving_firm": mapping[str(p["receiving_firm"])]}
+                for p in claim["payments"]  # type: ignore[attr-defined]
             ],
+            **(
+                {
+                    "claimed_from_receiving_firms_pence": [
+                        {
+                            **c,
+                            "receiving_firm": mapping[str(c["receiving_firm"])],
+                        }
+                        for c in claim["claimed_from_receiving_firms_pence"]
+                    ]
+                }
+                if "claimed_from_receiving_firms_pence" in claim
+                else {}
+            ),
         }
         for claim in claims
     ]
     answers = json.loads(
         _node(
             [str(MODEL_DIR / "run_model.mjs")],
-            json.dumps([*claims, *backwards]),
+            json.dumps([*claims, *renamed]),
         )
     )
-    for answer, other in zip(answers[:200], answers[200:], strict=True):
-        expect = {
-            **answer,
-            "receiving_firms_owe_pence": [
-                *reversed(answer["receiving_firms_owe_pence"])
-            ],
-        }
-        assert other == expect
+    for first, second in zip(answers[:100], answers[100:], strict=True):
+        expected = dict(first["answer"])
+        expected["receiving_firms"] = [
+            {**f, "receiving_firm": mapping[str(f["receiving_firm"])]}
+            for f in expected["receiving_firms"]
+        ]
+        if "claimed_from_receiving_firms" in expected:
+            expected["claimed_from_receiving_firms"] = [
+                {**f, "receiving_firm": mapping[str(f["receiving_firm"])]}
+                for f in expected["claimed_from_receiving_firms"]
+            ]
+        assert second["answer"] == expected
 
 
-# Runs each case through ``assess`` and writes the name of what it threw, or "answered".
-REFUSE = """
+def _clean_claim(made: list[str], reported: str) -> dict[str, object]:
+    """A clean claim of 100,000 pence to each of one or more firms, figures on file."""
+    return {
+        "reported_on": reported,
+        "excess_chosen_pence": 0,
+        "maximum_reimbursement_pence": MAXIMUM_ON_FILE,
+        "maximum_excess_pence": MAXIMUM_EXCESS_ON_FILE,
+        "payments": [
+            {
+                "made_on": day,
+                "amount_pence": 100_000,
+                "receiving_firm": "Firm A",
+                "gross_negligence_shown": False,
+                "victim_party_to_fraud": False,
+                "claiming_dishonestly": False,
+                "private_civil_dispute": False,
+                "unlawful_purpose": False,
+                "vulnerable_when_made": False,
+                "vulnerability_material_impact": False,
+                "vulnerability_affected_ability": False,
+            }
+            for day in made
+        ],
+    }
+
+
+# The last payment, the last day for reporting, and the first day too late.
+_CALENDAR_CASES = (
+    ("2024-12-31", "2026-01-31", "2026-02-01"),
+    ("2025-01-30", "2026-02-28", "2026-03-01"),
+    ("2025-01-29", "2026-02-28", "2026-03-01"),
+    ("2027-01-31", "2028-02-29", "2028-03-01"),
+    ("2025-03-15", "2026-04-15", "2026-04-16"),
+    ("2024-11-30", "2025-12-30", "2025-12-31"),
+    ("2025-12-05", "2027-01-05", "2027-01-06"),
+)
+
+
+def test_the_time_limit_follows_the_calendar() -> None:
+    """The 13 calendar months to report run to the same day 13 months on, or the last
+    day of that month, and the later of two payments governs."""
+    claims: list[dict[str, object]] = []
+    expected: list[bool] = []
+    for made, in_time, late in _CALENDAR_CASES:
+        for reported, answer in ((in_time, True), (late, False)):
+            claims.append(_clean_claim([made], reported))
+            expected.append(answer)
+    for reported, answer in (("2026-07-20", True), ("2026-07-21", False)):
+        claims.append(_clean_claim(["2025-01-10", "2025-06-20"], reported))
+        expected.append(answer)
+    answers = json.loads(_node([str(MODEL_DIR / "run_model.mjs")], json.dumps(claims)))
+    for claim, want, entry in zip(claims, expected, answers, strict=True):
+        assert entry["answer"]["claim_reported_in_time"] == want, claim
+
+
+def _valid_claim() -> dict[str, object]:
+    """A clean claim over two firms, for building the spoilt claims from."""
+    claim = _clean_claim(["2025-02-03", "2025-02-04"], "2025-03-03")
+    claim["payments"][1]["receiving_firm"] = "Firm B"
+    return claim
+
+
+def _without(claim: dict[str, object], key: str) -> dict[str, object]:
+    return {k: v for k, v in claim.items() if k != key}
+
+
+def _first_payment_without(claim: dict[str, object], key: str) -> dict[str, object]:
+    payments = [
+        {k: v for k, v in payment.items() if not (i == 0 and k == key)}
+        for i, payment in enumerate(claim["payments"])
+    ]
+    return {**claim, "payments": payments}
+
+
+def _first_payment_changed(
+    claim: dict[str, object], change: dict[str, object]
+) -> dict[str, object]:
+    """The claim with its first payment carrying the one change."""
+    payments = list(claim["payments"])
+    payments[0] = {**payments[0], **change}
+    return {**claim, "payments": payments}
+
+
+def _spoilt_claims() -> list[dict[str, object]]:
+    """The valid claim, then one spoilt in each of the ways the wrapper must refuse."""
+    good = _valid_claim()
+    bad_dates = (
+        "2025-02-30",
+        "2025-13-01",
+        "25-01-01",
+        "2025-1-5",
+        20250105,
+        "2025-01-05T00:00:00Z",
+    )
+    cases: list[dict[str, object]] = [good]
+    for key in (
+        "reported_on",
+        "payments",
+        "excess_chosen_pence",
+        "maximum_reimbursement_pence",
+        "maximum_excess_pence",
+    ):
+        cases.append(_without(good, key))
+    cases.append({**good, "extra_field": 1})
+    cases.append({**good, "payments": []})
+    cases.append({**good, "payments": 7})
+    cases.append({**good, "payments": [None]})
+    for key in (
+        "made_on",
+        "amount_pence",
+        "receiving_firm",
+        "gross_negligence_shown",
+        "victim_party_to_fraud",
+        "claiming_dishonestly",
+        "private_civil_dispute",
+        "unlawful_purpose",
+        "vulnerable_when_made",
+        "vulnerability_material_impact",
+        "vulnerability_affected_ability",
+    ):
+        cases.append(_first_payment_without(good, key))
+    cases.append(_first_payment_changed(good, {"extra_field": 1}))
+    for key in (
+        "excess_chosen_pence",
+        "maximum_reimbursement_pence",
+        "maximum_excess_pence",
+    ):
+        for bad in (-1, 1.5, "100"):
+            cases.append({**good, key: bad})
+    for bad in (-1, 1.5, "100"):
+        cases.append(_first_payment_changed(good, {"amount_pence": bad}))
+    for bad in ("true", 0):
+        cases.append(_first_payment_changed(good, {"gross_negligence_shown": bad}))
+    for bad in ("", "  ", 7):
+        cases.append(_first_payment_changed(good, {"receiving_firm": bad}))
+    for bad in bad_dates:
+        cases.append({**good, "reported_on": bad})
+        cases.append(_first_payment_changed(good, {"made_on": bad}))
+    for key in ("vulnerability_material_impact", "vulnerability_affected_ability"):
+        cases.append(_first_payment_changed(good, {key: True}))
+    claimed = [
+        {"receiving_firm": "Firm A", "claimed_pence": 1},
+        {"receiving_firm": "Firm B", "claimed_pence": 2},
+    ]
+    for bad in (
+        claimed[:1],
+        [claimed[0], claimed[0]],
+        [claimed[0], {"receiving_firm": "Firm Z", "claimed_pence": 3}],
+        [{**claimed[0], "extra_field": 1}, claimed[1]],
+        7,
+    ):
+        cases.append({**good, "claimed_from_receiving_firms_pence": bad})
+    cases.append({**good, "paid_to_victim_pence": -1})
+    # A report dated before one of its payments (the second was made on 2025-02-04).
+    cases.append({**good, "reported_on": "2025-02-03"})
+    return cases
+
+
+# Runs each claim through ``assess`` and writes the name of what it threw, or "answered".
+# The last case is a list with a gap in it, which JSON cannot carry.
+_REFUSES = """
 import { assess } from './run_model.mjs';
 import { readFileSync } from 'node:fs';
 const outcome = input => {
@@ -332,150 +804,114 @@ const outcome = input => {
   }
 };
 const cases = JSON.parse(readFileSync(0, 'utf8'));
-// What JSON cannot carry: the first case is a good claim, spoilt here one way at a time.
 const good = cases[0];
-const sent = 'sent_to_receiving_firms_pence';
-const spoilt = [
-  null, undefined, 'claim', 7, [good],
-  { ...good, [sent]: [100000, , 200000] },
-  { ...good, [sent]: new Array(2) },
-  { ...good, [sent]: { 0: 100000, length: 1 } },
-  { ...good, [sent]: [NaN] },
-  { ...good, [sent]: [Infinity] },
-  { ...good, maximum_excess_pence: NaN },
-  { ...good, excess_chosen_pence: Infinity },
-  { ...good, maximum_reimbursement_pence: null },
-];
-process.stdout.write(JSON.stringify([cases.map(outcome), spoilt.map(outcome)]));
+const gapped = { ...good, payments: [, good.payments[0]] };
+process.stdout.write(JSON.stringify([cases.map(outcome), outcome(gapped)]));
 """
 
 
 def test_the_runner_refuses_what_it_cannot_answer() -> None:
-    """A claim the wrapper cannot answer is refused with a RangeError, never guessed at.
+    """A claim the wrapper cannot answer is refused, never guessed at.
 
-    Covers a missing, negative, fractional or wrongly typed amount or finding, an empty
-    list, a fact that is not one of the ten, and, made in JavaScript because JSON cannot
-    carry them, something that is not an object, a list with a gap in it, a list that is
-    not an array, and amounts that are not numbers at all.
+    One node call takes a list of the valid claim and one spoilt in each of the ways
+    named in the contract; a second checks through ``assess`` that what is thrown for
+    three of them is a RangeError, and that a list with a gap in it is refused.
     """
-    base = {
-        "maximum_reimbursement_pence": MAXIMUM_ON_FILE,
-        "maximum_excess_pence": MAXIMUM_EXCESS_ON_FILE,
-        "excess_chosen_pence": 0,
-        "sent_to_receiving_firms_pence": [100_000],
-        **{name: False for name in _FLAG_NAMES},
-    }
-    amounts = (
-        "maximum_reimbursement_pence",
-        "maximum_excess_pence",
-        "excess_chosen_pence",
-    )
-    cases = [base]
-    for name in amounts:
-        cases.append({k: v for k, v in base.items() if k != name})
-        for bad in (-1, 1.5, "100"):
-            cases.append({**base, name: bad})
-    sent = "sent_to_receiving_firms_pence"
-    cases.append({k: v for k, v in base.items() if k != sent})
-    cases.append({**base, sent: []})
-    cases.append({**base, sent: [100_000, -1]})
-    cases.append({**base, sent: [100_000, 1.5]})
-    for name in _FLAG_NAMES:
-        cases.append({k: v for k, v in base.items() if k != name})
-    cases.append({**base, "vulnerable": "true"})
-    cases.append({**base, "vulnerable": 0})
-    cases.append({**base, "vulnerable": None})
-    cases.append({**base, "extra_field": 1})
-    cases.append({**base, sent: None})
-    cases.append({**base, sent: 100_000})
-    given, spoilt = json.loads(
-        _node(["--input-type=module", "-e", REFUSE], json.dumps(cases))
-    )
-    assert given == ["answered"] + ["RangeError"] * (len(cases) - 1)
-    assert spoilt == ["RangeError"] * 13
-
-
-# Runs each claim through ``assess`` and writes what it threw and the message, or the answer.
-TOO_LARGE = """
-import { assess } from './run_model.mjs';
-import { readFileSync } from 'node:fs';
-const outcome = input => {
-  try {
-    return ['answered', assess(input)];
-  } catch (error) {
-    return [error.constructor.name, error.message];
-  }
-};
-process.stdout.write(JSON.stringify(JSON.parse(readFileSync(0, 'utf8')).map(outcome)));
-"""
-
-
-def test_a_sum_too_large_is_refused_not_answered_wrongly() -> None:
-    """A claim sent to one firm is answered up to the largest number the module holds,
-    and one penny more is refused. A claim spread over two firms is answered while what
-    is shared times what one firm was sent still fits, and while twice the value of the
-    claim still fits, and one penny more is refused each time. A refusal is a RangeError,
-    never an answer worked out wrongly."""
-    one_firm = {
-        "maximum_reimbursement_pence": MAXIMUM_ON_FILE,
-        "maximum_excess_pence": MAXIMUM_EXCESS_ON_FILE,
-        "excess_chosen_pence": 0,
-        "sent_to_receiving_firms_pence": [LARGEST],
-        "vulnerable": True,
-        "gross_negligence_shown": False,
-        "victim_party_to_fraud_or_dishonest": False,
-        "private_civil_dispute": False,
-        "unlawful_purpose": False,
-        "reported_late": False,
-    }
-    one_firm_over = {**one_firm, "sent_to_receiving_firms_pence": [LARGEST + 1]}
-    two_firms = {**one_firm, "sent_to_receiving_firms_pence": [33_114_703, 1]}
-    two_firms_over = {**one_firm, "sent_to_receiving_firms_pence": [33_114_704, 1]}
-    assert MAXIMUM_ON_FILE * 33_114_703 <= LARGEST < MAXIMUM_ON_FILE * 33_114_704
-    # With two firms listed, twice the value of the claim must fit as well, even on a
-    # refused claim where there is nothing to share.
-    late = {**one_firm, "reported_late": True}
-    half = {**late, "sent_to_receiving_firms_pence": [2**47 - 2, 1]}
-    half_over = {**late, "sent_to_receiving_firms_pence": [2**47 - 1, 1]}
-    outcomes = json.loads(
+    cases = _spoilt_claims()
+    entries = json.loads(_node([str(MODEL_DIR / "run_model.mjs")], json.dumps(cases)))
+    assert "answer" in entries[0]
+    for entry in entries[1:]:
+        assert set(entry) == {"refused"}
+        assert entry["refused"]
+    # Three of the spoilt claims, and the valid claim beside them, through ``assess``.
+    amount = _first_payment_changed(_valid_claim(), {"amount_pence": -1})
+    chosen = {**_valid_claim(), "excess_chosen_pence": 1.5}
+    unknown = {**_valid_claim(), "extra_field": 1}
+    outcomes, gapped = json.loads(
         _node(
-            ["--input-type=module", "-e", TOO_LARGE],
-            json.dumps(
-                [one_firm, one_firm_over, two_firms, two_firms_over, half, half_over]
-            ),
+            ["--input-type=module", "-e", _REFUSES],
+            json.dumps([_valid_claim(), amount, chosen, unknown]),
         )
     )
-    assert outcomes[0] == ["answered", _by_hand(one_firm)]
-    assert outcomes[2] == ["answered", _by_hand(two_firms)]
-    assert outcomes[4] == ["answered", _by_hand(half)]
-    for name, message in (outcomes[1], outcomes[3], outcomes[5]):
-        assert name == "RangeError"
-        assert message.startswith("too large to work out exactly")
+    assert outcomes == ["answered", "RangeError", "RangeError", "RangeError"]
+    assert gapped == "RangeError"
 
 
-def test_a_large_claim_sent_to_one_firm_is_answered_exactly() -> None:
-    """Sent to one firm, a claim of any size the module can hold matches Python exactly,
-    for a vulnerable victim and for another, with the excess and without."""
-    rng = random.Random(85_000)
-    sizes = [40_000_000, 400_000_000, 10**12, LARGEST - 1, LARGEST]
-    sizes += [rng.randrange(SENT_CAP, LARGEST) for _ in range(200)]
+def _big_claim(
+    sent: list[tuple[str, int]], vulnerable: bool = False, chosen: int = 0
+) -> dict[str, object]:
+    """A clean claim of the given amounts, with the figures on file."""
+    return {
+        "reported_on": "2026-01-01",
+        "excess_chosen_pence": chosen,
+        "maximum_reimbursement_pence": MAXIMUM_ON_FILE,
+        "maximum_excess_pence": MAXIMUM_EXCESS_ON_FILE,
+        "payments": [
+            {
+                "made_on": "2025-06-01",
+                "amount_pence": amount,
+                "receiving_firm": firm,
+                "gross_negligence_shown": False,
+                "victim_party_to_fraud": False,
+                "claiming_dishonestly": False,
+                "private_civil_dispute": False,
+                "unlawful_purpose": False,
+                "vulnerable_when_made": vulnerable,
+                "vulnerability_material_impact": False,
+                "vulnerability_affected_ability": False,
+            }
+            for firm, amount in sent
+        ],
+    }
+
+
+def test_a_claim_of_any_real_size_is_answered_to_the_penny() -> None:
+    """Claims up to the size the module promises to answer exactly match Python to the
+    penny, whatever the number of digits, with the excess levied and without."""
+    scenarios: list[tuple[list[tuple[str, int]], bool]] = [
+        ([("Firm A", 40_000_000_000)], False),
+        ([("Firm A", 20_000_000_000), ("Firm B", 20_000_000_000)], True),
+        ([("Firm A", 33_114_704), ("Firm B", 1)], False),
+        ([("Firm A", 28_147_497_671_065), ("Firm B", 28_147_497_671_066)], False),
+        (
+            [
+                ("Firm A", 18_764_998_447_377),
+                ("Firm B", 18_764_998_447_377),
+                ("Firm C", 18_764_998_447_377),
+            ],
+            False,
+        ),
+    ]
     claims = [
-        {
-            "maximum_reimbursement_pence": MAXIMUM_ON_FILE,
-            "maximum_excess_pence": MAXIMUM_EXCESS_ON_FILE,
-            "excess_chosen_pence": chosen,
-            "sent_to_receiving_firms_pence": [size],
-            "vulnerable": vulnerable,
-            "gross_negligence_shown": False,
-            "victim_party_to_fraud_or_dishonest": False,
-            "private_civil_dispute": False,
-            "unlawful_purpose": False,
-            "reported_late": False,
-        }
-        for size in sizes
-        for vulnerable in (False, True)
+        _big_claim(sent, vulnerable, chosen)
+        for sent, vulnerable in scenarios
         for chosen in (0, MAXIMUM_EXCESS_ON_FILE)
     ]
     answers = json.loads(_node([str(MODEL_DIR / "run_model.mjs")], json.dumps(claims)))
-    for claim, answer in zip(claims, answers, strict=True):
-        assert answer == _by_hand(claim), claim
+    for claim, entry in zip(claims, answers, strict=True):
+        assert entry == {"answer": _by_hand(claim)}, claim
+
+
+def test_a_claim_too_large_is_refused_not_answered_wrongly() -> None:
+    """A claim larger than the module can work out comes back refused with the plain
+    message, never with an answer worked out wrongly; and no amount above 2^48 - 1 is
+    taken at all."""
+    huge = [
+        _big_claim([("Firm A", 140_737_488_355_327), ("Firm B", 140_737_488_355_327)]),
+        _big_claim([("Firm A", LARGEST), ("Firm B", 1)]),
+        _big_claim([("Firm A", 28_147_497_671_066), ("Firm B", 28_147_497_671_066)]),
+        _big_claim([("Firm A", 200_000_000_000_000), ("Firm B", 200_000_000_000_000)]),
+    ]
+    over = _big_claim([("Firm A", LARGEST + 1)])
+    answers = json.loads(
+        _node([str(MODEL_DIR / "run_model.mjs")], json.dumps([*huge, over]))
+    )
+    for claim, entry in zip(huge, answers[:-1], strict=True):
+        if "answer" in entry:
+            assert entry == {"answer": _by_hand(claim)}, claim
+        else:
+            assert set(entry) == {"refused"}
+            message = entry["refused"]
+            assert message.startswith("this claim is too large"), message
+            assert not any(word in message for word in ("Bend", "2^48", "nat")), message
+    assert set(answers[-1]) == {"refused"}

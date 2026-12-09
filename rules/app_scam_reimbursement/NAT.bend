@@ -146,7 +146,7 @@ def Nat.zero_le(a):
     case 1n+p:
       {==}
 
-# "a < b" is "not b <= a".
+# a < b is: not b <= a.
 law Nat.lt_is_not_le:
   for +a: Nat
   for +b: Nat
@@ -163,7 +163,7 @@ def Nat.lt_is_not_le(a, b):
     case 1n+ap 1n+bp:
       Nat.lt_is_not_le(ap, bp)
 
-# "a < b" is "a + 1 <= b".
+# a < b is: a + 1 <= b.
 law Nat.lt_is_succ_le:
   for +a: Nat
   for +b: Nat
@@ -440,7 +440,7 @@ def Nat.le_cancel_mul(m, a, b):
         {_ == Nat.is_le(ap, bp) : Bool}
       Nat.le_cancel_mul(m, ap, bp)
 
-# Smaller facts about "<"
+# Smaller facts about less-than
 # -----------------------
 
 law Nat.lt_to_le:
@@ -999,3 +999,250 @@ def Nat.is_eq_true(a, b, h):
       Empty.absurd({1n+ap == 0n : Nat}, Bool.false_is_not_true(h))
     case 1n+ap 1n+bp:
       Equal.cong(Nat, Nat, x => 1n+x, ap, bp, Nat.is_eq_true(ap, bp, h))
+
+# One quotient
+# ------------
+
+def Nat.before(n: Nat) -> Nat:
+  match n:
+    case 0n:
+      0n
+    case 1n+p:
+      p
+
+law Nat.not_le_past:
+  for +a: Nat
+  for +x: Nat
+  {Nat.is_le(1n+Nat.add(a, x), a) == False{} : Bool}
+
+def Nat.not_le_past(a, x):
+  match a:
+    case 0n:
+      {==}
+    case 1n+p:
+      Nat.not_le_past(p, x)
+
+law Nat.add_cancel:
+  for +c: Nat
+  for +a: Nat
+  for +b: Nat
+  for h: {Nat.add(c, a) == Nat.add(c, b) : Nat}
+  {a == b : Nat}
+
+def Nat.add_cancel(c, a, b, h):
+  match c:
+    case 0n:
+      h
+    case 1n+p:
+      Nat.add_cancel(p, a, b, Equal.cong(Nat, Nat, x => Nat.before(x), 1n+Nat.add(p, a), 1n+Nat.add(p, b), h))
+
+law Nat.too_big.turned:
+  for +r: Nat
+  for +dp: Nat
+  for +m: Nat
+  for +t: Nat
+  for e: {r == 1n+Nat.add(Nat.add(dp, m), t) : Nat}
+  for h: {Nat.is_le(r, dp) == True{} : Bool}
+  {Nat.is_le(1n+Nat.add(dp, Nat.add(m, t)), dp) == True{} : Bool}
+
+def Nat.too_big.turned(r, dp, m, t, e, h):
+  %Nat.add_assoc(dp, m, t) : {Nat.is_le(1n+_, dp) == True{} : Bool}
+  %e : {Nat.is_le(_, dp) == True{} : Bool}
+  h
+
+# r == 1 + ((dp + m) + t) cannot be at most dp.
+law Nat.too_big:
+  for +r: Nat
+  for +dp: Nat
+  for +m: Nat
+  for +t: Nat
+  for e: {r == 1n+Nat.add(Nat.add(dp, m), t) : Nat}
+  for h: {Nat.is_le(r, dp) == True{} : Bool}
+  Empty
+
+def Nat.too_big(r, dp, m, t, e, h):
+  Bool.false_is_not_true(
+    Equal.trans(Bool, False{}, Nat.is_le(1n+Nat.add(dp, Nat.add(m, t)), dp), True{},
+      Equal.sym(Bool, Nat.is_le(1n+Nat.add(dp, Nat.add(m, t)), dp), False{}, Nat.not_le_past(dp, Nat.add(m, t))),
+      Nat.too_big.turned(r, dp, m, t, e, h)))
+
+# (c + a) + r == (c + b) + t gives a + r == b + t.
+law Nat.add_cancel_inner:
+  for +c: Nat
+  for +a: Nat
+  for +r: Nat
+  for +b: Nat
+  for +t: Nat
+  for e: {Nat.add(Nat.add(c, a), r) == Nat.add(Nat.add(c, b), t) : Nat}
+  {Nat.add(a, r) == Nat.add(b, t) : Nat}
+
+def Nat.add_cancel_inner(c, a, r, b, t, e):
+  Nat.add_cancel(c, Nat.add(a, r), Nat.add(b, t),
+    Equal.trans(Nat, Nat.add(c, Nat.add(a, r)), Nat.add(Nat.add(c, a), r), Nat.add(c, Nat.add(b, t)),
+      Equal.sym(Nat, Nat.add(Nat.add(c, a), r), Nat.add(c, Nat.add(a, r)), Nat.add_assoc(c, a, r)),
+      Equal.trans(Nat, Nat.add(Nat.add(c, a), r), Nat.add(Nat.add(c, b), t), Nat.add(c, Nat.add(b, t)), e, Nat.add_assoc(c, b, t))))
+
+# Dividing by 1 + dp has one answer: if q * (1 + dp) + r and k * (1 + dp) + t are the same
+# number and both r and t are at most dp, then q is k.
+law Nat.one_quotient:
+  for +q: Nat
+  for +k: Nat
+  for +r: Nat
+  for +t: Nat
+  for +dp: Nat
+  for e: {Nat.add(Nat.mul(q, 1n+dp), r) == Nat.add(Nat.mul(k, 1n+dp), t) : Nat}
+  for hr: {Nat.is_le(r, dp) == True{} : Bool}
+  for ht: {Nat.is_le(t, dp) == True{} : Bool}
+  {q == k : Nat}
+
+def Nat.one_quotient(q, k, r, t, dp, e, hr, ht):
+  match q k:
+    case 0n 0n:
+      {==}
+    case 0n 1n+kp:
+      Empty.absurd({0n == 1n+kp : Nat}, Nat.too_big(r, dp, Nat.mul(kp, 1n+dp), t, e, hr))
+    case 1n+qp 0n:
+      Empty.absurd({1n+qp == 0n : Nat}, Nat.too_big(t, dp, Nat.mul(qp, 1n+dp), r,
+        Equal.sym(Nat, 1n+Nat.add(Nat.add(dp, Nat.mul(qp, 1n+dp)), r), t, e), ht))
+    case 1n+qp 1n+kp:
+      Equal.cong(Nat, Nat, x => 1n+x, qp, kp,
+        Nat.one_quotient(qp, kp, r, t, dp,
+          Nat.add_cancel_inner(dp, Nat.mul(qp, 1n+dp), r, Nat.mul(kp, 1n+dp), t,
+            Equal.cong(Nat, Nat, x => Nat.before(x),
+              1n+Nat.add(Nat.add(dp, Nat.mul(qp, 1n+dp)), r),
+              1n+Nat.add(Nat.add(dp, Nat.mul(kp, 1n+dp)), t), e)),
+          hr, ht))
+
+# So a number written as q * (1 + dp) + r with r at most dp has q for its quotient.
+law Nat.div_is:
+  for +n: Nat
+  for +q: Nat
+  for +r: Nat
+  for +dp: Nat
+  for e: {Nat.add(Nat.mul(q, 1n+dp), r) == n : Nat}
+  for hr: {Nat.is_le(r, dp) == True{} : Bool}
+  {q == Nat.div(n, 1n+dp) : Nat}
+
+def Nat.div_is(n, q, r, dp, e, hr):
+  Nat.one_quotient(q, Nat.div(n, 1n+dp), r, Nat.mod(n, 1n+dp), dp,
+    Equal.trans(Nat, Nat.add(Nat.mul(q, 1n+dp), r), n, Nat.add(Nat.mul(Nat.div(n, 1n+dp), 1n+dp), Nat.mod(n, 1n+dp)),
+      e, Equal.sym(Nat, Nat.add(Nat.mul(Nat.div(n, 1n+dp), 1n+dp), Nat.mod(n, 1n+dp)), n, Nat.div_mod(n, dp))),
+    hr, Nat.mod_small(n, dp))
+
+# More about order and truth values
+# ---------------------------------
+
+law Nat.not_le_succ:
+  for +a: Nat
+  {Nat.is_le(1n+a, a) == False{} : Bool}
+
+def Nat.not_le_succ(a):
+  match a:
+    case 0n:
+      {==}
+    case 1n+p:
+      Nat.not_le_succ(p)
+
+law Bool.or_false_r:
+  for a: Bool
+  {Bool.or(a, False{}) == a : Bool}
+
+def Bool.or_false_r(a):
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+law Bool.or_true_r:
+  for a: Bool
+  {Bool.or(a, True{}) == True{} : Bool}
+
+def Bool.or_true_r(a):
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+law Bool.or_swap:
+  for a: Bool
+  for b: Bool
+  for c: Bool
+  {Bool.or(a, Bool.or(b, c)) == Bool.or(b, Bool.or(a, c)) : Bool}
+
+def Bool.or_swap(a, b, c):
+  match a:
+    case True{}:
+      match b:
+        case True{}:
+          {==}
+        case False{}:
+          {==}
+    case False{}:
+      {==}
+
+law Bool.not_not:
+  for +x: Bool
+  for h: {Bool.not(x) == False{} : Bool}
+  {x == True{} : Bool}
+
+def Bool.not_not(x, h):
+  match x:
+    case True{}:
+      {==}
+    case False{}:
+      Equal.sym(Bool, True{}, False{}, h)
+
+law Nat.not_lt_gives_le:
+  for +a: Nat
+  for +b: Nat
+  for h: {Nat.is_lt(a, b) == False{} : Bool}
+  {Nat.is_le(b, a) == True{} : Bool}
+
+def Nat.not_lt_gives_le(a, b, h):
+  Bool.not_not(Nat.is_le(b, a),
+    Equal.trans(Bool, Bool.not(Nat.is_le(b, a)), Nat.is_lt(a, b), False{},
+      Equal.sym(Bool, Nat.is_lt(a, b), Bool.not(Nat.is_le(b, a)), Nat.lt_is_not_le(a, b)), h))
+
+law Nat.lt_irrefl:
+  for +a: Nat
+  {Nat.is_lt(a, a) == False{} : Bool}
+
+def Nat.lt_irrefl(a):
+  Nat.le_gives_not_lt(a, a, Nat.le_refl(a))
+
+law Nat.lt_gives_not_eq:
+  for +a: Nat
+  for +b: Nat
+  for h: {Nat.is_lt(a, b) == True{} : Bool}
+  {Nat.is_eq(b, a) == False{} : Bool}
+
+def Nat.lt_gives_not_eq(a, b, h):
+  match a b:
+    case 0n 0n:
+      Empty.absurd({Nat.is_eq(0n, 0n) == False{} : Bool}, Bool.false_is_not_true(h))
+    case 0n 1n+bp:
+      {==}
+    case 1n+ap 0n:
+      Empty.absurd({Nat.is_eq(0n, 1n+ap) == False{} : Bool}, Bool.false_is_not_true(h))
+    case 1n+ap 1n+bp:
+      Nat.lt_gives_not_eq(ap, bp, h)
+
+law Nat.le_not_eq_gives_lt:
+  for +a: Nat
+  for +b: Nat
+  for h1: {Nat.is_le(a, b) == True{} : Bool}
+  for h2: {Nat.is_eq(b, a) == False{} : Bool}
+  {Nat.is_lt(a, b) == True{} : Bool}
+
+def Nat.le_not_eq_gives_lt(a, b, h1, h2):
+  match a b:
+    case 0n 0n:
+      Empty.absurd({Nat.is_lt(0n, 0n) == True{} : Bool}, Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h2)))
+    case 0n 1n+bp:
+      {==}
+    case 1n+ap 0n:
+      Empty.absurd({Nat.is_lt(1n+ap, 0n) == True{} : Bool}, Bool.false_is_not_true(h1))
+    case 1n+ap 1n+bp:
+      Nat.le_not_eq_gives_lt(ap, bp, h1, h2)

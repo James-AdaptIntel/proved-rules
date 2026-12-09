@@ -30,6 +30,7 @@ Each rule is one folder under `rules/`, named in lower case with underscores, ho
 | `<name>.mjs`, `<name>.mjs.sha256` | The built module and the hashes that tie it to its source |
 | `reviews/` | What a second model was asked, what it said, and what you did about each finding |
 | `challenges.json` | The running record of every challenge to the rule and what came of it |
+| `sources.json` | The day each source was read and the SHA-256 of what was read. The reimbursement rule has one; the two earlier rules do not yet |
 
 [`rules/cdpa_duration/`](rules/cdpa_duration/) is the one written first and the better one
 to copy from.
@@ -89,6 +90,15 @@ The existing rules show the shape:
 [the copyright readings](rules/cdpa_duration/README.md#which-reading-this-takes),
 [the earnings readings](rules/carers_allowance_earnings/README.md#readings-taken-and-the-other-readings) and
 [the reimbursement readings](rules/app_scam_reimbursement/README.md#readings-taken-and-the-other-readings).
+
+Put a quotation in double quotation marks and nothing else in them. Where a rule has a
+`sources.json`, `python3 check_quotations.py rules/your_rule` fetches each source again,
+looks for every passage in double quotation marks (in `README.md`, `rule.json`,
+`examples.json` and the comments of the `.bend` files) word for word in the sources, and
+says if a source has changed since it was read. It needs `pdftotext` for sources that are
+PDFs. If a site refuses the download, save the file yourself and pass the folder with
+`--sources`. Run it with `--record` when you have read the sources, to write the hashes
+and the day.
 
 Quote only text you are allowed to reproduce. Legislation and most government guidance are
 under the Open Government Licence. If your source is not under an open licence, link to it

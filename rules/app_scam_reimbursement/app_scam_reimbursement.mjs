@@ -172,22 +172,212 @@ function io_eff(k, run) {
 // Program
 // =======
 
-function $caution_exception(_negligent_0, _vulnerable_0) {
-  return $Bool_and(_negligent_0, $$Bool_not(_vulnerable_0));
+function $months(_year_0, _month_0) {
+  const _x_0 = nat_chk(_year_0 * 12);
+  return nat_chk(_x_0 + _month_0);
 }
 
-function $reimbursable(_found_0) {
-  const _vulnerable_0 = _found_0["vulnerable"];
-  const _negligent_0 = _found_0["negligent"];
-  const _fraud_0 = _found_0["fraud"];
-  const _dispute_0 = _found_0["dispute"];
-  const _unlawful_0 = _found_0["unlawful"];
-  const _late_0 = _found_0["late"];
-  const _x_0 = (_unlawful_0 || _late_0);
-  const _x_1 = (_dispute_0 || _x_0);
-  const _x_2 = $$caution_exception(_negligent_0, _vulnerable_0);
-  const _x_3 = (_fraud_0 || _x_1);
-  return $Bool_not((_x_2 || _x_3));
+function $not_after(_month_a_0, _day_a_0, _month_b_0, _day_b_0) {
+  const _x_0 = (_month_a_0 < _month_b_0);
+  const _x_1 = $$Bool_and($$Nat_is_eq(_month_a_0, _month_b_0), $$Nat_is_le(_day_a_0, _day_b_0));
+  return (_x_0 || _x_1);
+}
+
+function $no_later(_a_0, _b_0) {
+  const _year_a_0 = _a_0["year"];
+  const _month_a_0 = _a_0["month"];
+  const _day_a_0 = _a_0["day"];
+  const _year_b_0 = _b_0["year"];
+  const _month_b_0 = _b_0["month"];
+  const _day_b_0 = _b_0["day"];
+  return $not_after($$months(_year_a_0, _month_a_0), _day_a_0, $$months(_year_b_0, _month_b_0), _day_b_0);
+}
+
+function $within(_reported_0, _made_0) {
+  const _reported_year_0 = _reported_0["year"];
+  const _reported_month_0 = _reported_0["month"];
+  const _reported_day_0 = _reported_0["day"];
+  const _year_0 = _made_0["year"];
+  const _month_0 = _made_0["month"];
+  const _day_0 = _made_0["day"];
+  const _x_0 = $$months(_year_0, _month_0);
+  return $not_after($$months(_reported_year_0, _reported_month_0), _reported_day_0, nat_chk(13 + _x_0), _day_0);
+}
+
+function $the_later(_not_later_0, _a_0, _b_0) {
+  if (_not_later_0) {
+    return _b_0;
+  } else {
+    return _a_0;
+  }
+}
+
+function $later(_a_0, _b_0) {
+  return $the_later($$no_later(_a_0, _b_0), _a_0, _b_0);
+}
+
+function $before_the_start(_made_0) {
+  const _year_0 = _made_0["year"];
+  const _month_0 = _made_0["month"];
+  const _day_0 = _made_0["day"];
+  const _x_0 = (2024 );
+  const _x_1 = (_month_0 < 10);
+  const _x_2 = $$Bool_and($$Nat_is_eq(_month_0, 10), (_day_0 < 7));
+  const _x_3 = (_year_0 < _x_0);
+  const _x_4 = $$Bool_and($$Nat_is_eq(_year_0, (2024 )), (_x_1 || _x_2));
+  return (_x_3 || _x_4);
+}
+
+function $made_on(_payment_0) {
+  const _made_0 = _payment_0["made"];
+  return _made_0;
+}
+
+function $pence_of(_payment_0) {
+  const _pence_0 = _payment_0["pence"];
+  return _pence_0;
+}
+
+function $firm_of(_payment_0) {
+  const _firm_0 = _payment_0["firm"];
+  return _firm_0;
+}
+
+function $lifts(_payment_0) {
+  const _t_0 = _payment_0["found"];
+  const _vulnerable_0 = _t_0["vulnerable"];
+  const _impact_0 = _t_0["impact"];
+  return $Bool_and(_vulnerable_0, _impact_0);
+}
+
+function $lifted(_payments_0) {
+  if (_payments_0.$ === "Nil") {
+    return false;
+  } else {
+    const _p_0 = _payments_0["head"];
+    const _rest_0 = _payments_0["tail"];
+    const _x_0 = $$lifts(_p_0);
+    const _x_1 = $$lifted(_rest_0);
+    return (_x_0 || _x_1);
+  }
+}
+
+function $bars(_payment_0) {
+  const _t_0 = _payment_0["found"];
+  const _vulnerable_0 = _t_0["vulnerable"];
+  const _affected_0 = _t_0["affected"];
+  return $Bool_and(_vulnerable_0, _affected_0);
+}
+
+function $barred(_payments_0) {
+  if (_payments_0.$ === "Nil") {
+    return false;
+  } else {
+    const _p_0 = _payments_0["head"];
+    const _rest_0 = _payments_0["tail"];
+    const _x_0 = $$bars(_p_0);
+    const _x_1 = $$barred(_rest_0);
+    return (_x_0 || _x_1);
+  }
+}
+
+function $last_of(_rest_0, _first_0) {
+  if (_rest_0.$ === "Nil") {
+    return _first_0;
+  } else {
+    const _p_0 = _rest_0["head"];
+    const _more_0 = _rest_0["tail"];
+    return $later(_first_0, $$last_of(_more_0, $$made_on(_p_0)));
+  }
+}
+
+function $in_time(_reported_0, _payments_0) {
+  if (_payments_0.$ === "Nil") {
+    return false;
+  } else {
+    const _p_0 = _payments_0["head"];
+    const _rest_0 = _payments_0["tail"];
+    return $within(_reported_0, $$last_of(_rest_0, $$made_on(_p_0)));
+  }
+}
+
+function $grounds(_lifted_0, _timely_0, _payment_0) {
+  const _made_0 = _payment_0["made"];
+  const _t_0 = _payment_0["found"];
+  const _negligent_0 = _t_0["negligent"];
+  const _party_0 = _t_0["party"];
+  const _dishonest_0 = _t_0["dishonest"];
+  const _dispute_0 = _t_0["dispute"];
+  const _unlawful_0 = _t_0["unlawful"];
+  const _vulnerable_0 = _t_0["vulnerable"];
+  return {$: "Grounds", "consumer_standard_of_caution": $$Bool_and(_negligent_0, $$Bool_not((_lifted_0 || _vulnerable_0))), "party_to_the_fraud": _party_0, "claiming_dishonestly": _dishonest_0, "private_civil_dispute": _dispute_0, "unlawful_purpose": _unlawful_0, "reported_late": $$Bool_not(_timely_0), "before_7_october_2024": $$before_the_start(_made_0)};
+}
+
+function $none(_grounds_0) {
+  const _consumer_standard_of_caution_0 = _grounds_0["consumer_standard_of_caution"];
+  const _party_to_the_fraud_0 = _grounds_0["party_to_the_fraud"];
+  const _claiming_dishonestly_0 = _grounds_0["claiming_dishonestly"];
+  const _private_civil_dispute_0 = _grounds_0["private_civil_dispute"];
+  const _unlawful_purpose_0 = _grounds_0["unlawful_purpose"];
+  const _reported_late_0 = _grounds_0["reported_late"];
+  const _before_7_october_2024_0 = _grounds_0["before_7_october_2024"];
+  const _x_0 = (_reported_late_0 || _before_7_october_2024_0);
+  const _x_1 = (_unlawful_purpose_0 || _x_0);
+  const _x_2 = (_private_civil_dispute_0 || _x_1);
+  const _x_3 = (_claiming_dishonestly_0 || _x_2);
+  const _x_4 = (_party_to_the_fraud_0 || _x_3);
+  return $Bool_not((_consumer_standard_of_caution_0 || _x_4));
+}
+
+function $reimbursable(_lifted_0, _timely_0, _payment_0) {
+  return $none($$grounds(_lifted_0, _timely_0, _payment_0));
+}
+
+function $if_so(_so_0, _pence_0) {
+  if (_so_0) {
+    return _pence_0;
+  } else {
+    return 0;
+  }
+}
+
+function $counted(_lifted_0, _timely_0, _payment_0) {
+  const _made_0 = _payment_0["made"];
+  const _pence_0 = _payment_0["pence"];
+  const _firm_0 = _payment_0["firm"];
+  const _found_0 = _payment_0["found"];
+  return $if_so($$reimbursable(_lifted_0, _timely_0, {$: "Payment", "made": _made_0, "pence": _pence_0, "firm": _firm_0, "found": _found_0}), _pence_0);
+}
+
+function $add_to(_firm_0, _pence_0, _sent_0) {
+  if (_firm_0 == 0) {
+    if (_sent_0.$ === "Nil") {
+      return {$: "Con", "head": _pence_0, "tail": {$: "Nil"}};
+    } else {
+      const _s_0 = _sent_0["head"];
+      const _rest_0 = _sent_0["tail"];
+      return {$: "Con", "head": nat_chk(_pence_0 + _s_0), "tail": _rest_0};
+    }
+  } else {
+    const _f_0 = (_firm_0 - 1);
+    if (_sent_0.$ === "Nil") {
+      return {$: "Con", "head": 0, "tail": $$add_to(_f_0, _pence_0, {$: "Nil"})};
+    } else {
+      const _s_1 = _sent_0["head"];
+      const _rest_1 = _sent_0["tail"];
+      return {$: "Con", "head": _s_1, "tail": $$add_to(_f_0, _pence_0, _rest_1)};
+    }
+  }
+}
+
+function $tally(_lifted_0, _timely_0, _payments_0) {
+  if (_payments_0.$ === "Nil") {
+    return {$: "Nil"};
+  } else {
+    const _p_0 = _payments_0["head"];
+    const _rest_0 = _payments_0["tail"];
+    return $add_to($$firm_of(_p_0), $$counted(_lifted_0, _timely_0, _p_0), $$tally(_lifted_0, _timely_0, _rest_0));
+  }
 }
 
 function $total(_sent_0) {
@@ -209,42 +399,58 @@ function $above_maximum(_maximum_0, _value_0) {
   return (_value_0 < _maximum_0 ? 0 : _value_0 - _maximum_0);
 }
 
-function $excess_allowed(_vulnerable_0, _maximum_excess_0, _chosen_0) {
-  if (_vulnerable_0) {
+function $excess_allowed(_barred_0, _maximum_excess_0, _chosen_0) {
+  if (_barred_0) {
     return 0;
   } else {
     return (_chosen_0 < _maximum_excess_0 ? _chosen_0 : _maximum_excess_0);
   }
 }
 
-function $amount(_vulnerable_0, _maximum_0, _maximum_excess_0, _chosen_0, _value_0) {
+function $amount(_barred_0, _maximum_0, _maximum_excess_0, _chosen_0, _value_0) {
   const _x_0 = $$capped(_maximum_0, _value_0);
-  const _x_1 = $$excess_allowed(_vulnerable_0, _maximum_excess_0, _chosen_0);
+  const _x_1 = $$excess_allowed(_barred_0, _maximum_excess_0, _chosen_0);
   return (_x_0 < _x_1 ? 0 : _x_0 - _x_1);
 }
 
-function $shared(_vulnerable_0, _maximum_0, _maximum_excess_0, _value_0) {
-  return $amount(_vulnerable_0, _maximum_0, _maximum_excess_0, _maximum_excess_0, _value_0);
+function $shared(_barred_0, _maximum_0, _maximum_excess_0, _value_0) {
+  return $amount(_barred_0, _maximum_0, _maximum_excess_0, _maximum_excess_0, _value_0);
 }
 
-function $proportion(_whole_0, _base_0, _value_0, _sent_0) {
-  if (_whole_0) {
-    return $Nat_div(_base_0, 2);
+function $left_over(_steps_0, _base_0, _sent_0, _divisor_0) {
+  if (_steps_0 == 0) {
+    return $Nat_mod(nat_chk(_base_0 * _sent_0), _divisor_0);
   } else {
-    return $Nat_div(nat_chk(_base_0 * _sent_0), nat_chk(2 * _value_0));
+    const _fewer_0 = (_steps_0 - 1);
+    const _x_0 = $$left_over(_fewer_0, $$Nat_div(_base_0, 2), _sent_0, _divisor_0);
+    const _x_1 = $$Nat_mod(_base_0, 2);
+    const _x_2 = nat_chk(_x_0 * 2);
+    const _x_3 = nat_chk(_x_1 * _sent_0);
+    return $Nat_mod(nat_chk(_x_2 + _x_3), _divisor_0);
   }
 }
 
-function $of_a_claim(_base_0, _v_0, _sent_0) {
-  return $proportion($$Nat_is_eq(_sent_0, nat_chk(_v_0 + 1)), _base_0, nat_chk(_v_0 + 1), _sent_0);
+function $times_over(_steps_0, _base_0, _sent_0, _divisor_0) {
+  if (_steps_0 == 0) {
+    return $Nat_div(nat_chk(_base_0 * _sent_0), _divisor_0);
+  } else {
+    const _fewer_0 = (_steps_0 - 1);
+    const _x_0 = $$times_over(_fewer_0, $$Nat_div(_base_0, 2), _sent_0, _divisor_0);
+    const _x_1 = $$left_over(_fewer_0, $$Nat_div(_base_0, 2), _sent_0, _divisor_0);
+    const _x_2 = $$Nat_mod(_base_0, 2);
+    const _x_3 = nat_chk(_x_1 * 2);
+    const _x_4 = nat_chk(_x_2 * _sent_0);
+    const _x_5 = nat_chk(_x_0 * 2);
+    const _x_6 = $$Nat_div(nat_chk(_x_3 + _x_4), _divisor_0);
+    return nat_chk(_x_5 + _x_6);
+  }
 }
 
 function $contribution(_base_0, _value_0, _sent_0) {
   if (_value_0 == 0) {
     return 0;
   } else {
-    const _v_0 = (_value_0 - 1);
-    return $of_a_claim(_base_0, _v_0, _sent_0);
+    return $times_over(48, _base_0, _sent_0, nat_chk(2 * _value_0));
   }
 }
 
@@ -258,54 +464,145 @@ function $contributions(_base_0, _value_0, _sent_0) {
   }
 }
 
-function $if_reimbursable(_ok_0, _pence_0) {
-  if (_ok_0) {
-    return _pence_0;
+function $required(_barred_0, _maximum_0, _maximum_excess_0, _chosen_0, _sent_0) {
+  return $amount(_barred_0, _maximum_0, _maximum_excess_0, _chosen_0, $$total(_sent_0));
+}
+
+function $excess_off(_barred_0, _maximum_0, _maximum_excess_0, _chosen_0, _sent_0) {
+  const _x_0 = $$excess_allowed(_barred_0, _maximum_excess_0, _chosen_0);
+  const _x_1 = $$capped(_maximum_0, $$total(_sent_0));
+  return (_x_0 < _x_1 ? _x_0 : _x_1);
+}
+
+function $owed(_barred_0, _maximum_0, _maximum_excess_0, _sent_0) {
+  return $contributions($$shared(_barred_0, _maximum_0, _maximum_excess_0, $$total(_sent_0)), $$total(_sent_0), _sent_0);
+}
+
+function $borne(_barred_0, _maximum_0, _maximum_excess_0, _chosen_0, _sent_0) {
+  const _x_0 = $$required(_barred_0, _maximum_0, _maximum_excess_0, _chosen_0, _sent_0);
+  const _x_1 = $$total($$owed(_barred_0, _maximum_0, _maximum_excess_0, _sent_0));
+  return (_x_0 < _x_1 ? 0 : _x_0 - _x_1);
+}
+
+function $sent(_reported_0, _payments_0) {
+  return $tally($$lifted(_payments_0), $$in_time(_reported_0, _payments_0), _payments_0);
+}
+
+function $each_grounds(_lifted_0, _timely_0, _payments_0) {
+  if (_payments_0.$ === "Nil") {
+    return {$: "Nil"};
   } else {
-    return 0;
+    const _p_0 = _payments_0["head"];
+    const _rest_0 = _payments_0["tail"];
+    return {$: "Con", "head": $$grounds(_lifted_0, _timely_0, _p_0), "tail": $$each_grounds(_lifted_0, _timely_0, _rest_0)};
   }
 }
 
-function $required(_found_0, _maximum_0, _maximum_excess_0, _chosen_0, _sent_0) {
-  const _vulnerable_0 = _found_0["vulnerable"];
-  const _negligent_0 = _found_0["negligent"];
-  const _fraud_0 = _found_0["fraud"];
-  const _dispute_0 = _found_0["dispute"];
-  const _unlawful_0 = _found_0["unlawful"];
-  const _late_0 = _found_0["late"];
-  return $if_reimbursable($$reimbursable({$: "Found", "vulnerable": _vulnerable_0, "negligent": _negligent_0, "fraud": _fraud_0, "dispute": _dispute_0, "unlawful": _unlawful_0, "late": _late_0}), $$amount(_vulnerable_0, _maximum_0, _maximum_excess_0, _chosen_0, $$total(_sent_0)));
+function $payment_grounds(_reported_0, _payments_0) {
+  return $each_grounds($$lifted(_payments_0), $$in_time(_reported_0, _payments_0), _payments_0);
 }
 
-function $excess_taken(_found_0, _maximum_0, _maximum_excess_0, _chosen_0, _sent_0) {
-  const _vulnerable_0 = _found_0["vulnerable"];
-  const _negligent_0 = _found_0["negligent"];
-  const _fraud_0 = _found_0["fraud"];
-  const _dispute_0 = _found_0["dispute"];
-  const _unlawful_0 = _found_0["unlawful"];
-  const _late_0 = _found_0["late"];
-  const _x_0 = $$excess_allowed(_vulnerable_0, _maximum_excess_0, _chosen_0);
-  const _x_1 = $$capped(_maximum_0, $$total(_sent_0));
-  return $if_reimbursable($$reimbursable({$: "Found", "vulnerable": _vulnerable_0, "negligent": _negligent_0, "fraud": _fraud_0, "dispute": _dispute_0, "unlawful": _unlawful_0, "late": _late_0}), (_x_0 < _x_1 ? _x_0 : _x_1));
+function $each_reimbursable(_lifted_0, _timely_0, _payments_0) {
+  if (_payments_0.$ === "Nil") {
+    return {$: "Nil"};
+  } else {
+    const _p_0 = _payments_0["head"];
+    const _rest_0 = _payments_0["tail"];
+    return {$: "Con", "head": $$reimbursable(_lifted_0, _timely_0, _p_0), "tail": $$each_reimbursable(_lifted_0, _timely_0, _rest_0)};
+  }
 }
 
-function $over_maximum(_found_0, _maximum_0, _sent_0) {
-  return $if_reimbursable($$reimbursable(_found_0), $$above_maximum(_maximum_0, $$total(_sent_0)));
+function $payments_reimbursable(_reported_0, _payments_0) {
+  return $each_reimbursable($$lifted(_payments_0), $$in_time(_reported_0, _payments_0), _payments_0);
 }
 
-function $owed(_found_0, _maximum_0, _maximum_excess_0, _sent_0) {
-  const _vulnerable_0 = _found_0["vulnerable"];
-  const _negligent_0 = _found_0["negligent"];
-  const _fraud_0 = _found_0["fraud"];
-  const _dispute_0 = _found_0["dispute"];
-  const _unlawful_0 = _found_0["unlawful"];
-  const _late_0 = _found_0["late"];
-  return $contributions($$if_reimbursable($$reimbursable({$: "Found", "vulnerable": _vulnerable_0, "negligent": _negligent_0, "fraud": _fraud_0, "dispute": _dispute_0, "unlawful": _unlawful_0, "late": _late_0}), $$shared(_vulnerable_0, _maximum_0, _maximum_excess_0, $$total(_sent_0))), $$total(_sent_0), _sent_0);
+function $claimed(_payments_0) {
+  if (_payments_0.$ === "Nil") {
+    return 0;
+  } else {
+    const _p_0 = _payments_0["head"];
+    const _rest_0 = _payments_0["tail"];
+    const _x_0 = $$pence_of(_p_0);
+    const _x_1 = $$claimed(_rest_0);
+    return nat_chk(_x_0 + _x_1);
+  }
 }
 
-function $borne(_found_0, _maximum_0, _maximum_excess_0, _chosen_0, _sent_0) {
-  const _x_0 = $$required(_found_0, _maximum_0, _maximum_excess_0, _chosen_0, _sent_0);
-  const _x_1 = $$total($$owed(_found_0, _maximum_0, _maximum_excess_0, _sent_0));
-  return (_x_0 < _x_1 ? 0 : _x_0 - _x_1);
+function $uncounted(_lifted_0, _timely_0, _payment_0) {
+  const _made_0 = _payment_0["made"];
+  const _pence_0 = _payment_0["pence"];
+  const _firm_0 = _payment_0["firm"];
+  const _found_0 = _payment_0["found"];
+  return $if_so($$Bool_not($$reimbursable(_lifted_0, _timely_0, {$: "Payment", "made": _made_0, "pence": _pence_0, "firm": _firm_0, "found": _found_0})), _pence_0);
+}
+
+function $refused(_lifted_0, _timely_0, _payments_0) {
+  if (_payments_0.$ === "Nil") {
+    return 0;
+  } else {
+    const _p_0 = _payments_0["head"];
+    const _rest_0 = _payments_0["tail"];
+    const _x_0 = $$uncounted(_lifted_0, _timely_0, _p_0);
+    const _x_1 = $$refused(_lifted_0, _timely_0, _rest_0);
+    return nat_chk(_x_0 + _x_1);
+  }
+}
+
+function $not_reimbursable(_reported_0, _payments_0) {
+  return $refused($$lifted(_payments_0), $$in_time(_reported_0, _payments_0), _payments_0);
+}
+
+function $value(_reported_0, _payments_0) {
+  return $total($$sent(_reported_0, _payments_0));
+}
+
+function $to_victim(_reported_0, _payments_0, _maximum_0, _maximum_excess_0, _chosen_0) {
+  return $required($$barred(_payments_0), _maximum_0, _maximum_excess_0, _chosen_0, $$sent(_reported_0, _payments_0));
+}
+
+function $excess_taken(_reported_0, _payments_0, _maximum_0, _maximum_excess_0, _chosen_0) {
+  return $excess_off($$barred(_payments_0), _maximum_0, _maximum_excess_0, _chosen_0, $$sent(_reported_0, _payments_0));
+}
+
+function $over_maximum(_reported_0, _payments_0, _maximum_0) {
+  return $above_maximum(_maximum_0, $$value(_reported_0, _payments_0));
+}
+
+function $firms_owe(_reported_0, _payments_0, _maximum_0, _maximum_excess_0) {
+  return $owed($$barred(_payments_0), _maximum_0, _maximum_excess_0, $$sent(_reported_0, _payments_0));
+}
+
+function $firms_owe_in_all(_reported_0, _payments_0, _maximum_0, _maximum_excess_0) {
+  return $total($$firms_owe(_reported_0, _payments_0, _maximum_0, _maximum_excess_0));
+}
+
+function $sending_firm_bears(_reported_0, _payments_0, _maximum_0, _maximum_excess_0, _chosen_0) {
+  return $borne($$barred(_payments_0), _maximum_0, _maximum_excess_0, _chosen_0, $$sent(_reported_0, _payments_0));
+}
+
+function $excess_refused(_barred_0, _maximum_excess_0, _chosen_0) {
+  const _x_0 = $$excess_allowed(_barred_0, _maximum_excess_0, _chosen_0);
+  return (_chosen_0 < _x_0 ? 0 : _chosen_0 - _x_0);
+}
+
+function $excess_over_the_limit(_barred_0, _maximum_excess_0, _chosen_0) {
+  return $Bool_and($$Bool_not(_barred_0), (_maximum_excess_0 < _chosen_0));
+}
+
+function $excess_where_barred(_barred_0, _chosen_0) {
+  return $Bool_and(_barred_0, (0 < _chosen_0));
+}
+
+function $more_than(_actual_0, _ruled_0) {
+  return (_actual_0 < _ruled_0 ? 0 : _actual_0 - _ruled_0);
+}
+
+function $less_than(_actual_0, _ruled_0) {
+  return (_ruled_0 < _actual_0 ? 0 : _ruled_0 - _actual_0);
+}
+
+function $agrees(_actual_0, _ruled_0) {
+  return $Nat_is_eq(_actual_0, _ruled_0);
 }
 
 function $Bool_and(_a_0, _b_0) {
@@ -316,6 +613,14 @@ function $Bool_and(_a_0, _b_0) {
   }
 }
 
+function $Nat_is_eq(_a_0, _b_0) {
+  return $Cmp_is_eq(cmp_new(_a_0, _b_0));
+}
+
+function $Nat_is_le(_a_0, _b_0) {
+  return $Cmp_is_le(cmp_new(_a_0, _b_0));
+}
+
 function $Bool_not(_b_0) {
   if (!_b_0) {
     return true;
@@ -324,17 +629,12 @@ function $Bool_not(_b_0) {
   }
 }
 
+function $Nat_mod(_a_0, _b_0) {
+  return $Pair_snd(nat_divmod(_a_0, _b_0));
+}
+
 function $Nat_div(_a_0, _b_0) {
   return $Pair_fst(nat_divmod(_a_0, _b_0));
-}
-
-function $Nat_is_eq(_a_0, _b_0) {
-  return $Cmp_is_eq(cmp_new(_a_0, _b_0));
-}
-
-function $Pair_fst(_p_0) {
-  const _a_0 = _p_0["fst"];
-  return _a_0;
 }
 
 function $Cmp_is_eq(_c_0) {
@@ -345,37 +645,122 @@ function $Cmp_is_eq(_c_0) {
   }
 }
 
+function $Cmp_is_le(_c_0) {
+  if (_c_0.$ === "GT") {
+    return false;
+  } else {
+    return true;
+  }
+}
+
+function $Pair_snd(_p_0) {
+  const _b_0 = _p_0["snd"];
+  return _b_0;
+}
+
+function $Pair_fst(_p_0) {
+  const _a_0 = _p_0["fst"];
+  return _a_0;
+}
+
+const $$Nat_is_eq = $Nat_is_eq;
+const $$Nat_is_le = $Nat_is_le;
+const $$Bool_and = $Bool_and;
+const $$months = $months;
+const $$no_later = $no_later;
+const $$lifts = $lifts;
+const $$lifted = $lifted;
+const $$bars = $bars;
+const $$barred = $barred;
+const $$made_on = $made_on;
+const $$last_of = $last_of;
 const $$Bool_not = $Bool_not;
-const $$caution_exception = $caution_exception;
+const $$before_the_start = $before_the_start;
+const $$grounds = $grounds;
+const $$reimbursable = $reimbursable;
+const $$add_to = $add_to;
+const $$firm_of = $firm_of;
+const $$counted = $counted;
+const $$tally = $tally;
 const $$total = $total;
 const $$capped = $capped;
 const $$excess_allowed = $excess_allowed;
-const $$Nat_is_eq = $Nat_is_eq;
+const $$Nat_div = $Nat_div;
+const $$left_over = $left_over;
+const $$Nat_mod = $Nat_mod;
+const $$times_over = $times_over;
 const $$contribution = $contribution;
 const $$contributions = $contributions;
-const $$reimbursable = $reimbursable;
-const $$amount = $amount;
-const $$above_maximum = $above_maximum;
 const $$shared = $shared;
-const $$if_reimbursable = $if_reimbursable;
 const $$required = $required;
-const $$owed = $owed;export default {
-  "caution_exception": run_lib((a0,a1) => run_loop($caution_exception(a0,a1)), 2),
-  "reimbursable": run_lib((a0) => run_loop($reimbursable(a0)), 1),
+const $$owed = $owed;
+const $$in_time = $in_time;
+const $$each_grounds = $each_grounds;
+const $$each_reimbursable = $each_reimbursable;
+const $$pence_of = $pence_of;
+const $$claimed = $claimed;
+const $$uncounted = $uncounted;
+const $$refused = $refused;
+const $$sent = $sent;
+const $$value = $value;
+const $$firms_owe = $firms_owe;export default {
+  "months": run_lib((a0,a1) => run_loop($months(nat_in(a0),nat_in(a1))), 2),
+  "not_after": run_lib((a0,a1,a2,a3) => run_loop($not_after(nat_in(a0),nat_in(a1),nat_in(a2),nat_in(a3))), 4),
+  "no_later": run_lib((a0,a1) => run_loop($no_later(a0,a1)), 2),
+  "within": run_lib((a0,a1) => run_loop($within(a0,a1)), 2),
+  "the_later": run_lib((a0,a1,a2) => run_loop($the_later(a0,a1,a2)), 3),
+  "later": run_lib((a0,a1) => run_loop($later(a0,a1)), 2),
+  "before_the_start": run_lib((a0) => run_loop($before_the_start(a0)), 1),
+  "made_on": run_lib((a0) => run_loop($made_on(a0)), 1),
+  "pence_of": run_lib((a0) => run_loop($pence_of(a0)), 1),
+  "firm_of": run_lib((a0) => run_loop($firm_of(a0)), 1),
+  "lifts": run_lib((a0) => run_loop($lifts(a0)), 1),
+  "lifted": run_lib((a0) => run_loop($lifted(a0)), 1),
+  "bars": run_lib((a0) => run_loop($bars(a0)), 1),
+  "barred": run_lib((a0) => run_loop($barred(a0)), 1),
+  "last_of": run_lib((a0,a1) => run_loop($last_of(a0,a1)), 2),
+  "in_time": run_lib((a0,a1) => run_loop($in_time(a0,a1)), 2),
+  "grounds": run_lib((a0,a1,a2) => run_loop($grounds(a0,a1,a2)), 3),
+  "none": run_lib((a0) => run_loop($none(a0)), 1),
+  "reimbursable": run_lib((a0,a1,a2) => run_loop($reimbursable(a0,a1,a2)), 3),
+  "if_so": run_lib((a0,a1) => run_loop($if_so(a0,nat_in(a1))), 2),
+  "counted": run_lib((a0,a1,a2) => run_loop($counted(a0,a1,a2)), 3),
+  "add_to": run_lib((a0,a1,a2) => run_loop($add_to(nat_in(a0),nat_in(a1),a2)), 3),
+  "tally": run_lib((a0,a1,a2) => run_loop($tally(a0,a1,a2)), 3),
   "total": run_lib((a0) => run_loop($total(a0)), 1),
   "capped": run_lib((a0,a1) => run_loop($capped(nat_in(a0),nat_in(a1))), 2),
   "above_maximum": run_lib((a0,a1) => run_loop($above_maximum(nat_in(a0),nat_in(a1))), 2),
   "excess_allowed": run_lib((a0,a1,a2) => run_loop($excess_allowed(a0,nat_in(a1),nat_in(a2))), 3),
   "amount": run_lib((a0,a1,a2,a3,a4) => run_loop($amount(a0,nat_in(a1),nat_in(a2),nat_in(a3),nat_in(a4))), 5),
   "shared": run_lib((a0,a1,a2,a3) => run_loop($shared(a0,nat_in(a1),nat_in(a2),nat_in(a3))), 4),
-  "proportion": run_lib((a0,a1,a2,a3) => run_loop($proportion(a0,nat_in(a1),nat_in(a2),nat_in(a3))), 4),
-  "of_a_claim": run_lib((a0,a1,a2) => run_loop($of_a_claim(nat_in(a0),nat_in(a1),nat_in(a2))), 3),
+  "left_over": run_lib((a0,a1,a2,a3) => run_loop($left_over(nat_in(a0),nat_in(a1),nat_in(a2),nat_in(a3))), 4),
+  "times_over": run_lib((a0,a1,a2,a3) => run_loop($times_over(nat_in(a0),nat_in(a1),nat_in(a2),nat_in(a3))), 4),
   "contribution": run_lib((a0,a1,a2) => run_loop($contribution(nat_in(a0),nat_in(a1),nat_in(a2))), 3),
   "contributions": run_lib((a0,a1,a2) => run_loop($contributions(nat_in(a0),nat_in(a1),a2)), 3),
-  "if_reimbursable": run_lib((a0,a1) => run_loop($if_reimbursable(a0,nat_in(a1))), 2),
   "required": run_lib((a0,a1,a2,a3,a4) => run_loop($required(a0,nat_in(a1),nat_in(a2),nat_in(a3),a4)), 5),
-  "excess_taken": run_lib((a0,a1,a2,a3,a4) => run_loop($excess_taken(a0,nat_in(a1),nat_in(a2),nat_in(a3),a4)), 5),
-  "over_maximum": run_lib((a0,a1,a2) => run_loop($over_maximum(a0,nat_in(a1),a2)), 3),
+  "excess_off": run_lib((a0,a1,a2,a3,a4) => run_loop($excess_off(a0,nat_in(a1),nat_in(a2),nat_in(a3),a4)), 5),
   "owed": run_lib((a0,a1,a2,a3) => run_loop($owed(a0,nat_in(a1),nat_in(a2),a3)), 4),
   "borne": run_lib((a0,a1,a2,a3,a4) => run_loop($borne(a0,nat_in(a1),nat_in(a2),nat_in(a3),a4)), 5),
+  "sent": run_lib((a0,a1) => run_loop($sent(a0,a1)), 2),
+  "each_grounds": run_lib((a0,a1,a2) => run_loop($each_grounds(a0,a1,a2)), 3),
+  "payment_grounds": run_lib((a0,a1) => run_loop($payment_grounds(a0,a1)), 2),
+  "each_reimbursable": run_lib((a0,a1,a2) => run_loop($each_reimbursable(a0,a1,a2)), 3),
+  "payments_reimbursable": run_lib((a0,a1) => run_loop($payments_reimbursable(a0,a1)), 2),
+  "claimed": run_lib((a0) => run_loop($claimed(a0)), 1),
+  "uncounted": run_lib((a0,a1,a2) => run_loop($uncounted(a0,a1,a2)), 3),
+  "refused": run_lib((a0,a1,a2) => run_loop($refused(a0,a1,a2)), 3),
+  "not_reimbursable": run_lib((a0,a1) => run_loop($not_reimbursable(a0,a1)), 2),
+  "value": run_lib((a0,a1) => run_loop($value(a0,a1)), 2),
+  "to_victim": run_lib((a0,a1,a2,a3,a4) => run_loop($to_victim(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
+  "excess_taken": run_lib((a0,a1,a2,a3,a4) => run_loop($excess_taken(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
+  "over_maximum": run_lib((a0,a1,a2) => run_loop($over_maximum(a0,a1,nat_in(a2))), 3),
+  "firms_owe": run_lib((a0,a1,a2,a3) => run_loop($firms_owe(a0,a1,nat_in(a2),nat_in(a3))), 4),
+  "firms_owe_in_all": run_lib((a0,a1,a2,a3) => run_loop($firms_owe_in_all(a0,a1,nat_in(a2),nat_in(a3))), 4),
+  "sending_firm_bears": run_lib((a0,a1,a2,a3,a4) => run_loop($sending_firm_bears(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
+  "excess_refused": run_lib((a0,a1,a2) => run_loop($excess_refused(a0,nat_in(a1),nat_in(a2))), 3),
+  "excess_over_the_limit": run_lib((a0,a1,a2) => run_loop($excess_over_the_limit(a0,nat_in(a1),nat_in(a2))), 3),
+  "excess_where_barred": run_lib((a0,a1) => run_loop($excess_where_barred(a0,nat_in(a1))), 2),
+  "more_than": run_lib((a0,a1) => run_loop($more_than(nat_in(a0),nat_in(a1))), 2),
+  "less_than": run_lib((a0,a1) => run_loop($less_than(nat_in(a0),nat_in(a1))), 2),
+  "agrees": run_lib((a0,a1) => run_loop($agrees(nat_in(a0),nat_in(a1))), 2),
 };

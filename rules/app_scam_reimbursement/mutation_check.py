@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Put deliberate errors into copies of MODEL.bend and show that each one is caught.
 
-For every mutant, in a temporary copy of this folder: the changed model must still be a
-well-formed model, ``bend PROOF.bend`` must refuse it, and at least one worked example in
-``examples.json`` must change.
+For every planted mistake, in a temporary copy of this folder: the changed model must
+still be a well-formed model, ``bend PROOF.bend`` must refuse it, and at least one worked
+example in ``examples.json`` must change.
 
 "Refused" means the proofs as written no longer check against the changed model. On its
 own that could mean only that a proof's wording stopped fitting, not that a claim became
-false. So each mutant also names a claim in LAWS.bend that the mistake does make false;
+false. So each mistake also names a claim in LAWS.bend that the mistake does make false;
 that naming is a person's reading, checked here only to the extent that the claim exists.
-This tests the laws and examples against the model, not the reading of the reimbursement
+This tests the claims and examples against the model, not the reading of the reimbursement
 rules. Needs bend and Node.
 
     python3 mutation_check.py
@@ -22,6 +22,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -29,48 +30,172 @@ HERE = Path(__file__).resolve().parent
 MODULE = "app_scam_reimbursement.mjs"
 
 # The keys a worked example carries that are not facts given to the rule.
-NOT_FACTS = ("name", "source", "working", "expect")
+NOT_FACTS = ("name", "source", "working", "expect", "payment_defaults")
 
-# (what the error is, the model text it replaces, the replacement)
+# How many mistakes are tried at once, each in its own copy of the folder.
+AT_ONCE = 3
+
+# Seconds allowed for any one command.
+TIME_LIMIT = 300
+
 # Each planted mistake: its name, the text of MODEL.bend to replace, what to put in its
 # place, and a claim in LAWS.bend that the mistake makes false.
 MUTANTS: list[tuple[str, str, str, str]] = [
+    # Dates and the time limit
     (
-        "a vulnerable victim refused for lack of caution",
+        "a year counted as ten months",
+        "Nat.mul(year, 12n)",
+        "Nat.mul(year, 10n)",
+        "every_month_of_an_earlier_year_is_counted_first",
+    ),
+    (
+        "twelve months for thirteen",
+        "Nat.add(13n, months(year, month))",
+        "Nat.add(12n, months(year, month))",
+        "in_the_thirteenth_month_the_day_of_the_month_decides",
+    ),
+    (
+        "fourteen months for thirteen",
+        "Nat.add(13n, months(year, month))",
+        "Nat.add(14n, months(year, month))",
+        "after_the_thirteenth_month_a_report_is_late",
+    ),
+    (
+        "the day of the month ignored in the thirteenth month",
+        "Bool.and(Nat.is_eq(month_a, month_b), Nat.is_le(day_a, day_b))",
+        "Nat.is_eq(month_a, month_b)",
+        "in_the_thirteenth_month_the_day_of_the_month_decides",
+    ),
+    (
+        "the last day of the limit treated as late",
+        "Nat.is_le(day_a, day_b)",
+        "Nat.is_lt(day_a, day_b)",
+        "in_the_thirteenth_month_the_day_of_the_month_decides",
+    ),
+    (
+        "time runs from the earliest payment, not the final one",
+        "    case True{}:\n      b\n    case False{}:\n      a",
+        "    case True{}:\n      a\n    case False{}:\n      b",
+        "time_runs_from_the_final_payment",
+    ),
+    (
+        "time runs from the payment listed first",
+        "within(reported, last_of(rest, made_on(p)))",
+        "within(reported, made_on(p))",
+        "time_runs_from_the_final_payment",
+    ),
+    # The start
+    (
+        "the start put at 8 October 2024",
+        "Nat.is_lt(day, 7n)",
+        "Nat.is_lt(day, 8n)",
+        "the_7th_of_october_2024_and_after_is_not_before_the_start",
+    ),
+    (
+        "the start put at 6 October 2024",
+        "Nat.is_lt(day, 7n)",
+        "Nat.is_lt(day, 6n)",
+        "a_day_in_october_2024_before_the_7th_is_before_the_start",
+    ),
+    (
+        "the start put in September 2024",
+        "Nat.is_lt(month, 10n)",
+        "Nat.is_lt(month, 9n)",
+        "a_day_in_2024_before_october_is_before_the_start",
+    ),
+    (
+        "a payment before the start still reimbursable",
+        "Bool.not(timely), before_the_start(made)}",
+        "Bool.not(timely), False{}}",
+        "a_payment_before_the_start_is_not_reimbursable",
+    ),
+    # Each payment
+    (
+        "a payment made while vulnerable refused for lack of caution",
+        "Bool.and(negligent, Bool.not(Bool.or(lifted, vulnerable)))",
+        "Bool.and(negligent, Bool.not(lifted))",
+        "but_not_a_payment_made_while_the_victim_was_vulnerable",
+    ),
+    (
+        "the exception never lifted from the other payments of the claim",
+        "Bool.and(negligent, Bool.not(Bool.or(lifted, vulnerable)))",
         "Bool.and(negligent, Bool.not(vulnerable))",
-        "negligent",
-        "a_vulnerable_victim_is_not_refused_for_lack_of_caution",
+        "nor_any_payment_once_the_exception_is_lifted",
     ),
     (
-        "an unlawful purpose still reimbursed",
-        "Bool.or(unlawful, late)",
-        "late",
-        "an_unlawful_purpose_refuses",
+        "the exception lifted without a material impact",
+        "          Bool.and(vulnerable, impact)",
+        "          vulnerable",
+        "a_payment_without_material_impact_lifts_nothing",
     ),
     (
-        "a late report still reimbursed",
-        "Bool.or(unlawful, late)",
-        "unlawful",
-        "a_report_after_13_months_refuses",
+        "the exception never lifted",
+        "Bool.or(lifts(p), lifted(rest))",
+        "lifted(rest)",
+        "one_payment_made_while_vulnerable_with_material_impact_lifts_the_exception",
     ),
     (
-        "a private civil dispute still reimbursed",
-        "Bool.or(fraud, Bool.or(dispute, Bool.or(unlawful, late)))",
-        "Bool.or(fraud, Bool.or(unlawful, late))",
-        "a_private_civil_dispute_refuses",
+        "being party to the fraud not a ground",
+        "party, dishonest, dispute, unlawful, Bool.not(timely)",
+        "False{}, dishonest, dispute, unlawful, Bool.not(timely)",
+        "being_party_to_the_fraud_refuses_a_payment",
     ),
     (
-        "fraud by the victim excused when vulnerable",
-        "    case Found{vulnerable, negligent, fraud, dispute, unlawful, late}:\n      Bool.not(Bool.or(caution_exception(negligent, vulnerable), Bool.or(fraud, Bool.or(dispute, Bool.or(unlawful, late)))))",
-        "    case Found{+vulnerable, negligent, fraud, dispute, unlawful, late}:\n      Bool.not(Bool.or(caution_exception(negligent, vulnerable), Bool.or(Bool.and(fraud, Bool.not(vulnerable)), Bool.or(dispute, Bool.or(unlawful, late)))))",
-        "fraud_by_the_victim_refuses_even_a_vulnerable_victim",
+        "a dishonest claim named but still reimbursable",
+        "Bool.or(party_to_the_fraud, Bool.or(claiming_dishonestly, Bool.or(private_civil_dispute,",
+        "Bool.or(party_to_the_fraud, Bool.or(False{}, Bool.or(private_civil_dispute,",
+        "claiming_dishonestly_refuses_a_payment",
     ),
     (
-        "the excess taken before the maximum",
-        "def amount(vulnerable: Bool, maximum: Nat, maximum_excess: Nat, chosen: Nat, value: Nat) -> Nat:\n  Nat.sub(capped(maximum, value), excess_allowed(vulnerable, maximum_excess, chosen))",
-        "def amount(vulnerable: Bool, maximum: Nat, maximum_excess: Nat, chosen: Nat, +value: Nat) -> Nat:\n  capped(maximum, Nat.sub(value, excess_allowed(vulnerable, maximum_excess, chosen)))",
-        "a_loss_just_above_the_maximum",
+        "a private civil dispute named but still reimbursable",
+        "Bool.or(private_civil_dispute, Bool.or(unlawful_purpose,",
+        "Bool.or(False{}, Bool.or(unlawful_purpose,",
+        "a_private_civil_dispute_refuses_a_payment",
     ),
+    (
+        "an unlawful purpose named but still reimbursable",
+        "Bool.or(unlawful_purpose, Bool.or(reported_late, before_7_october_2024))",
+        "Bool.or(False{}, Bool.or(reported_late, before_7_october_2024))",
+        "an_unlawful_purpose_refuses_a_payment",
+    ),
+    (
+        "a late claim still reimbursable",
+        "Bool.or(unlawful_purpose, Bool.or(reported_late, before_7_october_2024))",
+        "Bool.or(unlawful_purpose, before_7_october_2024)",
+        "no_payment_of_a_late_claim_is_reimbursable",
+    ),
+    (
+        "two grounds given each other's names",
+        "party, dishonest, dispute, unlawful, Bool.not(timely)",
+        "dishonest, party, dispute, unlawful, Bool.not(timely)",
+        "each_ground_is_named_for_its_own_test",
+    ),
+    # What each firm was sent
+    (
+        "a payment that is not reimbursable still counted",
+        "if_so(reimbursable(lifted, timely, Payment{made, pence, firm, found}), pence)",
+        "pence",
+        "a_payment_that_is_not_reimbursable_counts_for_nothing",
+    ),
+    (
+        "every payment counted to the first receiving firm",
+        "add_to(firm_of(p), counted(lifted, timely, p)",
+        "add_to(0n, counted(lifted, timely, p)",
+        "each_firms_figure_is_the_reimbursable_payments_sent_to_it",
+    ),
+    (
+        "the reimbursable payments counted as the payments that are not",
+        "if_so(Bool.not(reimbursable(lifted, timely, Payment{made, pence, firm, found})), pence)",
+        "if_so(reimbursable(lifted, timely, Payment{made, pence, firm, found}), pence)",
+        "every_penny_claimed_is_reimbursable_or_not",
+    ),
+    (
+        "everything claimed treated as reimbursable when measured against the maximum",
+        "  total(sent(reported, payments))",
+        "  claimed(payments)",
+        "the_reimbursable_payments_of_a_claim",
+    ),
+    # The amount
     (
         "the maximum ignored",
         "Nat.min(value, maximum)",
@@ -78,10 +203,16 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "never_more_than_the_maximum",
     ),
     (
-        "an excess taken from a vulnerable victim",
+        "the excess taken before the maximum",
+        "def amount(barred: Bool, maximum: Nat, maximum_excess: Nat, chosen: Nat, value: Nat) -> Nat:\n  Nat.sub(capped(maximum, value), excess_allowed(barred, maximum_excess, chosen))",
+        "def amount(barred: Bool, maximum: Nat, maximum_excess: Nat, chosen: Nat, value: Nat) -> Nat:\n  capped(maximum, Nat.sub(value, excess_allowed(barred, maximum_excess, chosen)))",
+        "at_or_above_the_maximum_the_excess_comes_off_the_maximum",
+    ),
+    (
+        "an excess taken where the excess is barred",
         "    case True{}:\n      0n",
         "    case True{}:\n      Nat.min(chosen, maximum_excess)",
-        "a_vulnerable_victim_pays_no_excess",
+        "where_the_excess_is_barred_none_is_taken",
     ),
     (
         "an excess above the maximum excess allowed",
@@ -90,126 +221,154 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "the_excess_is_never_more_than_the_maximum_excess",
     ),
     (
-        "the receiving firms share with no deduction",
-        "amount(vulnerable, maximum, maximum_excess, maximum_excess, value)",
-        "amount(vulnerable, maximum, maximum_excess, 0n, value)",
-        "the_regulators_table_receiving_firm",
+        "the excess barred though vulnerability did not affect the victim",
+        "          Bool.and(vulnerable, affected)",
+        "          vulnerable",
+        "a_payment_where_vulnerability_did_not_affect_the_victim_bars_nothing",
     ),
     (
-        "the deduction made for a vulnerable victim too",
-        "shared(vulnerable, maximum, maximum_excess, total(sent))",
-        "shared(False{}, maximum, maximum_excess, total(sent))",
-        "the_same_scam_with_a_vulnerable_victim",
-    ),
-    (
-        "several receiving firms pay the whole between them, not half",
-        "Nat.mul(2n, value)",
-        "value",
-        "two_firms_and_a_vulnerable_victim",
-    ),
-    (
-        "a third for a half, with several receiving firms",
-        "Nat.mul(2n, value)",
-        "Nat.mul(3n, value)",
-        "two_firms_and_a_vulnerable_victim",
-    ),
-    (
-        "the fraction of a penny rounded up",
-        "def proportion(whole: Bool, base: Nat, value: Nat, sent: Nat) -> Nat:\n  match whole:\n    case True{}:\n      Nat.div(base, 2n)\n    case False{}:\n      Nat.div(Nat.mul(base, sent), Nat.mul(2n, value))",
-        "def proportion(whole: Bool, base: Nat, +value: Nat, sent: Nat) -> Nat:\n  match whole:\n    case True{}:\n      Nat.div(base, 2n)\n    case False{}:\n      Nat.div(Nat.add(Nat.mul(base, sent), Nat.sub(Nat.mul(2n, value), 1n)), Nat.mul(2n, value))",
-        "no_firm_is_asked_for_more_than_its_proportion_of_half",
-    ),
-    (
-        "one receiving firm pays the whole, not half",
-        "Nat.div(base, 2n)",
-        "base",
-        "a_firm_sent_the_whole_claim_owes_half",
-    ),
-    (
-        "a third for a half, with one receiving firm",
-        "Nat.div(base, 2n)",
-        "Nat.div(base, 3n)",
-        "a_firm_sent_the_whole_claim_owes_half",
-    ),
-    (
-        "every firm treated as if it was sent the whole claim",
-        "proportion(Nat.is_eq(sent, 1n+v), base, 1n+v, sent)",
-        "proportion(True{}, base, 1n+v, sent)",
-        "two_firms_and_a_vulnerable_victim",
-    ),
-    (
-        "a refused claim still paid",
-        "    case False{}:\n      0n",
-        "    case False{}:\n      pence",
-        "a_refused_claim_requires_nothing",
+        "the excess never barred",
+        "Bool.or(bars(p), barred(rest))",
+        "barred(rest)",
+        "one_payment_made_while_vulnerable_and_affected_bars_the_excess",
     ),
     (
         "the part above the maximum taken the wrong way round",
         "Nat.sub(value, maximum)",
         "Nat.sub(maximum, value)",
-        "up_to_the_maximum_and_above_it_make_the_loss",
+        "the_payment_the_excess_and_the_part_above_the_maximum_make_the_reimbursable_payments",
     ),
     (
-        "a part above the maximum counted on a refused claim",
-        "if_reimbursable(reimbursable(found), above_maximum(maximum, total(sent)))",
-        "if_reimbursable(Bool.or(reimbursable(found), True{}), above_maximum(maximum, total(sent)))",
-        "a_refused_claim_above_the_maximum",
+        "the excess taken not limited to the payments",
+        "Nat.min(excess_allowed(barred, maximum_excess, chosen), capped(maximum, total(sent)))",
+        "excess_allowed(barred, maximum_excess, chosen)",
+        "the_payment_the_excess_and_the_part_above_the_maximum_make_the_reimbursable_payments",
+    ),
+    # The firm's own figures
+    (
+        "the part of the excess not allowed left out",
+        "Nat.sub(chosen, excess_allowed(barred, maximum_excess, chosen))",
+        "0n",
+        "the_excess_entered_is_the_part_allowed_and_the_part_not",
     ),
     (
-        "the excess taken not limited to the loss",
-        "Nat.min(excess_allowed(vulnerable, maximum_excess, chosen), capped(maximum, total(sent)))",
-        "excess_allowed(vulnerable, maximum_excess, chosen)",
-        "the_payment_and_the_excess_make_the_loss_up_to_the_maximum",
+        "the warning of an excess above the maximum given where the excess is barred",
+        "Bool.and(Bool.not(barred), Nat.is_lt(maximum_excess, chosen))",
+        "Nat.is_lt(maximum_excess, chosen)",
+        "an_excess_above_the_maximum_excess_is_cut_down_to_it",
+    ),
+    (
+        "no warning of an excess above the maximum",
+        "Bool.and(Bool.not(barred), Nat.is_lt(maximum_excess, chosen))",
+        "False{}",
+        "with_neither_warning_the_excess_entered_is_allowed_in_full",
+    ),
+    (
+        "the warning of a barred excess given where it is not barred",
+        "Bool.and(barred, Nat.is_lt(0n, chosen))",
+        "Nat.is_lt(0n, chosen)",
+        "an_excess_where_it_is_barred_is_not_allowed_at_all",
+    ),
+    (
+        "no warning of an excess entered where it is barred",
+        "Bool.and(barred, Nat.is_lt(0n, chosen))",
+        "False{}",
+        "with_neither_warning_the_excess_entered_is_allowed_in_full",
+    ),
+    (
+        "paying more shown as paying less",
+        "Nat.sub(actual, ruled)",
+        "Nat.sub(ruled, actual)",
+        "a_figure_and_its_shortfall_are_the_ruled_figure_and_the_overshoot",
+    ),
+    (
+        "a figure below the rules' said to agree with them",
+        "Nat.is_eq(actual, ruled)",
+        "Nat.is_le(actual, ruled)",
+        "a_figure_that_agrees_is_the_ruled_figure",
+    ),
+    # The receiving firms' contributions
+    (
+        "the receiving firms share with no deduction",
+        "amount(barred, maximum, maximum_excess, maximum_excess, value)",
+        "amount(barred, maximum, maximum_excess, 0n, value)",
+        "on_any_other_claim_the_firms_share_it_less_the_maximum_excess",
+    ),
+    (
+        "the deduction made where the excess is barred",
+        "shared(barred, maximum, maximum_excess, total(sent))",
+        "shared(False{}, maximum, maximum_excess, total(sent))",
+        "where_the_excess_is_barred_the_firms_share_the_payments_up_to_the_maximum",
+    ),
+    (
+        "the receiving firms pay the whole between them, not half",
+        "times_over(48n, base, sent, Nat.mul(2n, 1n+v))",
+        "times_over(48n, base, sent, 1n+v)",
+        "a_firm_sent_the_whole_claim_owes_half",
+    ),
+    (
+        "a third for a half",
+        "times_over(48n, base, sent, Nat.mul(2n, 1n+v))",
+        "times_over(48n, base, sent, Nat.mul(3n, 1n+v))",
+        "a_firm_sent_the_whole_claim_owes_half",
+    ),
+    (
+        "a penny added to every contribution",
+        "times_over(48n, base, sent, Nat.mul(2n, 1n+v))",
+        "1n+times_over(48n, base, sent, Nat.mul(2n, 1n+v))",
+        "no_firm_is_asked_for_more_than_its_proportion_of_half",
+    ),
+    (
+        "a step of the sharing dropped",
+        "      Nat.add(Nat.mul(times_over(fewer, Nat.div(base, 2n), sent, divisor), 2n),\n        Nat.div(Nat.add(Nat.mul(left_over(fewer, Nat.div(base, 2n), sent, divisor), 2n), Nat.mul(Nat.mod(base, 2n), sent)), divisor))",
+        "      Nat.mul(times_over(fewer, Nat.div(base, 2n), sent, divisor), 2n)",
+        "worked_out_step_by_step_or_in_one_sum_the_contribution_is_the_same",
     ),
     (
         "the sending firm shown as bearing the whole payment",
-        "Nat.sub(required(found, maximum, maximum_excess, chosen, sent), total(owed(found, maximum, maximum_excess, sent)))",
-        "required(found, maximum, maximum_excess, chosen, sent)",
+        "Nat.sub(required(barred, maximum, maximum_excess, chosen, sent), total(owed(barred, maximum, maximum_excess, sent)))",
+        "required(barred, maximum, maximum_excess, chosen, sent)",
         "what_the_firms_owe_and_what_the_sending_firm_bears_make_the_payment",
     ),
 ]
 
 
-def _run(
-    command: list[str], cwd: Path, stdin: str = ""
-) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        command, cwd=cwd, input=stdin, capture_output=True, text=True, check=False
-    )
+def _run(command: list[str], cwd: Path, stdin: str = "") -> subprocess.CompletedProcess[str]:
+    # A run that does not finish is an error here, never counted as a mistake caught.
+    return subprocess.run(command, cwd=cwd, input=stdin, capture_output=True, text=True, check=False, timeout=TIME_LIMIT)
 
 
-def _changed(answer: dict, expect: dict) -> bool:
+def _facts(defaults: dict, case: dict) -> dict:
+    """A worked example as the facts given to the rule: the defaults with the case's own
+    facts written over them, and ``payment_defaults`` written beneath every payment."""
+    facts = {**defaults, **case}
+    beneath = facts.get("payment_defaults", {})
+    facts["payments"] = [{**beneath, **payment} for payment in facts["payments"]]
+    return {fact: value for fact, value in facts.items() if fact not in NOT_FACTS}
+
+
+def _changed(result: dict, expect: dict) -> bool:
+    answer = result.get("answer", {})
     return any(answer.get(fact) != wanted for fact, wanted in expect.items())
 
 
 def _wrong_examples(folder: Path) -> int:
     examples = json.loads((folder / "examples.json").read_text())
-    defaults = examples["defaults"]
-    inputs = [
-        {
-            **defaults,
-            **{fact: value for fact, value in case.items() if fact not in NOT_FACTS},
-        }
-        for case in examples["cases"]
-    ]
+    inputs = [_facts(examples["defaults"], case) for case in examples["cases"]]
     build = _run(["bend", "MODEL.bend", "-o", MODULE], folder)
     if build.returncode:
-        raise RuntimeError(f"the mutant did not build or run: {build.stderr}")
+        raise RuntimeError(f"the mutant did not build: {build.stderr}")
     answers = _run(["node", "run_model.mjs"], folder, json.dumps(inputs))
     if answers.returncode:
-        # A mutant that makes the wrapper throw has changed every example it throws on.
-        return sum(
-            _run(["node", "run_model.mjs"], folder, json.dumps([one])).returncode
-            for one in inputs
-        )
+        raise RuntimeError(f"the mutant did not run: {answers.stderr}")
     pairs = zip(json.loads(answers.stdout), examples["cases"], strict=True)
-    return sum(_changed(answer, case["expect"]) for answer, case in pairs)
+    return sum(_changed(result, case["expect"]) for result, case in pairs)
 
 
-def _check(name: str, old: str, new: str, false_claim: str, scratch: Path) -> bool:
-    folder = scratch / "mutant"
-    shutil.rmtree(folder, ignore_errors=True)
-    shutil.copytree(HERE, folder)
+def _check(number: int, mutant: tuple[str, str, str, str], scratch: Path) -> tuple[bool, str]:
+    name, old, new, false_claim = mutant
+    folder = scratch / f"mutant{number}"
+    shutil.copytree(HERE, folder, ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
     model = folder / "MODEL.bend"
     source = model.read_text()
     if source.count(old) != 1:
@@ -219,18 +378,21 @@ def _check(name: str, old: str, new: str, false_claim: str, scratch: Path) -> bo
     model.write_text(source.replace(old, new))
     sound = _run(["bend", "MODEL.bend", "--check-only"], folder)
     if "ALL PROOFS CHECK" not in sound.stdout:
-        raise RuntimeError(f"{name}: the changed model is not a well-formed model")
+        raise RuntimeError(f"{name}: the changed model is not a well-formed model\n{sound.stdout}")
     proofs = _run(["bend", "PROOF.bend"], folder)
     refused = "ALL PROOFS CHECK" not in proofs.stdout
     wrong = _wrong_examples(folder)
+    shutil.rmtree(folder, ignore_errors=True)
     verdict = "refused" if refused else "PASSED"
-    print(f"{name}: proofs {verdict}, {wrong} worked examples changed")
-    return refused and wrong > 0
+    return refused and wrong > 0, f"{name}: proofs {verdict}, {wrong} worked examples changed"
 
 
 def main() -> int:
-    with tempfile.TemporaryDirectory() as scratch:
-        caught = [_check(*mutant, Path(scratch)) for mutant in MUTANTS]
+    with tempfile.TemporaryDirectory() as scratch, ThreadPoolExecutor(AT_ONCE) as pool:
+        results = list(pool.map(lambda numbered: _check(*numbered, Path(scratch)), enumerate(MUTANTS)))
+    for _, line in results:
+        print(line)
+    caught = [ok for ok, _ in results]
     print(f"{sum(caught)} of {len(MUTANTS)} caught")
     return 0 if all(caught) else 1
 

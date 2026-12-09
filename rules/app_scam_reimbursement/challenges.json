@@ -191,6 +191,76 @@
       "outcome": "changed",
       "done": "Tests added for the untested refusals, and a twenty-second planted mistake.",
       "record": "reviews/README.md"
+    },
+    {
+      "id": 20,
+      "date": "2026-12-09",
+      "from": "The authors, reading the rule again after the first reviews",
+      "using": "No outside reviewer",
+      "challenge": "The rule took one set of findings for the whole claim, but rule 3.11 tests each payment and rule 5.5 shares by the reimbursable payments",
+      "outcome": "changed",
+      "done": "The model now takes each payment with its date, amount, receiving firm and findings. It works out which payments are reimbursable, the 13 months from the dates and the start on 7 October 2024, and shares only across the reimbursable payments. The claims, proofs, examples and planted mistakes were rewritten around this.",
+      "record": "README.md"
+    },
+    {
+      "id": 21,
+      "date": "2026-12-09",
+      "from": "The authors, reading the rule again after the first reviews",
+      "using": "No outside reviewer",
+      "challenge": "A claim over several firms was refused when its amounts multiplied together passed what the built module can hold",
+      "outcome": "changed",
+      "done": "The sharing is now worked out a step at a time, and proved equal to the plain sum for every claim. Every claim whose reimbursable payments come to 562,949,953,421.31 pounds or less is answered. Beyond that the refusal is in plain words.",
+      "record": "README.md"
+    },
+    {
+      "id": 22,
+      "date": "2026-12-09",
+      "from": "The authors, reading the rule again after the first reviews",
+      "using": "No outside reviewer",
+      "challenge": "One vulnerability fact was doing the work of three different wordings (rules 3.11(1), 3.6 and 4.15(iii))",
+      "outcome": "changed",
+      "done": "Three facts for each payment, each doing what its own rule says. The page says which one governs the receiving firms' deduction and why, and gives the other reading.",
+      "record": "README.md"
+    },
+    {
+      "id": 23,
+      "date": "2026-12-09",
+      "from": "The authors, reading the rule again after the first reviews",
+      "using": "No outside reviewer",
+      "challenge": "An excess beyond what the rules allow was cut down without saying so, and the firm's own figures could not be set beside the rules'",
+      "outcome": "changed",
+      "done": "The answer now shows the part of the excess allowed and the part not, with a warning for each way of going over. It also takes what the firm paid the victim and claimed from each receiving firm, and says for each whether it agrees and by how much it differs. Claims proved for each.",
+      "record": "README.md"
+    },
+    {
+      "id": 24,
+      "date": "2026-12-09",
+      "from": "The authors, reading the rule again after the first reviews",
+      "using": "No outside reviewer",
+      "challenge": "The names of the grounds and the receiving firms' total were worked out in the wrapper, outside what is proved, and reordering was proved only for two neighbours changing places",
+      "outcome": "changed",
+      "done": "The grounds' names and the total are now in the model, with claims about them. Reordering is proved for any relisting of the payments and any reordering of the firms.",
+      "record": "README.md"
+    },
+    {
+      "id": 25,
+      "date": "2026-12-09",
+      "from": "The authors, reading the rule again after the first reviews",
+      "using": "No outside reviewer",
+      "challenge": "A worked example's text cited rule 4.2 for a point about contributions; rule 4.2 is about the receiving firm's chance to respond",
+      "outcome": "changed",
+      "done": "The citation was removed. Every passage in double quotation marks is now checked against the sources by check_quotations.py.",
+      "record": "README.md"
+    },
+    {
+      "id": 26,
+      "date": "2026-12-09",
+      "from": "The authors, reading the rule again after the first reviews",
+      "using": "No outside reviewer",
+      "challenge": "A comment beside the worked cases gave PS25/5 paragraph 3.34 as the source of the regulator's table; the table is Table 5 of PS23/4",
+      "outcome": "changed",
+      "done": "Corrected. Paragraph 3.34 is quoted on the page for what it says itself.",
+      "record": "README.md"
     }
   ]
 }

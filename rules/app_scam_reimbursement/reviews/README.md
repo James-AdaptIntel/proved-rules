@@ -1,5 +1,12 @@
 # Outside reviews
 
+**These two reviews read the first version of this rule**, which took one set of findings
+for a whole claim. The rule has since been reworked around each payment: the dates, the
+13 months and 7 October 2024 are worked out, there are three vulnerability facts, and the
+firm's own figures can be set beside the rules'. The numbers of claims, examples and
+planted mistakes given below are those of the first version. A fresh review of the
+reworked rule is to be recorded here before it is published.
+
 This rule was read by a second model from a different maker (Google Gemini 4 Neon,
 `google/gemini-4-neon`, called through OpenRouter on 9 December 2026), twice: once against
 its sources, and once as a code audit. The reviewer was told the proofs already passed and

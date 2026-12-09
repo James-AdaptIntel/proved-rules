@@ -1,7 +1,7 @@
 {
   "name": "app_scam_reimbursement",
   "title": "Reimbursing the victim of a push payment scam (Faster Payments)",
-  "question": "For one authorised push payment scam claim made over Faster Payments, once the sending firm has assessed it: must the victim be reimbursed, how much must the sending firm pay them, and how much of that does each receiving firm owe the sending firm? It works from the amounts sent to each receiving firm, what the sending firm found, the excess it chose, and the regulator's maximum and maximum excess, which you supply.",
+  "question": "For one authorised push payment scam claim made over Faster Payments, once the sending firm has assessed each payment: which payments are reimbursable, how much must the sending firm pay the victim, and how much of that does each receiving firm owe the sending firm? It works from each payment's date, amount, receiving firm and the firm's findings about it, the day the claim was reported, the excess the firm chose, and the regulator's maximum and maximum excess, which you supply. It can also set what the firm actually paid and claimed beside what the rules give.",
   "status": "proved",
   "reviewed_by": null,
   "caution": "No payments lawyer or other specialist has checked this reading of the rules. It does the arithmetic that follows once a firm has assessed a claim; it does not decide whether a payment was a scam, whether a victim was vulnerable or grossly negligent, or how anyone's claim should be decided. It is not advice about anyone's claim.",
@@ -32,6 +32,10 @@
       "url": "https://www.psr.org.uk/media/0w1fmnr5/sr1-max-limit-value-supplementary-sept-2024-publication-version.pdf"
     },
     {
+      "title": "Payment Systems Regulator, guidance on the consumer standard of caution exception (December 2023)",
+      "url": "https://www.psr.org.uk/media/as3a0xan/sr1-consumer-standard-of-caution-guidance-dec-2023.pdf"
+    },
+    {
       "title": "Payment Systems Regulator, policy statement PS23/4 (December 2023), Table 5 (policy, not a legal instrument)",
       "url": "https://www.psr.org.uk/media/kwlgyzti/ps23-4-app-scams-policy-statement-dec-2023.pdf"
     },
@@ -48,20 +52,19 @@
       "url": "https://www.psr.org.uk/our-work/app-scams/app-scams-policy-roadmap/"
     }
   ],
-  "checked_on": "2026-12-08",
+  "checked_on": "2026-12-09",
   "review_by": "2027-05-31",
   "not_covered": [
-    "Deciding the facts: whether a payment was an authorised push payment scam, whether the victim was vulnerable, whether gross negligence is shown, whether it is a private civil dispute. You supply what the sending firm found.",
+    "Deciding the facts: whether a payment was an authorised push payment scam, whether the victim was vulnerable, whether gross negligence is shown, whether an amount is the subject of a private civil dispute. You supply what the sending firm found about each payment.",
     "Payments by CHAPS, and claims that mix CHAPS and Faster Payments (the Bank of England's CHAPS reimbursement rules).",
-    "Time limits: the five business days to pay, stopping the clock and the 35 business day limit, and counting the 13 months. You say whether the report was late.",
-    "Linked claims (rule 4.4), where one excess and one maximum run across several claims.",
+    "The deadlines: the five business days to pay, stopping the clock and the 35 business day limit (rules 3.3 and 4.5 to 4.9), and the receiving firm's five business days (rule 5.7).",
+    "Linked claims (rule 4.4), where one excess and one maximum run across several claims for the same scam. Each claim is worked out on its own here.",
     "Money recovered from the fraudster (repatriation, section 6 of the rules), before or after the sending firm pays, and how it is shared.",
-    "Voluntary reimbursement: anything a firm chooses to pay beyond what the rules require.",
+    "Voluntary reimbursement: anything a firm chooses to pay beyond what the rules require. The answer can show how much more than the rules require a firm paid; nothing else about it is worked out.",
+    "A sending firm that paid the victim less than the rules require. The answer shows the shortfall, and gives each receiving firm's contribution on what the rules require; SR1 paragraph 5.12 would share the lower of what was paid and what was required.",
     "Cases with a 'victim beneficiary' (a second victim whose account the money passed through), where the footnotes to rules 4.11.1 and 5.5 say the Proceeds of Crime Act 2002 or the money laundering regulations may restrict what the victim is paid and what the receiving firm contributes.",
-    "A claim where only some payments are reimbursable: list only the reimbursable payments.",
-    "Payments made before 7 October 2024, and anything decided by the Financial Ombudsman Service or a court.",
-    "Whether the rules apply at all: that the payer and the account are ones the rules cover. And a firm's finding that a victim's vulnerability affected them but not materially, which rules 3.6 and 4.15(iii) word differently: there is one yes or no for vulnerability.",
-    "Some very large claims spread over two or more receiving firms: with the figures on file, where one of several firms was sent more than £331,147.03 (£331,537.07 if the victim is not vulnerable), and any such claim worth 140,737,488,355,328 pence or more. These are refused with no answer. A claim sent to one receiving firm is answered up to 281,474,976,710,655 pence.",
+    "Whether the rules apply at all: that the payer, the accounts and the payment are ones the rules cover (rule 3.10 and the definitions). And anything decided by the Financial Ombudsman Service or a court.",
+    "Claims of an unreal size: every claim whose reimbursable payments come to £562,949,953,421.31 or less is answered to the penny. A larger one spread over two or more receiving firms may be refused with no answer, and no single amount may be above £2,814,749,767,106.55.",
     "Any change that follows the regulator's consultation planned for December 2026."
   ],
   "figures_on_file": [
@@ -83,67 +86,137 @@
   "input": {
     "type": "object",
     "additionalProperties": false,
-    "description": "One Faster Payments scam claim as the sending firm has assessed it. Money is whole pence. The six yes-or-no facts are the sending firm's findings; the rule does not work them out.",
+    "description": "One Faster Payments scam claim as the sending firm has assessed it, payment by payment. Money is whole pence and dates are written YYYY-MM-DD. The yes-or-no facts are the sending firm's findings; the rule does not work them out.",
     "required": [
-      "maximum_reimbursement_pence",
-      "maximum_excess_pence",
+      "reported_on",
+      "payments",
       "excess_chosen_pence",
-      "sent_to_receiving_firms_pence",
-      "vulnerable",
-      "gross_negligence_shown",
-      "victim_party_to_fraud_or_dishonest",
-      "private_civil_dispute",
-      "unlawful_purpose",
-      "reported_late"
+      "maximum_reimbursement_pence",
+      "maximum_excess_pence"
     ],
     "properties": {
+      "reported_on": {
+        "type": "string",
+        "description": "The day the victim reported the claim to the sending firm, written YYYY-MM-DD. It must be a real day of the calendar, and not before any payment of the claim: a claim reports payments already made. The claim is in time if this is no more than 13 months after the latest made_on among the payments (rules 3.8 and 3.11(6))."
+      },
+      "payments": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "One payment of the claim and what the sending firm found about it.",
+          "required": [
+            "made_on",
+            "amount_pence",
+            "receiving_firm",
+            "gross_negligence_shown",
+            "victim_party_to_fraud",
+            "claiming_dishonestly",
+            "private_civil_dispute",
+            "unlawful_purpose",
+            "vulnerable_when_made",
+            "vulnerability_material_impact",
+            "vulnerability_affected_ability"
+          ],
+          "properties": {
+            "made_on": {
+              "type": "string",
+              "description": "The day the payment was made, written YYYY-MM-DD. It must be a real day of the calendar and not after reported_on. A payment made before 7 October 2024 is not reimbursable (rules 3.2 and 3.8)."
+            },
+            "amount_pence": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 281474976710655,
+              "description": "The amount of the payment in whole pence."
+            },
+            "receiving_firm": {
+              "type": "string",
+              "description": "A label for the receiving firm the payment went to. Payments with the same label are payments to the same firm. The label is not looked up anywhere."
+            },
+            "gross_negligence_shown": {
+              "type": "boolean",
+              "description": "The sending firm can show that the victim, through gross negligence, did not meet the consumer standard of caution as regards this payment (rule 3.6). It refuses the payment unless the victim was vulnerable when it was authorised, or the exception is lifted from the whole claim."
+            },
+            "victim_party_to_fraud": {
+              "type": "boolean",
+              "description": "The victim is party to the fraud (rule 3.11(2))."
+            },
+            "claiming_dishonestly": {
+              "type": "boolean",
+              "description": "The victim is claiming fraudulently or dishonestly (rule 3.11(3))."
+            },
+            "private_civil_dispute": {
+              "type": "boolean",
+              "description": "The amount is the subject of a private civil dispute (rule 3.11(4))."
+            },
+            "unlawful_purpose": {
+              "type": "boolean",
+              "description": "The victim paid the amount for an unlawful purpose (rule 3.11(5))."
+            },
+            "vulnerable_when_made": {
+              "type": "boolean",
+              "description": "The victim was a vulnerable consumer when this payment was authorised (rule 3.11(1)). On its own this saves this payment from the caution exception and does nothing else."
+            },
+            "vulnerability_material_impact": {
+              "type": "boolean",
+              "description": "The victim was vulnerable when making this payment and this had a material impact on their ability to protect themselves from the scam (rule 3.6). One such payment lifts the caution exception from every payment of the claim. It cannot be true when vulnerable_when_made is false."
+            },
+            "vulnerability_affected_ability": {
+              "type": "boolean",
+              "description": "The victim was vulnerable when making this payment and vulnerability affected their ability to protect themselves from the scam (rule 4.15(iii)). One such payment bars any excess on the claim, and with it the receiving firms' deduction. It cannot be true when vulnerable_when_made is false."
+            }
+          }
+        },
+        "description": "Every payment reported in the claim, reimbursable or not, in any order. The rule works out which are reimbursable."
+      },
+      "excess_chosen_pence": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 281474976710655,
+        "description": "The excess the sending firm chose to take from this claim, in whole pence; 0 if none. If it is more than the rules allow, the answer says so and works with what they allow."
+      },
       "maximum_reimbursement_pence": {
         "type": "integer",
         "minimum": 0,
+        "maximum": 281474976710655,
         "description": "The maximum level of reimbursement for one claim, in whole pence, as the regulator has set it. You must supply it; the rule does not assume a figure."
       },
       "maximum_excess_pence": {
         "type": "integer",
         "minimum": 0,
+        "maximum": 281474976710655,
         "description": "The maximum claim excess in whole pence, as the regulator has set it. You must supply it."
       },
-      "excess_chosen_pence": {
+      "paid_to_victim_pence": {
         "type": "integer",
         "minimum": 0,
-        "description": "The excess the sending firm chose to take from this claim, in whole pence; 0 if none. Anything above the maximum excess is cut down to it, and it is ignored for a vulnerable victim, with no warning: compare it with excess_taken_pence in the answer."
+        "maximum": 281474976710655,
+        "description": "Optional. What the sending firm actually paid the victim on this claim, in whole pence, to be set beside what the rules require."
       },
-      "sent_to_receiving_firms_pence": {
+      "claimed_from_receiving_firms_pence": {
         "type": "array",
-        "minItems": 1,
+        "description": "Optional. What the sending firm actually claimed from each receiving firm, to be set beside what the rules give. If given, it must name every receiving firm of the claim exactly once.",
         "items": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "description": "One entry for each receiving firm: the total, in whole pence, of the claim's reimbursable scam payments sent to accounts at that firm. Give one total for each firm, not one entry for each payment. Leave out any payment that is not a reimbursable Faster Payments scam payment."
-      },
-      "vulnerable": {
-        "type": "boolean",
-        "description": "The victim was a vulnerable consumer when at least one of the payments was made, and this had a material impact on their ability to protect themselves from the scam (rule 3.6; rule 4.15(iii) says 'affected'). One answer serves for the caution exception, the excess and the receiving firms' deduction."
-      },
-      "gross_negligence_shown": {
-        "type": "boolean",
-        "description": "The sending firm has shown that the victim, through gross negligence, did not meet the consumer standard of caution (rule 3.6). It refuses the claim only if the victim was not vulnerable."
-      },
-      "victim_party_to_fraud_or_dishonest": {
-        "type": "boolean",
-        "description": "The victim was party to the fraud, or is claiming fraudulently or dishonestly (rule 3.11(2) and (3))."
-      },
-      "private_civil_dispute": {
-        "type": "boolean",
-        "description": "The claim is a private civil dispute, not a scam (rule 3.11(4))."
-      },
-      "unlawful_purpose": {
-        "type": "boolean",
-        "description": "The payments were made for an unlawful purpose (rule 3.11(5))."
-      },
-      "reported_late": {
-        "type": "boolean",
-        "description": "The claim was reported more than 13 months after the final payment in it (rules 3.8 and 3.11(6)). You do the counting."
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "receiving_firm",
+            "claimed_pence"
+          ],
+          "properties": {
+            "receiving_firm": {
+              "type": "string",
+              "description": "The label used for the firm in payments."
+            },
+            "claimed_pence": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 281474976710655,
+              "description": "What the sending firm claimed from that firm, in whole pence."
+            }
+          }
+        }
       }
     }
   },
@@ -151,72 +224,234 @@
     "type": "object",
     "additionalProperties": false,
     "required": [
-      "reimbursable",
-      "grounds_for_refusal",
-      "loss_pence",
+      "claim_reported_in_time",
+      "caution_exception_lifted",
+      "excess_barred",
+      "payments",
+      "claimed_pence",
+      "not_reimbursable_pence",
+      "reimbursable_pence",
       "required_reimbursement_pence",
+      "excess_allowed_pence",
+      "excess_not_allowed_pence",
+      "excess_above_the_maximum_excess",
+      "excess_entered_where_none_is_allowed",
       "excess_taken_pence",
       "above_maximum_pence",
-      "receiving_firms_owe_pence",
+      "receiving_firms",
       "receiving_firms_owe_total_pence",
       "sending_firm_bears_pence"
     ],
     "properties": {
-      "reimbursable": {
+      "claim_reported_in_time": {
         "type": "boolean",
-        "description": "Whether the rules require the claim to be reimbursed, given the findings supplied."
+        "description": "The claim was reported no more than 13 months after its final payment: on or before the day with the same number 13 months after the latest payment, or the last day of that month if it has no such day."
       },
-      "grounds_for_refusal": {
+      "caution_exception_lifted": {
+        "type": "boolean",
+        "description": "At least one payment was made while the victim was vulnerable with a material impact, so the consumer standard of caution exception applies to no payment of the claim (rule 3.6)."
+      },
+      "excess_barred": {
+        "type": "boolean",
+        "description": "At least one payment was made while the victim was vulnerable and vulnerability affected their ability to protect themselves, so no excess may be taken (rule 4.15(iii)) and the receiving firms make no deduction."
+      },
+      "payments": {
         "type": "array",
+        "description": "One entry for each payment, in the order given.",
         "items": {
-          "type": "string",
-          "enum": [
-            "consumer_standard_of_caution",
-            "victim_party_to_fraud_or_dishonest",
-            "private_civil_dispute",
-            "unlawful_purpose",
-            "reported_late"
-          ]
-        },
-        "description": "Each ground on which the claim is not reimbursable; empty if it is reimbursable. Rule 3.11(2) and (3) are one ground here."
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reimbursable",
+            "grounds_for_refusal"
+          ],
+          "properties": {
+            "reimbursable": {
+              "type": "boolean",
+              "description": "Whether this payment is a reimbursable payment, given the findings supplied."
+            },
+            "grounds_for_refusal": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "consumer_standard_of_caution",
+                  "party_to_the_fraud",
+                  "claiming_dishonestly",
+                  "private_civil_dispute",
+                  "unlawful_purpose",
+                  "reported_late",
+                  "before_7_october_2024"
+                ]
+              },
+              "description": "Each ground on which this payment is not reimbursable; empty if it is reimbursable. reported_late is a ground for every payment of a late claim."
+            }
+          }
+        }
       },
-      "loss_pence": {
+      "claimed_pence": {
         "type": "integer",
         "minimum": 0,
-        "description": "The total of the payments listed."
+        "maximum": 281474976710655,
+        "description": "The total of all the payments given."
+      },
+      "not_reimbursable_pence": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 281474976710655,
+        "description": "The total of the payments that are not reimbursable."
+      },
+      "reimbursable_pence": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 281474976710655,
+        "description": "The total of the reimbursable payments. With not_reimbursable_pence it makes claimed_pence."
       },
       "required_reimbursement_pence": {
         "type": "integer",
         "minimum": 0,
-        "description": "What the sending firm must pay the victim: the loss up to the maximum, less the excess allowed. 0 if the claim is not reimbursable."
+        "maximum": 281474976710655,
+        "description": "What the sending firm must pay the victim: the reimbursable payments up to the maximum, less the excess allowed."
+      },
+      "excess_allowed_pence": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 281474976710655,
+        "description": "The part of the excess entered that the rules allow: none where the excess is barred, and never more than the maximum excess."
+      },
+      "excess_not_allowed_pence": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 281474976710655,
+        "description": "The part of the excess entered that the rules do not allow. With excess_allowed_pence it makes excess_chosen_pence."
+      },
+      "excess_above_the_maximum_excess": {
+        "type": "boolean",
+        "description": "A warning: an excess may be taken on this claim, and the excess entered is more than the maximum excess (rule 4.15(i))."
+      },
+      "excess_entered_where_none_is_allowed": {
+        "type": "boolean",
+        "description": "A warning: an excess was entered on a claim where none may be taken (rule 4.15(iii))."
       },
       "excess_taken_pence": {
         "type": "integer",
         "minimum": 0,
-        "description": "The excess actually left with the victim: the excess chosen, cut down to the maximum excess and to the loss up to the maximum. 0 for a vulnerable victim and 0 if the claim is not reimbursable."
+        "maximum": 281474976710655,
+        "description": "The excess actually left with the victim: the excess allowed, and no more than the reimbursable payments up to the maximum."
       },
       "above_maximum_pence": {
         "type": "integer",
         "minimum": 0,
-        "description": "On a reimbursable claim, the part of the loss above the maximum, which the rules do not require anyone to reimburse. 0 if the claim is not reimbursable."
+        "maximum": 281474976710655,
+        "description": "The part of the reimbursable payments above the maximum, which the rules do not require anyone to reimburse."
       },
-      "receiving_firms_owe_pence": {
+      "receiving_firms": {
         "type": "array",
+        "description": "One entry for each receiving firm, in the order the firms first appear among the payments.",
         "items": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "description": "What each receiving firm owes the sending firm, in the order the firms were given. A fraction of a penny is dropped."
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "receiving_firm",
+            "reimbursable_sent_pence",
+            "owes_pence"
+          ],
+          "properties": {
+            "receiving_firm": {
+              "type": "string",
+              "description": "The firm's label."
+            },
+            "reimbursable_sent_pence": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 281474976710655,
+              "description": "The total of the reimbursable payments sent to this firm."
+            },
+            "owes_pence": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 281474976710655,
+              "description": "What this firm owes the sending firm. A fraction of a penny is dropped."
+            }
+          }
+        }
       },
       "receiving_firms_owe_total_pence": {
         "type": "integer",
         "minimum": 0,
+        "maximum": 281474976710655,
         "description": "The total the receiving firms owe."
       },
       "sending_firm_bears_pence": {
         "type": "integer",
         "minimum": 0,
+        "maximum": 281474976710655,
         "description": "What is left with the sending firm: the required reimbursement less what the receiving firms owe. Always at least half of the required reimbursement."
+      },
+      "paid_to_victim": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "agrees",
+          "more_pence",
+          "less_pence"
+        ],
+        "description": "Only when paid_to_victim_pence was given: what the firm paid the victim, beside required_reimbursement_pence.",
+        "properties": {
+          "agrees": {
+            "type": "boolean",
+            "description": "The firm's figure is the figure the rules give."
+          },
+          "more_pence": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 281474976710655,
+            "description": "How much more than the rules' figure the firm's figure is; 0 if it is not more."
+          },
+          "less_pence": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 281474976710655,
+            "description": "How much less than the rules' figure the firm's figure is; 0 if it is not less."
+          }
+        }
+      },
+      "claimed_from_receiving_firms": {
+        "type": "array",
+        "description": "Only when claimed_from_receiving_firms_pence was given: one entry for each receiving firm, in the order of receiving_firms.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "receiving_firm",
+            "agrees",
+            "more_pence",
+            "less_pence"
+          ],
+          "description": "One receiving firm: what the sending firm claimed from it, beside what the rules give.",
+          "properties": {
+            "receiving_firm": {
+              "type": "string",
+              "description": "The firm's label."
+            },
+            "agrees": {
+              "type": "boolean",
+              "description": "The firm's figure is the figure the rules give."
+            },
+            "more_pence": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 281474976710655,
+              "description": "How much more than the rules' figure the firm's figure is; 0 if it is not more."
+            },
+            "less_pence": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 281474976710655,
+              "description": "How much less than the rules' figure the firm's figure is; 0 if it is not less."
+            }
+          }
+        }
       }
     }
   }
