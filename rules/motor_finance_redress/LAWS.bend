@@ -220,30 +220,55 @@ law the_rebuttal_removes_the_loss_otherwise:
 
 # Claim 6: the remedy
 # -------------------
+# Stated over the live path: `crr_flag` is what `assess` hands to `after_f`, and the remedy of the
+# answer is the `remedy` field `after_f` gives.
+
+def remedy_of(a: M.Ans) -> M.Remedy:
+  match a:
+    case M.Ans{scope, scase, nc, info, remedy, c, hy, res}:
+      remedy
 
 # Commission repayment where the high commission arrangement was undisclosed, the
 # commission is very high, and the tie or the discretionary commission arrangement was
 # undisclosed.
 law the_remedy_is_commission_repayment_when_the_conditions_hold:
+  for +scope: M.Scheme
+  for +year: Nat
+  for +apr: Nat
+  for +info: M.Info
+  for +c: Nat
+  for +hy: M.Hy
   for +dca: Bool
   for +high: Bool
   for +tied: Bool
   for +very: Bool
   for +h: {Bool.and(high, Bool.and(very, Bool.or(tied, dca))) == True{} : Bool}
-  {M.remedy(False{}, M.Rel{dca, high, tied}, very) == M.CommissionRepayment{} : M.Remedy}
+  {remedy_of(M.after_f(M.crr_flag(scope, year, apr, False{}, M.Rel{dca, high, tied}, very), scope, info, c, hy)) == M.CommissionRepayment{} : M.Remedy}
 
 law the_remedy_is_the_hybrid_otherwise:
+  for +scope: M.Scheme
+  for +year: Nat
+  for +apr: Nat
+  for +info: M.Info
+  for +c: Nat
+  for +hy: M.Hy
   for +dca: Bool
   for +high: Bool
   for +tied: Bool
   for +very: Bool
   for +h: {Bool.and(high, Bool.and(very, Bool.or(tied, dca))) == False{} : Bool}
-  {M.remedy(False{}, M.Rel{dca, high, tied}, very) == M.Hybrid{} : M.Remedy}
+  {remedy_of(M.after_f(M.crr_flag(scope, year, apr, False{}, M.Rel{dca, high, tied}, very), scope, info, c, hy)) == M.Hybrid{} : M.Remedy}
 
 law the_challenged_reading_repays_commission_in_every_case:
+  for +scope: M.Scheme
+  for +year: Nat
+  for +apr: Nat
+  for +info: M.Info
+  for +c: Nat
+  for +hy: M.Hy
   for +und: M.Rel
   for +very: Bool
-  {M.remedy(True{}, und, very) == M.CommissionRepayment{} : M.Remedy}
+  {remedy_of(M.after_f(M.crr_flag(scope, year, apr, True{}, und, very), scope, info, c, hy)) == M.CommissionRepayment{} : M.Remedy}
 
 # Claim 7: the commission repayment remedy
 # ----------------------------------------
@@ -514,6 +539,14 @@ law the_credit_limit_for_conred_6_in_2007_to_5_april_2008_start:
 law the_credit_limit_for_conred_6_in_5_april_2008:
   {cap_pair(M.Conred6{}, M.Date{2008n, 4n, 5n}, 0n) == True{} : Bool}
 
+# Before 6 April 2008 the table sets no limit at all, which is not the same as a limit of
+# nothing: cap_value reads both as 0, so these two say which it is.
+law there_is_no_table_limit_for_conred_6_in_2007:
+  {M.cap_of(M.Conred6{}, M.Date{2007n, 6n, 1n}) == M.NoCap{} : M.Cap}
+
+law there_is_no_table_limit_for_conred_6_on_5_april_2008:
+  {M.cap_of(M.Conred6{}, M.Date{2008n, 4n, 5n}) == M.NoCap{} : M.Cap}
+
 law the_credit_limit_for_conred_6_in_6_april_2008:
   {cap_pair(M.Conred6{}, M.Date{2008n, 4n, 6n}, 38n) == True{} : Bool}
 
@@ -646,6 +679,23 @@ def at_least(a: M.Res, b: M.Res) -> Bool:
     case M.NoFig{v}:
       True{}
 
+# The stronger form: the first is at least the second, and it gives a figure wherever the second does
+# (no figure first beside a figure second is False here, though at_least lets it pass).
+def at_least_and_pay(a: M.Res, b: M.Res) -> Bool:
+  match a:
+    case M.Pay{x}:
+      match b:
+        case M.Pay{y}:
+          Nat.is_le(y, x)
+        case M.NoFig{w}:
+          True{}
+    case M.NoFig{v}:
+      match b:
+        case M.Pay{y}:
+          False{}
+        case M.NoFig{w}:
+          True{}
+
 # Each arrangement the first finds, the second finds too.
 def rel_le(a: M.Rel, b: M.Rel) -> Bool:
   match a:
@@ -675,9 +725,55 @@ law a_minimal_cost_of_credit_is_never_more_than_commission_repayment:
   for +c: Nat
   {at_least(M.Pay{c}, M.hy_result(M.HyMin{})) == True{} : Bool}
 
-law no_multiplier_is_no_figure:
+# With no multiplier the hybrid remedy has no figure: the answer is no figure, for want of Table 11.
+law no_multiplier_gives_the_table_11_answer:
+  {M.hy_result(M.HyNo11{}) == M.NoFig{M.Table11{}} : M.Res}
+
+# The by-year reading has a multiplier only for CONRED 5 agreements of 2017 to 2020.
+law the_by_year_multiplier_is_missing_outside_2017_to_2020:
+  for +year: Nat
+  for +ho: {Bool.or(Bool.not(Nat.is_le(2017n, year)), Bool.not(Nat.is_le(year, 2020n))) == True{} : Bool}
+  {M.mult(M.Conred5{}, True{}, year) == M.Nope{} : M.Opt}
+
+law the_by_year_multiplier_is_missing_in_conred_6:
+  for +year: Nat
+  {M.mult(M.Conred6{}, True{}, year) == M.Nope{} : M.Opt}
+
+law the_by_year_multiplier_is_missing_outside_both_schemes:
+  for +year: Nat
+  {M.mult(M.Outside{}, True{}, year) == M.Nope{} : M.Opt}
+
+# So, under the by-year reading, in a CONRED 5 hybrid case of a year outside 2017 to 2020 there
+# is no figure (the Table 11 answer) unless the APR is at or below the 5th percentile, when the
+# hybrid remedy gives nothing (Pay 0).
+law by_year_outside_2017_to_2020_gives_no_figure_unless_the_apr_is_minimal:
+  for +cf: M.Cfg
+  for +year: Nat
+  for +dca: M.Dca
+  for +apr: Nat
+  for +p: Nat
+  for +n: Nat
   for +c: Nat
-  {at_least(M.Pay{c}, M.hy_result(M.HyNo11{})) == True{} : Bool}
+  for +g: Nat
+  for +o: M.Opt
+  for +ho: {Bool.or(Bool.not(Nat.is_le(2017n, year)), Bool.not(Nat.is_le(year, 2020n))) == True{} : Bool}
+  for +hm: {M.minimal(M.Conred5{}, year, apr) == False{} : Bool}
+  {M.hy_result(M.hybrid(cf, M.minimal(M.Conred5{}, year, apr), M.mult(M.Conred5{}, True{}, year), M.Conred5{}, year, dca, apr, p, n, c, g, o)) == M.NoFig{M.Table11{}} : M.Res}
+
+law by_year_with_a_minimal_apr_gives_nothing:
+  for +cf: M.Cfg
+  for +scope: M.Scheme
+  for +by_year: Bool
+  for +year: Nat
+  for +dca: M.Dca
+  for +apr: Nat
+  for +p: Nat
+  for +n: Nat
+  for +c: Nat
+  for +g: Nat
+  for +o: M.Opt
+  for +hm: {M.minimal(scope, year, apr) == True{} : Bool}
+  {M.hy_result(M.hybrid(cf, M.minimal(scope, year, apr), M.mult(scope, by_year, year), scope, year, dca, apr, p, n, c, g, o)) == M.Pay{0n} : M.Res}
 
 # A wider finding of loss, and a wider use of commission repayment, never gives a smaller
 # figure, where both give one.
@@ -714,7 +810,334 @@ law every_case_never_gives_less_than_as_made:
   for +c: Nat
   for +hy: M.Hy
   for +hb: {at_least(M.Pay{c}, M.hy_result(hy)) == True{} : Bool}
-  {at_least(M.res_of(M.after_e(l, scope, redq, info, M.repayment(True{}, und, very), c, hy)), M.res_of(M.after_e(l, scope, redq, info, M.repayment(False{}, und, very), c, hy))) == True{} : Bool}
+  {at_least_and_pay(M.res_of(M.after_e(l, scope, redq, info, M.repayment(True{}, und, very), c, hy)), M.res_of(M.after_e(l, scope, redq, info, M.repayment(False{}, und, very), c, hy))) == True{} : Bool}
+
+# Which agreements are scheme cases (step (b) of the answer), for both schemes and wired to the whole
+# answer. An agreement outside both schemes, not a regulated agreement (CONRED 6, before 6 April 2008,
+# credit over 25 thousand pounds, adapted vehicle or not), with no commission, or with credit above
+# the limit is not a scheme case and the answer is no redress (Pay 0); the one exception is a CONRED 6
+# agreement with the scheme 1 reading quashed, which gets no figure, for scheme 1, first. An agreement
+# with none of these is a scheme case.
+
+def nc_is_none(nc: M.Nc) -> Bool:
+  match nc:
+    case M.NcNone{}:
+      True{}
+    case M.NcOutside{}:
+      False{}
+    case M.NcNoCommission{}:
+      False{}
+    case M.NcAboveLimit{}:
+      False{}
+    case M.NcNotRegulated{}:
+      False{}
+
+def scase_of(a: M.Ans) -> Bool:
+  match a:
+    case M.Ans{scope, scase, nc, info, remedy, c, hy, res}:
+      scase
+
+def res_is_zero(r: M.Res) -> Bool:
+  match r:
+    case M.Pay{x}:
+      Nat.is_eq(x, 0n)
+    case M.NoFig{w}:
+      False{}
+
+def not_a_case(+a: M.Ans) -> Bool:
+  Bool.and(Bool.not(scase_of(a)), res_is_zero(M.res_of(a)))
+
+law an_agreement_outside_both_schemes_is_not_a_case:
+  for +cf: M.Cfg
+  for +agree: M.Date
+  for +first: M.Date
+  for +n: Nat
+  for +credit: Nat
+  for +tcc: Nat
+  for +comm: Nat
+  for +apr: Nat
+  for +dca: M.Dca
+  for +tied: Bool
+  for +exc: Bool
+  for +adapted: Bool
+  for +d_dca: Bool
+  for +d_high: Bool
+  for +d_tied: Bool
+  for +unfair_rebut: Bool
+  for +rebut: Bool
+  for +paid: M.Opt
+  for +redr: M.Date
+  for +s1q: Bool
+  for +liabq: Bool
+  for +redq: Bool
+  for +high55: Bool
+  for +every: Bool
+  for +by_year: Bool
+  for +eight: Bool
+  {not_a_case(M.assess_with(cf, M.Outside{}, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight)) == True{} : Bool}
+
+law a_not_regulated_agreement_is_not_a_case:
+  for +cf: M.Cfg
+  for +scope: M.Scheme
+  for +agree: M.Date
+  for +first: M.Date
+  for +n: Nat
+  for +credit: Nat
+  for +tcc: Nat
+  for +comm: Nat
+  for +apr: Nat
+  for +dca: M.Dca
+  for +tied: Bool
+  for +exc: Bool
+  for +adapted: Bool
+  for +d_dca: Bool
+  for +d_high: Bool
+  for +d_tied: Bool
+  for +unfair_rebut: Bool
+  for +rebut: Bool
+  for +paid: M.Opt
+  for +redr: M.Date
+  for +s1q: Bool
+  for +liabq: Bool
+  for +redq: Bool
+  for +high55: Bool
+  for +every: Bool
+  for +by_year: Bool
+  for +eight: Bool
+  for +hn: {M.not_regulated(scope, agree, credit) == True{} : Bool}
+  for +hs: {Bool.and(Nat.is_eq(M.scheme_tag(scope), 6n), s1q) == False{} : Bool}
+  {not_a_case(M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight)) == True{} : Bool}
+
+law an_agreement_with_no_commission_is_not_a_case:
+  for +cf: M.Cfg
+  for +scope: M.Scheme
+  for +agree: M.Date
+  for +first: M.Date
+  for +n: Nat
+  for +credit: Nat
+  for +tcc: Nat
+  for +comm: Nat
+  for +apr: Nat
+  for +dca: M.Dca
+  for +tied: Bool
+  for +exc: Bool
+  for +adapted: Bool
+  for +d_dca: Bool
+  for +d_high: Bool
+  for +d_tied: Bool
+  for +unfair_rebut: Bool
+  for +rebut: Bool
+  for +paid: M.Opt
+  for +redr: M.Date
+  for +s1q: Bool
+  for +liabq: Bool
+  for +redq: Bool
+  for +high55: Bool
+  for +every: Bool
+  for +by_year: Bool
+  for +eight: Bool
+  for +hn: {Nat.is_eq(comm, 0n) == True{} : Bool}
+  for +hs: {Bool.and(Nat.is_eq(M.scheme_tag(scope), 6n), s1q) == False{} : Bool}
+  {not_a_case(M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight)) == True{} : Bool}
+
+law an_agreement_with_credit_above_the_limit_is_not_a_case:
+  for +cf: M.Cfg
+  for +scope: M.Scheme
+  for +agree: M.Date
+  for +first: M.Date
+  for +n: Nat
+  for +credit: Nat
+  for +tcc: Nat
+  for +comm: Nat
+  for +apr: Nat
+  for +dca: M.Dca
+  for +tied: Bool
+  for +exc: Bool
+  for +adapted: Bool
+  for +d_dca: Bool
+  for +d_high: Bool
+  for +d_tied: Bool
+  for +unfair_rebut: Bool
+  for +rebut: Bool
+  for +paid: M.Opt
+  for +redr: M.Date
+  for +s1q: Bool
+  for +liabq: Bool
+  for +redq: Bool
+  for +high55: Bool
+  for +every: Bool
+  for +by_year: Bool
+  for +eight: Bool
+  for +hn: {Bool.not(M.credit_ok(adapted, M.cap_of(scope, agree), credit)) == True{} : Bool}
+  for +hs: {Bool.and(Nat.is_eq(M.scheme_tag(scope), 6n), s1q) == False{} : Bool}
+  {not_a_case(M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight)) == True{} : Bool}
+
+law an_agreement_with_none_of_these_is_a_scheme_case:
+  for +cf: M.Cfg
+  for +scope: M.Scheme
+  for +agree: M.Date
+  for +first: M.Date
+  for +n: Nat
+  for +credit: Nat
+  for +tcc: Nat
+  for +comm: Nat
+  for +apr: Nat
+  for +dca: M.Dca
+  for +tied: Bool
+  for +exc: Bool
+  for +adapted: Bool
+  for +d_dca: Bool
+  for +d_high: Bool
+  for +d_tied: Bool
+  for +unfair_rebut: Bool
+  for +rebut: Bool
+  for +paid: M.Opt
+  for +redr: M.Date
+  for +s1q: Bool
+  for +liabq: Bool
+  for +redq: Bool
+  for +high55: Bool
+  for +every: Bool
+  for +by_year: Bool
+  for +eight: Bool
+  for +h0: {Nat.is_eq(M.scheme_tag(scope), 0n) == False{} : Bool}
+  for +hn: {M.not_regulated(scope, agree, credit) == False{} : Bool}
+  for +hc: {Nat.is_eq(comm, 0n) == False{} : Bool}
+  for +hl: {Bool.not(M.credit_ok(adapted, M.cap_of(scope, agree), credit)) == False{} : Bool}
+  for +hs: {Bool.and(Nat.is_eq(M.scheme_tag(scope), 6n), s1q) == False{} : Bool}
+  {scase_of(M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight)) == True{} : Bool}
+
+# Claim 14, in full: quashing the redress rules changes the answer only where the rules as made find
+# an unfair relationship causing loss in a scheme case, with the liability rules and scheme 1 not
+# quashed. Everywhere else (outside both schemes, not regulated, no commission, credit above the
+# limit, scheme 1 quashed for CONRED 6, the liability rules quashed, or no loss found) it changes
+# nothing.
+law quashing_the_redress_rules_changes_nothing_unless_the_rules_find_loss:
+  for +cf: M.Cfg
+  for +scope: M.Scheme
+  for +agree: M.Date
+  for +first: M.Date
+  for +n: Nat
+  for +credit: Nat
+  for +tcc: Nat
+  for +comm: Nat
+  for +apr: Nat
+  for +dca: M.Dca
+  for +tied: Bool
+  for +exc: Bool
+  for +adapted: Bool
+  for +d_dca: Bool
+  for +d_high: Bool
+  for +d_tied: Bool
+  for +unfair_rebut: Bool
+  for +rebut: Bool
+  for +paid: M.Opt
+  for +redr: M.Date
+  for +s1q: Bool
+  for +liabq: Bool
+  for +high55: Bool
+  for +every: Bool
+  for +by_year: Bool
+  for +eight: Bool
+  for +hq: {Bool.or(Bool.or(Nat.is_eq(M.scheme_tag(scope), 0n), Bool.and(Nat.is_eq(M.scheme_tag(scope), 6n), s1q)), Bool.or(Bool.not(nc_is_none(M.nc_of(scope, M.not_regulated(scope, agree, credit), Nat.is_eq(comm, 0n), Bool.not(M.credit_ok(adapted, M.cap_of(scope, agree), credit))))), Bool.or(liabq, Bool.not(info_loss(M.info_of(M.high(high55, comm, tcc, credit), M.very_high(comm, tcc, credit), M.relevant(M.excluded(scope, comm, apr), M.high(high55, comm, tcc, credit), dca, tied, exc), d_dca, d_high, d_tied, unfair_rebut, rebut)))))) == True{} : Bool}
+  {M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, True{}, high55, every, by_year, eight) == M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, False{}, high55, every, by_year, eight) : M.Ans}
+
+# Claims 9 to 11, wired: how the hybrid figures are built. D is the shortfall of the payments at the
+# APR over the payments at the adjusted rate, cap 2 the shortfall over the payments at the 5th percentile,
+# H the midpoint of C and D counted up, cap 1 nine tenths of C counted up, and the figure the least of
+# H, cap 1 and cap 2, less again to cap 3 when there is one.
+law the_hybrid_figures_are_built_from_the_payments_the_rules_say:
+  for +cf: M.Cfg
+  for +a: Nat
+  for +b: Nat
+  for +e: Nat
+  for +n: Nat
+  for +c: Nat
+  for +g: Nat
+  for +cap3: M.Opt
+  {M.figures(cf, a, b, e, n, c, g, cap3) == M.HyFig{a, b, M.shortfall(cf, n, Nat.sub(a, b), g), Nat.div(Nat.add(Nat.add(c, M.shortfall(cf, n, Nat.sub(a, b), g)), 1n), 2n), Nat.div(Nat.add(Nat.mul(9n, c), 5n), 10n), M.shortfall(cf, n, Nat.sub(a, e), g), cap3, M.lessen(Nat.min(Nat.div(Nat.add(Nat.add(c, M.shortfall(cf, n, Nat.sub(a, b), g)), 1n), 2n), Nat.min(Nat.div(Nat.add(Nat.mul(9n, c), 5n), 10n), M.shortfall(cf, n, Nat.sub(a, e), g))), cap3)} : M.Hy}
+
+law cap_3_lowers_the_figure_to_cap_3_when_there_is_one:
+  for +m: Nat
+  for +x: Nat
+  {M.lessen(m, M.Has{x}) == Nat.min(m, x) : Nat}
+
+law with_no_cap_3_the_figure_is_not_lowered:
+  for +m: Nat
+  {M.lessen(m, M.Nope{}) == m : Nat}
+
+law the_hybrid_is_built_from_the_payments_at_the_apr_the_adjusted_rate_and_the_5th_percentile:
+  for +cf: M.Cfg
+  for +scope: M.Scheme
+  for +year: Nat
+  for +dca: M.Dca
+  for +apr: Nat
+  for +p: Nat
+  for +n: Nat
+  for +c: Nat
+  for +g: Nat
+  for +m: Nat
+  for +cap3: M.Opt
+  {M.hybrid(cf, False{}, M.Has{m}, scope, year, dca, apr, p, n, c, g, cap3) == M.figures(cf, M.payment(cf, p, Nat.mul(apr, 1000n), n), M.payment(cf, p, M.adjusted(dca, apr, m), n), M.payment(cf, p, Nat.mul(M.p5(scope, year), 1000n), n), n, c, g, cap3) : M.Hy}
+
+# Cap 3 is what was paid, less the credit, plus the interest on that.
+law cap_3_is_what_was_paid_less_the_credit_plus_interest_on_that:
+  for +cf: M.Cfg
+  for +t: Nat
+  for +tac: Nat
+  for +g: Nat
+  {M.cap3_of(cf, M.Has{t}, tac, g) == M.Has{Nat.add(Nat.sub(t, tac), M.interest(cf, Nat.sub(t, tac), g))} : M.Opt}
+
+law cap_3_is_absent_when_the_amount_paid_is_not_given:
+  for +cf: M.Cfg
+  for +tac: Nat
+  for +g: Nat
+  {M.cap3_of(cf, M.Nope{}, tac, g) == M.Nope{} : M.Opt}
+
+def remedy_is_none(r: M.Remedy) -> Bool:
+  match r:
+    case M.NoRemedy{}:
+      True{}
+    case M.CommissionRepayment{}:
+      False{}
+    case M.Hybrid{}:
+      False{}
+
+def no_redress(+a: M.Ans) -> Bool:
+  Bool.and(res_is_zero(M.res_of(a)), remedy_is_none(remedy_of(a)))
+
+# An unfairness rebuttal (the firm shows no unfair relationship) leaves no loss: with the liability
+# rules in force the answer is nothing (Pay 0) with no remedy.
+law a_rebutted_unfair_relationship_gives_no_redress:
+  for +cf: M.Cfg
+  for +scope: M.Scheme
+  for +agree: M.Date
+  for +first: M.Date
+  for +n: Nat
+  for +credit: Nat
+  for +tcc: Nat
+  for +comm: Nat
+  for +apr: Nat
+  for +dca: M.Dca
+  for +tied: Bool
+  for +exc: Bool
+  for +adapted: Bool
+  for +d_dca: Bool
+  for +d_high: Bool
+  for +d_tied: Bool
+  for +rebut: Bool
+  for +paid: M.Opt
+  for +redr: M.Date
+  for +s1q: Bool
+  for +liabq: Bool
+  for +redq: Bool
+  for +high55: Bool
+  for +every: Bool
+  for +by_year: Bool
+  for +eight: Bool
+  for +hl: {liabq == False{} : Bool}
+  for +hs: {Bool.and(Nat.is_eq(M.scheme_tag(scope), 6n), s1q) == False{} : Bool}
+  {no_redress(M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, True{}, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight)) == True{} : Bool}
 
 # Claim 17: 55_and_26. A commission that is high on the 55% and 26% test is high on the
 # 39% and 10% test.
@@ -736,6 +1159,7 @@ law a_narrower_high_commission_test_never_finds_more:
   {rel_le(M.relevant(excl, h1, dca, tied, exc), M.relevant(excl, h2, dca, tied, exc)) == True{} : Bool}
 
 law a_narrower_high_commission_test_never_finds_more_loss:
+  for +unfair_rebut: Bool
   for +excl: Bool
   for +dca: M.Dca
   for +tied: Bool
@@ -747,7 +1171,7 @@ law a_narrower_high_commission_test_never_finds_more_loss:
   for +h1: Bool
   for +h2: Bool
   for +hh: {imp(h1, h2) == True{} : Bool}
-  {imp(M.loss(M.unfair(M.undisclosed(M.relevant(excl, h1, dca, tied, exc), d_dca, d_high, d_tied)), rebut, M.dca_of(M.undisclosed(M.relevant(excl, h1, dca, tied, exc), d_dca, d_high, d_tied))), M.loss(M.unfair(M.undisclosed(M.relevant(excl, h2, dca, tied, exc), d_dca, d_high, d_tied)), rebut, M.dca_of(M.undisclosed(M.relevant(excl, h2, dca, tied, exc), d_dca, d_high, d_tied)))) == True{} : Bool}
+  {imp(M.loss(M.not_rebutted(unfair_rebut, M.undisclosed(M.relevant(excl, h1, dca, tied, exc), d_dca, d_high, d_tied)), rebut, M.dca_of(M.undisclosed(M.relevant(excl, h1, dca, tied, exc), d_dca, d_high, d_tied))), M.loss(M.not_rebutted(unfair_rebut, M.undisclosed(M.relevant(excl, h2, dca, tied, exc), d_dca, d_high, d_tied)), rebut, M.dca_of(M.undisclosed(M.relevant(excl, h2, dca, tied, exc), d_dca, d_high, d_tied)))) == True{} : Bool}
 
 # ... and never calls for commission repayment where the wider test does not.
 law a_narrower_high_commission_test_never_calls_for_more_repayment:
@@ -767,6 +1191,7 @@ law a_narrower_high_commission_test_never_calls_for_more_repayment:
 
 # So the answer on 55_and_26 is never more than the answer on 39_and_10.
 law the_55_and_26_answer_is_never_more_than_the_39_and_10_answer:
+  for +unfair_rebut: Bool
   for +excl: Bool
   for +dca: M.Dca
   for +tied: Bool
@@ -787,7 +1212,7 @@ law the_55_and_26_answer_is_never_more_than_the_39_and_10_answer:
   for +hy: M.Hy
   for +hh: {imp(h1, h2) == True{} : Bool}
   for +hb: {at_least(M.Pay{c}, M.hy_result(hy)) == True{} : Bool}
-  {at_least(M.res_of(M.after_e(M.loss(M.unfair(M.undisclosed(M.relevant(excl, h2, dca, tied, exc), d_dca, d_high, d_tied)), rebut, M.dca_of(M.undisclosed(M.relevant(excl, h2, dca, tied, exc), d_dca, d_high, d_tied))), scope, redq, info2, M.repayment(every, M.undisclosed(M.relevant(excl, h2, dca, tied, exc), d_dca, d_high, d_tied), very), c, hy)), M.res_of(M.after_e(M.loss(M.unfair(M.undisclosed(M.relevant(excl, h1, dca, tied, exc), d_dca, d_high, d_tied)), rebut, M.dca_of(M.undisclosed(M.relevant(excl, h1, dca, tied, exc), d_dca, d_high, d_tied))), scope, redq, info1, M.repayment(every, M.undisclosed(M.relevant(excl, h1, dca, tied, exc), d_dca, d_high, d_tied), very), c, hy))) == True{} : Bool}
+  {at_least(M.res_of(M.after_e(M.loss(M.not_rebutted(unfair_rebut, M.undisclosed(M.relevant(excl, h2, dca, tied, exc), d_dca, d_high, d_tied)), rebut, M.dca_of(M.undisclosed(M.relevant(excl, h2, dca, tied, exc), d_dca, d_high, d_tied))), scope, redq, info2, M.repayment(every, M.undisclosed(M.relevant(excl, h2, dca, tied, exc), d_dca, d_high, d_tied), very), c, hy)), M.res_of(M.after_e(M.loss(M.not_rebutted(unfair_rebut, M.undisclosed(M.relevant(excl, h1, dca, tied, exc), d_dca, d_high, d_tied)), rebut, M.dca_of(M.undisclosed(M.relevant(excl, h1, dca, tied, exc), d_dca, d_high, d_tied))), scope, redq, info1, M.repayment(every, M.undisclosed(M.relevant(excl, h1, dca, tied, exc), d_dca, d_high, d_tied), very), c, hy))) == True{} : Bool}
 
 # Tables, thresholds and the calendar
 # -----------------------------------
@@ -904,10 +1329,10 @@ law the_eight_percent_rate_is_800_every_year:
   {eight_checks() == True{} : Bool}
 
 # A leap year's days are counted over 365 and any other year's over 366 (the common
-# denominator of the two year lengths), and a whole year's days are 366 or 365.
+# denominator of the two year lengths). The days of whole years are the laws on the interest walk below.
 def year_unit_checks() -> Bool:
   Bool.and(Nat.is_eq(M.factor(M.leap(2024n)), 365n), Bool.and(Nat.is_eq(M.factor(M.leap(2023n)), 366n),
-  Bool.and(Nat.is_eq(M.span(1n, 2024n, 1n, 1n), 366n), Nat.is_eq(M.span(1n, 2023n, 1n, 1n), 365n))))
+  True{}))
 
 law whole_calendar_years_are_counted_by_their_own_length:
   {year_unit_checks() == True{} : Bool}
@@ -967,22 +1392,51 @@ law the_adjusted_rate_with_a_discretionary_commission_arrangement:
   for +l: Nat
   {M.adjusted(M.HasDca{r, l}, apr, m) == Nat.max(Nat.mul(apr, m), Nat.mul(1000n, l)) : Nat}
 
-# Step (b): outside both schemes, no commission, or a credit above the limit: not
-# covered.
+# Step (b): outside both schemes, not a regulated agreement (CONRED 6 before 6 April 2008 over
+# 25 thousand pounds), no commission, or a credit above the limit: not covered. The first that
+# applies, in that order, is the reason given; the answer is the same whichever it is.
 law outside_both_schemes_is_not_covered:
   for +a: Bool
   for +b: Bool
-  {M.nc_of(M.Outside{}, a, b) == M.NcOutside{} : M.Nc}
+  for +c: Bool
+  {M.nc_of(M.Outside{}, a, b, c) == M.NcOutside{} : M.Nc}
 
-law no_commission_is_not_covered:
+law a_pre_2008_agreement_over_25_thousand_pounds_is_not_regulated_in_conred_6:
   for +b: Bool
-  {M.nc_of(M.Conred5{}, True{}, b) == M.NcNoCommission{} : M.Nc}
+  for +c: Bool
+  {M.nc_of(M.Conred6{}, True{}, b, c) == M.NcNotRegulated{} : M.Nc}
 
-law a_credit_above_the_limit_is_not_covered:
-  {M.nc_of(M.Conred6{}, False{}, True{}) == M.NcAboveLimit{} : M.Nc}
+law no_commission_is_not_covered_in_conred_5:
+  for +c: Bool
+  {M.nc_of(M.Conred5{}, False{}, True{}, c) == M.NcNoCommission{} : M.Nc}
 
-law a_covered_agreement_has_none_of_these:
-  {M.nc_of(M.Conred5{}, False{}, False{}) == M.NcNone{} : M.Nc}
+law no_commission_is_not_covered_in_conred_6:
+  for +c: Bool
+  {M.nc_of(M.Conred6{}, False{}, True{}, c) == M.NcNoCommission{} : M.Nc}
+
+law a_credit_above_the_limit_is_not_covered_in_conred_5:
+  {M.nc_of(M.Conred5{}, False{}, False{}, True{}) == M.NcAboveLimit{} : M.Nc}
+
+law a_credit_above_the_limit_is_not_covered_in_conred_6:
+  {M.nc_of(M.Conred6{}, False{}, False{}, True{}) == M.NcAboveLimit{} : M.Nc}
+
+law a_covered_conred_5_agreement_has_none_of_these:
+  {M.nc_of(M.Conred5{}, False{}, False{}, False{}) == M.NcNone{} : M.Nc}
+
+law a_covered_conred_6_agreement_has_none_of_these:
+  {M.nc_of(M.Conred6{}, False{}, False{}, False{}) == M.NcNone{} : M.Nc}
+
+# Not regulated is a CONRED 6 matter alone, and an adapted vehicle does not lift it (the adapted
+# vehicle exception is read only in the credit limit, after this).
+law only_a_conred_6_agreement_can_be_not_regulated:
+  for +d: M.Date
+  for +credit: Nat
+  {Bool.or(M.not_regulated(M.Outside{}, d, credit), Bool.or(M.not_regulated(M.Conred5{}, d, credit), False{})) == False{} : Bool}
+
+law conred_6_not_regulated_is_before_6_april_2008_and_over_25_thousand_pounds:
+  for +d: M.Date
+  for +credit: Nat
+  {M.not_regulated(M.Conred6{}, d, credit) == Bool.and(M.earlier(d, M.Date{2008n, 4n, 6n}), Bool.not(Nat.is_le(M.thousands(credit), 25n))) : Bool}
 
 # A credit limit is counted in whole thousands of pounds, the pence counted up to pounds
 # and the pounds counted up to thousands.
@@ -990,6 +1444,81 @@ law credit_is_counted_in_whole_thousands_of_pounds:
   for +p: Nat
   {M.thousands(p) == M.ceil_div(M.pounds_up(p), 1000n) : Nat}
 
+
+# The same in pence, for every amount: a penny more is not within the limit. (A pounds figure
+# counted up is at most N pounds exactly when the pence are at most N times 100; a thousands
+# figure counted up is at most k thousands exactly when the pence are at most k times 1000 times 100.)
+# The pounds figure counted up is at most n exactly when the pence are at most n times 100, for
+# every n (so £150 is 15000 pence and £120 is 12000: a penny more is not within it). The checker
+# cannot evaluate a product as large as 15000, so this is proved for every n rather than by
+# putting the product in.
+law a_pounds_figure_is_at_most_n_when_the_pence_are_at_most_n_times_100:
+  for +c: Nat
+  for +n: Nat
+  {Nat.is_le(M.pounds_up(c), n) == Nat.is_le(c, Nat.mul(n, 100n)) : Bool}
+
+law the_de_minimis_is_150_pounds_in_conred_5:
+  for +c: Nat
+  {M.de_minimis(M.Conred5{}, c) == Nat.is_le(M.pounds_up(c), 150n) : Bool}
+
+law the_de_minimis_is_150_pounds_outside_both_schemes:
+  for +c: Nat
+  {M.de_minimis(M.Outside{}, c) == Nat.is_le(M.pounds_up(c), 150n) : Bool}
+
+law the_de_minimis_is_120_pounds_in_conred_6:
+  for +c: Nat
+  {M.de_minimis(M.Conred6{}, c) == Nat.is_le(M.pounds_up(c), 120n) : Bool}
+
+law a_credit_is_within_k_thousand_pounds_when_its_pence_are_at_most_k_times_1000_times_100:
+  for +credit: Nat
+  for +k: Nat
+  {Nat.is_le(M.thousands(credit), k) == Nat.is_le(credit, Nat.mul(Nat.mul(k, 1000n), 100n)) : Bool}
+
+law the_credit_limit_is_k_thousand_pounds_in_pence:
+  for +credit: Nat
+  for +k: Nat
+  {M.credit_ok(False{}, M.Cap{k}, credit) == Nat.is_le(credit, Nat.mul(Nat.mul(k, 1000n), 100n)) : Bool}
+
+# The interest walk. Each day from the first up to, but not including, the last is counted once, at the rate of
+# its calendar year, times 365 or 366 (the length of the year it is not). Stated here on a table of unknown rates
+# (r for 2007, t for 2008, u for 2009), so that the counting is shown and not the rates.
+
+# One day inside a year: 10 March to 11 March 2007 is one day (10 March), at the 2007 rate.
+law one_day_inside_a_year_is_one_day_at_that_years_rate:
+  for +r: Nat
+  for +rest: +List<Nat>
+  {M.between(r <> rest, M.Date{2007n, 3n, 10n}, M.Date{2007n, 3n, 11n}) == Nat.mul(Nat.mul(r, 1n), 366n) : Nat}
+
+# Across the turn of a non-leap year to a leap year, 31 December 2007 to 1 January 2008: one day (31 December),
+# at the 2007 rate, and none at the 2008 rate.
+law the_last_day_of_a_year_is_counted_at_that_years_rate_not_the_next:
+  for +r: Nat
+  for +t: Nat
+  for +rest: +List<Nat>
+  {M.between(r <> t <> rest, M.Date{2007n, 12n, 31n}, M.Date{2008n, 1n, 1n}) == Nat.add(Nat.mul(Nat.mul(r, 1n), 366n), Nat.mul(Nat.mul(t, 0n), 365n)) : Nat}
+
+# Across the turn of a leap year to a non-leap year, 31 December 2008 to 1 January 2009: one day at the 2008 rate.
+law the_last_day_of_a_leap_year_is_counted_at_that_years_rate:
+  for +r: Nat
+  for +t: Nat
+  for +u: Nat
+  for +rest: +List<Nat>
+  {M.between(r <> t <> u <> rest, M.Date{2008n, 12n, 31n}, M.Date{2009n, 1n, 1n}) == Nat.add(Nat.mul(Nat.mul(t, 1n), 365n), Nat.mul(Nat.mul(u, 0n), 366n)) : Nat}
+
+# A whole leap year, 1 January 2008 to 1 January 2009: 366 days at the 2008 rate, none at the 2009 rate.
+law a_whole_leap_year_is_366_days:
+  for +r: Nat
+  for +t: Nat
+  for +u: Nat
+  for +rest: +List<Nat>
+  {M.between(r <> t <> u <> rest, M.Date{2008n, 1n, 1n}, M.Date{2009n, 1n, 1n}) == Nat.add(Nat.mul(Nat.mul(t, 366n), 365n), Nat.mul(Nat.mul(u, 0n), 366n)) : Nat}
+
+# A whole non-leap year, 1 January 2007 to 1 January 2008: 365 days at the 2007 rate.
+law a_whole_non_leap_year_is_365_days:
+  for +r: Nat
+  for +t: Nat
+  for +rest: +List<Nat>
+  {M.between(r <> t <> rest, M.Date{2007n, 1n, 1n}, M.Date{2008n, 1n, 1n}) == Nat.add(Nat.mul(Nat.mul(r, 365n), 366n), Nat.mul(Nat.mul(t, 0n), 365n)) : Nat}
 
 # Claims 12 and 16: what is proved of the interest tables
 # -------------------------------------------------------
@@ -1311,6 +1840,7 @@ law the_eight_percent_answer_is_never_less_than_the_table_answer:
   for +d_dca: Bool
   for +d_high: Bool
   for +d_tied: Bool
+  for +unfair_rebut: Bool
   for +rebut: Bool
   for +paid: M.Opt
   for +redr: M.Date
@@ -1320,7 +1850,7 @@ law the_eight_percent_answer_is_never_less_than_the_table_answer:
   for +high55: Bool
   for +every: Bool
   for +by_year: Bool
-  {at_least(M.res_of(M.assess_cf(cf, M.Facts{agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, by_year, True{}})), M.res_of(M.assess_cf(cf, M.Facts{agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, by_year, False{}}))) == True{} : Bool}
+  {at_least_and_pay(M.res_of(M.assess_cf(cf, M.Facts{agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, by_year, True{}})), M.res_of(M.assess_cf(cf, M.Facts{agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, by_year, False{}}))) == True{} : Bool}
 
 # The "loss" of an Info.
 def info_loss(i: M.Info) -> Bool:
@@ -1351,6 +1881,7 @@ law assess_is_assess_with_the_scheme_of_the_agreement:
   for +d_dca: Bool
   for +d_high: Bool
   for +d_tied: Bool
+  for +unfair_rebut: Bool
   for +rebut: Bool
   for +paid: M.Opt
   for +redr: M.Date
@@ -1361,7 +1892,7 @@ law assess_is_assess_with_the_scheme_of_the_agreement:
   for +every: Bool
   for +by_year: Bool
   for +eight: Bool
-  {M.assess_cf(cf, M.Facts{agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, by_year, eight}) == M.assess_with(cf, M.scheme(agree), agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight) : M.Ans}
+  {M.assess_cf(cf, M.Facts{agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, by_year, eight}) == M.assess_with(cf, M.scheme(agree), agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight) : M.Ans}
 
 # 13. Scheme 1 quashed: the answer for a CONRED 6 agreement is no figure, the reason scheme 1 ...
 law quashing_scheme_1_gives_no_figure_for_a_conred_6_agreement:
@@ -1380,6 +1911,7 @@ law quashing_scheme_1_gives_no_figure_for_a_conred_6_agreement:
   for +d_dca: Bool
   for +d_high: Bool
   for +d_tied: Bool
+  for +unfair_rebut: Bool
   for +rebut: Bool
   for +paid: M.Opt
   for +redr: M.Date
@@ -1389,7 +1921,7 @@ law quashing_scheme_1_gives_no_figure_for_a_conred_6_agreement:
   for +every: Bool
   for +by_year: Bool
   for +eight: Bool
-  {M.res_of(M.assess_with(cf, M.Conred6{}, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr, True{}, liabq, redq, high55, every, by_year, eight)) == M.NoFig{M.Scheme1{}} : M.Res}
+  {M.res_of(M.assess_with(cf, M.Conred6{}, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, True{}, liabq, redq, high55, every, by_year, eight)) == M.NoFig{M.Scheme1{}} : M.Res}
 
 # ... and the same answer as with scheme 1 in force for any other agreement.
 law quashing_scheme_1_changes_nothing_for_other_agreements:
@@ -1409,6 +1941,7 @@ law quashing_scheme_1_changes_nothing_for_other_agreements:
   for +d_dca: Bool
   for +d_high: Bool
   for +d_tied: Bool
+  for +unfair_rebut: Bool
   for +rebut: Bool
   for +paid: M.Opt
   for +redr: M.Date
@@ -1419,7 +1952,7 @@ law quashing_scheme_1_changes_nothing_for_other_agreements:
   for +by_year: Bool
   for +eight: Bool
   for +h: {Nat.is_eq(M.scheme_tag(scope), 6n) == False{} : Bool}
-  {M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr, True{}, liabq, redq, high55, every, by_year, eight) == M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr, False{}, liabq, redq, high55, every, by_year, eight) : M.Ans}
+  {M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, True{}, liabq, redq, high55, every, by_year, eight) == M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, False{}, liabq, redq, high55, every, by_year, eight) : M.Ans}
 
 # 14. Liability rules quashed: no figure for every agreement that passes (a) to (c).
 law quashing_the_liability_rules_gives_no_figure:
@@ -1439,6 +1972,7 @@ law quashing_the_liability_rules_gives_no_figure:
   for +d_dca: Bool
   for +d_high: Bool
   for +d_tied: Bool
+  for +unfair_rebut: Bool
   for +rebut: Bool
   for +paid: M.Opt
   for +redr: M.Date
@@ -1448,8 +1982,8 @@ law quashing_the_liability_rules_gives_no_figure:
   for +by_year: Bool
   for +eight: Bool
   for +h0: {Nat.is_eq(M.scheme_tag(scope), 0n) == False{} : Bool}
-  for +hn: {M.nc_of(scope, Nat.is_eq(comm, 0n), Bool.not(M.credit_ok(adapted, M.cap_of(scope, agree), credit))) == M.NcNone{} : M.Nc}
-  {M.res_of(M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr, False{}, True{}, redq, high55, every, by_year, eight)) == M.NoFig{M.Liability{}} : M.Res}
+  for +hn: {M.nc_of(scope, M.not_regulated(scope, agree, credit), Nat.is_eq(comm, 0n), Bool.not(M.credit_ok(adapted, M.cap_of(scope, agree), credit))) == M.NcNone{} : M.Nc}
+  {M.res_of(M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, False{}, True{}, redq, high55, every, by_year, eight)) == M.NoFig{M.Liability{}} : M.Res}
 
 # Redress rules quashed: no figure exactly where the rules as made find an unfair relationship causing loss ...
 law quashing_the_redress_rules_gives_no_figure_where_there_is_loss:
@@ -1469,6 +2003,7 @@ law quashing_the_redress_rules_gives_no_figure_where_there_is_loss:
   for +d_dca: Bool
   for +d_high: Bool
   for +d_tied: Bool
+  for +unfair_rebut: Bool
   for +rebut: Bool
   for +paid: M.Opt
   for +redr: M.Date
@@ -1477,9 +2012,9 @@ law quashing_the_redress_rules_gives_no_figure_where_there_is_loss:
   for +by_year: Bool
   for +eight: Bool
   for +h0: {Nat.is_eq(M.scheme_tag(scope), 0n) == False{} : Bool}
-  for +hn: {M.nc_of(scope, Nat.is_eq(comm, 0n), Bool.not(M.credit_ok(adapted, M.cap_of(scope, agree), credit))) == M.NcNone{} : M.Nc}
-  for +hl: {info_loss(M.info_of(M.high(high55, comm, tcc, credit), M.very_high(comm, tcc, credit), M.relevant(M.excluded(scope, comm, apr), M.high(high55, comm, tcc, credit), dca, tied, exc), d_dca, d_high, d_tied, rebut)) == True{} : Bool}
-  {M.res_of(M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr, False{}, False{}, True{}, high55, every, by_year, eight)) == M.NoFig{M.RedressRules{}} : M.Res}
+  for +hn: {M.nc_of(scope, M.not_regulated(scope, agree, credit), Nat.is_eq(comm, 0n), Bool.not(M.credit_ok(adapted, M.cap_of(scope, agree), credit))) == M.NcNone{} : M.Nc}
+  for +hl: {info_loss(M.info_of(M.high(high55, comm, tcc, credit), M.very_high(comm, tcc, credit), M.relevant(M.excluded(scope, comm, apr), M.high(high55, comm, tcc, credit), dca, tied, exc), d_dca, d_high, d_tied, unfair_rebut, rebut)) == True{} : Bool}
+  {M.res_of(M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, False{}, False{}, True{}, high55, every, by_year, eight)) == M.NoFig{M.RedressRules{}} : M.Res}
 
 # ... and otherwise the same answer.
 law quashing_the_redress_rules_changes_nothing_without_loss:
@@ -1499,6 +2034,7 @@ law quashing_the_redress_rules_changes_nothing_without_loss:
   for +d_dca: Bool
   for +d_high: Bool
   for +d_tied: Bool
+  for +unfair_rebut: Bool
   for +rebut: Bool
   for +paid: M.Opt
   for +redr: M.Date
@@ -1508,8 +2044,8 @@ law quashing_the_redress_rules_changes_nothing_without_loss:
   for +every: Bool
   for +by_year: Bool
   for +eight: Bool
-  for +hl: {info_loss(M.info_of(M.high(high55, comm, tcc, credit), M.very_high(comm, tcc, credit), M.relevant(M.excluded(scope, comm, apr), M.high(high55, comm, tcc, credit), dca, tied, exc), d_dca, d_high, d_tied, rebut)) == False{} : Bool}
-  {M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr, s1q, liabq, True{}, high55, every, by_year, eight) == M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr, s1q, liabq, False{}, high55, every, by_year, eight) : M.Ans}
+  for +hl: {info_loss(M.info_of(M.high(high55, comm, tcc, credit), M.very_high(comm, tcc, credit), M.relevant(M.excluded(scope, comm, apr), M.high(high55, comm, tcc, credit), dca, tied, exc), d_dca, d_high, d_tied, unfair_rebut, rebut)) == False{} : Bool}
+  {M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, True{}, high55, every, by_year, eight) == M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, False{}, high55, every, by_year, eight) : M.Ans}
 
 # Claim 15: every_case never gives less than as_made, on the whole answer (where both give a figure).
 law every_case_never_gives_less_than_as_made_on_the_whole_answer:
@@ -1529,6 +2065,7 @@ law every_case_never_gives_less_than_as_made_on_the_whole_answer:
   for +d_dca: Bool
   for +d_high: Bool
   for +d_tied: Bool
+  for +unfair_rebut: Bool
   for +rebut: Bool
   for +paid: M.Opt
   for +redr: M.Date
@@ -1538,7 +2075,7 @@ law every_case_never_gives_less_than_as_made_on_the_whole_answer:
   for +high55: Bool
   for +by_year: Bool
   for +eight: Bool
-  {at_least(M.res_of(M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr, s1q, liabq, redq, high55, True{}, by_year, eight)), M.res_of(M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr, s1q, liabq, redq, high55, False{}, by_year, eight))) == True{} : Bool}
+  {at_least_and_pay(M.res_of(M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, True{}, by_year, eight)), M.res_of(M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, False{}, by_year, eight))) == True{} : Bool}
 
 # Claim 17: the 55_and_26 answer is never more than the 39_and_10 answer, on the whole answer.
 law the_55_and_26_answer_is_never_more_than_the_39_and_10_answer_on_the_whole_answer:
@@ -1558,6 +2095,7 @@ law the_55_and_26_answer_is_never_more_than_the_39_and_10_answer_on_the_whole_an
   for +d_dca: Bool
   for +d_high: Bool
   for +d_tied: Bool
+  for +unfair_rebut: Bool
   for +rebut: Bool
   for +paid: M.Opt
   for +redr: M.Date
@@ -1567,7 +2105,7 @@ law the_55_and_26_answer_is_never_more_than_the_39_and_10_answer_on_the_whole_an
   for +every: Bool
   for +by_year: Bool
   for +eight: Bool
-  {at_least(M.res_of(M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr, s1q, liabq, redq, False{}, every, by_year, eight)), M.res_of(M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr, s1q, liabq, redq, True{}, every, by_year, eight))) == True{} : Bool}
+  {at_least(M.res_of(M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, False{}, every, by_year, eight)), M.res_of(M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, True{}, every, by_year, eight))) == True{} : Bool}
 
 # Powers for the payment
 # ----------------------
@@ -1688,7 +2226,7 @@ law comparing_digit_lists_is_comparing_the_numbers:
 
 # Claim 18, the pieces: a lower multiplier gives a lower adjusted rate, so a lower payment B, a
 # larger shortfall D and so a hybrid figure that is never less. The caps (and C) do not read the
-# multiplier. This is stated over any set-up with a digit base of at least 2, a day count of at least 1
+# multiplier. This is stated over any set-up with a digit base of at least 2, a rate divisor of at least 1
 # (as claim 11a) and at least one payment.
 
 law the_shortfall_never_falls_when_the_difference_rises:
@@ -1721,7 +2259,7 @@ law the_hybrid_step_never_falls_when_the_multiplier_falls:
   for +ho: {opt_le(mo1, mo2) == True{} : Bool}
   {hy_le(M.hybrid(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, minimal, mo2, scope, year, dca, apr, p, 1n+nn, c, g, o), M.hybrid(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, minimal, mo1, scope, year, dca, apr, p, 1n+nn, c, g, o)) == True{} : Bool}
 
-# Claim 18, on the whole answer, CONRED 5, whole set-ups with a digit base of at least 2, a day count
+# Claim 18, on the whole answer, CONRED 5, whole set-ups with a digit base of at least 2, a rate divisor
 # of at least 1 and at least one payment: in 2017 and 2018 the by-year multiplier is below the flat 830,
 # so the redress by year is never less than the flat one (where both give a figure); in 2019 and 2020
 # it is above, so never more. Everything before the hybrid step ignores the multiplier.
@@ -1747,6 +2285,7 @@ law the_by_year_answer_for_2017_is_never_less_than_the_flat_answer:
   for +d_dca: Bool
   for +d_high: Bool
   for +d_tied: Bool
+  for +unfair_rebut: Bool
   for +rebut: Bool
   for +paid: M.Opt
   for +redr: M.Date
@@ -1756,7 +2295,7 @@ law the_by_year_answer_for_2017_is_never_less_than_the_flat_answer:
   for +high55: Bool
   for +every: Bool
   for +eight: Bool
-  {at_least(M.res_of(M.assess_cf(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, M.Facts{M.Date{2017n, mo, da}, first, 1n+nn, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, True{}, eight})), M.res_of(M.assess_cf(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, M.Facts{M.Date{2017n, mo, da}, first, 1n+nn, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, False{}, eight}))) == True{} : Bool}
+  {at_least(M.res_of(M.assess_cf(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, M.Facts{M.Date{2017n, mo, da}, first, 1n+nn, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, True{}, eight})), M.res_of(M.assess_cf(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, M.Facts{M.Date{2017n, mo, da}, first, 1n+nn, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, False{}, eight}))) == True{} : Bool}
 
 law the_by_year_answer_for_2018_is_never_less_than_the_flat_answer:
   for +steps: Nat
@@ -1779,6 +2318,7 @@ law the_by_year_answer_for_2018_is_never_less_than_the_flat_answer:
   for +d_dca: Bool
   for +d_high: Bool
   for +d_tied: Bool
+  for +unfair_rebut: Bool
   for +rebut: Bool
   for +paid: M.Opt
   for +redr: M.Date
@@ -1788,7 +2328,7 @@ law the_by_year_answer_for_2018_is_never_less_than_the_flat_answer:
   for +high55: Bool
   for +every: Bool
   for +eight: Bool
-  {at_least(M.res_of(M.assess_cf(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, M.Facts{M.Date{2018n, mo, da}, first, 1n+nn, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, True{}, eight})), M.res_of(M.assess_cf(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, M.Facts{M.Date{2018n, mo, da}, first, 1n+nn, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, False{}, eight}))) == True{} : Bool}
+  {at_least(M.res_of(M.assess_cf(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, M.Facts{M.Date{2018n, mo, da}, first, 1n+nn, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, True{}, eight})), M.res_of(M.assess_cf(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, M.Facts{M.Date{2018n, mo, da}, first, 1n+nn, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, False{}, eight}))) == True{} : Bool}
 
 law the_by_year_answer_for_2019_is_never_more_than_the_flat_answer:
   for +steps: Nat
@@ -1811,6 +2351,7 @@ law the_by_year_answer_for_2019_is_never_more_than_the_flat_answer:
   for +d_dca: Bool
   for +d_high: Bool
   for +d_tied: Bool
+  for +unfair_rebut: Bool
   for +rebut: Bool
   for +paid: M.Opt
   for +redr: M.Date
@@ -1820,7 +2361,7 @@ law the_by_year_answer_for_2019_is_never_more_than_the_flat_answer:
   for +high55: Bool
   for +every: Bool
   for +eight: Bool
-  {at_least(M.res_of(M.assess_cf(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, M.Facts{M.Date{2019n, mo, da}, first, 1n+nn, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, False{}, eight})), M.res_of(M.assess_cf(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, M.Facts{M.Date{2019n, mo, da}, first, 1n+nn, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, True{}, eight}))) == True{} : Bool}
+  {at_least(M.res_of(M.assess_cf(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, M.Facts{M.Date{2019n, mo, da}, first, 1n+nn, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, False{}, eight})), M.res_of(M.assess_cf(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, M.Facts{M.Date{2019n, mo, da}, first, 1n+nn, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, True{}, eight}))) == True{} : Bool}
 
 law the_by_year_answer_for_2020_is_never_more_than_the_flat_answer:
   for +steps: Nat
@@ -1843,6 +2384,7 @@ law the_by_year_answer_for_2020_is_never_more_than_the_flat_answer:
   for +d_dca: Bool
   for +d_high: Bool
   for +d_tied: Bool
+  for +unfair_rebut: Bool
   for +rebut: Bool
   for +paid: M.Opt
   for +redr: M.Date
@@ -1852,21 +2394,52 @@ law the_by_year_answer_for_2020_is_never_more_than_the_flat_answer:
   for +high55: Bool
   for +every: Bool
   for +eight: Bool
-  {at_least(M.res_of(M.assess_cf(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, M.Facts{M.Date{2020n, mo, da}, first, 1n+nn, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, False{}, eight})), M.res_of(M.assess_cf(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, M.Facts{M.Date{2020n, mo, da}, first, 1n+nn, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, True{}, eight}))) == True{} : Bool}
+  {at_least(M.res_of(M.assess_cf(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, M.Facts{M.Date{2020n, mo, da}, first, 1n+nn, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, False{}, eight})), M.res_of(M.assess_cf(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, M.Facts{M.Date{2020n, mo, da}, first, 1n+nn, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, True{}, eight}))) == True{} : Bool}
 
-# So the rule's day count (cfg() takes it as dd()) and digit base (base()) are of the forms 1 + dp
+
+# What the rule's set-up (cfg()) is made of, one field at a time: 48 steps of the interest search, 34 bits
+# for the payment and the digit base 64 x 64. (The rate divisor, 12 x 1000 x 10000, and the interest
+# search's range are too large for the checker to compare, so they are read from the definitions, not proved.)
+def cfg_steps(c: M.Cfg) -> Nat:
+  match c:
+    case M.Cfg{steps, kp, d, b, bits}:
+      steps
+
+def cfg_bits(c: M.Cfg) -> Nat:
+  match c:
+    case M.Cfg{steps, kp, d, b, bits}:
+      bits
+
+def cfg_b(c: M.Cfg) -> Nat:
+  match c:
+    case M.Cfg{steps, kp, d, b, bits}:
+      b
+
+law the_rules_setup_has_48_steps:
+  {cfg_steps(M.cfg()) == 48n : Nat}
+
+law the_rules_setup_has_34_bits:
+  {cfg_bits(M.cfg()) == 34n : Nat}
+
+law the_rules_setup_has_the_digit_base:
+  {cfg_b(M.cfg()) == M.base() : Nat}
+
+law the_rules_digit_base_is_64_times_64:
+  {M.base() == Nat.mul(64n, 64n) : Nat}
+
+# So the rule's rate divisor (12 x 1000 x 10000, which cfg() takes as dd()) and digit base (base()) are of the forms 1 + dp
 # and 1 + (1 + bp) that claims 11a, 11b and 18 are stated for.
-law the_rules_day_count_is_one_more_than_its_predecessor:
+law the_rules_rate_divisor_is_one_more_than_its_predecessor:
   {M.dd() == 1n+Nat.sub(M.dd(), 1n) : Nat}
 
 law the_rules_digit_base_is_two_more_than_its_second_predecessor:
   {M.base() == 1n+(1n+Nat.sub(M.base(), 2n)) : Nat}
 
 # The 34-bit cap never binds in the runner's range. A loan of less than 2^31 pence, and a rate
-# each period of at most the day count (the runner's largest, 10 million, is below the rule's 120
+# each period of at most the rate divisor (the runner's largest, 10 million, is below the rule's 120
 # million; not a law, because the checker cannot compare numbers that large), over any number of payments from one: the annuity is below 2^34 (in
 # fact no more than twice the loan), so the payment of the rule's 34 bits is the annuity itself.
-law the_annuity_is_below_the_34_bit_cap_when_the_rate_is_at_most_the_day_count:
+law the_annuity_is_below_the_34_bit_cap_when_the_rate_is_at_most_the_rate_divisor:
   for +p: Nat
   for +x: Nat
   for +dp: Nat
@@ -1889,7 +2462,7 @@ law the_payment_is_the_annuity_when_the_loan_is_below_two_to_the_k:
   for +hx: {Nat.is_le(x, 1n+dp) == True{} : Bool}
   {M.payment(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), 1n+(1n+(1n+k))}, p, x, 1n+nn) == annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+nn) : Nat}
 
-law the_payment_is_the_annuity_itself_when_the_rate_is_at_most_the_day_count:
+law the_payment_is_the_annuity_itself_when_the_rate_is_at_most_the_rate_divisor:
   for +steps: Nat
   for +kp: Nat
   for +dp: Nat
@@ -1916,7 +2489,7 @@ law the_payment_in_a_small_setup_no_interest:
 law the_payment_in_a_small_setup_one_in_ten:
   {M.payment(M.Cfg{0n, 0n, 10n, 16n, 5n}, 55n, 1n, 3n) == 22n : Nat}
 
-law the_payment_in_a_small_setup_four_payments:
+law the_payment_in_a_small_setup_three_payments:
   {M.payment(M.Cfg{0n, 0n, 10n, 16n, 5n}, 40n, 2n, 3n) == 19n : Nat}
 
 law the_payment_in_a_small_setup_top_bit_needed:
@@ -1928,8 +2501,8 @@ law the_payment_in_a_small_setup_saturating:
 # Claim 18 (the part that is proved): the multiplier by year against the flat 830, CONRED 5
 # --------------------------------------------------------------------------------------
 # A lower multiplier is a lower adjusted rate; the step from there to the redress (a lower
-# adjusted rate gives a larger payment shortfall) needs the payment to rise with the rate, which
-# is not proved here (see the report on claim 11).
+# adjusted rate gives a larger payment shortfall) uses that the payment never falls when the
+# rate rises (claim 11b), and is proved further down on the whole answer.
 
 law the_multiplier_by_year_for_2017_is_no_higher_than_the_flat_830:
   {opt_le(M.mult(M.Conred5{}, True{}, 2017n), M.mult(M.Conred5{}, False{}, 2017n)) == True{} : Bool}

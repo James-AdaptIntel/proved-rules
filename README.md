@@ -14,7 +14,7 @@ that program proved by machine, and built into a plain JavaScript file anyone ca
 
 **The AI handles the conversation. The proved rule decides.**
 
-It starts with seven rules: three pieces of law, and four on one regulator's scheme for reimbursing the victims of payment scams. Law is the first
+It starts with eight rules: three pieces of law, four on one regulator's scheme for reimbursing the victims of payment scams, and one on another regulator's scheme of redress for motor finance. Law is the first
 example, not the limit: the same method fits any written rule that decides an outcome for
 people, such as a benefit regulation, a compensation scheme, a planning limit or a pay
 calculation. The library is meant to grow,
@@ -81,6 +81,7 @@ what this library is for.
 | [The time limits for reimbursing a push payment scam](rules/app_scam_deadlines/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4), rules 3.3, 4.5 to 4.9 and 5.7, and Specific Requirement 1 | 79 claims proved (39 for every case, 40 single cases), 29 worked examples, 49 planted mistakes all refused | [30 challenges: 25 changed, 4 held, 1 open](rules/app_scam_deadlines/challenges.json) | Proved |
 | [Is a push payment scam claim covered at all?](rules/app_scam_scope/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4), rules 3.2 and 3.10 and section 10, Specific Direction 20, and the regulator's Compliance Data Reporting Standard, metric 2.3 | 106 claims proved (91 for every case, 15 single cases), 35 worked examples, 46 planted mistakes all refused | [52 challenges: 51 changed, 1 held](rules/app_scam_scope/challenges.json) | Proved |
 | [Is the lender liable too? Purchases on a credit card or a loan](rules/section_75_cca/) | Money and consumer rights | Sections 75 and 75A of the Consumer Credit Act 1974 | 124 claims proved (94 for every case, 30 single cases), 44 worked examples, 50 planted mistakes all refused | [48 challenges: 41 changed, 3 held, 4 open](rules/section_75_cca/challenges.json) | Proved |
+| [Motor finance commission redress, with the Upper Tribunal's choices as switches](rules/motor_finance_redress/) | Money and consumer rights | The FCA Handbook, CONRED 5 and CONRED 6 (instruments FCA 2026/19 and FCA 2026/20), most of it suspended by the Upper Tribunal | 225 claims proved (132 for every case, 93 single cases), 73 worked examples, 74 planted mistakes all refused | [44 challenges: 36 changed, 5 held, 3 open](rules/motor_finance_redress/challenges.json) | Proved |
 
 **Challenged** counts every attempt to find fault with the rule, and what came of it:
 "changed" means something was put right as a result, "held" means the rule stood, and
@@ -162,7 +163,7 @@ its source.
 | Education | 0 | 2 |
 | Pay and work | 0 | 5 |
 | Councils | 0 | 2 |
-| Money and consumer rights | 5 | 3 |
+| Money and consumer rights | 6 | 3 |
 | Buying for the public | 0 | 1 |
 | Travel and trade | 0 | 3 |
 | Copyright | 1 | 0 |
@@ -258,7 +259,7 @@ before it is merged.
    rule: 69 years for 70, a month taken as four weeks, averaging without the conditions
    the regulation sets, an excess taken before the maximum. Every one must be refused by
    the proofs, must break the proof of the claim it names when that proof is checked on
-   its own, and must change at least one worked example. All 297 are. That the named claim
+   its own, and must change at least one worked example. All 371 are. That the named claim
    is false, and not only that its proof no longer checks, is a person's reading.
 5. **An outside review.** A second model, from a different maker, read each rule against
    its source and looked for where the two part. Its findings, including the ones that were
@@ -323,8 +324,9 @@ kilobytes each. Each rule folder also holds a `rule.json`: for
 [Faster Payments scams](rules/app_scam_reimbursement/rule.json),
 [CHAPS scams](rules/chaps_scam_reimbursement/rule.json),
 [the scam time limits](rules/app_scam_deadlines/rule.json),
-[whether a scam claim is covered](rules/app_scam_scope/rule.json) and
-[card and loan purchases](rules/section_75_cca/rule.json). It says in plain words
+[whether a scam claim is covered](rules/app_scam_scope/rule.json),
+[card and loan purchases](rules/section_75_cca/rule.json) and
+[motor finance redress](rules/motor_finance_redress/rule.json). It says in plain words
 what the rule answers, what facts it needs, what it hands back, how far it can be trusted
 and when its source was last read. `index.mjs` at the top of the repository calls any rule
 the same way and keeps that information with the answer, and `browser.mjs` does the same

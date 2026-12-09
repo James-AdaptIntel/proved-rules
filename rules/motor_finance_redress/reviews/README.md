@@ -1,0 +1,155 @@
+# Outside reviews
+
+This rule was read by a second model from a different maker (Google Gemini 4 Neon,
+`google/gemini-4-neon`, called through OpenRouter on 9 December 2026), twice: once against
+its sources, and once as a code audit. The reviewer was told the proofs already passed and
+was asked to look for what a proof cannot show: where the rule parts from the wording,
+where a claim says less than its plain-words sentence, where the code or the tests do less
+than they say, and what a reader is not told.
+
+Every finding was then checked against the sources or by running the code before anything
+was changed. Where a finding was not taken, or taken only in part, that is said below.
+Every finding is also an entry in [`challenges.json`](../challenges.json) (11 to 44).
+
+Each folder holds `prompt.md` (what was asked) and `review.md` (the reply, as received).
+The reviews quote file and line numbers from the work as it stood when it was sent, before
+the changes below, so they will not always match the files here.
+
+| Folder | What was reviewed | Cost |
+|---|---|---|
+| [`sources/`](sources/) | The rule, its claims, its page, its wrapper and its examples against the two FCA instruments, the policy statement, the Upper Tribunal's order and directions, the FCA's list of the rules kept in force, two FCA pages, the four statements of grounds and *Johnson* | $1.79 |
+| [`code/`](code/) | The model, the claims, the wrapper, the description, the examples, the tests, the planted mistakes and the library's check of them, and the build script | $1.39 |
+| [`code/continuation/`](code/continuation/) | The same files, asked for what the first reply did not reach | $1.20 |
+| [`confirm/`](confirm/) | The files after the changes below, with this record of them | CONFIRM-COST |
+
+The first reply to the code audit stopped at its length limit in the middle of finding 17.
+The same files were sent again with that reply, asking only for further findings, numbered
+from 18, and the parts of the audit it had not reached. `code/continuation/review.md` is
+that reply, and it is complete.
+
+The source texts sent with the review against the sources are not reproduced here. Every
+source can be read at the address in this rule's [README](../README.md). Two of the
+excerpts sent were cut wrongly: the one from the policy statement's first technical annex
+stopped before Table 11, and the one from the policy statement had no passage with the
+words "our 2021 ban". The reviewer said so (finding 7 below). That was a fault in what was
+sent, not in the rule, and the confirming pass was sent the right excerpts.
+
+## Against the sources: what was done with each finding
+
+1. **The lender's rebuttal of the presumption of unfairness (CONRED 5.3.14R, 5.3.15R) was
+   not modelled or mentioned.** Right. A new fact, `unfairness_rebuttal_shown`, says the
+   lender has rebutted the presumption for every arrangement not adequately disclosed;
+   5.3.15R lets a rebuttal stand only where one applies to each failure, so it is all or
+   nothing. With it there is no unfair relationship and £0. Proved, with two planted
+   mistakes and two worked examples.
+2. **An agreement made before 6 April 2008 with credit over £25,000 was not regulated, so
+   is not a motor finance agreement (the Note to the table in CONRED 6.1.18R).** Right, and
+   the most serious finding: a worked example paid £3,074.63 on £40,000 of credit in
+   January 2008. Such an agreement is now not a scheme case, with the reason
+   `not_a_regulated_agreement`, whether or not the vehicle was adapted. Proved, with two
+   planted mistakes and five worked examples at and around the edges.
+3. **The page said interest counts the last day and not the first; the model counts the
+   first.** Right about the page. CONRED 5.4.34R does not say which end counts and the
+   total of days is the same, so the model is kept and the page corrected, with what the
+   other choice changes.
+4. **`by_year` outside 2017 to 2020 gives £0, not no figure, where the APR is at or below
+   the 5th percentile, and its claims were too narrow.** Right. The page and `rule.json`
+   say so, and claims now prove both for every year.
+5. **What is in force during the suspension was overstated.** Right. The page and
+   `rule.json` now say most of the scheme is suspended, and which parts of CONRED 5.2 the
+   Tribunal's list keeps, with the footnotes that narrow two of them.
+6. **Four claims on the page were wider than those proved.** Right. Each is now proved as
+   stated, or the page is narrowed; the walk through the calendar is proved on single
+   spans and tested on all others, and the page says so.
+7. **`by_year` is an illustration, not what Consumer Voice ground 3 asks for; and the
+   annex excerpt lacked Table 11.** Right on the first: four switches are now called
+   illustrations, and ground 3 is described in its own words. The second was a fault in
+   the packet, above.
+8. **Rounding each payment moves D by more than a few pence.** Right. The page now says by
+   how much, up to about £1.20 over 120 months, and gives the £592 example's figures.
+9. **"Half of C plus D" reads as C/2 + D.** Right. Reworded everywhere.
+10. **The command the page gives for printing the worked examples stopped at the first.**
+    Right. Fixed, with a test.
+11. **Two worked examples misstated a citation or a rule.** Right. Both corrected.
+12. **Things that change real answers were not on the page.** Right on each: balloon
+    payments, missed payments, the further conditions taken as decided, the interest worked
+    out again once the consumer accepts (5.4.38R(1)), the definition of the lowest rate
+    (5.2.19R(5)), and the rule's own words for the payments made (5.4.21R).
+13. **The grounds say more than the switches show.** Right. Mercedes-Benz ground 3, the
+    removed rebuttal Consumer Voice challenges, and the narrower outcomes several grounds
+    ask for are now described or listed as left out.
+14. **Smaller faults on the page, in comments and in `rule.json`.** All fixed.
+
+## The code audit: what was done with each finding
+
+1. **The command for the worked examples stopped at the first.** As finding 10 above.
+2. **The wrapper read each fact more than once, so an input that answers differently each
+   time could pass a check with one value and reach the model with another.** Right. Each
+   fact is read once into a copy, with a test that builds such an input.
+3. **`by_year` outside 2017 to 2020.** As finding 4 above.
+4. **Planted mistake 41 did not make its claim false.** Right. It now names a claim it does
+   make false.
+5. **Planted mistake 47 did not make its claim false.** Right, as 4. Every other mistake
+   was then read against its claim; three more needed a new claim after the other changes.
+6. **The test of every year's limits skipped CONRED 6 in 2014 and asserted no outcome.**
+   Right. Fixed.
+7. **An unfilled placeholder on the page.** Right. Filled.
+8. **`rule.json` allowed three disclosed arrangements; the wrapper took any number.**
+   Right. The wrapper refuses one named twice. The library's reader of `rule.json` has no
+   rule for repeats, so the wrapper's check is what enforces it.
+9. **The walk through the calendar was not proved, a claim tested unused code, and the
+   interest divisor was not pinned.** Right. The unused code is gone; the walk is proved
+   on single spans whatever the rates, with a planted mistake. Taken in part: the interest
+   divisor, 10,000 × 365 × 366, is too large for the checker to compare, so it is a
+   definition, read, and the page says so.
+10. **The remedy was proved over a function the answer never used, and the figures were
+    not tied to the answer.** Right. The unused function is gone; the remedy, the hybrid
+    figures, cap 3 and the reasons a case is not a scheme case are proved over the answer
+    itself, with planted mistakes.
+11. **No limit could not be told from a limit of nothing before 6 April 2008.** Right. Two
+    claims now tell them apart, with a planted mistake.
+12. **The switch comparisons pass wherever either side has no figure.** Right. For
+    `every_case` and `eight_percent` a stronger comparison is proved: wherever the rules as
+    made give a figure, so does the switch, and never a smaller one. For `55_and_26` and
+    `by_year` that does not hold, since each can leave a case with no figure, and the page
+    says their comparisons hold wherever both give one.
+13. **Quashing the redress rules was not proved to change nothing for agreements that are
+    not scheme cases.** Right. Proved for every answer where the rules as made find no
+    loss.
+14. **The rounding up to pounds and thousands was checked on four values.** Right. Proved
+    for every figure.
+15. **Kinds of mistake not planted.** Taken in part. Eleven planted mistakes were added.
+    Mistakes in the payment's settings (34 bits, 48 steps, the digit base) are refused by
+    the proofs, but the payment never reaches its limit within the wrapper's range, so they
+    change no answer and the check, which needs a worked example to change, cannot count
+    them.
+16. **Refusals and switch combinations untested, and a loose assertion.** Right. All
+    added or tightened; every refusal was already made.
+17. **The build script does not run the second checker or the tests.** Not taken. The
+    library's check, run on every push, rebuilds each module from `MODEL.bend`, compares
+    it with the committed one, runs the proofs with the second checker and runs the tests.
+18. **`mutation_check.py` reads names in the comment before a proof as part of the proof
+    before it.** Right, and a fault in the library's shared code. It is fixed in a separate
+    change to `mutation_check.py` (pull request 17), which changes no result for this rule. Until it is
+    merged the entry stays open.
+19. **The wrapper took a `Date`, a `Map` or a regular expression as readings, and could
+    crash when imported.** Right. Anything but a plain object is refused, with tests, and
+    the import is fixed.
+20. **No claim pinned the payment's own settings.** Taken in part. 48 steps, 34 bits and
+    the digit base are pinned. The rate divisor, 120,000,000, is too large for the checker
+    to compare; it is a definition, read, and the page says so.
+21. **Worked examples missing for Table 11's 2020 figure, cap 3 at £0 and partial
+    disclosure, and no test of the hybrid at the largest commission.** Right. Four
+    examples and 24 test cases were added.
+22. **Stale names and notes.** Right. Fixed.
+23. **The answer works out figures it then discards.** Not taken. The wrapper answers about
+    600 agreements a second, and the claims are stated over the stage that decides, with
+    the figures as its arguments. Working them out only where needed would change the shape
+    every claim is stated over, for speed no use of the rule needs.
+
+## The confirming pass
+
+CONFIRM-SUMMARY
+
+The rule now has 225 claims (132 that hold in every case and 93 about a single case), 73
+worked examples and 74 planted mistakes.

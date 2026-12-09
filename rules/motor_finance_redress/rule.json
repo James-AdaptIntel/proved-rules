@@ -4,8 +4,8 @@
   "question": "For one motor finance agreement under the FCA's motor finance commission redress schemes (CONRED 5 for agreements from 1 April 2014 to 1 November 2024, CONRED 6 from 6 April 2007 to 31 March 2014): is it a scheme case on the facts the rule checks, which commission arrangements count, is an unfair relationship causing loss presumed, which remedy applies, and how much redress is due on a given day? It answers under the rules as made and under switchable readings for the four challenges the Upper Tribunal hears from 16 February to 3 March 2027.",
   "status": "proved",
   "reviewed_by": null,
-  "caution": "No lawyer or other specialist has checked this reading. Only the first two steps of the schemes are in force: which agreements are scheme cases and which arrangements are relevant arrangements (CONRED 5.1 and 5.2.18G to 5.2.25R, and the same in CONRED 6). The Upper Tribunal has suspended the rest since 29 June 2026, until it decides the challenges, including the presumptions of unfairness and loss and every rule that works out redress: the figures are what the rules as made would give. The payment schedule is worked out with the FCA's amortisation formula only (option 3), even where a lender holds the actual or contractual payments, and the rules give no rounding, so the rounding is a choice set out in the README. Three of the switches are illustrations of what the grounds point to, not outcomes the Tribunal could order in those words. The lender's own determinations (arrangements, exceptions, disclosure, loss) are taken as given. It is not advice about any agreement.",
-  "applies_in": "United Kingdom. Regulated motor finance agreements with commission arrangements entered into from 6 April 2007 to 1 November 2024 (FCA Handbook CONRED 5 and 6, in force 31 March 2026).",
+  "caution": "No lawyer or other specialist has checked this reading. Most of the schemes are suspended. The Upper Tribunal's list of retained rules keeps the definitions and which agreements are scheme cases (CONRED 5.1), which arrangements are relevant arrangements (5.2.18G to 5.2.25R), and parts of the rest of CONRED 5.2, and the same in CONRED 6. It has suspended the rest since 29 June 2026, until it decides the challenges, including the presumptions of unfairness and loss and every rule that works out redress: the figures are what the rules as made would give. The payment schedule is worked out with the FCA's amortisation formula only (option 3), even where a lender holds the actual or contractual payments, and the rules give no rounding, so the rounding is a choice set out in the README. Four of the switches are illustrations of what the grounds point to, not outcomes the Tribunal could order in those words. The lender's own determinations (arrangements, exceptions, disclosure, the rebuttals of unfairness and of loss) are taken as given. It is not advice about any agreement.",
+  "applies_in": "United Kingdom. Regulated motor finance agreements with commission arrangements entered into from 6 April 2007 to 1 November 2024 (FCA Handbook CONRED 5 and 6, in force 31 March 2026; most of both suspended by the Upper Tribunal from 29 June 2026, see caution).",
   "sources": [
     {
       "title": "FCA 2026/19, Motor Finance Commission Consumer Redress Scheme (2014-2024) Instrument: CONRED 5 (in force 31 March 2026)",
@@ -71,13 +71,16 @@
   "checked_on": "2026-12-09",
   "review_by": "2027-03-31",
   "not_covered": [
-    "Options 1 and 2 for the payment schedule (the actual or the contractual payments) and early settlement (CONRED 5.4.10R(2), (3) and (6)): the schedule is always worked out with the amortisation formula.",
+    "Options 1 and 2 for the payment schedule (the actual or the contractual payments) and early settlement (CONRED 5.4.10R(2), (3) and (6)): the schedule is always worked out with the amortisation formula, as equal monthly payments made in full, so balloon payments, missed payments and fees are not in it.",
+    "Working the compensatory interest out again to the day the redress is paid, once the consumer accepts (CONRED 5.4.38R(1)): the interest runs to redress_date.",
     "More than one agreement for one vehicle (CONRED 5.4.23R).",
     "Set-off against arrears (CONRED 5.4.24R to 5.4.26R), the figures to use where data is missing (5.4.27R to 5.4.33R), a successor lender's share (5.4.44R) and late payment interest (5.4.39R).",
     "The scheme's steps, notices, time limits and settlement offers.",
-    "Limitation, and the conditions of a scheme case the rule does not check: the agreement was not cancelled, the consumer was habitually resident in the UK, no offer was accepted, and no court or the Financial Ombudsman Service decided the merits.",
-    "The lender's determinations, which you supply: which arrangements there were, whether an exception is shown, whether each arrangement was adequately disclosed, and whether loss is rebutted.",
-    "Outcomes of the challenges with no figure the rule could work out: Mercedes-Benz's ground on limitation, the right to property, and Consumer Voice's ground on market integrity."
+    "Limitation, and the conditions of a scheme case the rule does not check: the agreement was a regulated agreement and the borrower a consumer as the scheme defines them, the agreement was not cancelled, the consumer was habitually resident in the UK, no offer was accepted, and no court or the Financial Ombudsman Service decided the merits. Also taken as given: a consumer who had not complained opted in, no court judgment ended the case, and the lender did not decide it under the rules for insufficient evidence (CONRED 5.2.29R, 5.3.7R).",
+    "The lender's determinations, which you supply: which arrangements there were, whether an exception is shown, whether each arrangement was adequately disclosed, whether unfairness is rebutted, and whether loss is rebutted.",
+    "Outcomes of the challenges with no figure the rule could work out: Mercedes-Benz's ground on limitation, the right to property, and Consumer Voice's ground on market integrity.",
+    "Consumer Voice's challenge to the removal of any way for a consumer to show that a higher interest rate is due, which would turn on each consumer's evidence.",
+    "Narrower outcomes than the switches: CA Auto Finance's alternative of leaving out agreements whose credit relationship ended before 1 April 2014, Mercedes-Benz's ground 4 on the remedy for customers of captive lenders, and taking out one kind of relevant arrangement."
   ],
   "figures_on_file": [],
   "entry": {
@@ -172,6 +175,10 @@
         "type": "boolean",
         "description": "Whether the vehicle was constructed or adapted for a disabled driver or passenger, so that no credit limit applies (CONRED 5.1.17R(2)). Default false."
       },
+      "unfairness_rebuttal_shown": {
+        "type": "boolean",
+        "description": "Whether the lender shows on evidence that the presumption of an unfair relationship is rebutted for every relevant arrangement that was not adequately disclosed: that the consumer could reasonably have known about or foreseen the arrangement because of their own knowledge or experience or earlier transactions with adequate disclosure, or, for a tie, that the tie did not affect the broker's choice of lender (CONRED 5.3.14R). Where more than one arrangement was not adequately disclosed, a rebuttal must apply to each (CONRED 5.3.15R). Taken as decided. Default false."
+      },
       "adequately_disclosed": {
         "type": "array",
         "maxItems": 3,
@@ -183,7 +190,7 @@
             "tied"
           ]
         },
-        "description": "The arrangements the lender shows were adequately disclosed (CONRED 5.3.10R), taken as decided. Default none."
+        "description": "The arrangements the lender shows were adequately disclosed (CONRED 5.3.10R), each named once, taken as decided. Default none."
       },
       "loss_rebuttal_shown": {
         "type": "boolean",
@@ -191,7 +198,7 @@
       },
       "total_payments_made_pence": {
         "type": "integer",
-        "description": "Only if the lender can identify the total of all payments the consumer made under the agreement, deposits excluded (CONRED 5.4.21R).",
+        "description": "Only if the lender can identify it: the total of all actual payments made by the consumer under the motor finance agreement (CONRED 5.4.21R).",
         "minimum": 0,
         "maximum": 68719476735
       },
@@ -213,7 +220,7 @@
           },
           "liability_rules": {
             "type": "string",
-            "description": "The challenges to which arrangements count and to the presumptions of unfairness and loss (Volkswagen grounds 2 and 3, CA Auto Finance stages 2 and 3, Mercedes-Benz ground 3). quashed: no scheme figure for any scheme case.",
+            "description": "The challenges to which arrangements count and to the presumptions of unfairness and loss (Volkswagen grounds 2 and 3, CA Auto Finance stages 2 and 3, Mercedes-Benz ground 3, which also says loss or damage was not shown as section 404(1)(b) of the Act requires). quashed: no scheme figure for any scheme case.",
             "enum": [
               "in_force",
               "quashed"
@@ -245,7 +252,7 @@
           },
           "apr_adjustment": {
             "type": "string",
-            "description": "flat: 17% (CONRED 5) or 21% (CONRED 6). by_year: Consumer Voice ground 3, using the FCA's estimates by year in Table 11 of Technical Annex 1 to PS26/3 (2017 24.2%, 2018 19.3%, 2019 14.8%, 2020 11.1%); no figure for a hybrid case from another year.",
+            "description": "flat: 17% (CONRED 5) or 21% (CONRED 6). by_year: an illustration of Consumer Voice ground 3, which says the flat rates have no adequate evidential foundation and cites the FCA's estimates by year in Table 11 of Technical Annex 1 to PS26/3 (2017 24.2%, 2018 19.3%, 2019 14.8%, 2020 11.1%) to show how far one rate departs from them. For a hybrid case from another year, no figure, unless the APR is at or below the 5th percentile, which gives £0.",
             "enum": [
               "flat",
               "by_year"
@@ -304,7 +311,7 @@
       },
       "scheme_case": {
         "type": "boolean",
-        "description": "Whether the agreement is a scheme case on the facts the rule checks (the scheme's dates, commission payable, the credit limit). The other conditions of CONRED 5.1.17R are taken as decided. CONRED 5.1 is in force during the suspension."
+        "description": "Whether the agreement is a scheme case on the facts the rule checks (the scheme's dates, commission payable, the credit limit, and for a CONRED 6 agreement made before 6 April 2008 that its credit was not over £25,000). The other conditions of CONRED 5.1.17R are taken as decided. CONRED 5.1 is in force during the suspension."
       },
       "not_a_scheme_case_because": {
         "type": [
@@ -313,19 +320,20 @@
         ],
         "enum": [
           "outside_both_schemes",
+          "not_a_regulated_agreement",
           "no_commission",
           "credit_above_the_limit",
           null
         ],
-        "description": "Why it is not a scheme case, or null."
+        "description": "Why it is not a scheme case, or null: outside both schemes' dates; not a regulated agreement (a CONRED 6 agreement made before 6 April 2008 with credit over £25,000, Note to the table in CONRED 6.1.18R); no commission payable; or credit above the year's limit (CONRED 5.1.18R, 6.1.18R)."
       },
       "high_commission": {
         "type": "boolean",
-        "description": "Whether the commission was a high commission arrangement under the threshold the readings set (in force during the suspension). False where the answer stops before this step."
+        "description": "Whether the commission was a high commission arrangement: at least 39% of the total charge for credit and 10% of the total amount of credit as the rules define it (CONRED 5.1.1R(9), in force during the suspension), or 55% and 26% under the 55_and_26 reading. False where the answer stops before this step."
       },
       "very_high_commission": {
         "type": "boolean",
-        "description": "Whether it was at least 50% of the total charge for credit and 22.5% of the total amount of credit."
+        "description": "Whether it was at least 50% of the total charge for credit and 22.5% of the total amount of credit (CONRED 5.1.1R(29), in force during the suspension)."
       },
       "relevant_arrangements": {
         "type": "array",
@@ -353,7 +361,7 @@
       },
       "unfair_relationship": {
         "type": "boolean",
-        "description": "Whether an unfair relationship is presumed (CONRED 5.3.8R, suspended since 29 June 2026)."
+        "description": "Whether an unfair relationship is presumed and not rebutted (CONRED 5.3.8R, 5.3.14R and 5.3.15R, suspended since 29 June 2026)."
       },
       "loss": {
         "type": "boolean",
@@ -408,7 +416,7 @@
           "integer",
           "null"
         ],
-        "description": "Half of C plus D, half a penny rounded up (CONRED 5.4.16R)."
+        "description": "Half of C and D together, half a penny rounded up (CONRED 5.4.16R)."
       },
       "caps": {
         "type": [

@@ -46,8 +46,8 @@ INTEREST = {2007: 651, 2008: 568, 2023: 568, 2024: 611, 2025: 525, 2026: 449, 20
 INTEREST.update({year: 300 for year in range(2009, 2023)})
 EIGHT_PERCENT = 800
 
-# CONRED 5.1.18R and 6.1.18R, the credit limits, in pounds. CONRED 6 has none before
-# 6 April 2008.
+# CONRED 5.1.18R and 6.1.18R, the credit limits, in pounds. Before 6 April 2008 CONRED 6
+# has no table limit, but an agreement over GBP 25,000 was not regulated.
 CAP5 = {2014: 56000, 2015: 60000, 2016: 61000, 2017: 65000, 2018: 68000, 2019: 70000,
         2020: 73000, 2021: 75000, 2022: 80000, 2023: 82000, 2024: 82000}
 CAP6 = {2008: 38000, 2009: 39000, 2010: 43000, 2011: 45000, 2012: 47000, 2013: 51000,
@@ -74,6 +74,7 @@ AS_MADE = {key: values[0] for key, values in READINGS.items()}
 ARRANGEMENTS = ("discretionary_commission", "high_commission", "tied")
 
 CONRED_6_FIRST = date(2007, 4, 6)
+CONRED_6_TABLE_FIRST = date(2008, 4, 6)
 CONRED_5_FIRST = date(2014, 4, 1)
 CONRED_5_LAST = date(2024, 11, 1)
 LAST_REDRESS_DATE = date(2028, 12, 31)
@@ -154,6 +155,11 @@ def _by_hand(facts: dict) -> dict:
         answer["no_figure_because"] = "scheme_1_quashed"
         return answer
     # (c) Commission payable, and the credit limit.
+    # A CONRED 6 agreement made before 6 April 2008 with credit over GBP 25,000 was not
+    # regulated (the Note to the table in CONRED 6.1.18R), whatever the vehicle.
+    if scheme == 6 and agreed < date(2008, 4, 6) and credit > 2_500_000:
+        answer.update(not_a_scheme_case_because="not_a_regulated_agreement", redress_pence=0)
+        return answer
     if commission == 0:
         answer.update(not_a_scheme_case_because="no_commission", redress_pence=0)
         return answer
@@ -188,7 +194,7 @@ def _by_hand(facts: dict) -> dict:
         if facts.get("tied", False) and not facts.get("captive_or_white_label_exception_shown", False):
             relevant.append("tied")
     undisclosed = [a for a in relevant if a not in facts.get("adequately_disclosed", [])]
-    unfair = bool(undisclosed)
+    unfair = bool(undisclosed) and not facts.get("unfairness_rebuttal_shown", False)
     loss = unfair and not (
         facts.get("loss_rebuttal_shown", False) and "discretionary_commission" not in undisclosed
     )
@@ -379,10 +385,11 @@ def _random_agreement(rng: random.Random) -> dict:
     months = rng.choice((rng.randrange(1, 121), rng.choice((12, 24, 36, 48, 60)), 1, 120))
     scheme5 = agreed >= CONRED_5_FIRST
     limit = (CAP5.get(agreed.year) if scheme5 else CAP6.get(agreed.year)) or 50000
-    credit = rng.choice((
-        rng.randrange(100_000, 3_000_000), rng.randrange(100_000, 9_000_000),
-        limit * 100, limit * 100 + 1,
-    ))
+    choices = [rng.randrange(100_000, 3_000_000), rng.randrange(100_000, 9_000_000),
+               limit * 100, limit * 100 + 1]
+    if not scheme5 and agreed < CONRED_6_TABLE_FIRST:
+        choices += [2_500_000, 2_500_001, 2_500_001]
+    credit = rng.choice(choices)
     charge = rng.randrange(0, credit) if rng.random() < 0.95 else 0
     roll = rng.random()
     if roll < 0.04:
@@ -426,6 +433,8 @@ def _random_agreement(rng: random.Random) -> dict:
         facts["adapted_vehicle"] = True
     if rng.random() < 0.3:
         facts["adequately_disclosed"] = rng.sample(ARRANGEMENTS, rng.randrange(1, 4))
+    if rng.random() < 0.15:
+        facts["unfairness_rebuttal_shown"] = True
     if rng.random() < 0.2:
         facts["loss_rebuttal_shown"] = True
     if rng.random() < 0.3:
@@ -481,24 +490,45 @@ def test_the_largest_figures_the_runner_takes() -> None:
                     if readings:
                         facts["readings"] = readings
                     agreements.append(facts)
+    # The most commission with no discretionary arrangement and no tie: the high commission
+    # alone, undisclosed, is very high, but commission repayment needs a tie or a
+    # discretionary arrangement as well, so the hybrid remedy works the payments out.
+    for term in (1, 60, 120):
+        for apr in (1_500, 10_000):
+            for interest in ("table", "eight_percent"):
+                for agree, credit in (("2017-03-31", most_credit), ("2008-04-06", most_credit)):
+                    agreements.append({
+                        "agreement_date": agree, "first_payment_date": agree, "term_months": term,
+                        "total_amount_of_credit_pence": credit,
+                        "total_charge_for_credit_pence": most, "commission_pence": most,
+                        "apr_basis_points": apr, "redress_date": "2028-12-31",
+                        "adapted_vehicle": True, "total_payments_made_pence": most,
+                        "readings": {"compensatory_interest": interest},
+                    })
     worked_out = 0
+    hybrids = 0
     for facts, entry in zip(agreements, _answers(agreements), strict=True):
         assert entry == {"answer": _by_hand(facts)}, facts
         worked_out += entry["answer"]["monthly_payment_pence"] is not None
+        hybrids += (facts["commission_pence"] == most and "discretionary_commission" not in facts
+                    and entry["answer"]["remedy"] == "hybrid")
     assert worked_out >= 40
+    assert hybrids == 24
 
 
 def test_every_year_s_credit_limit_and_5th_percentile() -> None:
     """For each year of each scheme: credit at the limit is in and a penny over is out,
     and an APR at the 5th percentile gives £0 in a hybrid case where a hundredth of a
-    percent more gives a figure."""
+    percent more gives a figure. 2014 is tested under both schemes. Before 6 April 2008
+    CONRED 6 has no table limit but credit over £25,000 is not a regulated agreement."""
     agreements = []
+    at_fifth, over_fifth, at_limit, over_limit = [], [], [], []
     for year in range(2007, 2025):
         for scheme, limits, fifths, first_day in (
             (6, CAP6, P5_6, max(date(year, 6, 1), CONRED_6_FIRST)),
             (5, CAP5, P5_5, date(year, 6, 1) if year > 2014 else date(2014, 6, 1)),
         ):
-            if year not in fifths or (scheme == 6 and year == 2014):
+            if year not in fifths:
                 continue
             agreed = first_day if scheme == 5 or year < 2014 else date(2014, 2, 1)
             base = {
@@ -509,92 +539,140 @@ def test_every_year_s_credit_limit_and_5th_percentile() -> None:
                 "discretionary_commission": {"rate_basis_points": 250, "lowest_rate_basis_points": 0},
                 "redress_date": "2027-06-01",
             }
-            for apr in (fifths[year], fifths[year] + 1):
+            for apr, kept in ((fifths[year], at_fifth), (fifths[year] + 1, over_fifth)):
+                kept.append(len(agreements))
                 agreements.append({**base, "apr_basis_points": apr})
             if year in limits:
-                for credit in (limits[year] * 100, limits[year] * 100 + 1):
+                for credit, kept in ((limits[year] * 100, at_limit), (limits[year] * 100 + 1, over_limit)):
+                    kept.append(len(agreements))
                     agreements.append({**base, "apr_basis_points": 990,
                                        "total_amount_of_credit_pence": credit})
-    agreements.append({**agreements[0], "agreement_date": "2014-02-01",
-                       "first_payment_date": "2014-03-01"})
-    answers = _answers(agreements)
+    # Every year of both schemes, 2014 under each.
+    assert len(at_fifth) == len(P5_5) + len(P5_6) and len(at_limit) == len(CAP5) + len(CAP6)
+    assert any(a["agreement_date"] == "2014-02-01" for a in agreements)
+    assert any(a["agreement_date"] == "2014-06-01" for a in agreements)
+    # Before 6 April 2008: GBP 25,000 is in, a penny over is not, whatever the vehicle; from
+    # 6 April 2008 the year's table limit applies (GBP 38,000 for 2008).
+    pre_2008 = []
+    for day, credit, extra in (
+        ("2007-04-06", 2_500_000, {}), ("2007-04-06", 2_500_001, {}),
+        ("2008-04-05", 2_500_000, {}), ("2008-04-05", 2_500_001, {}),
+        ("2008-04-05", 2_500_001, {"adapted_vehicle": True}),
+        ("2008-04-05", 4_000_000, {"adapted_vehicle": True}),
+        ("2008-04-06", 3_000_000, {}), ("2008-04-06", 3_800_000, {}), ("2008-04-06", 3_800_001, {}),
+        ("2008-04-06", 3_800_001, {"adapted_vehicle": True}),
+    ):
+        agreed = date.fromisoformat(day)
+        pre_2008.append(len(agreements))
+        agreements.append({
+            "agreement_date": day, "first_payment_date": (agreed + timedelta(days=30)).isoformat(),
+            "term_months": 48, "total_amount_of_credit_pence": credit,
+            "total_charge_for_credit_pence": 300_000, "commission_pence": 60_000,
+            "apr_basis_points": 990, "redress_date": "2027-06-01", **extra,
+        })
+    answers = [entry["answer"] for entry in _answers(agreements)]
     assert len(answers) > 60
-    for facts, entry in zip(agreements, answers, strict=True):
-        assert entry == {"answer": _by_hand(facts)}, facts
+    for facts, answer in zip(agreements, answers, strict=True):
+        assert answer == _by_hand(facts), facts
+    for i in at_fifth:
+        assert answers[i]["minimal_cost_of_credit"] is True and answers[i]["redress_pence"] == 0, agreements[i]
+    for i in over_fifth:
+        assert answers[i]["minimal_cost_of_credit"] is False, agreements[i]
+        assert answers[i]["redress_pence"] > 0, agreements[i]
+    for i in at_limit:
+        assert answers[i]["scheme_case"] is True, agreements[i]
+    for i in over_limit:
+        assert answers[i]["scheme_case"] is False, agreements[i]
+        assert answers[i]["not_a_scheme_case_because"] == "credit_above_the_limit", agreements[i]
+        assert answers[i]["redress_pence"] == 0
+    expected = [
+        (True, None), (False, "not_a_regulated_agreement"),
+        (True, None), (False, "not_a_regulated_agreement"),
+        (False, "not_a_regulated_agreement"), (False, "not_a_regulated_agreement"),
+        (True, None), (True, None), (False, "credit_above_the_limit"), (True, None),
+    ]
+    for i, (scheme_case, why) in zip(pre_2008, expected, strict=True):
+        assert (answers[i]["scheme_case"], answers[i]["not_a_scheme_case_because"]) == (scheme_case, why), agreements[i]
 
 
 def _with(facts: dict, **switch: str) -> dict:
     return {**facts, "readings": {**facts.get("readings", {}), **switch}}
 
 
+def _check_switch(key: str, value: str, bases: list, made: list, runs: list) -> None:
+    """What claims 13 to 18 of LAWS.bend prove about one switch, off the answers: ``made``
+    is each agreement's answer with the switch as made (and whatever other readings the
+    agreement carries), ``runs`` the same agreements with the switch set to ``value``."""
+
+    def figure(answer: dict) -> int | None:
+        return answer["redress_pence"]
+
+    for facts, before, after in zip(bases, made, runs, strict=True):
+        same = {**before, "readings": after["readings"]}
+        if key == "scheme_1":
+            # 13: CONRED 6 quashed takes every CONRED 6 figure away and changes nothing else.
+            if before["scheme"] == "CONRED 6":
+                assert after["no_figure_because"] == "scheme_1_quashed" and figure(after) is None, facts
+            else:
+                assert after == same, facts
+        elif key == "liability_rules":
+            # 14: the liability rules quashed take away every figure of a scheme case.
+            if before["scheme_case"]:
+                assert figure(after) is None, facts
+            else:
+                assert after == same, facts
+        elif key == "redress_rules":
+            # 14: the redress rules quashed take away exactly the figures of an unfair
+            # relationship that caused loss, and change nothing else.
+            if before["loss"]:
+                assert figure(after) is None, facts
+            else:
+                assert after == same, facts
+        elif key in ("commission_repayment_remedy", "compensatory_interest", "high_commission"):
+            # 15 to 18: where both give a figure, the switch moves it only one way.
+            if figure(before) is not None and figure(after) is not None:
+                if key == "high_commission":
+                    assert figure(after) <= figure(before), facts
+                else:
+                    assert figure(after) >= figure(before), facts
+        else:
+            year = date.fromisoformat(facts["agreement_date"]).year
+            if before["remedy"] == "hybrid" and not before["minimal_cost_of_credit"] and figure(before) is not None:
+                if year in (2017, 2018):
+                    assert figure(after) >= figure(before), facts
+                elif year in (2019, 2020):
+                    assert figure(after) <= figure(before), facts
+                else:
+                    assert figure(after) is None
+                    assert after["no_figure_because"] == "no_table_11_figure_for_the_year"
+            else:
+                assert after == same, facts
+
+
 def test_what_the_proofs_say_about_the_switches_holds() -> None:
-    """On 600 made-up agreements under the rules as made, each switch set on its own,
-    straight off the module's answers: what claims 13 to 18 of LAWS.bend prove."""
+    """On 600 made-up agreements, each switch set on its own and then on top of the other
+    six set at random, straight off the module's answers: what claims 13 to 18 of
+    LAWS.bend prove. The proofs hold with the other readings arbitrary, so the second pass
+    compares wherever both answers give a figure."""
     rng = random.Random(16)
     base = []
     for _ in range(600):
         facts = _random_agreement(rng)
         facts.pop("readings", None)
         base.append(facts)
-    switched = {
-        (key, value): [_with(facts, **{key: value}) for facts in base]
-        for key, values in READINGS.items() for value in values[1:]
-    }
     plain = [entry["answer"] for entry in _answers(base)]
-    runs = {
-        name: [entry["answer"] for entry in _answers(agreements)]
-        for name, agreements in switched.items()
-    }
-
-    def figure(answer: dict) -> int | None:
-        return answer["redress_pence"]
-
-    for i, (facts, made) in enumerate(zip(base, plain, strict=True)):
-        conred6 = made["scheme"] == "CONRED 6"
-        # 13: CONRED 6 quashed takes every CONRED 6 figure away and changes nothing else.
-        quashed = runs[("scheme_1", "quashed")][i]
-        if conred6:
-            assert quashed["no_figure_because"] == "scheme_1_quashed" and figure(quashed) is None
-        else:
-            assert quashed == {**made, "readings": quashed["readings"]}
-        # 14: the liability rules quashed take away every figure of a scheme case; the
-        # redress rules quashed take away exactly the figures of an unfair relationship
-        # that caused loss.
-        liability = runs[("liability_rules", "quashed")][i]
-        if made["scheme_case"]:
-            assert figure(liability) is None
-        else:
-            assert liability == {**made, "readings": liability["readings"]}
-        redress = runs[("redress_rules", "quashed")][i]
-        if made["loss"]:
-            assert figure(redress) is None
-        else:
-            assert redress == {**made, "readings": redress["readings"]}
-        # 15 to 18: where both give a figure, each switch moves it only one way.
-        pairs = (
-            (("commission_repayment_remedy", "every_case"), "not_less"),
-            (("compensatory_interest", "eight_percent"), "not_less"),
-            (("high_commission", "55_and_26"), "not_more"),
-        )
-        for name, direction in pairs:
-            other = figure(runs[name][i])
-            if figure(made) is not None and other is not None:
-                if direction == "not_less":
-                    assert other >= figure(made), (name, facts)
-                else:
-                    assert other <= figure(made), (name, facts)
-        by_year = runs[("apr_adjustment", "by_year")][i]
-        year = date.fromisoformat(facts["agreement_date"]).year
-        if made["remedy"] == "hybrid" and not made["minimal_cost_of_credit"] and figure(made) is not None:
-            if year in (2017, 2018):
-                assert figure(by_year) >= figure(made), facts
-            elif year in (2019, 2020):
-                assert figure(by_year) <= figure(made), facts
-            else:
-                assert figure(by_year) is None
-                assert by_year["no_figure_because"] == "no_table_11_figure_for_the_year"
-        else:
-            assert by_year == {**made, "readings": by_year["readings"]}
+    for key, values in READINGS.items():
+        for value in values[1:]:
+            # The rules as made for the other switches.
+            runs = [entry["answer"] for entry in _answers([_with(facts, **{key: value}) for facts in base])]
+            _check_switch(key, value, base, plain, runs)
+            # The other switches at random.
+            others = [{k: rng.choice(v) for k, v in READINGS.items() if k != key} for _ in base]
+            bases = [{**facts, "readings": {**mix, key: values[0]}} for facts, mix in zip(base, others)]
+            toggled = [{**facts, "readings": {**mix, key: value}} for facts, mix in zip(base, others)]
+            made = [entry["answer"] for entry in _answers(bases)]
+            runs = [entry["answer"] for entry in _answers(toggled)]
+            _check_switch(key, value, bases, made, runs)
 
 
 def test_what_the_proofs_say_about_the_rules_as_made_holds() -> None:
@@ -620,7 +698,7 @@ def test_what_the_proofs_say_about_the_rules_as_made_holds() -> None:
             assert answer["redress_pence"] == min(figures)
             assert answer["redress_pence"] <= answer["commission_repayment_pence"]
         if not answer["unfair_relationship"]:
-            assert answer["redress_pence"] in (0, None)
+            assert answer["redress_pence"] == 0, facts
 
 
 def _valid() -> dict:
@@ -654,6 +732,25 @@ def _spoilt() -> list[dict]:
         ("discretionary_commission", {"rate_basis_points": 690, "lowest_rate_basis_points": 290, "other": 1}),
         ("tied", "yes"), ("adapted_vehicle", 1), ("loss_rebuttal_shown", None),
         ("adequately_disclosed", ["dca"]), ("adequately_disclosed", "tied"),
+        ("total_amount_of_credit_pence", 2_147_483_648),
+        ("total_charge_for_credit_pence", 68_719_476_736), ("commission_pence", 68_719_476_736),
+        ("total_payments_made_pence", 68_719_476_736), ("apr_basis_points", 10001),
+        ("discretionary_commission", {"rate_basis_points": -1, "lowest_rate_basis_points": 0}),
+        ("discretionary_commission", {"rate_basis_points": 10001, "lowest_rate_basis_points": 0}),
+        ("discretionary_commission", {"rate_basis_points": 690, "lowest_rate_basis_points": -1}),
+        ("discretionary_commission", {"rate_basis_points": 10001, "lowest_rate_basis_points": 10001}),
+        ("agreement_date", "1899-12-31"), ("agreement_date", "2200-01-01"),
+        ("agreement_date", "2019-02-29"), ("agreement_date", "1900-02-29"),
+        ("first_payment_date", "2019-02-29"), ("first_payment_date", "2018-02-30"),
+        ("first_payment_date", "2200-01-01"), ("redress_date", "2019-02-29"),
+        ("redress_date", "2018-02-30"), ("redress_date", "2200-01-01"),
+        ("redress_date", "1899-12-31"),
+        ("discretionary_commission", None), ("readings", None), ("adequately_disclosed", None),
+        ("total_payments_made_pence", None), ("unfairness_rebuttal_shown", None),
+        ("unfairness_rebuttal_shown", 1), ("unfairness_rebuttal_shown", "true"),
+        ("adequately_disclosed", ["tied", "tied"]),
+        ("adequately_disclosed", ["tied", "high_commission", "tied"]),
+        ("adequately_disclosed", ["tied", "high_commission", "discretionary_commission", "tied"]),
         ("total_payments_made_pence", -1), ("readings", {"scheme_1": "upheld"}),
         ("readings", {"scheme_2": "quashed"}), ("readings", "as_made"), ("unknown_fact", True),
     ):
@@ -670,6 +767,121 @@ def test_the_runner_refuses_what_it_cannot_answer() -> None:
     for facts, entry in zip([*spoilt, None, [], 7, "an agreement"], answers[1:], strict=True):
         assert set(entry) == {"refused"}, facts
         assert isinstance(entry["refused"], str) and entry["refused"], facts
+
+
+def test_the_unfairness_rebuttal() -> None:
+    """CONRED 5.3.14R and 5.3.15R: with the rebuttal shown there is no unfair relationship,
+    no loss, no remedy and £0, and the arrangements not disclosed are still listed; the
+    liability rules quashed still give no figure first; without it the same agreement
+    is unfair."""
+    one = _valid()
+    two = {**one, "commission_pence": 240_000, "total_charge_for_credit_pence": 420_000,
+           "apr_basis_points": 1990, "tied": True}
+    for facts, listed in ((one, ["discretionary_commission"]),
+                          (two, ["discretionary_commission", "high_commission", "tied"])):
+        plain, rebutted, liability, redress, loss = (
+            entry["answer"] for entry in _answers([
+                facts, {**facts, "unfairness_rebuttal_shown": True},
+                {**facts, "unfairness_rebuttal_shown": True, "readings": {"liability_rules": "quashed"}},
+                {**facts, "unfairness_rebuttal_shown": True, "readings": {"redress_rules": "quashed"}},
+                {**facts, "unfairness_rebuttal_shown": True, "loss_rebuttal_shown": True},
+            ])
+        )
+        assert plain["unfair_relationship"] is True and plain["loss"] is True
+        assert plain["undisclosed_arrangements"] == listed and plain["redress_pence"] > 0
+        for answer in (rebutted, redress, loss):
+            assert answer["scheme_case"] is True
+            assert answer["undisclosed_arrangements"] == listed
+            assert answer["unfair_relationship"] is False and answer["loss"] is False
+            assert answer["remedy"] is None and answer["redress_pence"] == 0
+            assert answer["no_figure_because"] is None
+        assert liability["scheme_case"] is True and liability["redress_pence"] is None
+        assert liability["no_figure_because"] == "liability_rules_quashed"
+        assert rebutted == _by_hand({**facts, "unfairness_rebuttal_shown": True})
+        assert liability == _by_hand({**facts, "unfairness_rebuttal_shown": True,
+                                      "readings": {"liability_rules": "quashed"}})
+
+
+def test_the_command_line_lists_the_worked_examples() -> None:
+    """``node run_model.mjs examples.json`` prints one line for each worked case, and a
+    fact given as null in a case is left out."""
+    doc = json.loads((MODEL_DIR / "examples.json").read_text())
+    out = _node([str(MODEL_DIR / "run_model.mjs"), str(MODEL_DIR / "examples.json")], "")
+    lines = out.splitlines()
+    assert len(lines) == len(doc["cases"])
+    for line, case in zip(lines, doc["cases"], strict=True):
+        assert line.endswith("\t" + case["name"]), line
+
+
+def test_the_runner_refuses_objects_that_are_not_plain() -> None:
+    """A Date, Map, Set or regular expression has no own keys, but is not the object of facts
+    that was asked for: it is refused as the agreement, as readings and as the discretionary
+    commission, not read as an empty one."""
+    script = """
+import { assess } from './run_model.mjs';
+const good = JSON.parse(process.env.FACTS);
+const refused = facts => { try { assess(facts); return false; } catch (e) { return e instanceof RangeError; } };
+const odd = () => [new Date(), new Map(), new Set(), /re/, Object.create({ inherited: 1 })];
+const out = { plain: !refused(good) && !refused({ ...good, readings: Object.create(null) }) };
+out.agreement = odd().map(refused);
+out.readings = odd().map(x => refused({ ...good, readings: x }));
+out.discretionary = odd().map(x => refused({ ...good, discretionary_commission: x }));
+console.log(JSON.stringify(out));
+"""
+    completed = subprocess.run(
+        ["node", "--input-type=module", "-e", script], capture_output=True, text=True,
+        check=True, cwd=MODEL_DIR, env={**os.environ, "FACTS": json.dumps(_valid())},
+    )
+    got = json.loads(completed.stdout)
+    assert got == {"plain": True, "agreement": [True] * 5, "readings": [True] * 5,
+                   "discretionary": [True] * 5}
+
+
+def test_the_runner_reads_each_fact_once() -> None:
+    """An input whose properties answer differently each time they are read must not pass
+    the checks with one value and reach the module with another: every property gives its
+    real value the first time and garbage after (the answer is the plain one), or the
+    other way about (it is refused). The redress date alone, too."""
+    script = """
+import { assess } from './run_model.mjs';
+const real = JSON.parse(process.env.FACTS);
+const trick = (object, first, later) => {
+  const wrapped = {};
+  for (const key of Object.keys(object)) {
+    let reads = 0;
+    const value = object[key];
+    const nested = value !== null && typeof value === 'object' && !Array.isArray(value);
+    Object.defineProperty(wrapped, key, { enumerable: true, get() {
+      reads += 1;
+      const v = nested ? trick(value, first, later) : value;
+      return reads === 1 ? (first ? v : later(key, value)) : (first ? later(key, value) : v);
+    } });
+  }
+  return wrapped;
+};
+const garbage = (key, value) => (typeof value === 'string' ? '2029-06-01' : -1);
+const out = {};
+out.plain = assess(real);
+out.firstRealThenGarbage = assess(trick(real, true, garbage));
+try { assess(trick(real, false, garbage)); out.garbageFirst = 'answered'; }
+catch (error) { out.garbageFirst = error instanceof RangeError ? 'refused' : String(error); }
+let reads = 0;
+const dated = { ...real };
+Object.defineProperty(dated, 'redress_date', { enumerable: true, get() { reads += 1; return reads <= 2 ? '2029-06-01' : '2027-06-01'; } });
+try { assess(dated); out.dated = 'answered'; } catch (error) { out.dated = error instanceof RangeError ? 'refused' : String(error); }
+console.log(JSON.stringify(out));
+"""
+    facts = {**_valid(), "tied": True, "adequately_disclosed": ["tied"],
+             "readings": {"apr_adjustment": "by_year"}, "total_payments_made_pence": 1_100_000}
+    completed = subprocess.run(
+        ["node", "--input-type=module", "-e", script], capture_output=True, text=True,
+        check=True, cwd=MODEL_DIR, env={**os.environ, "FACTS": json.dumps(facts)},
+    )
+    got = json.loads(completed.stdout)
+    assert got["plain"] == _by_hand(facts)
+    assert got["firstRealThenGarbage"] == got["plain"]
+    assert got["garbageFirst"] == "refused"
+    assert got["dated"] == "refused"
 
 
 def test_the_switches_echo_and_default() -> None:

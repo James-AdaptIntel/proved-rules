@@ -397,6 +397,16 @@ function $cap_of(_scope_0, _d_0) {
   }
 }
 
+function $not_regulated(_scope_0, _d_0, _credit_0) {
+  if (_scope_0.$ === "Outside") {
+    return false;
+  } else if (_scope_0.$ === "Conred5") {
+    return false;
+  } else {
+    return $Bool_and($$earlier(_d_0, {$: "Date", "year": (2008 ), "month": 4, "day": 6}), $$Bool_not($$Nat_is_le($$thousands(_credit_0), 25)));
+  }
+}
+
 function $credit_ok(_adapted_0, _cap_0, _credit_0) {
   if (_adapted_0) {
     return true;
@@ -497,12 +507,16 @@ function $no_info() {
   return {$: "Info", "high": false, "very": false, "rel": {$: "Rel", "dca": false, "high": false, "tied": false}, "und": {$: "Rel", "dca": false, "high": false, "tied": false}, "unfair": false, "loss": false};
 }
 
-function $info_from(_high_0, _very_0, _rel_0, _und_0, _rebut_0) {
-  return {$: "Info", "high": _high_0, "very": _very_0, "rel": _rel_0, "und": _und_0, "unfair": $$unfair(_und_0), "loss": $$loss($$unfair(_und_0), _rebut_0, $$dca_of(_und_0))};
+function $not_rebutted(_unfair_rebut_0, _und_0) {
+  return $Bool_and($$unfair(_und_0), $$Bool_not(_unfair_rebut_0));
 }
 
-function $info_of(_high_0, _very_0, _rel_0, _d_dca_0, _d_high_0, _d_tied_0, _rebut_0) {
-  return $info_from(_high_0, _very_0, _rel_0, $$undisclosed(_rel_0, _d_dca_0, _d_high_0, _d_tied_0), _rebut_0);
+function $info_from(_high_0, _very_0, _rel_0, _und_0, _unfair_rebut_0, _rebut_0) {
+  return {$: "Info", "high": _high_0, "very": _very_0, "rel": _rel_0, "und": _und_0, "unfair": $$not_rebutted(_unfair_rebut_0, _und_0), "loss": $$loss($$not_rebutted(_unfair_rebut_0, _und_0), _rebut_0, $$dca_of(_und_0))};
+}
+
+function $info_of(_high_0, _very_0, _rel_0, _d_dca_0, _d_high_0, _d_tied_0, _unfair_rebut_0, _rebut_0) {
+  return $info_from(_high_0, _very_0, _rel_0, $$undisclosed(_rel_0, _d_dca_0, _d_high_0, _d_tied_0), _unfair_rebut_0, _rebut_0);
 }
 
 function $repayment(_every_0, _und_0, _very_0) {
@@ -511,18 +525,6 @@ function $repayment(_every_0, _und_0, _very_0) {
   const _tied_0 = _und_0["tied"];
   const _x_0 = $$Bool_and(_high_0, $$Bool_and(_very_0, (_tied_0 || _dca_0)));
   return (_every_0 || _x_0);
-}
-
-function $remedy_from(_r_0) {
-  if (_r_0) {
-    return {$: "CommissionRepayment"};
-  } else {
-    return {$: "Hybrid"};
-  }
-}
-
-function $remedy(_every_0, _und_0, _very_0) {
-  return $remedy_from($$repayment(_every_0, _und_0, _very_0));
 }
 
 function $rep(_n_0, _v_0, _rest_0) {
@@ -597,19 +599,6 @@ function $segment(_rate_0, _days_0, _leap_0) {
   const _x_0 = nat_chk(_rate_0 * _days_0);
   const _x_1 = $$factor(_leap_0);
   return nat_chk(_x_0 * _x_1);
-}
-
-function $span(_steps_0, _y_0, _os_0, _oe_0) {
-  if (_steps_0 == 0) {
-    return (_oe_0 < _os_0 ? 0 : _oe_0 - _os_0);
-  } else {
-    const _k_0 = (_steps_0 - 1);
-    const _x_0 = $$year_length($$leap(_y_0));
-    const _x_1 = (_x_0 < _os_0 ? 0 : _x_0 - _os_0);
-    const _x_2 = nat_chk(_x_1 + 1);
-    const _x_3 = $$span(_k_0, nat_chk(_y_0 + 1), 1, _oe_0);
-    return nat_chk(_x_2 + _x_3);
-  }
 }
 
 function $walk(_steps_0, _tbl_0, _y_0, _os_0, _oe_0) {
@@ -1011,25 +1000,29 @@ function $hybrid(_cf_0, _minimal_0, _mo_0, _scope_0, _year_0, _dca_0, _apr_0, _p
   }
 }
 
-function $nc_from(_no_comm_0, _over_0) {
-  if (_no_comm_0) {
-    return {$: "NcNoCommission"};
+function $nc_from(_not_reg_0, _no_comm_0, _over_0) {
+  if (_not_reg_0) {
+    return {$: "NcNotRegulated"};
   } else {
-    if (_over_0) {
-      return {$: "NcAboveLimit"};
+    if (_no_comm_0) {
+      return {$: "NcNoCommission"};
     } else {
-      return {$: "NcNone"};
+      if (_over_0) {
+        return {$: "NcAboveLimit"};
+      } else {
+        return {$: "NcNone"};
+      }
     }
   }
 }
 
-function $nc_of(_scope_0, _no_comm_0, _over_0) {
+function $nc_of(_scope_0, _not_reg_0, _no_comm_0, _over_0) {
   if (_scope_0.$ === "Outside") {
     return {$: "NcOutside"};
   } else if (_scope_0.$ === "Conred5") {
-    return $nc_from(_no_comm_0, _over_0);
+    return $nc_from(_not_reg_0, _no_comm_0, _over_0);
   } else {
-    return $nc_from(_no_comm_0, _over_0);
+    return $nc_from(_not_reg_0, _no_comm_0, _over_0);
   }
 }
 
@@ -1109,6 +1102,8 @@ function $after_b(_scope_0, _nc_0, _liabq_0, _redq_0, _info_0, _crr_0, _c_0, _hy
     return {$: "Ans", "scope": _scope_0, "scase": false, "nc": {$: "NcNoCommission"}, "info": $$no_info(), "remedy": {$: "NoRemedy"}, "c": {$: "Nope"}, "hy": {$: "HyNone"}, "res": {$: "Pay", "pence": 0}};
   } else if (_nc_0.$ === "NcAboveLimit") {
     return {$: "Ans", "scope": _scope_0, "scase": false, "nc": {$: "NcAboveLimit"}, "info": $$no_info(), "remedy": {$: "NoRemedy"}, "c": {$: "Nope"}, "hy": {$: "HyNone"}, "res": {$: "Pay", "pence": 0}};
+  } else if (_nc_0.$ === "NcNotRegulated") {
+    return {$: "Ans", "scope": _scope_0, "scase": false, "nc": {$: "NcNotRegulated"}, "info": $$no_info(), "remedy": {$: "NoRemedy"}, "c": {$: "Nope"}, "hy": {$: "HyNone"}, "res": {$: "Pay", "pence": 0}};
   } else {
     return $after_c(_scope_0, _liabq_0, _redq_0, _info_0, _crr_0, _c_0, _hy_0);
   }
@@ -1155,8 +1150,8 @@ function $assess_info(_cf_0, _scope_0, _agree_0, _first_0, _n_0, _credit_0, _tcc
   return $assess_figures(_cf_0, _scope_0, _agree_0, _first_0, _n_0, _credit_0, _tcc_0, _comm_0, _apr_0, _dca_0, _paid_0, _redr_0, _s1q_0, _liabq_0, _redq_0, _by_year_0, _eight_0, _nc_0, {$: "Info", "high": _high_0, "very": _very_0, "rel": _rel_0, "und": _und_0, "unfair": _unfair_0, "loss": _loss_0}, $$crr_flag(_scope_0, $$year_of(_agree_0), _apr_0, _every_0, _und_0, _very_0));
 }
 
-function $assess_with(_cf_0, _scope_0, _agree_0, _first_0, _n_0, _credit_0, _tcc_0, _comm_0, _apr_0, _dca_0, _tied_0, _exc_0, _adapted_0, _d_dca_0, _d_high_0, _d_tied_0, _rebut_0, _paid_0, _redr_0, _s1q_0, _liabq_0, _redq_0, _high55_0, _every_0, _by_year_0, _eight_0) {
-  return $assess_info(_cf_0, _scope_0, _agree_0, _first_0, _n_0, _credit_0, _tcc_0, _comm_0, _apr_0, _dca_0, _paid_0, _redr_0, _s1q_0, _liabq_0, _redq_0, _every_0, _by_year_0, _eight_0, $$nc_of(_scope_0, $$Nat_is_eq(_comm_0, 0), $$Bool_not($$credit_ok(_adapted_0, $$cap_of(_scope_0, _agree_0), _credit_0))), $$info_of($$high(_high55_0, _comm_0, _tcc_0, _credit_0), $$very_high(_comm_0, _tcc_0, _credit_0), $$relevant($$excluded(_scope_0, _comm_0, _apr_0), $$high(_high55_0, _comm_0, _tcc_0, _credit_0), _dca_0, _tied_0, _exc_0), _d_dca_0, _d_high_0, _d_tied_0, _rebut_0));
+function $assess_with(_cf_0, _scope_0, _agree_0, _first_0, _n_0, _credit_0, _tcc_0, _comm_0, _apr_0, _dca_0, _tied_0, _exc_0, _adapted_0, _d_dca_0, _d_high_0, _d_tied_0, _unfair_rebut_0, _rebut_0, _paid_0, _redr_0, _s1q_0, _liabq_0, _redq_0, _high55_0, _every_0, _by_year_0, _eight_0) {
+  return $assess_info(_cf_0, _scope_0, _agree_0, _first_0, _n_0, _credit_0, _tcc_0, _comm_0, _apr_0, _dca_0, _paid_0, _redr_0, _s1q_0, _liabq_0, _redq_0, _every_0, _by_year_0, _eight_0, $$nc_of(_scope_0, $$not_regulated(_scope_0, _agree_0, _credit_0), $$Nat_is_eq(_comm_0, 0), $$Bool_not($$credit_ok(_adapted_0, $$cap_of(_scope_0, _agree_0), _credit_0))), $$info_of($$high(_high55_0, _comm_0, _tcc_0, _credit_0), $$very_high(_comm_0, _tcc_0, _credit_0), $$relevant($$excluded(_scope_0, _comm_0, _apr_0), $$high(_high55_0, _comm_0, _tcc_0, _credit_0), _dca_0, _tied_0, _exc_0), _d_dca_0, _d_high_0, _d_tied_0, _unfair_rebut_0, _rebut_0));
 }
 
 function $assess_cf(_cf_0, _facts_0, _rd_0) {
@@ -1174,6 +1169,7 @@ function $assess_cf(_cf_0, _facts_0, _rd_0) {
   const _d_dca_0 = _facts_0["d_dca"];
   const _d_high_0 = _facts_0["d_high"];
   const _d_tied_0 = _facts_0["d_tied"];
+  const _unfair_rebut_0 = _facts_0["unfair_rebut"];
   const _rebut_0 = _facts_0["rebut"];
   const _paid_0 = _facts_0["paid"];
   const _redr_0 = _facts_0["redress"];
@@ -1184,7 +1180,7 @@ function $assess_cf(_cf_0, _facts_0, _rd_0) {
   const _every_0 = _rd_0["every"];
   const _by_year_0 = _rd_0["by_year"];
   const _eight_0 = _rd_0["eight"];
-  return $assess_with(_cf_0, $$scheme(_agree_0), _agree_0, _first_0, _n_0, _credit_0, _tcc_0, _comm_0, _apr_0, _dca_0, _tied_0, _exc_0, _adapted_0, _d_dca_0, _d_high_0, _d_tied_0, _rebut_0, _paid_0, _redr_0, _s1q_0, _liabq_0, _redq_0, _high55_0, _every_0, _by_year_0, _eight_0);
+  return $assess_with(_cf_0, $$scheme(_agree_0), _agree_0, _first_0, _n_0, _credit_0, _tcc_0, _comm_0, _apr_0, _dca_0, _tied_0, _exc_0, _adapted_0, _d_dca_0, _d_high_0, _d_tied_0, _unfair_rebut_0, _rebut_0, _paid_0, _redr_0, _s1q_0, _liabq_0, _redq_0, _high55_0, _every_0, _by_year_0, _eight_0);
 }
 
 function $assess(_facts_0, _rd_0) {
@@ -1263,21 +1259,20 @@ const $$pounds_up = $pounds_up;
 const $$cap6 = $cap6;
 const $$cap5 = $cap5;
 const $$thousands = $thousands;
-const $$p5 = $p5;
 const $$Nat_is_le = $Nat_is_le;
+const $$p5 = $p5;
 const $$de_minimis = $de_minimis;
 const $$dca_candidate = $dca_candidate;
 const $$unfair = $unfair;
+const $$not_rebutted = $not_rebutted;
 const $$dca_of = $dca_of;
 const $$loss = $loss;
 const $$undisclosed = $undisclosed;
-const $$repayment = $repayment;
 const $$rep = $rep;
 const $$tail = $tail;
 const $$factor = $factor;
-const $$year_length = $year_length;
-const $$span = $span;
 const $$head = $head;
+const $$year_length = $year_length;
 const $$segment = $segment;
 const $$walk = $walk;
 const $$skip = $skip;
@@ -1314,6 +1309,7 @@ const $$cap3_of = $cap3_of;
 const $$hybrid = $hybrid;
 const $$table = $table;
 const $$crr_flag = $crr_flag;
+const $$not_regulated = $not_regulated;
 const $$cap_of = $cap_of;
 const $$credit_ok = $credit_ok;
 const $$nc_of = $nc_of;
@@ -1348,6 +1344,7 @@ const $$cfg = $cfg;export default {
   "cap6_from": run_lib((a0,a1) => run_loop($cap6_from(a0,a1)), 2),
   "cap_value": run_lib((a0) => run_loop($cap_value(a0)), 1),
   "cap_of": run_lib((a0,a1) => run_loop($cap_of(a0,a1)), 2),
+  "not_regulated": run_lib((a0,a1,a2) => run_loop($not_regulated(a0,a1,nat_in(a2))), 3),
   "credit_ok": run_lib((a0,a1,a2) => run_loop($credit_ok(a0,a1,nat_in(a2))), 3),
   "p5": run_lib((a0,a1) => run_loop($p5(a0,nat_in(a1))), 2),
   "minimal": run_lib((a0,a1,a2) => run_loop($minimal(a0,nat_in(a1),nat_in(a2))), 3),
@@ -1362,11 +1359,10 @@ const $$cfg = $cfg;export default {
   "loss": run_lib((a0,a1,a2) => run_loop($loss(a0,a1,a2)), 3),
   "dca_of": run_lib((a0) => run_loop($dca_of(a0)), 1),
   "no_info": run_lib(() => run_loop($no_info()), 0),
-  "info_from": run_lib((a0,a1,a2,a3,a4) => run_loop($info_from(a0,a1,a2,a3,a4)), 5),
-  "info_of": run_lib((a0,a1,a2,a3,a4,a5,a6) => run_loop($info_of(a0,a1,a2,a3,a4,a5,a6)), 7),
+  "not_rebutted": run_lib((a0,a1) => run_loop($not_rebutted(a0,a1)), 2),
+  "info_from": run_lib((a0,a1,a2,a3,a4,a5) => run_loop($info_from(a0,a1,a2,a3,a4,a5)), 6),
+  "info_of": run_lib((a0,a1,a2,a3,a4,a5,a6,a7) => run_loop($info_of(a0,a1,a2,a3,a4,a5,a6,a7)), 8),
   "repayment": run_lib((a0,a1,a2) => run_loop($repayment(a0,a1,a2)), 3),
-  "remedy_from": run_lib((a0) => run_loop($remedy_from(a0)), 1),
-  "remedy": run_lib((a0,a1,a2) => run_loop($remedy(a0,a1,a2)), 3),
   "rep": run_lib((a0,a1,a2) => run_loop($rep(nat_in(a0),nat_in(a1),a2)), 3),
   "rates": run_lib(() => run_loop($rates()), 0),
   "rates_eight": run_lib(() => run_loop($rates_eight()), 0),
@@ -1376,7 +1372,6 @@ const $$cfg = $cfg;export default {
   "skip": run_lib((a0,a1) => run_loop($skip(nat_in(a0),a1)), 2),
   "factor": run_lib((a0) => run_loop($factor(a0)), 1),
   "segment": run_lib((a0,a1,a2) => run_loop($segment(nat_in(a0),nat_in(a1),a2)), 3),
-  "span": run_lib((a0,a1,a2,a3) => run_loop($span(nat_in(a0),nat_in(a1),nat_in(a2),nat_in(a3))), 4),
   "walk": run_lib((a0,a1,a2,a3,a4) => run_loop($walk(nat_in(a0),a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
   "between_dates": run_lib((a0,a1,a2) => run_loop($between_dates(a0,a1,a2)), 3),
   "between_if": run_lib((a0,a1,a2,a3) => run_loop($between_if(a0,a1,a2,a3)), 4),
@@ -1421,8 +1416,8 @@ const $$cfg = $cfg;export default {
   "figures_from": run_lib((a0,a1,a2,a3,a4,a5) => run_loop($figures_from(nat_in(a0),nat_in(a1),nat_in(a2),nat_in(a3),nat_in(a4),a5)), 6),
   "figures": run_lib((a0,a1,a2,a3,a4,a5,a6,a7) => run_loop($figures(a0,nat_in(a1),nat_in(a2),nat_in(a3),nat_in(a4),nat_in(a5),nat_in(a6),a7)), 8),
   "hybrid": run_lib((a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11) => run_loop($hybrid(a0,a1,a2,a3,nat_in(a4),a5,nat_in(a6),nat_in(a7),nat_in(a8),nat_in(a9),nat_in(a10),a11)), 12),
-  "nc_from": run_lib((a0,a1) => run_loop($nc_from(a0,a1)), 2),
-  "nc_of": run_lib((a0,a1,a2) => run_loop($nc_of(a0,a1,a2)), 3),
+  "nc_from": run_lib((a0,a1,a2) => run_loop($nc_from(a0,a1,a2)), 3),
+  "nc_of": run_lib((a0,a1,a2,a3) => run_loop($nc_of(a0,a1,a2,a3)), 4),
   "fig_of": run_lib((a0) => run_loop($fig_of(a0)), 1),
   "res_of": run_lib((a0) => run_loop($res_of(a0)), 1),
   "hy_result": run_lib((a0) => run_loop($hy_result(a0)), 1),
@@ -1437,7 +1432,7 @@ const $$cfg = $cfg;export default {
   "assess_final": run_lib((a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20) => run_loop($assess_final(a0,a1,a2,a3,nat_in(a4),nat_in(a5),nat_in(a6),nat_in(a7),nat_in(a8),a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,nat_in(a20))), 21),
   "assess_figures": run_lib((a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19) => run_loop($assess_figures(a0,a1,a2,a3,nat_in(a4),nat_in(a5),nat_in(a6),nat_in(a7),nat_in(a8),a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19)), 20),
   "assess_info": run_lib((a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19) => run_loop($assess_info(a0,a1,a2,a3,nat_in(a4),nat_in(a5),nat_in(a6),nat_in(a7),nat_in(a8),a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19)), 20),
-  "assess_with": run_lib((a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23,a24,a25) => run_loop($assess_with(a0,a1,a2,a3,nat_in(a4),nat_in(a5),nat_in(a6),nat_in(a7),nat_in(a8),a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23,a24,a25)), 26),
+  "assess_with": run_lib((a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23,a24,a25,a26) => run_loop($assess_with(a0,a1,a2,a3,nat_in(a4),nat_in(a5),nat_in(a6),nat_in(a7),nat_in(a8),a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23,a24,a25,a26)), 27),
   "assess_cf": run_lib((a0,a1,a2) => run_loop($assess_cf(a0,a1,a2)), 3),
   "assess": run_lib((a0,a1) => run_loop($assess(a0,a1)), 2),
 };

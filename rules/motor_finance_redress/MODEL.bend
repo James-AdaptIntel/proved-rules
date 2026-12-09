@@ -4,9 +4,11 @@
 # have, is an unfair relationship causing loss presumed, which remedy applies, and what is
 # the redress in pence on a given redress date?
 #
-# The rules are the FCA's Motor Finance Commission Consumer Redress Scheme (CONRED 5) and
-# Motor Finance Commission Consumer Redress Scheme (Pre-2014 Agreements) (CONRED 6)
-# Instruments 2026 (FCA 2026/19 and 2026/20), and Technical Annex 1 to PS26/3 (Table 11).
+# The rules are the FCA's Motor Finance Commission Consumer Redress Scheme (2014-2024)
+# Instrument 2026 (FCA 2026/19, CONRED 5) and Motor Finance Commission Consumer Redress Scheme
+# (2007-2014) Instrument 2026 (FCA 2026/20, CONRED 6), and Technical Annex 1 to PS26/3 (Table 11).
+# A CONRED 6 agreement made before 6 April 2008 with credit over 25 thousand pounds is not a
+# regulated agreement, so not a motor finance agreement (Note to the table in 6.1.18R).
 # The Upper Tribunal's direction of 1 July 2026 suspends the calculation rules until it
 # decides four challenges (hearing 16 February to 3 March 2027). This model computes what
 # the rules as made give, and what they give under each reading a challenge asks for
@@ -322,6 +324,18 @@ def cap_of(scope: Scheme, +d: Date) -> Cap:
     case Conred6{}:
       cap6_from(earlier(d, Date{2008n, 4n, 6n}), d)
 
+# Before 6 April 2008 a CONRED 6 agreement for credit over 25 thousand pounds was not a regulated
+# agreement, so not a motor finance agreement at all (the note to the table in 6.1.18R): an
+# adapted vehicle cannot rescue it.
+def not_regulated(scope: Scheme, d: Date, credit: Nat) -> Bool:
+  match scope:
+    case Outside{}:
+      False{}
+    case Conred5{}:
+      False{}
+    case Conred6{}:
+      Bool.and(earlier(d, Date{2008n, 4n, 6n}), Bool.not(Nat.is_le(thousands(credit), 25n)))
+
 def credit_ok(adapted: Bool, cap: Cap, credit: Nat) -> Bool:
   match adapted:
     case True{}:
@@ -414,14 +428,17 @@ type Info is Data:
 def no_info() -> Info:
   Info{False{}, False{}, Rel{False{}, False{}, False{}}, Rel{False{}, False{}, False{}}, False{}, False{}}
 
-def info_from(high: Bool, very: Bool, rel: Rel, +und: Rel, rebut: Bool) -> Info:
-  Info{high, very, rel, und, unfair(und), loss(unfair(und), rebut, dca_of(und))}
+def not_rebutted(unfair_rebut: Bool, und: Rel) -> Bool:
+  Bool.and(unfair(und), Bool.not(unfair_rebut))
+
+def info_from(high: Bool, very: Bool, rel: Rel, +und: Rel, +unfair_rebut: Bool, rebut: Bool) -> Info:
+  Info{high, very, rel, und, not_rebutted(unfair_rebut, und), loss(not_rebutted(unfair_rebut, und), rebut, dca_of(und))}
 
 # The remedy, 5.4.3R
 # ------------------
 
-def info_of(high: Bool, very: Bool, +rel: Rel, d_dca: Bool, d_high: Bool, d_tied: Bool, rebut: Bool) -> Info:
-  info_from(high, very, rel, undisclosed(rel, d_dca, d_high, d_tied), rebut)
+def info_of(high: Bool, very: Bool, +rel: Rel, d_dca: Bool, d_high: Bool, d_tied: Bool, unfair_rebut: Bool, rebut: Bool) -> Info:
+  info_from(high, very, rel, undisclosed(rel, d_dca, d_high, d_tied), unfair_rebut, rebut)
 
 type Remedy is Data:
   NoRemedy{}
@@ -433,18 +450,8 @@ def repayment(every: Bool, und: Rel, very: Bool) -> Bool:
     case Rel{dca, high, tied}:
       Bool.or(every, Bool.and(high, Bool.and(very, Bool.or(tied, dca))))
 
-def remedy_from(r: Bool) -> Remedy:
-  match r:
-    case True{}:
-      CommissionRepayment{}
-    case False{}:
-      Hybrid{}
-
 # Compensatory interest, 5.4.34R and 5.4.35R
 # ------------------------------------------
-
-def remedy(every: Bool, und: Rel, very: Bool) -> Remedy:
-  remedy_from(repayment(every, und, very))
 
 def rep(n: Nat, +v: Nat, rest: +List<Nat>) -> +List<Nat>:
   match n:
@@ -496,13 +503,6 @@ def factor(leap: Bool) -> Nat:
 
 def segment(rate: Nat, days: Nat, leap: Bool) -> Nat:
   Nat.mul(Nat.mul(rate, days), factor(leap))
-
-def span(steps: Nat, +y: Nat, +os: Nat, +oe: Nat) -> Nat:
-  match steps:
-    case 0n:
-      Nat.sub(oe, os)
-    case 1n+k:
-      Nat.add(Nat.add(Nat.sub(year_length(leap(y)), os), 1n), span(k, 1n+y, 1n, oe))
 
 def walk(steps: Nat, +tbl: +List<Nat>, +y: Nat, +os: Nat, +oe: Nat) -> Nat:
   match steps:
@@ -811,29 +811,34 @@ type Nc is Data:
   NcOutside{}
   NcNoCommission{}
   NcAboveLimit{}
+  NcNotRegulated{}
 
 type Ans is Data:
   Ans{scope: Scheme, scase: Bool, nc: Nc, info: Info, remedy: Remedy, c: Opt, hy: Hy, res: Res}
 
-def nc_from(no_comm: Bool, over: Bool) -> Nc:
-  match no_comm:
+def nc_from(not_reg: Bool, no_comm: Bool, over: Bool) -> Nc:
+  match not_reg:
     case True{}:
-      NcNoCommission{}
+      NcNotRegulated{}
     case False{}:
-      match over:
+      match no_comm:
         case True{}:
-          NcAboveLimit{}
+          NcNoCommission{}
         case False{}:
-          NcNone{}
+          match over:
+            case True{}:
+              NcAboveLimit{}
+            case False{}:
+              NcNone{}
 
-def nc_of(scope: Scheme, no_comm: Bool, over: Bool) -> Nc:
+def nc_of(scope: Scheme, not_reg: Bool, no_comm: Bool, over: Bool) -> Nc:
   match scope:
     case Outside{}:
       NcOutside{}
     case Conred5{}:
-      nc_from(no_comm, over)
+      nc_from(not_reg, no_comm, over)
     case Conred6{}:
-      nc_from(no_comm, over)
+      nc_from(not_reg, no_comm, over)
 
 def fig_of(hy: Hy) -> Nat:
   match hy:
@@ -903,6 +908,8 @@ def after_b(+scope: Scheme, +nc: Nc, liabq: Bool, redq: Bool, info: Info, crr: B
       Ans{scope, False{}, nc, no_info(), NoRemedy{}, Nope{}, HyNone{}, Pay{0n}}
     case NcAboveLimit{}:
       Ans{scope, False{}, nc, no_info(), NoRemedy{}, Nope{}, HyNone{}, Pay{0n}}
+    case NcNotRegulated{}:
+      Ans{scope, False{}, nc, no_info(), NoRemedy{}, Nope{}, HyNone{}, Pay{0n}}
     case NcNone{}:
       after_c(scope, liabq, redq, info, crr, c, hy)
 
@@ -920,7 +927,7 @@ def core(+scope: Scheme, +nc: Nc, s1q: Bool, liabq: Bool, redq: Bool, +info: Inf
       after_b(scope, nc, liabq, redq, info, crr, c, hy)
 
 type Facts is Data:
-  Facts{agree: Date, first: Date, n: Nat, credit: Nat, tcc: Nat, comm: Nat, apr: Nat, dca: Dca, tied: Bool, exc: Bool, adapted: Bool, d_dca: Bool, d_high: Bool, d_tied: Bool, rebut: Bool, paid: Opt, redress: Date}
+  Facts{agree: Date, first: Date, n: Nat, credit: Nat, tcc: Nat, comm: Nat, apr: Nat, dca: Dca, tied: Bool, exc: Bool, adapted: Bool, d_dca: Bool, d_high: Bool, d_tied: Bool, unfair_rebut: Bool, rebut: Bool, paid: Opt, redress: Date}
 
 type Readings is Data:
   Readings{s1q: Bool, liabq: Bool, redq: Bool, high55: Bool, every: Bool, by_year: Bool, eight: Bool}
@@ -945,17 +952,17 @@ def assess_info(+cf: Cfg, +scope: Scheme, +agree: Date, first: Date, +n: Nat, +c
     case Info{high, +very, rel, +und, unfair, loss}:
       assess_figures(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, paid, redr, s1q, liabq, redq, by_year, eight, nc, Info{high, very, rel, und, unfair, loss}, crr_flag(scope, year_of(agree), apr, every, und, very))
 
-def assess_with(+cf: Cfg, +scope: Scheme, +agree: Date, first: Date, +n: Nat, +credit: Nat, +tcc: Nat, +comm: Nat, +apr: Nat, +dca: Dca, tied: Bool, exc: Bool, adapted: Bool, d_dca: Bool, d_high: Bool, d_tied: Bool, rebut: Bool, paid: Opt, +redr: Date, s1q: Bool, liabq: Bool, redq: Bool, +high55: Bool, every: Bool, by_year: Bool, +eight: Bool) -> Ans:
+def assess_with(+cf: Cfg, +scope: Scheme, +agree: Date, first: Date, +n: Nat, +credit: Nat, +tcc: Nat, +comm: Nat, +apr: Nat, +dca: Dca, tied: Bool, exc: Bool, +adapted: Bool, d_dca: Bool, d_high: Bool, d_tied: Bool, unfair_rebut: Bool, rebut: Bool, paid: Opt, +redr: Date, s1q: Bool, liabq: Bool, redq: Bool, +high55: Bool, every: Bool, by_year: Bool, +eight: Bool) -> Ans:
   assess_info(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, paid, redr, s1q, liabq, redq, every, by_year, eight,
-    nc_of(scope, Nat.is_eq(comm, 0n), Bool.not(credit_ok(adapted, cap_of(scope, agree), credit))),
-    info_of(high(high55, comm, tcc, credit), very_high(comm, tcc, credit), relevant(excluded(scope, comm, apr), high(high55, comm, tcc, credit), dca, tied, exc), d_dca, d_high, d_tied, rebut))
+    nc_of(scope, not_regulated(scope, agree, credit), Nat.is_eq(comm, 0n), Bool.not(credit_ok(adapted, cap_of(scope, agree), credit))),
+    info_of(high(high55, comm, tcc, credit), very_high(comm, tcc, credit), relevant(excluded(scope, comm, apr), high(high55, comm, tcc, credit), dca, tied, exc), d_dca, d_high, d_tied, unfair_rebut, rebut))
 
 def assess_cf(+cf: Cfg, facts: Facts, rd: Readings) -> Ans:
   match facts:
-    case Facts{+agree, +first, +n, +credit, +tcc, +comm, +apr, +dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, +paid, +redr}:
+    case Facts{+agree, +first, +n, +credit, +tcc, +comm, +apr, +dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, +paid, +redr}:
       match rd:
         case Readings{s1q, liabq, redq, +high55, every, +by_year, +eight}:
-          assess_with(cf, scheme(agree), agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight)
+          assess_with(cf, scheme(agree), agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight)
 
 def assess(facts: Facts, rd: Readings) -> Ans:
   assess_cf(cfg(), facts, rd)

@@ -764,13 +764,49 @@
       }
     },
     {
-      "name": "A CONRED 6 agreement before 6 April 2008, above the 2008 limit",
-      "source": "FCA Handbook, CONRED 6 (FCA 2026/20), 6.1.18R",
-      "working": "The table gives no limit before 6 April 2008. Credit of £40,000 is in.",
+      "name": "A £40,000 CONRED 6 agreement in January 2008: not regulated",
+      "source": "FCA Handbook, CONRED 6 (FCA 2026/20), 6.1.18R, Note to the table",
+      "working": "The table gives no limit before 6 April 2008, but the Note to the table in CONRED 6.1.18R says an agreement made before 6 April 2008 with credit over £25,000 was not regulated, so it is not a motor finance agreement. Credit of £40,000 on 15 January 2008: not a scheme case, £0.",
       "agreement_date": "2008-01-15",
       "first_payment_date": "2008-02-15",
       "total_amount_of_credit_pence": 4000000,
       "total_charge_for_credit_pence": 900000,
+      "commission_pence": 200000,
+      "apr_basis_points": 1190,
+      "discretionary_commission": {
+        "rate_basis_points": 690,
+        "lowest_rate_basis_points": 290
+      },
+      "expect": {
+        "scheme": "CONRED 6",
+        "scheme_case": false,
+        "not_a_scheme_case_because": "not_a_regulated_agreement",
+        "high_commission": false,
+        "very_high_commission": false,
+        "relevant_arrangements": [],
+        "undisclosed_arrangements": [],
+        "unfair_relationship": false,
+        "loss": false,
+        "remedy": null,
+        "commission_repayment_pence": null,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": null,
+        "market_adjusted_payment_pence": null,
+        "apr_adjustment_pence": null,
+        "hybrid_formula_pence": null,
+        "caps": null,
+        "redress_pence": 0,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "Exactly £25,000 on 5 April 2008",
+      "source": "FCA Handbook, CONRED 6 (FCA 2026/20), 6.1.18R, Note to the table",
+      "working": "Credit of £25,000, the day before the table's limits start: not over £25,000, so the agreement was regulated and is in.",
+      "agreement_date": "2008-04-05",
+      "first_payment_date": "2008-05-05",
+      "total_amount_of_credit_pence": 2500000,
+      "total_charge_for_credit_pence": 600000,
       "commission_pence": 200000,
       "apr_basis_points": 1190,
       "discretionary_commission": {
@@ -792,18 +828,207 @@
         "unfair_relationship": true,
         "loss": true,
         "remedy": "hybrid",
-        "commission_repayment_pence": 341626,
+        "commission_repayment_pence": 339112,
         "minimal_cost_of_credit": false,
-        "monthly_payment_pence": 105139,
-        "market_adjusted_payment_pence": 100304,
-        "apr_adjustment_pence": 376899,
-        "hybrid_formula_pence": 359263,
+        "monthly_payment_pence": 65712,
+        "market_adjusted_payment_pence": 62690,
+        "apr_adjustment_pence": 234427,
+        "hybrid_formula_pence": 286770,
         "caps": {
-          "adjusted_commission_plus_interest_pence": 307463,
-          "adjusted_realised_cost_of_credit_pence": 887252,
+          "adjusted_commission_plus_interest_pence": 305201,
+          "adjusted_realised_cost_of_credit_pence": 551858,
           "total_realised_cost_of_credit_pence": null
         },
-        "redress_pence": 307463,
+        "redress_pence": 286770,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "£25,000.01 on 5 April 2008",
+      "source": "FCA Handbook, CONRED 6 (FCA 2026/20), 6.1.18R, Note to the table",
+      "working": "One penny over £25,000 before 6 April 2008: not regulated, so not a scheme case, £0.",
+      "agreement_date": "2008-04-05",
+      "first_payment_date": "2008-05-05",
+      "total_amount_of_credit_pence": 2500001,
+      "total_charge_for_credit_pence": 600000,
+      "commission_pence": 200000,
+      "apr_basis_points": 1190,
+      "discretionary_commission": {
+        "rate_basis_points": 690,
+        "lowest_rate_basis_points": 290
+      },
+      "expect": {
+        "scheme": "CONRED 6",
+        "scheme_case": false,
+        "not_a_scheme_case_because": "not_a_regulated_agreement",
+        "high_commission": false,
+        "very_high_commission": false,
+        "relevant_arrangements": [],
+        "undisclosed_arrangements": [],
+        "unfair_relationship": false,
+        "loss": false,
+        "remedy": null,
+        "commission_repayment_pence": null,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": null,
+        "market_adjusted_payment_pence": null,
+        "apr_adjustment_pence": null,
+        "hybrid_formula_pence": null,
+        "caps": null,
+        "redress_pence": 0,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "£25,000.01 on 5 April 2008, an adapted vehicle",
+      "source": "FCA Handbook, CONRED 6 (FCA 2026/20), 6.1.17R(2) and 6.1.18R, Note to the table",
+      "working": "An adapted vehicle lifts only the table's limit, which starts on 6 April 2008. Before then the agreement was not regulated whatever the vehicle: not a scheme case, £0.",
+      "agreement_date": "2008-04-05",
+      "first_payment_date": "2008-05-05",
+      "total_amount_of_credit_pence": 2500001,
+      "total_charge_for_credit_pence": 600000,
+      "commission_pence": 200000,
+      "apr_basis_points": 1190,
+      "adapted_vehicle": true,
+      "discretionary_commission": {
+        "rate_basis_points": 690,
+        "lowest_rate_basis_points": 290
+      },
+      "expect": {
+        "scheme": "CONRED 6",
+        "scheme_case": false,
+        "not_a_scheme_case_because": "not_a_regulated_agreement",
+        "high_commission": false,
+        "very_high_commission": false,
+        "relevant_arrangements": [],
+        "undisclosed_arrangements": [],
+        "unfair_relationship": false,
+        "loss": false,
+        "remedy": null,
+        "commission_repayment_pence": null,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": null,
+        "market_adjusted_payment_pence": null,
+        "apr_adjustment_pence": null,
+        "hybrid_formula_pence": null,
+        "caps": null,
+        "redress_pence": 0,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "£30,000 on 6 April 2008",
+      "source": "FCA Handbook, CONRED 6 (FCA 2026/20), 6.1.18R",
+      "working": "From 6 April 2008 the table's limit applies, and for 2008 it is £38,000: £30,000 is in.",
+      "agreement_date": "2008-04-06",
+      "first_payment_date": "2008-05-06",
+      "total_amount_of_credit_pence": 3000000,
+      "total_charge_for_credit_pence": 700000,
+      "commission_pence": 200000,
+      "apr_basis_points": 1190,
+      "discretionary_commission": {
+        "rate_basis_points": 690,
+        "lowest_rate_basis_points": 290
+      },
+      "expect": {
+        "scheme": "CONRED 6",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": false,
+        "very_high_commission": false,
+        "relevant_arrangements": [
+          "discretionary_commission"
+        ],
+        "undisclosed_arrangements": [
+          "discretionary_commission"
+        ],
+        "unfair_relationship": true,
+        "loss": true,
+        "remedy": "hybrid",
+        "commission_repayment_pence": 339081,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": 78854,
+        "market_adjusted_payment_pence": 75228,
+        "apr_adjustment_pence": 281265,
+        "hybrid_formula_pence": 310173,
+        "caps": {
+          "adjusted_commission_plus_interest_pence": 305173,
+          "adjusted_realised_cost_of_credit_pence": 662128,
+          "total_realised_cost_of_credit_pence": null
+        },
+        "redress_pence": 305173,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "An undisclosed discretionary arrangement, with the unfairness rebuttal shown",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.3.14R(1) and 5.3.20R(2)",
+      "working": "As the first case, but the lender shows on evidence that the consumer could reasonably have known about or foreseen the arrangement, so the presumption of an unfair relationship is rebutted. No unfair relationship, no loss, £0. The arrangement is still listed as not disclosed.",
+      "unfairness_rebuttal_shown": true,
+      "discretionary_commission": {
+        "rate_basis_points": 690,
+        "lowest_rate_basis_points": 290
+      },
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": false,
+        "very_high_commission": false,
+        "relevant_arrangements": [
+          "discretionary_commission"
+        ],
+        "undisclosed_arrangements": [
+          "discretionary_commission"
+        ],
+        "unfair_relationship": false,
+        "loss": false,
+        "remedy": null,
+        "commission_repayment_pence": null,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": null,
+        "market_adjusted_payment_pence": null,
+        "apr_adjustment_pence": null,
+        "hybrid_formula_pence": null,
+        "caps": null,
+        "redress_pence": 0,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "A tie and a high commission, both undisclosed, with the unfairness rebuttal shown",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.3.14R and 5.3.15R",
+      "working": "Commission of £2,400 is 57% of the £4,200 charge for credit and 24% of the £10,000 credit: high and very high, and the tie counts too, neither disclosed. The input means the rebuttal applies to each undisclosed arrangement (5.3.15R), so the presumption is rebutted for both: no unfair relationship, £0, with both still listed as not disclosed.",
+      "commission_pence": 240000,
+      "total_charge_for_credit_pence": 420000,
+      "apr_basis_points": 1990,
+      "tied": true,
+      "unfairness_rebuttal_shown": true,
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": true,
+        "very_high_commission": true,
+        "relevant_arrangements": [
+          "high_commission",
+          "tied"
+        ],
+        "undisclosed_arrangements": [
+          "high_commission",
+          "tied"
+        ],
+        "unfair_relationship": false,
+        "loss": false,
+        "remedy": null,
+        "commission_repayment_pence": null,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": null,
+        "market_adjusted_payment_pence": null,
+        "apr_adjustment_pence": null,
+        "hybrid_formula_pence": null,
+        "caps": null,
+        "redress_pence": 0,
         "no_figure_because": null
       }
     },
@@ -1264,7 +1489,7 @@
     {
       "name": "The liability rules quashed, for an agreement with no commission",
       "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.1.17R(1)(c)",
-      "working": "Not a scheme case at all: the scope rules are not challenged, so the answer is £0 whatever the switch.",
+      "working": "No ground challenges the condition that commission was payable (CONRED 5.1.17R(1)(c)), and this is a CONRED 5 agreement, so the answer is £0 under every switch.",
       "commission_pence": 0,
       "readings": {
         "liability_rules": "quashed"
@@ -1572,7 +1797,7 @@
     },
     {
       "name": "By year, for a commission repayment case from 2015",
-      "source": "FCA, PS26/3 Technical Annex 1, Table 11; FCA Handbook, CONRED 6 (FCA 2026/20)",
+      "source": "FCA, PS26/3 Technical Annex 1, Table 11; FCA Handbook, CONRED 5 (FCA 2026/19)",
       "working": "Commission repayment needs no APR adjustment, so the missing Table 11 figure does not matter.",
       "agreement_date": "2015-05-14",
       "first_payment_date": "2015-06-14",
@@ -1735,7 +1960,7 @@
     {
       "name": "The first day of CONRED 6",
       "source": "FCA Handbook, CONRED 6 (FCA 2026/20), 6.1.6R(2)(b) and 6.4.35R",
-      "working": "6 April 2007 is in CONRED 6, and before 6 April 2008 there is no credit limit. Interest on the commission runs from that day: 6.51% for the rest of 2007, 5.68% in 2008, 3% from 2009 to 2022 and the table's rates after.",
+      "working": "6 April 2007 is in CONRED 6, and credit of £8,000 is under the £25,000 that matters before 6 April 2008. Interest on the commission runs from that day: 6.51% for the rest of 2007, 5.68% in 2008, 3% from 2009 to 2022 and the table's rates after.",
       "agreement_date": "2007-04-06",
       "first_payment_date": "2007-05-06",
       "total_amount_of_credit_pence": 800000,
@@ -2275,6 +2500,170 @@
         "caps": null,
         "redress_pence": null,
         "no_figure_because": "no_table_11_figure_for_the_year"
+      }
+    },
+    {
+      "name": "The APR adjustment for 2020 by year",
+      "source": "FCA, PS26/3 Technical Annex 1, Table 11; FCA Handbook, CONRED 5 (FCA 2026/19), 5.4.9R(2)",
+      "working": "Table 11 gives 11.1% for 2020, so the market adjusted APR is 88.9% of the APR: a smaller adjustment than 17%. The last year the table covers.",
+      "agreement_date": "2020-05-14",
+      "first_payment_date": "2020-06-14",
+      "readings": {
+        "apr_adjustment": "by_year"
+      },
+      "discretionary_commission": {
+        "rate_basis_points": 690,
+        "lowest_rate_basis_points": 290
+      },
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": false,
+        "very_high_commission": false,
+        "relevant_arrangements": [
+          "discretionary_commission"
+        ],
+        "undisclosed_arrangements": [
+          "discretionary_commission"
+        ],
+        "unfair_relationship": true,
+        "loss": true,
+        "remedy": "hybrid",
+        "commission_repayment_pence": 105002,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": 25315,
+        "market_adjusted_payment_pence": 24791,
+        "apr_adjustment_pence": 31302,
+        "hybrid_formula_pence": 68152,
+        "caps": {
+          "adjusted_commission_plus_interest_pence": 94502,
+          "adjusted_realised_cost_of_credit_pence": 166126,
+          "total_realised_cost_of_credit_pence": null
+        },
+        "redress_pence": 68152,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "The total of the payments made is less than the credit",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.4.21R",
+      "working": "The first case, but the consumer has paid only £9,000 against £10,000 of credit. The total realised cost of credit cap is the payments made less the credit, never below 0, with interest on it: £0 plus £0 interest. It is the lowest of the figures, so the redress is £0.",
+      "total_payments_made_pence": 900000,
+      "discretionary_commission": {
+        "rate_basis_points": 690,
+        "lowest_rate_basis_points": 290
+      },
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": false,
+        "very_high_commission": false,
+        "relevant_arrangements": [
+          "discretionary_commission"
+        ],
+        "undisclosed_arrangements": [
+          "discretionary_commission"
+        ],
+        "unfair_relationship": true,
+        "loss": true,
+        "remedy": "hybrid",
+        "commission_repayment_pence": 109806,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": 25315,
+        "market_adjusted_payment_pence": 24515,
+        "apr_adjustment_pence": 50352,
+        "hybrid_formula_pence": 80079,
+        "caps": {
+          "adjusted_commission_plus_interest_pence": 98825,
+          "adjusted_realised_cost_of_credit_pence": 202414,
+          "total_realised_cost_of_credit_pence": 0
+        },
+        "redress_pence": 0,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "A discretionary arrangement disclosed and a tie not, with the loss rebuttal shown",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.3.8R, 5.3.21R and 5.3.22R(4)",
+      "working": "The discretionary arrangement was adequately disclosed, so only the tie is undisclosed. Unfairness is presumed because of the tie. The loss rebuttal cannot be relied on only where the unfair relationship arises out of an undisclosed discretionary arrangement, and none is undisclosed here, so the rebuttal stands: no loss, £0.",
+      "tied": true,
+      "adequately_disclosed": [
+        "discretionary_commission"
+      ],
+      "loss_rebuttal_shown": true,
+      "discretionary_commission": {
+        "rate_basis_points": 690,
+        "lowest_rate_basis_points": 290
+      },
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": false,
+        "very_high_commission": false,
+        "relevant_arrangements": [
+          "discretionary_commission",
+          "tied"
+        ],
+        "undisclosed_arrangements": [
+          "tied"
+        ],
+        "unfair_relationship": true,
+        "loss": false,
+        "remedy": null,
+        "commission_repayment_pence": null,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": null,
+        "market_adjusted_payment_pence": null,
+        "apr_adjustment_pence": null,
+        "hybrid_formula_pence": null,
+        "caps": null,
+        "redress_pence": 0,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "A very high commission disclosed and a tie not: the hybrid remedy",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.3.8R and 5.4.3R",
+      "working": "Commission of £2,400 is 57% of the £4,200 charge for credit and 24% of the £10,000 credit: very high, and it was adequately disclosed. Commission repayment needs the very high commission to be undisclosed together with a tie or a discretionary arrangement; here only the tie is undisclosed, so the hybrid remedy applies.",
+      "commission_pence": 240000,
+      "total_charge_for_credit_pence": 420000,
+      "apr_basis_points": 1990,
+      "tied": true,
+      "adequately_disclosed": [
+        "high_commission"
+      ],
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": true,
+        "very_high_commission": true,
+        "relevant_arrangements": [
+          "high_commission",
+          "tied"
+        ],
+        "undisclosed_arrangements": [
+          "tied"
+        ],
+        "unfair_relationship": true,
+        "loss": true,
+        "remedy": "hybrid",
+        "commission_repayment_pence": 329417,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": 30377,
+        "market_adjusted_payment_pence": 28606,
+        "apr_adjustment_pence": 111466,
+        "hybrid_formula_pence": 220442,
+        "caps": {
+          "adjusted_commission_plus_interest_pence": 296475,
+          "adjusted_realised_cost_of_credit_pence": 521014,
+          "total_realised_cost_of_credit_pence": null
+        },
+        "redress_pence": 220442,
+        "no_figure_because": null
       }
     },
     {

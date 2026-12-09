@@ -76,7 +76,7 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "high_commission_is_39_percent_of_the_charge_and_10_percent_of_the_credit",
     ),
     (
-        "high commission at 11% of the credit, which very high no longer implies",
+        "high commission needing the commission to be 100% of the credit in place of 10%, which very high no longer implies",
         "Nat.is_le(tac, Nat.mul(10n, c))",
         "Nat.is_le(tac, Nat.mul(1n, c))",
         "very_high_commission_is_high_under_39_and_10",
@@ -207,7 +207,7 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "a leap year given 365 days",
         "def year_length(leap: Bool) -> Nat:\n  match leap:\n    case True{}:\n      366n",
         "def year_length(leap: Bool) -> Nat:\n  match leap:\n    case True{}:\n      365n",
-        "whole_calendar_years_are_counted_by_their_own_length",
+        "a_whole_leap_year_is_366_days",
     ),
     # "Every fourth year a leap year" is not planted. The rule counts days only from 2007 to
     # 2028, where it is the same rule, so no answer the rule gives could show it.
@@ -258,7 +258,7 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "commission repayment where the commission is very high or the arrangement is tied, and not both",
         "Bool.or(every, Bool.and(high, Bool.and(very, Bool.or(tied, dca))))",
         "Bool.or(every, Bool.and(high, Bool.or(very, Bool.or(tied, dca))))",
-        "the_remedy_is_commission_repayment_when_the_conditions_hold",
+        "the_remedy_is_the_hybrid_otherwise",
     ),
     (
         "every_case no longer making every case a commission repayment case",
@@ -295,7 +295,7 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "cap 1 as 100% of C",
         "Nat.div(Nat.add(Nat.mul(9n, c), 5n), 10n)",
         "Nat.div(Nat.add(Nat.mul(10n, c), 5n), 10n)",
-        "the_hybrid_redress_is_no_more_than_c",
+        "the_hybrid_figures_are_built_as_the_rules_say",
     ),
     (
         "cap 1 rounding down",
@@ -330,9 +330,9 @@ MUTANTS: list[tuple[str, str, str, str]] = [
     # The steps and the switches
     (
         "no commission taken as a credit above the limit",
-        "    case True{}:\n      NcNoCommission{}",
-        "    case True{}:\n      NcAboveLimit{}",
-        "no_commission_is_not_covered",
+        "        case True{}:\n          NcNoCommission{}",
+        "        case True{}:\n          NcAboveLimit{}",
+        "no_commission_is_not_covered_in_conred_5",
     ),
     (
         "scheme_1 quashed leaving a CONRED 6 agreement with a figure of 0",
@@ -352,7 +352,7 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "NoRemedy{}, Nope{}, HyNone{}, Pay{0n}}",
         "redress_rules_quashed_gives_no_figure_where_there_is_loss",
     ),
-    # Interest and the payment (the second round of claims)
+    # Interest and the payment
     (
         "interest computed with the carry dropped at each halving step",
         "Nat.div(Nat.add(Nat.mul(left_over(fewer, Nat.div(base, 2n), sent, divisor), 2n), Nat.mul(Nat.mod(base, 2n), sent)), divisor))",
@@ -395,5 +395,72 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "758n <> 807n <> 852n <> 889n",
         "758n <> 840n <> 852n <> 889n",
         "the_by_year_answer_for_2018_is_never_less_than_the_flat_answer",
+    ),
+    # The scope of the scheme, the rebuttal and the figures wired together
+    (
+        "no 25 thousand pound limit on a CONRED 6 agreement before 6 April 2008",
+        "Bool.and(earlier(d, Date{2008n, 4n, 6n}), Bool.not(Nat.is_le(thousands(credit), 25n)))",
+        "False{}",
+        "conred_6_not_regulated_is_before_6_april_2008_and_over_25_thousand_pounds",
+    ),
+    (
+        "a limit of nothing, in place of no table limit, before 6 April 2008",
+        "      NoCap{}\n    case False{}:",
+        "      Cap{0n}\n    case False{}:",
+        "there_is_no_table_limit_for_conred_6_in_2007",
+    ),
+    (
+        "an adapted vehicle lifting the 25 thousand pound limit before 6 April 2008",
+        "nc_of(scope, not_regulated(scope, agree, credit),",
+        "nc_of(scope, Bool.and(Bool.not(adapted), not_regulated(scope, agree, credit)),",
+        "a_not_regulated_agreement_is_not_a_case",
+    ),
+    (
+        "the unfairness rebuttal ignored",
+        "def not_rebutted(unfair_rebut: Bool, und: Rel) -> Bool:\n  Bool.and(unfair(und), Bool.not(unfair_rebut))",
+        "def not_rebutted(unfair_rebut: Bool, und: Rel) -> Bool:\n  unfair(und)",
+        "a_rebutted_unfair_relationship_gives_no_redress",
+    ),
+    (
+        "the unfairness rebuttal working only where exactly one arrangement was undisclosed",
+        "def not_rebutted(unfair_rebut: Bool, und: Rel) -> Bool:\n  Bool.and(unfair(und), Bool.not(unfair_rebut))",
+        "def not_rebutted(unfair_rebut: Bool, und: Rel) -> Bool:\n  match und:\n    case Rel{+dca, +high, +tied}:\n      Bool.and(Bool.or(dca, Bool.or(high, tied)), Bool.not(Bool.and(unfair_rebut, Bool.or(Bool.and(dca, Bool.not(Bool.or(high, tied))), Bool.or(Bool.and(high, Bool.not(Bool.or(dca, tied))), Bool.and(tied, Bool.not(Bool.or(dca, high))))))))",
+        "a_rebutted_unfair_relationship_gives_no_redress",
+    ),
+    (
+        "cap 2 taken from the payments at the adjusted rate and the 5th percentile, not the APR and the 5th percentile",
+        "shortfall(cf, n, Nat.sub(a, e), g_all)",
+        "shortfall(cf, n, Nat.sub(b, e), g_all)",
+        "the_hybrid_figures_are_built_from_the_payments_the_rules_say",
+    ),
+    (
+        "D taken from the payments at the APR and the 5th percentile, not the APR and the adjusted rate",
+        "shortfall(cf, n, Nat.sub(a, b), g_all)",
+        "shortfall(cf, n, Nat.sub(a, e), g_all)",
+        "the_hybrid_figures_are_built_from_the_payments_the_rules_say",
+    ),
+    (
+        "the payments at the APR and the adjusted rate passed in the wrong order",
+        "figures(cf, payment(cf, p, Nat.mul(apr, 1000n), n), payment(cf, p, adjusted(dca, apr, m), n),",
+        "figures(cf, payment(cf, p, adjusted(dca, apr, m), n), payment(cf, p, Nat.mul(apr, 1000n), n),",
+        "the_hybrid_is_built_from_the_payments_at_the_apr_the_adjusted_rate_and_the_5th_percentile",
+    ),
+    (
+        "cap 3 not taking the credit off what was paid",
+        "cap3_from(cf, Nat.sub(t, tac), g_ac)",
+        "cap3_from(cf, t, g_ac)",
+        "cap_3_is_what_was_paid_less_the_credit_plus_interest_on_that",
+    ),
+    (
+        "table 11 read a year late",
+        "at(Nat.sub(year, 2017n), 758n",
+        "at(Nat.sub(year, 2016n), 758n",
+        "table_11_for_2017",
+    ),
+    (
+        "the interest walk counting the last day and not the first",
+        "      Nat.add(segment(head(tbl), Nat.add(Nat.sub(year_length(leap(y)), os), 1n), leap(y)), walk(k, tail(tbl), 1n+y, 1n, oe))",
+        "      Nat.add(segment(head(tbl), Nat.sub(year_length(leap(y)), os), leap(y)), walk(k, tail(tbl), 1n+y, 0n, oe))",
+        "the_last_day_of_a_year_is_counted_at_that_years_rate_not_the_next",
     ),
 ]

@@ -1,6 +1,6 @@
 // Runs one motor finance agreement through the module emitted from MODEL.bend.
 //
-//   node run_model.mjs examples.json   a readable list of the worked examples
+//   node run_model.mjs examples.json   a readable list of the worked examples (one line each)
 //   node run_model.mjs < cases.json    JSON in, JSON out, for the pytest
 //
 // Money is whole pence and dates are written YYYY-MM-DD. The facts are
@@ -9,7 +9,8 @@
 //    discretionary_commission: {rate_basis_points, lowest_rate_basis_points},
 //    tied, captive_or_white_label_exception_shown, adapted_vehicle,
 //    adequately_disclosed: ["discretionary_commission", "high_commission", "tied"],
-//    loss_rebuttal_shown, total_payments_made_pence, readings: {...}}
+//    unfairness_rebuttal_shown, loss_rebuttal_shown, total_payments_made_pence,
+//    readings: {...}}
 // The first eight are required. The answer is described in rule.json. Every figure and
 // every yes or no in it comes from the module. This file checks what it is given, turns
 // dates into the module's Date, fills in defaults, and lays the module's answer out. It
@@ -53,6 +54,8 @@ const date = (value, name) => {
 
 const only = (object, names, what) => {
   if (typeof object !== 'object' || object === null || Array.isArray(object)) refuse(`${what} must be an object`);
+  const prototype = Object.getPrototypeOf(object);
+  if (prototype !== Object.prototype && prototype !== null) refuse(`${what} must be a plain object`);
   for (const key of Object.keys(object)) {
     if (!names.includes(key)) refuse(`${key} is not one of the facts of ${what}`);
   }
@@ -61,7 +64,7 @@ const only = (object, names, what) => {
 const REQUIRED = ['agreement_date', 'first_payment_date', 'term_months', 'total_amount_of_credit_pence',
   'total_charge_for_credit_pence', 'commission_pence', 'apr_basis_points', 'redress_date'];
 const FACTS = [...REQUIRED, 'discretionary_commission', 'tied', 'captive_or_white_label_exception_shown',
-  'adapted_vehicle', 'adequately_disclosed', 'loss_rebuttal_shown', 'total_payments_made_pence', 'readings'];
+  'adapted_vehicle', 'adequately_disclosed', 'unfairness_rebuttal_shown', 'loss_rebuttal_shown', 'total_payments_made_pence', 'readings'];
 
 // Each reading: its values, the one that is the rules as made first.
 const READINGS = {
@@ -80,7 +83,8 @@ const readings = input => {
   only(given, Object.keys(READINGS), 'readings');
   const used = {};
   for (const [key, values] of Object.entries(READINGS)) {
-    used[key] = given[key] === undefined ? values[0] : given[key];
+    const value = given[key];
+    used[key] = value === undefined ? values[0] : value;
     if (!values.includes(used[key])) refuse(`readings.${key} must be one of ${values.map(v => `"${v}"`).join(', ')}`);
   }
   return used;
@@ -98,6 +102,7 @@ const WHY = {
 const NOT_BECAUSE = {
   NcNone: null,
   NcOutside: 'outside_both_schemes',
+  NcNotRegulated: 'not_a_regulated_agreement',
   NcNoCommission: 'no_commission',
   NcAboveLimit: 'credit_above_the_limit',
 };
@@ -109,25 +114,30 @@ const figure = opt => (opt.$ === 'Has' ? Number(opt.value) : null);
 
 export function assess(input) {
   only(input, FACTS, 'an agreement');
-  for (const key of REQUIRED) if (input[key] === undefined) refuse(`${key} must be given`);
-  const agree = date(input.agreement_date, 'agreement_date');
-  const first = date(input.first_payment_date, 'first_payment_date');
-  const redress = date(input.redress_date, 'redress_date');
-  if (input.first_payment_date < input.agreement_date) refuse('first_payment_date is before agreement_date');
-  if (input.redress_date < input.agreement_date) refuse('redress_date is before agreement_date');
-  if (input.redress_date > LAST_REDRESS_DATE) refuse(`redress_date must be no later than ${LAST_REDRESS_DATE}: the scheme sets no interest rate for later years`);
-  const n = input.term_months;
+  // Each fact is read from the input once, here; everything below uses these copies, so an
+  // input whose properties answer differently each time cannot pass a check with one value
+  // and reach the module with another.
+  const given = {};
+  for (const key of FACTS) given[key] = input[key];
+  for (const key of REQUIRED) if (given[key] === undefined) refuse(`${key} must be given`);
+  const agree = date(given.agreement_date, 'agreement_date');
+  const first = date(given.first_payment_date, 'first_payment_date');
+  const redress = date(given.redress_date, 'redress_date');
+  if (given.first_payment_date < given.agreement_date) refuse('first_payment_date is before agreement_date');
+  if (given.redress_date < given.agreement_date) refuse('redress_date is before agreement_date');
+  if (given.redress_date > LAST_REDRESS_DATE) refuse(`redress_date must be no later than ${LAST_REDRESS_DATE}: the scheme sets no interest rate for later years`);
+  const n = given.term_months;
   if (!Number.isInteger(n) || n < 1 || n > 120) refuse('term_months must be a whole number from 1 to 120');
-  const credit = pence(input.total_amount_of_credit_pence, 'total_amount_of_credit_pence', LARGEST_CREDIT);
+  const credit = pence(given.total_amount_of_credit_pence, 'total_amount_of_credit_pence', LARGEST_CREDIT);
   if (credit === 0) refuse('total_amount_of_credit_pence must be more than 0');
-  const charge = pence(input.total_charge_for_credit_pence, 'total_charge_for_credit_pence', LARGEST_AMOUNT);
-  const commission = pence(input.commission_pence, 'commission_pence', LARGEST_AMOUNT);
-  const apr = input.apr_basis_points;
+  const charge = pence(given.total_charge_for_credit_pence, 'total_charge_for_credit_pence', LARGEST_AMOUNT);
+  const commission = pence(given.commission_pence, 'commission_pence', LARGEST_AMOUNT);
+  const apr = given.apr_basis_points;
   if (!Number.isInteger(apr) || apr < 0 || apr > 10000) refuse('apr_basis_points must be a whole number from 0 to 10000 (100%)');
 
   let dca = { $: 'NoDca' };
-  if (input.discretionary_commission !== undefined) {
-    const d = input.discretionary_commission;
+  if (given.discretionary_commission !== undefined) {
+    const d = given.discretionary_commission;
     only(d, ['rate_basis_points', 'lowest_rate_basis_points'], 'discretionary_commission');
     const rate = d.rate_basis_points;
     const lowest = d.lowest_rate_basis_points;
@@ -138,19 +148,20 @@ export function assess(input) {
     if (lowest > apr) refuse('discretionary_commission.lowest_rate_basis_points must be no more than apr_basis_points');
     dca = { $: 'HasDca', rate, lowest };
   }
-  const flag = (key) => (input[key] === undefined ? false : yesOrNo(input[key], key));
-  const disclosed = input.adequately_disclosed === undefined ? [] : input.adequately_disclosed;
-  if (!Array.isArray(disclosed)) refuse('adequately_disclosed must be a list');
+  const flag = key => (given[key] === undefined ? false : yesOrNo(given[key], key));
+  if (given.adequately_disclosed !== undefined && !Array.isArray(given.adequately_disclosed)) refuse('adequately_disclosed must be a list');
+  const disclosed = given.adequately_disclosed === undefined ? [] : Array.from(given.adequately_disclosed);
   for (const name of disclosed) if (!ARRANGEMENTS.includes(name)) refuse(`adequately_disclosed may list only ${ARRANGEMENTS.map(v => `"${v}"`).join(', ')}`);
-  const paid = input.total_payments_made_pence === undefined ? none
-    : some(pence(input.total_payments_made_pence, 'total_payments_made_pence', LARGEST_AMOUNT));
-  const used = readings(input.readings);
+  if (new Set(disclosed).size !== disclosed.length) refuse('adequately_disclosed may name each arrangement once');
+  const paid = given.total_payments_made_pence === undefined ? none
+    : some(pence(given.total_payments_made_pence, 'total_payments_made_pence', LARGEST_AMOUNT));
+  const used = readings(given.readings);
 
   const facts = {
     $: 'Facts', agree, first, n, credit, tcc: charge, comm: commission, apr, dca,
     tied: flag('tied'), exc: flag('captive_or_white_label_exception_shown'), adapted: flag('adapted_vehicle'),
     d_dca: disclosed.includes('discretionary_commission'), d_high: disclosed.includes('high_commission'),
-    d_tied: disclosed.includes('tied'), rebut: flag('loss_rebuttal_shown'), paid, redress,
+    d_tied: disclosed.includes('tied'), unfair_rebut: flag('unfairness_rebuttal_shown'), rebut: flag('loss_rebuttal_shown'), paid, redress,
   };
   const rd = {
     $: 'Readings', s1q: used.scheme_1 === 'quashed', liabq: used.liability_rules === 'quashed',
@@ -200,14 +211,27 @@ export function assess(input) {
 // Every rule's wrapper exports `run(facts)`: the same call for every rule, returning an object.
 export const run = assess;
 
+// Run as a command only when node was asked to run this file, through a link too. A first
+// argument that is not a file (as when the module is imported from `node -e`) means it was not.
 if (globalThis.process?.argv?.[1]) {
   const { readFileSync, realpathSync } = await import('node:fs');
   const { fileURLToPath } = await import('node:url');
-  if (fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
+  const runAsCommand = () => {
+    try {
+      return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]);
+    } catch {
+      return false;
+    }
+  };
+  if (runAsCommand()) {
     if (process.argv[2]) {
+      // The facts of each worked case as the library builds them: the file's defaults, then
+      // the case, only the facts of an agreement, a fact given as null left out.
       const file = JSON.parse(readFileSync(process.argv[2], 'utf8'));
       for (const example of file.cases) {
-        const got = assess({ ...file.defaults, ...example.facts ?? example });
+        const merged = { ...file.defaults, ...example };
+        const facts = Object.fromEntries(Object.entries(merged).filter(([key, value]) => FACTS.includes(key) && value !== null));
+        const got = assess(facts);
         console.log(`${got.scheme ?? 'no scheme'}\t${got.remedy ?? 'no remedy'}\tredress ${got.redress_pence ?? got.no_figure_because}\t${example.name ?? ''}`);
       }
     } else {
