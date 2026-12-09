@@ -5,7 +5,8 @@
 # The rules' fixed numbers are written out here, not borrowed from the model: the half that
 # the receiving firms pay as 2n, the thirteen months as 13n, and 7 October 2024 as the
 # year 2024n, the month 10n and the day 7n. The maximum and the maximum excess are facts
-# given to the rule, so most claims hold for any value of them. The worked cases at the
+# given to the rule or left to the figures on file, so most claims hold for any value
+# of them. The worked cases at the
 # foot use the values in the regulator's notices, in units of 50 pounds to keep the proof
 # checker's numbers small.
 
@@ -308,6 +309,136 @@ law a_day_in_a_later_year_is_not_before_the_start:
   for +month: Nat
   for +day: Nat
   {M.before_the_start(M.Date{Nat.add(2025n, years_after_2025), month, day}) == False{} : Bool}
+
+# The figures on file, rules 3.4, 3.7 and 4.15(i)
+# ------------------------------------------------
+
+# The regulator's notices come into force on 7 October 2024, and the claim is made when the
+# victim reports it, so the figures on file cover a claim reported on 7 October 2024 or
+# later. The figures are stated for any `pound`, the pence in a pound: the rule is run
+# with 100, and the claims do not depend on it. The day 7 October 2024 and every later day
+# of that October are covered ...
+law the_figures_on_file_cover_the_7th_of_october_2024_and_after:
+  for +days_after_the_7th: Nat
+  {M.figures_cover(M.Date{2024n, 10n, Nat.add(7n, days_after_the_7th)}) == True{} : Bool}
+
+# ... and so is any day of November or December 2024 ...
+law the_figures_on_file_cover_any_day_of_november_or_december_2024:
+  for +months_after_november: Nat
+  for +day: Nat
+  {M.figures_cover(M.Date{2024n, Nat.add(11n, months_after_november), day}) == True{} : Bool}
+
+# ... and any day of a later year.
+law the_figures_on_file_cover_any_day_of_a_later_year:
+  for +years_after_2025: Nat
+  for +month: Nat
+  for +day: Nat
+  {M.figures_cover(M.Date{Nat.add(2025n, years_after_2025), month, day}) == True{} : Bool}
+
+# No figure is on file for a claim reported in a year before 2024 ...
+law no_figures_are_on_file_for_a_claim_reported_in_an_earlier_year:
+  for +year: Nat
+  for +month: Nat
+  for +day: Nat
+  for +h: {Nat.is_lt(year, 2024n) == True{} : Bool}
+  {M.figures_cover(M.Date{year, month, day}) == False{} : Bool}
+
+# ... nor in 2024 before October ...
+law no_figures_are_on_file_for_a_claim_reported_in_2024_before_october:
+  for +month: Nat
+  for +day: Nat
+  for +h: {Nat.is_lt(month, 10n) == True{} : Bool}
+  {M.figures_cover(M.Date{2024n, month, day}) == False{} : Bool}
+
+# ... nor in the first six days of October 2024.
+law no_figures_are_on_file_for_a_claim_reported_in_october_2024_before_the_7th:
+  for +day: Nat
+  for h: {Nat.is_lt(day, 7n) == True{} : Bool}
+  {M.figures_cover(M.Date{2024n, 10n, day}) == False{} : Bool}
+
+# The first day the figures cover is 7 October 2024, and a pound is 100 pence.
+law the_figures_on_file_begin_on_the_7th_of_october_2024:
+  {M.figures_from() == M.Date{2024n, 10n, 7n} : M.Date}
+
+law a_pound_is_a_hundred_pence:
+  {M.pence_in_a_pound() == 100n : Nat}
+
+# Where the figures cover the day, the maximum on file is 85,000 pounds and the maximum
+# excess on file is 100 pounds.
+law the_maximum_on_file_is_85000_pounds:
+  for +reported: M.Date
+  for +pound: Nat
+  for h: {M.figures_cover(reported) == True{} : Bool}
+  {M.maximum_on_file(reported, pound) == Nat.mul(85n, Nat.mul(1000n, pound)) : Nat}
+
+law the_maximum_excess_on_file_is_100_pounds:
+  for +reported: M.Date
+  for +pound: Nat
+  for h: {M.figures_cover(reported) == True{} : Bool}
+  {M.maximum_excess_on_file(reported, pound) == Nat.mul(100n, pound) : Nat}
+
+# A figure given is used whatever is on file, and is never refused for want of one on file.
+law a_maximum_given_is_the_maximum_used:
+  for +reported: M.Date
+  for +given: Nat
+  for +pound: Nat
+  {M.maximum_used(reported, M.Given{given}, pound) == given : Nat}
+
+law a_maximum_excess_given_is_the_maximum_excess_used:
+  for +reported: M.Date
+  for +given: Nat
+  for +pound: Nat
+  {M.maximum_excess_used(reported, M.Given{given}, pound) == given : Nat}
+
+law a_figure_given_is_known_on_any_day:
+  for +reported: M.Date
+  for +given: Nat
+  {M.figure_known(reported, M.Given{given}) == True{} : Bool}
+
+# Leaving a figure out gives exactly the answer that giving the figure on file would give.
+law a_maximum_left_out_is_the_maximum_given_as_on_file:
+  for +reported: M.Date
+  for +pound: Nat
+  for h: {M.figures_cover(reported) == True{} : Bool}
+  {M.maximum_used(reported, M.Omitted{}, pound) == M.maximum_used(reported, M.Given{Nat.mul(85n, Nat.mul(1000n, pound))}, pound) : Nat}
+
+law a_maximum_excess_left_out_is_the_maximum_excess_given_as_on_file:
+  for +reported: M.Date
+  for +pound: Nat
+  for h: {M.figures_cover(reported) == True{} : Bool}
+  {M.maximum_excess_used(reported, M.Omitted{}, pound) == M.maximum_excess_used(reported, M.Given{Nat.mul(100n, pound)}, pound) : Nat}
+
+# So the victim is paid, and each receiving firm owes, the same whether the two figures are
+# left out or given as the ones on file.
+law with_the_figures_left_out_the_victim_is_paid_what_the_figures_on_file_give:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +chosen: Nat
+  for +pound: Nat
+  for +h: {M.figures_cover(reported) == True{} : Bool}
+  {M.to_victim(reported, payments, M.maximum_used(reported, M.Omitted{}, pound), M.maximum_excess_used(reported, M.Omitted{}, pound), chosen)
+    == M.to_victim(reported, payments, Nat.mul(85n, Nat.mul(1000n, pound)), Nat.mul(100n, pound), chosen) : Nat}
+
+law with_the_figures_left_out_each_firm_owes_what_the_figures_on_file_give:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +pound: Nat
+  for +h: {M.figures_cover(reported) == True{} : Bool}
+  {M.firms_owe(reported, payments, M.maximum_used(reported, M.Omitted{}, pound), M.maximum_excess_used(reported, M.Omitted{}, pound))
+    == M.firms_owe(reported, payments, Nat.mul(85n, Nat.mul(1000n, pound)), Nat.mul(100n, pound)) : +List<Nat>}
+
+# Past the covered period there is a refusal: a figure left out, with none on file for the
+# day, has no figure to use.
+law a_figure_left_out_is_refused_where_none_is_on_file:
+  for +reported: M.Date
+  for h: {M.figures_cover(reported) == False{} : Bool}
+  {M.figure_known(reported, M.Omitted{}) == False{} : Bool}
+
+law a_figure_left_out_is_refused_for_a_claim_reported_on_6_october_2024:
+  {M.figure_known(M.Date{2024n, 10n, 6n}, M.Omitted{}) == False{} : Bool}
+
+law a_figure_left_out_is_used_for_a_claim_reported_on_7_october_2024:
+  {M.figure_known(M.Date{2024n, 10n, 7n}, M.Omitted{}) == True{} : Bool}
 
 # Each payment, rules 3.6, 3.8 and 3.11
 # -------------------------------------

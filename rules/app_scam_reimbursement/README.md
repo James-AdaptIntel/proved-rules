@@ -90,8 +90,8 @@ Money is whole pence. Dates are written `YYYY-MM-DD`. For the claim:
 | `reported_on` | The day the victim reported the claim to the sending firm |
 | `payments` | Every payment reported in the claim, reimbursable or not (below) |
 | `excess_chosen_pence` | The excess the sending firm chose to take from this claim; `0` if none |
-| `maximum_reimbursement_pence` | The maximum for one claim, as the regulator has set it. `8500000` (£85,000) since 7 October 2024 |
-| `maximum_excess_pence` | The maximum claim excess. `10000` (£100) since 7 October 2024 |
+| `maximum_reimbursement_pence` | Optional: the maximum for one claim. Left out, the rule uses the figure it holds on file for the day the claim was reported: `8500000` (£85,000) for a claim reported on or after 7 October 2024. A figure given is used in place of it |
+| `maximum_excess_pence` | Optional: the maximum claim excess. Left out, the rule uses `10000` (£100) on the same terms. A figure given is used in place of it |
 | `paid_to_victim_pence` | Optional: what the sending firm actually paid the victim |
 | `claimed_from_receiving_firms_pence` | Optional: what it actually claimed from each receiving firm, as a list of `{receiving_firm, claimed_pence}` naming every receiving firm once |
 | `earlier_linked_claims` | Optional: give it when the claim is linked to earlier claims for the same scam. `{required_reimbursement_pence, excess_taken_pence}`: what the sending firm had to pay the victim on the earlier claims, and the excess taken on them |
@@ -113,8 +113,17 @@ For each payment, all of these; none is assumed:
 | `vulnerability_material_impact` | ... and this had a material impact on their ability to protect themselves from the scam (rule 3.6) |
 | `vulnerability_affected_ability` | ... and vulnerability affected their ability to protect themselves from the scam (rule 4.15(iii)) |
 
-The two figures are the regulator's to change, by notice, so they are inputs and not
-numbers written into the rule. [`rule.json`](rule.json) keeps the figures on file.
+**The figures.** You supply the facts of the claim; the rule supplies the published
+figures and does the arithmetic. The regulator's notices set the maximum at £85,000 and the
+maximum excess at £100 for claims reported on or after 7 October 2024, and the rule holds
+those two figures on file (they are also in [`rule.json`](rule.json)). Leave a figure out
+and the rule uses the figure on file for the day the claim was reported; the answer says
+which figure it used, whether you gave it or it was on file, and the day the figures on
+file begin (`figures_used`). Give a figure and it is used in place of the one on file, for
+any day: the regulator can change a figure, and you may know it before the rule does. If you
+leave a figure out for a claim reported before 7 October 2024 there is no figure on file,
+and the claim is refused with a message that says so; give the figure and the claim is
+answered. Reading 27 sets out why the day of the report decides.
 
 Dates are never guessed. A date that is not a real day of the calendar (`2025-02-30`) is
 refused, and so is a report dated before one of its payments: a claim reports payments
@@ -145,8 +154,8 @@ takes it that nothing was recovered.
 
 **Proved** means checked by machine for **every** claim the statement allows: any number
 of payments, any dates, amounts, firms and findings, any maximum and any excess. It is not
-tested on samples. There are 158 claims in [`LAWS.bend`](LAWS.bend): 115 that hold for
-every case, set out below, and 43 about a single case each (42 about one particular claim,
+tested on samples. There are 178 claims in [`LAWS.bend`](LAWS.bend): 131 that hold for
+every case, set out below, and 47 about a single case each (46 about one particular claim,
 which say so, and one about a linked claim with no excess entered). A proof shows that the
 program does what the statement says. It does not show that the reading of the rules is
 right.
@@ -159,6 +168,22 @@ right.
 | In the thirteenth month the day of the month decides: a report is in time on or before the day with the same number as the payment's. Any day of an earlier month is in time; any day of a later month is late. | rule 3.11(6): "the FPS APP scam claim was reported no more than 13 months after the date of the final FPS APP scam payment of the claim" |
 | Time runs from the final payment: a claim is in time exactly when it is within 13 months of at least one of its payments. So a claim reported more than 13 months after every one of its payments has nothing reimbursable in it. | rule 3.8: "reported more than 13 months after the date of the final FPS APP scam payment of the claim" |
 | A day in an earlier year, a day in 2024 before October and a day in October 2024 before the 7th are before the start. The 7th of October 2024 and every later day are not. | rule 3.2: "The implementation date is 7 October 2024." |
+
+### The figures on file
+
+The figures are written as pounds times the pence in a pound, and each claim is stated for
+any number of pence in a pound, so none depends on the figure 100 being right in the
+model; the rows on the pound and on the two figures are what pin them down.
+
+| What follows | The wording |
+|---|---|
+| The figures on file cover a claim reported on 7 October 2024 or any later day of that October, any day of November or December 2024, and any day of a later year. | notices "comes into force on 7 October 2024"; rule 3.4: "is deemed to be made when the Victim reports" (reading 27) |
+| No figure is on file for a claim reported in a year before 2024, in 2024 before October, or in October 2024 before the 7th. | the same |
+| The first day the figures on file cover is 7 October 2024, and a pound is 100 pence. | |
+| Where the figures cover the day, the maximum on file is 85,000 pounds and the maximum excess on file is 100 pounds. | "The maximum level of reimbursement is set at £85,000."; "Sending PSPs may apply an excess up to a maximum of £100 per claim." |
+| A maximum or a maximum excess given is the one used, whatever is on file, and is never refused for want of one on file. | reading 27 |
+| Leaving a figure out gives exactly the answer that giving the figure on file would give: the same maximum used, and so the same amount paid to the victim and the same owed by each receiving firm. | |
+| A figure left out has none to use, and is refused, where none is on file: 6 October 2024 is refused and 7 October 2024 is not. | reading 27 |
 
 ### Each payment
 
@@ -356,12 +381,12 @@ the £100 maximum excess:
 
 ## Readings taken, and the other readings
 
-- **Every test of rule 3.11 is taken payment by payment**, as its opening words say: "An
+1. **Every test of rule 3.11 is taken payment by payment**, as its opening words say: "An
   FPS APP scam payment is a Reimbursable FPS APP scam payment if the Sending PSP, having
   conducted an assessment, determines that". You give the findings for each payment. Two
   things are facts about the whole claim and are worked out: whether it was reported in
   time, and whether the caution exception is lifted.
-- **The 13 months run from the latest payment listed, whether or not that payment is
+2. **The 13 months run from the latest payment listed, whether or not that payment is
   itself reimbursable.** Rules 3.8 and 3.11(6) and SR1 paragraph 4.7 all say "the final FPS
   APP scam payment of the claim". Rule 3.4 says the victim should report "within a maximum
   of 13 months of the FPS APP scam payment(s) being made", which could be read as a limit
@@ -376,30 +401,30 @@ the £100 maximum excess:
   4.15 says "all Reimbursable FPS APP scam payments" where it means those that passed
   them, which is why the reading here is kept. A specialist should look at this
   consequence. The case is among the worked examples.
-- **Thirteen months are calendar months, to the day with the same number, or the end of
+3. **Thirteen months are calendar months, to the day with the same number, or the end of
   the month where it has no such day.** A last payment on 30 January 2025 can be reported
   up to 28 February 2026; one on 31 December 2024, up to 31 January 2026. The texts do not
   define a month. Counting days, or stopping the day before, are other readings; they
   differ by a day or two at the limit.
-- **7 October 2024 is a test of the day each payment was made.** Rule 3.2 applies the
+4. **7 October 2024 is a test of the day each payment was made.** Rule 3.2 applies the
   requirement to payments "executed from the implementation date", and rule 3.8 excepts
   "FPS APP scam payments that occurred before 7 October 2024". Rule 3.11(6) ends "and not
   before 7 October 2024", which can also be read as a test of the day the claim was
   reported. Because a report dated before one of its payments is refused here, a claim
   reported before 7 October 2024 has only payments made before it, so both readings give
   the same answers.
-- **Three vulnerability facts, each doing what its own rule says** (point 6 above). The
+5. **Three vulnerability facts, each doing what its own rule says** (point 6 above). The
   caution exception is governed by rule 3.6 and rule 3.11(1); the excess by rule
   4.15(iii). SR1 uses the words "material impact" for both (paragraphs 4.2 and 5.21). A
   firm that applies SR1's wording to the excess enters the same answer for
   `vulnerability_material_impact` and `vulnerability_affected_ability`.
-- **Any payment of the claim can lift the exception or bar the excess**, even one that is
+6. **Any payment of the claim can lift the exception or bar the excess**, even one that is
   itself not reimbursable on another ground. Rule 3.6 says "at least one of the FPS APP
   scam payment(s) in the FPS APP scam claim" and rule 4.15(iii) "within the FPS APP scam
   claim". SR1 paragraph 5.21 bars the excess where the victim was "a vulnerable consumer
   when they made a reimbursable FPS APP scam payment, and this had a material impact",
   which is narrower in both respects.
-- **The receiving firms' deduction follows the excess.** Rule 5.6 applies "If the Sending
+7. **The receiving firms' deduction follows the excess.** Rule 5.6 applies "If the Sending
   PSP chooses not to apply the maximum claim excess value, and where the Victim is not
   assessed as a Vulnerable Consumer". The deduction exists because the sending firm had a
   choice, and the regulator's clarification says that where the excess is barred "no such
@@ -409,32 +434,32 @@ the £100 maximum excess:
   alone: any finding that the victim was vulnerable, even one that did not affect them,
   would take the claim out of rule 5.6, and the receiving firms would share what was
   actually paid.
-- **The maximum first, then the excess.** Rule 4.15: "the full value of all Reimbursable
+8. **The maximum first, then the excess.** Rule 4.15: "the full value of all Reimbursable
   FPS APP scam payments, up to the maximum level of reimbursement and less any claim excess
   imposed"; SR1 paragraph 5.2 has the same order, and rule 5.6(i)(a) speaks of "the maximum
   Reimbursable Amount, reduced by the maximum claim excess value". The other reading takes
   the excess from the payments before the maximum; it differs only above the maximum (by
   the excess, so by up to £100).
-- **The maximum is measured against the reimbursable payments**, not against everything
+9. **The maximum is measured against the reimbursable payments**, not against everything
   claimed.
-- **Fractions of a penny are dropped from each receiving firm's share.** The texts do not
+10. **Fractions of a penny are dropped from each receiving firm's share.** The texts do not
   say. Dropping them means no receiving firm is asked for more than its proportion, and
   the sending firm bears the odd penny or pennies. Rounding to the nearest penny, or giving
   the odd penny to one receiving firm, are other readings; each changes a firm's share by
   less than a penny.
-- **Rule 5.6 over SR1 paragraph 5.15 taken word for word**, for an excess between nothing
+11. **Rule 5.6 over SR1 paragraph 5.15 taken word for word**, for an excess between nothing
   and the maximum: see point 2 above. SR1 is the requirement the regulator placed on the
   operator of Faster Payments; rule 5.6 is how the operator has written it into its rules.
   Specific Direction 20 requires firms to comply with both, and the regulator's table and
   statement agree with rule 5.6.
-- **Reduced by the maximum excess never goes below nothing**, and the excess taken is
+12. **Reduced by the maximum excess never goes below nothing**, and the excess taken is
   never more than there is to take it from. On a £60 claim with a £100 excess the answer
   shows £60 taken and nothing paid.
-- **An excess entered beyond what the rules allow is cut down, and the answer says so.**
+13. **An excess entered beyond what the rules allow is cut down, and the answer says so.**
   It shows the part allowed and the part not, with a warning for an excess above the
   maximum excess and another for an excess entered where none is allowed. Every other
   figure is worked out with the excess the rules allow.
-- **The contributions are worked out on what the rules require the sending firm to pay.**
+14. **The contributions are worked out on what the rules require the sending firm to pay.**
   SR1 paragraph 5.12 shares "50% of the lower of" what was paid and what was required. If
   you give what the firm actually paid, the answer shows how far it is over or short. A
   firm that paid more made a voluntary reimbursement, which is allowed and is not shared
@@ -450,10 +475,10 @@ the £100 maximum excess:
   [challenge 62](challenges.json), still open: with several receiving firms it needs a
   reading of its own, since paragraph 5.12 takes what was paid that is "attributable to"
   each firm's payments and does not say how a shortfall is shared among them.
-- **A claim with nothing reimbursable** draws no contribution, takes no excess and counts
+15. **A claim with nothing reimbursable** draws no contribution, takes no excess and counts
   nothing as above the maximum. Anything the sending firm pays on it is voluntary, which
   rule 3.9 puts "outside of the scope of the FPS reimbursement requirement".
-- **A linked claim takes no excess at all.** Rule 4.4 says it "must not involve any
+16. **A linked claim takes no excess at all.** Rule 4.4 says it "must not involve any
   additional or new excess being applied to the Victim". That is taken word for word, even
   where the first claim was smaller than the excess, so that less than the full excess was
   taken on it, and where nothing on the first claim was reimbursable, so that no excess
@@ -463,25 +488,25 @@ the £100 maximum excess:
   would let the firm take the unused part of its one excess from the linked claim, or all
   of it where none was taken before. Whether claims are linked at all is for you to say:
   give no earlier claims and the rule works the claim as a first claim.
-- **What earlier claims used of the maximum is what they required the victim to be paid,
+17. **What earlier claims used of the maximum is what they required the victim to be paid,
   and the excess taken on them.** Rule 4.15 takes the excess off after the maximum, so a
   first claim of £85,000 with a £100 excess has used the whole maximum though only £84,900
   was paid. Another reading would count only what was paid, and leave £100 of the maximum
   for a linked claim. With the reading taken, linked claims use the one maximum as one
   claim holding all their reimbursable payments would use it.
-- **Nothing is deducted from the receiving firms' shares on a linked claim.** Rule 5.6
+18. **Nothing is deducted from the receiving firms' shares on a linked claim.** Rule 5.6
   reduces what is shared by the maximum excess, and its words do not except linked claims.
   The regulator's clarification on vulnerable consumers ties that deduction to the
   sending firm having a choice about the excess: "no such choice is open to the sending
   PSP". Rule 4.4 leaves no choice on a linked claim either, so the firms share what is
   paid on it. Read by its words alone, rule 5.6 would deduct the maximum excess again on
   each linked claim, and the receiving firms would owe up to £50 less on each.
-- **Each linked claim is its own claim for the time limit and the caution exception.**
+19. **Each linked claim is its own claim for the time limit and the caution exception.**
   It has its own report date and its own payments; the 13 months run from its own final
   payment, and vulnerability at one of its payments lifts the exception for its payments.
   Rule 4.4 calls it "a new claim". Another reading would take the linked claims as one
   for these purposes too.
-- **Vulnerability on a linked claim does not give back an excess taken on an earlier
+20. **Vulnerability on a linked claim does not give back an excess taken on an earlier
   one.** Rule 4.15(iii) bars the excess where the victim was vulnerable at one of the
   payments "within the FPS APP scam claim" and that affected their ability to protect
   themselves. Each claim is assessed on its own payments. So vulnerability at a payment
@@ -491,11 +516,11 @@ the £100 maximum excess:
   £84,900, where one claim would pay £85,000. Another reading would let vulnerability on
   any linked claim bar the excess across them all, so that the earlier excess is paid
   back. The rules say nothing about paying back an excess already taken.
-- **The earlier figures are what the rules required.** Rule 4.15(ii) says "Any
+21. **The earlier figures are what the rules required.** Rule 4.15(ii) says "Any
   reimbursement to the Victim over the maximum level of reimbursement will be treated as
   a Voluntary reimbursement", so a firm that chose to pay more on an earlier claim has not
   used up more of the maximum.
-- **Money recovered in part goes to the two firms first.** Rule 6.3 lists the sending
+22. **Money recovered in part goes to the two firms first.** Rule 6.3 lists the sending
   firm's part, the receiving firm's part and then "any remainder to the Victim", and a
   footnote sends the reader to Pay.UK's Best Practice Guide for part recoveries. SR1
   paragraph 5.17 says "50% each to the sending and receiving PSPs, subject to the following
@@ -509,7 +534,7 @@ the £100 maximum excess:
   victim while the sending firm is still out of pocket: on £1,000 with no excess and £950
   recovered, £25 to the victim and £475 to the sending firm, where this rule gives the
   sending firm £500.
-- **The receiving firm's limit is what it actually contributed**, after the deduction of
+23. **The receiving firm's limit is what it actually contributed**, after the deduction of
   rule 5.6. SR1 paragraph 5.17 says "not including any amount deducted under paragraph
   5.15". Rule 6.3 itself names, for both firms, the contribution "calculated under clause
   5.5", and does not mention rule 5.6, which replaces that figure when the sending firm
@@ -520,16 +545,37 @@ the £100 maximum excess:
   excess, £500 where it paid £450. Rule 6.3's own last words forbid that: "No party
   should receive back more funds than they paid out". So the figure is the one after rule
   5.6, as SR1 and the CHAPS wording give it.
-- **The odd penny of recovered money goes to the sending firm.** The receiving firm's half
+24. **The odd penny of recovered money goes to the sending firm.** The receiving firm's half
   drops the fraction, as its contribution does.
-- **Money the sending firm itself recovers is shared in the same way.** The rules speak
+25. **Money the sending firm itself recovers is shared in the same way.** The rules speak
   only of money the receiving firm sends back. The regulator's clarification says "we
   would expect the same principle to apply to funds repatriated by the sending PSP". That
   is policy, not a rule.
-- **A court, a regulator, the police or a disputes body can direct otherwise.** Rule 6.1
+26. **A court, a regulator, the police or a disputes body can direct otherwise.** Rule 6.1
   applies the sharing "subject to any alternative instructions received from a court,
   regulator, law enforcement or disputes body". This rule gives the sharing where there
   is no such instruction.
+27. **The day the claim was reported decides which figures are on file for it.** The
+   regulator's two notices set the figures: "The maximum level of reimbursement is set at
+   £85,000." and "Sending PSPs may apply an excess up to a maximum of £100 per claim."
+   Each says it "comes into force on 7 October 2024" and continues "until such time as it
+   is varied or revoked", and neither has been varied. The figures are for a claim, not
+   for a payment: rule 3.7 says the maximum "applies to each FPS APP scam claim and is set
+   by the PSR and published on its website", rule 4.15(i) lets firms apply "a single claim
+   excess to each FPS APP scam claim", and SR1 paragraph 4.4 says "The maximum level of
+   reimbursement applies to each FPS APP scam claim." Rule 3.4 says a claim "is deemed to
+   be made when the Victim reports", the duty to pay arises then (rule 3.1) and is met
+   within five business days of the report (rule 3.3). So a figure left out is the figure
+   on file for the day of the report: £85,000 and £100 for a claim reported on or after 7
+   October 2024. *Other reading:* the figure in force when a payment was made. It is set
+   aside because a claim can hold payments made over many months, the maximum is one figure
+   for the claim, and the texts give no way to choose between the payments' figures. The
+   two readings differ only for a claim reported before 7 October 2024, whose payments
+   were all made before that day and are not reimbursable anyway (rule 3.8). For such a
+   claim the rule refuses when a figure is left out, as none is on file, and answers when
+   the figures are given. If a figure is varied, the new notice says from when, and is read
+   then; claims linked to each other (rule 4.4) that are reported either side of a change
+   would need reading then, and are not covered.
 
 ## What is left out
 
@@ -570,6 +616,11 @@ the £100 maximum excess:
     are successfully repatriated."
   - *The timing*: the three business days of rule 6.4 and the 13 months of rule 6.5.
   - *A claim later found not to be covered*, which PS23/3 paragraph 5.44 touches on.
+- **A change to the figures.** The figures on file are for claims reported on or after 7
+  October 2024, read for the day of the report (reading 27). If the regulator varies one,
+  the new notice says from when, and is read then. Claims linked to each other (rule 4.4)
+  that are reported either side of a change would need reading then, and are not covered:
+  give the figures you hold to be right.
 - **Voluntary reimbursement**: anything a firm pays beyond what the rules require, except
   that the answer can show how much more a firm paid.
 - **Cases with a victim beneficiary**: a second victim whose account the money passed
@@ -593,7 +644,9 @@ decision and revised legal directions in May 2027, with changes taking effect wi
 months of that. It also says its engagement with firms and consumer bodies will consider
 "the 13 month reporting requirement". When we read the regulator's consultations page on
 8 December 2026 the consultation had not yet been published. This rule is the position in
-force on that date. It is due to be read again by 31 May 2027.
+force on that date. It is due to be read again by 31 May 2027. If the regulator varies the maximum or the
+maximum excess, the figures on file are changed in the model, and a claim reported after
+the change is read with the new notice (reading 27).
 
 ## Use it
 
@@ -608,7 +661,6 @@ const found = {
 };
 assess({
   reported_on: '2025-03-03', excess_chosen_pence: 5000,
-  maximum_reimbursement_pence: 8500000, maximum_excess_pence: 10000,
   payments: [
     { made_on: '2025-02-03', amount_pence: 300000, receiving_firm: 'Firm A', ...found },
     { made_on: '2025-02-04', amount_pence: 100000, receiving_firm: 'Firm B', ...found },
@@ -617,7 +669,10 @@ assess({
   ],
   paid_to_victim_pence: 390000,
 })
-// { claim_reported_in_time: true, caution_exception_lifted: false, excess_barred: false,
+// { figures_used: {
+//     maximum_reimbursement: { pence: 8500000, source: 'on_file', period_from: '2024-10-07' },
+//     maximum_excess: { pence: 10000, source: 'on_file', period_from: '2024-10-07' } },
+//   claim_reported_in_time: true, caution_exception_lifted: false, excess_barred: false,
 //   payments: [ { reimbursable: true, grounds_for_refusal: [] },
 //               { reimbursable: true, grounds_for_refusal: [] },
 //               { reimbursable: false, grounds_for_refusal: ['private_civil_dispute'] } ],
@@ -634,7 +689,8 @@ assess({
 //   paid_to_victim: { agrees: false, more_pence: 0, less_pence: 5000 } }
 ```
 
-`grounds_for_refusal` names each ground that applies to a payment:
+The two figures were left out, so the rule used the ones on file, and `figures_used` says
+so. `grounds_for_refusal` names each ground that applies to a payment:
 `consumer_standard_of_caution`, `party_to_the_fraud`, `claiming_dishonestly`,
 `private_civil_dispute`, `unlawful_purpose`, `reported_late`, `before_7_october_2024`.
 The receiving firms are listed in the order they first appear among the payments.
@@ -670,7 +726,7 @@ an amount above the largest the rule takes, a date that is not a real day, a rep
 before a payment, no payments, more than 1,000 payments or a list with a gap in it, a yes-or-no fact that is not `true` or `false`, a fact that is not one of
 those above, a list of sums claimed that does not name each receiving firm once, more
 recovered than the reimbursable payments of the claim, money recovered after the victim
-was paid on a claim with more than one receiving firm, or a claim too large to work out
+was paid on a claim with more than one receiving firm, a figure left out for a claim reported before 7 October 2024, or a claim too large to work out
 to the penny. These refusals are the runner's own checks, not
 proved claims.
 
@@ -695,10 +751,11 @@ Lean, the third prints the worked examples. After changing `MODEL.bend`, run `./
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 71 cases with the working written out by hand: the
+[`examples.json`](examples.json) has 80 cases with the working written out by hand: the
 regulator's table, the boundaries, each ground for refusal, the calendar, the three
-vulnerability facts, the firm's own figures, linked claims, money recovered and each
-reading above. The first three are the three rows of the regulator's Table 5. One more
+vulnerability facts, the firm's own figures, linked claims, money recovered, the figures
+on file (left out, given in their place, and the first days they cover) and each reading
+above. The worked cases leave the two figures out unless a case gives its own. The first three are the three rows of the regulator's Table 5. One more
 follows an example the regulator gives in words, in PS23/3 paragraph 5.43: "if 100% of
 funds are recovered, the victim should be reimbursed their claim excess by the sending
 PSP". We found no other worked example in the sources listed above. The rest are invented
@@ -739,11 +796,13 @@ python3 mutation_check.py rules/app_scam_reimbursement
 
 Run from the top of the library. The mistakes are listed in [`mistakes.py`](mistakes.py).
 
-Puts 66 deliberate mistakes into copies of the model (twelve months for thirteen, the
+Puts 76 deliberate mistakes into copies of the model (twelve months for thirteen, the
 start put a day late, the exception lifted without a material impact, the excess taken
 before the maximum, a third for a half, a step of the sharing dropped, the earlier excess
 left out of what linked claims have used, an excess allowed on a linked claim, the
-receiving firm's half of recovered money not held to its contribution, and so on). All 66
+receiving firm's half of recovered money not held to its contribution, the figures on
+file beginning a day late, the maximum read as £84,000, a pound counted as 10 pence, a
+figure given ignored for the one on file, and so on). All 76
 are refused by the proofs **and** change at least one worked example. Refused means a
 proof as written no longer checks against the changed model, at a place the checker names.
 Each mistake also names the claim it is said to make false, and the check shows that
@@ -778,11 +837,11 @@ linked claims worked through one after another, and checks the refusals.
 | `sources.json` | The day each source was read and its SHA-256 |
 | `examples.json` | Hand-worked cases |
 | `test_model.py`, `mistakes.py`, `build.sh` | The tests; the planted mistakes, which the library's `mutation_check.py` runs; rebuild |
-| [`reviews/`](reviews/) | Two rounds of outside review of the rule against its sources and of the code, with what was done about each finding |
+| [`reviews/`](reviews/) | Two rounds of outside review of the rule against its sources and of the code, and a check of the commercial plan, with what was done about each finding |
 
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 62 challenges: 55 changed, 6 held, 1 open. To make one, see
+what came of it: 63 challenges: 56 changed, 6 held, 1 open. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.

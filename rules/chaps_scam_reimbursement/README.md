@@ -100,15 +100,21 @@ model: a payment it would save is one that lifts the exception from the whole cl
 The Faster Payments rules leave the maximum and the maximum excess to the regulator's
 notices. The CHAPS rules write them in: the maximum reimbursement amount is, "for a CHAPS
 APP scam claim and any linked claim(s), £85,000", and the maximum claim excess is, "for a
-CHAPS APP Scam Claim, £100". They are still facts you give this rule, so that a claim can
-be worked at other figures if the Bank changes them; [`rule.json`](rule.json) holds the
-two figures on file.
+CHAPS APP Scam Claim, £100". The rule holds those two figures on file for claims reported
+on or after 7 October 2024, the effective date of Annex A, and uses them when you leave
+the maximum or the maximum excess out. You may still give either: a figure given is used
+in place of the one on file, so that a claim can be worked at other figures if the Bank
+changes them. The answer's `figures_used` says which figure was used for each, whether you
+gave it or it was on file, and the day the figures on file begin. A claim reported before
+7 October 2024 that leaves a figure out is refused, as none is on file; give the figure and
+it is answered. [`rule.json`](rule.json) holds the two figures on file, and reading 6 below
+says why the day of the report decides.
 
 ## What to enter
 
 The same facts as the Faster Payments rule, described in full in [`rule.json`](rule.json):
-the day the claim was reported, the excess the firm chose, the maximum and the maximum
-excess, and each payment with its date, amount, receiving firm and the firm's eight
+the day the claim was reported, the excess the firm chose, optionally the maximum and the
+maximum excess (left out, the figures on file are used), and each payment with its date, amount, receiving firm and the firm's eight
 findings. Optionally: what the firm actually paid and claimed, the figures of earlier
 linked claims, and money recovered.
 
@@ -122,8 +128,8 @@ Three of the findings are about vulnerability, and under the CHAPS wording they 
 
 ## What is proved
 
-`bend PROOF.bend` checks 46 claims, written in [`LAWS.bend`](LAWS.bend). 35 hold for every
-claim, whatever its payments, dates, findings and figures; 11 are particular claims worked
+`bend PROOF.bend` checks 66 claims, written in [`LAWS.bend`](LAWS.bend). 51 hold for every
+claim, whatever its payments, dates, findings and figures; 15 are particular claims worked
 through. The general ones, in plain words:
 
 ### The difference, and only the difference
@@ -164,6 +170,26 @@ These are the Faster Payments rule's statements, proved again for this rule's an
   what is left of the maximum. The receiving firms share what is paid on it, with nothing
   deducted for an excess; the sending firm still bears at least half; and what the firms
   owe and what it bears make the payment.
+
+### The figures on file
+
+The figures are written as pounds times the pence in a pound, and each claim is stated for
+any number of pence in a pound, so none depends on the figure 100 being right in the model.
+
+- The figures on file cover a claim reported on 7 October 2024 or any later day of that
+  October, any day of November or December 2024, and any day of a later year. No figure is
+  on file for a claim reported in a year before 2024, in 2024 before October, or in October
+  2024 before the 7th (Annex A: "7 October 2024 is the effective date for this Annex A";
+  rule 3.4: "is deemed to be made when the Victim reports").
+- The first day the figures on file cover is 7 October 2024, and a pound is 100 pence.
+- Where the figures cover the day, the Maximum Reimbursement Amount on file is 85,000
+  pounds and the Maximum Claim Excess on file is 100 pounds.
+- A maximum or a maximum excess given is the one used, whatever is on file, and is never
+  refused for want of one on file.
+- Leaving a figure out gives exactly the answer that giving the figure on file would give:
+  the same amount paid to the victim and the same owed by each receiving firm.
+- A figure left out has none to use, and is refused, where none is on file: 6 October 2024
+  is refused and 7 October 2024 is not.
 
 ### Money recovered
 
@@ -228,7 +254,25 @@ Both are small points of drafting and neither changes a figure on the reading ta
    the Reimbursable Amount to the Victim"; the Faster Payments text adds that the
    receiving firm has paid its contribution. This rule gives the receiving firm its
    contribution back, which supposes it was paid, so the fact entered says both were.
-5. **The maximum and the excess are facts you give.** See [The figures](#the-figures).
+5. **The maximum and the excess may be given, or left to the figures on file.** See
+   [The figures](#the-figures) and reading 6.
+6. **The day the claim was reported decides which figures are on file for it.** The figures
+   are written into Annex A's definitions: the Maximum Reimbursement Amount is "for a CHAPS
+   APP scam claim and any linked claim(s), £85,000." and the Maximum Claim Excess is "for a
+   CHAPS APP Scam Claim, £100." Annex A says "7 October 2024 is the effective date for this
+   Annex A". Rule 3.4 says a claim "is deemed to be made when the Victim reports", as the
+   Faster Payments rule does, and the duty to pay arises then. So a figure left out is the
+   figure on file for the day of the report: £85,000 and £100 for a claim reported on or
+   after 7 October 2024. *Other reading:* the figure in force when a payment was made. It
+   is set aside because a claim can hold payments made over many months, the Maximum
+   Reimbursement Amount is one figure for the claim and any linked claims, and the text
+   gives no way to choose between the payments' figures. The two readings differ only for
+   a claim reported before 7 October 2024, whose payments were all made before that day and
+   are not reimbursable anyway (rule 3.8). For such a claim the rule refuses when a figure
+   is left out, as none is on file, and answers when the figures are given. A change to a
+   figure would come as a new version of Annex A, which says from when and is read then;
+   claims linked to each other (rule 4.4) that are reported either side of a change would
+   need reading then, and are not covered.
 
 ## What is left out
 
@@ -249,6 +293,11 @@ Both are small points of drafting and neither changes a figure on the reading ta
 - **Less than the required reimbursement recovered after the victim was paid** (reading 3),
   a claim with more than one receiving firm once the victim has been paid, and the other
   recovery cases the Faster Payments rule also leaves out.
+- **A change to the figures.** The figures on file are for claims reported on or after 7
+  October 2024, read for the day of the report (reading 6). A change would come as a new
+  version of Annex A, read when it is made. Claims linked to each other (rule 4.4) that
+  are reported either side of a change would need reading then, and are not covered: give
+  the figures you hold to be right.
 - **The deadlines.** The CHAPS rules set the same periods in the same clauses as the
   Faster Payments rules. [`app_scam_deadlines`](../app_scam_deadlines/) counts them from
   the Faster Payments wording.
@@ -280,14 +329,16 @@ const found = {
 };
 assess({
   reported_on: '2025-04-03', excess_chosen_pence: 10000,
-  maximum_reimbursement_pence: 8500000, maximum_excess_pence: 10000,
   payments: [
     { made_on: '2025-03-10', amount_pence: 6000000, receiving_firm: 'Firm A', ...found },
     { made_on: '2025-03-11', amount_pence: 2000000, receiving_firm: 'Firm B', ...found,
       gross_negligence_shown: true, vulnerable_when_made: true },
   ],
 })
-// { claim_reported_in_time: true, caution_exception_lifted: false, excess_barred: false,
+// { figures_used: {
+//     maximum_reimbursement: { pence: 8500000, source: 'on_file', period_from: '2024-10-07' },
+//     maximum_excess: { pence: 10000, source: 'on_file', period_from: '2024-10-07' } },
+//   claim_reported_in_time: true, caution_exception_lifted: false, excess_barred: false,
 //   payments: [ { reimbursable: true, grounds_for_refusal: [] },
 //               { reimbursable: false, grounds_for_refusal: ['consumer_standard_of_caution'] } ],
 //   claimed_pence: 8000000, not_reimbursable_pence: 2000000, reimbursable_pence: 6000000,
@@ -301,11 +352,12 @@ assess({
 //   receiving_firms_owe_total_pence: 2995000, sending_firm_bears_pence: 2995000 }
 ```
 
-The second payment is the case where the two rules part: the Faster Payments rule in this
+The two figures were left out, so the rule used the ones on file, and `figures_used` says
+so. The second payment is the case where the two rules part: the Faster Payments rule in this
 library would count it as reimbursable on the same findings.
 
 `assess` refuses, with a message, anything it cannot answer: a fact missing or of the
-wrong kind, an amount above the largest the rule takes, more than 1,000 payments, a date
+wrong kind, an amount above the largest the rule takes, more than 1,000 payments, a figure left out for a claim reported before 7 October 2024, a date
 that is not a day of the calendar, a payment dated after the report, a
 vulnerability finding without `vulnerable_when_made`, more money recovered than the
 reimbursable payments of the claim, money recovered after the victim was paid that is less
@@ -337,9 +389,10 @@ Faster Payments folder, run `./build.sh`.
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 22 cases with the working written out by hand. We
-found no worked example with figures in the CHAPS sources listed above, so all 22 are
-invented claims, each citing the clauses it turns on. A few, at £85,000 and £100:
+[`examples.json`](examples.json) has 30 cases with the working written out by hand. We
+found no worked example with figures in the CHAPS sources listed above, so all 30 are
+invented claims, each citing the clauses it turns on. They leave the two figures out unless
+a case gives its own. A few, at £85,000 and £100:
 
 | Case | Paid to the victim | Receiving firms owe | Sending firm bears |
 |---|---|---|---|
@@ -370,10 +423,11 @@ python3 mutation_check.py rules/chaps_scam_reimbursement
 
 Run from the top of the library. The mistakes are listed in [`mistakes.py`](mistakes.py).
 
-Puts 20 deliberate mistakes into copies of this rule's layer (vulnerability at a payment
+Puts 27 deliberate mistakes into copies of this rule's layer (vulnerability at a payment
 left to save it, the exception looked for after the findings are set aside, an excess
 taken where it is barred, a linked claim given the whole maximum again, the victim given
-all that is recovered, and so on). All 20 are refused by the proofs **and** change at
+all that is recovered, the figures on file beginning a day late, the Maximum Reimbursement
+Amount read as £84,000, the Maximum Claim Excess read as £50, and so on). All 27 are refused by the proofs **and** change at
 least one worked example. Refused means a proof as written no longer checks against the
 changed model, at a place the checker names. Each mistake also names the claim it is said to make false, and the check shows that
 this claim's proof, checked on its own with only the proofs it rests on, is refused. That
@@ -411,11 +465,11 @@ claims above say; and checks the refusals.
 | `sources.json` | The day each source was read and its SHA-256 |
 | `examples.json` | Hand-worked cases |
 | `test_model.py`, `mistakes.py`, `build.sh` | The tests; the planted mistakes, which the library's `mutation_check.py` runs; rebuild |
-| [`reviews/`](reviews/) | An outside review of the rule against its sources and an audit of the code, with what was done about each finding |
+| [`reviews/`](reviews/) | An outside review of the rule against its sources and an audit of the code, and a check of the commercial plan, with what was done about each finding |
 
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 24 challenges: 21 changed, 2 held, 1 open. To make one, see
+what came of it: 25 challenges: 22 changed, 2 held, 1 open. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.

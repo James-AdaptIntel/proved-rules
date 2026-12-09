@@ -45,7 +45,7 @@ const RULES = {
   app_scam_deadlines: {
     "name": "app_scam_deadlines",
     "title": "The time limits for reimbursing a push payment scam (Faster Payments)",
-    "question": "For one authorised push payment scam claim made over Faster Payments: by which day must the sending firm pay the victim, and by which day must a receiving firm pay its contribution? It counts five business days from the day the claim was reported, leaves out the days on which the clock was stopped while the firm waited for information it had asked for, and never goes past the 35th business day after the report. It counts five business days from the day a receiving firm was notified. Saturdays and Sundays are worked out; you supply the bank holidays. It can also say whether a payment made on a given day was in time.",
+    "question": "For one authorised push payment scam claim made over Faster Payments: by which day must the sending firm pay the victim, and by which day must a receiving firm pay its contribution? It counts five business days from the day the claim was reported, leaves out the days on which the clock was stopped while the firm waited for information it had asked for, and never goes past the 35th business day after the report. It counts five business days from the day a receiving firm was notified. Saturdays and Sundays are worked out, and the rule holds the UK bank holidays (England and Wales, Scotland and Northern Ireland together, from GOV.UK, to 31 December 2029), so you give the dates of the claim and not the calendar; a list of bank holidays of your own, if you give one, is used in its place. Every answer says which list it used. It can also say whether a payment made on a given day was in time.",
     "status": "proved",
     "reviewed_by": null,
     "caution": "No payments lawyer or other specialist has checked this reading of the rules. It counts days from the dates you give; it does not decide whether a firm was entitled to stop the clock, whether a request for information was one the rules allow, or what follows when a time limit is missed. The rules do not say in so many words whether the day a request is sent and the day the answer arrives are counted; the reading taken here is set out in the README, and another reading can move the answer by a business day for each request. It is not advice about anyone's claim.",
@@ -76,15 +76,15 @@ const RULES = {
     "review_by": "2027-05-31",
     "not_covered": [
       "Deciding whether the clock could be stopped: whether a request for information was made for one of the purposes the rules allow (rules 4.5 and 4.6, and Specific Requirement 1, paragraph 5.4), and whether it was sent and answered when you say. You supply the day each request was sent and the day its answer was received.",
-      "The bank holidays themselves. You supply them: every bank holiday in any part of the United Kingdom that could fall in the period, from the official list at https://www.gov.uk/bank-holidays (England and Wales, Scotland and Northern Ireland together). A day left off the list is counted as a business day if it is a weekday.",
-      "A day made a bank holiday at short notice, or other public holidays that are not bank holidays: list them if they apply. The rules' definition speaks of a bank holiday.",
+      "The bank holidays after 31 December 2029, and any bank holiday added or moved after 9 December 2026, when the list the rule holds was read. A claim whose 35th business day, or whose contribution day, would fall after 31 December 2029 is refused unless you give bank_holidays. A day made a bank holiday at short notice after the list was read is not on it: give the list yourself, with that day on it, and the list you give is used in its place.",
+      "Other public holidays that are not bank holidays, such as a day a firm itself closes: the rules' definition speaks of a bank holiday. Give your own bank_holidays list with such a day on it if it applies.",
       "The time of day. The rules count whole days; a claim reported late in the evening is treated like any other claim reported that day.",
       "Counting the five business days from the sending firm's notice to the receiving firm (rule 4.14 read with rule 4.1) in place of the victim's report. The five business days are counted from the report, as rule 3.3 and Specific Requirement 1, paragraph 5.1 count them. Where the notice is given on the business day after the report, rule 4.14 taken alone would give a time limit one business day later.",
       "The other periods in the rules: the two business hours for telling the receiving firm of a reported claim (rule 4.1), the receiving firm's three business days to respond (rules 4.2 and 4.11), its time to answer a request for information (rule 4.7), the one business day for notifying the receiving firm that its contribution is payable (rule 4.11), the timings for money recovered (rules 6.4 and 6.5), and the 13 months for reporting a claim, which is in app_scam_reimbursement.",
       "What follows when a time limit is missed, and anything the regulator, the Financial Ombudsman Service or a court decides about it.",
       "Claims that cannot be resolved within 35 business days. The rules require the claim to be closed by then; the regulator has said it will consult on how such claims are treated.",
       "CHAPS payments. The Bank of England's CHAPS reimbursement rules set the same periods in the same clause numbers, with a business day defined to leave out a bank or public holiday; this rule was written from the Faster Payments rules and has not been proved against the CHAPS wording.",
-      "Dates before 7 October 2024 for the report, and dates after 31 December 2199. No bank holiday after that day can be given, so a claim whose 35th business day or whose contribution would fall after it is refused.",
+      "Dates before 7 October 2024 for the report, and dates after 31 December 2199. With a list of your own, no bank holiday after that day can be given, so a claim whose 35th business day or whose contribution would fall after it is refused.",
       "Any change that follows the regulator's consultation planned for December 2026."
     ],
     "figures_on_file": [],
@@ -94,11 +94,10 @@ const RULES = {
     },
     "input": {
       "type": "object",
-      "description": "One claim's dates. Every date is written YYYY-MM-DD and must be a real day of the calendar from 2000-01-01 to 2199-12-31.",
+      "description": "One claim's dates. Every date is written YYYY-MM-DD and must be a real day of the calendar from 2000-01-01 to 2199-12-31. The bank holidays are not facts you need to give: the rule holds the list.",
       "additionalProperties": false,
       "required": [
-        "reported_on",
-        "bank_holidays"
+        "reported_on"
       ],
       "properties": {
         "reported_on": {
@@ -111,7 +110,7 @@ const RULES = {
           "items": {
             "type": "string"
           },
-          "description": "Every bank holiday in any part of the United Kingdom that could fall within about three months of the dates you give, in any order. You must supply the list, even if it is empty; the rule holds none. The official list is at https://www.gov.uk/bank-holidays, with a machine-readable copy at https://www.gov.uk/bank-holidays.json: take England and Wales, Scotland and Northern Ireland together, because the rules count a bank holiday in any part of the United Kingdom for every claim. No more than 400 dates."
+          "description": "Optional. Leave it out to use the list the rule holds: GOV.UK's bank holidays for England and Wales, Scotland and Northern Ireland taken together (the rules count a bank holiday in any part of the United Kingdom for every claim), from 7 October 2024 to 31 December 2029, read on 9 December 2026. With that list a claim whose 35th business day, or whose contribution day, would fall after 31 December 2029 is refused. If you give a list, it is used in its place, even an empty one: give every bank holiday in any part of the United Kingdom that could fall within about three months of the dates you give, in any order, as at https://www.gov.uk/bank-holidays, and give it for a day made a bank holiday at short notice. No more than 400 dates."
         },
         "information_requests": {
           "type": "array",
@@ -163,12 +162,47 @@ const RULES = {
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "bank_holidays_used",
         "thirty_fifth_business_day",
         "fifth_counted_day",
         "time_limit",
         "time_limit_is_the_fifth_counted_day"
       ],
       "properties": {
+        "bank_holidays_used": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source"
+          ],
+          "description": "Which list of bank holidays the answer was counted with.",
+          "properties": {
+            "source": {
+              "type": "string",
+              "enum": [
+                "given",
+                "on_file"
+              ],
+              "description": "given: the bank_holidays you supplied, used as they are. on_file: you left bank_holidays out, and the list the rule holds was used."
+            },
+            "list": {
+              "type": "string",
+              "description": "Only with on_file: where the list on file comes from, the GOV.UK file of UK bank holidays as data."
+            },
+            "read_on": {
+              "type": "string",
+              "description": "Only with on_file: the day the list was read, YYYY-MM-DD."
+            },
+            "sha256": {
+              "type": "string",
+              "description": "Only with on_file: the SHA-256 of the file as it was read, to compare with sources.json."
+            },
+            "covers_to": {
+              "type": "string",
+              "description": "Only with on_file: the last day the list covers, YYYY-MM-DD. A day counted to after it is refused."
+            }
+          }
+        },
         "thirty_fifth_business_day": {
           "type": "string",
           "description": "The 35th business day after the report, counting every business day whether or not the clock was stopped. The claim must be closed before the end of it (rule 4.9)."
@@ -212,12 +246,12 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "9458a82d7feeae1e0c914ca441d74c4959143432ea0610798245c23c4ea692f1"
+    "module_sha256": "4efd70c698849e97787dab92d2c586717aa761631bc48254950c3f31b7c06d67"
   },
   app_scam_reimbursement: {
     "name": "app_scam_reimbursement",
     "title": "Reimbursing the victim of a push payment scam (Faster Payments)",
-    "question": "For one authorised push payment scam claim made over Faster Payments, once the sending firm has assessed each payment: which payments are reimbursable, how much must the sending firm pay the victim, and how much of that does each receiving firm owe the sending firm? It works from each payment's date, amount, receiving firm and the firm's findings about it, the day the claim was reported, the excess the firm chose, and the regulator's maximum and maximum excess, which you supply. It can also set what the firm actually paid and claimed beside what the rules give, work out a claim linked to earlier claims for the same scam, and say how money recovered from the payments is shared where the rules settle it.",
+    "question": "For one authorised push payment scam claim made over Faster Payments, once the sending firm has assessed each payment: which payments are reimbursable, how much must the sending firm pay the victim, and how much of that does each receiving firm owe the sending firm? It works from each payment's date, amount, receiving firm and the firm's findings about it, the day the claim was reported, the excess the firm chose, and, if you wish to give them, the regulator's maximum and maximum excess; the rule holds the figures on file for claims reported on or after 7 October 2024 and uses them when you leave these out. It can also set what the firm actually paid and claimed beside what the rules give, work out a claim linked to earlier claims for the same scam, and say how money recovered from the payments is shared where the rules settle it.",
     "status": "proved",
     "reviewed_by": null,
     "caution": "No payments lawyer or other specialist has checked this reading of the rules. It does the arithmetic that follows once a firm has assessed a claim; it does not decide whether a payment was a scam, whether a victim was vulnerable or grossly negligent, or how anyone's claim should be decided. It is not advice about anyone's claim.",
@@ -285,18 +319,21 @@ const RULES = {
       "Cases with a 'victim beneficiary' (a second victim whose account the money passed through), where the footnotes to rules 4.11.1 and 5.5 say the Proceeds of Crime Act 2002 or the money laundering regulations may restrict what the victim is paid and what the receiving firm contributes.",
       "Whether the rules apply at all: that the payer, the accounts and the payment are ones the rules cover (rule 3.10 and the definitions). And anything decided by the Financial Ombudsman Service or a court.",
       "Claims of an unreal size: every claim whose payments come to £562,949,953,421.31 or less in all is answered to the penny. That counts the payments that are not reimbursable as well as those that are and, on a claim linked to earlier claims, adds the earlier claims' required reimbursement and excess taken. A larger claim may be refused with no answer, and no single amount may be above £2,814,749,767,106.55. A claim that lists more than 1,000 payments is refused.",
+      "A change to the figures. The figures on file are for claims reported on or after 7 October 2024 and are read for the day of the report. If a figure is varied, the new notice says from when, and is read then; until then a claim reported after the change is worked with the figures on file unless you give the new ones. Claims linked to each other (rule 4.4) that are reported either side of a change would need reading then, and are not covered: give the figures you hold to be right.",
       "Any change that follows the regulator's consultation planned for December 2026."
     ],
     "figures_on_file": [
       {
         "name": "maximum_reimbursement_pence",
         "value": 8500000,
-        "period": "from 7 October 2024"
+        "period": "claims reported on or after 7 October 2024, until the notice is varied or revoked",
+        "used_when_left_out": true
       },
       {
         "name": "maximum_excess_pence",
         "value": 10000,
-        "period": "from 7 October 2024"
+        "period": "claims reported on or after 7 October 2024, until the notice is varied or revoked",
+        "used_when_left_out": true
       }
     ],
     "entry": {
@@ -310,9 +347,7 @@ const RULES = {
       "required": [
         "reported_on",
         "payments",
-        "excess_chosen_pence",
-        "maximum_reimbursement_pence",
-        "maximum_excess_pence"
+        "excess_chosen_pence"
       ],
       "properties": {
         "reported_on": {
@@ -401,13 +436,13 @@ const RULES = {
           "type": "integer",
           "minimum": 0,
           "maximum": 281474976710655,
-          "description": "The maximum level of reimbursement for one claim, in whole pence, as the regulator has set it. You must supply it; the rule does not assume a figure."
+          "description": "Optional. The maximum level of reimbursement for one claim, in whole pence, as the regulator has set it. Left out, the rule uses the figure on file for the day the claim was reported: 8500000 for a claim reported on or after 7 October 2024. Left out for a claim reported before then, the claim is refused, as no figure is on file. A figure given is used in place of the one on file."
         },
         "maximum_excess_pence": {
           "type": "integer",
           "minimum": 0,
           "maximum": 281474976710655,
-          "description": "The maximum claim excess in whole pence, as the regulator has set it. You must supply it."
+          "description": "Optional. The maximum claim excess in whole pence, as the regulator has set it. Left out, the rule uses the figure on file for the day the claim was reported: 10000 for a claim reported on or after 7 October 2024. Left out for a claim reported before then, the claim is refused, as no figure is on file. A figure given is used in place of the one on file."
         },
         "paid_to_victim_pence": {
           "type": "integer",
@@ -493,6 +528,7 @@ const RULES = {
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "figures_used",
         "claim_reported_in_time",
         "caution_exception_lifted",
         "excess_barred",
@@ -513,6 +549,75 @@ const RULES = {
         "sending_firm_bears_pence"
       ],
       "properties": {
+        "figures_used": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maximum_reimbursement",
+            "maximum_excess"
+          ],
+          "description": "Which figures the answer was worked with, so that a wrong figure given, or a figure on file that has since changed, is plain in the answer: for each of the maximum level of reimbursement and the maximum claim excess, the pence used, whether you gave it or the rule used the figure on file, and for a figure on file the day it begins.",
+          "properties": {
+            "maximum_reimbursement": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "pence",
+                "source"
+              ],
+              "description": "The maximum level of reimbursement the answer was worked with.",
+              "properties": {
+                "pence": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 281474976710655,
+                  "description": "The maximum level of reimbursement used, in whole pence."
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "given",
+                    "on_file"
+                  ],
+                  "description": "given: you supplied it and it was used in place of any figure on file. on_file: you left it out and the rule used the figure it holds for the day the claim was reported."
+                },
+                "period_from": {
+                  "type": "string",
+                  "description": "Only when source is on_file: the first day the figure on file covers, written YYYY-MM-DD. The figure is on file for claims reported on or after that day."
+                }
+              }
+            },
+            "maximum_excess": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "pence",
+                "source"
+              ],
+              "description": "The maximum claim excess the answer was worked with.",
+              "properties": {
+                "pence": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 281474976710655,
+                  "description": "The maximum claim excess used, in whole pence."
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "given",
+                    "on_file"
+                  ],
+                  "description": "given: you supplied it and it was used in place of any figure on file. on_file: you left it out and the rule used the figure it holds for the day the claim was reported."
+                },
+                "period_from": {
+                  "type": "string",
+                  "description": "Only when source is on_file: the first day the figure on file covers, written YYYY-MM-DD. The figure is on file for claims reported on or after that day."
+                }
+              }
+            }
+          }
+        },
         "claim_reported_in_time": {
           "type": "boolean",
           "description": "The claim was reported no more than 13 months after its final payment: on or before the day with the same number 13 months after the latest payment, or the last day of that month if it has no such day."
@@ -799,7 +904,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "375e24aa9d98df681c02f9744cfbf8b7cd9e6535f01f2c3b7c57c2375a2f5188"
+    "module_sha256": "f6dd398b459e110b9ea8c0773424534270e3422fa6887d577214a0b05e339726"
   },
   app_scam_scope: {
     "name": "app_scam_scope",
@@ -1672,7 +1777,7 @@ const RULES = {
   chaps_scam_reimbursement: {
     "name": "chaps_scam_reimbursement",
     "title": "Reimbursing the victim of a push payment scam (CHAPS)",
-    "question": "For one authorised push payment scam claim made only of CHAPS payments, once the sending firm has assessed each payment: which payments are reimbursable, how much must the sending firm pay the victim, and how much of that does each receiving firm owe the sending firm? It does the same arithmetic as the Faster Payments rule in this library, with the one difference in the wording of the CHAPS rules: vulnerability when a payment was authorised saves that payment from the caution exception only if it had a material impact. It works from each payment's date, amount, receiving firm and the firm's findings about it, the day the claim was reported, the excess the firm chose, and the maximum and maximum excess, which you supply. It can also set what the firm actually paid and claimed beside what the rules give, work out a claim linked to earlier CHAPS claims for the same scam, and say how money recovered is shared where the rules settle it.",
+    "question": "For one authorised push payment scam claim made only of CHAPS payments, once the sending firm has assessed each payment: which payments are reimbursable, how much must the sending firm pay the victim, and how much of that does each receiving firm owe the sending firm? It does the same arithmetic as the Faster Payments rule in this library, with the one difference in the wording of the CHAPS rules: vulnerability when a payment was authorised saves that payment from the caution exception only if it had a material impact. It works from each payment's date, amount, receiving firm and the firm's findings about it, the day the claim was reported, the excess the firm chose, and, if you wish to give them, the maximum and maximum excess; the rule holds the figures written into Annex A for claims reported on or after 7 October 2024 and uses them when you leave these out. It can also set what the firm actually paid and claimed beside what the rules give, work out a claim linked to earlier CHAPS claims for the same scam, and say how money recovered is shared where the rules settle it.",
     "status": "proved",
     "reviewed_by": null,
     "caution": "No payments lawyer or other specialist has checked this reading of the rules. It does the arithmetic that follows once a firm has assessed a claim; it does not decide whether a payment was a scam, whether a victim was vulnerable or grossly negligent, or how anyone's claim should be decided. It is not advice about anyone's claim.",
@@ -1716,18 +1821,21 @@ const RULES = {
       "Whether the rules apply at all: that the payer, the accounts and the payment are ones the rules cover (rule 3.10 and the definitions), and that both firms are ones the regulator's direction binds. And anything decided by the Financial Ombudsman Service or a court.",
       "Which payment system the receiving firm uses to pay its contribution, and what must be reported to the Bank of England.",
       "Claims of an unreal size: every claim whose payments come to £562,949,953,421.31 or less in all is answered to the penny. That counts the payments that are not reimbursable as well as those that are and, on a claim linked to earlier claims, adds the earlier claims' required reimbursement and excess taken. A larger claim may be refused with no answer, and no single amount may be above £2,814,749,767,106.55. A claim that lists more than 1,000 payments is refused.",
+      "A change to the figures. The figures on file are for claims reported on or after 7 October 2024 and are read for the day of the report. If a figure is varied, the new version of Annex A says from when, and is read then; until then a claim reported after the change is worked with the figures on file unless you give the new ones. Claims linked to each other (rule 4.4) that are reported either side of a change would need reading then, and are not covered: give the figures you hold to be right.",
       "Any change to the CHAPS rules that follows a change to the Faster Payments rules, or the consultation in the regulator's APP scams policy roadmap planned for December 2026. The roadmap page does not mention CHAPS."
     ],
     "figures_on_file": [
       {
         "name": "maximum_reimbursement_pence",
         "value": 8500000,
-        "period": "from 7 October 2024"
+        "period": "claims reported on or after 7 October 2024, until the Bank changes Annex A",
+        "used_when_left_out": true
       },
       {
         "name": "maximum_excess_pence",
         "value": 10000,
-        "period": "from 7 October 2024"
+        "period": "claims reported on or after 7 October 2024, until the Bank changes Annex A",
+        "used_when_left_out": true
       }
     ],
     "entry": {
@@ -1741,9 +1849,7 @@ const RULES = {
       "required": [
         "reported_on",
         "payments",
-        "excess_chosen_pence",
-        "maximum_reimbursement_pence",
-        "maximum_excess_pence"
+        "excess_chosen_pence"
       ],
       "properties": {
         "reported_on": {
@@ -1832,13 +1938,13 @@ const RULES = {
           "type": "integer",
           "minimum": 0,
           "maximum": 281474976710655,
-          "description": "The maximum level of reimbursement for one claim, in whole pence, as the CHAPS reimbursement rules set it for a claim made only of CHAPS payments. You must supply it; the rule does not assume a figure."
+          "description": "Optional. The maximum level of reimbursement for one claim, in whole pence, as the CHAPS reimbursement rules set it for a claim made only of CHAPS payments. Left out, the rule uses the figure on file for the day the claim was reported: 8500000 for a claim reported on or after 7 October 2024. Left out for a claim reported before then, the claim is refused, as no figure is on file. A figure given is used in place of the one on file."
         },
         "maximum_excess_pence": {
           "type": "integer",
           "minimum": 0,
           "maximum": 281474976710655,
-          "description": "The maximum claim excess in whole pence, as the CHAPS reimbursement rules set it for a claim made only of CHAPS payments. You must supply it."
+          "description": "Optional. The maximum claim excess in whole pence, as the CHAPS reimbursement rules set it for a claim made only of CHAPS payments. Left out, the rule uses the figure on file for the day the claim was reported: 10000 for a claim reported on or after 7 October 2024. Left out for a claim reported before then, the claim is refused, as no figure is on file. A figure given is used in place of the one on file."
         },
         "paid_to_victim_pence": {
           "type": "integer",
@@ -1924,6 +2030,7 @@ const RULES = {
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "figures_used",
         "claim_reported_in_time",
         "caution_exception_lifted",
         "excess_barred",
@@ -1944,6 +2051,75 @@ const RULES = {
         "sending_firm_bears_pence"
       ],
       "properties": {
+        "figures_used": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maximum_reimbursement",
+            "maximum_excess"
+          ],
+          "description": "Which figures the answer was worked with, so that a wrong figure given, or a figure on file that has since changed, is plain in the answer: for each of the maximum level of reimbursement and the maximum claim excess, the pence used, whether you gave it or the rule used the figure on file, and for a figure on file the day it begins.",
+          "properties": {
+            "maximum_reimbursement": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "pence",
+                "source"
+              ],
+              "description": "The Maximum Reimbursement Amount the answer was worked with.",
+              "properties": {
+                "pence": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 281474976710655,
+                  "description": "The Maximum Reimbursement Amount used, in whole pence."
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "given",
+                    "on_file"
+                  ],
+                  "description": "given: you supplied it and it was used in place of any figure on file. on_file: you left it out and the rule used the figure it holds for the day the claim was reported."
+                },
+                "period_from": {
+                  "type": "string",
+                  "description": "Only when source is on_file: the first day the figure on file covers, written YYYY-MM-DD. The figure is on file for claims reported on or after that day."
+                }
+              }
+            },
+            "maximum_excess": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "pence",
+                "source"
+              ],
+              "description": "The Maximum Claim Excess the answer was worked with.",
+              "properties": {
+                "pence": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 281474976710655,
+                  "description": "The Maximum Claim Excess used, in whole pence."
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "given",
+                    "on_file"
+                  ],
+                  "description": "given: you supplied it and it was used in place of any figure on file. on_file: you left it out and the rule used the figure it holds for the day the claim was reported."
+                },
+                "period_from": {
+                  "type": "string",
+                  "description": "Only when source is on_file: the first day the figure on file covers, written YYYY-MM-DD. The figure is on file for claims reported on or after that day."
+                }
+              }
+            }
+          }
+        },
         "claim_reported_in_time": {
           "type": "boolean",
           "description": "The claim was reported no more than 13 months after its final payment: on or before the day with the same number 13 months after the latest payment, or the last day of that month if it has no such day."
@@ -2230,7 +2406,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "31e36fd45a11ae4da0581449ecab9560f09173010ca8bf8bb0fa4aee153e4300"
+    "module_sha256": "cf55cebb257c65829550f180f32122b8daa8b24227e0dad1d27e0c3fe666be41"
   },
   section_75_cca: {
     "name": "section_75_cca",

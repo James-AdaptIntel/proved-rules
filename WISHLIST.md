@@ -451,13 +451,14 @@ Rules that every council in England applies for itself.
 reimbursement rules). It covers the arithmetic once the sending firm has assessed a claim:
 what the victim must be paid and what each receiving firm owes, across linked claims, and
 where money recovered goes in the cases the rules settle. The judgements, such as gross
-negligence and vulnerability, are facts you supply.
+negligence and vulnerability, are facts you supply; the regulator's maximum and maximum
+excess are on file.
 
 **Proved:** [the same for CHAPS payments](rules/chaps_scam_reimbursement/) (the Bank of
 England's CHAPS reimbursement rules), built on the Faster Payments model with the one
 difference in the wording proved; and [the time limits](rules/app_scam_deadlines/): the
 five business days to pay, stopping the clock, the 35 business day limit and the receiving
-firm's five business days, with the bank holidays supplied by you.
+firm's five business days, with the published bank holidays on file.
 
 **Proved:** [whether a claim is covered at all](rules/app_scam_scope/): whether the payer
 is a Consumer, whether each payment is an FPS APP scam payment between relevant accounts

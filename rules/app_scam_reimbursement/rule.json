@@ -1,7 +1,7 @@
 {
   "name": "app_scam_reimbursement",
   "title": "Reimbursing the victim of a push payment scam (Faster Payments)",
-  "question": "For one authorised push payment scam claim made over Faster Payments, once the sending firm has assessed each payment: which payments are reimbursable, how much must the sending firm pay the victim, and how much of that does each receiving firm owe the sending firm? It works from each payment's date, amount, receiving firm and the firm's findings about it, the day the claim was reported, the excess the firm chose, and the regulator's maximum and maximum excess, which you supply. It can also set what the firm actually paid and claimed beside what the rules give, work out a claim linked to earlier claims for the same scam, and say how money recovered from the payments is shared where the rules settle it.",
+  "question": "For one authorised push payment scam claim made over Faster Payments, once the sending firm has assessed each payment: which payments are reimbursable, how much must the sending firm pay the victim, and how much of that does each receiving firm owe the sending firm? It works from each payment's date, amount, receiving firm and the firm's findings about it, the day the claim was reported, the excess the firm chose, and, if you wish to give them, the regulator's maximum and maximum excess; the rule holds the figures on file for claims reported on or after 7 October 2024 and uses them when you leave these out. It can also set what the firm actually paid and claimed beside what the rules give, work out a claim linked to earlier claims for the same scam, and say how money recovered from the payments is shared where the rules settle it.",
   "status": "proved",
   "reviewed_by": null,
   "caution": "No payments lawyer or other specialist has checked this reading of the rules. It does the arithmetic that follows once a firm has assessed a claim; it does not decide whether a payment was a scam, whether a victim was vulnerable or grossly negligent, or how anyone's claim should be decided. It is not advice about anyone's claim.",
@@ -69,18 +69,21 @@
     "Cases with a 'victim beneficiary' (a second victim whose account the money passed through), where the footnotes to rules 4.11.1 and 5.5 say the Proceeds of Crime Act 2002 or the money laundering regulations may restrict what the victim is paid and what the receiving firm contributes.",
     "Whether the rules apply at all: that the payer, the accounts and the payment are ones the rules cover (rule 3.10 and the definitions). And anything decided by the Financial Ombudsman Service or a court.",
     "Claims of an unreal size: every claim whose payments come to £562,949,953,421.31 or less in all is answered to the penny. That counts the payments that are not reimbursable as well as those that are and, on a claim linked to earlier claims, adds the earlier claims' required reimbursement and excess taken. A larger claim may be refused with no answer, and no single amount may be above £2,814,749,767,106.55. A claim that lists more than 1,000 payments is refused.",
+    "A change to the figures. The figures on file are for claims reported on or after 7 October 2024 and are read for the day of the report. If a figure is varied, the new notice says from when, and is read then; until then a claim reported after the change is worked with the figures on file unless you give the new ones. Claims linked to each other (rule 4.4) that are reported either side of a change would need reading then, and are not covered: give the figures you hold to be right.",
     "Any change that follows the regulator's consultation planned for December 2026."
   ],
   "figures_on_file": [
     {
       "name": "maximum_reimbursement_pence",
       "value": 8500000,
-      "period": "from 7 October 2024"
+      "period": "claims reported on or after 7 October 2024, until the notice is varied or revoked",
+      "used_when_left_out": true
     },
     {
       "name": "maximum_excess_pence",
       "value": 10000,
-      "period": "from 7 October 2024"
+      "period": "claims reported on or after 7 October 2024, until the notice is varied or revoked",
+      "used_when_left_out": true
     }
   ],
   "entry": {
@@ -94,9 +97,7 @@
     "required": [
       "reported_on",
       "payments",
-      "excess_chosen_pence",
-      "maximum_reimbursement_pence",
-      "maximum_excess_pence"
+      "excess_chosen_pence"
     ],
     "properties": {
       "reported_on": {
@@ -185,13 +186,13 @@
         "type": "integer",
         "minimum": 0,
         "maximum": 281474976710655,
-        "description": "The maximum level of reimbursement for one claim, in whole pence, as the regulator has set it. You must supply it; the rule does not assume a figure."
+        "description": "Optional. The maximum level of reimbursement for one claim, in whole pence, as the regulator has set it. Left out, the rule uses the figure on file for the day the claim was reported: 8500000 for a claim reported on or after 7 October 2024. Left out for a claim reported before then, the claim is refused, as no figure is on file. A figure given is used in place of the one on file."
       },
       "maximum_excess_pence": {
         "type": "integer",
         "minimum": 0,
         "maximum": 281474976710655,
-        "description": "The maximum claim excess in whole pence, as the regulator has set it. You must supply it."
+        "description": "Optional. The maximum claim excess in whole pence, as the regulator has set it. Left out, the rule uses the figure on file for the day the claim was reported: 10000 for a claim reported on or after 7 October 2024. Left out for a claim reported before then, the claim is refused, as no figure is on file. A figure given is used in place of the one on file."
       },
       "paid_to_victim_pence": {
         "type": "integer",
@@ -277,6 +278,7 @@
     "type": "object",
     "additionalProperties": false,
     "required": [
+      "figures_used",
       "claim_reported_in_time",
       "caution_exception_lifted",
       "excess_barred",
@@ -297,6 +299,75 @@
       "sending_firm_bears_pence"
     ],
     "properties": {
+      "figures_used": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "maximum_reimbursement",
+          "maximum_excess"
+        ],
+        "description": "Which figures the answer was worked with, so that a wrong figure given, or a figure on file that has since changed, is plain in the answer: for each of the maximum level of reimbursement and the maximum claim excess, the pence used, whether you gave it or the rule used the figure on file, and for a figure on file the day it begins.",
+        "properties": {
+          "maximum_reimbursement": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pence",
+              "source"
+            ],
+            "description": "The maximum level of reimbursement the answer was worked with.",
+            "properties": {
+              "pence": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 281474976710655,
+                "description": "The maximum level of reimbursement used, in whole pence."
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "given",
+                  "on_file"
+                ],
+                "description": "given: you supplied it and it was used in place of any figure on file. on_file: you left it out and the rule used the figure it holds for the day the claim was reported."
+              },
+              "period_from": {
+                "type": "string",
+                "description": "Only when source is on_file: the first day the figure on file covers, written YYYY-MM-DD. The figure is on file for claims reported on or after that day."
+              }
+            }
+          },
+          "maximum_excess": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pence",
+              "source"
+            ],
+            "description": "The maximum claim excess the answer was worked with.",
+            "properties": {
+              "pence": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 281474976710655,
+                "description": "The maximum claim excess used, in whole pence."
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "given",
+                  "on_file"
+                ],
+                "description": "given: you supplied it and it was used in place of any figure on file. on_file: you left it out and the rule used the figure it holds for the day the claim was reported."
+              },
+              "period_from": {
+                "type": "string",
+                "description": "Only when source is on_file: the first day the figure on file covers, written YYYY-MM-DD. The figure is on file for claims reported on or after that day."
+              }
+            }
+          }
+        }
+      },
       "claim_reported_in_time": {
         "type": "boolean",
         "description": "The claim was reported no more than 13 months after its final payment: on or before the day with the same number 13 months after the latest payment, or the last day of that month if it has no such day."

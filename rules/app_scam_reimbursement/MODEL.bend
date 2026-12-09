@@ -8,11 +8,11 @@
 # and lists what is left out. This is not advice about anyone's claim.
 #
 # Money is in whole pence. The maximum level of reimbursement and the maximum claim excess
-# are set by the regulator in separate notices and can change, so they are facts given to
-# the rule, not numbers written into it. What the sending firm found about each payment
-# (whether the victim was vulnerable when making it, whether gross negligence is shown, and
-# so on) is a fact given to the rule too: the rule does not judge a claim, it works out
-# what follows from the firm's findings.
+# are set by the regulator in separate notices and can change. The rule holds the figures
+# now on file, for the claims they cover, and uses a figure the caller gives instead. What
+# the sending firm found about each payment (whether the victim was vulnerable when making
+# it, whether gross negligence is shown, and so on) is a fact given to the rule too: the
+# rule does not judge a claim, it works out what follows from the firm's findings.
 
 import Base
 
@@ -66,6 +66,87 @@ def before_the_start(made: Date) -> Bool:
   match made:
     case Date{+year, +month, day}:
       Bool.or(Nat.is_lt(year, 2024n), Bool.and(Nat.is_eq(year, 2024n), Bool.or(Nat.is_lt(month, 10n), Bool.and(Nat.is_eq(month, 10n), Nat.is_lt(day, 7n)))))
+
+# The figures on file
+# -------------------
+
+# The regulator's two figures are published in notices. The maximum notice: "The maximum
+# level of reimbursement is set at £85,000." The excess notice: "Sending PSPs may apply an
+# excess up to a maximum of £100 per claim." Each notice says it "comes into force on 7
+# October 2024" and continues "until such time as it is varied or revoked"; neither has
+# been varied. The figures apply to a claim, not to a payment: rule 3.7 says the maximum
+# "applies to each FPS APP scam claim and is set by the PSR and published on its website",
+# and rule 4.15(i) lets firms apply "a single claim excess to each FPS APP scam claim". A
+# claim "is deemed to be made when the Victim reports" (rule 3.4), so the day the claim
+# was reported decides which figures are on file for it (README, reading 27).
+#
+# The figures are written as pounds times `pound`, the pence in a pound, and never as one
+# closed number, so that the proofs state each claim for any `pound` and the checker never
+# has to expand a figure of millions.
+
+# Do the figures on file cover a claim reported on this day? On or after 7 October 2024: a
+# later year, or 2024 and a later month, or October 2024 and the 7th or a later day.
+def figures_cover(reported: Date) -> Bool:
+  match reported:
+    case Date{+year, +month, day}:
+      Bool.or(Nat.is_lt(2024n, year), Bool.and(Nat.is_eq(2024n, year), Bool.or(Nat.is_lt(10n, month), Bool.and(Nat.is_eq(10n, month), Nat.is_le(7n, day)))))
+
+# The first day the figures on file cover, for the answer to say.
+def figures_from() -> Date:
+  Date{2024n, 10n, 7n}
+
+def pence_in_a_pound() -> Nat:
+  100n
+
+def a_thousand() -> Nat:
+  Nat.mul(10n, Nat.mul(10n, 10n))
+
+# The figure itself where the figures on file cover the day, and 0 where none is on file.
+def on_file_if(covered: Bool, figure: Nat) -> Nat:
+  match covered:
+    case True{}:
+      figure
+    case False{}:
+      0n
+
+# The maximum level of reimbursement on file, £85,000, in pence.
+def maximum_on_file(reported: Date, pound: Nat) -> Nat:
+  on_file_if(figures_cover(reported), Nat.mul(85n, Nat.mul(a_thousand(), pound)))
+
+# The maximum claim excess on file, £100, in pence.
+def maximum_excess_on_file(reported: Date, pound: Nat) -> Nat:
+  on_file_if(figures_cover(reported), Nat.mul(100n, pound))
+
+# A figure the caller gave, or left out.
+type Figure is Data:
+  Given{pence: Nat}
+  Omitted{}
+
+# A figure given is used whatever is on file; one left out takes the figure on file.
+def used(figure: Figure, on_file: Nat) -> Nat:
+  match figure:
+    case Given{pence}:
+      pence
+    case Omitted{}:
+      on_file
+
+# Is there a figure to use? One given always; one left out only where the figures on file
+# cover the day.
+def known(figure: Figure, covered: Bool) -> Bool:
+  match figure:
+    case Given{pence}:
+      True{}
+    case Omitted{}:
+      covered
+
+def maximum_used(reported: Date, figure: Figure, pound: Nat) -> Nat:
+  used(figure, maximum_on_file(reported, pound))
+
+def maximum_excess_used(reported: Date, figure: Figure, pound: Nat) -> Nat:
+  used(figure, maximum_excess_on_file(reported, pound))
+
+def figure_known(reported: Date, figure: Figure) -> Bool:
+  known(figure, figures_cover(reported))
 
 # The payments and what the sending firm found, rules 3.6, 3.11 and 4.15(iii)
 # ---------------------------------------------------------------------------

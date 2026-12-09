@@ -228,6 +228,78 @@ function $___app_scam_reimbursement_MODEL_before_the_start(_made_0) {
   return (_x_3 || _x_4);
 }
 
+function $___app_scam_reimbursement_MODEL_figures_cover(_reported_0) {
+  const _year_0 = _reported_0["year"];
+  const _month_0 = _reported_0["month"];
+  const _day_0 = _reported_0["day"];
+  const _x_0 = (2024 );
+  const _x_1 = (10 < _month_0);
+  const _x_2 = $$Bool_and($$Nat_is_eq(10, _month_0), $$Nat_is_le(7, _day_0));
+  const _x_3 = (_x_0 < _year_0);
+  const _x_4 = $$Bool_and($$Nat_is_eq((2024 ), _year_0), (_x_1 || _x_2));
+  return (_x_3 || _x_4);
+}
+
+function $___app_scam_reimbursement_MODEL_figures_from() {
+  return {$: "Date", "year": (2024 ), "month": 10, "day": 7};
+}
+
+function $___app_scam_reimbursement_MODEL_pence_in_a_pound() {
+  return 100;
+}
+
+function $___app_scam_reimbursement_MODEL_a_thousand() {
+  const _x_0 = nat_chk(10 * 10);
+  return nat_chk(10 * _x_0);
+}
+
+function $___app_scam_reimbursement_MODEL_on_file_if(_covered_0, _figure_0) {
+  if (_covered_0) {
+    return _figure_0;
+  } else {
+    return 0;
+  }
+}
+
+function $___app_scam_reimbursement_MODEL_maximum_on_file(_reported_0, _pound_0) {
+  const _x_0 = $$___app_scam_reimbursement_MODEL_a_thousand();
+  const _x_1 = nat_chk(_x_0 * _pound_0);
+  return $___app_scam_reimbursement_MODEL_on_file_if($$___app_scam_reimbursement_MODEL_figures_cover(_reported_0), nat_chk(85 * _x_1));
+}
+
+function $___app_scam_reimbursement_MODEL_maximum_excess_on_file(_reported_0, _pound_0) {
+  return $___app_scam_reimbursement_MODEL_on_file_if($$___app_scam_reimbursement_MODEL_figures_cover(_reported_0), nat_chk(100 * _pound_0));
+}
+
+function $___app_scam_reimbursement_MODEL_used(_figure_0, _on_file_0) {
+  if (_figure_0.$ === "Given") {
+    const _pence_0 = _figure_0["pence"];
+    return _pence_0;
+  } else {
+    return _on_file_0;
+  }
+}
+
+function $___app_scam_reimbursement_MODEL_known(_figure_0, _covered_0) {
+  if (_figure_0.$ === "Given") {
+    return true;
+  } else {
+    return _covered_0;
+  }
+}
+
+function $___app_scam_reimbursement_MODEL_maximum_used(_reported_0, _figure_0, _pound_0) {
+  return $___app_scam_reimbursement_MODEL_used(_figure_0, $$___app_scam_reimbursement_MODEL_maximum_on_file(_reported_0, _pound_0));
+}
+
+function $___app_scam_reimbursement_MODEL_maximum_excess_used(_reported_0, _figure_0, _pound_0) {
+  return $___app_scam_reimbursement_MODEL_used(_figure_0, $$___app_scam_reimbursement_MODEL_maximum_excess_on_file(_reported_0, _pound_0));
+}
+
+function $___app_scam_reimbursement_MODEL_figure_known(_reported_0, _figure_0) {
+  return $___app_scam_reimbursement_MODEL_known(_figure_0, $$___app_scam_reimbursement_MODEL_figures_cover(_reported_0));
+}
+
 function $___app_scam_reimbursement_MODEL_made_on(_payment_0) {
   const _made_0 = _payment_0["made"];
   return _made_0;
@@ -718,6 +790,44 @@ function $all_plain(_payments_0) {
   }
 }
 
+function $figures_cover(_reported_0) {
+  const _year_0 = _reported_0["year"];
+  const _month_0 = _reported_0["month"];
+  const _day_0 = _reported_0["day"];
+  const _x_0 = (2024 );
+  const _x_1 = (10 < _month_0);
+  const _x_2 = $$Bool_and($$Nat_is_eq(10, _month_0), $$Nat_is_le(7, _day_0));
+  const _x_3 = (_x_0 < _year_0);
+  const _x_4 = $$Bool_and($$Nat_is_eq((2024 ), _year_0), (_x_1 || _x_2));
+  return (_x_3 || _x_4);
+}
+
+function $figures_from() {
+  return {$: "Date", "year": (2024 ), "month": 10, "day": 7};
+}
+
+function $maximum_on_file(_reported_0, _pound_0) {
+  const _x_0 = $$___app_scam_reimbursement_MODEL_a_thousand();
+  const _x_1 = nat_chk(_x_0 * _pound_0);
+  return $___app_scam_reimbursement_MODEL_on_file_if($$figures_cover(_reported_0), nat_chk(85 * _x_1));
+}
+
+function $maximum_excess_on_file(_reported_0, _pound_0) {
+  return $___app_scam_reimbursement_MODEL_on_file_if($$figures_cover(_reported_0), nat_chk(100 * _pound_0));
+}
+
+function $maximum_used(_reported_0, _figure_0, _pound_0) {
+  return $___app_scam_reimbursement_MODEL_used(_figure_0, $$maximum_on_file(_reported_0, _pound_0));
+}
+
+function $maximum_excess_used(_reported_0, _figure_0, _pound_0) {
+  return $___app_scam_reimbursement_MODEL_used(_figure_0, $$maximum_excess_on_file(_reported_0, _pound_0));
+}
+
+function $figure_known(_reported_0, _figure_0) {
+  return $___app_scam_reimbursement_MODEL_known(_figure_0, $$figures_cover(_reported_0));
+}
+
 function $lifted(_payments_0) {
   return $___app_scam_reimbursement_MODEL_lifted(_payments_0);
 }
@@ -886,6 +996,10 @@ const $$Nat_is_le = $Nat_is_le;
 const $$Bool_and = $Bool_and;
 const $$___app_scam_reimbursement_MODEL_months = $___app_scam_reimbursement_MODEL_months;
 const $$___app_scam_reimbursement_MODEL_no_later = $___app_scam_reimbursement_MODEL_no_later;
+const $$___app_scam_reimbursement_MODEL_figures_cover = $___app_scam_reimbursement_MODEL_figures_cover;
+const $$___app_scam_reimbursement_MODEL_a_thousand = $___app_scam_reimbursement_MODEL_a_thousand;
+const $$___app_scam_reimbursement_MODEL_maximum_on_file = $___app_scam_reimbursement_MODEL_maximum_on_file;
+const $$___app_scam_reimbursement_MODEL_maximum_excess_on_file = $___app_scam_reimbursement_MODEL_maximum_excess_on_file;
 const $$___app_scam_reimbursement_MODEL_lifts = $___app_scam_reimbursement_MODEL_lifts;
 const $$___app_scam_reimbursement_MODEL_lifted = $___app_scam_reimbursement_MODEL_lifted;
 const $$___app_scam_reimbursement_MODEL_bars = $___app_scam_reimbursement_MODEL_bars;
@@ -929,6 +1043,9 @@ const $$___app_scam_reimbursement_MODEL_returned_to_receiving = $___app_scam_rei
 const $$___app_scam_reimbursement_MODEL_returned_to_sending = $___app_scam_reimbursement_MODEL_returned_to_sending;
 const $$plain = $plain;
 const $$all_plain = $all_plain;
+const $$figures_cover = $figures_cover;
+const $$maximum_on_file = $maximum_on_file;
+const $$maximum_excess_on_file = $maximum_excess_on_file;
 const $$sent = $sent;
 const $$value = $value;
 const $$firms_owe = $firms_owe;
@@ -941,6 +1058,18 @@ const $$linked_to_victim = $linked_to_victim;export default {
   "../app_scam_reimbursement/MODEL:the_later": run_lib((a0,a1,a2) => run_loop($___app_scam_reimbursement_MODEL_the_later(a0,a1,a2)), 3),
   "../app_scam_reimbursement/MODEL:later": run_lib((a0,a1) => run_loop($___app_scam_reimbursement_MODEL_later(a0,a1)), 2),
   "../app_scam_reimbursement/MODEL:before_the_start": run_lib((a0) => run_loop($___app_scam_reimbursement_MODEL_before_the_start(a0)), 1),
+  "../app_scam_reimbursement/MODEL:figures_cover": run_lib((a0) => run_loop($___app_scam_reimbursement_MODEL_figures_cover(a0)), 1),
+  "../app_scam_reimbursement/MODEL:figures_from": run_lib(() => run_loop($___app_scam_reimbursement_MODEL_figures_from()), 0),
+  "../app_scam_reimbursement/MODEL:pence_in_a_pound": run_lib(() => run_loop($___app_scam_reimbursement_MODEL_pence_in_a_pound()), 0),
+  "../app_scam_reimbursement/MODEL:a_thousand": run_lib(() => run_loop($___app_scam_reimbursement_MODEL_a_thousand()), 0),
+  "../app_scam_reimbursement/MODEL:on_file_if": run_lib((a0,a1) => run_loop($___app_scam_reimbursement_MODEL_on_file_if(a0,nat_in(a1))), 2),
+  "../app_scam_reimbursement/MODEL:maximum_on_file": run_lib((a0,a1) => run_loop($___app_scam_reimbursement_MODEL_maximum_on_file(a0,nat_in(a1))), 2),
+  "../app_scam_reimbursement/MODEL:maximum_excess_on_file": run_lib((a0,a1) => run_loop($___app_scam_reimbursement_MODEL_maximum_excess_on_file(a0,nat_in(a1))), 2),
+  "../app_scam_reimbursement/MODEL:used": run_lib((a0,a1) => run_loop($___app_scam_reimbursement_MODEL_used(a0,nat_in(a1))), 2),
+  "../app_scam_reimbursement/MODEL:known": run_lib((a0,a1) => run_loop($___app_scam_reimbursement_MODEL_known(a0,a1)), 2),
+  "../app_scam_reimbursement/MODEL:maximum_used": run_lib((a0,a1,a2) => run_loop($___app_scam_reimbursement_MODEL_maximum_used(a0,a1,nat_in(a2))), 3),
+  "../app_scam_reimbursement/MODEL:maximum_excess_used": run_lib((a0,a1,a2) => run_loop($___app_scam_reimbursement_MODEL_maximum_excess_used(a0,a1,nat_in(a2))), 3),
+  "../app_scam_reimbursement/MODEL:figure_known": run_lib((a0,a1) => run_loop($___app_scam_reimbursement_MODEL_figure_known(a0,a1)), 2),
   "../app_scam_reimbursement/MODEL:made_on": run_lib((a0) => run_loop($___app_scam_reimbursement_MODEL_made_on(a0)), 1),
   "../app_scam_reimbursement/MODEL:pence_of": run_lib((a0) => run_loop($___app_scam_reimbursement_MODEL_pence_of(a0)), 1),
   "../app_scam_reimbursement/MODEL:firm_of": run_lib((a0) => run_loop($___app_scam_reimbursement_MODEL_firm_of(a0)), 1),
@@ -1012,6 +1141,13 @@ const $$linked_to_victim = $linked_to_victim;export default {
   "../app_scam_reimbursement/MODEL:returned_to_victim": run_lib((a0,a1,a2,a3) => run_loop($___app_scam_reimbursement_MODEL_returned_to_victim(a0,nat_in(a1),nat_in(a2),nat_in(a3))), 4),
   "plain": run_lib((a0) => run_loop($plain(a0)), 1),
   "all_plain": run_lib((a0) => run_loop($all_plain(a0)), 1),
+  "figures_cover": run_lib((a0) => run_loop($figures_cover(a0)), 1),
+  "figures_from": run_lib(() => run_loop($figures_from()), 0),
+  "maximum_on_file": run_lib((a0,a1) => run_loop($maximum_on_file(a0,nat_in(a1))), 2),
+  "maximum_excess_on_file": run_lib((a0,a1) => run_loop($maximum_excess_on_file(a0,nat_in(a1))), 2),
+  "maximum_used": run_lib((a0,a1,a2) => run_loop($maximum_used(a0,a1,nat_in(a2))), 3),
+  "maximum_excess_used": run_lib((a0,a1,a2) => run_loop($maximum_excess_used(a0,a1,nat_in(a2))), 3),
+  "figure_known": run_lib((a0,a1) => run_loop($figure_known(a0,a1)), 2),
   "lifted": run_lib((a0) => run_loop($lifted(a0)), 1),
   "barred": run_lib((a0) => run_loop($barred(a0)), 1),
   "in_time": run_lib((a0,a1) => run_loop($in_time(a0,a1)), 2),

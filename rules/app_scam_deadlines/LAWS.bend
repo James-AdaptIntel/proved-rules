@@ -468,3 +468,190 @@ law paid_on_the_fifth_business_day:
 
 law paid_the_day_after:
   {M.in_time(M.Date{25n, 4n, 11n}, 7n, M.Date{25n, 4n, 3n}) == False{} : Bool}
+
+# The bank holidays on file
+# -------------------------
+
+# The model holds one list for each part of the United Kingdom. Here the same dates are
+# written in four groups, by who has them: every part, Scotland only, England and Wales and
+# Northern Ireland but not Scotland, and Northern Ireland only. Both are generated from the
+# GOV.UK file the model names (https://www.gov.uk/bank-holidays.json, read on 9 December
+# 2026), for 7 October 2024 to 31 December 2029. England and Wales have the first and third
+# groups, Scotland the first and second, and Northern Ireland the first, third and fourth.
+
+def every_part() -> +List<M.Date>:
+  [
+   M.Date{24n, 12n, 25n}, M.Date{24n, 12n, 26n},
+   M.Date{25n, 1n, 1n}, M.Date{25n, 4n, 18n}, M.Date{25n, 5n, 5n}, M.Date{25n, 5n, 26n}, M.Date{25n, 12n, 25n}, M.Date{25n, 12n, 26n},
+   M.Date{26n, 1n, 1n}, M.Date{26n, 4n, 3n}, M.Date{26n, 5n, 4n}, M.Date{26n, 5n, 25n}, M.Date{26n, 12n, 25n}, M.Date{26n, 12n, 28n},
+   M.Date{27n, 1n, 1n}, M.Date{27n, 3n, 26n}, M.Date{27n, 5n, 3n}, M.Date{27n, 5n, 31n}, M.Date{27n, 12n, 27n}, M.Date{27n, 12n, 28n},
+   M.Date{28n, 1n, 3n}, M.Date{28n, 4n, 14n}, M.Date{28n, 5n, 1n}, M.Date{28n, 5n, 29n}, M.Date{28n, 12n, 25n}, M.Date{28n, 12n, 26n},
+   M.Date{29n, 1n, 1n}, M.Date{29n, 3n, 30n}, M.Date{29n, 5n, 7n}, M.Date{29n, 5n, 28n}, M.Date{29n, 12n, 25n}, M.Date{29n, 12n, 26n}
+  ]
+
+def scotland_only() -> +List<M.Date>:
+  [
+   M.Date{24n, 12n, 2n},
+   M.Date{25n, 1n, 2n}, M.Date{25n, 8n, 4n}, M.Date{25n, 12n, 1n},
+   M.Date{26n, 1n, 2n}, M.Date{26n, 6n, 15n}, M.Date{26n, 8n, 3n}, M.Date{26n, 11n, 30n},
+   M.Date{27n, 1n, 4n}, M.Date{27n, 8n, 2n}, M.Date{27n, 11n, 30n},
+   M.Date{28n, 1n, 4n}, M.Date{28n, 8n, 7n}, M.Date{28n, 11n, 30n},
+   M.Date{29n, 1n, 2n}, M.Date{29n, 8n, 6n}, M.Date{29n, 11n, 30n}
+  ]
+
+def england_wales_and_northern_ireland() -> +List<M.Date>:
+  [
+   M.Date{25n, 4n, 21n}, M.Date{25n, 8n, 25n},
+   M.Date{26n, 4n, 6n}, M.Date{26n, 8n, 31n},
+   M.Date{27n, 3n, 29n}, M.Date{27n, 8n, 30n},
+   M.Date{28n, 4n, 17n}, M.Date{28n, 8n, 28n},
+   M.Date{29n, 4n, 2n}, M.Date{29n, 8n, 27n}
+  ]
+
+def northern_ireland_only() -> +List<M.Date>:
+  [
+   M.Date{25n, 3n, 17n}, M.Date{25n, 7n, 14n},
+   M.Date{26n, 3n, 17n}, M.Date{26n, 7n, 13n},
+   M.Date{27n, 3n, 17n}, M.Date{27n, 7n, 12n},
+   M.Date{28n, 3n, 17n}, M.Date{28n, 7n, 12n},
+   M.Date{29n, 3n, 19n}, M.Date{29n, 7n, 12n}
+  ]
+
+# The membership test of this file, written here and not borrowed from the model.
+def the_same_day(a: M.Date, b: M.Date) -> Bool:
+  match a:
+    case M.Date{year_a, month_a, day_a}:
+      match b:
+        case M.Date{year_b, month_b, day_b}:
+          Bool.and(Nat.is_eq(year_a, year_b), Bool.and(Nat.is_eq(month_a, month_b), Nat.is_eq(day_a, day_b)))
+
+def among(+date: M.Date, group: +List<M.Date>) -> Bool:
+  match group:
+    case Nil{}:
+      False{}
+    case first <> rest:
+      Bool.or(the_same_day(date, first), among(date, rest))
+
+# Is every day of a group in a list?
+def all_of(group: +List<M.Date>, +list: +List<M.Date>) -> Bool:
+  match group:
+    case Nil{}:
+      True{}
+    case first <> rest:
+      Bool.and(among(first, list), all_of(rest, list))
+
+# Is every day of a list in one of the four groups?
+def each_in_a_group(list: +List<M.Date>) -> Bool:
+  match list:
+    case Nil{}:
+      True{}
+    case +first <> rest:
+      Bool.and(Bool.or(among(first, every_part()), Bool.or(among(first, scotland_only()), Bool.or(among(first, england_wales_and_northern_ireland()), among(first, northern_ireland_only())))), each_in_a_group(rest))
+
+# Every bank holiday of England and Wales is on the list the rule holds ...
+law every_england_and_wales_bank_holiday_is_on_the_list_on_file:
+  {Bool.and(all_of(every_part(), M.holidays_on_file()), all_of(england_wales_and_northern_ireland(), M.holidays_on_file())) == True{} : Bool}
+
+# ... every one of Scotland ...
+law every_scottish_bank_holiday_is_on_the_list_on_file:
+  {Bool.and(all_of(every_part(), M.holidays_on_file()), all_of(scotland_only(), M.holidays_on_file())) == True{} : Bool}
+
+# ... every one of Northern Ireland ...
+law every_northern_ireland_bank_holiday_is_on_the_list_on_file:
+  {Bool.and(all_of(every_part(), M.holidays_on_file()), Bool.and(all_of(england_wales_and_northern_ireland(), M.holidays_on_file()), all_of(northern_ireland_only(), M.holidays_on_file()))) == True{} : Bool}
+
+# ... and no day is on the list that is a bank holiday in none of them.
+law nothing_else_is_on_the_list_on_file:
+  {each_in_a_group(M.holidays_on_file()) == True{} : Bool}
+
+# The list covers every day of a year up to 2029, counted from 2000 as everywhere here: 29n.
+law the_list_covers_every_day_of_a_year_up_to_2029:
+  for +year: Nat
+  for month: Nat
+  for day: Nat
+  for h: {Nat.is_le(year, 29n) == True{} : Bool}
+  {M.covered_by_the_list(M.Date{year, month, day}) == True{} : Bool}
+
+# ... and no day of a year after it.
+law the_list_covers_no_day_of_a_year_after_2029:
+  for +k: Nat
+  for month: Nat
+  for day: Nat
+  {M.covered_by_the_list(M.Date{Nat.add(30n, k), month, day}) == False{} : Bool}
+
+# The last day on file is 31 December 2029.
+law the_last_day_on_file_is_31_december_2029:
+  {M.last_day_on_file() == M.Date{29n, 12n, 31n} : M.Date}
+
+# Counting to a day the list does not cover gives no answer ...
+law past_the_end_of_the_list_there_is_no_answer:
+  for +days: Nat
+  for +start: M.Date
+  for h: {M.covered_by_the_list(M.ahead(days, start)) == False{} : Bool}
+  {M.within_the_list(days, start) == 0n : Nat}
+
+# ... and counting to a day it does cover leaves the count as it was.
+law within_the_list_the_count_is_unchanged:
+  for +days: Nat
+  for +start: M.Date
+  for h: {M.covered_by_the_list(M.ahead(days, start)) == True{} : Bool}
+  {M.within_the_list(days, start) == days : Nat}
+
+# At the edge. A claim reported on Wednesday 7 November 2029: the 35th business day after
+# it, leaving out the Saturdays and Sundays and the bank holidays of Friday 30 November (St
+# Andrew's Day, Scotland) and of 25 and 26 December, is Monday 31 December 2029, 54 days
+# on. That is the last day
+# the list covers, and the count with the list on file is answered ...
+law the_35th_business_day_after_7_november_2029_is_answered:
+  {M.close_days_on_file(M.Date{29n, 11n, 7n}) == 54n : Nat}
+
+law the_54th_day_after_7_november_2029_is_31_december_2029:
+  {M.ahead(54n, M.Date{29n, 11n, 7n}) == M.Date{29n, 12n, 31n} : M.Date}
+
+# ... and it is the count with the list on file, which has nothing to add.
+law the_35th_business_day_after_7_november_2029_is_counted_with_the_list_on_file:
+  {M.close_days(M.Date{29n, 11n, 7n}, M.holidays_on_file()) == 54n : Nat}
+
+# Reported a day later, on Thursday 8 November 2029, the 35th business day would be
+# Tuesday 1 January 2030, also 54 days on. That day is after the list, which holds no bank
+# holiday for 2030, so there is no answer.
+law the_35th_business_day_after_8_november_2029_is_refused:
+  {M.close_days_on_file(M.Date{29n, 11n, 8n}) == 0n : Nat}
+
+law the_35th_business_day_after_8_november_2029_is_found_without_the_check:
+  {M.close_days(M.Date{29n, 11n, 8n}, M.holidays_on_file()) == 54n : Nat}
+
+# The receiving firm: notified on Thursday 20 December 2029, its fifth business day is
+# Monday 31 December 2029, 11 days on (21, 24, 27, 28 and 31 December, after 25 and 26
+# December). Answered ...
+law the_contributions_fifth_day_after_20_december_2029_is_answered:
+  {M.contribution_days_on_file(M.Date{29n, 12n, 20n}) == 11n : Nat}
+
+law the_contributions_fifth_day_after_20_december_2029_is_counted_with_the_list_on_file:
+  {M.contribution_days(M.Date{29n, 12n, 20n}, M.holidays_on_file()) == 11n : Nat}
+
+# ... and notified on Friday 21 December 2029, it would be Tuesday 1 January 2030, 11 days
+# on again: no answer.
+law the_contributions_fifth_day_after_21_december_2029_is_refused:
+  {M.contribution_days_on_file(M.Date{29n, 12n, 21n}) == 0n : Nat}
+
+law the_contributions_fifth_day_after_21_december_2029_is_found_without_the_check:
+  {M.contribution_days(M.Date{29n, 12n, 21n}, M.holidays_on_file()) == 11n : Nat}
+
+# Each part's own bank holidays are on the list. A claim reported on Thursday 27 November
+# 2025: Monday 1 December is St Andrew's Day, a bank holiday in Scotland only, so the fifth
+# business day is Friday 5 December, 8 days on, not Thursday 4 December ...
+law the_list_on_file_counts_st_andrews_day:
+  {M.pay_days(M.Date{25n, 11n, 27n}, M.holidays_on_file(), []) == 8n : Nat}
+
+# ... one reported on Friday 14 March 2025: Monday 17 March is St Patrick's Day, a bank
+# holiday in Northern Ireland only, so the fifth business day is Monday 24 March (18, 19,
+# 20, 21 and 24 March), 10 days on, and not Friday 21 March, 7 days on ...
+law the_list_on_file_counts_st_patricks_day:
+  {M.pay_days(M.Date{25n, 3n, 14n}, M.holidays_on_file(), []) == 10n : Nat}
+
+# ... and one reported on Friday 11 July 2025: Monday 14 July is the bank holiday for the
+# Battle of the Boyne (the 12th falls on a Saturday), Northern Ireland only, so the fifth
+# business day is Monday 21 July, 10 days on, and not Friday 18 July, 7 days on.
+law the_list_on_file_counts_the_battle_of_the_boyne_holiday:
+  {M.pay_days(M.Date{25n, 7n, 11n}, M.holidays_on_file(), []) == 10n : Nat}
