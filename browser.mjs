@@ -141,7 +141,7 @@ const RULES = {
           "properties": {
             "notified_on": {
               "type": "string",
-              "description": "The day the sending firm notified the receiving firm that the contribution is payable. Not before reported_on. It is not itself counted."
+              "description": "The day the sending firm notified the receiving firm that the contribution is payable. Not before reported_on, and, where paid_on is given, not before the victim was paid: the contribution becomes payable only once the victim has been paid (rule 5.1), and must not be asked for before then (rule 5.9(1)). It is not itself counted."
             },
             "paid_on": {
               "type": "string",
@@ -772,7 +772,7 @@ const RULES = {
               },
               "agrees": {
                 "type": "boolean",
-                "description": "The firm's figure is the figure the rules give."
+                "description": "The firm's figure is the figure the rules give: the contribution once the victim has been paid what the rules require. Where paid_to_victim shows the firm paid the victim less, that contribution is not yet payable (rule 5.1), and Specific Requirement 1, paragraph 5.12 caps what may be claimed at half of the lower of what was paid and what was required; this comparison does not work that out, so a claim of the full contribution still shows as agreeing."
               },
               "more_pence": {
                 "type": "integer",
@@ -1822,7 +1822,7 @@ const RULES = {
               },
               "agrees": {
                 "type": "boolean",
-                "description": "The firm's figure is the figure the rules give."
+                "description": "The firm's figure is the figure the rules give: the contribution once the victim has been paid what the rules require. Where paid_to_victim shows the firm paid the victim less, that contribution is not yet payable (rule 5.1); this comparison does not take that into account, so a claim of the full contribution still shows as agreeing."
               },
               "more_pence": {
                 "type": "integer",

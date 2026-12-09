@@ -105,7 +105,7 @@
         "properties": {
           "notified_on": {
             "type": "string",
-            "description": "The day the sending firm notified the receiving firm that the contribution is payable. Not before reported_on. It is not itself counted."
+            "description": "The day the sending firm notified the receiving firm that the contribution is payable. Not before reported_on, and, where paid_on is given, not before the victim was paid: the contribution becomes payable only once the victim has been paid (rule 5.1), and must not be asked for before then (rule 5.9(1)). It is not itself counted."
           },
           "paid_on": {
             "type": "string",

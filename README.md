@@ -76,9 +76,9 @@ what this library is for.
 |---|---|---|---|---|---|
 | [How long copyright lasts](rules/cdpa_duration/) | Copyright | Section 12 of the Copyright, Designs and Patents Act 1988 | 18 laws (34 formal claims: 28 for every case, 6 single cases) proved, 24 worked examples, 15 planted mistakes all refused | [14 challenges: 14 changed, 0 held](rules/cdpa_duration/challenges.json) | Proved |
 | [The Carer's Allowance weekly earnings limit](rules/carers_allowance_earnings/) | Benefits | Regulation 8 of the 1976 Regulations and regulations 5 to 8 of the Computation of Earnings Regulations 1996 | 58 claims proved (42 for every case, 16 single cases), 78 worked examples, 34 planted mistakes all refused | [25 challenges: 23 changed, 2 held](rules/carers_allowance_earnings/challenges.json) | Proved |
-| [Reimbursing the victim of a push payment scam](rules/app_scam_reimbursement/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4) and the Payment Systems Regulator's Specific Requirement 1 | 158 claims proved (115 for every case, 43 single cases), 71 worked examples, 66 planted mistakes all refused | [54 challenges: 50 changed, 4 held](rules/app_scam_reimbursement/challenges.json) | Proved |
-| [Reimbursing the victim of a push payment scam sent by CHAPS](rules/chaps_scam_reimbursement/) | Money and consumer rights | The Bank of England's CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), set beside the Faster Payments rules | 46 claims proved (35 for every case, 11 single cases), 22 worked examples, 20 planted mistakes all refused | [21 challenges: 20 changed, 1 held](rules/chaps_scam_reimbursement/challenges.json) | Proved |
-| [The time limits for reimbursing a push payment scam](rules/app_scam_deadlines/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4), rules 3.3, 4.5 to 4.9 and 5.7, and Specific Requirement 1 | 52 claims proved (29 for every case, 23 single cases), 24 worked examples, 35 planted mistakes all refused | [25 challenges: 21 changed, 4 held](rules/app_scam_deadlines/challenges.json) | Proved |
+| [Reimbursing the victim of a push payment scam](rules/app_scam_reimbursement/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4) and the Payment Systems Regulator's Specific Requirement 1 | 158 claims proved (115 for every case, 43 single cases), 71 worked examples, 66 planted mistakes all refused | [62 challenges: 55 changed, 6 held, 1 open](rules/app_scam_reimbursement/challenges.json) | Proved |
+| [Reimbursing the victim of a push payment scam sent by CHAPS](rules/chaps_scam_reimbursement/) | Money and consumer rights | The Bank of England's CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), set beside the Faster Payments rules | 46 claims proved (35 for every case, 11 single cases), 22 worked examples, 20 planted mistakes all refused | [24 challenges: 21 changed, 2 held, 1 open](rules/chaps_scam_reimbursement/challenges.json) | Proved |
+| [The time limits for reimbursing a push payment scam](rules/app_scam_deadlines/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4), rules 3.3, 4.5 to 4.9 and 5.7, and Specific Requirement 1 | 58 claims proved (35 for every case, 23 single cases), 24 worked examples, 39 planted mistakes all refused | [29 challenges: 24 changed, 4 held, 1 open](rules/app_scam_deadlines/challenges.json) | Proved |
 
 **Challenged** counts every attempt to find fault with the rule, and what came of it:
 "changed" means something was put right as a result, "held" means the rule stood, and
@@ -160,7 +160,7 @@ its source.
 | Education | 0 | 2 |
 | Pay and work | 0 | 5 |
 | Councils | 0 | 2 |
-| Money and consumer rights | 1 | 4 |
+| Money and consumer rights | 3 | 4 |
 | Buying for the public | 0 | 1 |
 | Travel and trade | 0 | 3 |
 | Copyright | 1 | 0 |

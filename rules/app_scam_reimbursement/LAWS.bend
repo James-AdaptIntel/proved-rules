@@ -198,10 +198,12 @@ law every_month_of_an_earlier_year_is_counted_first:
   for h: {Nat.is_le(month, 12n) == True{} : Bool}
   {Nat.is_lt(M.months(year, month), M.months(1n+Nat.add(year, gap), 1n+later_month)) == True{} : Bool}
 
-# Thirteen months after a month before December is the month after it, a year on ...
+# Thirteen months after a month before December (numbered 1 to 11) is the month after
+# it, a year on ...
 law thirteen_months_after_a_month_before_december:
   for +year: Nat
   for +month: Nat
+  for h: {Bool.and(Nat.is_le(1n, month), Nat.is_lt(month, 12n)) == True{} : Bool}
   {M.months(1n+year, 1n+month) == Nat.add(13n, M.months(year, month)) : Nat}
 
 # ... and thirteen months after December is the January after next.
@@ -1084,7 +1086,10 @@ law a_linked_claim_keeps_the_claims_within_the_one_maximum:
 
 # ... and exactly: what the claims have used of the maximum, this one included, is what
 # the earlier claims used and this claim's reimbursable payments, up to the one maximum.
-# So linked claims are paid as one claim holding all their payments would be.
+# So linked claims use the one maximum as one claim holding all their reimbursable
+# payments would. Each linked claim keeps its own time limit, caution exception and
+# excess, so this is not always what one claim holding all the payments would pay:
+# README.md shows where the two differ.
 law linked_claims_are_paid_as_their_payments_together_up_to_one_maximum:
   for +reported: M.Date
   for +payments: +List<M.Payment>

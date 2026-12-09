@@ -831,3 +831,59 @@ def test_counts_agree_with_the_front_page():
         assert ok, text
         assert text.startswith(f"{figures['challenges']} challenges: {figures['changed']} changed, "
                                f"{figures['held']} held")
+
+
+# ---- track_counts -----------------------------------------------------------------------
+
+
+def test_track_counts_pass_on_the_library_as_it_is():
+    ok, detail = check.track_counts(ROOT / "README.md", ROOT / "WISHLIST.md", ROOT / "rules")
+    assert ok, detail
+
+
+def make_pages(tmp_path, front_track="| Money | 2 | 4 |", wish_track="| [Money](#money) | 2 | 4 |"):
+    rules = tmp_path / "rules"
+    for name in ("one", "two"):
+        (rules / name).mkdir(parents=True)
+        (rules / name / "MODEL.bend").write_text("x")
+    readme = tmp_path / "README.md"
+    readme.write_text(
+        "| Rule | Area | What |\n|---|---|---|\n"
+        "| [One](rules/one/) | Money | x |\n| [Two](rules/two/) | Money | x |\n\n"
+        f"| Track | Proved | Wanted |\n|---|---|---|\n{front_track}\n| Tax | 0 | 3 |\n")
+    wishlist = tmp_path / "WISHLIST.md"
+    wishlist.write_text(f"| Track | Proved | Wanted |\n|---|---|---|\n{wish_track}\n| [Tax](#tax) | 0 | 3 |\n")
+    return readme, wishlist, rules
+
+
+def test_track_counts_pass_when_each_track_counts_its_rules(tmp_path):
+    ok, detail = check.track_counts(*make_pages(tmp_path))
+    assert ok, detail
+    assert detail == "Money 2"
+
+
+def test_track_counts_fail_when_the_front_page_undercounts_a_track(tmp_path):
+    ok, detail = check.track_counts(*make_pages(tmp_path, front_track="| Money | 1 | 4 |"))
+    assert not ok
+    assert 'README.md: the track "Money" says 1 proved, where the library table has 2' in detail
+
+
+def test_track_counts_fail_when_the_wishlist_undercounts_a_track(tmp_path):
+    ok, detail = check.track_counts(*make_pages(tmp_path, wish_track="| [Money](#money) | 1 | 4 |"))
+    assert not ok
+    assert 'WISHLIST.md: the track "Money" says 1 proved' in detail
+
+
+def test_track_counts_fail_when_a_rule_has_no_row(tmp_path):
+    readme, wishlist, rules = make_pages(tmp_path)
+    (rules / "three").mkdir()
+    (rules / "three" / "MODEL.bend").write_text("x")
+    ok, detail = check.track_counts(readme, wishlist, rules)
+    assert not ok
+    assert "rules/three/ has no row in the front page's library table" in detail
+
+
+def test_track_counts_fail_when_an_area_is_not_a_track(tmp_path):
+    ok, detail = check.track_counts(*make_pages(tmp_path, front_track="| Spending | 0 | 4 |"))
+    assert not ok
+    assert 'README.md: the library\'s area "Money" is not a track in its table' in detail

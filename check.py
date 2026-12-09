@@ -251,9 +251,49 @@ def rule_description(rule: Path) -> tuple[bool, str]:
     return ok, out
 
 
+# A row of the table of tracks: "| Track | 1 | 4 |", the track's name linked or not.
+TRACK_ROW = re.compile(r"^\| (?:\[([^\]]+)\]\([^)]*\)|([^|\[]+?)) \| (\d+) \| (\d+) \|$")
+
+
+def track_counts(readme: Path, wishlist: Path, rules: Path) -> tuple[bool, str]:
+    # Each track's "Proved" figure, on the front page and in the wishlist, must be the number
+    # of rules the front page's library table puts in that area, and every rule under rules/
+    # must have a row in that table.
+    areas: dict[str, int] = {}
+    listed: set[str] = set()
+    for line in readme.read_text().splitlines():
+        found = re.search(r"\(rules/([a-z0-9_]+)/\)", line)
+        cells = [cell.strip() for cell in line.split("|")]
+        if line.startswith("| [") and found and len(cells) > 3:
+            listed.add(found.group(1))
+            areas[cells[2]] = areas.get(cells[2], 0) + 1
+    problems = [f"rules/{name}/ has no row in the front page's library table"
+                for name in sorted(p.name for p in rules.iterdir() if (p / "MODEL.bend").is_file())
+                if name not in listed]
+    for page in (readme, wishlist):
+        tracks = {}
+        for line in page.read_text().splitlines():
+            row = TRACK_ROW.match(line)
+            if row:
+                tracks[(row.group(1) or row.group(2)).strip()] = int(row.group(3))
+        if not tracks:
+            problems.append(f"{page.name} has no table of tracks")
+        for track, proved in tracks.items():
+            if proved != areas.get(track, 0):
+                problems.append(f'{page.name}: the track "{track}" says {proved} proved, '
+                                f"where the library table has {areas.get(track, 0)}")
+        problems += [f'{page.name}: the library\'s area "{area}" is not a track in its table'
+                     for area in areas if area not in tracks]
+    if problems:
+        return False, "\n".join(problems)
+    return True, ", ".join(f"{area} {count}" for area, count in sorted(areas.items()))
+
+
 def library_steps() -> list[tuple[str, object]]:
     tests = sorted(str(p) for p in (ROOT / "tests").glob("*.test.mjs"))
-    return [("browser.mjs is what the rules generate (node lib/build_browser.mjs --check)",
+    return [("the tracks count the rules proved in each",
+             lambda: track_counts(ROOT / "README.md", ROOT / "WISHLIST.md", ROOT / "rules")),
+            ("browser.mjs is what the rules generate (node lib/build_browser.mjs --check)",
              lambda: run(["node", "lib/build_browser.mjs", "--check"], ROOT)),
             ("one way to call any rule, and the tool server (node --test tests/)",
              lambda: run(["node", "--test", *tests], ROOT) if tests else (False, "no tests/*.test.mjs")),

@@ -105,3 +105,31 @@ and each is an entry in [`challenges.json`](../challenges.json):
    this rule's `run_model.mjs` now gives the Faster Payments rule's wrapper this rule's
    model and its way of sharing money recovered after the victim was paid. How it was shown
    to change no answer is in the Faster Payments rule's record.
+
+## A third review of the payment scam rules
+
+A third outside review, of whether the three payment scam rules are sound enough for firms
+to rely on, was passed on by James on 9 December 2026. It is kept as it was received in
+[`reviews/scam-rules-finance/review.md`](../../../reviews/scam-rules-finance/review.md) at
+the top of the repository. This project did not send for it, so there is no prompt and no
+cost to record, and which model wrote it is not recorded. Three of its findings are about
+this rule. Each was checked by running the rule or reading the scheme rules before
+anything was changed, and each is an entry in [`challenges.json`](../challenges.json)
+(22 to 24). The numbers in brackets are the review's own.
+
+1. **Linked claims are not always paid as one claim would be (1.1).** Right for this rule
+   too, which reads linked claims as the Faster Payments rule does. The docstring of the
+   linked-claims test now says what the test checks, reading 1 points to the Faster
+   Payments page's new table of the cases where they differ, and a new test runs each of
+   its seven rows through this rule: every figure is the same.
+2. **Partial recoveries and hybrid claims (3.3).** Kept out, with the reasons on the page
+   (reading 3 and What is left out): the CHAPS rules send the reader to Pay.UK's Best
+   Practice Guidance, which is not published.
+3. **A victim paid less than required (3.4).** Confirmed: the comparison of what was claimed
+   from each receiving firm is the same code as the Faster Payments rule's, and shows a
+   claim of the full contribution as agreeing. `rule.json` now says so. Open: the fix is
+   to be made once, for both rules, in the wrapper they now share, with the Faster Payments
+   rule's reading of how a shortfall is shared among several receiving firms.
+
+The review's note on rule 6.3 (2.3) is about the Faster Payments text. This rule's clause
+6.3 already names clause 5.6, and the rule follows it, so nothing changed here.

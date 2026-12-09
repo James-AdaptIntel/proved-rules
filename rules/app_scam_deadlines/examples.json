@@ -371,7 +371,7 @@
   {
    "name": "The receiving firm's five business days",
    "source": "Pay.UK, FPS reimbursement rules, Schedule 4, version 4.0, rule 5.7",
-   "working": "The receiving firm is notified on Tuesday 22 April 2025 that its contribution is payable. Its five business days are 23, 24, 25, 28 and 29 April. It pays on the 29th: in time.",
+   "working": "The victim is paid on Thursday 10 April 2025, before the sending firm has finished its assessment, as rule 4.2 allows. It finishes on Thursday 17 April and notifies the receiving firm on Tuesday 22 April that its contribution is payable: the next business day, after Good Friday and Easter Monday, within the one business day rule 4.11(2) gives. The receiving firm's five business days are 23, 24, 25, 28 and 29 April. It pays on the 29th: in time.",
    "paid_on": "2025-04-10",
    "contribution": {
     "notified_on": "2025-04-22",

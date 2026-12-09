@@ -205,7 +205,11 @@ Both are small points of drafting and neither changes a figure on the reading ta
 1. **Everything the two texts share is read as the Faster Payments rule reads it.** That
    page lists its readings (the order of the maximum and the excess, the 13 months, the
    fractions of a penny in a contribution, what a linked claim has left, and the rest),
-   and each applies here to the same words.
+   and each applies here to the same words. That includes the places where linked claims
+   are not paid between them what one claim holding all their payments would be: its
+   table, [Linked claims and one claim](../app_scam_reimbursement/README.md#linked-claims-and-one-claim),
+   gives the same figures here, and [`test_model.py`](test_model.py) checks each row
+   against this rule.
 2. **Material impact in rule 3.11(1) is the same finding as in rule 3.6.** One fact,
    `vulnerability_material_impact`, serves both. *Other reading:* that 3.11(1) asks about
    the one payment and 3.6 about the scam as a whole, so that they could differ. Each
@@ -412,6 +416,6 @@ claims above say; and checks the refusals.
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 21 challenges: 20 changed, 1 held. To make one, see
+what came of it: 24 challenges: 21 changed, 2 held, 1 open. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.

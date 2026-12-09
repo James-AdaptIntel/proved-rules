@@ -112,6 +112,12 @@ export function assess(input) {
     only(input.contribution, ['notified_on', 'paid_on'], 'contribution');
     const notified = date(input.contribution.notified_on, 'contribution.notified_on');
     if (input.contribution.notified_on < input.reported_on) refuse('contribution.notified_on is before reported_on');
+    // Rule 5.1: the contribution "shall become payable" once the sending firm has paid the
+    // victim, and rule 5.9(1) forbids a request for it before then. A notice dated before
+    // the day the victim was paid starts no time limit, so there is no day to give.
+    if (input.paid_on !== undefined && input.contribution.notified_on < input.paid_on) {
+      refuse('contribution.notified_on is before paid_on: the contribution becomes payable only once the victim has been paid (rule 5.1), and it must not be asked for before then (rule 5.9(1))');
+    }
     const due = model['contribution_days'](notified, holidays);
     if (!model['found'](due)) refuse('no fifth business day comes within 366 days of contribution.notified_on: check bank_holidays');
     answer.contribution = { due_by: inTheAnswer(model['ahead'](due, notified), 'the day the contribution is due') };
