@@ -209,7 +209,7 @@ Each rule follows the same five steps.
 | The source | quoted in `README.md` | The words as made, for law from legislation.gov.uk |
 | A reading | listed in `README.md` | The choices made where the words leave room, written down so they can be disputed |
 | The rule | `MODEL.bend` | A small program: facts in, answer out |
-| The claims | `LAWS.bend` | Statements about the rule that must hold in every case |
+| The claims | `LAWS.bend` | Statements about the rule. Most must hold in every case; the rest each work through one particular case |
 | The proofs | `PROOF.bend`, `NAT.bend` | An argument for each claim, checked line by line by a machine |
 
 The language is [Bend 2](https://bend-lang.com), which calls the claims "laws". Its checker
