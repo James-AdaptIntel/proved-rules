@@ -328,8 +328,8 @@
       "from": "The authors' outside review of the code",
       "using": "Gemini 4 Neon",
       "challenge": "The library's planted-mistakes check could count a proof named only in a comment as part of a claim, and does not look at the checker's exit code",
-      "outcome": "open",
-      "done": "",
+      "outcome": "changed",
+      "done": "Both were right, and both are changed. What a proof rests on is now read only from the code after its def header, with comments and quoted text taken out, and a changed model is accepted only when the checker also ends with exit code 0. A test for each fails on the code as it was. On the proofs as they stood, 8 claims in 3 rules had been counted as resting on a definition named only in a comment. No planted mistake names any of the 8, so no earlier result changes.",
       "record": "../../mutation_check.py"
     },
     {

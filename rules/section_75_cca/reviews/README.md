@@ -58,5 +58,5 @@ another outside pass.
 - The rule does not apply section 10(3) to a running account; it says how to give the
   figure.
 - Conditional requirements stay in the descriptions in `rule.json`, not in its schema.
-- The library's planted-mistakes check, shared by every rule, was not changed here; the
-  point about it is recorded as open.
+- The library's planted-mistakes check, shared by every rule, was not changed in this review;
+  the point was recorded as open. It was changed afterwards, on its own: challenge 33.

@@ -64,6 +64,10 @@ SKIP = shutil.ignore_patterns("__pycache__", ".pytest_cache", "reviews", "node_m
 # The file the named claim's proof is checked in, beside PROOF.bend.
 ALONE = "PROOF_ALONE.bend"
 
+# What .bend writes that is not code: a string, a character, or a comment, from a # outside
+# those two to the end of its line.
+NOT_CODE = re.compile(r""""(?:\\.|[^"\\\n])*"|'(?:\\.[^'\n]*|[^'\\\n])'|#.*""")
+
 Mutant = tuple[str, str, str, str]
 
 
@@ -142,7 +146,8 @@ def not_refused(proofs: subprocess.CompletedProcess[str]) -> str:
 
 def blocks(text: str) -> list[str]:
     """A .bend file in top-level blocks. A block starts at a line that is not indented, blank
-    or a comment, and runs to the next such line; comments go with the block below them."""
+    or a comment, and runs to the next such line, so a comment written over a definition ends
+    the block before it. Comments over the first definition of a file are in its own block."""
     found: list[str] = []
     current: list[str] = []
     for line in text.splitlines(keepends=True):
@@ -165,6 +170,23 @@ def proof_name(block: str) -> str | None:
     return None
 
 
+def body(block: str) -> str:
+    """The code of a ``def`` block after its header, which is the only place a name in it is a
+    use. Comments and quoted text are taken out first. The header ends at the first colon
+    outside brackets that does not follow a binder such as ``&x`` in a return type: it may be
+    wrapped over lines, and the body may begin on the line it ends on."""
+    code = NOT_CODE.sub(" ", block)
+    depth = 0
+    for at, char in enumerate(code):
+        if char in "([{":
+            depth += 1
+        elif char in ")]}":
+            depth -= 1
+        elif char == ":" and not depth and not re.search(r"[&@][-+]?[\w.]+\s*\Z", code[:at]):
+            return code[at + 1:]
+    return ""
+
+
 def traced(proof_text: str, claim: str) -> tuple[list[str], dict[str, str], set[str]]:
     """PROOF.bend's blocks, its proofs by name, and every definition in it that the proof of
     this claim uses, directly or through another, the proof itself included. A lemma can be
@@ -183,8 +205,8 @@ def traced(proof_text: str, claim: str) -> tuple[list[str], dict[str, str], set[
         if name in wanted:
             continue
         wanted.add(name)
-        body = defined[name].split("\n", 1)[-1]
-        waiting += [used for used in re.findall(r"(?<![\w.])([\w.]+)", body) if used in defined]
+        named = re.findall(r"(?<![\w.])([\w.]+)", body(defined[name]))
+        waiting += [used for used in named if used in defined]
     return parts, proofs, wanted
 
 
@@ -280,8 +302,9 @@ def plant(folder: Path, mutant: Mutant) -> None:
         raise RuntimeError(f"{name}: LAWS.bend has no claim called {named[0]}")
     model.write_text(source.replace(old, new))
     sound = run(["bend", "MODEL.bend", "--check-only"], folder)
-    if "ALL PROOFS CHECK" not in sound.stdout:
-        raise RuntimeError(f"{name}: the changed model is not a well-formed model\n{sound.stdout}")
+    if sound.returncode != 0 or "ALL PROOFS CHECK" not in sound.stdout:
+        raise RuntimeError(f"{name}: the changed model is not a well-formed model (bend ended with"
+                           f" code {sound.returncode})\n{sound.stdout}{sound.stderr}")
 
 
 def refused_for(proofs: subprocess.CompletedProcess[str], proof_text: str, claim: str) -> bool:
