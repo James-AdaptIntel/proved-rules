@@ -34,9 +34,11 @@ import { RuleInputError, answerFrom, dayOf, statusSentence } from './lib/envelop
 const LOADS = {
   app_scam_deadlines: () => import('./rules/app_scam_deadlines/run_model.mjs').then(module => module.run),
   app_scam_reimbursement: () => import('./rules/app_scam_reimbursement/run_model.mjs').then(module => module.run),
+  app_scam_scope: () => import('./rules/app_scam_scope/run_model.mjs').then(module => module.run),
   carers_allowance_earnings: () => import('./rules/carers_allowance_earnings/run_model.mjs').then(module => module.run),
   cdpa_duration: () => import('./rules/cdpa_duration/run_model.mjs').then(module => module.run),
   chaps_scam_reimbursement: () => import('./rules/chaps_scam_reimbursement/run_model.mjs').then(module => module.run),
+  section_75_cca: () => import('./rules/section_75_cca/run_model.mjs').then(module => module.run),
 };
 
 const RULES = {
@@ -903,6 +905,387 @@ const RULES = {
       }
     },
     "module_sha256": "f6dd398b459e110b9ea8c0773424534270e3422fa6887d577214a0b05e339726"
+  },
+  app_scam_scope: {
+    "name": "app_scam_scope",
+    "title": "Is a push payment scam claim covered at all? (Faster Payments)",
+    "question": "For an authorised push payment scam claim over Faster Payments: is each payment within the reimbursement requirement at all, and is the claim rejected, or does it go on to be assessed? It tests whether the payer is a Consumer (a service user who is an individual, a microenterprise or a charity under the income limit), whether each payment is an FPS APP scam payment between relevant accounts, and whether it was made on or after 7 October 2024. Given the grounds app_scam_reimbursement found, it says whether the claim includes a reimbursable payment. It names the reason codes of the regulator's reporting standard that match each refusal.",
+    "status": "proved",
+    "reviewed_by": null,
+    "caution": "No payments lawyer or other specialist has checked this reading of the rules. Whether a payment was an APP scam, whether the payer authorised it, whether they control the account paid into, where an account is held, whether the payer takes part in Faster Payments, and the payer's staff and figures are facts and judgements you give it; it does not make them. Answer app_scam for whether the sending firm takes the payment as part of an APP scam claim to be assessed: a private civil dispute, the payer being party to the fraud and a dishonest claim are found in that assessment and given back as grounds, and on that reading a later payment found to be a civil dispute, or one the payer was party to the fraud in, is given to app_scam_reimbursement and can set the date from which the 13 months run; the README's reading 11 gives the other readings. It takes the grounds for refusing a payment from app_scam_reimbursement and does not work them out again. The reason codes come from a part of the regulator's reporting standard (Reporting Standard B) that had not come into effect when this was checked, and the standard does not say how a claim refused for several reasons is counted. A code says what a claim would be reported under, not that it must be reported: firms need not report issues unambiguously outside the requirement, and code vii for a failure the standard names no code for is this rule's reading. A payment outside this requirement may still be refunded another way: as an unauthorised payment under the Payment Services Regulations 2017, voluntarily (for instance under the CRM Code, for payments before 7 October 2024), or after a complaint to the Financial Ombudsman Service. This rule says only whether the Faster Payments reimbursement requirement applies.",
+    "applies_in": "United Kingdom. Payments made over Faster Payments on or after 7 October 2024.",
+    "sources": [
+      {
+        "title": "Pay.UK, Faster Payments Scheme rules, Schedule 4: FPS reimbursement rules, version 4.0 (1 May 2026)",
+        "url": "https://www.wearepay.uk/wp-content/uploads/2024/12/FPS-Reimbursement-Rules-Schedule-4-v4.0.pdf"
+      },
+      {
+        "title": "Payment Systems Regulator, Specific Direction 20 (amended July 2024)",
+        "url": "https://www.psr.org.uk/media/rqrpnb0w/amended-specific-direction-20-july-2024.pdf"
+      },
+      {
+        "title": "Payment Systems Regulator, Specific Requirement 1 (July 2024, corrected)",
+        "url": "https://www.psr.org.uk/media/xenefhgp/amended-specific-requirement-1-july-2024-corrected.pdf"
+      },
+      {
+        "title": "Payment Systems Regulator, Faster Payments APP scams: Compliance Data Reporting Standard (updated October 2024)",
+        "url": "https://www.psr.org.uk/media/egvjalcq/psr-compliance-data-reporting-standards.pdf"
+      },
+      {
+        "title": "Payment Systems Regulator, Compliance Data Reporting Standards (the page that publishes it)",
+        "url": "https://www.psr.org.uk/publications/policy-statements/compliance-data-reporting-standards/"
+      },
+      {
+        "title": "Pay.UK, FPS Reimbursement Rules Compliance Monitoring Regime, version 6.0 (5 June 2026)",
+        "url": "https://www.wearepay.uk/wp-content/uploads/2026/06/FPS-Reimbursement-Rules-Compliance-Monitoring-Regime-v6.0.pdf"
+      },
+      {
+        "title": "Payment Systems Regulator, PS25/5: APP scams reimbursement, consolidated policy statement (May 2025)",
+        "url": "https://www.psr.org.uk/media/rhelv4op/ps25-5-app-scams-reimbursement-consolidated-policy-statement-may-2025.pdf"
+      },
+      {
+        "title": "Payment Systems Regulator, PS23/3: Fighting authorised push payment fraud, a new reimbursement requirement (June 2023)",
+        "url": "https://www.psr.org.uk/media/iolpbw0u/ps23-3-app-fraud-reimbursement-policy-statement-final-june-2023.pdf"
+      },
+      {
+        "title": "Payment Systems Regulator, APP scams: policy clarifications",
+        "url": "https://www.psr.org.uk/our-work/app-scams/policy-clarifications/"
+      },
+      {
+        "title": "Payment Systems Regulator, APP scams policy roadmap",
+        "url": "https://www.psr.org.uk/our-work/app-scams/app-scams-policy-roadmap/"
+      },
+      {
+        "title": "Payment Systems Regulator, APP scams reimbursement dashboard",
+        "url": "https://www.psr.org.uk/information-for-consumers/app-scams-reimbursement-dashboard/"
+      }
+    ],
+    "checked_on": "2026-12-09",
+    "review_by": "2027-05-31",
+    "not_covered": [
+      "Deciding the facts: whether a payment was an APP scam, whether the payer authorised it, whether they can use the account paid into, where an account is held, whether the payer or the holder of the account paid into takes part in Faster Payments, whether an account keeps a record of each customer's money, whether a body is a charity under the Charities Acts or an enterprise, how its staff are counted and how its figures are turned into euros.",
+      "Which firm must deal with the claim: whether a firm is a directed firm, whether it has registered with Pay.UK, and what happens when the firm paid cannot be identified.",
+      "CHAPS payments, which have their own rules and reporting standard (see chaps_scam_reimbursement).",
+      "The other metrics of the reporting standard, such as the reasons of metric 5.2 for applying the consumer standard of caution.",
+      "Payments into a second victim's account (a victim beneficiary), and whether an internal transfer between two accounts at one firm went through Faster Payments: you say so through the facts. How much a victim beneficiary can be paid back, which other legislation may restrict, is not this rule's question.",
+      "Anything after the claim is decided: the money, the time limits, linked claims and money recovered (see app_scam_reimbursement and app_scam_deadlines)."
+    ],
+    "figures_on_file": [],
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One Faster Payments scam claim: who the payer is, and each payment with the facts about it. Yes-or-no facts are true or false and none is assumed; the rule does not decide them. Dates are written YYYY-MM-DD.",
+      "required": [
+        "payer",
+        "payments"
+      ],
+      "properties": {
+        "payer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "service_user",
+            "individual"
+          ],
+          "description": "The payer: the sending firm's customer who holds the account paid from, in the capacity in which it holds it. For a payment from a company's or a charity's account that is the company or the charity, not the person who made the payment for it. The payer is a Consumer if it is a service user and an individual, a microenterprise or a charity under the income limit; meeting any one of the three is enough.",
+          "properties": {
+            "service_user": {
+              "type": "boolean",
+              "description": "The payer is a service user: a person who uses a service provided by a payment system and is not a participant in it. A firm that takes part in Faster Payments, directly or indirectly, is not one. The account paid from is provided to the payer, so this also says whether that account is provided to a service user."
+            },
+            "individual": {
+              "type": "boolean",
+              "description": "The payer is an individual, holding the account in their own right (reading 3). An individual who is a service user is a Consumer whatever the size or kind of their business."
+            },
+            "enterprise": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "persons_employed",
+                "annual_turnover_euro_cents",
+                "annual_balance_sheet_euro_cents"
+              ],
+              "description": "Optional: give it only for a payer that is an enterprise. It is a microenterprise if it employs fewer than ten persons and either its annual turnover or its annual balance sheet total does not exceed 2 million euros. You say how persons are counted and how the figures are turned into euros.",
+              "properties": {
+                "persons_employed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 281474976710655,
+                  "description": "The number of persons the enterprise employs. Fewer than ten is needed."
+                },
+                "annual_turnover_euro_cents": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 281474976710655,
+                  "description": "The annual turnover in euro cents. 200000000 is exactly 2 million euros, which does not exceed it."
+                },
+                "annual_balance_sheet_euro_cents": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 281474976710655,
+                  "description": "The annual balance sheet total in euro cents. 200000000 is exactly 2 million euros, which does not exceed it."
+                }
+              }
+            },
+            "charity": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "annual_income_pence"
+              ],
+              "description": "Optional: give it only for a payer that is a charity as defined by the Charities Act 2011, the Charities and Trustee Investment (Scotland) Act 2005 or the Charities Act (Northern Ireland) 2008. It is a Consumer if it is a service user and its annual income is less than 1 million pounds.",
+              "properties": {
+                "annual_income_pence": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 281474976710655,
+                  "description": "The charity's annual income in pence. 100000000 is exactly 1 million pounds, which is not less than it."
+                }
+              }
+            }
+          }
+        },
+        "payments": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "One payment of the claim and what was found about it.",
+            "required": [
+              "made_on",
+              "through_faster_payments",
+              "executed_in_the_uk",
+              "authorised_by_the_payer",
+              "app_scam",
+              "sending_account",
+              "receiving_account"
+            ],
+            "properties": {
+              "made_on": {
+                "type": "string",
+                "description": "The day the payment was executed, written YYYY-MM-DD. It must be a real day of the calendar, from the year 0001. A payment executed before 7 October 2024 is outside the requirement (rule 3.2)."
+              },
+              "through_faster_payments": {
+                "type": "boolean",
+                "description": "The payment was executed and settled through the Faster Payments Scheme."
+              },
+              "executed_in_the_uk": {
+                "type": "boolean",
+                "description": "The sending firm executed the payment in the UK."
+              },
+              "authorised_by_the_payer": {
+                "type": "boolean",
+                "description": "The payer gave their explicit consent to the payment, or to a series of payments it was part of."
+              },
+              "app_scam": {
+                "type": "boolean",
+                "description": "A judgement for the sending firm: whether it takes the payment as part of an APP scam claim to be assessed (reading 11). That is: a person used a fraudulent or dishonest act or course of conduct to manipulate, deceive or persuade the payer into making it, and the recipient was not who the payer meant to pay, or it was not for the purpose they meant; and the payment went to the account named in the payer's payment order (rule 3.10(5)). A private civil dispute, the payer being party to the fraud and a dishonest claim are found in that assessment and given as grounds for refusal, not here. False for, say, a payment sent to the wrong account by the payer's own mistake, with no one deceiving them, or one the firm sent to an account other than the one in the payment order."
+              },
+              "sending_account": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "held_by_the_payer",
+                  "held_in_the_uk",
+                  "provided_by"
+                ],
+                "description": "The account the payment was paid from.",
+                "properties": {
+                  "held_by_the_payer": {
+                    "type": "boolean",
+                    "description": "The payer is a customer of the sending firm and holds this account with it (rule 3.10(1)): the account is provided to the payer, with at least a record, for the payer, of the money passing in, out and through it. Without that record there is no relevant account, and the answer is false."
+                  },
+                  "held_in_the_uk": {
+                    "type": "boolean",
+                    "description": "The account is held in the UK: Great Britain and Northern Ireland. The Channel Islands and the Isle of Man are not. Its identifier, such as a sort code and account number, is issued by a firm in the UK. A virtual account with a UK sort code and account number can be held in the UK wherever its holder lives."
+                  },
+                  "provided_by": {
+                    "type": "string",
+                    "enum": [
+                      "credit_union",
+                      "municipal_bank",
+                      "national_savings_bank",
+                      "another_firm"
+                    ],
+                    "description": "Who provides the account: credit_union, municipal_bank, national_savings_bank or another_firm. An account provided by a credit union, a municipal bank or a national savings bank is not a relevant account."
+                  }
+                }
+              },
+              "receiving_account": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "controlled_by_the_payer",
+                  "held_in_the_uk",
+                  "provided_to_a_service_user",
+                  "provided_by"
+                ],
+                "description": "The account the payment was paid into.",
+                "properties": {
+                  "controlled_by_the_payer": {
+                    "type": "boolean",
+                    "description": "The payer can access this account and make payments from it. Being in their name is not enough."
+                  },
+                  "held_in_the_uk": {
+                    "type": "boolean",
+                    "description": "The account is held in the UK: Great Britain and Northern Ireland. The Channel Islands and the Isle of Man are not. Its identifier, such as a sort code and account number, is issued by a firm in the UK. A virtual account with a UK sort code and account number can be held in the UK wherever its holder lives."
+                  },
+                  "provided_to_a_service_user": {
+                    "type": "boolean",
+                    "description": "The account is provided to someone who is not a participant in Faster Payments. An account provided to a payment firm, such as a money remittance firm, by an indirect access provider is not, and an account with no record, for each customer, of the money passing through it is not a relevant account at all."
+                  },
+                  "provided_by": {
+                    "type": "string",
+                    "enum": [
+                      "credit_union",
+                      "municipal_bank",
+                      "national_savings_bank",
+                      "another_firm"
+                    ],
+                    "description": "Who provides the account: credit_union, municipal_bank, national_savings_bank or another_firm. An account provided by a credit union, a municipal bank or a national savings bank is not a relevant account."
+                  }
+                }
+              },
+              "grounds_for_refusal": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "consumer_standard_of_caution",
+                    "party_to_the_fraud",
+                    "claiming_dishonestly",
+                    "private_civil_dispute",
+                    "unlawful_purpose",
+                    "reported_late"
+                  ]
+                },
+                "description": "Optional, for a payment in scope only: the grounds app_scam_reimbursement gave for refusing it, in any order, with none repeated; an empty list if it found none. Give it for every payment in scope or for none; it is refused for a payment that is not in scope. before_7_october_2024 is refused: a payment given to app_scam_reimbursement is in scope, and so made on or after 7 October 2024.",
+                "maxItems": 6
+              }
+            }
+          },
+          "description": "Every payment of the claim, in any order. At least one and no more than 1000."
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The answer for the claim, payment by payment.",
+      "required": [
+        "payer_is_a_consumer",
+        "payments",
+        "claim",
+        "cdrs_reason_codes"
+      ],
+      "properties": {
+        "payer_is_a_consumer": {
+          "type": "boolean",
+          "description": "The payer is a service user and an individual, a microenterprise or a charity under the income limit."
+        },
+        "payments": {
+          "type": "array",
+          "description": "One entry for each payment, in the order given.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "One payment.",
+            "required": [
+              "in_scope",
+              "outside_scope_because",
+              "cdrs_reason_codes"
+            ],
+            "properties": {
+              "in_scope": {
+                "type": "boolean",
+                "description": "The payment is taken to be an FPS APP scam payment (reading 11 says how app_scam is answered) made on or after 7 October 2024 by a payer who is a Consumer: it fails none of the tests. Give only the payments in scope to app_scam_reimbursement."
+              },
+              "outside_scope_because": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "payer_not_a_consumer",
+                    "made_before_7_october_2024",
+                    "not_through_faster_payments",
+                    "not_executed_in_the_uk",
+                    "not_authorised_by_the_payer",
+                    "not_an_app_scam",
+                    "sending_account_not_held_by_the_payer",
+                    "sending_account_not_held_in_the_uk",
+                    "sending_account_provided_by_an_excluded_firm",
+                    "receiving_account_controlled_by_the_payer",
+                    "receiving_account_not_held_in_the_uk",
+                    "receiving_account_not_provided_to_a_service_user",
+                    "receiving_account_provided_by_an_excluded_firm"
+                  ]
+                },
+                "description": "The tests the payment failed, in the order of the tests; empty exactly when the payment is in scope."
+              },
+              "reimbursable": {
+                "type": "boolean",
+                "description": "Only when grounds_for_refusal was given for the claim's payments in scope: the payment is in scope and no ground was found. A payment outside scope is then false."
+              },
+              "cdrs_reason_codes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "i",
+                    "ii",
+                    "iii",
+                    "iv",
+                    "v",
+                    "vi",
+                    "vii",
+                    "viii",
+                    "ix",
+                    "x"
+                  ]
+                },
+                "description": "The codes of the tests the payment failed and of its grounds, in the standard's order. The reason codes of metric 2.3 of the regulator's Compliance Data Reporting Standard, in its order: i before 7 October 2024; ii unlawful purpose; iii not Faster Payments; iv international; v civil dispute; vi not a Consumer; vii not an APP scam: not authorised, not an APP scam, from an account the payer does not hold, into an account the payer controls, from or into an account provided by a credit union, a municipal bank or a national savings bank, or into an account not provided to a service user (a payer who is not a service user is vi); viii consumer standard of caution; ix reported late; x first-party fraud. Every failure gives at least one code. A code says what a claim would be reported under, not that it must be reported. The codes belong to Reporting Standard B, which had not come into effect when this was checked."
+              }
+            }
+          }
+        },
+        "claim": {
+          "type": "string",
+          "enum": [
+            "no_payment_in_scope",
+            "in_scope",
+            "rejected",
+            "includes_reimbursable_payments"
+          ],
+          "description": "no_payment_in_scope: nothing in the claim is covered, and the claim is rejected. in_scope: at least one payment is covered and the grounds were not given; give those payments to app_scam_reimbursement. rejected: the grounds were given and no payment is reimbursable. includes_reimbursable_payments: the grounds were given and at least one payment is reimbursable."
+        },
+        "cdrs_reason_codes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "i",
+              "ii",
+              "iii",
+              "iv",
+              "v",
+              "vi",
+              "vii",
+              "viii",
+              "ix",
+              "x"
+            ]
+          },
+          "description": "The codes of every payment of the claim, in the standard's order, when the claim is no_payment_in_scope or rejected; empty otherwise. The reason codes of metric 2.3 of the regulator's Compliance Data Reporting Standard, in its order: i before 7 October 2024; ii unlawful purpose; iii not Faster Payments; iv international; v civil dispute; vi not a Consumer; vii not an APP scam: not authorised, not an APP scam, from an account the payer does not hold, into an account the payer controls, from or into an account provided by a credit union, a municipal bank or a national savings bank, or into an account not provided to a service user (a payer who is not a service user is vi); viii consumer standard of caution; ix reported late; x first-party fraud. Every failure gives at least one code. A code says what a claim would be reported under, not that it must be reported. The codes belong to Reporting Standard B, which had not come into effect when this was checked."
+        }
+      }
+    },
+    "entry": {
+      "module": "run_model.mjs",
+      "export": "run"
+    },
+    "module_sha256": "6aa8eb00a2f3387de9ac19876e0871cea2d49200793da82bbbc0d5d365d8716d"
   },
   carers_allowance_earnings: {
     "name": "carers_allowance_earnings",
@@ -2024,6 +2407,528 @@ const RULES = {
       }
     },
     "module_sha256": "cf55cebb257c65829550f180f32122b8daa8b24227e0dad1d27e0c3fe666be41"
+  },
+  section_75_cca: {
+    "name": "section_75_cca",
+    "title": "Is the lender liable too? Sections 75 and 75A of the Consumer Credit Act 1974",
+    "question": "For one purchase paid for wholly or partly with credit: does section 75 of the Consumer Credit Act 1974 make the lender jointly and severally liable with the supplier, does section 75A let the claim be pursued against the lender, both, or neither? It answers item by item, because section 75 looks at the cash price of each single item and not of the whole order. You supply the facts: the credit agreement, the arrangements between lender and supplier, the claim against the supplier and, for section 75A, what happened when you pursued the supplier.",
+    "status": "proved",
+    "reviewed_by": null,
+    "caution": "No consumer credit lawyer or other specialist has checked this reading of the Act. It works out what follows from the facts you give: it does not decide whether the supplier misrepresented or broke the contract, whether the agreement is a regulated one, what arrangements the lender had with the supplier, or whether the link between them holds where a payment went through someone else. It says nothing about what may be recovered, the time limits for claiming, or a card scheme's chargeback. It is not advice about anyone's claim.",
+    "applies_in": "United Kingdom. Credit agreements made on or after 20 May 1985.",
+    "sources": [
+      {
+        "title": "Consumer Credit Act 1974, section 75, as data (the page for people is https://www.legislation.gov.uk/ukpga/1974/39/section/75)",
+        "url": "https://www.legislation.gov.uk/ukpga/1974/39/section/75/data.xml"
+      },
+      {
+        "title": "Consumer Credit Act 1974, section 75A, as data (the page for people is https://www.legislation.gov.uk/ukpga/1974/39/section/75A)",
+        "url": "https://www.legislation.gov.uk/ukpga/1974/39/section/75A/data.xml"
+      },
+      {
+        "title": "Consumer Credit Act 1974, section 8 (consumer credit agreements), as data",
+        "url": "https://www.legislation.gov.uk/ukpga/1974/39/section/8/data.xml"
+      },
+      {
+        "title": "Consumer Credit Act 1974, section 10 (running-account credit and fixed-sum credit), as data",
+        "url": "https://www.legislation.gov.uk/ukpga/1974/39/section/10/data.xml"
+      },
+      {
+        "title": "Consumer Credit Act 1974, section 11 (restricted-use and unrestricted-use credit), as data",
+        "url": "https://www.legislation.gov.uk/ukpga/1974/39/section/11/data.xml"
+      },
+      {
+        "title": "Consumer Credit Act 1974, section 12 (debtor-creditor-supplier agreements), as data",
+        "url": "https://www.legislation.gov.uk/ukpga/1974/39/section/12/data.xml"
+      },
+      {
+        "title": "Consumer Credit Act 1974, section 187 (arrangements between creditor and supplier), as data",
+        "url": "https://www.legislation.gov.uk/ukpga/1974/39/section/187/data.xml"
+      },
+      {
+        "title": "Consumer Credit Act 1974, section 189 (definitions), as data",
+        "url": "https://www.legislation.gov.uk/ukpga/1974/39/section/189/data.xml"
+      },
+      {
+        "title": "Consumer Credit Act 1974, Schedule 3 (transitional provisions; paragraph 15 is section 75), as data",
+        "url": "https://www.legislation.gov.uk/ukpga/1974/39/schedule/3/data.xml"
+      },
+      {
+        "title": "The Consumer Credit (Increase of Monetary Limits) Order 1983 (S.I. 1983/1878), as data",
+        "url": "https://www.legislation.gov.uk/uksi/1983/1878/data.xml"
+      },
+      {
+        "title": "The Consumer Credit (EU Directive) Regulations 2010 (S.I. 2010/1010), regulation 100 as it stood the day before the Regulations were revoked, as data",
+        "url": "https://www.legislation.gov.uk/uksi/2010/1010/regulation/100/2023-08-28/data.xml"
+      },
+      {
+        "title": "The Consumer Credit (EU Directive) Regulations 2010 (S.I. 2010/1010), regulation 101 as it stood the day before the Regulations were revoked, as data",
+        "url": "https://www.legislation.gov.uk/uksi/2010/1010/regulation/101/2023-08-28/data.xml"
+      },
+      {
+        "title": "The Consumer Credit (EU Directive) Regulations 2010 (S.I. 2010/1010), regulation 101A as it stood the day before the Regulations were revoked, as data",
+        "url": "https://www.legislation.gov.uk/uksi/2010/1010/regulation/101A/2023-08-28/data.xml"
+      },
+      {
+        "title": "The Consumer Credit (Exempt Agreements) Order 1989 (S.I. 1989/869), article 3 as made (later amendments before 2010 not checked), as data",
+        "url": "https://www.legislation.gov.uk/uksi/1989/869/article/3/made/data.xml"
+      },
+      {
+        "title": "The Consumer Credit (EU Directive) Regulations 2010 (S.I. 2010/1010), regulation 66 as made (it narrowed that exemption), as data",
+        "url": "https://www.legislation.gov.uk/uksi/2010/1010/regulation/66/made/data.xml"
+      },
+      {
+        "title": "The Consumer Credit (EU Directive) Regulations 2010 (S.I. 2010/1010), explanatory note as made, as data (not part of the Regulations)",
+        "url": "https://www.legislation.gov.uk/uksi/2010/1010/note/made/data.xml"
+      },
+      {
+        "title": "Directive 2014/17/EU, article 46, which put paragraph 2a into article 2 of Directive 2008/48/EC, as data",
+        "url": "https://www.legislation.gov.uk/eudr/2014/17/article/46/data.xml"
+      },
+      {
+        "title": "Financial Services and Markets Act 2023, section 1 (revocations and the saving of amendments), as data",
+        "url": "https://www.legislation.gov.uk/ukpga/2023/29/section/1/data.xml"
+      },
+      {
+        "title": "Financial Ombudsman Service, guidance for businesses on goods and services bought with credit (guidance, not law)",
+        "url": "https://www.financial-ombudsman.org.uk/businesses/complaints-deal/consumer-credit/goods-services-bought-credit"
+      },
+      {
+        "title": "Financial Ombudsman Service, press release on section 75 and chargeback, 4 June 2026 (not law)",
+        "url": "https://www.financial-ombudsman.org.uk/news/festival-refunds-not-guaranteed-know-rights-warns-financial-ombudsman-service"
+      },
+      {
+        "title": "HM Treasury, policy statement on reform of the Consumer Credit Act 1974, May 2026 (policy, not law)",
+        "url": "https://assets.publishing.service.gov.uk/media/6a06f7505f39105e0848a32a/HM_Treasury_-_Policy_statement_on_reform_of_the_Consumer_Credit_Act_1974.pdf"
+      },
+      {
+        "title": "Office of Fair Trading v Lloyds TSB Bank plc and others [2006] EWCA Civ 268 (Court of Appeal), as data",
+        "url": "https://caselaw.nationalarchives.gov.uk/ewca/civ/2006/268/data.xml"
+      },
+      {
+        "title": "The Consumer Credit (EU Directive) Regulations 2010 (S.I. 2010/1010), regulation 99 as it stood before revocation, as data",
+        "url": "https://www.legislation.gov.uk/uksi/2010/1010/regulation/99/2023-08-28/data.xml"
+      },
+      {
+        "title": "The Consumer Credit (Exempt Agreements) Order 1989 (S.I. 1989/869), article 1 as made, for the day it came into force, as data",
+        "url": "https://www.legislation.gov.uk/uksi/1989/869/article/1/made/data.xml"
+      },
+      {
+        "title": "The Regulated Activities Order (S.I. 2001/544), article 60C, as data",
+        "url": "https://www.legislation.gov.uk/uksi/2001/544/article/60C/data.xml"
+      },
+      {
+        "title": "The Regulated Activities Order (S.I. 2001/544), article 60F, as data",
+        "url": "https://www.legislation.gov.uk/uksi/2001/544/article/60F/data.xml"
+      },
+      {
+        "title": "The Financial Services and Markets Act 2000 (Regulated Activities etc.) (Amendment) Order 2025 (S.I. 2025/859), as data",
+        "url": "https://www.legislation.gov.uk/uksi/2025/859/data.xml"
+      },
+      {
+        "title": "Misrepresentation Act 1967, section 2, as data",
+        "url": "https://www.legislation.gov.uk/ukpga/1967/7/section/2/data.xml"
+      },
+      {
+        "title": "Consumer Credit Act 1974, section 184 (associates), as data",
+        "url": "https://www.legislation.gov.uk/ukpga/1974/39/section/184/data.xml"
+      }
+    ],
+    "checked_on": "2026-12-09",
+    "review_by": "2027-06-30",
+    "not_covered": [
+      "Whether the supplier misrepresented anything or broke the contract. You supply it.",
+      "Whether the credit agreement is a regulated consumer credit agreement, including the exemptions in the Regulated Activities Order. You supply it.",
+      "What arrangements the lender had with the supplier, whether it knew what the credit was for, and whether the link between lender, supplier and borrower holds where the payment went through a payment platform, an agent or another business, or the goods were for someone else. You supply the answer.",
+      "Whose claim it is. The claim must be the borrower's own: a claim of an additional cardholder or of someone else is not one the rule takes.",
+      "What may be recovered from the lender, including refunds, consequential losses, the lender's right to be indemnified by the supplier (section 75(2)) and bringing the supplier into court proceedings (section 75(5)).",
+      "Time limits for bringing a claim, and everything about complaining to the lender or the Financial Ombudsman Service.",
+      "Card scheme chargeback. It is not a right under the Act and this rule says nothing about whether one is open.",
+      "Section 56 of the Act (what a dealer or supplier said in antecedent negotiations), sections 140A to 140C (unfair relationships) and the Consumer Rights Act 2015.",
+      "Credit agreements made before 20 May 1985, though section 75 reaches those from 1 July 1977: the rule does not ask when the purchase was made, and a purchase before 20 May 1985 had a lower upper limit.",
+      "A claim against the lender where the lender is itself the seller, as in hire purchase.",
+      "Green deal plans, which have their own modifications of these sections.",
+      "Scams in which you sent money by bank transfer: those are authorised push payments, not card purchases, and are for the scam reimbursement rules.",
+      "Any change that follows the government's further work on reforming the Act."
+    ],
+    "figures_on_file": [],
+    "entry": {
+      "module": "run_model.mjs",
+      "export": "run"
+    },
+    "input": {
+      "type": "object",
+      "description": "One purchase, the credit that paid for it, and the borrower's claim against the supplier. Money is in whole pence; dates are written YYYY-MM-DD.",
+      "additionalProperties": false,
+      "required": [
+        "agreement",
+        "transaction",
+        "items",
+        "linked_credit"
+      ],
+      "properties": {
+        "agreement": {
+          "type": "object",
+          "description": "The credit agreement (a credit card agreement, a point of sale loan or another credit agreement) that paid for the purchase.",
+          "additionalProperties": false,
+          "required": [
+            "made_on",
+            "regulated",
+            "credit_use",
+            "arrangements_with_the_supplier",
+            "running_account"
+          ],
+          "properties": {
+            "made_on": {
+              "type": "string",
+              "description": "The day the credit agreement was made, not the day of the purchase: for a credit card, the day the card agreement was made. Agreements before 1985-05-20 are refused, and so is a day after 2199-12-31."
+            },
+            "regulated": {
+              "type": "boolean",
+              "description": "Whether it is a regulated consumer credit agreement. This is about the agreement, not about whether the lender is authorised by the Financial Conduct Authority. A consumer credit agreement is with an individual, which includes a partnership of two or three people not all companies and some unincorporated bodies, so a limited company's agreement is not one. Credit cards issued to consumers are normally regulated. Common exceptions: borrowing of more than 25,000 pounds wholly or predominantly for a business; a mortgage that is a regulated mortgage contract; buy now, pay later made before 2026-07-15 with no interest and no other charges, repaid in no more than 12 payments within 12 months (fewer for some older ones), from that day generally regulated where the lender is not the seller; an account that had to be cleared in one payment each period, as a charge card does, if made before 2011-02-01, and one made since only where its periods are three months or less and it carries no interest or other significant charges (accounts secured on land differ); and, before 2008-04-06 (for some purposes 2008-10-31), an agreement above the financial limit of its day."
+            },
+            "credit_use": {
+              "type": "string",
+              "enum": [
+                "buys_from_the_lender",
+                "pays_a_supplier",
+                "free_to_spend",
+                "refinances_a_debt"
+              ],
+              "description": "What the credit is for (section 11). buys_from_the_lender: the lender is the seller, as in a shop's own credit, hire purchase or conditional sale, and usually a personal contract purchase (PCP) for a car: there the finance company is the seller even though you dealt with a dealer. pays_a_supplier: the credit pays someone else for goods or services, as a credit card purchase or a point of sale loan does. free_to_spend: the money is paid so that the borrower is free to use it as they choose, as with an ordinary loan paid into a bank account or cash drawn on a card. refinances_a_debt: it pays off an existing debt."
+            },
+            "arrangements_with_the_supplier": {
+              "type": "string",
+              "enum": [
+                "made_before",
+                "expected",
+                "none"
+              ],
+              "description": "Whether the credit agreement was made under arrangements between the lender and the supplier (or their associates) already made (made_before), in the expectation that such arrangements would be made (expected), or neither (none). An ordinary credit card purchase from a business that takes the card is made_before (or expected, if the business joined the card's network later), even though your card company never dealt with it: the Court of Appeal held in 2006 that card networks with a separate firm signing up the shop are within section 12(b). Where the payment went through a payment platform or another business in between, whether the arrangements reach the supplier is a legal question for you. Where the lender is an associate of the supplier (section 184: for a person, their husband, wife or civil partner, relatives and business partners; for companies, those under the same control), the Act treats the arrangements as made before unless the contrary is proved."
+            },
+            "arrangements_only_pay_suppliers_generally": {
+              "type": "boolean",
+              "description": "Optional. True if the only arrangements are for the lender to pay the supplier in specified circumstances and the lender offers to pay suppliers generally in that way (section 187(3)). Such arrangements are disregarded. Do not answer true for an ordinary credit card used at a business that takes it."
+            },
+            "arrangements_only_move_money_from_a_current_account": {
+              "type": "boolean",
+              "description": "Optional. True if the only arrangements are for the electronic transfer of funds from a bank current account (section 187(3A)), as with a debit card, even one used on an overdraft. Such arrangements are disregarded."
+            },
+            "lender_knew_what_the_credit_was_for": {
+              "type": "boolean",
+              "description": "Required where credit_use is free_to_spend: whether the lender made the agreement knowing the credit was to be used for a transaction between the borrower and this supplier (section 12(c))."
+            },
+            "non_commercial": {
+              "type": "boolean",
+              "description": "Optional. True if the lender did not make the agreement in the course of a business, as with a loan between friends (section 75(3)(a))."
+            },
+            "secured_on_land": {
+              "type": "boolean",
+              "description": "Optional, but needed where linked_credit.finances_only_this_supply is true. True if the agreement is secured on land."
+            },
+            "running_account": {
+              "type": "boolean",
+              "description": "Whether the credit is running-account credit: a facility you can draw on again and again up to a limit, as a credit card is, and not a single loan or loan by instalments. If true, repayment_by_periods is needed."
+            },
+            "repayment_by_periods": {
+              "type": "object",
+              "description": "Needed where running_account is true: whether the agreement provides for payments in relation to specified periods, such as monthly statements, and whether each period must be cleared in one payment (section 75(3)(c)). For an ordinary credit card that lets you carry a balance, give must_clear_each_period_in_one_payment as false and nothing else, and the same for an overdraft or any account with no such periods. It matters only for an account that must be paid off in full each period, as a charge card is.",
+              "additionalProperties": false,
+              "required": [
+                "must_clear_each_period_in_one_payment"
+              ],
+              "properties": {
+                "longest_period_months": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1200,
+                  "description": "Needed where must_clear_each_period_in_one_payment is true: the longest of those periods in months, a part of a month counted as a whole one. Monthly statements are 1 and quarterly ones 3. A period longer than three calendar months, even by a day, is 4 or more. Where a period is set in weeks or days close to three months (13 weeks, 90 days), settle first whether it exceeds three months. The three month limit does not apply to an agreement secured on land."
+                },
+                "must_clear_each_period_in_one_payment": {
+                  "type": "boolean",
+                  "description": "Whether the agreement requires that the whole of the credit provided in each period be repaid in no more than one payment. True for a charge card that must be cleared each month. False for a credit card that lets you carry a balance, even if you always pay it off."
+                }
+              }
+            },
+            "applied_early_under_regulation_101_or_101a": {
+              "type": "boolean",
+              "description": "Optional, and only for agreements made from 2010-04-30 to 2011-01-31: whether one of the conditions of regulation 101 or 101A of the Consumer Credit (EU Directive) Regulations 2010 was met, so that the 2010 changes applied to the agreement early. Regulation 101A's condition could be met only from 2010-08-26, and only for credit over 60,260 pounds or business borrowing. True for an agreement made on any other day is refused."
+            }
+          }
+        },
+        "transaction": {
+          "type": "object",
+          "description": "The purchase and the claim against the supplier.",
+          "additionalProperties": false,
+          "required": [
+            "paid_with_this_credit",
+            "misrepresentation",
+            "breach_of_contract"
+          ],
+          "properties": {
+            "paid_with_this_credit": {
+              "type": "boolean",
+              "description": "Whether some of the price, however little, was paid with this credit, in a transaction between the borrower and the supplier the claim is against. A deposit of any size paid on a card is paying partly with credit. Where the payment went through an intermediary, or the goods were for someone else, whether this link holds is a legal question: answer it first."
+            },
+            "misrepresentation": {
+              "type": "boolean",
+              "description": "Whether the borrower has a claim against the supplier in respect of a misrepresentation. A legal question you answer. Answer yes also where you would have such a claim but for the 2014 rule that replaced damages for a misrepresentation with a statutory right to redress (the same was done for England and Wales, in section 2(4) and (5) of the Misrepresentation Act 1967, and for Scotland and Northern Ireland in their own Acts)."
+            },
+            "breach_of_contract": {
+              "type": "boolean",
+              "description": "Whether the borrower has a claim against the supplier in respect of a breach of contract. A legal question you answer."
+            },
+            "exceeded_credit_limit_or_broke_a_term": {
+              "type": "boolean",
+              "description": "Optional. Whether, in making the purchase, the borrower went over the credit limit or broke another term of the agreement. Section 75(4) says this makes no difference, and the rule shows that it makes none."
+            }
+          }
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "description": "Each single item the claim relates to, with the cash price the supplier attached to it. Four tickets at 30 pounds each are four items of 30 pounds, not one of 120. What counts as a single item is for you to answer. Give only the items you are complaining about, not the rest of the order.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "cash_price_pence"
+            ],
+            "properties": {
+              "cash_price_pence": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000000000000,
+                "description": "The cash price the supplier attached to the item, in pence: 2,500 pounds is 250000. The price, not the amount paid with credit."
+              }
+            }
+          }
+        },
+        "linked_credit": {
+          "type": "object",
+          "description": "The facts section 75A asks. For a credit card, finances_only_this_supply is false and nothing else is needed.",
+          "additionalProperties": false,
+          "required": [
+            "finances_only_this_supply"
+          ],
+          "properties": {
+            "finances_only_this_supply": {
+              "type": "boolean",
+              "description": "Whether the credit agreement serves exclusively to finance an agreement for the supply of specific goods or the provision of a specific service (section 75A(5)). If true, the next facts are needed. A loan paid to you to spend as you choose is unlikely to, unless the agreement itself ties it to that one supply."
+            },
+            "supplier_helped_arrange_the_credit": {
+              "type": "boolean",
+              "description": "Needed if finances_only_this_supply: whether the lender used the services of the supplier in connection with preparing or making the credit agreement."
+            },
+            "agreement_names_the_goods_or_service": {
+              "type": "boolean",
+              "description": "Needed if finances_only_this_supply: whether the specific goods or service are explicitly specified in the credit agreement."
+            },
+            "cash_value_pence": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000000000000,
+              "description": "Needed if finances_only_this_supply: the cash value of the goods or service, in pence."
+            },
+            "amount_of_credit_pence": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000000000000,
+              "description": "Needed if finances_only_this_supply: the amount of credit the agreement is for, in pence. For a running account, section 10(3) takes the credit not to exceed 60,260 pounds if the credit limit does not, or if you could never draw more than that at once, or the agreement raises the rate of the charge for credit, or brings in another condition favouring the lender or its associate, if the balance goes above a figure of 60,260 pounds or less, or it was probable when the agreement was made that the balance would never go above it: in any of those cases give 6026000 or less."
+            },
+            "for_renovating_residential_property": {
+              "type": "boolean",
+              "description": "Optional: whether the purpose of the agreement is the renovation of residential property. It counts only for an agreement made on or after 2016-03-21 with no security at all: neither on land nor by anything in other_security_given. The definition refers to a European directive whose paragraph is about credit above 75,000 euros; the rule does not apply that figure (see the rule's page)."
+            },
+            "other_security_given": {
+              "type": "boolean",
+              "description": "Needed where for_renovating_residential_property is true: whether any security other than on land was given by you or at your request to secure the loan, such as a guarantee, an indemnity, a pledge or a charge on goods or shares (section 189, security). It matters only for the renovation exception, which needs an unsecured agreement."
+            },
+            "mainly_for_business": {
+              "type": "boolean",
+              "description": "Needed if finances_only_this_supply: whether the borrower entered into the agreement wholly or predominantly for the purposes of a business. Section 75A(7) applies the Regulated Activities Order's provisions on declarations to this question; settle it first."
+            },
+            "supplier": {
+              "type": "object",
+              "description": "Needed if finances_only_this_supply (give an empty object if nothing has happened yet): what has happened in pursuing the supplier (section 75A(2) to (4)). A fact left out is no.",
+              "additionalProperties": false,
+              "properties": {
+                "cannot_be_traced": {
+                  "type": "boolean",
+                  "description": "The supplier cannot be traced."
+                },
+                "contacted_but_no_response": {
+                  "type": "boolean",
+                  "description": "The borrower has contacted the supplier but the supplier has not responded."
+                },
+                "insolvent": {
+                  "type": "boolean",
+                  "description": "The supplier is insolvent."
+                },
+                "reasonable_steps_taken": {
+                  "type": "boolean",
+                  "description": "The borrower has taken reasonable steps to pursue the claim against the supplier. They need not include going to court."
+                },
+                "satisfaction_obtained": {
+                  "type": "boolean",
+                  "description": "Having taken those steps, the borrower has obtained satisfaction for the claim."
+                },
+                "settlement_accepted": {
+                  "type": "boolean",
+                  "description": "The borrower has accepted a replacement product or service or other compensation from the supplier in settlement of the claim, which the Act deems to be satisfaction."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "route",
+        "agreement_within_section_12",
+        "section_75",
+        "section_75a",
+        "chargeback"
+      ],
+      "properties": {
+        "route": {
+          "type": "string",
+          "enum": [
+            "section_75",
+            "section_75a",
+            "section_75_and_section_75a",
+            "neither"
+          ],
+          "description": "The route the Act gives against the lender: section_75 where it reaches at least one item; section_75a where the claim may be pursued against the lender under it; both; or neither."
+        },
+        "agreement_within_section_12": {
+          "type": "string",
+          "enum": [
+            "a",
+            "b",
+            "c",
+            "none"
+          ],
+          "description": "Which paragraph of section 12 the arrangement falls within on the facts given, if any: a (the lender's own sale), b or c (section 75 can apply), or none. Section 12 also requires the agreement to be regulated: one that is not regulated is not a section 12 agreement at all, whatever letter is shown, and that is reported as its own ground."
+        },
+        "lender_as_seller": {
+          "type": "string",
+          "enum": [
+            "The lender is itself the seller under this agreement, so a claim about what it sold is made against the lender directly. This rule does not decide that claim."
+          ],
+          "description": "Given only where agreement_within_section_12 is a: section 75 is not the route because the claim is already against the lender."
+        },
+        "section_75": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "creditor_jointly_and_severally_liable",
+            "not_reached_because",
+            "items"
+          ],
+          "properties": {
+            "creditor_jointly_and_severally_liable": {
+              "type": "boolean",
+              "description": "Whether, on the facts given, section 75(1) gives a like claim against the lender, who is jointly and severally liable with the supplier, for at least one item."
+            },
+            "not_reached_because": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "agreement_not_regulated",
+                  "agreement_outside_section_12_b_and_c",
+                  "non_commercial_agreement",
+                  "repaid_in_one_payment_each_period",
+                  "no_misrepresentation_or_breach",
+                  "credit_did_not_finance_the_transaction"
+                ]
+              },
+              "description": "Every reason, apart from an item's price, why section 75(1) does not apply. Empty when only prices matter."
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "cash_price_pence",
+                  "covered",
+                  "price_outside_the_limits_because"
+                ],
+                "properties": {
+                  "cash_price_pence": {
+                    "type": "integer",
+                    "description": "As given."
+                  },
+                  "covered": {
+                    "type": "boolean",
+                    "description": "Whether section 75(1) applies to the claim so far as it relates to this item."
+                  },
+                  "price_outside_the_limits_because": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "cash_price_100_pounds_or_less",
+                        "cash_price_over_30000_pounds"
+                      ]
+                    },
+                    "description": "Why this item's price shuts it out, if it does."
+                  }
+                }
+              },
+              "description": "The items, in the order given."
+            }
+          }
+        },
+        "section_75a": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "claim_may_be_pursued_against_the_creditor",
+            "not_because"
+          ],
+          "properties": {
+            "claim_may_be_pursued_against_the_creditor": {
+              "type": "boolean",
+              "description": "Whether section 75A(1) lets the borrower pursue the claim for breach of contract against the lender. Unlike section 75 this is only once a condition about pursuing the supplier is met, and only for breach of contract."
+            },
+            "not_because": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "agreement_not_regulated",
+                  "agreement_made_before_section_75a_applied",
+                  "not_a_linked_credit_agreement",
+                  "secured_on_land",
+                  "cash_value_30000_pounds_or_less",
+                  "credit_over_60260_pounds",
+                  "business_borrowing",
+                  "no_breach_of_contract",
+                  "credit_did_not_finance_the_transaction",
+                  "supplier_not_pursued_enough"
+                ]
+              },
+              "description": "Every reason why section 75A does not apply. Empty when it does. Where the credit does not serve only this supply, the questions that only a linked agreement raises are not asked."
+            }
+          }
+        },
+        "chargeback": {
+          "type": "string",
+          "enum": [
+            "A chargeback, if one is open, is a matter for the card scheme's own rules. This rule does not decide it."
+          ],
+          "description": "Always the same sentence: a card chargeback, if one is open, is a matter for the card scheme's rules, which this rule does not decide."
+        }
+      }
+    },
+    "module_sha256": "0c16575a72d865d6f945b3233cb69ad359779efbd7fc71122795840f9fd999ee"
   },
 };
 
