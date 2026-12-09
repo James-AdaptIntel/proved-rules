@@ -525,6 +525,9 @@ def _check(number: int, mutant: tuple[str, str, str, str], scratch: Path) -> tup
 
 
 def main() -> int:
+    if not MUTANTS:
+        print("there are no planted mistakes to try, so nothing was shown")
+        return 1
     with tempfile.TemporaryDirectory() as scratch, ThreadPoolExecutor(AT_ONCE) as pool:
         results = list(pool.map(lambda numbered: _check(*numbered, Path(scratch)), enumerate(MUTANTS)))
     for _, line in results:

@@ -29,17 +29,37 @@ INSTALL = {
 REQUIRED = ["README.md", "rule.json", "MODEL.bend", "LAWS.bend", "PROOF.bend", "examples.json",
             "run_model.mjs", "mutation_check.py", "test_model.py", "build.sh", "challenges.json"]
 OUTCOMES = ("changed", "held", "open")
+# The bend the committed modules were built with (each build.sh says the same).
+BUILT_WITH = "2.0.40"
+# Seconds. A step that runs longer is stopped and reported as failed, by name.
+STEP_LIMIT = 900
+TOO_LONG = f"did not finish within {STEP_LIMIT // 60} minutes, so it was stopped"
+
+
+def finish(command: list[str], cwd: Path) -> subprocess.CompletedProcess[str] | None:
+    """Run a command to its end. None means it did not finish within STEP_LIMIT."""
+    try:
+        return subprocess.run(command, cwd=cwd, capture_output=True, text=True, check=False, timeout=STEP_LIMIT)
+    except subprocess.TimeoutExpired:
+        return None
 
 
 def run(command: list[str], cwd: Path) -> tuple[bool, str]:
-    done = subprocess.run(command, cwd=cwd, capture_output=True, text=True, check=False)
+    done = finish(command, cwd)
+    if done is None:
+        return False, TOO_LONG
     return done.returncode == 0, (done.stdout + done.stderr).strip()
 
 
 def proofs_hold(command: list[str], cwd: Path) -> tuple[bool, str]:
-    # bend exits non-zero when a proof fails; also insist on its own all-clear line.
-    ok, out = run(command, cwd)
-    return ok and "ALL PROOFS CHECK" in out, out
+    # When every proof checks, bend exits 0 and prints its all-clear on standard output. When
+    # one does not, it exits non-zero and prints SOME PROOFS FAIL. All three signs must agree.
+    done = finish(command, cwd)
+    if done is None:
+        return False, TOO_LONG
+    out = (done.stdout + done.stderr).strip()
+    ok = done.returncode == 0 and "ALL PROOFS CHECK" in done.stdout and "SOME PROOFS FAIL" not in out
+    return ok, out
 
 
 def files_present(rule: Path) -> tuple[bool, str]:
@@ -51,8 +71,9 @@ def files_present(rule: Path) -> tuple[bool, str]:
 
 
 def no_unsafe(rule: Path) -> tuple[bool, str]:
-    # bend does not vouch for a definition marked @unsafe, so a rule may not contain one.
-    found = [f"{path.name}:{number}" for path in sorted(rule.glob("*.bend"))
+    # bend does not vouch for a definition marked @unsafe, so a rule may not contain one,
+    # in its own folder or in any folder beneath it.
+    found = [f"{path.relative_to(rule)}:{number}" for path in sorted(rule.rglob("*.bend"))
              for number, line in enumerate(path.read_text().splitlines(), 1) if "@unsafe" in line]
     return not found, "@unsafe is not allowed in a rule: " + ", ".join(found)
 
@@ -92,10 +113,19 @@ def module_is_current(rule: Path) -> tuple[bool, str]:
     module = f"{rule.name}.mjs"
     recorded = {}
     for line in (rule / f"{module}.sha256").read_text().splitlines():
-        digest, _, name = line.partition("  ")
-        recorded[name] = digest
+        digest, _, name = line.strip().partition("  ")
+        if name:
+            recorded[name] = digest
     for name in ("MODEL.bend", module):
-        if hashlib.sha256((rule / name).read_bytes()).hexdigest() != recorded.get(name):
+        if name not in recorded:
+            return False, f"{module}.sha256 has no line for {name}: run rules/{rule.name}/build.sh"
+    # Every file the record names is held to it: a rule built over a neighbouring rule
+    # records that rule's model too.
+    for name, digest in recorded.items():
+        path = (rule / name).resolve()
+        if not path.is_relative_to((ROOT / "rules").resolve()) or not path.is_file():
+            return False, f"{module}.sha256 names {name}, which is not a file under rules/"
+        if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             return False, f"{name} does not match {module}.sha256: run rules/{rule.name}/build.sh"
     with tempfile.TemporaryDirectory() as scratch:
         built = Path(scratch) / module
@@ -117,7 +147,7 @@ def library_steps() -> list[tuple[str, object]]:
     tests = sorted(str(p) for p in (ROOT / "tests").glob("*.test.mjs"))
     return [("one way to call any rule, and the tool server (node --test tests/)",
              lambda: run(["node", "--test", *tests], ROOT) if tests else (False, "no tests/*.test.mjs")),
-            ("the quotation checker (pytest tests/)",
+            ("the quotation checker and this check's own tests (pytest tests/)",
              lambda: run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"], ROOT))]
 
 
@@ -151,6 +181,8 @@ def main() -> int:
     parser.add_argument("--no-verdict", action="store_true",
                         help="skip the Lean kernel recheck of the proofs")
     args = parser.parse_args()
+    # Each line is written as it is printed, so a log shows which step a stopped run was on.
+    sys.stdout.reconfigure(line_buffering=True)
 
     missing = [tool for tool in ("bend", "node") if shutil.which(tool) is None]
     try:
@@ -161,6 +193,12 @@ def main() -> int:
         for tool in missing:
             print(f"{tool} is not installed. Install it with: {INSTALL[tool]}")
         return 2
+
+    using = run(["bend", "version"], ROOT)[1]
+    print(f"Checking with {using or 'bend (it did not report a version)'}")
+    if BUILT_WITH not in using.split():
+        print(f"WARNING: the modules in this library were built with bend {BUILT_WITH}. Another version may "
+              "build a different module, which the step on the built module will then report.")
 
     if args.rules:
         folders = [Path(r) if (Path(r) / "MODEL.bend").is_file() else ROOT / "rules" / Path(r).name

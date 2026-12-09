@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
@@ -33,7 +36,7 @@ for (const name of list()) {
       assert.deepEqual(validate(rule.input, facts), [], label);
       const envelope = await run(name, facts);
       assert.deepEqual(validate(rule.output, envelope.answer), [], label);
-      const direct = name === 'cdpa_duration' ? { expires_end_of: wrapper.expiresEndOf(facts) } : wrapper.assess(facts);
+      const direct = wrapper[rule.entry.export](facts);
       assert.deepEqual(envelope.answer, direct, label);
     }
   });
@@ -48,7 +51,7 @@ for (const name of list()) {
     }
     assert.equal(envelope.rule, name);
     assert.equal(envelope.module_sha256, rule.module_sha256);
-    assert.ok(envelope.caution.startsWith('Proved by machine'));
+    assert.ok(envelope.caution.startsWith(statusSentence(rule)));
     assert.ok(envelope.caution.includes(rule.caution));
     assert.equal('figures_on_file' in envelope, 'figures_on_file' in rule);
   });
@@ -121,5 +124,68 @@ test('the status sentence is the one carried in the answer', async () => {
   for (const name of list()) {
     const rule = describe(name);
     assert.match(statusSentence(rule), rule.status === 'proved' ? /^Proved by machine/ : /^Reviewed by/);
+  }
+});
+
+const firstExample = async name => (await workedExamples(folder(name)))[0].facts;
+
+test('a "today" option that is not a real date is a TypeError', async () => {
+  const facts = await firstExample('cdpa_duration');
+  for (const today of ['08/12/2027', new Date('nonsense'), '2027-02-30']) {
+    await assert.rejects(run('cdpa_duration', facts, { today }), TypeError, String(today));
+  }
+});
+
+test('a "today" option can be a text date or a Date, and moves past_review_date', async () => {
+  const facts = await firstExample('cdpa_duration');
+  assert.equal((await run('cdpa_duration', facts, { today: '2999-01-01' })).past_review_date, true);
+  const early = new Date('2000-01-01T00:00:00Z');
+  assert.equal((await run('cdpa_duration', facts, { today: early })).past_review_date, false);
+});
+
+// A list (or an object) with another inside it, `depth` times, built without recursion.
+function nested(kind, depth) {
+  let value = kind === 'array' ? [] : {};
+  for (let i = 0; i < depth; i += 1) value = kind === 'array' ? [value] : { a: value };
+  return value;
+}
+
+for (const name of list()) {
+  test(`${name}: very deeply nested extra facts are refused as RuleInputError`, async () => {
+    const facts = await firstExample(name);
+    const first = Object.keys(facts)[0];
+    for (const kind of ['array', 'object']) {
+      for (const key of [first, 'zzz']) {
+        await assert.rejects(run(name, { ...facts, [key]: nested(kind, 20000) }),
+          error => error instanceof RuleInputError, `${kind} under ${key}`);
+      }
+    }
+  });
+}
+
+test('a module changed after it was checked is refused, an untouched copy is not', async () => {
+  const scratch = mkdtempSync(join(tmpdir(), 'library-copy-'));
+  try {
+    const make = label => {
+      const copy = join(scratch, label);
+      mkdirSync(join(copy, 'rules'), { recursive: true });
+      cpSync(new URL('index.mjs', root), join(copy, 'index.mjs'));
+      cpSync(new URL('lib/', root), join(copy, 'lib'), { recursive: true });
+      cpSync(new URL('rules/cdpa_duration/', root), join(copy, 'rules', 'cdpa_duration'), { recursive: true });
+      return copy;
+    };
+    const load = async copy => import(pathToFileURL(join(copy, 'index.mjs')).href);
+
+    const untouched = await load(make('untouched'));
+    assert.equal(untouched.describe('cdpa_duration').module_sha256, describe('cdpa_duration').module_sha256);
+
+    const changed = make('changed');
+    appendFileSync(join(changed, 'rules', 'cdpa_duration', 'cdpa_duration.mjs'), '\n');
+    const library = await load(changed);
+    assert.throws(() => library.describe('cdpa_duration'), /recorded hash/);
+    const facts = await firstExample('cdpa_duration');
+    await assert.rejects(library.run('cdpa_duration', facts), /recorded hash/);
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
   }
 });

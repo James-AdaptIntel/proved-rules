@@ -5,3 +5,149 @@ Each rule keeps its outside reviews, and what was done with each finding, in its
 - [`cdpa_duration`](../rules/cdpa_duration/reviews/)
 - [`carers_allowance_earnings`](../rules/carers_allowance_earnings/reviews/)
 - [`app_scam_reimbursement`](../rules/app_scam_reimbursement/reviews/)
+- [`chaps_scam_reimbursement`](../rules/chaps_scam_reimbursement/reviews/)
+- [`app_scam_deadlines`](../rules/app_scam_deadlines/reviews/)
+
+This folder holds the review of what the rules share.
+
+## The shared checking code
+
+The reviews above each cover one rule. None of them was given the code that every rule
+passes through: `check.py`, the workflow that runs it on GitHub, the calling library
+(`index.mjs` and `lib/`), the tool server (`mcp/`) and their tests. That code was read by a
+second model from a different maker (Google Gemini 4 Neon, `google/gemini-4-neon`, called
+through OpenRouter on 9 December 2026). It was asked whether the check can pass when it
+should fail, what can make one machine and another disagree, how safe the workflow's
+downloads are, whether any input to the library or the tool server gets a wrong answer, and
+what to tighten or delete.
+
+[`library-code/`](library-code/) holds `prompt.md` (what was asked) and `review.md` (the
+reply, as received). The reply quotes line numbers from the files as they stood when they
+were sent, before the changes below, so they will not always match the files here. The
+review cost $0.33.
+
+Every finding was checked by reading the code or by running it before anything was changed.
+There were 21. Fourteen led to a change, three were taken in part, three were not taken, and
+one was a note that needed nothing.
+
+### The failed run that was put to the reviewer
+
+When the three payment scam rules were pushed on 9 December 2026, GitHub's first run of the
+check failed on one line. Of the 20 mistakes planted in the CHAPS rule, one was reported as
+"proofs PASSED", so 19 of 20 were caught. A second run of the same commit, with nothing
+changed, passed every step. On the machine the rules were written on, that mistake is
+refused every time it is tried. Both machines ran bend 2.0.40.
+
+The cause is not known. As the check stood, it printed "proofs PASSED" for any run of the
+proofs that did not end as a refusal, whether the proofs had passed or the run had broken,
+and it kept none of the tool's output. The planted-mistakes checks now print PASSED only for
+a run that finished cleanly and said that every proof checks. Any other run is reported as
+neither refused nor passed, with its exit code and the first lines of what the tool said, and
+still fails the check. If it happens again there will be something to read.
+
+### What was done with each finding
+
+1. **A check with no planted mistakes passed.** Right. An empty list printed "0 of 0 caught"
+   and passed. All five rules' checks now fail when there is nothing to try, and a test
+   holds each of them to it.
+2. **The two oldest rules counted any run without the all-clear line as a mistake refused,**
+   so a crash would have counted. Right. Taken in part. Both now use the test the three
+   payment rules use (a non-zero exit, no all-clear, and the tool's own report of a failed
+   proof at a named place) and report a run that broke as above. Every planted mistake in
+   both is still refused under the stricter test: 12 of 12 and 31 of 31. Not taken: one
+   shared runner for all five rules. The five differ in how they copy the folder and build
+   the facts, and folding them into one is a piece of work of its own. Still true of the two
+   oldest rules: their planted mistakes do not each name the claim they make false.
+3. **The step on the built module checked two lines of the recorded hashes and ignored the
+   rest.** Right, with a narrower effect than the reviewer gave it. The CHAPS rule is built
+   over the Faster Payments model and records that model's hash too. A change to that model
+   which changed the built module was already caught, because the module is rebuilt and
+   compared byte for byte. What got through was a recorded hash for the neighbouring model
+   that was out of date. Now every recorded line is checked, the two expected lines must be
+   there, and a line may only name a file under `rules/`.
+4. **`@unsafe` was looked for only in a rule's top folder.** Right. It is now looked for in
+   every folder beneath the rule as well. A neighbouring rule's files are looked at as that
+   rule's own. A model that imported a file from outside `rules/` would not have that file
+   looked at; no rule does.
+5. **The version of bend on GitHub is not fixed.** Right: Homebrew installs whichever version is
+   current. Taken in part. `check.py` now prints the version it ran with and
+   warns when it is not the one the committed modules were built with (2.0.40). If another
+   version builds a different module, the step on the built module reports it. In the failed
+   run both machines had the same version, so this was not its cause.
+6. **The Lean installer was downloaded and run unchecked, and pytest was whatever was
+   newest.** Right. The workflow now stops unless the installer is the file it was on
+   9 December 2026 (by SHA-256), and installs pytest and the four packages it needs from
+   `requirements-ci.txt`, each held to one version and to the hash PyPI publishes for it.
+   Not covered: the Lean toolchain that the installer then fetches is not checked against a
+   hash by us, and bend comes as a Homebrew bottle, which Homebrew checks against its own
+   record.
+7. **The failed run.** The reviewer's likeliest causes, in its order: the runtime bend runs
+   on crashing or being killed while three runs went at once; the three runs getting in each
+   other's way through something they share in the home folder; and, least likely, bend
+   itself giving a different answer. We checked the second: an ordinary run of the proofs
+   writes nothing under `~/.bend` (only the kernel for the second check lives there), and
+   the runtime keeps four cached copies of the tool's own source in the home folder, written
+   on first use and only read after that. Not changed: how many run at once, and whether
+   each gets a home folder of its own. The cause is not known and either change would be a
+   guess. What the check now prints tells the three apart: PASSED would mean bend gave a
+   different answer; an exit code of -9 or 137 a run that was killed; -11, 139, -6 or 134 a
+   crash; and an exit code of 1 with an error from the runtime, trouble with a file.
+8. **No step of `check.py` had a time limit.** Right. A step that runs longer than 15 minutes
+   is now stopped and reported as failed, by name. The output is also written line by line,
+   so the log of a run that is stopped shows which step it was on. In the failed run every
+   line carried the same time, because the output was held back until the end.
+9. **A rule with no worked examples passed the step on its description.** Right. It now
+   fails. (The library's tests already caught it one step later.)
+10. **Very deeply nested facts would overflow and come back as an internal error.** Not
+    reproduced. Lists and objects nested 20,000 deep, under a fact the rule has and under one
+    it does not, were tried on all five rules: every one was refused cleanly as facts not
+    accepted. The checker only goes as deep as the rule's own description goes. Kept as a
+    test, so that it stays so.
+11. **An error reply with no `id` should carry `"id": null`.** Not taken. JSON-RPC 2.0 says
+    null. The Model Context Protocol's own schema says an id is text or a number, never
+    null, and from revision 2025-11-25 makes it optional on an error reply. The server
+    follows the protocol it speaks. (Read in the protocol's published schema on 9 December
+    2026.)
+12. **`check.py` had no tests.** Right. `tests/test_check.py` now tests each step that can be
+    tested without bend: the required files, `@unsafe`, the recorded hashes and the rebuilt
+    module, the challenge record, how a run of the proofs is judged, the time limit, and
+    each rule's planted-mistakes check on an empty list and on a run that broke.
+13. **The all-clear line was looked for in the tool's output and its errors together.**
+    Right. It must now be on standard output, with an exit code of 0, and with no report of
+    a failed proof anywhere.
+14. **A test named two rules' functions and the word "Proved".** Right. It now calls
+    whatever function the rule's description names, and compares with the status sentence
+    the library builds.
+15. **Options in an `enum` were compared in a way that depends on the order of an object's
+    keys.** Right, though no rule uses an object as an option. Taken the other way round: an
+    option must be text, a number, true, false or null, a description with any other kind of
+    option is refused, and options are compared exactly.
+16. **The `today` option took text in any form.** Right: `08/12/2027` was compared as text
+    and gave the wrong answer about the review date without saying so. It must now be a
+    real date written YYYY-MM-DD, or a Date, and anything else is an error.
+17. **The tool server did not look at the `jsonrpc` member.** Right. A request that does not
+    say `"2.0"` is now refused.
+18. **A folder name was taken by splitting on `/`,** which would fail on Windows. Changed.
+    Nothing here has been run on Windows.
+19. **Paths with no test.** Taken in part. Tests were added for a batch, for parameters and
+    arguments of the wrong kind, for a wrong `jsonrpc`, for the `today` option, for a module
+    changed after it was checked, and for `lib/check_rule.mjs` on a rule with no examples, a
+    wrong name, a keyword the checker does not support and a file that is not JSON. Not
+    added: a rule that throws an error of its own making, and a rule whose status is
+    "reviewed". No rule does either, and each would need a rule made up for the test.
+20. **What `module_sha256` vouches for.** The reviewer noted that it was the hash on record,
+    not the hash of the file being run. Taken further than asked. The library now hashes the
+    built module on disk each time and refuses to answer if it is not the one recorded. The
+    tool server's page says what the hash covers: the module built from the model, not the
+    hand-written wrapper beside it and not `rule.json`.
+21. **The second check of the proofs can be skipped on a contributor's machine and is always
+    run on GitHub.** A note. `check.py` says so in its output each time it is skipped. No
+    change.
+
+The reviewer also listed what it looked at and found sound: names such as `__proto__` and
+paths such as `../` as rule or property names, numbers too large to be exact, the workflow's
+pinned actions and read-only permission, a pull request from a fork and the cache, a test
+run that collects no tests, and requests of both eras of the protocol in one session. What
+it said about the cache and about pytest it said from memory, and we did not test either.
+
+No review, by a person or a model, shows that a rule reads its source correctly.

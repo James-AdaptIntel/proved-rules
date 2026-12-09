@@ -189,6 +189,8 @@ before it is merged.
 5. **An outside review.** A second model, from a different maker, read each rule against
    its source and looked for where the two part. Its findings, including the ones that were
    right, are in each rule's `reviews/` folder with what was done about each.
+   The code that runs these checks, and the code you call, was reviewed the same way: that
+   record is in [`reviews/`](reviews/).
 
 ## Run it yourself
 

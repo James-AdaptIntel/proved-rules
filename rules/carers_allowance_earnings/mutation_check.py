@@ -175,6 +175,20 @@ def _wrong_examples(folder: Path) -> int:
     return wrong
 
 
+def _not_refused(proofs: subprocess.CompletedProcess[str]) -> str:
+    """How a proofs run that was not a refusal ended. Only a run that finished cleanly and
+    printed that every proof checks is called PASSED; anything else is a run that broke,
+    reported with what the tool said so that it can be looked into."""
+    if proofs.returncode == 0 and "ALL PROOFS CHECK" in proofs.stdout:
+        return "PASSED"
+    lines = (proofs.stderr or proofs.stdout).splitlines()[:6]
+    said = " | ".join(line.strip() for line in lines if line.strip())[:600]
+    return (
+        f"NEITHER REFUSED NOR PASSED (the run ended with code {proofs.returncode}"
+        f" and said: {said or 'nothing'})"
+    )
+
+
 def _check(name: str, old: str, new: str, scratch: Path) -> bool:
     folder = scratch / "mutant"
     shutil.rmtree(folder, ignore_errors=True)
@@ -185,14 +199,24 @@ def _check(name: str, old: str, new: str, scratch: Path) -> bool:
         raise RuntimeError(f"{name}: the text to replace is not in MODEL.bend once")
     model.write_text(source.replace(old, new))
     proofs = _run(["bend", "PROOF.bend"], folder)
-    refused = "ALL PROOFS CHECK" not in proofs.stdout
+    # Refused means a proof was found not to check, at a named place in PROOF.bend. A run
+    # that fails some other way, such as a crash or a file that is not there, is not a refusal.
+    refused = (
+        proofs.returncode != 0
+        and "ALL PROOFS CHECK" not in proofs.stdout
+        and "SOME PROOFS FAIL" in proofs.stderr
+        and "Location:" in proofs.stderr
+    )
     wrong = _wrong_examples(folder)
-    verdict = "refused" if refused else "PASSED"
+    verdict = "refused" if refused else _not_refused(proofs)
     print(f"{name}: proofs {verdict}, {wrong} worked examples changed")
     return refused and wrong > 0
 
 
 def main() -> int:
+    if not MUTANTS:
+        print("there are no planted mistakes to try, so nothing was shown")
+        return 1
     with tempfile.TemporaryDirectory() as scratch:
         caught = [_check(*mutant, Path(scratch)) for mutant in MUTANTS]
     print(f"{sum(caught)} of {len(MUTANTS)} caught")

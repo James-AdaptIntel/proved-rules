@@ -6,6 +6,7 @@
 // This file is for Node: it reads each rule's rule.json and recorded hash from disk.
 // The per-rule modules (rules/<name>/<name>.mjs and run_model.mjs) have no such need
 // and still run in a browser.
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -37,15 +38,21 @@ function known(name) {
   return `${RULES}${name}/`;
 }
 
-// The hash recorded for the built module, the same value check.py's module_is_current reads.
+// The hash of the built module as it is on disk, which must be the one recorded for it (the
+// value check.py's module_is_current reads). A module that has been changed since it was
+// checked is refused here. The hash covers the module built from MODEL.bend and nothing
+// else: not run_model.mjs and not rule.json.
 function moduleHash(folder, name) {
   const module = `${name}.mjs`;
-  const lines = readFileSync(`${folder}${module}.sha256`, 'utf8').split('\n');
-  for (const line of lines) {
-    const [digest, , file] = [line.slice(0, 64), line.slice(64, 66), line.slice(66)];
-    if (file === module) return digest;
+  const lines = readFileSync(`${folder}${module}.sha256`, 'utf8').split('\n').map(line => line.trimEnd());
+  const line = lines.find(each => each.slice(66) === module);
+  if (line === undefined) throw new Error(`${module}.sha256 has no line for ${module}`);
+  const recorded = line.slice(0, 64);
+  const onDisk = createHash('sha256').update(readFileSync(`${folder}${module}`)).digest('hex');
+  if (onDisk !== recorded) {
+    throw new Error(`${module} is not the file its recorded hash names (${module}.sha256), so it is not the module that was checked. Restore it, or rebuild it with rules/${name}/build.sh.`);
   }
-  throw new Error(`${module}.sha256 has no line for ${module}`);
+  return recorded;
 }
 
 export function describe(name) {
@@ -64,7 +71,21 @@ export const statusSentence = rule => STATUS[rule.status](rule.reviewed_by);
 
 const today = () => new Date().toISOString().slice(0, 10);
 
+// The day to compare with a rule's review date: today, or the day the caller gives as a Date
+// or as text written YYYY-MM-DD. Anything else is an error, since text in another form would
+// compare wrongly without saying so.
+function dayOf(given) {
+  if (given === undefined || given === null) return today();
+  if (given instanceof Date && !Number.isNaN(given.getTime())) return given.toISOString().slice(0, 10);
+  if (typeof given === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(given)) {
+    const date = new Date(`${given}T00:00:00Z`);
+    if (!Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === given) return given;
+  }
+  throw new TypeError('the "today" option must be a Date or a date written YYYY-MM-DD');
+}
+
 export async function run(name, facts, { today: given } = {}) {
+  const now = dayOf(given);
   const rule = describe(name);
   const folder = known(name);
   const problems = validate(rule.input, facts);
@@ -89,7 +110,6 @@ export async function run(name, facts, { today: given } = {}) {
     throw new Error(`The description of ${name} (rule.json) does not fit what it returned: ${wrong.join('; ')}`);
   }
 
-  const now = given instanceof Date ? given.toISOString().slice(0, 10) : (given ?? today());
   const past = now > rule.review_by;
   const caution = [
     statusSentence(rule),

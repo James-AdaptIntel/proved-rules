@@ -85,6 +85,11 @@ in 1990 whose one UK author died in 2000:
 }
 ```
 
+`module_sha256` is the hash of the module built from the rule's model, as it is on the disk of
+the machine answering. It must equal the hash recorded when the rule was checked, and a call
+is refused if it does not. It covers that one file: not the hand-written wrapper beside it
+and not `rule.json`.
+
 The assistant is told, in the server's instructions and in each tool's description, to pass
 the status and caution on to the person. If the facts do not fit what the rule asks for, the
 call comes back as an error result that lists each problem, so the assistant can correct it

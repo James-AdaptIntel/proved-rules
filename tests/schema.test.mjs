@@ -100,3 +100,17 @@ test('checkSchema flags malformed supported keywords', () => {
   assert.ok(checkSchema({ type: 'object', required: ['x'], properties: {} }).length > 0);
   assert.ok(checkSchema('nope').length > 0);
 });
+
+test('checkSchema refuses an enum option that is a list or an object', () => {
+  for (const schema of [{ enum: [{ a: 1 }] }, { enum: [[1]] }]) {
+    const problems = checkSchema(schema);
+    assert.ok(problems.some(p => p.includes('"enum"')), problems.join(' | '));
+  }
+  assert.deepEqual(checkSchema({ enum: ['a', 1, true, null] }), []);
+});
+
+test('enum accepts its plain options and nothing else', () => {
+  const schema = { enum: ['a', 1, null] };
+  for (const value of ['a', 1, null]) ok(schema, value);
+  for (const value of ['b', 2, '1', {}]) no(schema, value, 'must be one of');
+});

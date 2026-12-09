@@ -204,3 +204,33 @@ test('stdout holds only JSON lines, and the process exits when stdin closes', as
     assert.ok('result' in message || 'error' in message);
   }
 });
+
+test('a request whose jsonrpc is not "2.0", or is missing, gets -32600 with its id', async () => {
+  const { replies } = await session([
+    { jsonrpc: '1.0', id: 7, method: 'ping' },
+    { id: 8, method: 'ping' },
+    { jsonrpc: '2.0', id: 9, method: 'ping' },
+  ]);
+  for (const id of [7, 8]) {
+    assert.equal(byId(replies, id).error.code, -32600);
+    assert.equal(byId(replies, id).id, id);
+  }
+  assert.deepEqual(byId(replies, 9).result, {});
+});
+
+test('a batch (a JSON array) gets -32600 and the reply has no id', async () => {
+  const { replies } = await session([[{ jsonrpc: '2.0', id: 1, method: 'ping' }]]);
+  assert.equal(replies.length, 1);
+  assert.equal(replies[0].error.code, -32600);
+  assert.equal('id' in replies[0], false);
+});
+
+test('params that are not an object, and arguments that are an array, get -32602', async () => {
+  const { replies } = await session([
+    { jsonrpc: '2.0', id: 1, method: 'tools/list', params: 'text' },
+    { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'cdpa_duration', arguments: [] } },
+  ]);
+  assert.equal(byId(replies, 1).error.code, -32602);
+  assert.equal(byId(replies, 1).id, 1);
+  assert.equal(byId(replies, 2).error.code, -32602);
+});

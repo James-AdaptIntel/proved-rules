@@ -139,6 +139,9 @@ async function handle(message) {
   if (typeof id !== 'string' && typeof id !== 'number') {
     return { jsonrpc: '2.0', error: { code: -32600, message: 'Invalid request: id must be a string or a number' } };
   }
+  if (message.jsonrpc !== '2.0') {
+    return { jsonrpc: '2.0', id, error: { code: -32600, message: 'Invalid request: "jsonrpc" must be "2.0"' } };
+  }
   const params = message.params ?? {};
   try {
     if (!isObject(params)) throw new ProtocolError(-32602, 'params must be an object');
