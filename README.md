@@ -90,7 +90,11 @@ own reading of the rules. The next ones should come from you: see [Try to break 
 
 **Proved** means every check described below passes. **Reviewed** means a lawyer, adviser
 or other specialist has also checked the list of readings the rule takes, and their review
-is linked. None of the rules has been reviewed yet.
+is linked. One review is enough for Reviewed; we aim for at least two, by people who did
+not see each other's work first, and the table will show how many there have been. A
+review does not close a rule: it stays open to challenge from anyone, and every challenge
+is logged as before. None of the rules has been reviewed yet; each area has an issue
+asking for reviewers.
 
 Each rule has its own page in plain words: the wording of the source, what has been proved
 beside it, the choices of reading that were made, and what is left out.
