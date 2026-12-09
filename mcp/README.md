@@ -64,6 +64,14 @@ in 1990 whose one UK author died in 2000:
     {
       "title": "Copyright, Designs and Patents Act 1988, section 12",
       "url": "https://www.legislation.gov.uk/ukpga/1988/48/section/12"
+    },
+    {
+      "title": "Copyright, Designs and Patents Act 1988, section 9",
+      "url": "https://www.legislation.gov.uk/ukpga/1988/48/section/9"
+    },
+    {
+      "title": "Copyright, Designs and Patents Act 1988, section 178",
+      "url": "https://www.legislation.gov.uk/ukpga/1988/48/section/178"
     }
   ],
   "applies_in": null,

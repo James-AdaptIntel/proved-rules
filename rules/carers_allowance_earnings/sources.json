@@ -1,0 +1,52 @@
+{
+  "about": "The sources this rule quotes: the file name each is saved under when it is fetched, the day it was read and the SHA-256 of what was read (of the file for a PDF, of the page's text for a web page). The sources themselves are not kept in this repository. From the top of the repository, python3 check_quotations.py rules/carers_allowance_earnings fetches them again, checks every quotation against them and says if any has changed.",
+  "not_quotations": [
+    "the guide",
+    "Proved",
+    "Which limit, the week the figure changes",
+    "What figure to enter",
+    "one_off",
+    "three_months",
+    "a < b",
+    "not b <= a",
+    "a + 1 <= b",
+    "<"
+  ],
+  "sources": [
+    {
+      "file": "legislation-uksi-1996-2745.html",
+      "url": "https://www.legislation.gov.uk/uksi/1996/2745",
+      "hash_of": "text",
+      "read_on": "2026-12-09",
+      "sha256": "74e904423f696b702fb2f828b1bbb15e9f93ea89b64fde477eb429fde048c0e5"
+    },
+    {
+      "file": "legislation-uksi-1976-409-regulation-8.html",
+      "url": "https://www.legislation.gov.uk/uksi/1976/409/regulation/8",
+      "hash_of": "text",
+      "read_on": "2026-12-09",
+      "sha256": "a1215fa4ff90edcdea50863e5695c7434c561cdd7123421e4b145d044e793192"
+    },
+    {
+      "file": "dmgch15.pdf",
+      "url": "https://assets.publishing.service.gov.uk/media/69a04ed307d7bff3604d6dc3/dmgch15.pdf",
+      "hash_of": "file",
+      "read_on": "2026-12-09",
+      "sha256": "b9a278572b8205196c4b0c2d1b0c3c8032dddff62587e3ba0ff7fc897c670e4e"
+    },
+    {
+      "file": "independent-review-of-carers-allowance-overpayments.html",
+      "url": "https://www.gov.uk/government/publications/review-of-carers-allowance-overpayments/independent-review-of-carers-allowance-overpayments",
+      "hash_of": "text",
+      "read_on": "2026-12-09",
+      "sha256": "82e75da30242d3bc4f2f34fd8db0dc169fcc3d92787e242011b1bc3277b9489e"
+    },
+    {
+      "file": "sayce-review-reassessment-exercise-management-information-to-september-2026.html",
+      "url": "https://www.gov.uk/government/publications/sayce-review-into-carers-allowance-earnings-related-overpayments-reassessment-exercise-management-information-to-september-2026/sayce-review-into-carers-allowance-earnings-related-overpayments-reassessment-exercise-management-information-to-september-2026",
+      "hash_of": "text",
+      "read_on": "2026-12-09",
+      "sha256": "2aaee59314387fc7ae3105dcbad75dea28007167edbbeff2ed323ccd6b081c27"
+    }
+  ]
+}

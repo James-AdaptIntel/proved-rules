@@ -179,27 +179,27 @@ Writing the section down exactly produced these. Both follow from the reading ta
 These are choices, and each could be made differently.
 
 1. **Which text.** Section 12 as it stands since 31 December 2020. Earlier versions say
-   "an EEA state" where subsection (6) now says "the United Kingdom", and copies with the
+   *an EEA state* where subsection (6) now says "the United Kingdom", and copies with the
    old words are still in circulation.
 2. **Years only.** The UK periods run "from the end of the calendar year", so the model
    has no days or months, and that those terms end on 31 December is built into its design,
    not proved. A term taken from the country of origin under subsection (6) need not end at
    a year end: treating it as one is a simplification.
-3. **"During that period" and "before the end of the period"** include the whole of the
-   period's last year. "The period" in subsection (4) is the one that applies: if
+3. **"during that period" and "before the end of the period"** include the whole of the
+   period's last year. In subsection (4) "the period" is the one that applies: if
    publication extended it, there is longer to identify the author.
-4. **Late co-authors (law 18).** "Is known" in subsection (8)(a) is read as of whenever the
-   question is asked, not as of the date copyright would otherwise have expired. So every
+4. **Late co-authors (law 18).** In subsection (8)(a) "is known" is read as of whenever
+   the question is asked, not as of the date copyright would otherwise have expired. So every
    author whose identity is known counts, however late it became known. (The time limit in
    subsection (4) does not help: a work with one author known from the start was never of
    unknown authorship.) Reading (8)(a) as unable to revive an expired copyright would
    remove law 18. This is the choice most worth a lawyer's view.
 5. **Discovery works backwards (law 17).** Subsection (4) is applied as written, even where
    the life-plus-70 date it produces has already passed.
-6. **Computer-generated comes first.** "The above provisions do not apply" includes
-   subsection (6), so a foreign computer-generated work gets 50 years here whatever its
+6. **Computer-generated comes first.** The words "the above provisions do not apply"
+   include subsection (6), so a foreign computer-generated work gets 50 years here whatever its
    country of origin gives.
-7. **"Provided that does not exceed"** is read as "the shorter of the two". While a known
+7. **"provided that does not exceed"** is read as "the shorter of the two". While a known
    author is living the UK term has no date, but there are years it cannot end before: 70
    years after the year the work was made, since that author was alive then, and 70 years
    after any death already recorded for a known author, since the last of them to die dies
@@ -224,13 +224,13 @@ These are choices, and each could be made differently.
 
    The floor is still simple. That an author is alive today would put it later, so the
    model can say "no date yet" where a date could be worked out. It has no notion of today.
-8. **"None of the authors"** in (8)(c) includes authors whose identity is not known. That is
+8. **"none of the authors"** in (8)(c) includes authors whose identity is not known. That is
    why law 5 needs its second condition: a UK co-author who died long ago does not move the
    date by dying, but does switch off the foreign limit. The first condition is needed
    because naming an author of an anonymous work changes which rule applies. The third is
    explained under reading choice 7.
-9. **Songs.** Subsection (8) makes its changes "in relation to a work of joint authorship
-   or a work of co-authorship" (music and words made to be used together, section 10A). So
+9. **Songs.** Subsection (8) makes its changes "in relation to a work of joint authorship"
+   or "a work of co-authorship" (music and words made to be used together, section 10A). So
    composer and lyricist are counted like joint authors: one date for music and words, set
    by the last to die, although section 10A(2) still treats them as two works. One record
    for the work also assumes the music and the words share the year made, the year made

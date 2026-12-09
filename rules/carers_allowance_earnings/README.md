@@ -59,7 +59,7 @@ statements.
 
 | What follows | The wording |
 |---|---|
-| A week's pay is over exactly when it is more than the limit. £204.00 is not over; £204.01 is. | 1976 reg 8(1): "earnings in the immediately preceding week have exceeded £204" |
+| A week's pay is over exactly when it is more than the limit. £204.00 is not over; £204.01 is. | 1976 reg 8(1): "earnings in the immediately preceding week have exceeded" £204 |
 | Over by any amount, the whole week's allowance goes. | 1976 reg 8(1): "shall be treated as gainfully employed on every day in a week" |
 | Starting within the limit, a pay rise leaves you with less money in total **exactly when** it takes you over and is smaller than the allowance. At 2026 figures (£204 and £86.45), someone earning £204.00 is worse off at any wage from £204.01 to £290.44, and level again at £290.45. | the two together |
 | Already over the limit, a rise never costs anything. | |
@@ -153,7 +153,7 @@ statements.
    from no weeks lost to five. The regulation says "may", and so does the guide (15452),
    which then says what period a decision maker "should" use. A Commissioner in
    CG/4941/2003 (review 3.5.7) said there may be no right answer.
-8. **"Exceeded", not "reached".** The review summarises the test as earnings "below" the
+8. **"exceeded", not "reached".** The review summarises the test as earnings "below" the
    limit (3.3.4). The regulation catches only earnings that have "exceeded" it, so exactly
    £204.00 is within.
 9. **An old cross-reference.** 1976 reg 8(3) still points to the Computation of Earnings

@@ -408,3 +408,168 @@ def test_real_pdf_from_quotation_sources():
         pytest.skip("the FPS rules PDF is not in QUOTATION_SOURCES")
     texts = cq.source_texts(path)
     assert cq.find([cq.normalise("The implementation date is 7 October 2024.")], texts)
+
+
+# ---- the weekly watch ----------------------------------------------------------------------
+
+
+def watched_rule(tmp_path, name, url, readme='It says "The victim must be reimbursed".\n', digest=None):
+    """A made-up rule with one web page as its source, recorded as read."""
+    rule = tmp_path / "rules" / name
+    rule.mkdir(parents=True)
+    (rule / "README.md").write_text(readme)
+    (rule / "rule.json").write_text(json.dumps({"sources": [{"url": url}]}))
+    source = {"file": "page.html", "url": url, "hash_of": "text", "read_on": "2026-01-01",
+              "sha256": digest or page_digest()}
+    (rule / "sources.json").write_text(json.dumps({"sources": [source]}))
+    return rule
+
+
+def serve(monkeypatch, pages):
+    """Stand in for the web: `pages` maps a url to the bytes it serves, or to an error."""
+
+    class Response:
+        def __init__(self, body):
+            self.body = body
+
+        def read(self, most=-1):
+            return self.body
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    def fake_urlopen(request, timeout):
+        answer = pages[request.full_url]
+        if isinstance(answer, Exception):
+            raise answer
+        return Response(answer)
+
+    monkeypatch.setattr(cq.urllib.request, "urlopen", fake_urlopen)
+
+
+def refusal(url, code, reason):
+    return cq.urllib.error.HTTPError(url, code, reason, None, None)
+
+
+def test_watch_with_nothing_to_report(tmp_path, capsys, monkeypatch):
+    rule = watched_rule(tmp_path, "steady", "https://example.test/steady")
+    serve(monkeypatch, {"https://example.test/steady": PAGE})
+    report = tmp_path / "watch.md"
+    assert cq.main(["--watch", str(report), str(rule)]) == 0
+    assert "Nothing to report: every source of the 1 rules checked is unchanged" in report.read_text()
+    assert "== rules/steady" in capsys.readouterr().out
+
+
+def test_watch_reports_a_changed_source_for_a_person(tmp_path, capsys, monkeypatch):
+    rule = watched_rule(tmp_path, "moved_on", "https://example.test/moved", digest="0" * 64)
+    serve(monkeypatch, {"https://example.test/moved": PAGE})
+    report = tmp_path / "watch.md"
+    assert cq.main(["--watch", str(report), str(rule)]) == 1
+    text = report.read_text()
+    assert "### rules/moved_on: needs a person" in text
+    assert "CHANGED since it was read on 2026-01-01: page.html" in text
+    assert "Could not be fetched" not in text
+
+
+def test_watch_reports_a_quotation_no_longer_found(tmp_path, capsys, monkeypatch):
+    rule = watched_rule(tmp_path, "reworded", "https://example.test/reworded",
+                        readme='It says "The victim shall be repaid".\n')
+    serve(monkeypatch, {"https://example.test/reworded": PAGE})
+    report = tmp_path / "watch.md"
+    assert cq.main(["--watch", str(report), str(rule)]) == 1
+    text = report.read_text()
+    assert "### rules/reworded: needs a person" in text
+    assert 'not found in the sources read README.md:1 "The victim shall be repaid"' in text
+
+
+def test_watch_reports_a_source_that_could_not_be_fetched_as_that_and_not_as_a_change(
+    tmp_path, capsys, monkeypatch
+):
+    url = "https://example.test/refused"
+    rule = watched_rule(tmp_path, "refused", url)
+    serve(monkeypatch, {url: refusal(url, 403, "Forbidden")})
+    report = tmp_path / "watch.md"
+    assert cq.main(["--watch", str(report), str(rule)]) == 3
+    text = report.read_text()
+    assert "### Could not be fetched this time (not a change)" in text
+    assert f"rules/refused: {url} (HTTP Error 403: Forbidden)" in text
+    # The quotation could not be looked for, which is said once and is not a finding.
+    assert "rules/refused: 1 quotation was not found in the sources that were read. It may be from a source that was not fetched, so it was not checked this time" in text
+    assert "needs a person" not in text
+    assert "CHANGED" not in text
+
+
+def test_watch_treats_an_address_that_no_longer_answers_as_needing_a_person(tmp_path, capsys, monkeypatch):
+    url = "https://example.test/gone"
+    rule = watched_rule(tmp_path, "gone", url)
+    serve(monkeypatch, {url: refusal(url, 404, "Not Found")})
+    report = tmp_path / "watch.md"
+    assert cq.main(["--watch", str(report), str(rule)]) == 1
+    text = report.read_text()
+    assert "### rules/gone: needs a person" in text
+    assert f"no longer at its address (HTTP Error 404: Not Found): {url}" in text
+    assert "CHANGED" not in text
+    assert "Could not be fetched" not in text
+
+
+def test_watch_keeps_the_two_kinds_apart_across_rules(tmp_path, capsys, monkeypatch):
+    steady = watched_rule(tmp_path, "steady", "https://example.test/steady")
+    changed = watched_rule(tmp_path, "changed", "https://example.test/changed", digest="0" * 64)
+    refused = watched_rule(tmp_path, "refused", "https://example.test/refused")
+    serve(monkeypatch, {
+        "https://example.test/steady": PAGE,
+        "https://example.test/changed": PAGE,
+        "https://example.test/refused": OSError("timed out"),
+    })
+    report = tmp_path / "watch.md"
+    assert cq.main(["--watch", str(report), str(steady), str(changed), str(refused)]) == 1
+    text = report.read_text()
+    person, _, unread = text.partition("### Could not be fetched this time (not a change)")
+    assert "### rules/changed: needs a person" in person and "refused" not in person
+    assert "rules/refused: https://example.test/refused (timed out)" in unread
+    assert "steady" not in text
+
+
+def test_watch_reports_a_record_that_needs_putting_right(tmp_path, capsys, monkeypatch):
+    rule = watched_rule(tmp_path, "unrecorded", "https://example.test/unrecorded")
+    (rule / "rule.json").write_text(json.dumps({"sources": [{"url": "https://example.test/other"}]}))
+    serve(monkeypatch, {"https://example.test/unrecorded": PAGE})
+    report = tmp_path / "watch.md"
+    assert cq.main(["--watch", str(report), str(rule)]) == 1
+    assert "in rule.json but not once in sources.json: https://example.test/other" in report.read_text()
+
+
+def test_watch_shows_what_a_server_said_as_plain_text(tmp_path, capsys, monkeypatch):
+    url = "https://example.test/rude"
+    rule = watched_rule(tmp_path, "rude", url)
+    serve(monkeypatch, {url: refusal(url, 403, "```\n@someone look\n# heading")})
+    report = tmp_path / "watch.md"
+    assert cq.main(["--watch", str(report), str(rule)]) == 3
+    block = report.read_text().split("```text\n")[1].split("\n```")[0]
+    assert "`" not in block and "@" not in block and "\n#" not in block
+
+
+def test_watch_checks_every_rule_with_a_record_when_none_is_named(tmp_path, monkeypatch):
+    seen = []
+    monkeypatch.setattr(cq, "watch", lambda rules, report: seen.append(rules) or 0)
+    assert cq.main(["--watch", str(tmp_path / "watch.md")]) == 0
+    names = [rule.name for rule in seen[0]]
+    assert names == sorted(names)
+    root = Path(cq.__file__).resolve().parent
+    assert names == sorted(path.parent.name for path in (root / "rules").glob("*/sources.json"))
+    assert "app_scam_reimbursement" in names
+
+
+def test_watch_takes_no_sources_folder_and_records_nothing(tmp_path, capsys):
+    with pytest.raises(SystemExit) as stopped:
+        cq.main(["--watch", str(tmp_path / "watch.md"), "--record"])
+    assert stopped.value.code == 2
+
+
+def test_without_watch_exactly_one_rule_folder_is_named(capsys):
+    with pytest.raises(SystemExit) as stopped:
+        cq.main([])
+    assert stopped.value.code == 2

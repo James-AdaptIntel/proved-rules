@@ -6,11 +6,22 @@
     python3 check_quotations.py RULE_DIR --sources DIR --record
                                                            also write the hashes and today's
                                                            date into RULE_DIR/sources.json
+    python3 check_quotations.py --watch REPORT             download and check every rule that
+                                                           has a sources.json, and write what
+                                                           was found to the file REPORT
 
 Every passage in double quotation marks in the rule's files is a quotation from one of the
 rule's sources, named in RULE_DIR/sources.json. Each one must be found, word for word, in a
 source, and each source must still be the file that was read. Exit 0 when every quotation is
 found and no source has changed; 1 otherwise; 2 for a usage error or a broken sources.json.
+
+--watch is what the weekly workflow runs (.github/workflows/watch-sources.yml). Its report
+keeps two things apart: what needs a person (a source that has changed, a quotation no
+longer found, an address that no longer answers, a record that needs putting right) and
+what could not be fetched this time, which is not a change: some publishers refuse requests
+from GitHub's machines. With --watch the exit is 0 when there is nothing to report, 1 when
+something needs a person, 3 when the only thing to report is a source that could not be
+fetched, and 2 when the check itself could not run.
 """
 
 from __future__ import annotations
@@ -26,6 +37,7 @@ import subprocess
 import sys
 import tempfile
 import unicodedata
+import urllib.error
 import urllib.request
 from collections import Counter
 from html.parser import HTMLParser
@@ -356,10 +368,11 @@ def url_problems(rule_urls: list[str], sources: list[dict]) -> list[str]:
     return problems
 
 
-def download(sources: list[dict], folder: Path) -> tuple[list[str], set[str]]:
-    """Fetch each url into the folder; returns the problems and the files that failed."""
-    problems: list[str] = []
-    failed: set[str] = set()
+def fetch(sources: list[dict], folder: Path) -> list[tuple[dict, str, bool]]:
+    """Fetch each url into the folder. Returns the sources that could not be fetched, each
+    with what went wrong and whether its address no longer answers at all (404 or 410),
+    which is a sign the source has moved and not that this machine was refused."""
+    failures: list[tuple[dict, str, bool]] = []
     for entry in sources:
         request = urllib.request.Request(entry["url"], headers={"User-Agent": USER_AGENT})
         try:
@@ -369,12 +382,20 @@ def download(sources: list[dict], folder: Path) -> tuple[list[str], set[str]]:
                 raise ValueError(f"more than {LARGEST_SOURCE} bytes")
             (folder / entry["file"]).write_bytes(content)
         except Exception as error:  # a failed download must not stop the others
-            problems.append(
-                f"could not download {entry['url']}: {error}. Save it by hand as "
-                f"{entry['file']} in a folder with the other sources and use --sources"
-            )
-            failed.add(entry["file"])
-    return problems, failed
+            gone = isinstance(error, urllib.error.HTTPError) and error.code in (404, 410)
+            failures.append((entry, str(error), gone))
+    return failures
+
+
+def download(sources: list[dict], folder: Path) -> tuple[list[str], set[str]]:
+    """Fetch each url into the folder; returns the problems and the files that failed."""
+    failures = fetch(sources, folder)
+    problems = [
+        f"could not download {entry['url']}: {error}. Save it by hand as "
+        f"{entry['file']} in a folder with the other sources and use --sources"
+        for entry, error, _ in failures
+    ]
+    return problems, {entry["file"] for entry, _, _ in failures}
 
 
 def record_hashes(sources: list[dict], folder: Path, today: str) -> None:
@@ -395,15 +416,29 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("rule_dir", help="a rule folder, for example rules/app_scam_reimbursement")
+    parser.add_argument(
+        "rule_dir", nargs="*", help="a rule folder, for example rules/app_scam_reimbursement"
+    )
     parser.add_argument("--sources", type=Path, help="a folder holding the source files")
     parser.add_argument(
         "--record", action="store_true", help="write the hashes and today's date into sources.json"
     )
     parser.add_argument("--verbose", action="store_true", help="show every quotation that is found")
+    parser.add_argument(
+        "--watch",
+        type=Path,
+        metavar="REPORT",
+        help="check every rule that has a sources.json (or the ones named) and write a report",
+    )
     args = parser.parse_args(argv)
 
-    rule = Path(args.rule_dir)
+    if args.watch is not None:
+        if args.sources is not None or args.record:
+            parser.error("--watch downloads the sources itself and records nothing")
+        return watch([Path(name) for name in args.rule_dir] or rules_with_a_record(), args.watch)
+    if len(args.rule_dir) != 1:
+        parser.error("name one rule folder")
+    rule = Path(args.rule_dir[0])
     if not rule.is_dir():
         print(f"No such rule folder: {rule}")
         return 2
@@ -437,10 +472,15 @@ def check(
     problems: list[str],
     record_now: bool,
     verbose: bool,
+    notes: list[tuple[str, str]] | None = None,
 ) -> int:
     """The whole check against the files in the folder. Prints a line per source, a line
-    per problem quotation, and the summary. Returns the exit code.
+    per problem quotation, and the summary. Returns the exit code. Each thing found here is
+    also added to `notes`, where a list is given, as its kind ("changed", "not found" or
+    "record") and its line.
     """
+    if notes is None:
+        notes = []
     for problem in problems:
         print(problem)
     if record_now:
@@ -458,18 +498,21 @@ def check(
         if not path.is_file():
             lines.append(f"not in the sources folder: {name}")
             problems.append(f"not in the sources folder: {name}")
+            notes.append(("record", lines[-1]))
             continue
         digest = source_hash(path, entry.get("hash_of") or default_hash_of(name))
         recorded = entry.get("sha256")
         if recorded is None:
             lines.append(f"no hash recorded: run with --record  {name}")
             problems.append(f"no hash recorded: run with --record  {name}")
+            notes.append(("record", lines[-1]))
         elif recorded == digest:
             unchanged += 1
             lines.append(f"ok       {name}  (read {entry.get('read_on', '?')})")
         else:
             lines.append(f"CHANGED since it was read on {entry.get('read_on', '?')}: {name}")
             problems.append(f"CHANGED since it was read on {entry.get('read_on', '?')}: {name}")
+            notes.append(("changed", lines[-1]))
         try:
             texts[name] = source_texts(path)
         except MissingTool as error:
@@ -486,6 +529,7 @@ def check(
     for problem in scan_problems:
         print(problem)
     problems += scan_problems
+    notes += [("record", problem) for problem in scan_problems]
 
     not_quotations = {normalise(text) for text in record.get("not_quotations", [])}
     found = missing = skipped = 0
@@ -499,12 +543,14 @@ def check(
             missing += 1
             print(f"empty quotation  {quotation.file}:{quotation.line}")
             problems.append(f"empty quotation  {quotation.file}:{quotation.line}")
+            notes.append(("record", problems[-1]))
             continue
         where = next((name for name, text in texts.items() if found_in(parts, text)), None)
         if where is None:
             missing += 1
             print(f'not found in the sources read  {quotation.file}:{quotation.line}  "{quote}"')
             problems.append(f"not found in the sources read  {quotation.file}:{quotation.line}")
+            notes.append(("not found", f'{problems[-1]}  "{quote}"'))
         else:
             found += 1
             if verbose:
@@ -513,6 +559,7 @@ def check(
         if normalise(text) not in {normalise(q.text) for q in quotations}:
             print(f'listed as not a quotation but not used: "{text}"')
             problems.append("listed as not a quotation but not used")
+            notes.append(("record", f'listed as not a quotation but not used: "{text}"'))
     print("")
 
     print(
@@ -526,6 +573,123 @@ def check(
             "from one of them shows as not found."
         )
     return 1 if problems else 0
+
+
+# ---- the weekly watch ----------------------------------------------------------------------
+
+
+def rules_with_a_record() -> list[Path]:
+    """Every rule folder beside this script that has a sources.json."""
+    rules = Path(__file__).resolve().parent / "rules"
+    return sorted(path.parent for path in rules.glob("*/sources.json"))
+
+
+def plain(text: str) -> str:
+    """One line of the report: what a server said is shown as text and cannot close the block
+    it is shown in or call on anyone."""
+    return " ".join(text.replace("`", "'").replace("@", "(at)").split())[:500]
+
+
+def watch_one(rule: Path) -> tuple[list[str], list[str]] | None:
+    """Fetch one rule's sources and check it. Returns what needs a person and what could
+    not be fetched, as lines; None if the check could not run on this machine."""
+    try:
+        record = load_record(rule)
+        rule_urls = rule_urls_of(rule)
+    except ValueError as error:
+        print(error)
+        return [str(error)], []
+    sources = record["sources"]
+    person = url_problems(rule_urls, sources)
+    refused: list[str] = []
+    notes: list[tuple[str, str]] = []
+    with tempfile.TemporaryDirectory() as scratch:
+        failures = fetch(sources, Path(scratch))
+        shown = [f"could not download {entry['url']}: {error}" for entry, error, _ in failures]
+        failed = {entry["file"] for entry, _, _ in failures}
+        code = check(rule, record, sources, Path(scratch), failed, person + shown, False, False, notes)
+    if code == 2:
+        return None
+    for entry, error, gone in failures:
+        if gone:
+            person.append(f"no longer at its address ({error}): {entry['url']}")
+        else:
+            refused.append(f"{entry['url']} ({error})")
+    person += [line for kind, line in notes if kind != "not found"]
+    missing = [line for kind, line in notes if kind == "not found"]
+    if not failures:
+        person += missing
+    elif missing:
+        # With a source unread, a quotation that is not found may simply be from that source.
+        count = "1 quotation was" if len(missing) == 1 else f"{len(missing)} quotations were"
+        they = "It may be from a source that was not fetched, so it was" if len(missing) == 1 else (
+            "They may be from a source that was not fetched, so they were")
+        (refused if refused else person).append(
+            f"{count} not found in the sources that were read. {they} not checked this time"
+        )
+    return person, refused
+
+
+def watch(rules: list[Path], report: Path) -> int:
+    """Fetch and check each rule, and write the report. See the top of this file."""
+    needs: dict[str, list[str]] = {}
+    unread: dict[str, list[str]] = {}
+    for rule in rules:
+        name = f"rules/{rule.name}"
+        print(f"== {name}")
+        if not rule.is_dir():
+            print(f"No such rule folder: {rule}")
+            return 2
+        found = watch_one(rule)
+        if found is None:
+            return 2
+        person, refused = found
+        if person:
+            needs[name] = person
+        if refused:
+            unread[name] = refused
+        print("")
+
+    fence = "`" * 3
+    text = [
+        "Each source named in a rule's `sources.json` was fetched again and every quotation "
+        "on the rule's page was looked for in it, word for word "
+        "(`python3 check_quotations.py --watch`).",
+        "",
+    ]
+    for name, lines in needs.items():
+        text += [f"### {name}: needs a person", "", f"{fence}text", *map(plain, lines), fence, ""]
+    if needs:
+        text += [
+            "What to do: read the source again beside the rule's page. If the rule still reads "
+            "it correctly, put the page's quotations right where the wording moved and record "
+            "the source again with `python3 check_quotations.py rules/<rule> --record`. If the "
+            "source now says something else, the rule needs changing, or a new rule beside it "
+            "(see \"When a source changes\" in `CONTRIBUTING.md`).",
+            "",
+        ]
+    if unread:
+        text += [
+            "### Could not be fetched this time (not a change)",
+            "",
+            "These sources did not answer this run, so they were not checked. Some publishers "
+            "refuse requests from GitHub's machines. To check one, run "
+            "`python3 check_quotations.py rules/<rule>` on another machine.",
+            "",
+            f"{fence}text",
+            *(plain(f"{name}: {line}") for name, lines in unread.items() for line in lines),
+            fence,
+            "",
+        ]
+    if not needs and not unread:
+        text += [
+            f"Nothing to report: every source of the {len(rules)} rules checked is unchanged "
+            "and every quotation was found.",
+            "",
+        ]
+    report.write_text("\n".join(text))
+    print(f"report written to {report}")
+    return 1 if needs else 3 if unread else 0
 
 
 if __name__ == "__main__":

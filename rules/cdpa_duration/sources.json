@@ -1,0 +1,46 @@
+{
+  "about": "The sources this rule quotes: the file name each is saved under when it is fetched, the day it was read and the SHA-256 of what was read (of the file for a PDF, of the page's text for a web page). The sources themselves are not kept in this repository. From the top of the repository, python3 check_quotations.py rules/cdpa_duration fetches them again, checks every quotation against them and says if any has changed.",
+  "not_quotations": [
+    "Expires with 2070",
+    "In time",
+    "a later death never gives a shorter term",
+    "no date yet",
+    "No date yet",
+    "otherwise no date yet",
+    "the shorter of the two",
+    "the country of origin gives no protection at all",
+    "The laws",
+    "Every author whose identity is known has died, in year `by` or earlier.",
+    "Where both answers are dates, the second is no earlier than the first.",
+    "If there was no date before and there is one now, it is the date the country of origin gives.",
+    "An author whose identity is known is recorded as dying in `year` or later.",
+    "An author whose identity is known is recorded as dying no more than 70 years before `year`.",
+    "at the end of year N",
+    "all of them",
+    "a death recorded no more than 70 years before",
+    "ends first"
+  ],
+  "sources": [
+    {
+      "file": "legislation-ukpga-1988-48-section-12.html",
+      "url": "https://www.legislation.gov.uk/ukpga/1988/48/section/12",
+      "hash_of": "text",
+      "read_on": "2026-12-09",
+      "sha256": "01609ab4ffc59ab11d80f94ecbe2d82898800343a50667d1c60ac4deb4fb2e79"
+    },
+    {
+      "file": "legislation-ukpga-1988-48-section-9.html",
+      "url": "https://www.legislation.gov.uk/ukpga/1988/48/section/9",
+      "hash_of": "text",
+      "read_on": "2026-12-09",
+      "sha256": "bec7ee3b4dca4994ff4a9724c372ea8db8848636d95edfe64d9c7662628bf396"
+    },
+    {
+      "file": "legislation-ukpga-1988-48-section-178.html",
+      "url": "https://www.legislation.gov.uk/ukpga/1988/48/section/178",
+      "hash_of": "text",
+      "read_on": "2026-12-09",
+      "sha256": "eb717da941b32691acaace9008112797d7c125f9e52659ddcd38badfd92d0ae0"
+    }
+  ]
+}

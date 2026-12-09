@@ -30,7 +30,7 @@ Each rule is one folder under `rules/`, named in lower case with underscores, ho
 | `<name>.mjs`, `<name>.mjs.sha256` | The built module and the hashes that tie it to its source |
 | `reviews/` | What a second model was asked, what it said, and what you did about each finding |
 | `challenges.json` | The running record of every challenge to the rule and what came of it |
-| `sources.json` | The day each source was read and the SHA-256 of what was read. The reimbursement rule has one; the two earlier rules do not yet |
+| `sources.json` | The day each source was read and the SHA-256 of what was read, and any passage in double quotation marks that is the page's own words |
 
 [`rules/cdpa_duration/`](rules/cdpa_duration/) is the one written first and the better one
 to copy from.
@@ -98,7 +98,12 @@ looks for every passage in double quotation marks (in `README.md`, `rule.json`,
 says if a source has changed since it was read. It needs `pdftotext` for sources that are
 PDFs. If a site refuses the download, save the file yourself and pass the folder with
 `--sources`. Run it with `--record` when you have read the sources, to write the hashes
-and the day.
+and the day. A passage in double quotation marks that is your own words, such as the name
+of an input or an old wording of a claim, goes in the `not_quotations` list of
+`sources.json`, so that the list of what is not a quotation is in plain sight.
+
+The same check runs every Monday for every rule with a `sources.json`. See
+[When a source changes](#when-a-source-changes).
 
 Quote only text you are allowed to reproduce. Legislation and most government guidance are
 under the Open Government Licence. If your source is not under an open licence, link to it

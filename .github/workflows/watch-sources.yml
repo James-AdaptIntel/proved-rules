@@ -1,0 +1,96 @@
+name: Watch the sources
+
+# Once a week, fetch every source named in a rule's sources.json again, look for each
+# quotation on the rule's page in it word for word, and say if a source is no longer the
+# file that was read. When something needs a person, one issue is opened, or the open one
+# gets a comment. A source that could not be fetched is reported as that, never as a
+# change: some publishers refuse requests from GitHub's machines.
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"  # Mondays at 05:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    name: Fetch each source and check the quotations
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      result: ${{ steps.watch.outputs.result }}
+      report: ${{ steps.watch.outputs.report }}
+    steps:
+      # This job reads files from other people's servers, so it is given no token to keep.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install pdftotext, for the sources that are PDFs
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends poppler-utils
+          pdftotext -v
+
+      # check_quotations.py --watch exits 0 when there is nothing to report, 1 when
+      # something needs a person, and 3 when the only thing to report is a source that
+      # could not be fetched. Anything else means the check itself did not run.
+      - name: Fetch and check
+        id: watch
+        run: |
+          set +e
+          python check_quotations.py --watch "$RUNNER_TEMP/watch.md"
+          code=$?
+          set -e
+          case "$code" in
+            0) result=nothing ;;
+            1) result=needs-a-person ;;
+            3) result=not-fetched ;;
+            *) echo "::error::check_quotations.py --watch did not run (exit $code)"; exit 1 ;;
+          esac
+          cat "$RUNNER_TEMP/watch.md" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$result" = not-fetched ]; then
+            echo "::warning::Some sources could not be fetched, so they were not checked this time. The run's summary lists them."
+          fi
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          mark="report-$(python -c 'import secrets; print(secrets.token_hex(16))')"
+          {
+            echo "report<<$mark"
+            head -c 60000 "$RUNNER_TEMP/watch.md"
+            echo
+            echo "$mark"
+          } >> "$GITHUB_OUTPUT"
+
+  report:
+    name: Open an issue, or add to the open one
+    needs: fetch
+    if: needs.fetch.outputs.result == 'needs-a-person'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # The only job that may write, and only to issues. It checks nothing out and runs no
+    # code from the repository: it passes the report on as text.
+    permissions:
+      issues: write
+    steps:
+      - name: Open or comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REPORT: ${{ needs.fetch.outputs.report }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TITLE: "Source watch: a source has changed or a quotation was not found"
+        run: |
+          printf '%s\n\nFrom the scheduled run %s\n' "$REPORT" "$RUN" > "$RUNNER_TEMP/body.md"
+          number="$(gh issue list --state open --search "\"$TITLE\" in:title" --limit 20 --json number,title \
+            --jq "map(select(.title == env.TITLE)) | .[0].number // empty")"
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"
+          fi
