@@ -1,0 +1,111 @@
+{
+  "about": "The sources this rule quotes: the file name each is saved under when it is fetched, the day it was read and the SHA-256 of what was read (of the file for a PDF, of the page's text for a web page). The sources themselves are not kept in this repository. From the top of the repository, python3 check_quotations.py rules/motor_finance_redress fetches them again, checks every quotation against them and says if any has changed.",
+  "not_quotations": [],
+  "sources": [
+    {
+      "file": "fca-2026-19.pdf",
+      "url": "https://api-handbook.fca.org.uk/files/instrument/GLOSSARY-FEES-DISP-CONRED/FCA%202026/19-2026-03-31.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "13e3b3544327e2dfbbe9d64c6c55b864c8f0a71731699eb18f141a7d5c587b44"
+    },
+    {
+      "file": "fca-2026-20.pdf",
+      "url": "https://api-handbook.fca.org.uk/files/instrument/CONRED/FCA%202026/20-2026-03-31.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "04acdfb1d7e1a685a95fe7006a6c6e89036a9e264fbe75a81a8cb2f10a05da88"
+    },
+    {
+      "file": "ps26-3.pdf",
+      "url": "https://www.fca.org.uk/publication/policy/ps26-3.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "adecc318e1c89d31aa7edd3a43f02f9ad9897775c02deae443dbea9e2828a355"
+    },
+    {
+      "file": "ps26-3-technical-annex-1.pdf",
+      "url": "https://www.fca.org.uk/publication/policy/ps26-3-technical-annex-1.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "e97879efb436544ebf9c5ea54249c1f616bdd1f8d95cf174dcaa55142a71e5dd"
+    },
+    {
+      "file": "vw-statement-of-grounds.pdf",
+      "url": "https://www.fca.org.uk/publication/documents/vw-statement-of-grounds.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "cdc93d59215c36722f5f8a85dc0491df601fb8ae14903a3dbe52d0ec246b8336"
+    },
+    {
+      "file": "caaf-statement-of-grounds.pdf",
+      "url": "https://www.fca.org.uk/publication/documents/caaf-statement-of-grounds.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "38d8f3b6fce5b37309fb743e8eaf07550e7edbb5e5581abdd2eddf15dcd5dc48"
+    },
+    {
+      "file": "mercedes-benz-statement-of-grounds.pdf",
+      "url": "https://www.fca.org.uk/publication/documents/mercedes-benz-statement-of-grounds.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "eaacd7e61476da5f5199e72ada55ff919ac05bda3eec47880892b25391723864"
+    },
+    {
+      "file": "consumer-voice-statement-of-grounds.pdf",
+      "url": "https://www.fca.org.uk/publication/documents/consumer-voice-statement-of-grounds.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "99024050a1af514faf7f46e857a090e86f6fab481bd44887622da2bc0e9a9562"
+    },
+    {
+      "file": "motor-finance-legal-challenge-fca-grounds-response.pdf",
+      "url": "https://www.fca.org.uk/publication/documents/motor-finance-legal-challenge-fca-grounds-response.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "618627883c413a84ca6d8712d0c82e27ed8a21d8f7469245373618a67bd248ed"
+    },
+    {
+      "file": "motor-finance-tribunal-suspension-order.pdf",
+      "url": "https://www.fca.org.uk/publication/documents/motor-finance-tribunal-suspension-order.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "66511f7ac377450a14cd00cb0407e113de38c25561b7935fbb7df83e1fb9dc22"
+    },
+    {
+      "file": "motor-finance-retained-scheme-rules.pdf",
+      "url": "https://www.fca.org.uk/publication/documents/motor-finance-retained-scheme-rules.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "fce18333fc536adce54e691547bb514880becddb18f9d2eca41cddafa197692b"
+    },
+    {
+      "file": "motor-finance-directions-26-oct-2026.pdf",
+      "url": "https://www.fca.org.uk/publication/documents/motor-finance-directions-26-oct-2026.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "3915f2b689678ccc9bed7a606758dfaea7ea10cbeb2d23193fdd19f6b4348708"
+    },
+    {
+      "file": "motor-finance-legal-challenge-be-heard-february-2027.html",
+      "url": "https://www.fca.org.uk/news/statements/motor-finance-legal-challenge-be-heard-february-2027",
+      "read_on": "2026-12-09",
+      "hash_of": "text",
+      "sha256": "95fab2cc80e77ad529477133815bde232504dfb3d9a23dd25b26eaab49960430"
+    },
+    {
+      "file": "motor-finance-compensation-scheme-calculation.html",
+      "url": "https://www.fca.org.uk/news/statements/motor-finance-compensation-scheme-calculation",
+      "read_on": "2026-12-09",
+      "hash_of": "text",
+      "sha256": "a623c306ed7080e99f52f17e261f602fdcd5fd0126f84062744048c34a9c9bb6"
+    },
+    {
+      "file": "uksc_2024_0157_0158_0159_judgment_2bb00f4f49.pdf",
+      "url": "https://supremecourt.uk/uploads/uksc_2024_0157_0158_0159_judgment_2bb00f4f49.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "43794b4b8af2a78eb0a8b907871c3cc33c2d5f806c07f21f0a2bf4972a4d3ab5"
+    }
+  ]
+}

@@ -1,0 +1,546 @@
+{
+  "name": "motor_finance_redress",
+  "title": "Motor finance commission redress (FCA Handbook CONRED 5 and 6), with the Upper Tribunal's choices as switches",
+  "question": "For one motor finance agreement under the FCA's motor finance commission redress schemes (CONRED 5 for agreements from 1 April 2014 to 1 November 2024, CONRED 6 from 6 April 2007 to 31 March 2014): is it a scheme case on the facts the rule checks, which commission arrangements count, is an unfair relationship causing loss presumed, which remedy applies, and how much redress is due on a given day? It answers under the rules as made and under switchable readings for the four challenges the Upper Tribunal hears from 16 February to 3 March 2027.",
+  "status": "proved",
+  "reviewed_by": null,
+  "caution": "No lawyer or other specialist has checked this reading. Most of the schemes are suspended. The Upper Tribunal's list of retained rules keeps the definitions and which agreements are scheme cases (CONRED 5.1), which arrangements are relevant arrangements (5.2.18G to 5.2.25R), and parts of the rest of CONRED 5.2, and the same in CONRED 6. It has suspended the rest since 29 June 2026, until it decides the challenges, including the presumptions of unfairness and loss and every rule that works out redress: the figures are what the rules as made would give. The payment schedule is worked out with the FCA's amortisation formula only (option 3), even where a lender holds the actual or contractual payments, and the rules give no rounding, so the rounding is a choice set out in the README. Four of the switches are illustrations of what the grounds point to, not outcomes the Tribunal could order in those words. The lender's own determinations (arrangements, exceptions, disclosure, the rebuttals of unfairness and of loss) are taken as given. It is not advice about any agreement.",
+  "applies_in": "United Kingdom. Regulated motor finance agreements with commission arrangements entered into from 6 April 2007 to 1 November 2024 (FCA Handbook CONRED 5 and 6, in force 31 March 2026; most of both suspended by the Upper Tribunal from 29 June 2026, see caution).",
+  "sources": [
+    {
+      "title": "FCA 2026/19, Motor Finance Commission Consumer Redress Scheme (2014-2024) Instrument: CONRED 5 (in force 31 March 2026)",
+      "url": "https://api-handbook.fca.org.uk/files/instrument/GLOSSARY-FEES-DISP-CONRED/FCA%202026/19-2026-03-31.pdf"
+    },
+    {
+      "title": "FCA 2026/20, Motor Finance Commission Consumer Redress Scheme (2007-2014) Instrument: CONRED 6 (in force 31 March 2026)",
+      "url": "https://api-handbook.fca.org.uk/files/instrument/CONRED/FCA%202026/20-2026-03-31.pdf"
+    },
+    {
+      "title": "FCA, PS26/3: Motor finance consumer redress scheme (March 2026)",
+      "url": "https://www.fca.org.uk/publication/policy/ps26-3.pdf"
+    },
+    {
+      "title": "FCA, PS26/3 Technical Annex 1 (Table 11: the APR adjustment by year)",
+      "url": "https://www.fca.org.uk/publication/policy/ps26-3-technical-annex-1.pdf"
+    },
+    {
+      "title": "Volkswagen Financial Services (UK) Ltd, statement of grounds",
+      "url": "https://www.fca.org.uk/publication/documents/vw-statement-of-grounds.pdf"
+    },
+    {
+      "title": "CA Auto Finance UK Ltd, statement of grounds",
+      "url": "https://www.fca.org.uk/publication/documents/caaf-statement-of-grounds.pdf"
+    },
+    {
+      "title": "Mercedes-Benz Financial Services UK Ltd, statement of grounds",
+      "url": "https://www.fca.org.uk/publication/documents/mercedes-benz-statement-of-grounds.pdf"
+    },
+    {
+      "title": "Consumer Voice, statement of grounds",
+      "url": "https://www.fca.org.uk/publication/documents/consumer-voice-statement-of-grounds.pdf"
+    },
+    {
+      "title": "FCA, grounds of response to the four applications",
+      "url": "https://www.fca.org.uk/publication/documents/motor-finance-legal-challenge-fca-grounds-response.pdf"
+    },
+    {
+      "title": "Upper Tribunal, direction suspending the scheme rules (released 1 July 2026, effective 29 June 2026)",
+      "url": "https://www.fca.org.uk/publication/documents/motor-finance-tribunal-suspension-order.pdf"
+    },
+    {
+      "title": "Upper Tribunal, Appendix 1: the scheme rules that stay in force",
+      "url": "https://www.fca.org.uk/publication/documents/motor-finance-retained-scheme-rules.pdf"
+    },
+    {
+      "title": "Upper Tribunal, directions of 26 October 2026 (the hearing from 16 February 2027)",
+      "url": "https://www.fca.org.uk/publication/documents/motor-finance-directions-26-oct-2026.pdf"
+    },
+    {
+      "title": "FCA statement: motor finance legal challenge to be heard in February 2027",
+      "url": "https://www.fca.org.uk/news/statements/motor-finance-legal-challenge-be-heard-february-2027"
+    },
+    {
+      "title": "FCA statement: motor finance compensation scheme calculation (26 November 2026)",
+      "url": "https://www.fca.org.uk/news/statements/motor-finance-compensation-scheme-calculation"
+    },
+    {
+      "title": "Johnson v FirstRand Bank Ltd [2025] UKSC 33 (the facts of one worked example)",
+      "url": "https://supremecourt.uk/uploads/uksc_2024_0157_0158_0159_judgment_2bb00f4f49.pdf"
+    }
+  ],
+  "checked_on": "2026-12-09",
+  "review_by": "2027-03-31",
+  "not_covered": [
+    "Options 1 and 2 for the payment schedule (the actual or the contractual payments) and early settlement (CONRED 5.4.10R(2), (3) and (6)): the schedule is always worked out with the amortisation formula, as equal monthly payments made in full, so balloon payments, missed payments and fees are not in it.",
+    "Working the compensatory interest out again to the day the redress is paid, once the consumer accepts (CONRED 5.4.38R(1)): the interest runs to redress_date.",
+    "More than one agreement for one vehicle (CONRED 5.4.23R).",
+    "Set-off against arrears (CONRED 5.4.24R to 5.4.26R), the figures to use where data is missing (5.4.27R to 5.4.33R), a successor lender's share (5.4.44R) and late payment interest (5.4.39R).",
+    "The scheme's steps, notices, time limits and settlement offers.",
+    "Limitation, and the conditions of a scheme case the rule does not check: the agreement was a regulated agreement and the borrower a consumer as the scheme defines them, the agreement was not cancelled, the consumer was habitually resident in the UK, no offer was accepted, and no court or the Financial Ombudsman Service decided the merits. Also taken as given: a consumer who had not complained opted in, no court judgment ended the case, and the lender did not decide it under the rules for insufficient evidence (CONRED 5.2.29R, 5.3.7R).",
+    "The lender's determinations, which you supply: which arrangements there were, whether an exception is shown, whether each arrangement was adequately disclosed, whether unfairness is rebutted, and whether loss is rebutted.",
+    "Outcomes of the challenges with no figure the rule could work out: Mercedes-Benz's ground on limitation, the right to property, and Consumer Voice's ground on market integrity.",
+    "Consumer Voice's challenge to the removal of any way for a consumer to show that a higher interest rate is due, which would turn on each consumer's evidence.",
+    "Narrower outcomes than the switches: CA Auto Finance's alternative of leaving out agreements whose credit relationship ended before 1 April 2014, Mercedes-Benz's ground 4 on the remedy for customers of captive lenders, and taking out one kind of relevant arrangement."
+  ],
+  "figures_on_file": [],
+  "entry": {
+    "module": "run_model.mjs",
+    "export": "run"
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "description": "One motor finance agreement. Dates are real calendar days written YYYY-MM-DD. Amounts are whole pence. Rates are in hundredths of a percent (basis points): 9.9% is 990.",
+    "required": [
+      "agreement_date",
+      "first_payment_date",
+      "term_months",
+      "total_amount_of_credit_pence",
+      "total_charge_for_credit_pence",
+      "commission_pence",
+      "apr_basis_points",
+      "redress_date"
+    ],
+    "properties": {
+      "agreement_date": {
+        "type": "string",
+        "description": "The day the consumer entered into the agreement. It decides the scheme: CONRED 6 from 2007-04-06 to 2014-03-31, CONRED 5 from 2014-04-01 to 2024-11-01. Written YYYY-MM-DD, a real day from 1900 to 2199."
+      },
+      "first_payment_date": {
+        "type": "string",
+        "description": "The day of the first monthly payment. Not before agreement_date. Each later payment falls on the same day of the month, or on the last day of a month without that day (a reading). Written YYYY-MM-DD, a real day from 1900 to 2199."
+      },
+      "term_months": {
+        "type": "integer",
+        "description": "The number of monthly payments in the agreed term, 1 to 120. The schedule is worked out with the amortisation formula, taking the agreement to have run for this term (option 3, CONRED 5.4.10R(4))",
+        "minimum": 1,
+        "maximum": 120
+      },
+      "total_amount_of_credit_pence": {
+        "type": "integer",
+        "description": "The total amount of credit: the amount borrowed, P in the amortisation formula. At most 2,147,483,647 pence, the largest the built module works the payment for.",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      "total_charge_for_credit_pence": {
+        "type": "integer",
+        "description": "The total charge for credit.",
+        "minimum": 0,
+        "maximum": 68719476735
+      },
+      "commission_pence": {
+        "type": "integer",
+        "description": "The total amount of commission payable to the credit broker in connection with the agreement (CONRED 5.1.3R). 0 means no commission was payable, and the agreement is not a scheme case.",
+        "minimum": 0,
+        "maximum": 68719476735
+      },
+      "apr_basis_points": {
+        "type": "integer",
+        "description": "The APR in hundredths of a percent: 9.9% is 990.",
+        "minimum": 0,
+        "maximum": 10000
+      },
+      "discretionary_commission": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rate_basis_points",
+          "lowest_rate_basis_points"
+        ],
+        "description": "Only if the agreement included a discretionary commission arrangement. The lowest rate must not be above the rate charged or the APR.",
+        "properties": {
+          "rate_basis_points": {
+            "type": "integer",
+            "description": "The rate of interest charged under the agreement, in hundredths of a percent.",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "lowest_rate_basis_points": {
+            "type": "integer",
+            "description": "The lowest rate of interest the credit broker could have chosen under the arrangement (CONRED 5.2.19R(5)), in hundredths of a percent.",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        }
+      },
+      "tied": {
+        "type": "boolean",
+        "description": "Whether there was a tied arrangement (CONRED 5.1.1R(24)). Default false."
+      },
+      "captive_or_white_label_exception_shown": {
+        "type": "boolean",
+        "description": "Whether the lender shows on evidence that the captive and white label exception applies (CONRED 5.2.20R). Only matters with tied. Default false."
+      },
+      "adapted_vehicle": {
+        "type": "boolean",
+        "description": "Whether the vehicle was constructed or adapted for a disabled driver or passenger, so that no credit limit applies (CONRED 5.1.17R(2)). Default false."
+      },
+      "unfairness_rebuttal_shown": {
+        "type": "boolean",
+        "description": "Whether the lender shows on evidence that the presumption of an unfair relationship is rebutted for every relevant arrangement that was not adequately disclosed: that the consumer could reasonably have known about or foreseen the arrangement because of their own knowledge or experience or earlier transactions with adequate disclosure, or, for a tie, that the tie did not affect the broker's choice of lender (CONRED 5.3.14R). Where more than one arrangement was not adequately disclosed, a rebuttal must apply to each (CONRED 5.3.15R): where a condition applies to some failures and not others, false, and every undisclosed arrangement still counts for the remedy (a reading). Taken as decided. Default false."
+      },
+      "adequately_disclosed": {
+        "type": "array",
+        "maxItems": 3,
+        "items": {
+          "type": "string",
+          "enum": [
+            "discretionary_commission",
+            "high_commission",
+            "tied"
+          ]
+        },
+        "description": "The arrangements the lender shows were adequately disclosed (CONRED 5.3.10R), each named once, taken as decided. Default none."
+      },
+      "loss_rebuttal_shown": {
+        "type": "boolean",
+        "description": "Whether the lender shows on evidence that the consumer could not have had a lower APR from another lender on the broker's panel (CONRED 5.3.22R), taken as decided. It does not count where an undisclosed discretionary arrangement is in play. Default false."
+      },
+      "total_payments_made_pence": {
+        "type": "integer",
+        "description": "Only if the lender can identify it: the total of all actual payments made by the consumer under the motor finance agreement (CONRED 5.4.21R).",
+        "minimum": 0,
+        "maximum": 68719476735
+      },
+      "redress_date": {
+        "type": "string",
+        "description": "The day the redress communication is sent, to which interest runs (CONRED 5.4.4R(2), 5.4.13R(3)). Not before agreement_date and not after 2028-12-31, the last year in the interest table. Written YYYY-MM-DD, a real day from 1900 to 2199."
+      },
+      "readings": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scheme_1": {
+            "type": "string",
+            "description": "The challenge to CONRED 6 (Volkswagen ground 1, CA Auto Finance stage 1, Mercedes-Benz ground 1). quashed: no scheme figure for a CONRED 6 agreement.",
+            "enum": [
+              "in_force",
+              "quashed"
+            ]
+          },
+          "liability_rules": {
+            "type": "string",
+            "description": "The challenges to which arrangements count and to the presumptions of unfairness and loss (Volkswagen grounds 2 and 3, CA Auto Finance stages 2 and 3, Mercedes-Benz ground 3, which also says loss or damage was not shown as section 404(1)(b) of the Act requires). quashed: no scheme figure for any scheme case.",
+            "enum": [
+              "in_force",
+              "quashed"
+            ]
+          },
+          "redress_rules": {
+            "type": "string",
+            "description": "The challenges to the redress calculation (Volkswagen ground 4, CA Auto Finance stage 4, Mercedes-Benz ground 4, and Consumer Voice's remedy). quashed: no figure where the rules as made find an unfair relationship causing loss.",
+            "enum": [
+              "in_force",
+              "quashed"
+            ]
+          },
+          "high_commission": {
+            "type": "string",
+            "description": "39_and_10: the rules as made. 55_and_26: an illustration, the percentages the judgment in Johnson gives for Mr Johnson's commission, to which Volkswagen ground 2 and CA Auto Finance stage 2 compare the threshold.",
+            "enum": [
+              "39_and_10",
+              "55_and_26"
+            ]
+          },
+          "commission_repayment_remedy": {
+            "type": "string",
+            "description": "as_made: the rules as made. every_case: an illustration of Consumer Voice ground 2, the commission repayment remedy for every case with an unfair relationship causing loss.",
+            "enum": [
+              "as_made",
+              "every_case"
+            ]
+          },
+          "apr_adjustment": {
+            "type": "string",
+            "description": "flat: 17% (CONRED 5) or 21% (CONRED 6). by_year: an illustration of Consumer Voice ground 3, which says the flat rates have no adequate evidential foundation and cites the FCA's estimates by year in Table 11 of Technical Annex 1 to PS26/3 (2017 24.2%, 2018 19.3%, 2019 14.8%, 2020 11.1%) to show how far one rate departs from them. For a hybrid case from another year, no figure, unless the APR is at or below the 5th percentile, which gives £0.",
+            "enum": [
+              "flat",
+              "by_year"
+            ]
+          },
+          "compensatory_interest": {
+            "type": "string",
+            "description": "table: the rates in CONRED 5.4.35R and 6.4.35R. eight_percent: an illustration of Consumer Voice ground 4, 8% a year for every year.",
+            "enum": [
+              "table",
+              "eight_percent"
+            ]
+          }
+        },
+        "description": "The switches for the challenges heard by the Upper Tribunal from 16 February to 3 March 2027. Leave a switch out for the rules as made."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "scheme",
+      "scheme_case",
+      "not_a_scheme_case_because",
+      "high_commission",
+      "very_high_commission",
+      "relevant_arrangements",
+      "undisclosed_arrangements",
+      "unfair_relationship",
+      "loss",
+      "remedy",
+      "commission_repayment_pence",
+      "minimal_cost_of_credit",
+      "monthly_payment_pence",
+      "market_adjusted_payment_pence",
+      "apr_adjustment_pence",
+      "hybrid_formula_pence",
+      "caps",
+      "redress_pence",
+      "no_figure_because",
+      "readings"
+    ],
+    "properties": {
+      "scheme": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "CONRED 5",
+          "CONRED 6",
+          null
+        ],
+        "description": "The scheme the agreement falls in by its date, or null for neither."
+      },
+      "scheme_case": {
+        "type": "boolean",
+        "description": "Whether the agreement is a scheme case on the facts the rule checks (the scheme's dates, commission payable, the credit limit, and for a CONRED 6 agreement made before 6 April 2008 that its credit was not over £25,000). The other conditions of CONRED 5.1.17R are taken as decided. CONRED 5.1 is in force during the suspension."
+      },
+      "not_a_scheme_case_because": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "outside_both_schemes",
+          "not_a_regulated_agreement",
+          "no_commission",
+          "credit_above_the_limit",
+          null
+        ],
+        "description": "Why it is not a scheme case, or null: outside both schemes' dates; not a regulated agreement (a CONRED 6 agreement made before 6 April 2008 with credit over £25,000, Note to the table in CONRED 6.1.18R); no commission payable; or credit above the year's limit (CONRED 5.1.18R, 6.1.18R)."
+      },
+      "high_commission": {
+        "type": "boolean",
+        "description": "Whether the commission was a high commission arrangement: at least 39% of the total charge for credit and 10% of the total amount of credit as the rules define it (CONRED 5.1.1R(9), in force during the suspension), or 55% and 26% under the 55_and_26 reading. False where the answer stops before this step."
+      },
+      "very_high_commission": {
+        "type": "boolean",
+        "description": "Whether it was at least 50% of the total charge for credit and 22.5% of the total amount of credit (CONRED 5.1.1R(29), in force during the suspension)."
+      },
+      "relevant_arrangements": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "discretionary_commission",
+            "high_commission",
+            "tied"
+          ]
+        },
+        "description": "The relevant arrangements (CONRED 5.2.19R and 5.2.20R, in force during the suspension). Empty where the answer stops before this step."
+      },
+      "undisclosed_arrangements": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "discretionary_commission",
+            "high_commission",
+            "tied"
+          ]
+        },
+        "description": "The relevant arrangements not shown to have been adequately disclosed. Unfairness is presumed if there is any (CONRED 5.3.8R)."
+      },
+      "unfair_relationship": {
+        "type": "boolean",
+        "description": "Whether an unfair relationship is presumed and not rebutted (CONRED 5.3.8R, 5.3.14R and 5.3.15R, suspended since 29 June 2026)."
+      },
+      "loss": {
+        "type": "boolean",
+        "description": "Whether loss is presumed and not rebutted (CONRED 5.3.21R and 5.3.22R, suspended since 29 June 2026)."
+      },
+      "remedy": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "commission_repayment",
+          "hybrid",
+          null
+        ],
+        "description": "The remedy (CONRED 5.4.3R, suspended since 29 June 2026), where there is an unfair relationship causing loss and the redress rules apply."
+      },
+      "commission_repayment_pence": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "C: the commission with compensatory interest from agreement_date to redress_date (CONRED 5.4.4R), whenever there is a remedy."
+      },
+      "minimal_cost_of_credit": {
+        "type": "boolean",
+        "description": "Whether a hybrid case has £0 because the APR was no more than the 5th percentile for the year (CONRED 5.4.6R)."
+      },
+      "monthly_payment_pence": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "A: the monthly payment by the amortisation formula at the APR, in a hybrid case worked out in full."
+      },
+      "market_adjusted_payment_pence": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "B: the monthly payment at the market adjusted APR."
+      },
+      "apr_adjustment_pence": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "D: the total APR adjustment, the payment differentials with their compensatory interest (CONRED 5.4.14R)."
+      },
+      "hybrid_formula_pence": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Half of C and D together, half a penny rounded up (CONRED 5.4.16R)."
+      },
+      "caps": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "additionalProperties": false,
+        "description": "The caps on the hybrid figure (CONRED 5.4.19R to 5.4.21R).",
+        "required": [
+          "adjusted_commission_plus_interest_pence",
+          "adjusted_realised_cost_of_credit_pence",
+          "total_realised_cost_of_credit_pence"
+        ],
+        "properties": {
+          "adjusted_commission_plus_interest_pence": {
+            "type": "integer",
+            "description": "90% of C, to the nearest penny."
+          },
+          "adjusted_realised_cost_of_credit_pence": {
+            "type": "integer",
+            "description": "The payments' excess over payments at the 5th percentile APR, with interest."
+          },
+          "total_realised_cost_of_credit_pence": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The payments made less the credit, never below 0, with interest; null unless total_payments_made_pence is given."
+          }
+        }
+      },
+      "redress_pence": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "The redress in pence on redress_date under the readings chosen; null where the readings leave the scheme without a figure. The rules that work it out have been suspended by the Upper Tribunal since 29 June 2026: this is what the rules as made, with the readings chosen, would give."
+      },
+      "no_figure_because": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "scheme_1_quashed",
+          "liability_rules_quashed",
+          "redress_rules_quashed",
+          "no_table_11_figure_for_the_year",
+          null
+        ],
+        "description": "Why there is no figure, or null."
+      },
+      "readings": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scheme_1",
+          "liability_rules",
+          "redress_rules",
+          "high_commission",
+          "commission_repayment_remedy",
+          "apr_adjustment",
+          "compensatory_interest"
+        ],
+        "properties": {
+          "scheme_1": {
+            "type": "string",
+            "enum": [
+              "in_force",
+              "quashed"
+            ],
+            "description": "The value used."
+          },
+          "liability_rules": {
+            "type": "string",
+            "enum": [
+              "in_force",
+              "quashed"
+            ],
+            "description": "The value used."
+          },
+          "redress_rules": {
+            "type": "string",
+            "enum": [
+              "in_force",
+              "quashed"
+            ],
+            "description": "The value used."
+          },
+          "high_commission": {
+            "type": "string",
+            "enum": [
+              "39_and_10",
+              "55_and_26"
+            ],
+            "description": "The value used."
+          },
+          "commission_repayment_remedy": {
+            "type": "string",
+            "enum": [
+              "as_made",
+              "every_case"
+            ],
+            "description": "The value used."
+          },
+          "apr_adjustment": {
+            "type": "string",
+            "enum": [
+              "flat",
+              "by_year"
+            ],
+            "description": "The value used."
+          },
+          "compensatory_interest": {
+            "type": "string",
+            "enum": [
+              "table",
+              "eight_percent"
+            ],
+            "description": "The value used."
+          }
+        },
+        "description": "Every switch with the value used."
+      }
+    }
+  }
+}

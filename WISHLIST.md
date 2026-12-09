@@ -41,7 +41,7 @@ a set of regulations.
 | [Education](#education) | 0 | 2 |
 | [Pay and work](#pay-and-work) | 0 | 5 |
 | [Councils](#councils) | 0 | 2 |
-| [Money and consumer rights](#money-and-consumer-rights) | 5 | 3 |
+| [Money and consumer rights](#money-and-consumer-rights) | 6 | 3 |
 | [Buying for the public](#buying-for-the-public) | 0 | 1 |
 | [Travel and trade](#travel-and-trade) | 0 | 3 |
 | [Copyright](#copyright) | 1 | 0 |
@@ -473,6 +473,13 @@ Consumer Credit Act 1974): for one purchase paid for with credit, which of the t
 gives, item by item. Whether the supplier broke the contract, whether the agreement is a
 regulated one and what arrangements the lender had are facts you supply. A card scheme's
 chargeback is not decided.
+
+**Proved:** [motor finance commission redress](rules/motor_finance_redress/) (the FCA's
+schemes in CONRED 5 and CONRED 6): whether an agreement is a scheme case, which commission
+arrangements count, whether there is an unfair relationship, which remedy applies and the
+redress in pence, with seven switches for the readings the Upper Tribunal is to hear in
+February and March 2027. Most of the schemes are suspended until it decides. The lender's
+evidence, such as what was disclosed and any rebuttal, is facts you supply.
 
 ### The price cap on high-cost short-term credit
 
