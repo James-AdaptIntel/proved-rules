@@ -334,10 +334,10 @@ saying in its caution which rule follows it. See
 
 ### Call a rule from a program
 
-This is not on the npm registry. Install it from GitHub:
+Install it from npm:
 
 ```bash
-npm install github:James-AdaptIntel/uk-proved-rules
+npm install uk-proved-rules
 ```
 
 ```js
@@ -386,7 +386,7 @@ tool per rule. The server speaks protocol revision 2026-07-28 and the earlier re
 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05. Start it with:
 
 ```bash
-npx -y github:James-AdaptIntel/uk-proved-rules
+npx -y uk-proved-rules
 ```
 
 or, from a clone of this repository, `node mcp/server.mjs`. Most assistants take a
@@ -397,7 +397,7 @@ configuration like this:
   "mcpServers": {
     "uk-proved-rules": {
       "command": "npx",
-      "args": ["-y", "github:James-AdaptIntel/uk-proved-rules"]
+      "args": ["-y", "uk-proved-rules"]
     }
   }
 }

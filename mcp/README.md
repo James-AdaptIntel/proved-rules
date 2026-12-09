@@ -15,10 +15,10 @@ From a clone of this repository, with Node 18 or later:
 node mcp/server.mjs
 ```
 
-Or straight from GitHub (the package is not on the npm registry):
+Or from npm:
 
 ```bash
-npx -y github:James-AdaptIntel/uk-proved-rules
+npx -y uk-proved-rules
 ```
 
 Most assistants that support MCP take a configuration like this. The exact place to put it
@@ -29,7 +29,7 @@ depends on the assistant:
   "mcpServers": {
     "uk-proved-rules": {
       "command": "npx",
-      "args": ["-y", "github:James-AdaptIntel/uk-proved-rules"]
+      "args": ["-y", "uk-proved-rules"]
     }
   }
 }
