@@ -134,14 +134,25 @@ def before(+month: Nat, +leap: Bool) -> Nat:
     case 1n+earlier:
       Nat.add(month_length(earlier, leap), before(earlier, leap))
 
+# How far a year moves the day of the week on. The days of the week come round every seven
+# days, and 365 is one more than 52 sevens: a year of 365 days moves it on by one day, and
+# a leap year by two.
+def year_shift(leap: Bool) -> Nat:
+  match leap:
+    case True{}:
+      2n
+    case False{}:
+      1n
+
 # The day of the week of the 31 December before a year. 31 December 1999 was a Friday, 4.
-# Each year moves it on by the days of that year.
+# Each year moves it on by one day or two. LAWS.bend holds this to the calendar: it is the
+# day reached by counting on through every day of the year, a day at a time.
 def eve(+years: Nat) -> Nat:
   match years:
     case 0n:
       4n
     case 1n+fewer:
-      shift(before(12n, leap(fewer)), eve(fewer))
+      shift(year_shift(leap(fewer)), eve(fewer))
 
 # The day of the week of a date: so many days after the 31 December before its year.
 def weekday(date: Date) -> Nat:

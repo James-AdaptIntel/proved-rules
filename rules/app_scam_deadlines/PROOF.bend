@@ -144,6 +144,108 @@ def every_month_has_a_day(month, leap):
 
 # The three ways a day ends: within its month, at the end of a month, at the end of the
 # year. a says whether the month has more days and b whether the year has more months.
+# A year of 365 days moves the day of the week on as one day does, and a leap year as two
+# days do, whatever the day: the day after any number is a day of the week, and the days
+# of the week come round every seven.
+law a_year_moves_the_day_on:
+  for +leap: Bool
+  for +weekday: Nat
+  {M.shift(M.year_shift(leap), weekday) == M.shift(M.before(12n, leap), weekday) : Nat}
+
+def a_year_moves_the_day_on(leap, weekday):
+  match leap:
+    case True{}:
+      match weekday:
+        case 0n:
+          {==}
+        case 1n+a:
+          match a:
+            case 0n:
+              {==}
+            case 1n+b:
+              match b:
+                case 0n:
+                  {==}
+                case 1n+c:
+                  match c:
+                    case 0n:
+                      {==}
+                    case 1n+d:
+                      match d:
+                        case 0n:
+                          {==}
+                        case 1n+e:
+                          match e:
+                            case 0n:
+                              {==}
+                            case 1n+f:
+                              {==}
+    case False{}:
+      match weekday:
+        case 0n:
+          {==}
+        case 1n+a:
+          match a:
+            case 0n:
+              {==}
+            case 1n+b:
+              match b:
+                case 0n:
+                  {==}
+                case 1n+c:
+                  match c:
+                    case 0n:
+                      {==}
+                    case 1n+d:
+                      match d:
+                        case 0n:
+                          {==}
+                        case 1n+e:
+                          match e:
+                            case 0n:
+                              {==}
+                            case 1n+f:
+                              {==}
+
+# Counting on from the day after is the day after counting on ...
+law the_day_after_counted_on:
+  for +days: Nat
+  for +weekday: Nat
+  {M.shift(days, M.next(weekday)) == M.next(M.shift(days, weekday)) : Nat}
+
+def the_day_after_counted_on(days, weekday):
+  match days:
+    case 0n:
+      {==}
+    case 1n+fewer:
+      Equal.cong(Nat, Nat, x => M.next(x), M.shift(fewer, M.next(weekday)), M.next(M.shift(fewer, weekday)), the_day_after_counted_on(fewer, weekday))
+
+# ... so the model's count of days on is the claims' count, a day at a time.
+law counted_on_either_way:
+  for +days: Nat
+  for +weekday: Nat
+  {M.shift(days, weekday) == Laws.on(days, weekday) : Nat}
+
+def counted_on_either_way(days, weekday):
+  match days:
+    case 0n:
+      {==}
+    case 1n+fewer:
+      Equal.trans(Nat, M.next(M.shift(fewer, weekday)), M.shift(fewer, M.next(weekday)), Laws.on(fewer, M.next(weekday)),
+        Equal.sym(Nat, M.shift(fewer, M.next(weekday)), M.next(M.shift(fewer, weekday)), the_day_after_counted_on(fewer, weekday)),
+        counted_on_either_way(fewer, M.next(weekday)))
+
+def Laws.a_year_on_is_every_day_of_it_counted(year):
+  Equal.trans(Nat, M.shift(M.year_shift(M.leap(year)), M.eve(year)), M.shift(M.before(12n, M.leap(year)), M.eve(year)), Laws.on(M.before(12n, M.leap(year)), M.eve(year)),
+    a_year_moves_the_day_on(M.leap(year), M.eve(year)),
+    counted_on_either_way(M.before(12n, M.leap(year)), M.eve(year)))
+
+def Laws.a_year_has_365_days():
+  {==}
+
+def Laws.a_leap_year_has_366_days():
+  {==}
+
 law the_next_day.either:
   for +a: Bool
   for +b: Bool
@@ -176,7 +278,8 @@ def the_next_day.either(a, b, year, month, day, ea, eb, h1, h2, h4):
             {M.weekday(M.Date{1n+year, 1n, 1n}) == M.next(M.weekday(M.Date{year, month, _})) : Nat}
           %Equal.sym(Nat, month, 12n, Nat.le_both_ways(month, 12n, h2, N.Nat.not_lt_gives_le(month, 12n, eb))) :
             {M.weekday(M.Date{1n+year, 1n, 1n}) == M.next(M.weekday(M.Date{year, _, M.month_length(M.from_zero(_), M.leap(year))})) : Nat}
-          {==}
+          Equal.cong(Nat, Nat, x => M.next(x), M.shift(M.year_shift(M.leap(year)), M.eve(year)), M.shift(M.before(12n, M.leap(year)), M.eve(year)),
+            a_year_moves_the_day_on(M.leap(year), M.eve(year)))
 
 def Laws.the_day_after_is_the_next_day_of_the_week(date, h):
   match date:
@@ -329,6 +432,24 @@ def Laws.the_day_of_the_answer_is_not_stopped(requested, answered):
   %Equal.sym(Bool, M.earlier(answered, answered), False{}, no_day_is_before_itself(answered)) :
     {Bool.and(M.no_later(requested, answered), Bool.or(False{}, _)) == False{} : Bool}
   Bool.and_false_r(M.no_later(requested, answered))
+
+# "No later than" is "not before", so a day the answer is no later than is not before it.
+law not_before_what_is_no_later:
+  for +before: Bool
+  for h: {Bool.not(before) == True{} : Bool}
+  {before == False{} : Bool}
+
+def not_before_what_is_no_later(before, h):
+  match before:
+    case True{}:
+      Empty.absurd({True{} == False{} : Bool}, N.Bool.false_is_not_true(h))
+    case False{}:
+      {==}
+
+def Laws.no_day_from_the_answer_on_is_stopped(date, requested, answered, h):
+  %Equal.sym(Bool, M.earlier(date, answered), False{}, not_before_what_is_no_later(M.earlier(date, answered), h)) :
+    {Bool.and(M.no_later(requested, date), Bool.or(False{}, _)) == False{} : Bool}
+  Bool.and_false_r(M.no_later(requested, date))
 
 def Laws.a_request_answered_the_same_day_stops_nothing(date, day):
   Bool.not_and_self(M.earlier(date, day))
@@ -600,6 +721,9 @@ def Laws.fifty_five_days_after_3_april_2025():
   {==}
 
 def Laws.a_request_moves_the_fifth_counted_day():
+  {==}
+
+def Laws.a_request_on_the_day_of_the_report_answered_the_next_day_moves_nothing():
   {==}
 
 def Laws.a_request_never_answered_leaves_the_35th_business_day():

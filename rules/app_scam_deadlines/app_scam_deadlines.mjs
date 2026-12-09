@@ -247,12 +247,20 @@ function $before(_month_0, _leap_0) {
   }
 }
 
+function $year_shift(_leap_0) {
+  if (_leap_0) {
+    return 2;
+  } else {
+    return 1;
+  }
+}
+
 function $eve(_years_0) {
   if (_years_0 == 0) {
     return 4;
   } else {
     const _fewer_0 = (_years_0 - 1);
-    return $shift($$before(12, $$leap(_fewer_0)), $$eve(_fewer_0));
+    return $shift($$year_shift($$leap(_fewer_0)), $$eve(_fewer_0));
   }
 }
 
@@ -503,6 +511,7 @@ const $$Bool_and = $Bool_and;
 const $$month_length = $month_length;
 const $$before = $before;
 const $$leap = $leap;
+const $$year_shift = $year_shift;
 const $$eve = $eve;
 const $$from_zero = $from_zero;
 const $$tomorrow = $tomorrow;
@@ -530,6 +539,7 @@ const TAB_0 = [1, 2, 3, 4, 5, 6, 0];export default {
   "from_zero": run_lib((a0) => run_loop($from_zero(nat_in(a0))), 1),
   "month_length": run_lib((a0,a1) => run_loop($month_length(nat_in(a0),a1)), 2),
   "before": run_lib((a0,a1) => run_loop($before(nat_in(a0),a1)), 2),
+  "year_shift": run_lib((a0) => run_loop($year_shift(a0)), 1),
   "eve": run_lib((a0) => run_loop($eve(nat_in(a0))), 1),
   "weekday": run_lib((a0) => run_loop($weekday(a0)), 1),
   "roll": run_lib((a0,a1,a2,a3,a4) => run_loop($roll(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),

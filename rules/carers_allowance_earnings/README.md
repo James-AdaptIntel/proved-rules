@@ -89,6 +89,7 @@ statements.
 | A payment not made for a period counts for (pay ÷ (limit + 1p)) weeks, rounded down, and catches exactly that many. | reg 6(2)(b): "the number (less any fraction of a whole number)" given by P ÷ (Q + R), where Q is "the relevant earnings limit plus one penny" |
 | So a one-off no bigger than the limit counts for no week at all (on the literal reading). | the same |
 | A bonus due inside a salary's weeks starts after them, not on top of them. A bonus from a different employer is not moved. | reg 6(3): "earnings not of the same kind are derived from the same source" and their periods overlap; reg 9(1)(a): "any bonus or commission" |
+| Where two regular payments from one employer both cover the week a bonus is due in, the bonus starts after the last of them to end. A regular payment that does not cover that week moves nothing. | the same |
 | The same money added into a month's salary, taking it over, catches every week of that month. | reg 8(1)(b)(i) |
 | One history: £500 a month, a £200 bonus, a £128 limit. Placed as a one-off, one week is lost; added to the month, four. | |
 
@@ -99,6 +100,7 @@ statements.
 | A second regular payment from the same employer landing in the same week adds nothing. | 1996 reg 8(2): "shall not exceed the weekly amount" of the payment "treated as paid first" |
 | Pay from two employers adds up, whatever the two figures. | |
 | It still adds up where one is paid monthly and one for 14 days (one worked case). | |
+| Where neither period divides into the other, the two are put over the smallest number both divide: a tenth and a fourteenth make 12 seventieths (two worked cases). | |
 | Back pay due alongside the normal pay is added to it. | the guide's reading, 15757 |
 
 ### Averaging
@@ -176,7 +178,12 @@ assessed separately).
   it to "the immediately preceding week". Read literally, the new figure applies to the
   first week it is in force, although the pay tested is from the week before. The other
   reading judges that pay against the limit in force when it was earned. Both can be run:
-  `limit_changes.from_week` is the first assessed week that uses the new figure.
+  `limit_changes.from_week` is the first assessed week that uses the new figure. Moving
+  `from_week` to run the other reading also moves the figure a one-off due in that week is
+  spread by, because the spread uses the limit `from_week` gives for the week it is due. A
+  £400 one-off due in the week of a rise from £196 to £204 is one week of £400 with the
+  rise entered in that week, and two weeks of £200 with it entered a week later. To hold
+  the spread still, give the one-off its own `spread_limit_pence`.
 - **A one-off smaller than the limit.** The formula gives 0 weeks. Neither the regulation
   nor the guide says whether that means no week or one. Default: none (`least_weeks: 0`);
   `least_weeks: 1` runs the other reading.
@@ -194,7 +201,9 @@ assessed separately).
   where there are such sums a one-off counts for fewer weeks than shown. Raising
   `spread_limit_pence` by R runs it.
 - **Overlaps.** Reg 6(3) is modelled where a one-off falls due inside a regular payment's
-  weeks: it starts when they end. It is not moved a second time (guide 15431), so it can
+  weeks: it starts when they end. Where more than one regular payment from the same
+  employer covers the week it is due in, it starts when the last of them ends, so that it
+  shares a week with none of them. It is not moved a second time (guide 15431), so it can
   then share a week with the next salary. Two one-offs moved into the same weeks are not
   modelled (the runner refuses them).
 - **Back pay.** Paid late, it is treated as paid when it was due (guide 15758): enter that
@@ -208,7 +217,12 @@ assessed separately).
   change at least twice, unless you say the pattern is not working every week. A week with
   no payment entered counts as £0, so enter all the pay for the weeks you assess, or gaps
   can look like changes. It sees only those weeks: £200, £220, £200 can be averaged (and
-  then loses three weeks instead of one), while £200, £200, £220 cannot.
+  then loses three weeks instead of one), while £200, £200, £220 cannot. The figures are
+  compared exactly, before any rounding under reg 5: months of £866.67, £866.68 and
+  £866.67 all come to £200.00 a week and a fraction, and count as two changes. The other
+  reading compares them after rounding, and would find no change there. Reg 5 rounds
+  whichever way helps the claimant, and which way that is cannot be known before the
+  average is taken.
 - **A disregarded week inside an average.** 1976 reg 8(2)(a) disregards that week's
   earnings "for the purposes of paragraph (1)". The program skips the test for the week
   after, but if you average over the disregarded week its pay is in the average. The other
@@ -291,7 +305,7 @@ After changing `MODEL.bend`, run `./build.sh`.
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 71 cases with answers worked out by hand: the
+[`examples.json`](examples.json) has 78 cases with answers worked out by hand: the
 boundaries, the review's cases and each reading above. A few, at £204 and £86.45:
 
 | Case | Weeks lost | Allowance |
@@ -308,15 +322,18 @@ boundaries, the review's cases and each reading above. A few, at £204 and £86.
 python3 mutation_check.py
 ```
 
-Puts 31 deliberate mistakes into copies of the model (a month as four weeks, averaging
-without the gateway, a bonus sharing weeks with salary, and so on). All 31 are refused by
+Puts 34 deliberate mistakes into copies of the model (a month as four weeks, averaging
+without the gateway, a bonus sharing weeks with salary, and so on). All 34 are refused by
 the proofs **and** change at least one worked example. It takes about two and a half
 minutes. This tests the claims and examples against the model, not the reading of the
 regulations.
 
-One piece has no general proof: that adding two weekly fractions is exact. The test
-[`test_model.py`](test_model.py) checks it against
-Python's exact fractions.
+One piece has no general proof: that adding two weekly fractions is exact. The sum is put
+over the smallest number both periods divide, which keeps the figures small enough to
+hold: a monthly salary beside a second job paid for runs of 10, 14, 9 and 11 days,
+averaged over 13 weeks, was once refused as too large and is now answered. The test
+[`test_model.py`](test_model.py) checks the adding, and the number found to divide both
+periods, against Python's exact fractions.
 
 ## Files
 
@@ -331,11 +348,12 @@ Python's exact fractions.
 | `mutation_check.py`, `build.sh` | The mistake check; rebuild |
 | [`reviews/design/`](reviews/design/) | An outside review of the design, made before it was built |
 | [`reviews/code/`](reviews/code/) | An outside review of the code and claims. Taken: the findings on disregarded weeks, partial cycles, the limit used for a one-off, claims shown as general that were not, care charges, the guide's date and unstated behaviours. Not taken: advice for a public calculator (for whoever builds one). `reviews/README.md` goes through all eleven |
+| [`reviews/README.md`](reviews/README.md) | Also what was done with the four findings of a later review of all five rules: adding weekly amounts, two overlapping regular payments, the gateway's exact comparison and the week of a limit change |
 
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 12 so far, of which 11 led to a change and 1 left the rule as
+what came of it: 16 so far, of which 15 led to a change and 1 left the rule as
 it was. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.

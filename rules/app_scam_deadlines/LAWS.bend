@@ -53,6 +53,21 @@ law any_number_of_days_on_the_day_of_the_week_is_the_calendars:
 law after_sunday_comes_monday:
   {M.next(6n) == 0n : Nat}
 
+# The model does not count through a whole year a day at a time. It moves the day of the
+# week on by one for a year of 365 days and by two for a leap year. That is the same
+# thing: counting on from one 31 December, a day at a time through every day of the year
+# that follows, reaches the day of the week the model gives for the next 31 December ...
+law a_year_on_is_every_day_of_it_counted:
+  for +year: Nat
+  {M.eve(1n+year) == on(M.before(12n, M.leap(year)), M.eve(year)) : Nat}
+
+# ... and the days of a year are 365, or 366 in a leap year.
+law a_year_has_365_days:
+  {M.before(12n, False{}) == 365n : Nat}
+
+law a_leap_year_has_366_days:
+  {M.before(12n, True{}) == 366n : Nat}
+
 # Business days
 # -------------
 
@@ -137,6 +152,16 @@ law the_day_of_the_answer_is_not_stopped:
   for +requested: M.Date
   for +answered: M.Date
   {M.stopped_by(answered, M.Pause{requested, False{}, answered}) == False{} : Bool}
+
+# No day from the day of the answer on is stopped by that request. So a request made on
+# the day of the report and answered the next day stops no day of the count, which begins
+# the day after the report: see reading 3 in README.md.
+law no_day_from_the_answer_on_is_stopped:
+  for +date: M.Date
+  for +requested: M.Date
+  for +answered: M.Date
+  for h: {M.no_later(answered, date) == True{} : Bool}
+  {M.stopped_by(date, M.Pause{requested, False{}, answered}) == False{} : Bool}
 
 # A request answered the day it was made stops no day.
 law a_request_answered_the_same_day_stops_nothing:
@@ -355,6 +380,12 @@ law fifty_five_days_after_3_april_2025:
 # counted day is 19 days on, Tuesday 22 April, after the Easter holidays.
 law a_request_moves_the_fifth_counted_day:
   {M.limit_days(M.Date{25n, 4n, 3n}, spring_2025(), [M.Pause{M.Date{25n, 4n, 7n}, False{}, M.Date{25n, 4n, 15n}}]) == 19n : Nat}
+
+# The same claim with information asked for on the day of the report, Thursday 3 April,
+# and received the next day, Friday 4 April. No day is stopped: the fifth counted day is 7
+# days on, as it is with no request at all.
+law a_request_on_the_day_of_the_report_answered_the_next_day_moves_nothing:
+  {M.limit_days(M.Date{25n, 4n, 3n}, spring_2025(), [M.Pause{M.Date{25n, 4n, 3n}, False{}, M.Date{25n, 4n, 4n}}]) == 7n : Nat}
 
 # With that request never answered, no fifth counted day comes, and the time limit is the
 # 35th business day.

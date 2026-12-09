@@ -121,6 +121,46 @@
       "outcome": "changed",
       "done": "Taken.",
       "record": "reviews/README.md"
+    },
+    {
+      "id": 13,
+      "date": "2026-12-09",
+      "from": "An outside review of all five rules, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "Adding weekly amounts multiplies their denominators together, so a long mixed pay history can be refused as too large although the answer is small",
+      "outcome": "changed",
+      "done": "Reproduced: a monthly salary beside a second job paid for runs of 10, 14, 9 and 11 days, averaged over 13 weeks, was refused as too large. The sum is now put over the smallest number both periods divide, found a step at a time, and the case is answered: £716.04 a month loses no week and £716.05 loses all 13. Two worked examples, two claims about single sums, two planted mistakes, and the test against Python's exact fractions now covers periods that share a divisor and checks the number found against Python's own. The refusal stays for figures that are still too large.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 14,
+      "date": "2026-12-09",
+      "from": "An outside review of all five rules, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "Where two regular payments from one employer both cover the week a one-off is due in, the one-off is moved past only the first listed, and can share weeks with the other",
+      "outcome": "changed",
+      "done": "Reproduced: payments covering weeks 0 to 4 and 2 to 7 and a £300 bonus due in week 3 put the bonus in week 5, beside the second payment. The model now starts the one-off after the last of the covering payments to end (week 8). Two claims proved for every case (it waits for the later of two; a payment that does not cover the week moves nothing), a worked example, two planted mistakes and a sentence under Overlaps. It is still not moved a second time.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 15,
+      "date": "2026-12-09",
+      "from": "An outside review of all five rules, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "The test for averaging compares exact weekly figures, before the rounding of regulation 5, so two weeks that differ by a fraction of a penny count as a change",
+      "outcome": "changed",
+      "done": "True, and kept: regulation 5 rounds whichever way helps the claimant, and which way that is cannot be known before the average is taken. The page now says so under the gateway reading and names the other reading, and a worked example shows months of £866.67, £866.68 and £866.67, all £200.00 a week and a fraction, counted as two changes.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 16,
+      "date": "2026-12-09",
+      "from": "An outside review of all five rules, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "Moving limit_changes.from_week to run the other reading of which limit applies also changes the limit a one-off due that week is spread by",
+      "outcome": "changed",
+      "done": "Reproduced: a £400 one-off due in the week the limit rises from £196 to £204 is one week of £400 with the rise entered in that week and two weeks of £200 with it entered a week later. No new input: spread_limit_pence already holds the spread still. The page now says so under the reading, and three worked examples show the rise entered in each week and the spread held.",
+      "record": "reviews/README.md"
     }
   ]
 }

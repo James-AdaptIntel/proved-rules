@@ -35,14 +35,15 @@ is what this library is for.
 
 | Rule | Area | Where the rule is written | What is there | Challenged | Status |
 |---|---|---|---|---|---|
-| [How long copyright lasts](rules/cdpa_duration/) | Copyright | Section 12 of the Copyright, Designs and Patents Act 1988 | 18 laws (26 formal claims) proved, 21 worked examples, 12 planted mistakes all refused | [12 challenges: 12 changed, 0 held](rules/cdpa_duration/challenges.json) | Proved |
-| [The Carer's Allowance weekly earnings limit](rules/carers_allowance_earnings/) | Benefits | Regulation 8 of the 1976 Regulations and regulations 5 to 8 of the Computation of Earnings Regulations 1996 | 54 claims proved, 71 worked examples, 31 planted mistakes all refused | [12 challenges: 11 changed, 1 held](rules/carers_allowance_earnings/challenges.json) | Proved |
-| [Reimbursing the victim of a push payment scam](rules/app_scam_reimbursement/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4) and the Payment Systems Regulator's Specific Requirement 1 | 157 claims proved, 70 worked examples, 66 planted mistakes all refused | [47 challenges: 44 changed, 3 held](rules/app_scam_reimbursement/challenges.json) | Proved |
-| [Reimbursing the victim of a push payment scam sent by CHAPS](rules/chaps_scam_reimbursement/) | Money and consumer rights | The Bank of England's CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), set beside the Faster Payments rules | 46 claims proved, 22 worked examples, 20 planted mistakes all refused | [17 challenges: 16 changed, 1 held](rules/chaps_scam_reimbursement/challenges.json) | Proved |
-| [The time limits for reimbursing a push payment scam](rules/app_scam_deadlines/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4), rules 3.3, 4.5 to 4.9 and 5.7, and Specific Requirement 1 | 47 claims proved, 23 worked examples, 33 planted mistakes all refused | [23 challenges: 19 changed, 4 held](rules/app_scam_deadlines/challenges.json) | Proved |
+| [How long copyright lasts](rules/cdpa_duration/) | Copyright | Section 12 of the Copyright, Designs and Patents Act 1988 | 18 laws (26 formal claims: 22 for every case, 4 single cases) proved, 22 worked examples, 12 planted mistakes all refused | [13 challenges: 12 changed, 0 held, 1 open](rules/cdpa_duration/challenges.json) | Proved |
+| [The Carer's Allowance weekly earnings limit](rules/carers_allowance_earnings/) | Benefits | Regulation 8 of the 1976 Regulations and regulations 5 to 8 of the Computation of Earnings Regulations 1996 | 58 claims proved (42 for every case, 16 single cases), 78 worked examples, 34 planted mistakes all refused | [16 challenges: 15 changed, 1 held](rules/carers_allowance_earnings/challenges.json) | Proved |
+| [Reimbursing the victim of a push payment scam](rules/app_scam_reimbursement/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4) and the Payment Systems Regulator's Specific Requirement 1 | 157 claims proved (114 for every case, 43 single cases), 71 worked examples, 66 planted mistakes all refused | [48 challenges: 45 changed, 3 held](rules/app_scam_reimbursement/challenges.json) | Proved |
+| [Reimbursing the victim of a push payment scam sent by CHAPS](rules/chaps_scam_reimbursement/) | Money and consumer rights | The Bank of England's CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), set beside the Faster Payments rules | 46 claims proved (35 for every case, 11 single cases), 22 worked examples, 20 planted mistakes all refused | [17 challenges: 16 changed, 1 held](rules/chaps_scam_reimbursement/challenges.json) | Proved |
+| [The time limits for reimbursing a push payment scam](rules/app_scam_deadlines/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4), rules 3.3, 4.5 to 4.9 and 5.7, and Specific Requirement 1 | 52 claims proved (29 for every case, 23 single cases), 24 worked examples, 35 planted mistakes all refused | [25 challenges: 21 changed, 4 held](rules/app_scam_deadlines/challenges.json) | Proved |
 
 **Challenged** counts every attempt to find fault with the rule, and what came of it:
-"changed" means something was put right as a result, "held" means the rule stood. So far
+"changed" means something was put right as a result, "held" means the rule stood, and
+"open" means it is not yet settled. So far
 every challenge has come from us: from the outside reviews we commissioned and from our
 own reading of the rules. The next ones should come from you: see [Try to break a rule](#try-to-break-a-rule).
 
@@ -185,7 +186,7 @@ before it is merged.
 4. **Planted mistakes.** `mutation_check.py` puts deliberate errors into copies of the
    rule: 69 years for 70, a month taken as four weeks, averaging without the conditions
    the regulation sets, an excess taken before the maximum. Every one must be refused by
-   the proofs and must change at least one worked example. All 162 are.
+   the proofs and must change at least one worked example. All 167 are.
 5. **An outside review.** A second model, from a different maker, read each rule against
    its source and looked for where the two part. Its findings, including the ones that were
    right, are in each rule's `reviews/` folder with what was done about each.
@@ -272,7 +273,7 @@ path. `list()` gives the rule names and `describe(name)` gives a rule's `rule.js
 `node benchmark.mjs` times the first two rules on your machine. On an Apple M2 desktop it put a
 million made-up works through the copyright rule in under a second, and assessed 100,000
 Carer's Allowance claims, 1.1 million benefit weeks, in under two seconds. The records are
-made up: the works are generated, and the claims are the rule's 71 worked examples
+made up: the works are generated, and the claims are the rule's 78 worked examples
 repeated.
 
 ### Give the rules to an AI assistant

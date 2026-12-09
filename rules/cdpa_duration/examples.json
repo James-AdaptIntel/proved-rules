@@ -104,6 +104,12 @@
       "expires_end_of": 2070
     },
     {
+      "name": "Foreign joint work, one author living and one who died 2025, home date 2080: no date yet, though ours cannot end before 2095",
+      "work": {"computer_generated": false, "made": 1990, "available": null, "uk_origin": false, "origin_term": 2080},
+      "authors": [{"known_from": 1990, "died": null, "uk_national": false}, {"known_from": 1990, "died": 2025, "uk_national": false}],
+      "expires_end_of": null
+    },
+    {
       "name": "Foreign work whose home country has fixed no date: the UK term",
       "work": {"computer_generated": false, "made": 1990, "available": 1990, "uk_origin": false, "origin_term": null},
       "authors": [{"known_from": 1990, "died": 2000, "uk_national": false}],

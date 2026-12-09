@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import random
 import shutil
@@ -88,7 +89,9 @@ process.stdout.write(JSON.stringify(sums));
 def test_adding_weekly_amounts_is_exact() -> None:
     rng = random.Random(1996)
     # The denominators regulation 8(1) produces: one, 52, and a number of days or weeks.
-    dens = [1, 2, 4, 5, 7, 8, 14, 28, 35, 52, 91, 182, 364]
+    # Some divide into each other, some share a divisor (10 and 14, 28 and 35, 520 and 728)
+    # and some share none (9 and 11): the sum is put over the smallest number both divide.
+    dens = [1, 2, 4, 5, 7, 8, 9, 10, 11, 13, 14, 28, 31, 35, 52, 91, 182, 364, 520, 728]
     cases = [
         [rng.randrange(0, 2_000_000), b, rng.randrange(0, 2_000_000), d]
         for b in dens
@@ -97,6 +100,29 @@ def test_adding_weekly_amounts_is_exact() -> None:
     sums = json.loads(_node(["--input-type=module", "-e", ADD], json.dumps(cases)))
     for (a, b, c, d), (num, den) in zip(cases, sums, strict=True):
         assert Fraction(num, den) == Fraction(a, b) + Fraction(c, d), (a, b, c, d)
+
+
+# Reads [[a, b], ...] and writes the model's greatest number dividing both, for each.
+COMMON = """
+import model from './carers_allowance_earnings.mjs';
+import { readFileSync } from 'node:fs';
+const found = JSON.parse(readFileSync(0, 'utf8')).map(([a, b]) => model['common'](100, a, b));
+process.stdout.write(JSON.stringify(found));
+"""
+
+
+def test_the_number_dividing_both_periods_is_the_greatest() -> None:
+    rng = random.Random(1976)
+    pairs = [[rng.randrange(1, 2_000), rng.randrange(1, 2_000)] for _ in range(400)]
+    # The slowest pairs to work through are neighbours in the Fibonacci series. These two
+    # are the largest such pair that, doubled, the module can still hold: the 100 steps
+    # allowed must be enough for them, or the answer would be 1 and not 2.
+    late, later = 1, 1
+    while 2 * (late + later) < 2**48:
+        late, later = later, late + later
+    pairs += [[later, late], [2 * later, 2 * late], [2 * late, 2 * later], [520, 728]]
+    found = json.loads(_node(["--input-type=module", "-e", COMMON], json.dumps(pairs)))
+    assert found == [math.gcd(a, b) for a, b in pairs]
 
 
 # Runs each case through ``assess`` and writes the name of what it threw, or "answered".

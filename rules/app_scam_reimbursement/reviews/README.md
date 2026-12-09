@@ -242,3 +242,31 @@ Each of the first five was reproduced by running the input the reviewer gave.
 The reviewer also read each of the 21 planted mistakes then in the list against the claim
 it names, and agreed that each makes that claim false. It recomputed 18 of the worked
 examples and found them right.
+
+## The review of all five rules
+
+An outside review that went through all five rules was passed on by James on 9 December
+2026. It is kept as it was received in
+[`reviews/all-rules/review.md`](../../../reviews/all-rules/review.md) at the top of the
+repository. This project did not send for it, so there is no prompt and no cost to record,
+and which model wrote it is not recorded. One of its findings is about this rule. It was
+checked against the words quoted on the page and by running the code, and it is an entry in
+[`challenges.json`](../challenges.json). The number in brackets is the review's own.
+
+1. **An excluded payment extends the 13 months (4.1).** True of the model, and already the
+   stated reading: the 13 months run from the latest payment listed, whether or not that
+   payment is itself reimbursable. The reading is kept. Read again against the words
+   quoted on the page: rules 3.8 and 3.11(6) speak of the final FPS APP scam payment of
+   the claim, rule 3.11 calls a payment an FPS APP scam payment before it applies any of
+   its tests, and rule 4.15 says Reimbursable where it means the payments that passed
+   them. The source documents were not fetched again for this. What changed is the page
+   and the examples. The reviewer's case is now worked through: £1,000 sent in November
+   2024 and £500 in December 2025 that is the subject of a private civil dispute, reported
+   in February 2026. The £500 is refused but sets the limit, so the £1,000 is reimbursable
+   fifteen months after it was made. The reading now gives that case, says that on the
+   other reading nothing would be reimbursable, and asks for a specialist to look at it.
+
+The page's count of claims was also brought into step with the front page: 157 claims,
+114 that hold in every case and 43 about a single case. It had said 115 and 42, counting
+one claim with nothing left to vary (a linked claim with no excess entered) among the
+general ones. The rule now has 71 worked examples.

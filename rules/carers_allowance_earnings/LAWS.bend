@@ -263,6 +263,41 @@ law a_one_off_waits_for_the_salary_weeks_to_end:
   {M.Pay.first_week(one_off(bonus, week, limit), [month_salary(pence, due, 1n+extra), one_off(bonus, week, limit)])
     == Nat.add(due, 1n+extra) : Nat}
 
+# Where two regular payments from the employer both cover the week the one-off is due, it
+# starts after the later of the two ends: it shares a week with neither.
+law a_one_off_waits_for_the_last_of_two_salaries_to_end:
+  for +first: Nat
+  for +second: Nat
+  for +bonus: Nat
+  for +limit: Nat
+  for +due_a: Nat
+  for +extra_a: Nat
+  for +due_b: Nat
+  for +extra_b: Nat
+  for +week: Nat
+  for ha: {M.covers(due_a, 1n+extra_a, week) == True{} : Bool}
+  for hb: {M.covers(due_b, 1n+extra_b, week) == True{} : Bool}
+  {M.Pay.first_week(one_off(bonus, week, limit), [month_salary(first, due_a, 1n+extra_a), month_salary(second, due_b, 1n+extra_b), one_off(bonus, week, limit)])
+    == Nat.max(Nat.add(due_a, 1n+extra_a), Nat.add(due_b, 1n+extra_b)) : Nat}
+
+# A regular payment that does not cover the week the one-off is due moves nothing. So a
+# one-off moved to the end of one salary's weeks is not moved again by the salary after it
+# (the guide, 15431), and may share a week with that one.
+law a_salary_that_does_not_cover_the_week_moves_nothing:
+  for +first: Nat
+  for +second: Nat
+  for +bonus: Nat
+  for +limit: Nat
+  for +due_a: Nat
+  for +extra_a: Nat
+  for +due_b: Nat
+  for +extra_b: Nat
+  for +week: Nat
+  for ha: {M.covers(due_a, 1n+extra_a, week) == True{} : Bool}
+  for hb: {M.covers(due_b, 1n+extra_b, week) == False{} : Bool}
+  {M.Pay.first_week(one_off(bonus, week, limit), [month_salary(first, due_a, 1n+extra_a), month_salary(second, due_b, 1n+extra_b), one_off(bonus, week, limit)])
+    == Nat.add(due_a, 1n+extra_a) : Nat}
+
 # 6(3) is about one source: another employer's salary moves nothing.
 law a_bonus_from_another_employer_is_not_moved:
   for +salary: Nat
@@ -311,6 +346,14 @@ law unlike_periods_reach_19p:
 
 law unlike_periods_do_not_reach_20p:
   {caught(19n, 1n, no_facts(), Nil{}, unlike_periods()) == 0n : Nat}
+
+# Where neither period divides into the other, the two are put over the smallest number both
+# divide: a tenth and a fourteenth are 12 seventieths, a 28th and a 35th are 9 over 140.
+law a_tenth_and_a_fourteenth_are_put_over_seventy:
+  {M.Amount.add(M.Amount{1n, 10n}, M.Amount{1n, 14n}) == M.Amount{12n, 70n} : M.Amount}
+
+law a_28th_and_a_35th_are_put_over_140:
+  {M.Amount.add(M.Amount{1n, 28n}, M.Amount{1n, 35n}) == M.Amount{9n, 140n} : M.Amount}
 
 # Back pay due beside the regular pay is added to it (the guide's reading, 15757).
 law arrears_are_added_to_the_regular_pay:

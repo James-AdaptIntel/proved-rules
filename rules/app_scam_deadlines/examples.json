@@ -217,6 +217,23 @@
    }
   },
   {
+   "name": "A request made on the day of the report and answered the next day",
+   "source": "Pay.UK, FPS reimbursement rules, Schedule 4, version 4.0, rules 4.5 and 4.8",
+   "working": "Reported Thursday 3 April 2025. Information is asked for that same day and received on Friday 4 April. The count begins the day after the report, and on the reading taken here a day is not counted only if the clock is stopped at the end of it. The clock was stopped at the end of 3 April, which is not a day of the count, and was running again by the end of 4 April. So no day is lost: the five business days are 4, 7, 8, 9 and 10 April, the same as with no request. On other reading (a) in the README, 4 April would not be counted and the time limit would be Friday 11 April.",
+   "information_requests": [
+    {
+     "requested_on": "2025-04-03",
+     "answered_on": "2025-04-04"
+    }
+   ],
+   "expect": {
+    "thirty_fifth_business_day": "2025-05-28",
+    "fifth_counted_day": "2025-04-10",
+    "time_limit": "2025-04-10",
+    "time_limit_is_the_fifth_counted_day": true
+   }
+  },
+  {
    "name": "Two requests open at once",
    "source": "Pay.UK, FPS reimbursement rules, Schedule 4, version 4.0, rule 4.9(i)",
    "working": "One request runs from 7 to 9 April and another from 8 to 15 April. The clock stays stopped until the last answer, on the 15th, so the answer is the same as for one request from the 7th to the 15th: Tuesday 22 April.",

@@ -90,16 +90,19 @@ day. The rule has no list of its own because the list changes from year to year.
 
 ## What is proved
 
-`bend PROOF.bend` checks 47 claims, written in [`LAWS.bend`](LAWS.bend). 27 hold for every
-date, every list of bank holidays and every set of requests. 18 are particular dates
-worked through, and 2 are fixed facts (Monday follows Sunday; nought is not a day found).
-The general ones, in plain words:
+`bend PROOF.bend` checks 52 claims, written in [`LAWS.bend`](LAWS.bend). 29 hold for every
+date, every list of bank holidays and every set of requests. 19 are particular dates
+worked through, and 4 are fixed facts (Monday follows Sunday; nought is not a day found; a
+year has 365 days and a leap year 366). The general ones, in plain words:
 
 ### The calendar
 
 - The day after any day of the calendar is itself a day of the calendar, and falls on the
   next day of the week.
 - Any number of days on from a date falls on the day of the week that many days on.
+- The model does not count through a whole year a day at a time: it moves the day of the
+  week on by one for a year of 365 days and by two for a leap year. That gives the same
+  day as counting on through every day of the year.
 
 ### Business days
 
@@ -112,8 +115,8 @@ The general ones, in plain words:
 - A day on which the clock is stopped does not count. With no request, every business day
   counts.
 - The day a request is sent is stopped, if the request is still waiting or is answered on
-  a later day. The day of the answer is not stopped. A request answered the same day stops
-  nothing.
+  a later day. The day of the answer is not stopped by it, and nor is any day after. A
+  request answered the same day stops nothing.
 - With several requests, the clock is stopped on a day whenever one of them stops it,
   wherever that one is in the list. A request that does not stop the day makes no
   difference, and with no request the clock is not stopped. So the clock is stopped on a
@@ -192,6 +195,14 @@ end of 2031, and the ends of February and of the year in every year to 2199.
    holiday, where another request already stops it, or where the 35th business day is the
    limit. The sources read do not choose between these. This is the reading a specialist most
    needs to look at.
+   One case shows what turns on it. A firm asks for information on the day of the report
+   and has the answer the next day. On the reading taken, that request stops no day at
+   all: the day of the report is not one of the five (reading 1), and by the end of the
+   next day the clock is running again. A claim reported on Thursday 3 April 2025 has
+   until Thursday 10 April, with that request or without it. On reading (a) the day of the
+   answer is not counted either, and the limit is Friday 11 April. A request made and
+   answered within two days either costs the victim a day or it does not, and a payments
+   specialist should say which.
 4. **The clock runs again only when nothing is outstanding.** Rule 4.8 says the five days
    continue "from such time as the Sending PSP has received all information requested",
    and rule 4.9(i) keeps the clock stopped while requests are open in parallel. So a day
@@ -304,8 +315,8 @@ Lean, the third prints the worked examples. After changing `MODEL.bend`, run `./
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 23 cases with the days counted out by hand. We found
-no worked example that counts days in the sources listed above, so all 23 are invented
+[`examples.json`](examples.json) has 24 cases with the days counted out by hand. We found
+no worked example that counts days in the sources listed above, so all 24 are invented
 claims. Their bank holidays are those of England and Wales, Scotland and Northern Ireland
 together, as GOV.UK listed them on 9 December 2026. A few:
 
@@ -317,7 +328,8 @@ together, as GOV.UK listed them on 9 December 2026. A few:
 | Reported Thursday 27 November 2025 (St Andrew's Day bank holiday in Scotland) | Friday 5 December 2025 | Thursday 22 January 2026 |
 | Reported Monday 22 December 2025 | Wednesday 31 December 2025 | Friday 13 February 2026 |
 | Reported 3 April 2025; information asked for on 7 April, received on 15 April | Tuesday 22 April 2025 | Wednesday 28 May 2025 |
-| The same request never answered | Wednesday 28 May 2025 | Wednesday 28 May 2025 |
+| Reported 3 April 2025; information asked for that day, received on 4 April | Thursday 10 April 2025 | Wednesday 28 May 2025 |
+| The request of 7 April never answered | Wednesday 28 May 2025 | Wednesday 28 May 2025 |
 | The same request answered on Friday 23 May | Wednesday 28 May 2025 | Wednesday 28 May 2025 |
 
 A receiving firm notified on Tuesday 22 April 2025 must pay by Tuesday 29 April 2025; one
@@ -329,13 +341,14 @@ notified on Monday 22 December 2025 by Wednesday 31 December 2025.
 python3 mutation_check.py
 ```
 
-Puts 33 deliberate mistakes into copies of the model (February given 28 days every year,
-every fourth year a leap year, Saturday a business day, bank holidays not looked at, the
+Puts 35 deliberate mistakes into copies of the model (February given 28 days every year,
+every fourth year a leap year, a leap year moving the day of the week on by one day,
+Saturday a business day, bank holidays not looked at, the
 day of the request counted, the day of the answer not counted, only the first request
 stopping the clock, the clock stopped on every day once any request is made, four
 business days for five, 34 for 35, the fifth counted day looked for past the 35th
 business day, the later of the two limits taken, the last day of a time limit counted as
-late, and so on). All 33 are refused by the proofs **and** change at least one worked
+late, and so on). All 35 are refused by the proofs **and** change at least one worked
 example. Refused means a proof as written no longer checks against the changed model, at
 a place the checker names. On its own that
 could mean only that a proof's wording stopped fitting, so each mistake in the list also
@@ -369,6 +382,6 @@ runner refuses what it should.
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 23 challenges: 19 changed, 4 held. To make one, see
+what came of it: 25 challenges: 21 changed, 4 held. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.

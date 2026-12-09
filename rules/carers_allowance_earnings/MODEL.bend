@@ -128,22 +128,23 @@ def covers(+first: Nat, weeks: Nat, +week: Nat) -> Bool:
   Bool.and(Nat.is_le(first, week), Nat.is_lt(week, Nat.add(first, weeks)))
 
 # The week after the regular payment's weeks, if this regular payment from `source` covers
-# `week`; otherwise `else_week`.
-def after_one(p: Pay, source: Nat, +week: Nat, else_week: Nat) -> Nat:
+# `week` and that is later than `so_far`; otherwise `so_far`.
+def after_one(p: Pay, source: Nat, +week: Nat, +so_far: Nat) -> Nat:
   match p:
     case Pay{+pence, +due, +next, from, kind, +period}:
       match kind:
         case Regular{}:
           Bool.pick(Nat, Bool.and(Nat.is_eq(from, source), covers(due, weeks_counted(period, pence, due, next), week)),
-            Nat.add(due, weeks_counted(period, pence, due, next)),
-            else_week)
+            Nat.max(Nat.add(due, weeks_counted(period, pence, due, next)), so_far),
+            so_far)
         case OneOff{}:
-          else_week
+          so_far
         case Arrears{}:
-          else_week
+          so_far
 
 # Where a one-off payment due in `week` starts to count: after the regular pay it would
-# overlap.
+# overlap. Where more than one regular payment from the source covers that week, after the
+# last of them to end. A regular payment that does not cover the week moves nothing.
 def after_regular(pays: +List<Pay>, +source: Nat, +week: Nat) -> Nat:
   match pays:
     case Nil{}:
@@ -237,6 +238,26 @@ def capped(entries: +List<Entry>, +taken: +List<Nat>) -> +List<Amount>:
 # Adding weekly amounts
 # ---------------------
 
+# A number that divides both `a` and `b`: the greatest, found by dividing and keeping the
+# remainder, a step at a time. If `steps` ran out it would answer 1, which divides
+# everything; 100 steps are more than any two numbers this module can hold need.
+def common(steps: Nat, +a: Nat, +b: Nat) -> Nat:
+  match steps:
+    case 0n:
+      1n
+    case 1n+fewer:
+      match b:
+        case 0n:
+          a
+        case 1n+less:
+          common(fewer, 1n+less, Nat.mod(a, 1n+less))
+
+# a/b + c/d over b * d / g, where g divides both b and d.
+def add_over(+g: Nat, a: Nat, +b: Nat, c: Nat, +d: Nat) -> Amount:
+  Amount{Nat.add(Nat.mul(a, Nat.div(d, g)), Nat.mul(c, Nat.div(b, g))), Nat.mul(b, Nat.div(d, g))}
+
+# Where one denominator divides the other, the larger is kept. Otherwise the sum is put
+# over the smallest number both divide, so that the figures stay as small as they can.
 def add_by(second_fits: Bool, first_fits: Bool, +a: Nat, +b: Nat, +c: Nat, +d: Nat) -> Amount:
   match second_fits first_fits:
     case True{} _:
@@ -244,7 +265,7 @@ def add_by(second_fits: Bool, first_fits: Bool, +a: Nat, +b: Nat, +c: Nat, +d: N
     case False{} True{}:
       Amount{Nat.add(Nat.mul(a, Nat.div(d, b)), c), d}
     case False{} False{}:
-      Amount{Nat.add(Nat.mul(a, d), Nat.mul(c, b)), Nat.mul(b, d)}
+      add_over(common(100n, b, d), a, b, c, d)
 
 def Amount.add(x: Amount, y: Amount) -> Amount:
   match x y:

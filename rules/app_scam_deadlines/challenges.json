@@ -229,6 +229,26 @@
       "outcome": "changed",
       "done": "A note in build.sh now says where the second check happens. The library's reader of rule.json was taught the most entries a list may have, with a test, and rule.json now gives the limits on both lists as well as stating them in words.",
       "record": "reviews/README.md"
+    },
+    {
+      "id": 24,
+      "date": "2026-12-09",
+      "from": "An outside review of all five rules, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "The day of the week is found by counting every day of every year since 2000, which is slow for late dates and could run out of stack",
+      "outcome": "changed",
+      "done": "Measured first: a claim reported in 2025 took 0.68 thousandths of a second and one reported in November 2199 took 4.8; the deepest ran in a stack of 130 KB where Node's own is 984 KB, so no date was near the limit. Taken in part: a year is now stepped over in one move, one day on for 365 days and two for a leap year, with a claim proved for every year that this is the same as counting each day of it, and two planted mistakes. Both claims now take about 0.1 thousandths of a second and the rule's tests 8 seconds where they took 31. Working the day out by remainders was not taken: it needs a further proof for no gain that could be measured.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 25,
+      "date": "2026-12-09",
+      "from": "An outside review of all five rules, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "A request for information made on the day of the report and answered the next day stops no day: the reading that decides this should be shown to a specialist",
+      "outcome": "changed",
+      "done": "Checked by running it: reported Thursday 3 April 2025, asked that day, answered 4 April, the limit is Thursday 10 April with the request or without it. The reading is kept. The case is now set out under reading 3 with the other reading's answer (Friday 11 April) and a sentence asking a payments specialist to say which is right; it is a worked example and a claim about that one case, and a new claim proved for every date says no day from the answer on is stopped.",
+      "record": "reviews/README.md"
     }
   ]
 }

@@ -567,11 +567,94 @@ def Laws.a_one_off_catches_its_spread_weeks(limit, pence, due, after):
       {==}, at_least_none(M.whole(pence, limit, limit)), spread_amount(limit, pence, due)),
     spread_is_over(limit, pence, M.whole(pence, limit, limit), Laws.spread_weeks_are_not_more_than_the_money(pence, limit)))
 
+# The later of a week and a week before it is the later one.
+law the_later_week_is_kept:
+  for +later: Nat
+  for +week: Nat
+  for h: {Nat.is_lt(week, later) == True{} : Bool}
+  {Nat.max(later, week) == later : Nat}
+
+def the_later_week_is_kept(later, week, h):
+  match later week:
+    case 0n 0n:
+      Empty.absurd({Nat.max(0n, 0n) == 0n : Nat}, N.Bool.false_is_not_true(h))
+    case 0n 1n+w:
+      Empty.absurd({Nat.max(0n, 1n+w) == 0n : Nat}, N.Bool.false_is_not_true(h))
+    case 1n+l 0n:
+      {==}
+    case 1n+l 1n+w:
+      Equal.cong(Nat, Nat, z => 1n+z, Nat.max(l, w), l, the_later_week_is_kept(l, w, h))
+
+# One salary and where a one-off has got to so far: if the salary's weeks cover the week
+# the one-off is due, the one-off starts no sooner than they end ...
+law a_salary_that_covers_the_week:
+  for +pence: Nat
+  for +due: Nat
+  for +extra: Nat
+  for +week: Nat
+  for +so_far: Nat
+  for h: {M.covers(due, 1n+extra, week) == True{} : Bool}
+  {M.after_one(Laws.month_salary(pence, due, 1n+extra), 0n, week, so_far) == Nat.max(Nat.add(due, 1n+extra), so_far) : Nat}
+
+def a_salary_that_covers_the_week(pence, due, extra, week, so_far, h):
+  %Equal.sym(Nat, Nat.max(1n, Nat.sub(Nat.add(due, 1n+extra), due)), 1n+extra, salary_weeks(due, extra)) :
+    {Bool.pick(Nat, M.covers(due, _, week), Nat.max(Nat.add(due, _), so_far), so_far) == Nat.max(Nat.add(due, 1n+extra), so_far) : Nat}
+  %Equal.sym(Bool, M.covers(due, 1n+extra, week), True{}, h) :
+    {Bool.pick(Nat, _, Nat.max(Nat.add(due, 1n+extra), so_far), so_far) == Nat.max(Nat.add(due, 1n+extra), so_far) : Nat}
+  {==}
+
+# ... and if they do not, it stays where it was.
+law a_salary_that_does_not_cover_the_week:
+  for +pence: Nat
+  for +due: Nat
+  for +extra: Nat
+  for +week: Nat
+  for +so_far: Nat
+  for h: {M.covers(due, 1n+extra, week) == False{} : Bool}
+  {M.after_one(Laws.month_salary(pence, due, 1n+extra), 0n, week, so_far) == so_far : Nat}
+
+def a_salary_that_does_not_cover_the_week(pence, due, extra, week, so_far, h):
+  %Equal.sym(Nat, Nat.max(1n, Nat.sub(Nat.add(due, 1n+extra), due)), 1n+extra, salary_weeks(due, extra)) :
+    {Bool.pick(Nat, M.covers(due, _, week), Nat.max(Nat.add(due, _), so_far), so_far) == so_far : Nat}
+  %Equal.sym(Bool, M.covers(due, 1n+extra, week), False{}, h) :
+    {Bool.pick(Nat, _, Nat.max(Nat.add(due, 1n+extra), so_far), so_far) == so_far : Nat}
+  {==}
+
+# The two halves of "covers" arrive as Booleans, the second with its defining equation.
+law covered_gives_the_end:
+  for +from_due: Bool
+  for +before_end: Bool
+  for +end: Nat
+  for +week: Nat
+  for e: {Nat.is_lt(week, end) == before_end : Bool}
+  for h: {Bool.and(from_due, before_end) == True{} : Bool}
+  {Bool.pick(Nat, Bool.and(from_due, before_end), Nat.max(end, week), week) == end : Nat}
+
+def covered_gives_the_end(from_due, before_end, end, week, e, h):
+  match from_due before_end:
+    case True{} True{}:
+      the_later_week_is_kept(end, week, e)
+    case True{} False{}:
+      Empty.absurd({week == end : Nat}, N.Bool.false_is_not_true(h))
+    case False{} _:
+      Empty.absurd({week == end : Nat}, N.Bool.false_is_not_true(h))
+
 def Laws.a_one_off_waits_for_the_salary_weeks_to_end(pence, bonus, limit, due, extra, week, h):
   %Equal.sym(Nat, Nat.max(1n, Nat.sub(Nat.add(due, 1n+extra), due)), 1n+extra, salary_weeks(due, extra)) :
-    {Bool.pick(Nat, M.covers(due, _, week), Nat.add(due, _), week) == Nat.add(due, 1n+extra) : Nat}
-  %Equal.sym(Bool, M.covers(due, 1n+extra, week), True{}, h) : {Bool.pick(Nat, _, Nat.add(due, 1n+extra), week) == Nat.add(due, 1n+extra) : Nat}
-  {==}
+    {Bool.pick(Nat, M.covers(due, _, week), Nat.max(Nat.add(due, _), week), week) == Nat.add(due, 1n+extra) : Nat}
+  covered_gives_the_end(Nat.is_le(due, week), Nat.is_lt(week, Nat.add(due, 1n+extra)), Nat.add(due, 1n+extra), week, {==}, h)
+
+def Laws.a_one_off_waits_for_the_last_of_two_salaries_to_end(first, second, bonus, limit, due_a, extra_a, due_b, extra_b, week, ha, hb):
+  %Equal.sym(Nat, M.after_one(Laws.month_salary(second, due_b, 1n+extra_b), 0n, week, week), Nat.add(due_b, 1n+extra_b),
+    Laws.a_one_off_waits_for_the_salary_weeks_to_end(second, bonus, limit, due_b, extra_b, week, hb)) :
+    {M.after_one(Laws.month_salary(first, due_a, 1n+extra_a), 0n, week, _) == Nat.max(Nat.add(due_a, 1n+extra_a), Nat.add(due_b, 1n+extra_b)) : Nat}
+  a_salary_that_covers_the_week(first, due_a, extra_a, week, Nat.add(due_b, 1n+extra_b), ha)
+
+def Laws.a_salary_that_does_not_cover_the_week_moves_nothing(first, second, bonus, limit, due_a, extra_a, due_b, extra_b, week, ha, hb):
+  %Equal.sym(Nat, M.after_one(Laws.month_salary(second, due_b, 1n+extra_b), 0n, week, week), week,
+    a_salary_that_does_not_cover_the_week(second, due_b, extra_b, week, week, hb)) :
+    {M.after_one(Laws.month_salary(first, due_a, 1n+extra_a), 0n, week, _) == Nat.add(due_a, 1n+extra_a) : Nat}
+  Laws.a_one_off_waits_for_the_salary_weeks_to_end(first, bonus, limit, due_a, extra_a, week, ha)
 
 # Regulation 8(2)
 # ---------------
@@ -816,6 +899,12 @@ def Laws.unlike_periods_reach_19p():
   {==}
 
 def Laws.unlike_periods_do_not_reach_20p():
+  {==}
+
+def Laws.a_tenth_and_a_fourteenth_are_put_over_seventy():
+  {==}
+
+def Laws.a_28th_and_a_35th_are_put_over_140():
   {==}
 
 def Laws.a_bonus_from_another_employer_is_not_moved(salary, bonus, limit, week, due, extra):

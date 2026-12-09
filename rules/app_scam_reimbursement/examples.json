@@ -2027,6 +2027,67 @@
    }
   },
   {
+   "name": "A final payment that is itself refused still sets the time limit",
+   "source": "Rule 3.11(6): \"the final FPS APP scam payment of the claim\"; rule 3.11(4)",
+   "working": "£1,000 to Firm A on 4 November 2024 and £500 to Firm B on 4 December 2025, reported on 4 February 2026. The second payment is the subject of a private civil dispute and is not reimbursable, but it is the final payment of the claim: the limit is 4 January 2027 and the claim is in time. So the first payment is reimbursable, although it was made fifteen months before the report. £1,000 of £1,500 claimed, no excess: £1,000 paid. A: 900 / 2 = £450. B was sent no reimbursable payment and owes nothing. Counting from the final reimbursable payment instead, the limit would have been 4 December 2025 and nothing would be reimbursable.",
+   "reported_on": "2026-02-04",
+   "payments": [
+    {
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A",
+     "made_on": "2024-11-04"
+    },
+    {
+     "amount_pence": 50000,
+     "receiving_firm": "Firm B",
+     "made_on": "2025-12-04",
+     "private_civil_dispute": true
+    }
+   ],
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     },
+     {
+      "reimbursable": false,
+      "grounds_for_refusal": [
+       "private_civil_dispute"
+      ]
+     }
+    ],
+    "claimed_pence": 150000,
+    "not_reimbursable_pence": 50000,
+    "reimbursable_pence": 100000,
+    "required_reimbursement_pence": 100000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 45000
+     },
+     {
+      "receiving_firm": "Firm B",
+      "reimbursable_sent_pence": 0,
+      "owes_pence": 0
+     }
+    ],
+    "receiving_firms_owe_total_pence": 45000,
+    "sending_firm_bears_pence": 55000
+   }
+  },
+  {
    "name": "Gross negligence on both payments, vulnerable at the second only, no material impact",
    "source": "Rule 3.6; rule 3.11(1): \"or the Victim was a Vulnerable Consumer at the time when the APP scam payment was authorised\"; rule 4.15(iii); the reading on the three vulnerability facts in README.md",
    "working": "The exception is not lifted from the claim (no payment was made while vulnerable with a material impact), so the first payment is refused. The second is not refused, because the victim was vulnerable when it was authorised. The excess is not barred (vulnerability did not affect the victim's ability), so the £100 excess is taken: 1,000 - 100 = £900 paid. Shared £900; the one firm owes £450.",

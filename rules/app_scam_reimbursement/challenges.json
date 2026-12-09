@@ -471,6 +471,16 @@
       "outcome": "changed",
       "done": "The library's reader of rule.json now knows the most entries a list may have, with a test, and rule.json gives the limit of 1,000 payments in the input shape as well as in words.",
       "record": "reviews/README.md"
+    },
+    {
+      "id": 48,
+      "date": "2026-12-09",
+      "from": "An outside review of all five rules, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "The 13 months are counted from the latest payment listed even where that payment is itself refused, so an excluded payment can bring an earlier one within time",
+      "outcome": "changed",
+      "done": "The reading is kept, and was already stated. Read again against the words quoted on the page: rules 3.8 and 3.11(6) say the final FPS APP scam payment of the claim, rule 3.11 calls a payment an FPS APP scam payment before it applies any test, and rule 4.15 says Reimbursable where it means those that passed. The reviewer's case is now a worked example (£1,000 in November 2024, a refused £500 in December 2025, reported February 2026: the £1,000 is reimbursable), and the reading says what turns on it, gives the other reading's answer and asks for a specialist to look at it.",
+      "record": "reviews/README.md"
     }
   ]
 }

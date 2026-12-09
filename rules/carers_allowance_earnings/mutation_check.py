@@ -71,6 +71,16 @@ MUTANTS: list[tuple[str, str, str]] = [
     # which weeks, and what adds to what
     ("a bonus shares weeks with the salary", "after_regular(pays, source, due)", "due"),
     (
+        "a bonus waits only for the first listed of two salaries to end",
+        "            Nat.max(Nat.add(due, weeks_counted(period, pence, due, next)), so_far),",
+        "            Nat.add(due, weeks_counted(period, pence, due, next)),",
+    ),
+    (
+        "a bonus moved past a salary that does not cover its week",
+        "Bool.and(Nat.is_eq(from, source), covers(due, weeks_counted(period, pence, due, next), week))",
+        "Nat.is_eq(from, source)",
+    ),
+    (
         "a bonus waits for another employer's salary",
         "Nat.is_eq(from, source)",
         "Nat.is_le(0n, Nat.add(from, source))",
@@ -93,8 +103,13 @@ MUTANTS: list[tuple[str, str, str]] = [
     ("only one of two employers counted", "Amount.add(a, total(b <> rest))", "a"),
     (
         "unlike fractions added wrongly",
-        "Amount{Nat.add(Nat.mul(a, d), Nat.mul(c, b)), Nat.mul(b, d)}",
-        "Amount{Nat.add(a, c), Nat.mul(b, d)}",
+        "Amount{Nat.add(Nat.mul(a, Nat.div(d, g)), Nat.mul(c, Nat.div(b, g))), Nat.mul(b, Nat.div(d, g))}",
+        "Amount{Nat.add(a, c), Nat.mul(b, Nat.div(d, g))}",
+    ),
+    (
+        "the number dividing both periods found by dividing, not by the remainder",
+        "common(fewer, 1n+less, Nat.mod(a, 1n+less))",
+        "common(fewer, 1n+less, Nat.div(a, 1n+less))",
     ),
     # averaging
     (

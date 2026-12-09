@@ -145,8 +145,9 @@ takes it that nothing was recovered.
 
 **Proved** means checked by machine for **every** claim the statement allows: any number
 of payments, any dates, amounts, firms and findings, any maximum and any excess. It is not
-tested on samples. There are 157 claims in [`LAWS.bend`](LAWS.bend): 115 general ones, set
-out below, and 42 about one particular claim each, which say so. A proof shows that the
+tested on samples. There are 157 claims in [`LAWS.bend`](LAWS.bend): 114 that hold for
+every case, set out below, and 43 about a single case each (42 about one particular claim,
+which say so, and one about a linked claim with no excess entered). A proof shows that the
 program does what the statement says. It does not show that the reading of the rules is
 right.
 
@@ -340,7 +341,15 @@ is exact for these claims), and real dates:
   of 13 months of the FPS APP scam payment(s) being made", which could be read as a limit
   for each payment; rules 3.8 and 3.11(6) are the ones that say what need not be
   reimbursed, and they speak of the final payment. Another reading would count from the
-  final reimbursable payment.
+  final reimbursable payment. The two part where the final payment is itself refused:
+  £1,000 sent in November 2024 and £500 in December 2025 that is the subject of a private
+  civil dispute, reported in February 2026. Here the December payment is refused but
+  still sets the limit, so the November payment is reimbursable fifteen months after it
+  was made; on the other reading the claim would be late and nothing would be. Rule 3.11
+  calls a payment an FPS APP scam payment before it applies any of its tests, and rule
+  4.15 says "all Reimbursable FPS APP scam payments" where it means those that passed
+  them, which is why the reading here is kept. A specialist should look at this
+  consequence. The case is among the worked examples.
 - **Thirteen months are calendar months, to the day with the same number, or the end of
   the month where it has no such day.** A last payment on 30 January 2025 can be reported
   up to 28 February 2026; one on 31 December 2024, up to 31 January 2026. The texts do not
@@ -620,7 +629,7 @@ Lean, the third prints the worked examples. After changing `MODEL.bend`, run `./
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 70 cases with the working written out by hand: the
+[`examples.json`](examples.json) has 71 cases with the working written out by hand: the
 regulator's table, the boundaries, each ground for refusal, the calendar, the three
 vulnerability facts, the firm's own figures, linked claims, money recovered and each
 reading above. The first three are the three rows of the regulator's Table 5. One more
@@ -705,6 +714,6 @@ linked claims worked through one after another, and checks the refusals.
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 47 challenges: 44 changed, 3 held. To make one, see
+what came of it: 48 challenges: 45 changed, 3 held. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.

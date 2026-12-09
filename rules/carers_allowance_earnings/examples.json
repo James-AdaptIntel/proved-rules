@@ -525,6 +525,89 @@
    }
   },
   {
+   "name": "A £400 one-off due in the week the limit rises from £196 to £204",
+   "source": "1996 reg 6(2)(b); 1976 reg 8(1)",
+   "working": "Spread by the new £204: 400 / 204.01 is one week, and £400 is over £204.",
+   "weeks": 6,
+   "pays": [
+    {
+     "pence": 40000,
+     "due": 3,
+     "period": "none",
+     "kind": "one_off"
+    }
+   ],
+   "limit_pence": 19600,
+   "limit_changes": [
+    {
+     "from_week": 3,
+     "limit_pence": 20400
+    }
+   ],
+   "expect": {
+    "caught_weeks": [
+     4
+    ],
+    "allowance_lost_pence": 8645,
+    "averaging_used": false
+   }
+  },
+  {
+   "name": "The same one-off with the rise entered a week later: it is spread by the old £196",
+   "source": "1996 reg 6(2)(b); 1976 reg 8(1)",
+   "working": "400 / 196.01 is two weeks of £200 each, and neither is over £204: moving the week of the rise moved the spread too.",
+   "weeks": 6,
+   "pays": [
+    {
+     "pence": 40000,
+     "due": 3,
+     "period": "none",
+     "kind": "one_off"
+    }
+   ],
+   "limit_pence": 19600,
+   "limit_changes": [
+    {
+     "from_week": 4,
+     "limit_pence": 20400
+    }
+   ],
+   "expect": {
+    "caught_weeks": [],
+    "allowance_lost_pence": 0,
+    "averaging_used": false
+   }
+  },
+  {
+   "name": "The same again with the spread held at £204",
+   "source": "1996 reg 6(2)(b); 1976 reg 8(1)",
+   "working": "spread_limit_pence keeps the one week of £400, whichever week the rise is entered in.",
+   "weeks": 6,
+   "pays": [
+    {
+     "pence": 40000,
+     "due": 3,
+     "period": "none",
+     "kind": "one_off",
+     "spread_limit_pence": 20400
+    }
+   ],
+   "limit_pence": 19600,
+   "limit_changes": [
+    {
+     "from_week": 4,
+     "limit_pence": 20400
+    }
+   ],
+   "expect": {
+    "caught_weeks": [
+     4
+    ],
+    "allowance_lost_pence": 8645,
+    "averaging_used": false
+   }
+  },
+  {
    "name": "4-4-5, £190 a week, read as pay for 28 and 35 days",
    "source": "Independent review, para 3.5.12; 1996 reg 8(1)(b)(iv)",
    "working": "760 x 7 / 28 = 950 x 7 / 35 = £190.",
@@ -1493,6 +1576,46 @@
     ],
     "allowance_lost_pence": 17290,
     "averaging_used": false
+   }
+  },
+  {
+   "name": "Months of £866.67, £866.68 and £866.67: a fraction of a penny is a change",
+   "source": "1996 reg 8(3); reg 5",
+   "working": "£200.00 a week and a fraction in each month (866.67 x 12 / 52 = 200.0008, 866.68 gives 200.0031). Compared exactly, the figure changes twice, so averaging is open. The average is under £204.",
+   "weeks": 13,
+   "pays": [
+    {
+     "pence": 86667,
+     "due": 0,
+     "next": 4,
+     "period": "month"
+    },
+    {
+     "pence": 86668,
+     "due": 4,
+     "next": 8,
+     "period": "month"
+    },
+    {
+     "pence": 86667,
+     "due": 8,
+     "next": 13,
+     "period": "month"
+    }
+   ],
+   "averaging": [
+    {
+     "rule": "other",
+     "from_week": 0,
+     "weeks": 13,
+     "apply_from_week": 0,
+     "apply_weeks": 13
+    }
+   ],
+   "expect": {
+    "caught_weeks": [],
+    "allowance_lost_pence": 0,
+    "averaging_used": true
    }
   },
   {
@@ -2940,6 +3063,41 @@
    }
   },
   {
+   "name": "A £300 bonus due while two payments from one employer both cover the week",
+   "source": "1996 reg 6(2)(b), 6(3)",
+   "working": "The first payment's weeks end with week 4 and the second's with week 7. The bonus starts in week 8, after both: £300 in that week.",
+   "weeks": 12,
+   "pays": [
+    {
+     "pence": 50000,
+     "due": 0,
+     "next": 5,
+     "period": "days",
+     "days": 35
+    },
+    {
+     "pence": 60000,
+     "due": 2,
+     "next": 8,
+     "period": "days",
+     "days": 42
+    },
+    {
+     "pence": 30000,
+     "due": 3,
+     "period": "none",
+     "kind": "one_off"
+    }
+   ],
+   "expect": {
+    "caught_weeks": [
+     9
+    ],
+    "allowance_lost_pence": 8645,
+    "averaging_used": false
+   }
+  },
+  {
    "name": "Arrears due beside the weekly pay are added to it",
    "source": "1996 reg 8(2); guide 15757",
    "working": "£150 + £60 = £210.",
@@ -3625,6 +3783,170 @@
    "expect": {
     "caught_weeks": [],
     "allowance_lost_pence": 0,
+    "averaging_used": true
+   }
+  },
+  {
+   "name": "£716.04 a month beside a second job paid for runs of 10, 14, 9 and 11 days, averaged over 13 weeks",
+   "source": "1996 reg 8(1)(b)(i), (iv), 8(3)(b)",
+   "working": "The month is £165.24 a week for 13 weeks; each run is £63 a week for two weeks. (13 x 165.24 + 8 x 63) / 13 = £204.0092: the fraction of a penny is dropped.",
+   "weeks": 13,
+   "pays": [
+    {
+     "pence": 71604,
+     "due": 0,
+     "next": 4,
+     "period": "month"
+    },
+    {
+     "pence": 71604,
+     "due": 4,
+     "next": 8,
+     "period": "month"
+    },
+    {
+     "pence": 71604,
+     "due": 8,
+     "next": 13,
+     "period": "month"
+    },
+    {
+     "pence": 9000,
+     "due": 0,
+     "next": 2,
+     "source": 1,
+     "period": "days",
+     "days": 10
+    },
+    {
+     "pence": 12600,
+     "due": 2,
+     "next": 4,
+     "source": 1,
+     "period": "days",
+     "days": 14
+    },
+    {
+     "pence": 8100,
+     "due": 4,
+     "next": 6,
+     "source": 1,
+     "period": "days",
+     "days": 9
+    },
+    {
+     "pence": 9900,
+     "due": 6,
+     "next": 8,
+     "source": 1,
+     "period": "days",
+     "days": 11
+    }
+   ],
+   "facts": {
+    "not_every_week": true
+   },
+   "averaging": [
+    {
+     "rule": "other",
+     "from_week": 0,
+     "weeks": 13,
+     "apply_from_week": 0,
+     "apply_weeks": 13
+    }
+   ],
+   "expect": {
+    "caught_weeks": [],
+    "allowance_lost_pence": 0,
+    "averaging_used": true
+   }
+  },
+  {
+   "name": "The same at £716.05 a month",
+   "source": "1996 reg 8(1)(b)(i), (iv), 8(3)(b)",
+   "working": "(3 x 716.05 + 504) / 13 = £204.0115, over in every week.",
+   "weeks": 13,
+   "pays": [
+    {
+     "pence": 71605,
+     "due": 0,
+     "next": 4,
+     "period": "month"
+    },
+    {
+     "pence": 71605,
+     "due": 4,
+     "next": 8,
+     "period": "month"
+    },
+    {
+     "pence": 71605,
+     "due": 8,
+     "next": 13,
+     "period": "month"
+    },
+    {
+     "pence": 9000,
+     "due": 0,
+     "next": 2,
+     "source": 1,
+     "period": "days",
+     "days": 10
+    },
+    {
+     "pence": 12600,
+     "due": 2,
+     "next": 4,
+     "source": 1,
+     "period": "days",
+     "days": 14
+    },
+    {
+     "pence": 8100,
+     "due": 4,
+     "next": 6,
+     "source": 1,
+     "period": "days",
+     "days": 9
+    },
+    {
+     "pence": 9900,
+     "due": 6,
+     "next": 8,
+     "source": 1,
+     "period": "days",
+     "days": 11
+    }
+   ],
+   "facts": {
+    "not_every_week": true
+   },
+   "averaging": [
+    {
+     "rule": "other",
+     "from_week": 0,
+     "weeks": 13,
+     "apply_from_week": 0,
+     "apply_weeks": 13
+    }
+   ],
+   "expect": {
+    "caught_weeks": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13
+    ],
+    "allowance_lost_pence": 112385,
     "averaging_used": true
    }
   }

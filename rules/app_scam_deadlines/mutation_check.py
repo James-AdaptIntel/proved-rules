@@ -53,6 +53,18 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "the_first_day_of_2000_was_a_saturday",
     ),
     (
+        "a leap year moving the day of the week on by one day",
+        "    case True{}:\n      2n\n    case False{}:\n      1n",
+        "    case True{}:\n      1n\n    case False{}:\n      1n",
+        "a_year_on_is_every_day_of_it_counted",
+    ),
+    (
+        "a year of 365 days moving the day of the week on by two days",
+        "    case True{}:\n      2n\n    case False{}:\n      1n",
+        "    case True{}:\n      2n\n    case False{}:\n      2n",
+        "a_year_on_is_every_day_of_it_counted",
+    ),
+    (
         "January given 30 days",
         "    case 0n:\n      31n\n    case 1n+a:",
         "    case 0n:\n      30n\n    case 1n+a:",

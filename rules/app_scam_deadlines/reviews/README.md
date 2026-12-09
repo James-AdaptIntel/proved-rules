@@ -105,3 +105,37 @@ new claims, with those already there, give both directions of "exactly when"; ag
 each of the five new or renamed planted mistakes makes its claim false; and found the
 counts on the page right. The list limits in `rule.json` (code audit, finding 10) were
 added after this pass, so it saw them in words only.
+
+## The review of all five rules: what was done with each finding
+
+An outside review that went through all five rules was passed on by James on 9 December
+2026. It is kept as it was received in
+[`reviews/all-rules/review.md`](../../../reviews/all-rules/review.md) at the top of the
+repository. This project did not send for it, so there is no prompt and no cost to record,
+and which model wrote it is not recorded. Two of its findings are about this rule. Each was
+checked by running the code before anything was changed, and each is an entry in
+[`challenges.json`](../challenges.json). The numbers in brackets are the review's own.
+
+1. **The day of the week is found by counting every day of every year since 2000 (2.1).**
+   Right as to how it worked. The reviewer said this was slow for late dates and might run
+   out of stack, so both were measured first. A claim reported in April 2025 took 0.68
+   thousandths of a second and one reported in November 2199 took 4.8. The deepest claim
+   ran in a stack of 130 KB, where Node's own is 984 KB, so no date the rule accepts was
+   near the limit. Taken in part. A year is now stepped over in one move, one day on for a
+   year of 365 days and two for a leap year, and a new claim, proved for every year, says
+   that this gives the same day as counting on through each day of the year. Both claims
+   now take about 0.1 thousandths of a second, and the rule's own tests take 8 seconds
+   where they took 31. Two planted mistakes were added. The other half of the suggestion,
+   finding the day by remainders, was not taken: it needs a further proof that the day
+   stays between 0 and 6, for no gain that could be measured.
+2. **A request made on the day of the report and answered the next day (2.2).** The
+   reviewer asked for the case to be shown to a specialist, not changed. Checked by
+   running it: for a claim reported on Thursday 3 April 2025, with information asked for
+   that day and received on 4 April, the limit is Thursday 10 April, with the request or
+   without it. Taken. The case is set out under reading 3 with the answer the other
+   reading gives (Friday 11 April) and a sentence asking a payments specialist to say
+   which is right. It is now a worked example and a claim about that one case, and a new
+   claim proved for every date says that no day from the answer on is stopped.
+
+The rule now has 52 claims (29 that hold in every case and 23 about a single case), 24
+worked examples and 35 planted mistakes.

@@ -50,3 +50,47 @@ The second review, below, went back over all eight findings from this one.
 10. **Safeguards for a public calculator.** Not a matter for the model. They were carried
     into the design of the calculator page.
 11. **Rounding in two working notes.** Taken.
+
+## The review of all five rules: what was done with each finding
+
+An outside review that went through all five rules was passed on by James on 9 December
+2026. It is kept as it was received in
+[`reviews/all-rules/review.md`](../../../reviews/all-rules/review.md) at the top of the
+repository. This project did not send for it, so there is no prompt and no cost to record,
+and which model wrote it is not recorded. Four of its findings are about this rule. Each
+was checked by running the code before anything was changed, and each is an entry in
+[`challenges.json`](../challenges.json). The numbers in brackets are the review's own.
+
+1. **Adding weekly amounts can outgrow the numbers JavaScript holds (3.1).** Right, and a
+   realistic case was found before anything was changed: a monthly salary beside a second
+   job paid for runs of 10, 14, 9 and 11 days, averaged over 13 weeks, was refused as too
+   large to work out exactly. Simpler mixes (a month, two runs and a one-off over five
+   weeks; a 4-4-5 pattern beside a monthly job) were answered. Taken. Where neither period
+   divides into the other, the sum is now put over the smallest number both divide, and
+   the case is answered: at £716.04 a month no week is lost, and at £716.05 all 13 are.
+   Both are worked examples. Two claims about single sums and two planted mistakes were
+   added, and the test against Python's exact fractions now covers periods that share a
+   divisor and checks the number the model finds to divide both. The refusal stays for
+   figures that are still too large. That the adding is exact remains tested, not proved.
+2. **Two regular payments from one employer that both cover the week a one-off is due in
+   (3.2).** Right. Payments covering weeks 0 to 4 and 2 to 7 with a £300 bonus due in week
+   3 put the bonus in week 5, beside the second payment. Taken. The bonus now starts after
+   the last of the covering payments to end, in week 8. Two claims proved for every case
+   were added (it waits for the later of two; a regular payment that does not cover the
+   week moves nothing), with a worked example, two planted mistakes and a sentence under
+   "Overlaps". A one-off is still not moved a second time, and the runner's two refusals
+   work as before.
+3. **The test for averaging compares exact figures, before rounding (3.3).** True: months
+   of £866.67, £866.68 and £866.67 all come to £200.00 a week and a fraction, and count as
+   two changes. Kept as it is. Regulation 5 rounds whichever way helps the claimant, and
+   which way that is cannot be known before the average is taken. The gateway reading now
+   says this and names the other reading, and the case is a worked example.
+4. **Moving the week of a limit change also moves the limit a one-off is spread by
+   (3.4).** Right. A £400 one-off due in the week the limit rises from £196 to £204 is one
+   week of £400 with the rise entered in that week, and two weeks of £200 with it entered
+   a week later. No new input was added, because `spread_limit_pence` already holds the
+   spread still. The reading now says so, and three worked examples show the rise entered
+   in each week and the spread held.
+
+The rule now has 58 claims (42 that hold in every case and 16 about a single case), 78
+worked examples and 34 planted mistakes.

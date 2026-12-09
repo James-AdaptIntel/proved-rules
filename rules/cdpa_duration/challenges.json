@@ -121,6 +121,16 @@
       "outcome": "changed",
       "done": "Noted on the page; `mutation_check.py` added.",
       "record": "reviews/README.md"
+    },
+    {
+      "id": 13,
+      "date": "2026-12-09",
+      "from": "An outside review of all five rules, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "A foreign joint work with one author living and a co-author already recorded as dead is given no date, though the UK term cannot end before 70 years after that death and the home date may be earlier",
+      "outcome": "open",
+      "done": "Reproduced: made 1990, home protection to 2080, one author living, a co-author who died in 2025. The UK term cannot end before 2095, so 2080 could be given; the model says no date yet. Not changed yet. Raising the floor to the latest recorded death was tried in a copy and gives 2080, but laws 2 and 5 as written then fail, because they count no date yet as longer than any date. Changing it means restating those two laws, which is for the authors to decide. Until then the case is a worked example with today's answer and reading choice 7 says what is not answered and why.",
+      "record": "reviews/README.md"
     }
   ]
 }

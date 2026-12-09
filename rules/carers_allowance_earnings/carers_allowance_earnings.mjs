@@ -268,7 +268,7 @@ function $covers(_first_0, _weeks_0, _week_0) {
   return $Bool_and($$Nat_is_le(_first_0, _week_0), (_week_0 < _x_0));
 }
 
-function $after_one(_p_0, _source_0, _week_0, _else_week_0) {
+function $after_one(_p_0, _source_0, _week_0, _so_far_0) {
   const _pence_0 = _p_0["pence"];
   const _due_0 = _p_0["due"];
   const _next_0 = _p_0["next"];
@@ -277,11 +277,12 @@ function $after_one(_p_0, _source_0, _week_0, _else_week_0) {
   if (_t_0.$ === "Regular") {
     const _period_0 = _p_0["period"];
     const _x_0 = $$weeks_counted(_period_0, _pence_0, _due_0, _next_0);
-    return $Bool_pick($$Bool_and($$Nat_is_eq(_from_0, _source_0), $$covers(_due_0, $$weeks_counted(_period_0, _pence_0, _due_0, _next_0), _week_0)), nat_chk(_due_0 + _x_0), _else_week_0);
+    const _x_1 = nat_chk(_due_0 + _x_0);
+    return $Bool_pick($$Bool_and($$Nat_is_eq(_from_0, _source_0), $$covers(_due_0, $$weeks_counted(_period_0, _pence_0, _due_0, _next_0), _week_0)), (_x_1 > _so_far_0 ? _x_1 : _so_far_0), _so_far_0);
   } else if (_t_0.$ === "OneOff") {
-    return _else_week_0;
+    return _so_far_0;
   } else {
-    return _else_week_0;
+    return _so_far_0;
   }
 }
 
@@ -410,6 +411,38 @@ function $capped(_entries_0, _taken_0) {
   }
 }
 
+function $common($0, $1, $2) {
+  for (;;) {
+    {
+      const _steps_0 = $0;
+      const _a_0 = $1;
+      const _b_0 = $2;
+      if (_steps_0 == 0) {
+        return 1;
+      } else {
+        const _fewer_0 = (_steps_0 - 1);
+        if (_b_0 == 0) {
+          return _a_0;
+        } else {
+          $0 = _fewer_0;
+          $1 = _b_0;
+          $2 = $$Nat_mod(_a_0, _b_0);
+          continue;
+        }
+      }
+    }
+  }
+}
+
+function $add_over(_g_0, _a_0, _b_0, _c_0, _d_0) {
+  const _x_0 = $$Nat_div(_d_0, _g_0);
+  const _x_1 = $$Nat_div(_b_0, _g_0);
+  const _x_2 = nat_chk(_a_0 * _x_0);
+  const _x_3 = nat_chk(_c_0 * _x_1);
+  const _x_4 = $$Nat_div(_d_0, _g_0);
+  return {$: "Amount", "num": nat_chk(_x_2 + _x_3), "den": nat_chk(_b_0 * _x_4)};
+}
+
 function $add_by(_second_fits_0, _first_fits_0, _a_0, _b_0, _c_0, _d_0) {
   if (_second_fits_0) {
     const _x_0 = $$Nat_div(_b_0, _d_0);
@@ -421,9 +454,7 @@ function $add_by(_second_fits_0, _first_fits_0, _a_0, _b_0, _c_0, _d_0) {
       const _x_3 = nat_chk(_a_0 * _x_2);
       return {$: "Amount", "num": nat_chk(_x_3 + _c_0), "den": _d_0};
     } else {
-      const _x_4 = nat_chk(_a_0 * _d_0);
-      const _x_5 = nat_chk(_c_0 * _b_0);
-      return {$: "Amount", "num": nat_chk(_x_4 + _x_5), "den": nat_chk(_b_0 * _d_0)};
+      return $add_over($$common(100, _b_0, _d_0), _a_0, _b_0, _c_0, _d_0);
     }
   }
 }
@@ -766,12 +797,12 @@ function $List_append(_xs_0, _ys_0) {
   }
 }
 
-function $Nat_div(_a_0, _b_0) {
-  return $Pair_fst(nat_divmod(_a_0, _b_0));
-}
-
 function $Nat_mod(_a_0, _b_0) {
   return $Pair_snd(nat_divmod(_a_0, _b_0));
+}
+
+function $Nat_div(_a_0, _b_0) {
+  return $Pair_fst(nat_divmod(_a_0, _b_0));
 }
 
 function $List_length(_xs_0) {
@@ -807,14 +838,14 @@ function $Cmp_is_eq(_c_0) {
   }
 }
 
-function $Pair_fst(_p_0) {
-  const _a_0 = _p_0["fst"];
-  return _a_0;
-}
-
 function $Pair_snd(_p_0) {
   const _b_0 = _p_0["snd"];
   return _b_0;
+}
+
+function $Pair_fst(_p_0) {
+  const _a_0 = _p_0["fst"];
+  return _a_0;
 }
 
 const $$whole = $whole;
@@ -833,8 +864,9 @@ const $$Pay_entry = $Pay_entry;
 const $$blank = $blank;
 const $$listed = $listed;
 const $$capped = $capped;
-const $$Nat_div = $Nat_div;
 const $$Nat_mod = $Nat_mod;
+const $$Nat_div = $Nat_div;
+const $$common = $common;
 const $$total = $total;
 const $$week_amount = $week_amount;
 const $$week_amounts = $week_amounts;
@@ -878,6 +910,8 @@ const $$Week_allowance = $Week_allowance;export default {
   "listed": run_lib((a0,a1) => run_loop($listed(nat_in(a0),a1)), 2),
   "keep": run_lib((a0,a1,a2) => run_loop($keep(a0,a1,a2)), 3),
   "capped": run_lib((a0,a1) => run_loop($capped(a0,a1)), 2),
+  "common": run_lib((a0,a1,a2) => run_loop($common(nat_in(a0),nat_in(a1),nat_in(a2))), 3),
+  "add_over": run_lib((a0,a1,a2,a3,a4) => run_loop($add_over(nat_in(a0),nat_in(a1),nat_in(a2),nat_in(a3),nat_in(a4))), 5),
   "add_by": run_lib((a0,a1,a2,a3,a4,a5) => run_loop($add_by(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4),nat_in(a5))), 6),
   "Amount.add": run_lib((a0,a1) => run_loop($Amount_add(a0,a1)), 2),
   "total": run_lib((a0) => run_loop($total(a0)), 1),

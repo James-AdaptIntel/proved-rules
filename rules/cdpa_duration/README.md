@@ -182,7 +182,15 @@ These are choices, and each could be made differently.
    whatever happens, and the model gives it; a later home date gets "no date yet". That
    floor is deliberately simple. A co-author already recorded as dying later, or the fact
    that an author is alive today, would put it later, so the model can say "no date yet"
-   where a date could be worked out. It has no notion of today.
+   where a date could be worked out. It has no notion of today. One such case is among
+   the worked examples: a foreign joint work made in 1990, protected at home until 2080,
+   with one author living and a co-author who died in 2025. The UK term cannot end before
+   2095, so 2080 is the shorter of the two whatever happens, and the model still says no
+   date yet. Taking the floor from the latest recorded death would answer it. It has not
+   been done because laws 2 and 5, as they are written, would then fail: they count "no
+   date yet" as longer than any date, so a co-author's recorded death that turns it into
+   a date looks to them like a shorter term. How those two laws should read is an open
+   challenge.
 8. **"None of the authors"** in (8)(c) includes authors whose identity is not known. That is
    why law 5 needs its second condition: a UK co-author who died long ago does not move the
    date by dying, but does switch off the foreign limit. The first condition is needed
@@ -267,7 +275,7 @@ laws passes.
 | File | What | Lines |
 |---|---|---|
 | `MODEL.bend` | The rule. Start here. | 230 |
-| `LAWS.bend` | The 18 laws as 26 open claims. The human's file: proofs never change a claim. | 317 |
+| `LAWS.bend` | The 18 laws as 26 open claims: 22 hold for every case and 4 are about a single case. The human's file: proofs never change a claim. | 317 |
 | `PROOF.bend`, `NAT.bend` | The proofs and the arithmetic they need. No `@unsafe`. | 1128 |
 | `cdpa_duration.mjs`, `.sha256`, `build.sh` | The JavaScript module built from `MODEL.bend`, its pinned hashes, and the rebuild command. | |
 | `run_model.mjs`, `examples.json`, `test_model.py` | Runner, worked examples, and the test that runs them. | |
@@ -280,12 +288,13 @@ Built with bend 2.0.40, Lean 4.34.0 and Node 26.
 A second model, from a different maker, read the model, the laws and this page against the
 statute. Its twelve findings, and what was done with each, are in
 [`reviews/`](reviews/). The first is why a foreign work with
-a living author can now get a date (reading choice 7).
+a living author can now get a date (reading choice 7). A later review of all five rules
+raised one more, which is still open; it is recorded there too.
 
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 12 so far, of which 12 led to a change and 0 left the rule as
-it was. To make one, see
+what came of it: 13 so far, of which 12 led to a change, 0 left the rule as it was and 1
+is still open. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.
