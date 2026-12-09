@@ -104,9 +104,21 @@
       "expires_end_of": 2070
     },
     {
-      "name": "Foreign joint work, one author living and one who died 2025, home date 2080: no date yet, though ours cannot end before 2095",
+      "name": "Foreign joint work, one author living and one who died 2025, home date 2080: ours cannot end before 2095, so the home date",
       "work": {"computer_generated": false, "made": 1990, "available": null, "uk_origin": false, "origin_term": 2080},
       "authors": [{"known_from": 1990, "died": null, "uk_national": false}, {"known_from": 1990, "died": 2025, "uk_national": false}],
+      "expires_end_of": 2080
+    },
+    {
+      "name": "The same work, the co-author died 2000: ours could end as early as 2070, so no date yet",
+      "work": {"computer_generated": false, "made": 1990, "available": null, "uk_origin": false, "origin_term": 2080},
+      "authors": [{"known_from": 1990, "died": null, "uk_national": false}, {"known_from": 1990, "died": 2000, "uk_national": false}],
+      "expires_end_of": null
+    },
+    {
+      "name": "The same work, the co-author who died 2025 never identified: that death is not counted, so no date yet",
+      "work": {"computer_generated": false, "made": 1990, "available": null, "uk_origin": false, "origin_term": 2080},
+      "authors": [{"known_from": 1990, "died": null, "uk_national": false}, {"known_from": null, "died": 2025, "uk_national": false}],
       "expires_end_of": null
     },
     {

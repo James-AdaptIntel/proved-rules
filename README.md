@@ -35,7 +35,7 @@ is what this library is for.
 
 | Rule | Area | Where the rule is written | What is there | Challenged | Status |
 |---|---|---|---|---|---|
-| [How long copyright lasts](rules/cdpa_duration/) | Copyright | Section 12 of the Copyright, Designs and Patents Act 1988 | 18 laws (26 formal claims: 22 for every case, 4 single cases) proved, 22 worked examples, 12 planted mistakes all refused | [13 challenges: 12 changed, 0 held, 1 open](rules/cdpa_duration/challenges.json) | Proved |
+| [How long copyright lasts](rules/cdpa_duration/) | Copyright | Section 12 of the Copyright, Designs and Patents Act 1988 | 18 laws (34 formal claims: 28 for every case, 6 single cases) proved, 24 worked examples, 15 planted mistakes all refused | [13 challenges: 13 changed, 0 held](rules/cdpa_duration/challenges.json) | Proved |
 | [The Carer's Allowance weekly earnings limit](rules/carers_allowance_earnings/) | Benefits | Regulation 8 of the 1976 Regulations and regulations 5 to 8 of the Computation of Earnings Regulations 1996 | 58 claims proved (42 for every case, 16 single cases), 78 worked examples, 34 planted mistakes all refused | [16 challenges: 15 changed, 1 held](rules/carers_allowance_earnings/challenges.json) | Proved |
 | [Reimbursing the victim of a push payment scam](rules/app_scam_reimbursement/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4) and the Payment Systems Regulator's Specific Requirement 1 | 157 claims proved (114 for every case, 43 single cases), 71 worked examples, 66 planted mistakes all refused | [48 challenges: 45 changed, 3 held](rules/app_scam_reimbursement/challenges.json) | Proved |
 | [Reimbursing the victim of a push payment scam sent by CHAPS](rules/chaps_scam_reimbursement/) | Money and consumer rights | The Bank of England's CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), set beside the Faster Payments rules | 46 claims proved (35 for every case, 11 single cases), 22 worked examples, 20 planted mistakes all refused | [17 challenges: 16 changed, 1 held](rules/chaps_scam_reimbursement/challenges.json) | Proved |
@@ -186,7 +186,7 @@ before it is merged.
 4. **Planted mistakes.** `mutation_check.py` puts deliberate errors into copies of the
    rule: 69 years for 70, a month taken as four weeks, averaging without the conditions
    the regulation sets, an excess taken before the maximum. Every one must be refused by
-   the proofs and must change at least one worked example. All 167 are.
+   the proofs and must change at least one worked example. All 170 are.
 5. **An outside review.** A second model, from a different maker, read each rule against
    its source and looked for where the two part. Its findings, including the ones that were
    right, are in each rule's `reviews/` folder with what was done about each.

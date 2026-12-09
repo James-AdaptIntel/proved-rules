@@ -31,6 +31,73 @@ def all_known_authors_died_by(authors: +List<M.Author>, +by: Nat) -> Bool:
     case a <> rest:
       Bool.and(known_author_died_by(a, by), all_known_authors_died_by(rest, by))
 
+# "Where both answers are dates, the second is no earlier than the first." For law 2.
+def no_earlier_where_both_are_dates(before: M.Term, after: M.Term) -> Bool:
+  match before after:
+    case M.EndOfYear{x} M.EndOfYear{y}:
+      Nat.is_le(x, y)
+    case M.EndOfYear{x} M.NotYetFixed{}:
+      True{}
+    case M.NotYetFixed{} _:
+      True{}
+
+def is_the_home_date(origin_term: +Maybe<Nat>, year: Nat) -> Bool:
+  match origin_term:
+    case None{}:
+      False{}
+    case Some{home}:
+      Nat.is_eq(home, year)
+
+# "If there was no date before and there is one now, it is the date the country of origin
+# gives." For law 2.
+def a_new_date_is_the_home_date(origin_term: +Maybe<Nat>, before: M.Term, after: M.Term) -> Bool:
+  match before after:
+    case M.NotYetFixed{} M.EndOfYear{y}:
+      is_the_home_date(origin_term, y)
+    case M.NotYetFixed{} M.NotYetFixed{}:
+      True{}
+    case M.EndOfYear{x} _:
+      True{}
+
+# "An author whose identity is known is recorded as dying in `year` or later." For law 5.
+def known_author_died_in_or_after(a: M.Author, year: Nat) -> Bool:
+  match a:
+    case M.Author{known_from, life, uk}:
+      match known_from life:
+        case None{} _:
+          False{}
+        case Some{known} M.Died{died}:
+          Nat.is_le(year, died)
+        case Some{known} M.Living{}:
+          False{}
+
+def some_known_author_died_in_or_after(authors: +List<M.Author>, +year: Nat) -> Bool:
+  match authors:
+    case Nil{}:
+      False{}
+    case a <> rest:
+      Bool.or(known_author_died_in_or_after(a, year), some_known_author_died_in_or_after(rest, year))
+
+# "An author whose identity is known is recorded as dying no more than 70 years before
+# `year`." The term here cannot end before 70 years after such a death. For law 15.
+def known_author_died_within_70_years_before(a: M.Author, year: Nat) -> Bool:
+  match a:
+    case M.Author{known_from, life, uk}:
+      match known_from life:
+        case None{} _:
+          False{}
+        case Some{known} M.Died{died}:
+          Nat.is_le(year, Nat.add(70n, died))
+        case Some{known} M.Living{}:
+          False{}
+
+def a_recorded_death_is_within_70_years_before(authors: +List<M.Author>, +year: Nat) -> Bool:
+  match authors:
+    case Nil{}:
+      False{}
+    case a <> rest:
+      Bool.or(known_author_died_within_70_years_before(a, year), a_recorded_death_is_within_70_years_before(rest, year))
+
 # Law 1, s.12(2). One known author who has died: 70 years from the end of that year.
 
 law one_known_author:
@@ -44,10 +111,14 @@ law one_known_author:
   {M.duration(M.Work{False{}, made, available, True{}, origin_term}, [M.Author{Some{known_from}, M.Died{died}, uk}])
     == M.EndOfYear{Nat.add(70n, died)} : M.Term}
 
-# Law 2, s.12(2). A later death never gives a shorter term.
+# Law 2, s.12(2). A later death never gives a shorter term. Four claims.
+#
+# The term subsections (2) to (5) and (8) give, before the country-of-origin rule, is never
+# shorter with a later death: for every work.
 
-law later_death_never_shortens:
-  for +work: M.Work
+law later_death_never_shortens_the_uk_term:
+  for +made: Nat
+  for +available: +Maybe<Nat>
   for +prefix: +List<M.Author>
   for +known_from: +Maybe<Nat>
   for +uk: Bool
@@ -56,8 +127,65 @@ law later_death_never_shortens:
   for +rest: +List<M.Author>
   for h: {M.Life.no_later(earlier, later) == True{} : Bool}
   {M.Term.no_longer(
+     M.Term.domestic(made, available, List.append(&2, M.Author, prefix, M.Author{known_from, earlier, uk} <> rest)),
+     M.Term.domestic(made, available, List.append(&2, M.Author, prefix, M.Author{known_from, later, uk} <> rest))) == True{} : Bool}
+
+# Nor is the final answer, for a computer-generated work, a work from the United Kingdom or
+# a work with a United Kingdom author: wherever the country-of-origin rule does not apply.
+
+law later_death_never_shortens:
+  for +cg: Bool
+  for +made: Nat
+  for +available: +Maybe<Nat>
+  for +uk_origin: Bool
+  for +origin_term: +Maybe<Nat>
+  for +prefix: +List<M.Author>
+  for +known_from: +Maybe<Nat>
+  for +uk: Bool
+  for +earlier: M.Life
+  for +later: M.Life
+  for +rest: +List<M.Author>
+  for h: {M.Life.no_later(earlier, later) == True{} : Bool}
+  for hh: {Bool.or(cg, Bool.or(uk_origin, M.Authors.any_uk(List.append(&2, M.Author, prefix, M.Author{known_from, earlier, uk} <> rest)))) == True{} : Bool}
+  {M.Term.no_longer(
+     M.duration(M.Work{cg, made, available, uk_origin, origin_term}, List.append(&2, M.Author, prefix, M.Author{known_from, earlier, uk} <> rest)),
+     M.duration(M.Work{cg, made, available, uk_origin, origin_term}, List.append(&2, M.Author, prefix, M.Author{known_from, later, uk} <> rest))) == True{} : Bool}
+
+# Where the country-of-origin rule does apply, "no date yet" means only that the answer
+# cannot be worked out from the facts given, and a death recorded later can settle it. So
+# for every work: a later death never makes a dated answer earlier ...
+
+law later_death_never_makes_a_date_earlier:
+  for +work: M.Work
+  for +prefix: +List<M.Author>
+  for +known_from: +Maybe<Nat>
+  for +uk: Bool
+  for +earlier: M.Life
+  for +later: M.Life
+  for +rest: +List<M.Author>
+  for h: {M.Life.no_later(earlier, later) == True{} : Bool}
+  {no_earlier_where_both_are_dates(
      M.duration(work, List.append(&2, M.Author, prefix, M.Author{known_from, earlier, uk} <> rest)),
      M.duration(work, List.append(&2, M.Author, prefix, M.Author{known_from, later, uk} <> rest))) == True{} : Bool}
+
+# ... and the only date it can put where there was none is the country of origin's own.
+
+law later_death_gives_a_new_date_only_from_the_home_country:
+  for +cg: Bool
+  for +made: Nat
+  for +available: +Maybe<Nat>
+  for +uk_origin: Bool
+  for +origin_term: +Maybe<Nat>
+  for +prefix: +List<M.Author>
+  for +known_from: +Maybe<Nat>
+  for +uk: Bool
+  for +earlier: M.Life
+  for +later: M.Life
+  for +rest: +List<M.Author>
+  for h: {M.Life.no_later(earlier, later) == True{} : Bool}
+  {a_new_date_is_the_home_date(origin_term,
+     M.duration(M.Work{cg, made, available, uk_origin, origin_term}, List.append(&2, M.Author, prefix, M.Author{known_from, earlier, uk} <> rest)),
+     M.duration(M.Work{cg, made, available, uk_origin, origin_term}, List.append(&2, M.Author, prefix, M.Author{known_from, later, uk} <> rest))) == True{} : Bool}
 
 # Law 3, s.10(3) and s.12(8). The order the authors are listed in makes no difference:
 # swapping any two neighbours, anywhere in the list, leaves the term unchanged.
@@ -116,8 +244,12 @@ law living_known_author_leaves_it_open:
     == M.NotYetFixed{} : M.Term}
 
 # Law 5, s.12(8)(a). Adding an author who died no later than the last known author changes
-# nothing. Two conditions, both needed: the work already has an author known in time, and
-# the added author is not a United Kingdom national (one would switch off s.12(6)).
+# nothing. Three conditions, all needed: the work already has an author known in time; the
+# added author is not a United Kingdom national (one would switch off s.12(6)); and the
+# added death is no later than the year the work was made or than a death already recorded
+# for a known author. The third is needed while a known author is living: a later recorded
+# death is a later year the term here cannot end before, and can settle a foreign work's
+# date (law 15).
 
 law earlier_death_adds_nothing:
   for +cg: Bool
@@ -130,6 +262,26 @@ law earlier_death_adds_nothing:
   for +authors: +List<M.Author>
   for hk: {M.Authors.any_known_in_time(authors, M.Anonymous.end(made, available)) == True{} : Bool}
   for hd: {M.Life.no_later(M.Died{died}, M.Authors.last_death(authors)) == True{} : Bool}
+  for hf: {Bool.or(Nat.is_le(died, made), some_known_author_died_in_or_after(authors, died)) == True{} : Bool}
+  {M.duration(M.Work{cg, made, available, uk_origin, origin_term}, M.Author{known_from, M.Died{died}, False{}} <> authors)
+    == M.duration(M.Work{cg, made, available, uk_origin, origin_term}, authors) : M.Term}
+
+# The third condition is not needed for a computer-generated work, a work from the United
+# Kingdom or a work that already has a United Kingdom author: there the country-of-origin
+# rule does not apply.
+
+law earlier_death_adds_nothing_without_the_foreign_limit:
+  for +cg: Bool
+  for +made: Nat
+  for +available: +Maybe<Nat>
+  for +uk_origin: Bool
+  for +origin_term: +Maybe<Nat>
+  for +known_from: +Maybe<Nat>
+  for +died: Nat
+  for +authors: +List<M.Author>
+  for hk: {M.Authors.any_known_in_time(authors, M.Anonymous.end(made, available)) == True{} : Bool}
+  for hd: {M.Life.no_later(M.Died{died}, M.Authors.last_death(authors)) == True{} : Bool}
+  for hh: {Bool.or(cg, Bool.or(uk_origin, M.Authors.any_uk(authors))) == True{} : Bool}
   {M.duration(M.Work{cg, made, available, uk_origin, origin_term}, M.Author{known_from, M.Died{died}, False{}} <> authors)
     == M.duration(M.Work{cg, made, available, uk_origin, origin_term}, authors) : M.Term}
 
@@ -234,7 +386,9 @@ law foreign_work_gets_the_shorter_term:
   {M.duration(M.Work{False{}, made, available, False{}, Some{home_end}}, authors)
     == M.EndOfYear{Nat.min(home_end, here_end)} : M.Term}
 
-# While a known author is living, our term has no date but cannot end before made + 70.
+# While a known author is living, our term has no date. It still cannot end before 70 years
+# after the year the work was made, nor before 70 years after a death already recorded for
+# a known author. A home date no later than either of those is the answer ...
 
 law living_author_early_home_date_applies:
   for +made: Nat
@@ -247,6 +401,19 @@ law living_author_early_home_date_applies:
   {M.duration(M.Work{False{}, made, available, False{}, Some{home_end}}, authors)
     == M.EndOfYear{home_end} : M.Term}
 
+law living_author_recorded_death_lets_the_home_date_apply:
+  for +made: Nat
+  for +available: +Maybe<Nat>
+  for +home_end: Nat
+  for +authors: +List<M.Author>
+  for h: {M.Authors.any_uk(authors) == False{} : Bool}
+  for hd: {M.Term.domestic(made, available, authors) == M.NotYetFixed{} : M.Term}
+  for hr: {a_recorded_death_is_within_70_years_before(authors, home_end) == True{} : Bool}
+  {M.duration(M.Work{False{}, made, available, False{}, Some{home_end}}, authors)
+    == M.EndOfYear{home_end} : M.Term}
+
+# ... a home date later than both gets no date yet ...
+
 law living_author_late_home_date_waits:
   for +made: Nat
   for +available: +Maybe<Nat>
@@ -255,7 +422,36 @@ law living_author_late_home_date_waits:
   for h: {M.Authors.any_uk(authors) == False{} : Bool}
   for hd: {M.Term.domestic(made, available, authors) == M.NotYetFixed{} : M.Term}
   for he: {Nat.is_le(home_end, Nat.add(70n, made)) == False{} : Bool}
+  for hr: {a_recorded_death_is_within_70_years_before(authors, home_end) == False{} : Bool}
   {M.duration(M.Work{False{}, made, available, False{}, Some{home_end}}, authors)
+    == M.NotYetFixed{} : M.Term}
+
+# ... and so the home date is never given on any other ground. Whenever it is the answer
+# while a known author is living, it is no later than 70 years after the year the work was
+# made, or no later than 70 years after a death already recorded for a known author: a year
+# the term here cannot end before.
+
+law the_home_date_is_given_only_when_ours_cannot_end_sooner:
+  for +made: Nat
+  for +available: +Maybe<Nat>
+  for +home_end: Nat
+  for +authors: +List<M.Author>
+  for h: {M.Authors.any_uk(authors) == False{} : Bool}
+  for hd: {M.Term.domestic(made, available, authors) == M.NotYetFixed{} : M.Term}
+  for he: {M.duration(M.Work{False{}, made, available, False{}, Some{home_end}}, authors) == M.EndOfYear{home_end} : M.Term}
+  {Bool.or(Nat.is_le(home_end, Nat.add(70n, made)), a_recorded_death_is_within_70_years_before(authors, home_end)) == True{} : Bool}
+
+# One work both ways. Made in 1990 abroad, protected at home until the end of 2080, one
+# author living. With a co-author recorded as dying in 2025 the term here cannot end before
+# 2095, so 2080 is the answer. With one who died in 2000 it could end as early as 2070, and
+# there is no date yet.
+
+law a_coauthor_who_died_in_2025_fixes_the_home_date_2080:
+  {M.duration(M.Work{False{}, 1990n, None{}, False{}, Some{2080n}}, [M.Author{Some{1990n}, M.Living{}, False{}}, M.Author{Some{1990n}, M.Died{2025n}, False{}}])
+    == M.EndOfYear{2080n} : M.Term}
+
+law a_coauthor_who_died_in_2000_leaves_no_date:
+  {M.duration(M.Work{False{}, 1990n, None{}, False{}, Some{2080n}}, [M.Author{Some{1990n}, M.Living{}, False{}}, M.Author{Some{1990n}, M.Died{2000n}, False{}}])
     == M.NotYetFixed{} : M.Term}
 
 law no_home_date_gives_the_uk_term:

@@ -279,6 +279,37 @@ function $Authors_any_uk(_authors_0) {
   }
 }
 
+function $Life_death_reaches(_life_0, _year_0) {
+  if (_life_0.$ === "Died") {
+    const _died_0 = _life_0["year"];
+    return $Nat_is_le(_year_0, $$seventy_years_from(_died_0));
+  } else {
+    return false;
+  }
+}
+
+function $Author_death_reaches(_a_0, _year_0) {
+  const _t_0 = _a_0["known_from"];
+  if (_t_0.$ === "None") {
+    return false;
+  } else {
+    const _life_1 = _a_0["life"];
+    return $Life_death_reaches(_life_1, _year_0);
+  }
+}
+
+function $Authors_any_death_reaches(_authors_0, _year_0) {
+  if (_authors_0.$ === "Nil") {
+    return false;
+  } else {
+    const _a_0 = _authors_0["head"];
+    const _rest_0 = _authors_0["tail"];
+    const _x_0 = $$Author_death_reaches(_a_0, _year_0);
+    const _x_1 = $$Authors_any_death_reaches(_rest_0, _year_0);
+    return (_x_0 || _x_1);
+  }
+}
+
 function $Term_after_death(_life_0) {
   if (_life_0.$ === "Died") {
     const _year_0 = _life_0["year"];
@@ -304,21 +335,32 @@ function $Term_domestic(_made_0, _available_0, _authors_0) {
   return $Term_domestic_over($$Anonymous_end(_made_0, _available_0), _authors_0);
 }
 
-function $Term_under_floor(_by_floor_0, _abroad_0) {
-  if (_by_floor_0) {
+function $Term_abroad_ends_first(_origin_term_0, _made_0, _authors_0) {
+  if (_origin_term_0.$ === "None") {
+    return false;
+  } else {
+    const _x_0 = _origin_term_0["value"];
+    const _x_1 = $$Nat_is_le(_x_0, $$seventy_years_from(_made_0));
+    const _x_2 = $$Authors_any_death_reaches(_authors_0, _x_0);
+    return (_x_1 || _x_2);
+  }
+}
+
+function $Term_under_floor(_ends_first_0, _abroad_0) {
+  if (_ends_first_0) {
     return {$: "EndOfYear", "year": _abroad_0};
   } else {
     return {$: "NotYetFixed"};
   }
 }
 
-function $Term_shorter(_abroad_0, _floor_0, _here_0) {
+function $Term_shorter(_abroad_0, _ends_first_0, _here_0) {
   if (_abroad_0.$ === "None") {
     return _here_0;
   } else {
     const _x_0 = _abroad_0["value"];
     if (_here_0.$ === "NotYetFixed") {
-      return $Term_under_floor($$Nat_is_le(_x_0, _floor_0), _x_0);
+      return $Term_under_floor(_ends_first_0, _x_0);
     } else {
       const _y_0 = _here_0["year"];
       return {$: "EndOfYear", "year": (_x_0 < _y_0 ? _x_0 : _y_0)};
@@ -326,11 +368,11 @@ function $Term_shorter(_abroad_0, _floor_0, _here_0) {
   }
 }
 
-function $Term_limit_abroad(_home_0, _origin_term_0, _floor_0, _here_0) {
+function $Term_limit_abroad(_home_0, _origin_term_0, _ends_first_0, _here_0) {
   if (_home_0) {
     return _here_0;
   } else {
-    return $Term_shorter(_origin_term_0, _floor_0, _here_0);
+    return $Term_shorter(_origin_term_0, _ends_first_0, _here_0);
   }
 }
 
@@ -345,7 +387,7 @@ function $duration(_work_0, _authors_0) {
     const _uk_origin_1 = _work_0["uk_origin"];
     const _origin_term_1 = _work_0["origin_term"];
     const _x_0 = $$Authors_any_uk(_authors_0);
-    return $Term_limit_abroad((_uk_origin_1 || _x_0), _origin_term_1, $$seventy_years_from(_made_1), $$Term_domestic(_made_1, _available_1, _authors_0));
+    return $Term_limit_abroad((_uk_origin_1 || _x_0), _origin_term_1, $$Term_abroad_ends_first(_origin_term_1, _made_1, _authors_0), $$Term_domestic(_made_1, _available_1, _authors_0));
   }
 }
 
@@ -406,8 +448,11 @@ const $$Author_counted_life = $Author_counted_life;
 const $$Authors_last_death = $Authors_last_death;
 const $$Author_uk = $Author_uk;
 const $$Authors_any_uk = $Authors_any_uk;
+const $$Author_death_reaches = $Author_death_reaches;
+const $$Authors_any_death_reaches = $Authors_any_death_reaches;
 const $$Anonymous_end = $Anonymous_end;
 const $$fifty_years_from = $fifty_years_from;
+const $$Term_abroad_ends_first = $Term_abroad_ends_first;
 const $$Term_domestic = $Term_domestic;export default {
   "seventy_years_from": run_lib((a0) => run_loop($seventy_years_from(nat_in(a0))), 1),
   "fifty_years_from": run_lib((a0) => run_loop($fifty_years_from(nat_in(a0))), 1),
@@ -422,13 +467,17 @@ const $$Term_domestic = $Term_domestic;export default {
   "Author.counted_life": run_lib((a0) => run_loop($Author_counted_life(a0)), 1),
   "Authors.last_death": run_lib((a0) => run_loop($Authors_last_death(a0)), 1),
   "Authors.any_uk": run_lib((a0) => run_loop($Authors_any_uk(a0)), 1),
+  "Life.death_reaches": run_lib((a0,a1) => run_loop($Life_death_reaches(a0,nat_in(a1))), 2),
+  "Author.death_reaches": run_lib((a0,a1) => run_loop($Author_death_reaches(a0,nat_in(a1))), 2),
+  "Authors.any_death_reaches": run_lib((a0,a1) => run_loop($Authors_any_death_reaches(a0,nat_in(a1))), 2),
   "Term.after_death": run_lib((a0) => run_loop($Term_after_death(a0)), 1),
   "Term.choose": run_lib((a0,a1,a2) => run_loop($Term_choose(a0,a1,nat_in(a2))), 3),
   "Term.domestic_over": run_lib((a0,a1) => run_loop($Term_domestic_over(nat_in(a0),a1)), 2),
   "Term.domestic": run_lib((a0,a1,a2) => run_loop($Term_domestic(nat_in(a0),a1,a2)), 3),
+  "Term.abroad_ends_first": run_lib((a0,a1,a2) => run_loop($Term_abroad_ends_first(a0,nat_in(a1),a2)), 3),
   "Term.under_floor": run_lib((a0,a1) => run_loop($Term_under_floor(a0,nat_in(a1))), 2),
-  "Term.shorter": run_lib((a0,a1,a2) => run_loop($Term_shorter(a0,nat_in(a1),a2)), 3),
-  "Term.limit_abroad": run_lib((a0,a1,a2,a3) => run_loop($Term_limit_abroad(a0,a1,nat_in(a2),a3)), 4),
+  "Term.shorter": run_lib((a0,a1,a2) => run_loop($Term_shorter(a0,a1,a2)), 3),
+  "Term.limit_abroad": run_lib((a0,a1,a2,a3) => run_loop($Term_limit_abroad(a0,a1,a2,a3)), 4),
   "duration": run_lib((a0,a1) => run_loop($duration(a0,a1)), 2),
   "Term.no_longer": run_lib((a0,a1) => run_loop($Term_no_longer(a0,a1)), 2),
   "Life.no_later": run_lib((a0,a1) => run_loop($Life_no_later(a0,a1)), 2),

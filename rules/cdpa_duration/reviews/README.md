@@ -49,7 +49,46 @@ The number in brackets is the review's own.
 
 | # | Finding | Verdict | What was done |
 |---|---|---|---|
-| 1.1 | A foreign joint work with one author living and a co-author already recorded as dead gets no date, though the UK term cannot end before 70 years after that death | Confirmed, and still open | Made 1990, protected at home until 2080, one author living, a co-author who died in 2025: the UK term cannot end before 2095, so 2080 could be given, and the model says no date yet. Reading choice 7 already said the floor was simple and that a co-author recorded as dying later would put it later. The reviewer's change was tried in a copy and gives 2080. It was not made, because laws 2 and 5 as written then fail: they count no date yet as longer than any date, so a recorded death that turns it into a date looks like a shorter term (with a co-author who died in 2000 the answer stays no date yet; with one who died in 2025 it becomes 2080). Making the change means restating those two laws, and no law is weakened here without the authors deciding it. Until then the case is a worked example with today's answer, and reading choice 7 says what is not answered and why. |
+| 1.1 | A foreign joint work with one author living and a co-author already recorded as dead gets no date, though the UK term cannot end before 70 years after that death | Right | Reproduced: made 1990, protected at home until 2080, one author living, a co-author who died in 2025. The UK term cannot end before 2095, so 2080 is the shorter term whatever happens, and the model said no date yet. Taken. While a known author is living the model now asks whether the home date is no later than 70 years after the year made or 70 years after a death already recorded for a known author, and gives the home date if so. The case gets 2080. |
 
-The rule now has 22 worked examples. Its 18 laws are 26 formal claims: 22 hold in every
-case and 4 are about a single case.
+**What the change cost.** Two laws were true only because the floor ignored recorded
+deaths, and because "no date yet" was counted as longer than any date. Each is refuted by
+one case under the new model, so each was restated, not dropped.
+
+- **Law 2** said a later death never gives a shorter term, for every work. Counterexample:
+  the work above with a co-author who died in 2000 gets no date yet; with the co-author's
+  death recorded as 2025, a later death, it gets 2080. Law 2 is now four claims. The term
+  before the country-of-origin rule is never shorter with a later death, for every work.
+  The final answer is never shorter where that rule does not apply: a computer-generated
+  work, a work from the United Kingdom, a work with a UK author. For every work a later
+  death never makes a dated answer earlier. And for every work, if it puts a date where
+  there was none, that date is the country of origin's.
+- **Law 5** said adding an author who died no later than the last known author changes
+  nothing, given an author already identified in time and an added author who is not a UK
+  national. Counterexample: the work above with its living author alone gets no date yet;
+  add a known co-author, not a UK national, who died in 2025, and it gets 2080. Law 5
+  gained a third condition: the added death is no later than the year the work was made or
+  than a death already recorded for a known author. A second claim shows the third
+  condition is not needed where the country-of-origin rule does not apply.
+- **Law 15** had a claim that a home date later than 70 years after the year made gets no
+  date yet. It gained the matching condition: and later than 70 years after every death
+  recorded for a known author.
+
+**What was added.** Under law 15: a claim that a recorded death within 70 years of the
+home date lets the home date apply; a claim that the home date is never given on any other
+ground (whenever it is the answer while a known author is living, it is no later than 70
+years after the year made, or no later than 70 years after a death recorded for a known
+author); and the two cases above as single-case claims. The claims write "a death recorded
+for a known author" out for themselves and do not borrow the model's own test. Two worked
+examples were added and the reviewer's case now expects 2080. Three planted mistakes were
+added: the floor put back to the year made alone, any recorded death counted however
+early, and an unidentified author's death counted. Each is refused and each changes a
+worked example. With the floor put back, the claim that the co-author who died in 2025
+gives 2080 is false, and the reviewer's worked example changes.
+
+**What was not done.** A richer answer, "not fixed yet, but no later than the home date",
+would let law 2 stand as it was for every work. It would change what the rule returns, so
+it was left out.
+
+The rule now has 24 worked examples and 15 planted mistakes. Its 18 laws are 34 formal
+claims: 28 hold in every case and 6 are about a single case.

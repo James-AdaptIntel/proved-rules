@@ -44,18 +44,33 @@ MUTANTS: list[tuple[str, str, str]] = [
     ("a late name counted", "      Nat.is_le(year, period_end)", "      True{}"),
     (
         "foreign limit ignored",
-        "      Term.shorter(origin_term, floor, here)",
+        "      Term.shorter(origin_term, ends_first, here)",
         "      here",
     ),
     (
         "early home date left undated",
-        "Term.under_floor(Nat.is_le(x, floor), x)",
+        "Term.under_floor(ends_first, x)",
         "NotYetFixed{}",
     ),
     (
         "late home date taken as fixed",
-        "Term.under_floor(Nat.is_le(x, floor), x)",
+        "Term.under_floor(ends_first, x)",
         "EndOfYear{x}",
+    ),
+    (
+        "only the year made holds the term up, not a recorded death",
+        "Bool.or(Nat.is_le(x, seventy_years_from(made)), Authors.any_death_reaches(authors, x))",
+        "Nat.is_le(x, seventy_years_from(made))",
+    ),
+    (
+        "any recorded death fixes the home date",
+        "      Nat.is_le(year, seventy_years_from(died))",
+        "      True{}",
+    ),
+    (
+        "an unidentified author's death fixes the home date",
+        "        case None{}:\n          False{}\n        case Some{known}:\n          Life.death_reaches(life, year)",
+        "        case None{}:\n          Life.death_reaches(life, year)\n        case Some{known}:\n          Life.death_reaches(life, year)",
     ),
 ]
 

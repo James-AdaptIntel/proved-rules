@@ -232,7 +232,7 @@ in that rule's own record, and each is an entry in that rule's `challenges.json`
 
 | Finding | Rule | What came of it |
 |---|---|---|
-| 1.1 A foreign joint work with one author living and a co-author already dead gets no date | [`cdpa_duration`](../rules/cdpa_duration/reviews/) | Confirmed and still open: the change would mean restating two laws. The case is a worked example with today's answer |
+| 1.1 A foreign joint work with one author living and a co-author already dead gets no date | [`cdpa_duration`](../rules/cdpa_duration/reviews/) | Taken: a death already recorded for a known author now holds the UK term up, and the case gets its home date. Law 2 was restated and law 5 gained a condition because of it |
 | 2.1 The day of the week counted a day at a time from 2000 | [`app_scam_deadlines`](../rules/app_scam_deadlines/reviews/) | Measured, then taken in part: a year is stepped over in one move, with a claim that this is the same |
 | 2.2 A request made on the day of the report and answered the next day | [`app_scam_deadlines`](../rules/app_scam_deadlines/reviews/) | Reading kept. The case is on the page for a specialist, with a worked example and two claims |
 | 3.1 Adding weekly amounts can outgrow the numbers JavaScript holds | [`carers_allowance_earnings`](../rules/carers_allowance_earnings/reviews/) | Taken: a case that was refused is now answered |
@@ -253,13 +253,13 @@ about a single case.
 
 | Rule | Claims | For every case | Single cases |
 |---|---|---|---|
-| `cdpa_duration` | 26 (its 18 laws) | 22 | 4 |
+| `cdpa_duration` | 34 (its 18 laws) | 28 | 6 |
 | `carers_allowance_earnings` | 58 | 42 | 16 |
 | `app_scam_reimbursement` | 157 | 114 | 43 |
 | `chaps_scam_reimbursement` | 46 | 35 | 11 |
 | `app_scam_deadlines` | 52 | 29 | 23 |
 
-These are the numbers after the changes above, which added claims to two rules.
+These are the numbers after the changes above, which added claims to three rules.
 
 Until now nothing held the front page's numbers to the files. `check.py` has a new step,
 "front page counts", which fails for a rule unless its row gives the number of claims, the
@@ -267,7 +267,7 @@ split, the number of worked examples and the number of planted mistakes that the
 own files hold. The step has tests, and one more test holds the front page's total of
 planted mistakes to the sum over the rules. The Faster Payments rule's own page had said
 115 and 42 where the count is 114 and 43, and was corrected; the copyright rule's page now
-gives the split beside its "18 laws as 26 open claims".
+gives the split beside its "18 laws as 34 open claims".
 
 The reviewer also asked for the split on the website. Nothing outside this repository was
 changed.

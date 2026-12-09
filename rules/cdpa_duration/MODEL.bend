@@ -141,6 +141,34 @@ def Authors.any_uk(authors: +List<Author>) -> Bool:
     case a <> rest:
       Bool.or(Author.uk(a), Authors.any_uk(rest))
 
+# s.12(2): is `year` within 70 years of the end of the year of this death? A living author
+# has no such year yet.
+def Life.death_reaches(life: Life, year: Nat) -> Bool:
+  match life:
+    case Died{died}:
+      Nat.is_le(year, seventy_years_from(died))
+    case Living{}:
+      False{}
+
+# s.12(8)(a): only an author whose identity is known is counted.
+def Author.death_reaches(a: Author, year: Nat) -> Bool:
+  match a:
+    case Author{known_from, life, uk}:
+      match known_from:
+        case None{}:
+          False{}
+        case Some{known}:
+          Life.death_reaches(life, year)
+
+# Is `year` within 70 years of a death already recorded for an author whose identity is
+# known?
+def Authors.any_death_reaches(authors: +List<Author>, +year: Nat) -> Bool:
+  match authors:
+    case Nil{}:
+      False{}
+    case a <> rest:
+      Bool.or(Author.death_reaches(a, year), Authors.any_death_reaches(rest, year))
+
 # The rule
 # --------
 
@@ -167,44 +195,54 @@ def Term.domestic_over(+period_end: Nat, +authors: +List<Author>) -> Term:
 def Term.domestic(+made: Nat, available: +Maybe<Nat>, +authors: +List<Author>) -> Term:
   Term.domestic_over(Anonymous.end(made, available), authors)
 
-# While ours has no date because an author is living, it still cannot end before `floor`
-# (70 years from the year the work was made, since the author was alive then). A term
-# abroad that ends by then cannot exceed ours, so it is the answer; a later one might.
-def Term.under_floor(by_floor: Bool, +abroad: Nat) -> Term:
-  match by_floor:
+# While ours has no date because a known author is living, there are still years it cannot
+# end before: 70 years from the year the work was made, since that author was alive then,
+# and 70 years from any death already recorded for a known author, since the last of them
+# to die dies no earlier. Does the term abroad end by one of those years? Then it cannot
+# exceed ours, whenever the living author dies.
+def Term.abroad_ends_first(origin_term: +Maybe<Nat>, made: Nat, authors: +List<Author>) -> Bool:
+  match origin_term:
+    case None{}:
+      False{}
+    case Some{+x}:
+      Bool.or(Nat.is_le(x, seventy_years_from(made)), Authors.any_death_reaches(authors, x))
+
+# A term abroad that ends first is the answer; a later one might outlast ours.
+def Term.under_floor(ends_first: Bool, +abroad: Nat) -> Term:
+  match ends_first:
     case True{}:
       EndOfYear{abroad}
     case False{}:
       NotYetFixed{}
 
 # The shorter of the term abroad and the term here.
-def Term.shorter(abroad: +Maybe<Nat>, floor: Nat, here: Term) -> Term:
+def Term.shorter(abroad: +Maybe<Nat>, ends_first: Bool, here: Term) -> Term:
   match abroad here:
     case None{} _:
       here
-    case Some{+x} NotYetFixed{}:
-      Term.under_floor(Nat.is_le(x, floor), x)
+    case Some{x} NotYetFixed{}:
+      Term.under_floor(ends_first, x)
     case Some{x} EndOfYear{y}:
       EndOfYear{Nat.min(x, y)}
 
 # s.12(6) with (8)(c): the country of origin's term, never more than ours, when the work
 # is from elsewhere and no author is a United Kingdom national.
-def Term.limit_abroad(home: Bool, origin_term: +Maybe<Nat>, floor: Nat, here: Term) -> Term:
+def Term.limit_abroad(home: Bool, origin_term: +Maybe<Nat>, ends_first: Bool, here: Term) -> Term:
   match home:
     case True{}:
       here
     case False{}:
-      Term.shorter(origin_term, floor, here)
+      Term.shorter(origin_term, ends_first, here)
 
 # s.12(7) first: for a computer-generated work "the above provisions do not apply".
 def duration(work: Work, +authors: +List<Author>) -> Term:
   match work:
-    case Work{computer_generated, +made, available, uk_origin, origin_term}:
+    case Work{computer_generated, +made, available, uk_origin, +origin_term}:
       match computer_generated:
         case True{}:
           EndOfYear{fifty_years_from(made)}
         case False{}:
-          Term.limit_abroad(Bool.or(uk_origin, Authors.any_uk(authors)), origin_term, seventy_years_from(made), Term.domestic(made, available, authors))
+          Term.limit_abroad(Bool.or(uk_origin, Authors.any_uk(authors)), origin_term, Term.abroad_ends_first(origin_term, made, authors), Term.domestic(made, available, authors))
 
 # Comparing terms
 # ---------------

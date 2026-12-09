@@ -302,3 +302,33 @@ def Nat.max_within(x, y, z, hx, hy):
       Empty.absurd({Nat.is_le(1n+Nat.max(xp, yp), 0n) == True{} : Bool}, Bool.false_is_not_true(hx))
     case 1n+xp 1n+yp 1n+zp:
       Nat.max_within(xp, yp, zp, hx, hy)
+
+law Nat.le_trans:
+  for +a: Nat
+  for +b: Nat
+  for +c: Nat
+  for h1: {Nat.is_le(a, b) == True{} : Bool}
+  for h2: {Nat.is_le(b, c) == True{} : Bool}
+  {Nat.is_le(a, c) == True{} : Bool}
+
+def Nat.le_trans(a, b, c, h1, h2):
+  match a b c:
+    case 0n _ _:
+      Nat.zero_le(c)
+    case 1n+ap 0n _:
+      Empty.absurd({Nat.is_le(1n+ap, c) == True{} : Bool}, Bool.false_is_not_true(h1))
+    case 1n+ap 1n+bp 0n:
+      Empty.absurd({Nat.is_le(1n+ap, 0n) == True{} : Bool}, Bool.false_is_not_true(h2))
+    case 1n+ap 1n+bp 1n+cp:
+      Nat.le_trans(ap, bp, cp, h1, h2)
+
+law Nat.is_eq_refl:
+  for +a: Nat
+  {Nat.is_eq(a, a) == True{} : Bool}
+
+def Nat.is_eq_refl(a):
+  match a:
+    case 0n:
+      {==}
+    case 1n+p:
+      Nat.is_eq_refl(p)

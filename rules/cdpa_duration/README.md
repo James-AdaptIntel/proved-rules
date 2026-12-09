@@ -6,7 +6,7 @@ play, a painting.
 
 **What the check means.** Each law holds for every set of facts the model accepts (any
 years, any number of authors), not just for the examples. Laws 17 and 18 are the
-exceptions: each is one worked case.
+exceptions: each is one worked case. Law 15 also carries one worked pair.
 
 **What it does not mean.** It does not show that this is the right reading of the Act.
 Turning a statute into logic is itself interpretation, so the choices made are listed
@@ -55,6 +55,18 @@ subsection (3) period on its own, before subsections (4), (6) and (7) have their
 1. **One known author, identified in time, who has died:** copyright expires with the
    70th year after the year of death. "In time" is explained under subsection (4) below.
 2. **A later death never gives a shorter term.** A living author counts as the latest.
+   Four things are proved.
+   - The term subsections (2) to (5) and (8) give, before subsection (6) is applied, is
+     never shorter with a later death. This holds for every work.
+   - Nor is the final answer, for a computer-generated work, a work from the United Kingdom
+     or a work with a UK author: wherever subsection (6) does not apply.
+   - For every work, a later death never makes a dated answer earlier.
+   - For every work, the only other thing it can do is put a date where there was none, and
+     that date is the one the country of origin gives (law 15).
+
+   Until 9 December 2026 this law said only "a later death never gives a shorter term", for
+   every work, counting "no date yet" as longer than any date. That is no longer true of a
+   foreign work's final answer, and the law was restated. See reading choice 7.
 
 ### Subsection (8)(a): joint authors and songs
 
@@ -69,8 +81,12 @@ subsection (3) period on its own, before subsections (4), (6) and (7) have their
    death among the authors whose identity is known:** never short of any of them, never
    past the latest, and with no end date while one of them is living.
 5. **Adding an author who died no later than the last known author changes nothing**,
-   provided the work already has an author identified in time and the added one is not a
-   UK national. Both conditions are needed: see "Which reading this takes".
+   provided the work already has an author identified in time, the added one is not a UK
+   national, and the added death is no later than the year the work was made or than a
+   death already recorded for a known author. All three conditions are needed: see reading
+   choices 7 and 8. The third was added on 9 December 2026. It is not needed for a
+   computer-generated work, a work from the United Kingdom or a work that already has a UK
+   author, and that is proved as a second claim.
 6. **When an author whose identity is not known died changes nothing.** Their nationality
    still counts for a work from abroad (reading choice 8).
 
@@ -123,7 +139,14 @@ subsection (3) period on its own, before subsections (4), (6) and (7) have their
     two terms.**
     - Both countries have an end date: the earlier one.
     - A known author is living, so our term has no date yet: the home date applies if it is
-      no later than 70 years after the year the work was made; otherwise no date yet.
+      no later than 70 years after the year the work was made, or no later than 70 years
+      after a death already recorded for a known author; otherwise no date yet.
+    - The home date is never given on any other ground. Whenever it is the answer while a
+      known author is living, it is no later than one of those two years, and our term
+      cannot end before either.
+    - One work both ways: made in 1990, protected at home until 2080, one author living.
+      A co-author who died in 2025 gives 2080. A co-author who died in 2000 gives no date
+      yet.
     - The home country gives no end date: the UK term.
     - It never gets longer than the same work would as a UK work.
 16. **One UK national among the authors** and the shorter foreign term does not apply.
@@ -177,24 +200,35 @@ These are choices, and each could be made differently.
    subsection (6), so a foreign computer-generated work gets 50 years here whatever its
    country of origin gives.
 7. **"Provided that does not exceed"** is read as "the shorter of the two". While a known
-   author is living the UK term has no date, but it cannot end before 70 years after the
-   year the work was made. A home date no later than that is therefore the shorter one
-   whatever happens, and the model gives it; a later home date gets "no date yet". That
-   floor is deliberately simple. A co-author already recorded as dying later, or the fact
-   that an author is alive today, would put it later, so the model can say "no date yet"
-   where a date could be worked out. It has no notion of today. One such case is among
-   the worked examples: a foreign joint work made in 1990, protected at home until 2080,
-   with one author living and a co-author who died in 2025. The UK term cannot end before
-   2095, so 2080 is the shorter of the two whatever happens, and the model still says no
-   date yet. Taking the floor from the latest recorded death would answer it. It has not
-   been done because laws 2 and 5, as they are written, would then fail: they count "no
-   date yet" as longer than any date, so a co-author's recorded death that turns it into
-   a date looks to them like a shorter term. How those two laws should read is an open
-   challenge.
+   author is living the UK term has no date, but there are years it cannot end before: 70
+   years after the year the work was made, since that author was alive then, and 70 years
+   after any death already recorded for a known author, since the last of them to die dies
+   no earlier. A home date no later than one of those years is therefore the shorter one
+   whatever happens, and the model gives it; a later home date gets "no date yet".
+
+   The second of those years was added on 9 December 2026, after an outside review. Before
+   then only the year made was used, and a foreign joint work made in 1990, protected at
+   home until 2080, with one author living and a co-author who died in 2025, got no date
+   yet, though the UK term cannot end before 2095. It now gets 2080.
+
+   That change cost two laws their old wording. "No date yet" had been counted as longer
+   than any date, and for a foreign work it is not that: it means only that the answer
+   cannot be worked out from the facts given. Two cases show it. Take the same work with a
+   co-author who died in 2000: no date yet. Record the co-author's death as 2025 instead, a
+   later death, and the answer is 2080, a date where there was none. So law 2 as it stood
+   ("a later death never gives a shorter term", for every work) is false of the final
+   answer, and was restated. And take the work with its living author alone: no date yet.
+   Add a known co-author, not a UK national, who died in 2025: 2080. So law 5 as it stood
+   is false too, and gained its third condition. Law 15's "otherwise no date yet" gained
+   the matching condition.
+
+   The floor is still simple. That an author is alive today would put it later, so the
+   model can say "no date yet" where a date could be worked out. It has no notion of today.
 8. **"None of the authors"** in (8)(c) includes authors whose identity is not known. That is
    why law 5 needs its second condition: a UK co-author who died long ago does not move the
    date by dying, but does switch off the foreign limit. The first condition is needed
-   because naming an author of an anonymous work changes which rule applies.
+   because naming an author of an anonymous work changes which rule applies. The third is
+   explained under reading choice 7.
 9. **Songs.** Subsection (8) makes its changes "in relation to a work of joint authorship
    or a work of co-authorship" (music and words made to be used together, section 10A). So
    composer and lyricist are counted like joint authors: one date for music and words, set
@@ -253,6 +287,9 @@ invented works.
 | Foreign work, home country gives no end date; author died 2000 | 2070 |
 | Foreign work made 2020, author living, protection at home ends 2070 | 2070 |
 | Foreign work made 2020, author living, protection at home ends 2120 | no date yet |
+| Foreign joint work made 1990, protection at home ends 2080; one author living, the other died 2025 | 2080 |
+| The same, the other died 2000 | no date yet |
+| The same, the other died 2025 and was never identified | no date yet |
 | Made 2000, first made available 2010, author (died 2001) identified in 2100 | 2080 |
 | Law 17, before and after the discovery | 2130, then 2071 |
 | Law 18, before and after the discovery | 2071, then 2120 |
@@ -263,10 +300,11 @@ invented works.
 python3 mutation_check.py
 ```
 
-This puts twelve deliberate errors into copies of the model, among them 69 years for 70,
-the first joint author to die instead of the last, a UK co-author ignored and a foreign
-term longer than ours. It passes only if the proof check refuses every one and each also
-changes at least one worked example (6 s; 12 of 12 on 8 December 2026). This tests the
+This puts fifteen deliberate errors into copies of the model, among them 69 years for 70,
+the first joint author to die instead of the last, a UK co-author ignored, a foreign
+term longer than ours and a recorded death that no longer holds the term up. It passes
+only if the proof check refuses every one and each also changes at least one worked
+example (3 s; 15 of 15 on 9 December 2026). This tests the
 laws, not the reading: a mistake of interpretation written into both the model and the
 laws passes.
 
@@ -274,12 +312,12 @@ laws passes.
 
 | File | What | Lines |
 |---|---|---|
-| `MODEL.bend` | The rule. Start here. | 230 |
-| `LAWS.bend` | The 18 laws as 26 open claims: 22 hold for every case and 4 are about a single case. The human's file: proofs never change a claim. | 317 |
-| `PROOF.bend`, `NAT.bend` | The proofs and the arithmetic they need. No `@unsafe`. | 1128 |
+| `MODEL.bend` | The rule. Start here. | 268 |
+| `LAWS.bend` | The 18 laws as 34 open claims: 28 hold for every case and 6 are about a single case. The human's file: proofs never change a claim. | 513 |
+| `PROOF.bend`, `NAT.bend` | The proofs and the arithmetic they need. No `@unsafe`. | 1603 |
 | `cdpa_duration.mjs`, `.sha256`, `build.sh` | The JavaScript module built from `MODEL.bend`, its pinned hashes, and the rebuild command. | |
 | `run_model.mjs`, `examples.json`, `test_model.py` | Runner, worked examples, and the test that runs them. | |
-| `mutation_check.py` | The deliberate-errors check. | 104 |
+| `mutation_check.py` | The deliberate-errors check. | 143 |
 
 Built with bend 2.0.40, Lean 4.34.0 and Node 26.
 
@@ -289,12 +327,13 @@ A second model, from a different maker, read the model, the laws and this page a
 statute. Its twelve findings, and what was done with each, are in
 [`reviews/`](reviews/). The first is why a foreign work with
 a living author can now get a date (reading choice 7). A later review of all five rules
-raised one more, which is still open; it is recorded there too.
+raised one more: a death already recorded for a co-author also holds the UK term up. It
+changed the model, and laws 2 and 5 were restated because of it; it is recorded there too.
 
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 13 so far, of which 12 led to a change, 0 left the rule as it was and 1
-is still open. To make one, see
+what came of it: 13 so far, of which 13 led to a change and 0 left the rule as it was. To
+make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.
