@@ -1,9 +1,18 @@
 # The Rules
 
-**UK rules, written so a machine can check them.**
+**Britain's written rules, turned into machine-proved software, ready for the AI era.**
 
-An open library of UK rules. Each one is written as a small program, with statements about
+Every year, billions of pounds are mispaid, disputed or wasted because the rules in Acts,
+regulations and contracts drift apart from the guidance, spreadsheets and software that
+apply them. As AI assistants enter public and financial life, asking a language model to
+guess the law makes that problem worse.
+
+The Rules turns written UK rules into tiny, machine-checked, open-source modules that run
+anywhere: in a browser, across millions of records, inside enterprise test suites, or
+behind any AI assistant. Each rule is written as a small program, with statements about
 that program proved by machine, and built into a plain JavaScript file anyone can run.
+
+**The AI handles the conversation. The proved rule decides.**
 
 It starts with five rules: two pieces of law, and three on one regulator's scheme for reimbursing the victims of payment scams. Law is the first
 example, not the limit: the same method fits any written rule that decides an outcome for
@@ -11,25 +20,55 @@ people, such as a benefit regulation, a compensation scheme, a planning limit or
 calculation. The library is meant to grow,
 and [anyone can add to it](#add-to-it).
 
-## Not another calculator
+## Infrastructure, not another web calculator
 
 Some of these rules already have a calculator on a website somewhere. This is a different
-thing, and the difference is the point.
+category of software, and the difference is the point.
 
-- **It is a part, not a page.** A web calculator serves one person filling in one form. A
-  proved rule is a small file that other software calls: an advice service's own website, the
-  tests of a payroll or conveyancing system, an AI assistant that needs the answer and must
-  not make it up, or a check run across thousands of past cases in one go.
-- **You can see how it reads the source.** The code is open, and every choice of reading is
-  listed where it can be disputed. Where the words leave room, the rule says which reading it
-  takes and, where it can, what the other reading would give.
-- **It is written from the source, not from a summary of it.** Each rule starts from the
-  legislation or the scheme itself and quotes it.
-- **It is something to test against.** Where a calculator or a system already exists, an
-  open rule with proofs is a reference its answers can be compared with, case by case.
+### 1. An unbroken chain of custody, from Parliament to the screen
 
-The two calculators on our pages are there to show the rules working. The rule underneath
-is what this library is for.
+Most legal and operational software breaks trust at every handoff: statute, policy memo,
+guidance, developer ticket, hand-coded logic, stale deployment. Here, the loop is closed.
+
+- **Written from the source.** Each rule starts from the legislation or the scheme itself,
+  not a summary of it, and quotes it. Every choice of reading is listed in plain English
+  where it can be disputed, with what the other reading would give where it can.
+- **Machine-proved and rechecked.** Every claim is proved in Bend 2, rechecked by a small
+  kernel itself proved correct in Lean, and stress-tested against deliberate planted
+  mistakes: 170 across the library, all refused. See [How it is checked](#how-it-is-checked).
+- **Hash-pinned.** Each built JavaScript module is tied by SHA-256 to the model it was
+  built from, `index.mjs` refuses a module that does not match, and every answer carries
+  the rule's status, caution, sources and review date.
+
+### 2. Drop-in legal determinism for the AI era
+
+Every charity, bank, council and startup building an AI assistant faces the same blocker:
+language models are fluent, but they hallucinate arithmetic and statutory edge cases. Any
+assistant can call these rules over the Model Context Protocol, or a program can call them
+directly. See [Using the rules](#using-the-rules).
+
+- **No hallucinations on the rule.** Facts go in; the rule's answer comes out, with its
+  status, a caution to pass on, its sources and what it does not cover.
+- **No data leaves the user's machine.** The modules run locally with no keys, no remote
+  server and no per-call cost.
+- **Outlasts any one model.** Models improve every few months. The proved rule underneath
+  stays true.
+
+### 3. Audit and testing plumbing at national scale
+
+A web form serves one person at a time. A proved rule is a small file other software calls,
+and a reference oracle.
+
+- **Test before you pay.** Departments, banks and payroll vendors can test their own
+  software and guidance against the reference rule before launch, and again whenever the
+  law changes.
+- **Find everyone affected, fast.** When an error surfaces, run the rule across historical
+  records in seconds rather than reviewing case by case for years.
+- **Show the spread, not a guess.** Where the law leaves discretion, a rule can show every
+  permitted option and how far apart the answers are, as the Carer's Allowance rule does.
+
+The calculators on our pages are there to show the rules working. The rule underneath is
+what this library is for.
 
 ## The library
 
@@ -54,12 +93,14 @@ is linked. None of the rules has been reviewed yet.
 Each rule has its own page in plain words: the wording of the source, what has been proved
 beside it, the choices of reading that were made, and what is left out.
 
-You can try the first two in a browser, with nothing to install, at
+These can be tried in a browser, with nothing to install, at
 [The Rules](https://www.adaptiveintelligence.tech/the-rules), which also sets out the case
 for the method:
 
 - [When copyright ends](https://www.adaptiveintelligence.tech/the-rules#copyright).
 - [Carer's Allowance and earnings: check the weeks yourself](https://www.adaptiveintelligence.tech/the-rules#carers).
+- [Payment scams: what the victim is paid, and by when](https://www.adaptiveintelligence.tech/the-rules#scams),
+  for the Faster Payments rule and the time limits. The CHAPS rule has no form there.
 
 Nothing here is legal advice, and nothing here decides anyone's case.
 
@@ -125,6 +166,34 @@ its source.
 | Copyright | 1 | 0 |
 
 To take one, open an issue saying so, so that two people do not do the same work.
+
+### Beyond public law
+
+The library is open under the MIT licence, and the same method applies wherever an
+organisation has complex written rules that cannot afford to drift:
+
+- **Financial services, insurance and pensions:** policy wordings, excesses and sub-limits,
+  FCA redress and interest calculations, pension tax allowances, and scheme commutation
+  rules.
+- **Commercial contracts and royalties:** tiered rebates, SLA penalty credits, rent reviews,
+  construction payment-notice deadlines (JCT/NEC), and multi-party revenue waterfalls.
+- **Utilities, health and local services:** Ofgem/Ofwat automatic compensation standards,
+  social care means-testing, and business-rates relief.
+- **AI agent guardrails:** company spending limits, refund rules and approval hierarchies
+  compiled into proved tools, so an AI agent checks the rule instead of guessing it from a
+  prompt.
+
+To have your own rules written and proved this way, and run across your own records,
+privately, [talk to Adaptive Intelligence](https://www.adaptiveintelligence.tech/contact).
+
+### Why Britain can lead here
+
+Britain will not out-spend the United States or the Gulf on the computing power that trains
+frontier AI models. What it can own is the verified rule layer that lets AI be deployed
+safely across public life and commerce. The law is already open data on legislation.gov.uk;
+the state is the largest user, with one department alone paying out more than £300 billion
+a year under statutory rules; and the world already contracts under English law. The full
+case is under [Why it matters](https://www.adaptiveintelligence.tech/the-rules#why).
 
 ## What "proved" means here
 
@@ -237,8 +306,8 @@ node run_model.mjs examples.json
 Each rule ships as a plain JavaScript module (`cdpa_duration.mjs`,
 `carers_allowance_earnings.mjs`, `app_scam_reimbursement.mjs` and so on), built by Bend from
 `MODEL.bend`. The modules have no
-dependencies, need no key or server, and run in a browser or in Node. The copyright rule is
-a 12-kilobyte file. Each rule folder also holds a `rule.json`, which says in plain words
+dependencies, need no key or server, and run in a browser or in Node. They are 14 to 54
+kilobytes each. Each rule folder also holds a `rule.json`, which says in plain words
 what the rule answers, what facts it needs, what it hands back, how far it can be trusted
 and when its source was last read. `index.mjs` at the top of the repository calls any rule
 the same way and keeps that information with the answer.
@@ -272,7 +341,7 @@ path. `list()` gives the rule names and `describe(name)` gives a rule's `rule.js
 
 `node benchmark.mjs` times the first two rules on your machine. On an Apple M2 desktop it put a
 million made-up works through the copyright rule in under a second, and assessed 100,000
-Carer's Allowance claims, 1.1 million benefit weeks, in under two seconds. The records are
+Carer's Allowance claims, 1.1 million benefit weeks, in about two seconds. The records are
 made up: the works are generated, and the claims are the rule's 78 worked examples
 repeated.
 

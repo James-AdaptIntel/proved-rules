@@ -25,7 +25,7 @@ often every April, and whoever builds a rule must read them from the source on t
 **Already has a calculator?** Some of these do. That is not a reason to skip them: a proved
 rule is a part other software can call, with its readings listed, and something an existing
 calculator can be tested against (see
-[Not another calculator](README.md#not-another-calculator)). Where we looked and found no
+[Infrastructure, not another web calculator](README.md#infrastructure-not-another-web-calculator)). Where we looked and found no
 official one, we say where we looked. We have not tested anyone else's calculator and say
 nothing here about how good any of them is.
 
