@@ -4,6 +4,9 @@
     python3 check.py                          check every rule
     python3 check.py rules/cdpa_duration      check one rule (or just: cdpa_duration)
     python3 check.py --no-verdict             skip the Lean kernel recheck (no Lean needed)
+    python3 check.py RULE --no-library        check one rule without the library-wide steps
+    python3 check.py --library-only           only the library-wide steps (CI runs these and
+                                              each rule in jobs of their own)
     python3 check.py --counts                 print each rule's figures as JSON, and check nothing
 
 Needs bend, node and pytest: brew install bend node; python3 -m pip install pytest
@@ -323,6 +326,14 @@ def steps(rule: Path, verdict: bool) -> list[tuple[str, object]]:
     ]
 
 
+def sections_for(folders: list[Path], verdict: bool, library: bool) -> list[tuple[str, list]]:
+    """Each rule's steps, then the library-wide steps unless they are left out."""
+    sections: list[tuple[str, list]] = [(rule.name, steps(rule, verdict)) for rule in folders]
+    if library:
+        sections.append(("the library", library_steps()))
+    return sections
+
+
 def step_shows_tally(label: str, detail: str) -> bool:
     prefixes = ("planted mistakes", "challenge record", "front page counts", "rule description")
     return label.startswith(prefixes) and bool(detail.strip())
@@ -333,9 +344,16 @@ def main() -> int:
     parser.add_argument("rules", nargs="*", help="rule folders (default: every folder under rules/)")
     parser.add_argument("--no-verdict", action="store_true",
                         help="skip the Lean kernel recheck of the proofs")
+    parser.add_argument("--no-library", action="store_true",
+                        help="leave out the library-wide steps")
+    parser.add_argument("--library-only", action="store_true",
+                        help="run only the library-wide steps, and no rule's")
     parser.add_argument("--counts", action="store_true",
                         help="print each rule's figures as JSON and exit, without checking anything")
     args = parser.parse_args()
+    if args.library_only and (args.rules or args.no_library):
+        print("--library-only takes no rule folders and cannot be used with --no-library")
+        return 2
     if args.counts:
         folders = sorted(p for p in (ROOT / "rules").iterdir() if p.is_dir())
         print(json.dumps({folder.name: rule_counts(folder) for folder in folders}, indent=2))
@@ -359,20 +377,21 @@ def main() -> int:
         print(f"WARNING: the modules in this library were built with bend {BUILT_WITH}. Another version may "
               "build a different module, which the step on the built module will then report.")
 
-    if args.rules:
-        folders = [Path(r) if (Path(r) / "MODEL.bend").is_file() else ROOT / "rules" / Path(r).name
-                   for r in args.rules]
+    if args.library_only:
+        folders = []
     else:
-        folders = sorted(p for p in (ROOT / "rules").iterdir() if p.is_dir())
-    folders = [f.resolve() for f in folders]
-    bad = [f for f in folders if not f.is_dir()]
-    if bad or not folders:
-        print("No such rule folder: " + ", ".join(map(str, bad or ["(none under rules/)"])))
-        return 2
+        if args.rules:
+            folders = [Path(r) if (Path(r) / "MODEL.bend").is_file() else ROOT / "rules" / Path(r).name
+                       for r in args.rules]
+        else:
+            folders = sorted(p for p in (ROOT / "rules").iterdir() if p.is_dir())
+        folders = [f.resolve() for f in folders]
+        bad = [f for f in folders if not f.is_dir()]
+        if bad or not folders:
+            print("No such rule folder: " + ", ".join(map(str, bad or ["(none under rules/)"])))
+            return 2
 
-    sections: list[tuple[str, list[tuple[str, object]]]] = [
-        (rule.name, steps(rule, not args.no_verdict)) for rule in folders]
-    sections.append(("the library", library_steps()))
+    sections = sections_for(folders, verdict=not args.no_verdict, library=not args.no_library)
     results: dict[str, list[str]] = {}
     for name, section in sections:
         print(f"\n== {name}")

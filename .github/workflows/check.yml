@@ -10,10 +10,37 @@ on:
 permissions:
   contents: read
 
+# Each rule is checked in a job of its own, and the library-wide steps in one more, so the
+# whole check takes as long as its slowest rule and not the sum of them all. One job used to
+# check everything, and by December 2026 it reached its 30 minute limit.
 jobs:
-  proofs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      targets: ${{ steps.list.outputs.targets }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Every folder under rules/, then "library". A new rule is picked up without editing this file.
+      - name: List the rules
+        id: list
+        run: |
+          targets="$(python3 -c 'import json, pathlib; print(json.dumps(sorted(p.name for p in pathlib.Path("rules").iterdir() if p.is_dir()) + ["library"]))')"
+          echo "targets=$targets" >> "$GITHUB_OUTPUT"
+          echo "$targets"
+
+  check:
+    needs: list
+    name: check ${{ matrix.target }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.list.outputs.targets) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
@@ -50,7 +77,29 @@ jobs:
           path: ~/.bend
           key: bendtt-kernel-${{ steps.bend.outputs.version }}-lean-4.34.0
 
-      - name: Check every rule
+      - name: Check ${{ matrix.target }}
+        env:
+          TARGET: ${{ matrix.target }}
         run: |
           python -m pip install --quiet --require-hashes -r requirements-ci.txt
-          python check.py
+          if [ "$TARGET" = "library" ]; then
+            python check.py --library-only
+          else
+            python check.py "rules/$TARGET" --no-library
+          fi
+
+  # The one check to wait for: it passes only when every job above passed.
+  proofs:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every rule and the library passed
+        env:
+          RESULT: ${{ needs.check.result }}
+        run: |
+          if [ "$RESULT" != "success" ]; then
+            echo "::error::At least one check did not pass ($RESULT). See the jobs above."
+            exit 1
+          fi

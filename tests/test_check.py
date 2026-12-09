@@ -972,3 +972,22 @@ def test_track_counts_fail_when_an_area_is_not_a_track(tmp_path):
     ok, detail = check.track_counts(*make_pages(tmp_path, front_track="| Spending | 0 | 4 |"))
     assert not ok
     assert 'README.md: the library\'s area "Money" is not a track in its table' in detail
+
+
+# ---- one rule, or only the library -----------------------------------------------------
+
+
+def test_sections_leave_the_library_out_only_when_asked():
+    rule = ROOT / "rules" / "cdpa_duration"
+    with_library = [name for name, _ in check.sections_for([rule], verdict=True, library=True)]
+    assert with_library == ["cdpa_duration", "the library"]
+    assert [name for name, _ in check.sections_for([rule], verdict=True, library=False)] == ["cdpa_duration"]
+    assert [name for name, _ in check.sections_for([], verdict=True, library=True)] == ["the library"]
+
+
+def test_library_only_refuses_rule_folders_and_no_library():
+    for extra in (["cdpa_duration"], ["--no-library"]):
+        done = subprocess.run([sys.executable, str(ROOT / "check.py"), "--library-only", *extra],
+                              capture_output=True, text=True, timeout=60)
+        assert done.returncode == 2, (extra, done.stdout, done.stderr)
+        assert "--library-only" in done.stdout
