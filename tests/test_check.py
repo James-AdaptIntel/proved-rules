@@ -780,6 +780,68 @@ def test_refused_for_counts_a_place_the_proof_rests_on_and_no_other():
     assert not mutation_check.refused_for(done(1, "", FAILED_AT.format("Laws.a")), PROOFS, "c")
 
 
+# Each of these names other proofs only where a name is not a use of them: in a comment, in
+# quoted text or in a def header. The proof of d uses nothing but itself.
+NAMED_NOT_USED = {
+    "the comment over the next proof": """
+def Laws.d(x):
+  {==}
+
+# Unlike Laws.c, the next one needs no step.
+def Laws.e(x):
+  {==}
+""",
+    "comments beside and inside it": """
+def Laws.d(x): # not by step(x)
+  # nor by Laws.b(x)
+  {==} # or Laws.c(x)
+""",
+    "quoted text": """
+def Laws.d(x):
+  say("Laws.c")
+""",
+    "a header wrapped over lines": """
+def Laws.d(
+    step,
+    twice):
+  {==}
+""",
+    "a return type with a binder": """
+def Laws.d(x) -> &step:Nat -> twice:
+  {==}
+""",
+}
+
+
+@pytest.mark.parametrize("proof", NAMED_NOT_USED.values(), ids=NAMED_NOT_USED.keys())
+def test_a_name_outside_a_proofs_code_is_not_a_use(proof):
+    assert mutation_check.uses(PROOFS + proof, "d") == {"Laws.d"}
+    assert names_kept(mutation_check.alone(PROOFS + proof, "d")) == ["twice", "Laws.d"]
+
+
+def test_comments_over_the_first_proof_of_a_file_are_not_a_use():
+    text = """# This comes before Laws.b,
+# and before Laws.c as well.
+def Laws.a(x):
+  {==}
+
+def Laws.b(x):
+  {==}
+
+def Laws.c(x):
+  {==}
+"""
+    assert mutation_check.uses(text, "a") == {"Laws.a"}
+
+
+@pytest.mark.parametrize("proof", [
+    "\ndef Laws.d(x): Laws.c(x)\n",
+    """\ndef Laws.d(x):\n  both("Laws.a # not a comment", '#', Laws.c(x))\n""",
+], ids=["a body on the header line", "a hash in quoted text"])
+def test_code_beside_a_header_or_after_a_quoted_hash_is_still_traced(proof):
+    assert mutation_check.uses(PROOFS + proof, "d") == {"Laws.d", "Laws.c", "Laws.b", "step"}
+
+
 def test_a_mistake_without_a_claim_is_not_planted(tmp_path):
     (tmp_path / "MODEL.bend").write_text("def f() -> Nat:\n  1n\n")
     (tmp_path / "LAWS.bend").write_text("law a:\n  {1n == 1n : Nat}\n")
@@ -789,6 +851,29 @@ def test_a_mistake_without_a_claim_is_not_planted(tmp_path):
         mutation_check.plant(tmp_path, ("one for two", "1n", "2n", "b"))
     with pytest.raises(RuntimeError, match="not in MODEL.bend once"):
         mutation_check.plant(tmp_path, ("three for two", "3n", "2n", "a"))
+
+
+def a_rule_to_plant_in(folder):
+    (folder / "MODEL.bend").write_text("def f() -> Nat:\n  1n\n")
+    (folder / "LAWS.bend").write_text("law a:\n  {1n == 1n : Nat}\n")
+
+
+@pytest.mark.parametrize("code", [1, -9])
+def test_a_changed_model_is_not_taken_as_sound_from_a_run_that_failed(tmp_path, monkeypatch, code):
+    # The all-clear on standard output is not enough: a run that printed it and then failed,
+    # or was killed, has not passed the model.
+    a_rule_to_plant_in(tmp_path)
+    monkeypatch.setattr(mutation_check, "run",
+                        lambda command, cwd: done(code, "ALL PROOFS CHECK\n", "then it broke\n"))
+    with pytest.raises(RuntimeError, match=rf"(?s)code {code}\b.*then it broke"):
+        mutation_check.plant(tmp_path, ("two for one", "1n", "2n", "a"))
+
+
+def test_a_changed_model_is_planted_when_bend_passes_it(tmp_path, monkeypatch):
+    a_rule_to_plant_in(tmp_path)
+    monkeypatch.setattr(mutation_check, "run", lambda command, cwd: done(0, "ALL PROOFS CHECK\n"))
+    mutation_check.plant(tmp_path, ("two for one", "1n", "2n", "a"))
+    assert "2n" in (tmp_path / "MODEL.bend").read_text()
 
 
 def test_neighbours_are_the_rules_a_rule_imports():
