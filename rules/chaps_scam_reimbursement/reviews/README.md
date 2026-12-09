@@ -101,5 +101,7 @@ and each is an entry in [`challenges.json`](../challenges.json):
    not allowed.
 3. **Money recovered on a linked claim (2.1).** Now among what is left out in
    `rule.json`.
-4. **The two wrappers are nearly the same (3.1).** Not done here, for the reason given in
-   the Faster Payments rule's record.
+4. **The two wrappers are nearly the same (3.1).** Done afterwards, as a change of its own:
+   this rule's `run_model.mjs` now gives the Faster Payments rule's wrapper this rule's
+   model and its way of sharing money recovered after the victim was paid. How it was shown
+   to change no answer is in the Faster Payments rule's record.

@@ -23,9 +23,12 @@
 // Every payment of the claim is a CHAPS payment: a claim that also holds Faster Payments
 // is not worked out here (README.md says why).
 // The answer is described in rule.json. Every figure and every yes or no in it comes from
-// the module. This file checks what it is given, gives each receiving firm a number in the
-// order the firms first appear, and lays the module's answers out, and does no working.
+// the module. The checks and the answer are the Faster Payments rule's wrapper, shared:
+// this file gives it this rule's model and this rule's way of sharing money recovered after
+// the victim was paid, and does no working.
 import built from './chaps_scam_reimbursement.mjs';
+import { AFTER, claimRunner, commandLine, refuse } from '../app_scam_reimbursement/run_model.mjs';
+export { expand } from '../app_scam_reimbursement/run_model.mjs';
 
 // MODEL.bend is a layer over the Faster Payments model, and the module holds both. The
 // functions of this rule come first; a function this rule does not change is the Faster
@@ -35,296 +38,32 @@ const model = new Proxy(built, {
   get: (module, name) => module[name] ?? module[SHARED + name],
 });
 
-const refuse = text => {
-  throw new RangeError(text);
-};
-
-// The largest amount the built module takes: 2^48 - 1 pence.
-const LARGEST = 281474976710655;
-// The most payments in one claim. The built module walks the list one call deep for each
-// payment, and a much longer list would run out of call stack.
-const MOST_PAYMENTS = 1000;
-
-const whole = (value, name) => {
-  if (!Number.isSafeInteger(value) || value < 0) refuse(`${name} must be a whole number of pence, 0 or more`);
-  if (value > LARGEST) refuse(`${name} must be no more than ${LARGEST} pence`);
-  return value;
-};
-
-const yesOrNo = (value, name) => {
-  if (typeof value !== 'boolean') refuse(`${name} must be true or false`);
-  return value;
-};
-
-// A real day of the calendar, written YYYY-MM-DD. Nothing else is read as a date.
-const date = (value, name) => {
-  const parts = typeof value === 'string' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(value) : null;
-  if (!parts) refuse(`${name} must be a date written YYYY-MM-DD`);
-  const [year, month, day] = parts.slice(1).map(Number);
-  const real = new Date(Date.UTC(2000, month - 1, day));
-  real.setUTCFullYear(year);
-  if (real.getUTCFullYear() !== year || real.getUTCMonth() !== month - 1 || real.getUTCDate() !== day) {
-    refuse(`${name} is not a day of the calendar: ${value}`);
-  }
-  return { $: 'Date', year, month, day };
-};
-
-const only = (object, names, what) => {
-  if (typeof object !== 'object' || object === null || Array.isArray(object)) refuse(`${what} must be an object`);
-  for (const key of Object.keys(object)) {
-    if (!names.includes(key)) refuse(`${key} is not one of the facts of ${what}`);
-  }
-};
-
-// Array.from reads a gap in a list as a missing entry, which is then refused.
-const each = (value, name) => {
-  if (!Array.isArray(value)) refuse(`${name} must be a list`);
-  return Array.from(value);
-};
-
-const list = xs => xs.reduceRight((tail, head) => ({ $: 'Con', head, tail }), { $: 'Nil' });
-
-const array = xs => {
-  const out = [];
-  for (let node = xs; node.$ === 'Con'; node = node.tail) out.push(node.head);
-  return out;
-};
-
-const CLAIM = [
-  'reported_on', 'payments', 'excess_chosen_pence', 'maximum_reimbursement_pence', 'maximum_excess_pence',
-  'paid_to_victim_pence', 'claimed_from_receiving_firms_pence',
-  'earlier_linked_claims', 'recovered_funds',
-];
-
-// When the money was recovered: rule 6.2 or rule 6.3.
-const BEFORE = 'before_the_victim_was_paid';
-const AFTER = 'after_the_victim_and_the_contribution_were_paid';
-
-const FOUND = [
-  ['negligent', 'gross_negligence_shown'],
-  ['party', 'victim_party_to_fraud'],
-  ['dishonest', 'claiming_dishonestly'],
-  ['dispute', 'private_civil_dispute'],
-  ['unlawful', 'unlawful_purpose'],
-  ['vulnerable', 'vulnerable_when_made'],
-  ['impact', 'vulnerability_material_impact'],
-  ['affected', 'vulnerability_affected_ability'],
-];
-
-const PAYMENT = ['made_on', 'amount_pence', 'receiving_firm', ...FOUND.map(([, name]) => name)];
-
-// Above this many pence of payments in all (those that are not reimbursable counted too
-// and, on a linked claim, the earlier claims' required reimbursement and excess added), a
-// claim may be too large for the module's whole numbers.
-const ALWAYS_ANSWERED_PENCE = 56294995342131;
-
-export function assess(input) {
-  try {
-    return worked(input);
-  } catch (error) {
-    // The module throws a string when a number outgrows the whole numbers it can hold exactly.
-    if (typeof error === 'string') {
-      refuse('this claim is too large for this rule to work out to the penny, so it gives no answer. '
-        + `Every claim whose payments come to £${(ALWAYS_ANSWERED_PENCE / 100).toLocaleString('en-GB', { minimumFractionDigits: 2 })} or less in all is answered, `
-        + 'counting those that are not reimbursable and, on a linked claim, the earlier claims\' required reimbursement and excess taken.');
-    }
-    throw error;
-  }
-}
-
-// Every rule's wrapper exports `run(facts)`: the same call for every rule, returning an object.
-export const run = assess;
-
-// A worked example may write the findings that are the same for all its payments once, as
-// `payment_defaults`. This writes them out on every payment.
-export function expand(example) {
-  const { payment_defaults: defaults, ...rest } = example;
-  if (!defaults || !Array.isArray(rest.payments)) return rest;
-  return { ...rest, payments: rest.payments.map(p => ({ ...defaults, ...p })) };
-}
-
-function worked(input) {
-  only(input, CLAIM, 'a claim');
-  const reported = date(input.reported_on, 'reported_on');
-  const maximum = whole(input.maximum_reimbursement_pence, 'maximum_reimbursement_pence');
-  const maximumExcess = whole(input.maximum_excess_pence, 'maximum_excess_pence');
-  const chosen = whole(input.excess_chosen_pence, 'excess_chosen_pence');
-
-  const given = each(input.payments, 'payments');
-  if (given.length === 0) refuse('payments must list at least one payment (rule 3.4)');
-  if (given.length > MOST_PAYMENTS) refuse(`payments must list no more than ${MOST_PAYMENTS} payments`);
-  const firms = [];
-  const payments = list(given.map((p, i) => {
-    const at = `payments[${i}]`;
-    only(p, PAYMENT, 'a payment');
-    if (typeof p.receiving_firm !== 'string' || p.receiving_firm.trim() === '') {
-      refuse(`${at}.receiving_firm must be a label for the receiving firm`);
-    }
-    if (!firms.includes(p.receiving_firm)) firms.push(p.receiving_firm);
-    const found = { $: 'Found' };
-    for (const [field, name] of FOUND) found[field] = yesOrNo(p[name], `${at}.${name}`);
-    // "This had a material impact" and "vulnerability affected" say something about a
-    // vulnerability, so they cannot be true of a victim who was not vulnerable.
-    if (!found.vulnerable && (found.impact || found.affected)) {
-      refuse(`${at}: vulnerability cannot have had an effect when vulnerable_when_made is false`);
-    }
-    const made = date(p.made_on, `${at}.made_on`);
-    // A claim reports payments already made (rule 3.4), so a report dated before one of
-    // its payments is a mistake in the dates and is not answered.
-    if (input.reported_on < p.made_on) refuse(`reported_on is before ${at}.made_on: a claim reports payments already made`);
+// Money recovered. Before the victim is paid it all goes to the victim (rule 6.2), as under
+// the Faster Payments rules. After, rule 6.3 gives each firm back what it paid and the
+// victim the remainder. It does not say how less than that is divided, so that is not
+// answered.
+const chapsRecovery = (model, paid, recovered, required, owedInAll) => {
+  if (!paid) {
     return {
-      $: 'Payment',
-      made,
-      pence: whole(p.amount_pence, `${at}.amount_pence`),
-      firm: firms.indexOf(p.receiving_firm),
-      found,
-    };
-  }));
-
-  // A claim linked to earlier claims for the same scam is worked out by the module's
-  // functions for linked claims, from what the earlier claims required and took.
-  const linked = input.earlier_linked_claims !== undefined;
-  let before = [];
-  if (linked) {
-    only(input.earlier_linked_claims, ['required_reimbursement_pence', 'excess_taken_pence'], 'earlier_linked_claims');
-    before = [
-      whole(input.earlier_linked_claims.required_reimbursement_pence, 'earlier_linked_claims.required_reimbursement_pence'),
-      whole(input.earlier_linked_claims.excess_taken_pence, 'earlier_linked_claims.excess_taken_pence'),
-    ];
-  }
-  const first = [reported, payments, maximum, maximumExcess];
-  const later = [reported, payments, maximum, ...before];
-
-  const barred = model['barred'](payments);
-  const grounds = array(model['payment_grounds'](reported, payments));
-  const reimbursable = array(model['payments_reimbursable'](reported, payments));
-  const sent = array(model['sent'](reported, payments));
-  const owed = array(linked ? model['linked_firms_owe'](...later) : model['firms_owe'](...first));
-  const owedInAll = linked ? model['linked_firms_owe_in_all'](...later) : model['firms_owe_in_all'](...first);
-  const required = linked ? model['linked_to_victim'](...later) : model['to_victim'](...first, chosen);
-  const value = model['value'](reported, payments);
-
-  const answer = {
-    claim_reported_in_time: model['in_time'](reported, payments),
-    caution_exception_lifted: model['lifted'](payments),
-    excess_barred: barred,
-    payments: reimbursable.map((yes, i) => ({
-      reimbursable: yes,
-      grounds_for_refusal: Object.keys(grounds[i]).filter(name => name !== '$' && grounds[i][name]),
-    })),
-    claimed_pence: model['claimed'](payments),
-    not_reimbursable_pence: model['not_reimbursable'](reported, payments),
-    reimbursable_pence: value,
-    required_reimbursement_pence: required,
-    excess_allowed_pence: linked ? model['linked_excess_allowed'](chosen) : model['excess_allowed'](barred, maximumExcess, chosen),
-    excess_not_allowed_pence: linked ? model['linked_excess_refused'](chosen) : model['excess_refused'](barred, maximumExcess, chosen),
-    excess_above_the_maximum_excess: model['excess_over_the_limit_on'](linked, barred, maximumExcess, chosen),
-    excess_entered_where_none_is_allowed: model['excess_where_barred'](barred, chosen),
-    excess_entered_on_a_linked_claim: model['excess_on_a_linked_claim'](linked, chosen),
-    excess_taken_pence: linked ? model['linked_excess_taken'](...later) : model['excess_taken'](...first, chosen),
-    above_maximum_pence: linked ? model['linked_over_maximum'](...later) : model['over_maximum'](reported, payments, maximum),
-    receiving_firms: firms.map((name, i) => ({
-      receiving_firm: name,
-      reimbursable_sent_pence: sent[i],
-      owes_pence: owed[i],
-    })),
-    receiving_firms_owe_total_pence: owedInAll,
-    sending_firm_bears_pence: linked ? model['linked_sending_firm_bears'](...later) : model['sending_firm_bears'](...first, chosen),
-  };
-  if (linked) {
-    answer.linked_claims = {
-      maximum_left_pence: model['maximum_left'](maximum, ...before),
-      reimbursed_across_linked_claims_pence: model['paid_across'](...later),
-      excess_across_linked_claims_pence: before[1],
-      earlier_claims_above_the_maximum: model['earlier_claims_over_the_maximum'](maximum, ...before),
-      earlier_excess_above_the_maximum_excess: model['earlier_excess_over_the_limit'](maximumExcess, before[1]),
-    };
-  }
-
-  if (input.recovered_funds !== undefined) {
-    only(input.recovered_funds, ['amount_pence', 'when'], 'recovered_funds');
-    const recovered = whole(input.recovered_funds.amount_pence, 'recovered_funds.amount_pence');
-    const when = input.recovered_funds.when;
-    if (when !== BEFORE && when !== AFTER) refuse(`recovered_funds.when must be ${BEFORE} or ${AFTER}`);
-    // Money recovered from payments that are not reimbursable is outside these rules.
-    if (recovered > value) refuse('recovered_funds.amount_pence is more than the reimbursable payments of the claim');
-    // Rule 6.3 is written for one receiving firm. How the money is shared when a claim has
-    // several is not settled by the texts this rule reads, so it is not answered.
-    if (when === AFTER && firms.length !== 1) {
-      refuse('money recovered after the victim was paid is worked out only for a claim with one receiving firm');
-    }
-    // Rule 6.3 gives each firm back what it paid and the victim the remainder. It does not
-    // say how less than that is divided, so that is not answered.
-    if (when === AFTER && !model['all_paid_is_recovered'](recovered, required)) {
-      refuse('money recovered after the victim was paid is worked out only when at least the required reimbursement has been recovered: '
-        + 'the CHAPS rules do not say how a smaller sum is divided');
-    }
-    answer.recovered_funds = when === AFTER ? {
-      to_victim_pence: model['back_to_victim'](recovered, required),
-      to_sending_firm_pence: model['back_to_sending'](required, owedInAll),
-      to_receiving_firm_pence: model['back_to_receiving'](owedInAll),
-    } : {
       to_victim_pence: model['returned_to_victim'](false, recovered, required, owedInAll),
       to_sending_firm_pence: model['returned_to_sending'](false, recovered, required, owedInAll),
       to_receiving_firm_pence: model['returned_to_receiving'](false, recovered, owedInAll),
     };
   }
-
-  const beside = (actual, ruled) => ({
-    agrees: model['agrees'](actual, ruled),
-    more_pence: model['more_than'](actual, ruled),
-    less_pence: model['less_than'](actual, ruled),
-  });
-  if (input.paid_to_victim_pence !== undefined) {
-    answer.paid_to_victim = beside(whole(input.paid_to_victim_pence, 'paid_to_victim_pence'), required);
+  if (!model['all_paid_is_recovered'](recovered, required)) {
+    refuse('money recovered after the victim was paid is worked out only when at least the required reimbursement has been recovered: '
+      + 'the CHAPS rules do not say how a smaller sum is divided');
   }
-  if (input.claimed_from_receiving_firms_pence !== undefined) {
-    const claims = each(input.claimed_from_receiving_firms_pence, 'claimed_from_receiving_firms_pence');
-    const named = claims.map((c, i) => {
-      only(c, ['receiving_firm', 'claimed_pence'], 'a sum claimed from a receiving firm');
-      if (!firms.includes(c.receiving_firm)) {
-        refuse(`claimed_from_receiving_firms_pence[${i}].receiving_firm is not a receiving firm of this claim`);
-      }
-      whole(c.claimed_pence, `claimed_from_receiving_firms_pence[${i}].claimed_pence`);
-      return c.receiving_firm;
-    });
-    // One entry for each receiving firm of the claim: a firm left out is not read as nothing claimed.
-    if (named.length !== firms.length || firms.some(name => named.filter(n => n === name).length !== 1)) {
-      refuse('claimed_from_receiving_firms_pence must name each receiving firm of the claim once');
-    }
-    answer.claimed_from_receiving_firms = firms.map((name, i) => ({
-      receiving_firm: name,
-      ...beside(claims[named.indexOf(name)].claimed_pence, owed[i]),
-    }));
-  }
-  return answer;
-}
+  return {
+    to_victim_pence: model['back_to_victim'](recovered, required),
+    to_sending_firm_pence: model['back_to_sending'](required, owedInAll),
+    to_receiving_firm_pence: model['back_to_receiving'](owedInAll),
+  };
+};
 
-const pounds = pence => `£${(pence / 100).toFixed(2)}`;
+export const assess = claimRunner(model, chapsRecovery);
 
-if (globalThis.process?.argv?.[1]) {
-  const { readFileSync, realpathSync } = await import('node:fs');
-  const { fileURLToPath } = await import('node:url');
-  if (fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
-    if (process.argv[2]) {
-      const file = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-      const keep = facts => Object.fromEntries(Object.entries(facts).filter(([key]) => CLAIM.includes(key)));
-      for (const example of file.cases) {
-        const got = assess(keep(expand({ ...file.defaults, ...example })));
-        const owe = got.receiving_firms.map(f => `${f.receiving_firm} ${pounds(f.owes_pence)}`).join(', ');
-        const counted = got.payments.filter(p => p.reimbursable).length;
-        console.log(`${counted} of ${got.payments.length} reimbursable\tpay ${pounds(got.required_reimbursement_pence)}\treceiving: ${owe}\t${example.name}`);
-      }
-    } else {
-      const cases = JSON.parse(readFileSync(0, 'utf8'));
-      process.stdout.write(JSON.stringify(cases.map(facts => {
-        try {
-          return { answer: assess(facts) };
-        } catch (error) {
-          if (error instanceof RangeError) return { refused: error.message };
-          throw error;
-        }
-      })));
-    }
-  }
-}
+// Every rule's wrapper exports `run(facts)`: the same call for every rule, returning an object.
+export const run = assess;
+
+await commandLine(import.meta.url, assess);

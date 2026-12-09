@@ -379,7 +379,9 @@ arithmetic are planted and caught in the Faster Payments folder's own check, not
 This tests the claims and examples against the model, not the reading of the rules.
 
 The proofs are about the functions in [`MODEL.bend`](MODEL.bend) and in the Faster
-Payments model beneath it. [`run_model.mjs`](run_model.mjs) is outside them. It checks
+Payments model beneath it. [`run_model.mjs`](run_model.mjs) is outside them. It uses the
+Faster Payments rule's wrapper, with this rule's model and its own sharing of money
+recovered after the victim was paid. It checks
 what you enter, refuses what the rule cannot answer, and for each figure calls the model's
 function for a single claim or its function for a linked claim, by whether earlier claims
 are given. No part of the rule is decided there, but that choice of function is tested,
@@ -410,6 +412,6 @@ claims above say; and checks the refusals.
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 21 challenges: 19 changed, 2 held. To make one, see
+what came of it: 21 challenges: 20 changed, 1 held. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.

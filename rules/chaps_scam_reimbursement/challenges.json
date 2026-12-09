@@ -204,8 +204,8 @@
       "from": "An outside review of the payment scam rules' code, passed on by James on 9 December 2026",
       "using": "Not recorded",
       "challenge": "The wrappers of this rule and the Faster Payments rule are about 95% the same and could share one module",
-      "outcome": "held",
-      "done": "True: 33 lines of about 310 differ, and this change had to make the same edits to both. Not done here. Sharing one wrapper changes the code every caller of both rules runs, and is a change of its own with the random tests of both wrappers run against it.",
+      "outcome": "changed",
+      "done": "Done afterwards, the same day. The Faster Payments wrapper now holds the checks and the answer for both rules, and the CHAPS wrapper gives it the CHAPS model and the CHAPS way of sharing money recovered after the victim was paid (69 lines, from 328). Before and after were compared on every worked example of both rules, 4,000 made-up claims and 386 claims aimed at money recovered, the CHAPS-only refusal and claims too large: every answer and every refusal is the same, character for character, and so is what the command line prints.",
       "record": "reviews/README.md"
     }
   ]
