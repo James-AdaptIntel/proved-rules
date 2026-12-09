@@ -309,7 +309,12 @@ Each rule ships as a plain JavaScript module (`cdpa_duration.mjs`,
 `carers_allowance_earnings.mjs`, `app_scam_reimbursement.mjs` and so on), built by Bend from
 `MODEL.bend`. The modules have no
 dependencies, need no key or server, and run in a browser or in Node. They are 14 to 54
-kilobytes each. Each rule folder also holds a `rule.json`, which says in plain words
+kilobytes each. Each rule folder also holds a `rule.json`: for
+[copyright](rules/cdpa_duration/rule.json),
+[Carer's Allowance](rules/carers_allowance_earnings/rule.json),
+[Faster Payments scams](rules/app_scam_reimbursement/rule.json),
+[CHAPS scams](rules/chaps_scam_reimbursement/rule.json) and
+[the scam time limits](rules/app_scam_deadlines/rule.json). It says in plain words
 what the rule answers, what facts it needs, what it hands back, how far it can be trusted
 and when its source was last read. `index.mjs` at the top of the repository calls any rule
 the same way and keeps that information with the answer.
