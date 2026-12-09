@@ -107,11 +107,39 @@ function readResource(params, notFoundCode) {
   return { contents: [{ uri: found.uri, mimeType: 'text/markdown', text: found.text }] };
 }
 
+// Two slips some models make when they call a tool, mended here rather than refused, since
+// what was meant is plain. Both happen only in the server; a program calling run() directly
+// gets no such help.
+//   - The arguments sent as JSON text holding an object, rather than as the object.
+//   - The text "null" in a field whose type allows null and does not allow text: the field
+//     cannot hold that text, so it can only mean null.
+function parseArguments(raw) {
+  if (typeof raw !== 'string') return raw;
+  try {
+    const parsed = JSON.parse(raw);
+    return isObject(parsed) ? parsed : raw;
+  } catch {
+    return raw;
+  }
+}
+
+function nullText(value, schema) {
+  if (!isObject(schema)) return value;
+  const types = Array.isArray(schema.type) ? schema.type : [schema.type];
+  if (value === 'null' && types.includes('null') && !types.includes('string')) return null;
+  if (isObject(value) && isObject(schema.properties)) {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, nullText(v, schema.properties[k])]));
+  }
+  if (Array.isArray(value) && isObject(schema.items)) return value.map(v => nullText(v, schema.items));
+  return value;
+}
+
 async function callTool(params) {
   if (!isObject(params) || typeof params.name !== 'string') throw new ProtocolError(-32602, 'tools/call needs a tool name');
   if (!list().includes(params.name)) throw new ProtocolError(-32602, `Unknown tool: ${params.name}`);
-  const args = params.arguments ?? {};
-  if (!isObject(args)) throw new ProtocolError(-32602, 'arguments must be an object');
+  const raw = parseArguments(params.arguments ?? {});
+  if (!isObject(raw)) throw new ProtocolError(-32602, 'arguments must be an object');
+  const args = nullText(raw, describe(params.name).input);
   try {
     const envelope = await run(params.name, args);
     return {

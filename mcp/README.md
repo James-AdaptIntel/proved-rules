@@ -103,6 +103,29 @@ the status and caution on to the person. If the facts do not fit what the rule a
 call comes back as an error result that lists each problem, so the assistant can correct it
 and try again.
 
+Two slips some models make are mended rather than refused, because what was meant is plain:
+arguments sent as JSON text holding an object are read as that object, and the text `"null"`
+in a field whose type allows null (and does not allow text) is read as null. Only the server
+does this; a program calling the library directly must send the values themselves.
+
+## If you build an assistant on these tools
+
+The rule decides only if it is called, and only if its answer reaches the person. A model
+offered a tool does not always call it: some answer from memory instead, and some call it
+and then give a different answer of their own. Where your assistant answers questions a rule
+covers:
+
+- **Make the call yourself.** Where your model's interface lets you require a tool call
+  (`tool_choice` in many of them), require this one for those questions, rather than leaving
+  the choice to the model.
+- **Show the tool's answer, not only the model's account of it.** Put the rule's answer, its
+  status and its caution in front of the person as the tool returned them, and let the model
+  explain around them. If the model's own answer differs from the rule's, the person should
+  see both.
+- **Let the model collect the facts.** Turning someone's description into the facts a rule
+  asks for is the part a language model is for. The rule's error result names each fact that
+  is missing or wrong, so the model can ask and call again.
+
 ## Resources: the readings and what is left out
 
 Each rule also offers three resources: the readings it takes where its source leaves room,
