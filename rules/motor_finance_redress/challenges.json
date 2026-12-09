@@ -1,0 +1,106 @@
+{
+  "rule": "motor_finance_redress",
+  "about": "Every attempt to find fault with this rule, and what happened. 'changed' means something was changed as a result (the rule, its claims, its examples, its page or its tooling; 'done' says which). 'held' means nothing needed changing, with the reason. 'open' means not yet settled. How to add one: CHALLENGE_PROMPT.md at the top of the repository.",
+  "challenges": [
+    {
+      "id": 1,
+      "date": "2026-12-09",
+      "from": "The authors, reading the hearing documents",
+      "using": "No outside reviewer",
+      "challenge": "When is the hearing? Earlier statements spoke of December 2026.",
+      "outcome": "changed",
+      "done": "The Tribunal's directions of 26 October 2026 list the hearing for 12 days from 16 February 2027, and the FCA's statement of the same day puts it between 16 February and 3 March 2027. The page gives those dates and cites both documents, not the earlier listing.",
+      "record": "README.md"
+    },
+    {
+      "id": 2,
+      "date": "2026-12-09",
+      "from": "The authors, reading Technical Annex 1",
+      "using": "No outside reviewer",
+      "challenge": "Consumer Voice's ground 3 asks for the APR adjustment to vary by year, but Table 11 has figures only for 2017 to 2020. Should the switch carry the nearest year's figure to other years?",
+      "outcome": "held",
+      "done": "No. The FCA said in Technical Annex 1 that the four observations should not be extrapolated to other periods, and the grounds name no other figures. For a hybrid case from another year the switch gives no figure, with the reason no_table_11_figure_for_the_year, and a claim proves it.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 3,
+      "date": "2026-12-09",
+      "from": "The authors, reading Johnson v FirstRand [2025] UKSC 33, paragraph 323",
+      "using": "No outside reviewer",
+      "challenge": "The 55_and_26 switch takes the percentages the judgment gives for Mr Johnson's commission. Does his own agreement meet them?",
+      "outcome": "changed",
+      "done": "No: the judgment's figures are rounded. His commission was 54.6% of the charge for credit and 25.8% of the credit. A worked example runs his facts under both thresholds, and the page says the switch shows how far the threshold reaches, not where Johnson falls.",
+      "record": "examples.json"
+    },
+    {
+      "id": 4,
+      "date": "2026-12-09",
+      "from": "An outside note on the design, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "CONRED 5.1 to 5.3 are mostly in force during the suspension, so lenders must carry out that triage now.",
+      "outcome": "changed",
+      "done": "Partly right. The Tribunal's Appendix 1 keeps CONRED 5.1 and 5.2.18G to 5.2.25R (scheme cases and relevant arrangements) and the same in CONRED 6, but none of CONRED 5.3: the presumptions of unfairness and of loss are suspended with the calculation. The page and rule.json now say which parts of the answer come from rules in force and which from suspended rules.",
+      "record": "README.md"
+    },
+    {
+      "id": 5,
+      "date": "2026-12-09",
+      "from": "An outside note on the design, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "Split the rule in two, as the scam rules are split: one for eligibility and remedy routing, one for the calculation.",
+      "outcome": "held",
+      "done": "Kept as one rule. The line the note draws does not match the suspension: the unfairness and loss presumptions (CONRED 5.3) and remedy routing (5.4.3R) are suspended, not in force. And the switches are only worth having end to end: 55_and_26 changes which arrangements count and, through them, the redress, and the claim that it never raises the redress runs across both halves. The library proves claims within one rule, so a split would lose those claims. The parts of the answer that come from rules in force are marked instead.",
+      "record": "README.md"
+    },
+    {
+      "id": 6,
+      "date": "2026-12-09",
+      "from": "An outside note on the design, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "Plant three mistakes: the 90% cap applied to commission repayment, a leap year divided by 365, and only the commission above the threshold repaid, the approach PS26/3 rejected.",
+      "outcome": "changed",
+      "done": "All three are planted mistakes. Two claims were added so they are caught: in a commission repayment case the redress is C exactly, and a whole calendar year earns exactly its rate.",
+      "record": "mistakes.py"
+    },
+    {
+      "id": 7,
+      "date": "2026-12-09",
+      "from": "An outside note on the design, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "A discretionary commission arrangement is defined retrospectively, for arrangements before 28 January 2021 (CONRED 5.1.3R).",
+      "outcome": "changed",
+      "done": "CONRED 5.1.3R(5) counts any arrangement that would have been a discretionary commission arrangement had it been entered into on or after 28 January 2021. The rule takes the lender's determination as given, so the model is unchanged. What to enter now says so.",
+      "record": "README.md"
+    },
+    {
+      "id": 8,
+      "date": "2026-12-09",
+      "from": "The authors, reading the FCA's statement of 26 November 2026",
+      "using": "No outside reviewer",
+      "challenge": "The FCA has found errors in data behind the calculation, and says the APR adjustment may move by less than a percentage point either side of 17%.",
+      "outcome": "open",
+      "done": "The rule follows the rules as made, 17% for CONRED 5 and 21% for CONRED 6. If the FCA changes a figure, the multiplier changes with it. Recorded under What may change.",
+      "record": "README.md"
+    },
+    {
+      "id": 9,
+      "date": "2026-12-09",
+      "from": "The authors, reading CONRED 5.4.10R",
+      "using": "No outside reviewer",
+      "challenge": "The rules let a lender use the actual or the contractual payments (options 1 and 2) before the amortisation formula. The rule uses only the formula.",
+      "outcome": "open",
+      "done": "Left out, and said so on the page, in rule.json and in the caution: the actual payments are the lender's records, which no one can enter in general form. Taking them as an optional list is the way to add it.",
+      "record": "README.md"
+    },
+    {
+      "id": 10,
+      "date": "2026-12-09",
+      "from": "A check of the commercial plan's build sheet against PS26/3, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "Plant two more mistakes: the 5th percentile cut-off applied to a commission repayment case, and high commission tested on one of its two limits. And include PS26/3's own worked examples.",
+      "outcome": "changed",
+      "done": "Both are planted mistakes. A claim now fixes the high commission test exactly, both limits together, and the claim that a commission repayment case gets C exactly catches the misplaced cut-off. PS26/3 has no worked redress example to include: its one example is a payment differential under the actual payments option, which this rule leaves out. The worked examples include a case checkable by hand and Mr Johnson's facts instead.",
+      "record": "mistakes.py"
+    }
+  ]
+}
