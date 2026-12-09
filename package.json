@@ -1,6 +1,6 @@
 {
   "name": "uk-proved-rules",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "UK rules written as small programs with machine-checked proofs, callable from code or from an AI assistant over the Model Context Protocol.",
   "keywords": [
     "uk",
