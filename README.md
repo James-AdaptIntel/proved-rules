@@ -80,8 +80,8 @@ what this library is for.
 | [Reimbursing the victim of a push payment scam sent by CHAPS](rules/chaps_scam_reimbursement/) | Money and consumer rights | The Bank of England's CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), set beside the Faster Payments rules | 66 claims proved (51 for every case, 15 single cases), 30 worked examples, 27 planted mistakes all refused | [25 challenges: 22 changed, 2 held, 1 open](rules/chaps_scam_reimbursement/challenges.json) | Proved |
 | [The time limits for reimbursing a push payment scam](rules/app_scam_deadlines/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4), rules 3.3, 4.5 to 4.9 and 5.7, and Specific Requirement 1 | 79 claims proved (39 for every case, 40 single cases), 29 worked examples, 49 planted mistakes all refused | [30 challenges: 25 changed, 4 held, 1 open](rules/app_scam_deadlines/challenges.json) | Proved |
 | [Is a push payment scam claim covered at all?](rules/app_scam_scope/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4), rules 3.2 and 3.10 and section 10, Specific Direction 20, and the regulator's Compliance Data Reporting Standard, metric 2.3 | 106 claims proved (91 for every case, 15 single cases), 35 worked examples, 46 planted mistakes all refused | [52 challenges: 51 changed, 1 held](rules/app_scam_scope/challenges.json) | Proved |
-| [Is the lender liable too? Purchases on a credit card or a loan](rules/section_75_cca/) | Money and consumer rights | Sections 75 and 75A of the Consumer Credit Act 1974 | 124 claims proved (94 for every case, 30 single cases), 44 worked examples, 50 planted mistakes all refused | [48 challenges: 41 changed, 3 held, 4 open](rules/section_75_cca/challenges.json) | Proved |
-| [Motor finance commission redress, with the Upper Tribunal's choices as switches](rules/motor_finance_redress/) | Money and consumer rights | The FCA Handbook, CONRED 5 and CONRED 6 (instruments FCA 2026/19 and FCA 2026/20), most of it suspended by the Upper Tribunal | 225 claims proved (132 for every case, 93 single cases), 73 worked examples, 74 planted mistakes all refused | [44 challenges: 36 changed, 5 held, 3 open](rules/motor_finance_redress/challenges.json) | Proved |
+| [Is the lender liable too? Purchases on a credit card or a loan](rules/section_75_cca/) | Money and consumer rights | Sections 75 and 75A of the Consumer Credit Act 1974 | 124 claims proved (94 for every case, 30 single cases), 44 worked examples, 50 planted mistakes all refused | [48 challenges: 42 changed, 3 held, 3 open](rules/section_75_cca/challenges.json) | Proved |
+| [Motor finance commission redress, with the Upper Tribunal's choices as switches](rules/motor_finance_redress/) | Money and consumer rights | The FCA Handbook, CONRED 5 and CONRED 6 (instruments FCA 2026/19 and FCA 2026/20), most of it suspended by the Upper Tribunal | 228 claims proved (135 for every case, 93 single cases), 73 worked examples, 77 planted mistakes all refused | [51 challenges: 44 changed, 5 held, 2 open](rules/motor_finance_redress/challenges.json) | Proved |
 
 **Challenged** counts every attempt to find fault with the rule, and what came of it:
 "changed" means something was put right as a result, "held" means the rule stood, and
@@ -91,7 +91,11 @@ own reading of the rules. The next ones should come from you: see [Try to break 
 
 **Proved** means every check described below passes. **Reviewed** means a lawyer, adviser
 or other specialist has also checked the list of readings the rule takes, and their review
-is linked. None of the rules has been reviewed yet.
+is linked. One review is enough for Reviewed; we aim for at least two, by people who did
+not see each other's work first, and the table will show how many there have been. A
+review does not close a rule: it stays open to challenge from anyone, and every challenge
+is logged as before. None of the rules has been reviewed yet; each area has an issue
+asking for reviewers.
 
 Each rule has its own page in plain words: the wording of the source, what has been proved
 beside it, the choices of reading that were made, and what is left out.
@@ -259,7 +263,7 @@ before it is merged.
    rule: 69 years for 70, a month taken as four weeks, averaging without the conditions
    the regulation sets, an excess taken before the maximum. Every one must be refused by
    the proofs, must break the proof of the claim it names when that proof is checked on
-   its own, and must change at least one worked example. All 371 are. That the named claim
+   its own, and must change at least one worked example. All 374 are. That the named claim
    is false, and not only that its proof no longer checks, is a person's reading.
 5. **An outside review.** A second model, from a different maker, read each rule against
    its source and looked for where the two part. Its findings, including the ones that were

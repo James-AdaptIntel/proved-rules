@@ -635,7 +635,7 @@ refuses what it should.
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with the rule and
-what came of it. Three are open: errors the FCA has found in the data behind its tables,
-the actual payments option, and a fault in the library's planted-mistake check. The outside
+what came of it. Two are open: errors the FCA has found in the data behind its tables, and
+the actual payments option. The outside
 reviews are in [`reviews/`](reviews/). To make a challenge, see
 [`CHALLENGE_PROMPT.md`](../../CHALLENGE_PROMPT.md).

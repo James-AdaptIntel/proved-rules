@@ -388,8 +388,8 @@
       "from": "An outside review, 9 December 2026",
       "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, auditing the code, in a second request for the part its first reply did not reach",
       "challenge": "mutation_check.py glues the comment before one proof onto the end of the one before, and reads names in it as things that proof uses. So a mistake that breaks only the second proof can count as refusing the first on its own.",
-      "outcome": "open",
-      "done": "A fault in the library's shared checking code, not in this rule. It is fixed in a separate change to mutation_check.py (pull request 17), not yet merged: comments, quoted text and the header line are stripped before names are read. Run on this rule's files, the fix changes the tracing of three claims, none named by a planted mistake, and no proof checked on its own. Meanwhile each of this rule's mistakes was checked by hand against its named claim.",
+      "outcome": "changed",
+      "done": "Right, and a fault in the library's shared checking code, not in this rule. It is fixed in mutation_check.py (pull request 17): comments, quoted text and the header line are stripped before names are read. Run on this rule's files, the fix changed the tracing of three claims, none named by a planted mistake, and no proof checked on its own. Each of this rule's mistakes was also read against its named claim.",
       "record": "mutation_check.py"
     },
     {

@@ -134,8 +134,8 @@ sent, not in the rule, and the confirming pass was sent the right excerpts.
     it with the committed one, runs the proofs with the second checker and runs the tests.
 18. **`mutation_check.py` reads names in the comment before a proof as part of the proof
     before it.** Right, and a fault in the library's shared code. It is fixed in a separate
-    change to `mutation_check.py` (pull request 17), which changes no result for this rule. Until it is
-    merged the entry stays open.
+    change to `mutation_check.py` (pull request 17, now merged), which changes no result
+    for this rule.
 19. **The wrapper took a `Date`, a `Map` or a regular expression as readings, and could
     crash when imported.** Right. Anything but a plain object is refused, with tests, and
     the import is fixed.
