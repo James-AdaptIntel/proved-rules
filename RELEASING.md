@@ -8,9 +8,11 @@ Every version after the first is published by `.github/workflows/publish.yml` wh
 such as `v0.2.0` is pushed. Before anything goes to npm, that workflow checks that:
 
 - the tag is on `main`;
-- the tag matches the version in `package.json`;
-- the full check of every rule passes (the same check as every push);
-- the package installs and works in an empty project (`tests/package.test.mjs`).
+- the tag matches the version in `package.json`, which is a plain version such as `0.2.0`
+  (no pre-releases);
+- the full check of every rule passes, the same check as every push. It includes
+  `tests/package.test.mjs`, which installs the packed package into an empty project and
+  uses it.
 
 npm accepts packages only from that workflow, through trusted publishing. No npm token is
 kept anywhere, and npm shows which commit and which run built each version.
@@ -20,7 +22,9 @@ kept anywhere, and npm shows which commit and which run built each version.
 Trusted publishing is set up in the package's settings on npmjs.com, so the package must
 already exist. The first version is therefore published by hand.
 
-1. Make an account on npmjs.com and turn on two-factor authentication.
+1. Make an account on npmjs.com and turn on two-factor authentication. In the GitHub
+   repository's Settings, under Environments, add an environment called `npm`. Under its
+   deployment branches and tags, allow only tags matching `v*`.
 2. Check that the run of "Check the proofs" on the commit of `main` to be published has
    passed.
 3. On a clean clone of that commit, sign in and publish:
@@ -38,7 +42,8 @@ already exist. The first version is therefore published by hand.
    - workflow filename: `publish.yml`;
    - environment: `npm`.
 5. Under Publishing access on the same page, require two-factor authentication and
-   disallow tokens. From then on only the workflow can publish.
+   disallow tokens. From then on only the workflow can publish. Run `npm logout` on the
+   computer you published from.
 6. Tag the commit you published and push the tag:
 
    ```bash
@@ -46,8 +51,10 @@ already exist. The first version is therefore published by hand.
    git push origin v0.1.0
    ```
 
-   The workflow runs the check, sees that 0.1.0 is already on npm and publishes nothing.
-   This shows that the workflow works, and the tag records which commit 0.1.0 came from.
+   The workflow runs the check, sees that 0.1.0 is already on npm, published from this
+   same commit, and publishes nothing. A different commit stops it with an error. The tag
+   records which commit 0.1.0 came from. Trusted publishing itself is used for the first
+   time with the next version.
 7. Replace the GitHub install lines in `README.md` and `mcp/README.md` with the npm ones
    (`npm install uk-proved-rules`, `npx -y uk-proved-rules`). Also replace them on the
    website: The Rules page, its markdown copy and `llms.txt`.

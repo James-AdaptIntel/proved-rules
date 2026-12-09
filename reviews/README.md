@@ -636,3 +636,42 @@ Both noted, and left for the authors. Neither is a change to the code. A sheet f
 specialist would be drawn from each rule's list of readings, which is written for that
 reader. A comparison with the worked examples in DWP's guide and with public calculators
 would be new work on each rule, and its results would belong in that rule's record.
+
+## Getting ready to publish to npm
+
+The package was made ready for the npm registry on 9 December 2026: a workflow that
+publishes a version when its tag is pushed, a test of the package as installed, and the
+steps in [`RELEASING.md`](../RELEASING.md). Nothing was published. Before the change was
+pushed it was read by Gemini 4 Neon (`google/gemini-4-neon`, through OpenRouter, reasoning
+effort low). [`npm-release/`](npm-release/) holds `prompt.md` (what was asked) and
+`review.md` (the reply, as received). The review cost $0.18. The reply quotes line numbers
+from the files as they were sent.
+
+There were nine findings. Six led to a change, two were taken in part and one was not taken.
+
+1. **`registry-url` in the workflow.** It writes an `.npmrc` that points npm at a token
+   the workflow does not have, and npm's own registry is the default anyway. Removed.
+2. **The new test on Windows.** It runs `npm` and the installed command by name, which
+   Windows does not allow. Not taken: the check already needs bend and a POSIX shell, and
+   no one checks this library on Windows.
+3. **`npm test` ran in the job that may ask for npm's publishing credentials.** It was
+   already run by the full check, which has no such permission, so it was removed from the
+   publishing job.
+4. **The step that leaves a version already on npm alone.** It would also have let through
+   a version someone else published. Taken in part: it now lets a version through only if
+   npm says it was published from the commit being tagged, and stops with an error
+   otherwise. The step stays, because the first version has to be published by hand.
+5. **The tag was checked only after the long check.** Moved to a job of its own that runs
+   first, so a wrong tag is refused in seconds.
+6. **A pre-release would have been published as the latest version.** Only plain versions
+   such as `0.2.0` are published.
+7. **`npx -y uk-proved-rules` relies on the package having one command.** Noted. No
+   change while there is one.
+8. **Files only the checks use were in the package.** `lib/` now ships only
+   `envelope.mjs` and `schema.mjs`, the two files the rules need when they run. The
+   package test installs the package and uses it, so a file left out fails there.
+9. **Gaps in `RELEASING.md`.** Taken in part: creating the `npm` environment on GitHub,
+   limited to `v*` tags, and `npm logout` were added. The sentence that tagging the first
+   version shows the workflow works was corrected: trusted publishing is first used with
+   the next version. Also from the reply: `publishConfig` was removed, because an
+   unscoped package is public anyway.

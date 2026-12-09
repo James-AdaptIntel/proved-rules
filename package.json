@@ -33,7 +33,8 @@
   "files": [
     "index.mjs",
     "browser.mjs",
-    "lib/",
+    "lib/envelope.mjs",
+    "lib/schema.mjs",
     "mcp/",
     "rules/*/rule.json",
     "rules/*/*.mjs",
@@ -48,8 +49,5 @@
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs"
-  },
-  "publishConfig": {
-    "access": "public"
   }
 }
