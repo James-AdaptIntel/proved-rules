@@ -1,0 +1,126 @@
+{
+  "rule": "section_75_cca",
+  "about": "Every attempt to find fault with this rule, and what happened. 'changed' means something was changed as a result (the rule, its claims, its examples, its page or its tooling; 'done' says which). 'held' means nothing needed changing, with the reason. 'open' means not yet settled. How to add one: CHALLENGE_PROMPT.md at the top of the repository.",
+  "challenges": [
+    {
+      "id": 1,
+      "date": "2026-12-09",
+      "from": "The authors, running the proof checker",
+      "using": "No outside reviewer",
+      "challenge": "Can the Act's figures be written into the proofs in pence?",
+      "outcome": "changed",
+      "done": "The checker overflowed on numbers that large, even in claims that hold for every price. A sum is now whole thousands of pounds, pounds and pence, and the runner splits the pence it is given.",
+      "record": "MODEL.bend"
+    },
+    {
+      "id": 2,
+      "date": "2026-12-09",
+      "from": "The authors, reading the 2010 transitional provisions",
+      "using": "No outside reviewer",
+      "challenge": "The regulations that say which agreements the 2010 changes reach were revoked in 2023. Do their limits still apply?",
+      "outcome": "open",
+      "done": "Reading 1 on the page: yes, by section 1(4) of the Financial Services and Markets Act 2023, with the other reading and what it would change. A specialist should settle it.",
+      "record": "README.md"
+    },
+    {
+      "id": 3,
+      "date": "2026-12-09",
+      "from": "The authors, reading the regulations as they stood before revocation",
+      "using": "No outside reviewer",
+      "challenge": "Regulation 101 is not the only way the changes applied early: regulation 101A, added later in 2010, is another",
+      "outcome": "changed",
+      "done": "The fact is now applied_early_under_regulation_101_or_101a, and both regulations are quoted and cited.",
+      "record": "MODEL.bend"
+    },
+    {
+      "id": 4,
+      "date": "2026-12-09",
+      "from": "The authors, working every answer out a second time",
+      "using": "No outside reviewer",
+      "challenge": "The runner ignored badly formed section 75A facts when they were not needed",
+      "outcome": "changed",
+      "done": "Every fact that is given is now checked, whether or not it is used.",
+      "record": "test_model.py"
+    },
+    {
+      "id": 5,
+      "date": "2026-12-09",
+      "from": "The authors, working every answer out a second time",
+      "using": "No outside reviewer",
+      "challenge": "An early application given for an agreement made outside its dates was silently ignored",
+      "outcome": "changed",
+      "done": "It is now refused.",
+      "record": "test_model.py"
+    },
+    {
+      "id": 6,
+      "date": "2026-12-09",
+      "from": "The authors, working every answer out a second time",
+      "using": "No outside reviewer",
+      "challenge": "The definition of a renovation agreement refers to a directive paragraph about credit above 75,000 euros. Does the figure come with it?",
+      "outcome": "open",
+      "done": "Reading 8 on the page: no, the reference describes the purpose. The other reading is set out. A specialist should settle it.",
+      "record": "README.md"
+    },
+    {
+      "id": 7,
+      "date": "2026-12-09",
+      "from": "The authors, working every answer out a second time",
+      "using": "No outside reviewer",
+      "challenge": "Can credit the borrower is free to spend serve exclusively to finance one supply, as section 75A asks?",
+      "outcome": "open",
+      "done": "Reading 9 on the page: whether it does is a fact the caller supplies. The other reading is set out.",
+      "record": "README.md"
+    },
+    {
+      "id": 8,
+      "date": "2026-12-09",
+      "from": "The authors, reading the ombudsman's pages",
+      "using": "No outside reviewer",
+      "challenge": "The ombudsman's press release says section 75 applies to goods or services less than £30,000. Is an item of exactly £30,000 outside?",
+      "outcome": "held",
+      "done": "No. The Act shuts out only an item priced more than £30,000, and the ombudsman's business guidance says no more than £30,000. The page records the difference, and a claim is proved for exactly £30,000.",
+      "record": "README.md"
+    },
+    {
+      "id": 9,
+      "date": "2026-12-09",
+      "from": "The authors, looking for a source on chargeback",
+      "using": "No outside reviewer",
+      "challenge": "Can the rule say whether a card chargeback is open?",
+      "outcome": "held",
+      "done": "No. Visa's published rules may not be copied without its permission, and Mastercard's guide could not be read. The rule proves nothing about chargeback and every answer says so.",
+      "record": "README.md"
+    },
+    {
+      "id": 10,
+      "date": "2026-12-09",
+      "from": "The authors, asking what is not proved",
+      "using": "No outside reviewer",
+      "challenge": "Several claims said only what is shut out: a model that shut out every card purchase, or never allowed the renovation exception, would have passed them",
+      "outcome": "changed",
+      "done": "Claims were added saying what must stay open: section 12(b) and (c), arrangements that are not disregarded, the credit section 75A can arise on, renovation loans, and the dates read as ranges. Planted mistakes were aimed at them.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 11,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources, first reply",
+      "using": "Gemini 4 Neon",
+      "challenge": "A renovation agreement must be unsecured. The rule asked only whether it was secured on land, so a renovation loan with a guarantee was wrongly let past the £60,260 ceiling",
+      "outcome": "changed",
+      "done": "Right: section 189(1) counts a guarantee, an indemnity or a pledge as security. A new fact, other_security_given, is asked; the model, claims, examples and tests were changed.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 12,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources, first reply",
+      "using": "Gemini 4 Neon",
+      "challenge": "Before February 2011 accounts cleared in one payment each period were exempt agreements, so the page was wrong to suggest an older charge card was covered by section 75",
+      "outcome": "changed",
+      "done": "Right, checked against the 1989 exemption order as made and the note to the 2010 Regulations. The page, rule.json and two examples were corrected, and an example of an ordinary charge card added.",
+      "record": "reviews/README.md"
+    }
+  ]
+}

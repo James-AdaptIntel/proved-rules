@@ -1,0 +1,2269 @@
+{
+  "about": "Hand-worked cases for sections 75 and 75A of the Consumer Credit Act 1974. Amounts are whole pence. The only worked figures read in the sources are the Financial Ombudsman Service's four tickets costing £120 in total; every answer here is worked by hand from the provisions its source names. The fixed sentence about chargeback is left out of what is expected.",
+  "cases": [
+    {
+      "name": "Four tickets of £30 each on a credit card",
+      "source": "Consumer Credit Act 1974, sections 12(b) and 75(1) and (3)(b)",
+      "working": "Each ticket is its own item with a cash price of £30, which does not exceed £100. The total of £120 does not count. No item is covered. A card is not a linked credit agreement.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": true
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 3000
+        },
+        {
+          "cash_price_pence": 3000
+        },
+        {
+          "cash_price_pence": 3000
+        },
+        {
+          "cash_price_pence": 3000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 3000,
+              "covered": false,
+              "price_outside_the_limits_because": [
+                "cash_price_100_pounds_or_less"
+              ]
+            },
+            {
+              "cash_price_pence": 3000,
+              "covered": false,
+              "price_outside_the_limits_because": [
+                "cash_price_100_pounds_or_less"
+              ]
+            },
+            {
+              "cash_price_pence": 3000,
+              "covered": false,
+              "price_outside_the_limits_because": [
+                "cash_price_100_pounds_or_less"
+              ]
+            },
+            {
+              "cash_price_pence": 3000,
+              "covered": false,
+              "price_outside_the_limits_because": [
+                "cash_price_100_pounds_or_less"
+              ]
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "An item priced at exactly £100",
+      "source": "Consumer Credit Act 1974, sections 12(b) and 75(1) and (3)(b)",
+      "working": "£100 does not exceed £100, so the claim for this item is shut out.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": true
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 10000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 10000,
+              "covered": false,
+              "price_outside_the_limits_because": [
+                "cash_price_100_pounds_or_less"
+              ]
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "An item priced at £100.01",
+      "source": "Consumer Credit Act 1974, sections 12(b) and 75(1) and (3)(b)",
+      "working": "£100.01 exceeds £100 and is not more than £30,000, so the lender is jointly and severally liable.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": true
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 10001
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "section_75",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": true,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 10001,
+              "covered": true,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "An item priced at exactly £30,000",
+      "source": "Consumer Credit Act 1974, sections 12(b) and 75(1) and (3)(b)",
+      "working": "£30,000 is not more than £30,000, so the item is covered.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": true
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 3000000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "section_75",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": true,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 3000000,
+              "covered": true,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "An item priced at £30,000.01",
+      "source": "Consumer Credit Act 1974, sections 12(b) and 75(1) and (3)(b)",
+      "working": "£30,000.01 is more than £30,000, so the item is shut out.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": true
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 3000001
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 3000001,
+              "covered": false,
+              "price_outside_the_limits_because": [
+                "cash_price_over_30000_pounds"
+              ]
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "A £10 deposit on a card for a £2,500 sofa",
+      "source": "Consumer Credit Act 1974, sections 12(b) and 75(1) and (3)(b)",
+      "working": "The sofa's cash price is £2,500. The limits look at that price and not at the £10 paid by card. The transaction was financed by the agreement in part, so the item is covered.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": true
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 250000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "section_75",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": true,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 250000,
+              "covered": true,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "A debit card used on an overdraft",
+      "source": "Consumer Credit Act 1974, sections 12(b), 75(1) and 187(3A)",
+      "working": "The only arrangements move money from a current account, so they are disregarded. With no arrangements left the agreement is not within section 12(b) or (c).",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": true,
+        "arrangements_only_move_money_from_a_current_account": true
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 50000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "none",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [
+            "agreement_outside_section_12_b_and_c"
+          ],
+          "items": [
+            {
+              "cash_price_pence": 50000,
+              "covered": false,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "A personal loan paid into a bank account, the lender knowing it was for this supplier",
+      "source": "Consumer Credit Act 1974, sections 11(3), 12(c) and 75(1)",
+      "working": "The borrower is free to spend the money, so the credit is unrestricted-use. The lender had arrangements with the supplier already made and knew the purpose: section 12(c). The £8,000 item is covered.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "free_to_spend",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false,
+        "lender_knew_what_the_credit_was_for": true
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 800000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "section_75",
+        "agreement_within_section_12": "c",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": true,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 800000,
+              "covered": true,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "The same personal loan, the lender not knowing the purpose",
+      "source": "Consumer Credit Act 1974, sections 11(3), 12(c) and 75(1)",
+      "working": "Section 12(c) needs the knowledge that the credit is to be used with this supplier. Without it the agreement is outside section 12.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "free_to_spend",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false,
+        "lender_knew_what_the_credit_was_for": false
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 800000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "none",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [
+            "agreement_outside_section_12_b_and_c"
+          ],
+          "items": [
+            {
+              "cash_price_pence": 800000,
+              "covered": false,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Hire purchase, where the lender is the seller",
+      "source": "Consumer Credit Act 1974, sections 11(1)(a), 12(a), 75(1) and 75A(5)",
+      "working": "The lender sells the car itself: section 12(a). Section 75 reaches only section 12(b) and (c). Section 75A speaks of a supplier apart from the creditor, so it is not given either.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "buys_from_the_lender",
+        "arrangements_with_the_supplier": "none",
+        "running_account": false
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 1200000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "a",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [
+            "agreement_outside_section_12_b_and_c"
+          ],
+          "items": [
+            {
+              "cash_price_pence": 1200000,
+              "covered": false,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "A monthly charge card agreement made in 2015",
+      "source": "Consumer Credit Act 1974, section 75(3)(c); S.I. 2010/1010, regulations 24, 99 and 100",
+      "working": "Running-account credit, periods of one month, each cleared in one payment, and the agreement was made after 1 February 2011. Section 75(1) does not apply.",
+      "agreement": {
+        "made_on": "2015-03-02",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": true,
+        "repayment_by_periods": {
+          "longest_period_months": 1,
+          "must_clear_each_period_in_one_payment": true
+        }
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 90000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [
+            "repaid_in_one_payment_each_period"
+          ],
+          "items": [
+            {
+              "cash_price_pence": 90000,
+              "covered": false,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "An account cleared monthly, made in 2009 and secured by a pledge",
+      "source": "Consumer Credit Act 1974, section 75(3)(c); S.I. 2010/1010, regulations 24, 99 and 100; S.I. 1989/869, article 3(1)(a)(ii) and (2)(c)",
+      "working": "The exception in section 75(3)(c) was added for agreements made from 1 February 2011. This one is older, so the £900 item is covered. Section 75A did not yet apply either. An account that had to be cleared in one payment each period was then generally an exempt agreement, and so not regulated; one secured by a pledge was not exempt, which is why this one can be regulated.",
+      "agreement": {
+        "made_on": "2009-03-02",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": true,
+        "repayment_by_periods": {
+          "longest_period_months": 1,
+          "must_clear_each_period_in_one_payment": true
+        }
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 90000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "section_75",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": true,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 90000,
+              "covered": true,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "agreement_made_before_section_75a_applied",
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "A £45,000 car on a linked loan, the dealer insolvent",
+      "source": "Consumer Credit Act 1974, section 75A(1), (2)(c), (5) and (6); section 75(3)(b)",
+      "working": "The price is more than £30,000, so section 75 does not reach it. The loan serves only this car, is linked, the cash value is over £30,000, the credit of £40,000 is not over £60,260 and the supplier is insolvent.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 4500000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": true,
+        "supplier_helped_arrange_the_credit": true,
+        "agreement_names_the_goods_or_service": true,
+        "cash_value_pence": 4500000,
+        "amount_of_credit_pence": 4000000,
+        "mainly_for_business": false,
+        "supplier": {
+          "insolvent": true
+        }
+      },
+      "expect": {
+        "route": "section_75a",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 4500000,
+              "covered": false,
+              "price_outside_the_limits_because": [
+                "cash_price_over_30000_pounds"
+              ]
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": true,
+          "not_because": []
+        }
+      }
+    },
+    {
+      "name": "Credit of exactly £60,260",
+      "source": "Consumer Credit Act 1974, section 75A(2)(a) and (6)(b)",
+      "working": "£60,260 does not exceed £60,260. The £70,000 boat is too dear for section 75, and the supplier cannot be traced.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 7000000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": true,
+        "supplier_helped_arrange_the_credit": true,
+        "agreement_names_the_goods_or_service": true,
+        "cash_value_pence": 7000000,
+        "amount_of_credit_pence": 6026000,
+        "mainly_for_business": false,
+        "supplier": {
+          "cannot_be_traced": true
+        }
+      },
+      "expect": {
+        "route": "section_75a",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 7000000,
+              "covered": false,
+              "price_outside_the_limits_because": [
+                "cash_price_over_30000_pounds"
+              ]
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": true,
+          "not_because": []
+        }
+      }
+    },
+    {
+      "name": "Credit of £60,260.01",
+      "source": "Consumer Credit Act 1974, section 75A(6)(b)",
+      "working": "£60,260.01 exceeds £60,260 and the loan is not for renovating a home, so section 75A does not apply.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 7000000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": true,
+        "supplier_helped_arrange_the_credit": true,
+        "agreement_names_the_goods_or_service": true,
+        "cash_value_pence": 7000000,
+        "amount_of_credit_pence": 6026001,
+        "mainly_for_business": false,
+        "supplier": {
+          "cannot_be_traced": true
+        }
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 7000000,
+              "covered": false,
+              "price_outside_the_limits_because": [
+                "cash_price_over_30000_pounds"
+              ]
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "credit_over_60260_pounds"
+          ]
+        }
+      }
+    },
+    {
+      "name": "An unsecured £75,000 renovation loan",
+      "source": "Consumer Credit Act 1974, section 75A(2)(b) and (6)(b); section 189(1), residential renovation agreement",
+      "working": "The agreement was made after 21 March 2016, is unsecured and is for renovating a home, so the credit limit of £60,260 does not shut it out. The builder was contacted and has not responded.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 8000000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": true,
+        "supplier_helped_arrange_the_credit": true,
+        "agreement_names_the_goods_or_service": true,
+        "cash_value_pence": 8000000,
+        "amount_of_credit_pence": 7500000,
+        "mainly_for_business": false,
+        "supplier": {
+          "contacted_but_no_response": true
+        },
+        "for_renovating_residential_property": true
+      },
+      "expect": {
+        "route": "section_75a",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 8000000,
+              "covered": false,
+              "price_outside_the_limits_because": [
+                "cash_price_over_30000_pounds"
+              ]
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": true,
+          "not_because": []
+        }
+      }
+    },
+    {
+      "name": "Borrowing mainly for a business",
+      "source": "Consumer Credit Act 1974, section 75A(6)(c)",
+      "working": "A sole trader borrows £20,000 mainly for the business towards a £35,000 van. Section 75A does not apply, and the price is too high for section 75.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 3500000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": true,
+        "supplier_helped_arrange_the_credit": true,
+        "agreement_names_the_goods_or_service": true,
+        "cash_value_pence": 3500000,
+        "amount_of_credit_pence": 2000000,
+        "mainly_for_business": true,
+        "supplier": {
+          "insolvent": true
+        }
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 3500000,
+              "covered": false,
+              "price_outside_the_limits_because": [
+                "cash_price_over_30000_pounds"
+              ]
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "business_borrowing"
+          ]
+        }
+      }
+    },
+    {
+      "name": "The supplier's compensation accepted in settlement",
+      "source": "Consumer Credit Act 1974, section 75A(2)(d) and (4)",
+      "working": "The borrower took reasonable steps and then accepted compensation in settlement, which is deemed to be satisfaction. No other condition is met.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 4500000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": true,
+        "supplier_helped_arrange_the_credit": true,
+        "agreement_names_the_goods_or_service": true,
+        "cash_value_pence": 4500000,
+        "amount_of_credit_pence": 4000000,
+        "mainly_for_business": false,
+        "supplier": {
+          "reasonable_steps_taken": true,
+          "settlement_accepted": true
+        }
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 4500000,
+              "covered": false,
+              "price_outside_the_limits_because": [
+                "cash_price_over_30000_pounds"
+              ]
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "supplier_not_pursued_enough"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Both routes: two items under £30,000 on one linked loan",
+      "source": "Consumer Credit Act 1974, section 75A(2)(d), (3) and (6); section 75(1) and (3)(b)",
+      "working": "The supply is worth £40,000, over £30,000, so section 75A can apply. Each item is £20,000, so section 75 covers both. Reasonable steps short of court have brought no satisfaction.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 2000000
+        },
+        {
+          "cash_price_pence": 2000000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": true,
+        "supplier_helped_arrange_the_credit": true,
+        "agreement_names_the_goods_or_service": true,
+        "cash_value_pence": 4000000,
+        "amount_of_credit_pence": 3000000,
+        "mainly_for_business": false,
+        "supplier": {
+          "reasonable_steps_taken": true
+        }
+      },
+      "expect": {
+        "route": "section_75_and_section_75a",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": true,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 2000000,
+              "covered": true,
+              "price_outside_the_limits_because": []
+            },
+            {
+              "cash_price_pence": 2000000,
+              "covered": true,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": true,
+          "not_because": []
+        }
+      }
+    },
+    {
+      "name": "A misrepresentation with no breach of contract",
+      "source": "Consumer Credit Act 1974, sections 75(1) and 75A(1)",
+      "working": "Section 75 covers a misrepresentation. Section 75A covers only breach of contract. The price of £5,000 is also the cash value, which is not over £30,000.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": true,
+        "breach_of_contract": false
+      },
+      "items": [
+        {
+          "cash_price_pence": 500000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": true,
+        "supplier_helped_arrange_the_credit": true,
+        "agreement_names_the_goods_or_service": true,
+        "cash_value_pence": 500000,
+        "amount_of_credit_pence": 500000,
+        "mainly_for_business": false,
+        "supplier": {
+          "insolvent": true
+        }
+      },
+      "expect": {
+        "route": "section_75",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": true,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 500000,
+              "covered": true,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "cash_value_30000_pounds_or_less",
+            "no_breach_of_contract"
+          ]
+        }
+      }
+    },
+    {
+      "name": "A linked loan made on 11 June 2010",
+      "source": "S.I. 2010/1010, regulations 25 and 100(4)",
+      "working": "Section 75A applies to agreements made from 11 June 2010. The supplier is insolvent and the other tests are met.",
+      "agreement": {
+        "made_on": "2010-06-11",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 4500000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": true,
+        "supplier_helped_arrange_the_credit": true,
+        "agreement_names_the_goods_or_service": true,
+        "cash_value_pence": 4500000,
+        "amount_of_credit_pence": 4000000,
+        "mainly_for_business": false,
+        "supplier": {
+          "insolvent": true
+        }
+      },
+      "expect": {
+        "route": "section_75a",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 4500000,
+              "covered": false,
+              "price_outside_the_limits_because": [
+                "cash_price_over_30000_pounds"
+              ]
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": true,
+          "not_because": []
+        }
+      }
+    },
+    {
+      "name": "A linked loan for goods with a cash value of exactly £30,000",
+      "source": "Consumer Credit Act 1974, sections 75(3)(b) and 75A(6)(a)",
+      "working": "£30,000 is not more than £30,000, so section 75 covers the item. A cash value of £30,000 is £30,000 or less, so section 75A does not apply.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 3000000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": true,
+        "supplier_helped_arrange_the_credit": true,
+        "agreement_names_the_goods_or_service": true,
+        "cash_value_pence": 3000000,
+        "amount_of_credit_pence": 2500000,
+        "mainly_for_business": false,
+        "supplier": {
+          "insolvent": true
+        }
+      },
+      "expect": {
+        "route": "section_75",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": true,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 3000000,
+              "covered": true,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "cash_value_30000_pounds_or_less"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Periods of four months, each cleared in one payment",
+      "source": "Consumer Credit Act 1974, sections 12(b) and 75(1) and (3)(c)",
+      "working": "The agreement is not secured on land and its periods exceed three months, so section 75(3)(c) does not shut it out.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": true,
+        "repayment_by_periods": {
+          "longest_period_months": 4,
+          "must_clear_each_period_in_one_payment": true
+        }
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 50000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "section_75",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": true,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 50000,
+              "covered": true,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Periods of exactly three months, each cleared in one payment",
+      "source": "Consumer Credit Act 1974, sections 12(b) and 75(1) and (3)(c)",
+      "working": "Periods of three months do not exceed three months, so section 75(3)(c) shuts the agreement out.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": true,
+        "repayment_by_periods": {
+          "longest_period_months": 3,
+          "must_clear_each_period_in_one_payment": true
+        }
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 50000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [
+            "repaid_in_one_payment_each_period"
+          ],
+          "items": [
+            {
+              "cash_price_pence": 50000,
+              "covered": false,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "An agreement made on 20 May 1985",
+      "source": "Consumer Credit Act 1974, sections 12(b) and 75(1) and (3)(b); S.I. 1983/1878, article 4",
+      "working": "Both of the present price limits were in force that day, so the agreement is answered. £500 is within them. Section 75A does not reach an agreement of 1985.",
+      "agreement": {
+        "made_on": "1985-05-20",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 50000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "section_75",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": true,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 50000,
+              "covered": true,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "agreement_made_before_section_75a_applied",
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "An account cleared monthly, made in December 2010, secured by a pledge and not applied early",
+      "source": "Consumer Credit Act 1974, sections 12(b) and 75(1) and (3)(c); S.I. 2010/1010, regulation 100(1); S.I. 1989/869, article 3(1)(a)(ii) and (2)(c)",
+      "working": "Section 75(3)(c) reaches agreements made from 1 February 2011 unless applied early. It was not, so section 75 covers the item. An account that had to be cleared in one payment each period was then generally an exempt agreement, and so not regulated; one secured by a pledge was not exempt, which is why this one can be regulated.",
+      "agreement": {
+        "made_on": "2010-12-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": true,
+        "repayment_by_periods": {
+          "longest_period_months": 1,
+          "must_clear_each_period_in_one_payment": true
+        }
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 50000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "section_75",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": true,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 50000,
+              "covered": true,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "A monthly charge card agreement of 30 April 2010 with the 2010 Regulations applied early",
+      "source": "Consumer Credit Act 1974, sections 12(b) and 75(1) and (3)(c); S.I. 2010/1010, regulation 101",
+      "working": "Early application is open from 30 April 2010, so section 75(3)(c) applies and shuts the agreement out.",
+      "agreement": {
+        "made_on": "2010-04-30",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": true,
+        "applied_early_under_regulation_101_or_101a": true,
+        "repayment_by_periods": {
+          "longest_period_months": 1,
+          "must_clear_each_period_in_one_payment": true
+        }
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 50000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [
+            "repaid_in_one_payment_each_period"
+          ],
+          "items": [
+            {
+              "cash_price_pence": 50000,
+              "covered": false,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "A £75,000 renovation loan made on 21 March 2016",
+      "source": "Consumer Credit Act 1974, sections 75A(6)(b) and 189(1), residential renovation agreement",
+      "working": "Made on the first day for such agreements, unsecured and for renovating a home, so credit over £60,260 does not shut section 75A out. The price is over £30,000 so section 75 does not reach it.",
+      "agreement": {
+        "made_on": "2016-03-21",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 7500000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": true,
+        "supplier_helped_arrange_the_credit": true,
+        "agreement_names_the_goods_or_service": true,
+        "cash_value_pence": 7500000,
+        "amount_of_credit_pence": 7500000,
+        "mainly_for_business": false,
+        "supplier": {
+          "insolvent": true
+        },
+        "for_renovating_residential_property": true
+      },
+      "expect": {
+        "route": "section_75a",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 7500000,
+              "covered": false,
+              "price_outside_the_limits_because": [
+                "cash_price_over_30000_pounds"
+              ]
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": true,
+          "not_because": []
+        }
+      }
+    },
+    {
+      "name": "Arrangements with the supplier only expected when the credit was agreed",
+      "source": "Consumer Credit Act 1974, sections 12(b) and 75(1)",
+      "working": "Credit to pay a supplier in contemplation of future arrangements is within section 12(b), so section 75 covers the item.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "expected",
+        "running_account": false
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 50000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "section_75",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": true,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 50000,
+              "covered": true,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "A loan free to spend with arrangements only expected",
+      "source": "Consumer Credit Act 1974, sections 12(c) and 75(1)",
+      "working": "Section 12(c) needs pre-existing arrangements. Expected ones are not enough, even with the lender knowing the purpose.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "free_to_spend",
+        "arrangements_with_the_supplier": "expected",
+        "running_account": false,
+        "lender_knew_what_the_credit_was_for": true
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 50000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "none",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [
+            "agreement_outside_section_12_b_and_c"
+          ],
+          "items": [
+            {
+              "cash_price_pence": 50000,
+              "covered": false,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Arrangements that only pay suppliers generally",
+      "source": "Consumer Credit Act 1974, sections 12(b), 75(1) and 187(3)",
+      "working": "Those arrangements are disregarded, so the agreement is not within section 12(b).",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false,
+        "arrangements_only_pay_suppliers_generally": true
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 50000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "none",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [
+            "agreement_outside_section_12_b_and_c"
+          ],
+          "items": [
+            {
+              "cash_price_pence": 50000,
+              "covered": false,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "An agreement that is not regulated",
+      "source": "Consumer Credit Act 1974, sections 12 and 75(1)",
+      "working": "Section 75 reaches regulated agreements only. The credit is not for one supply alone, so section 75A has two grounds against it.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": false,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 50000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [
+            "agreement_not_regulated"
+          ],
+          "items": [
+            {
+              "cash_price_pence": 50000,
+              "covered": false,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "agreement_not_regulated",
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "A linked car loan that is not regulated",
+      "source": "Consumer Credit Act 1974, sections 75(3)(b) and 75A(5)",
+      "working": "Both sections need a regulated agreement, and the price is also over £30,000 for section 75.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": false,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 4500000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": true,
+        "supplier_helped_arrange_the_credit": true,
+        "agreement_names_the_goods_or_service": true,
+        "cash_value_pence": 4500000,
+        "amount_of_credit_pence": 4000000,
+        "mainly_for_business": false,
+        "supplier": {
+          "insolvent": true
+        }
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [
+            "agreement_not_regulated"
+          ],
+          "items": [
+            {
+              "cash_price_pence": 4500000,
+              "covered": false,
+              "price_outside_the_limits_because": [
+                "cash_price_over_30000_pounds"
+              ]
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "agreement_not_regulated"
+          ]
+        }
+      }
+    },
+    {
+      "name": "A non-commercial agreement",
+      "source": "Consumer Credit Act 1974, section 75(3)(a)",
+      "working": "An agreement not made in the course of the lender's business is shut out of section 75.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false,
+        "non_commercial": true
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 50000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [
+            "non_commercial_agreement"
+          ],
+          "items": [
+            {
+              "cash_price_pence": 50000,
+              "covered": false,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "A purchase not paid for with the credit",
+      "source": "Consumer Credit Act 1974, section 75(1)",
+      "working": "The claim is not about a transaction the agreement financed, which both sections need. The credit is also not for one supply alone.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false
+      },
+      "transaction": {
+        "paid_with_this_credit": false,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 50000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [
+            "credit_did_not_finance_the_transaction"
+          ],
+          "items": [
+            {
+              "cash_price_pence": 50000,
+              "covered": false,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "not_a_linked_credit_agreement",
+            "credit_did_not_finance_the_transaction"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Going over the credit limit to buy",
+      "source": "Consumer Credit Act 1974, section 75(4)",
+      "working": "Exceeding the credit limit makes no difference, so section 75 covers the item.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true,
+        "exceeded_credit_limit_or_broke_a_term": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 50000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "section_75",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": true,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 50000,
+              "covered": true,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "A linked loan that names the car but was not arranged with the dealer's help",
+      "source": "Consumer Credit Act 1974, section 75A(5) and (6)",
+      "working": "Naming the goods in the agreement is enough on its own. The other conditions are met and the dealer is insolvent.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 4500000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": true,
+        "supplier_helped_arrange_the_credit": false,
+        "agreement_names_the_goods_or_service": true,
+        "cash_value_pence": 4500000,
+        "amount_of_credit_pence": 4000000,
+        "mainly_for_business": false,
+        "supplier": {
+          "insolvent": true
+        }
+      },
+      "expect": {
+        "route": "section_75a",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 4500000,
+              "covered": false,
+              "price_outside_the_limits_because": [
+                "cash_price_over_30000_pounds"
+              ]
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": true,
+          "not_because": []
+        }
+      }
+    },
+    {
+      "name": "A £45,000 car bought from the lender itself",
+      "source": "Consumer Credit Act 1974, sections 12(a), 75(1) and 75A(5)",
+      "working": "The lender is the seller, so this is section 12(a). Section 75 does not reach it and it is not a linked credit agreement.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "buys_from_the_lender",
+        "arrangements_with_the_supplier": "none",
+        "running_account": false
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 4500000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": true,
+        "supplier_helped_arrange_the_credit": true,
+        "agreement_names_the_goods_or_service": true,
+        "cash_value_pence": 4500000,
+        "amount_of_credit_pence": 4000000,
+        "mainly_for_business": false,
+        "supplier": {
+          "insolvent": true
+        }
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "a",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [
+            "agreement_outside_section_12_b_and_c"
+          ],
+          "items": [
+            {
+              "cash_price_pence": 4500000,
+              "covered": false,
+              "price_outside_the_limits_because": [
+                "cash_price_over_30000_pounds"
+              ]
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "A linked loan that did not pay for the purchase complained of",
+      "source": "Consumer Credit Act 1974, section 75A(1)",
+      "working": "The claim is not about a transaction the credit financed. The price is also over £30,000 for section 75.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false
+      },
+      "transaction": {
+        "paid_with_this_credit": false,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 4500000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": true,
+        "supplier_helped_arrange_the_credit": true,
+        "agreement_names_the_goods_or_service": true,
+        "cash_value_pence": 4500000,
+        "amount_of_credit_pence": 4000000,
+        "mainly_for_business": false,
+        "supplier": {
+          "insolvent": true
+        }
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [
+            "credit_did_not_finance_the_transaction"
+          ],
+          "items": [
+            {
+              "cash_price_pence": 4500000,
+              "covered": false,
+              "price_outside_the_limits_because": [
+                "cash_price_over_30000_pounds"
+              ]
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "credit_did_not_finance_the_transaction"
+          ]
+        }
+      }
+    },
+    {
+      "name": "A £75,000 renovation loan secured on land",
+      "source": "Consumer Credit Act 1974, sections 75A(6)(b) and (8) and 189(1)",
+      "working": "A loan secured on land is outside section 75A, and it cannot be a residential renovation agreement, so the credit over £60,260 also counts against it.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false,
+        "secured_on_land": true
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 7500000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": true,
+        "supplier_helped_arrange_the_credit": true,
+        "agreement_names_the_goods_or_service": true,
+        "cash_value_pence": 7500000,
+        "amount_of_credit_pence": 7500000,
+        "mainly_for_business": false,
+        "supplier": {
+          "insolvent": true
+        },
+        "for_renovating_residential_property": true
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 7500000,
+              "covered": false,
+              "price_outside_the_limits_because": [
+                "cash_price_over_30000_pounds"
+              ]
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "secured_on_land",
+            "credit_over_60260_pounds"
+          ]
+        }
+      }
+    },
+    {
+      "name": "An ordinary monthly charge card agreement made in 2009",
+      "source": "S.I. 1989/869, article 3(1)(a)(ii); Consumer Credit Act 1974, sections 12 and 75(1)",
+      "working": "Before February 2011 an account that had to be cleared in one payment each period was an exempt agreement unless it financed land, was hire purchase or was secured by a pledge. So it is not regulated and neither section reaches it.",
+      "agreement": {
+        "made_on": "2009-03-02",
+        "regulated": false,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": true,
+        "repayment_by_periods": {
+          "longest_period_months": 1,
+          "must_clear_each_period_in_one_payment": true
+        }
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 90000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": false
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [
+            "agreement_not_regulated"
+          ],
+          "items": [
+            {
+              "cash_price_pence": 90000,
+              "covered": false,
+              "price_outside_the_limits_because": []
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "agreement_not_regulated",
+            "agreement_made_before_section_75a_applied",
+            "not_a_linked_credit_agreement"
+          ]
+        }
+      }
+    },
+    {
+      "name": "A £75,000 renovation loan guaranteed by a relative",
+      "source": "Consumer Credit Act 1974, section 75A(6)(b) and section 189(1), residential renovation agreement and security",
+      "working": "A guarantee given at the borrower's request is security. An agreement with security is not unsecured, so it is not a residential renovation agreement and credit over £60,260 is outside section 75A.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 8000000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": true,
+        "supplier_helped_arrange_the_credit": true,
+        "agreement_names_the_goods_or_service": true,
+        "cash_value_pence": 8000000,
+        "amount_of_credit_pence": 7500000,
+        "mainly_for_business": false,
+        "supplier": {
+          "contacted_but_no_response": true
+        },
+        "for_renovating_residential_property": true,
+        "other_security_given": true
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 8000000,
+              "covered": false,
+              "price_outside_the_limits_because": [
+                "cash_price_over_30000_pounds"
+              ]
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "credit_over_60260_pounds"
+          ]
+        }
+      }
+    },
+    {
+      "name": "A loan paid to the borrower but tied by its terms to one car",
+      "source": "Consumer Credit Act 1974, sections 11(3), 12(c) and 75A(5)",
+      "working": "The borrower is free to spend the money, and there were no arrangements between lender and dealer, so section 75 does not reach it. The agreement names the car and serves only that purchase, which is a fact supplied, so section 75A applies once the dealer is insolvent.",
+      "agreement": {
+        "made_on": "2018-06-01",
+        "regulated": true,
+        "credit_use": "free_to_spend",
+        "arrangements_with_the_supplier": "none",
+        "lender_knew_what_the_credit_was_for": true,
+        "running_account": false
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 4500000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": true,
+        "supplier_helped_arrange_the_credit": false,
+        "agreement_names_the_goods_or_service": true,
+        "cash_value_pence": 4500000,
+        "amount_of_credit_pence": 4000000,
+        "mainly_for_business": false,
+        "supplier": {
+          "insolvent": true
+        }
+      },
+      "expect": {
+        "route": "section_75a",
+        "agreement_within_section_12": "none",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [
+            "agreement_outside_section_12_b_and_c"
+          ],
+          "items": [
+            {
+              "cash_price_pence": 4500000,
+              "covered": false,
+              "price_outside_the_limits_because": [
+                "cash_price_over_30000_pounds"
+              ]
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": true,
+          "not_because": []
+        }
+      }
+    }
+  ]
+}
