@@ -35,7 +35,7 @@ guidance, developer ticket, hand-coded logic, stale deployment. Here, the loop i
   where it can be disputed, with what the other reading would give where it can.
 - **Machine-proved and rechecked.** Every claim is proved in Bend 2, rechecked by a small
   kernel itself proved correct in Lean, and stress-tested against deliberate planted
-  mistakes: 170 across the library, all refused. See [How it is checked](#how-it-is-checked).
+  mistakes: 174 across the library, all refused. See [How it is checked](#how-it-is-checked).
 - **Hash-pinned.** Each built JavaScript module is tied by SHA-256 to the model it was
   built from, `index.mjs` refuses a module that does not match, and every answer carries
   the rule's status, caution, sources and review date.
@@ -256,7 +256,7 @@ before it is merged.
    rule: 69 years for 70, a month taken as four weeks, averaging without the conditions
    the regulation sets, an excess taken before the maximum. Every one must be refused by
    the proofs, must break the proof of the claim it names when that proof is checked on
-   its own, and must change at least one worked example. All 170 are. That the named claim
+   its own, and must change at least one worked example. All 174 are. That the named claim
    is false, and not only that its proof no longer checks, is a person's reading.
 5. **An outside review.** A second model, from a different maker, read each rule against
    its source and looked for where the two part. Its findings, including the ones that were
