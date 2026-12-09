@@ -1,0 +1,82 @@
+{
+  "rule": "chaps_scam_reimbursement",
+  "about": "Every attempt to find fault with this rule, and what happened. 'changed' means something was changed as a result (the rule, its claims, its examples, its page or its tooling; 'done' says which). 'held' means nothing needed changing, with the reason. 'open' means not yet settled. How to add one: CHALLENGE_PROMPT.md at the top of the repository.",
+  "challenges": [
+    {
+      "id": 1,
+      "date": "2026-12-09",
+      "from": "The authors, before deciding the shape of the rule",
+      "using": "No outside reviewer",
+      "challenge": "Is the CHAPS arithmetic the Faster Payments arithmetic, so that the model can be used again and not copied? The two texts were read clause by clause.",
+      "outcome": "changed",
+      "done": "The clauses are the same but for rule 3.11(1), which under the CHAPS wording saves a payment made while vulnerable only if the vulnerability had a material impact. The rule was built as a layer over the Faster Payments model with that one difference, and the claims prove where the two rules agree, where they part and which way."
+    },
+    {
+      "id": 2,
+      "date": "2026-12-09",
+      "from": "The authors, reading the definitions",
+      "using": "No outside reviewer",
+      "challenge": "Can a claim that mixes CHAPS and Faster Payments payments be answered? The CHAPS definitions set its maximum and its excess by what was done under the Faster Payments rules.",
+      "outcome": "changed",
+      "done": "Left out, with the reason given on the page and in rule.json: the Faster Payments rules say nothing of such claims and the regulator made no provision, so a model would rest on a guess about the other side. The rule says wherever it describes itself that it takes claims made wholly of CHAPS payments."
+    },
+    {
+      "id": 3,
+      "date": "2026-12-09",
+      "from": "The authors, reading rule 6.3",
+      "using": "No outside reviewer",
+      "challenge": "Should money recovered after the victim was paid be shared half and half until each firm has its money back, as the Faster Payments rule in this library does?",
+      "outcome": "changed",
+      "done": "Not carried over. The half and half reading rests on a policy statement about Faster Payments. The CHAPS rule answers only once at least the required reimbursement has been recovered, where rule 6.3 settles every figure, and refuses a smaller sum with a message. It is proved that in the case answered the Faster Payments working gives the same three figures."
+    },
+    {
+      "id": 4,
+      "date": "2026-12-09",
+      "from": "The authors, running the strict checker",
+      "using": "No outside reviewer",
+      "challenge": "Do the proofs pass the strict checker as well as the fast one?",
+      "outcome": "changed",
+      "done": "A worked claim about the contribution on a 250,000 pound payment ran out of fuel in the strict checker. It was restated on a 1,000 pound payment, and the 250,000 pound case is kept as a worked example and in the tests.",
+      "record": "bend PROOF.bend --verdict"
+    },
+    {
+      "id": 5,
+      "date": "2026-12-09",
+      "from": "The authors, planting mistakes",
+      "using": "No outside reviewer",
+      "challenge": "Does every planted mistake make a named claim false and change a worked example? Fifteen were tried in this rule's layer.",
+      "outcome": "changed",
+      "done": "Two mistakes in the answer for each payment changed worked examples but made no claim false. Two worked claims were added (the payment is marked not reimbursable, and the ground given is the consumer standard of caution). All fifteen are now refused by the proofs and change at least one worked example.",
+      "record": "mutation_check.py"
+    },
+    {
+      "id": 6,
+      "date": "2026-12-09",
+      "from": "The authors, setting the two rules side by side on made-up claims",
+      "using": "No outside reviewer",
+      "challenge": "Does a receiving firm ever owe more under this rule than under the Faster Payments rule on the same findings?",
+      "outcome": "changed",
+      "done": "Yes: a payment refused under rule 3.11(1) drops out of the shares, so another firm's share of a smaller payment can be larger. No claim says otherwise. The case was added as a worked example and set out on the page under what writing it down brought out."
+    },
+    {
+      "id": 7,
+      "date": "2026-12-09",
+      "from": "The authors, checking the page against the sources",
+      "using": "No outside reviewer",
+      "challenge": "Is every statement about the sources on the page borne out by the source? The page was read against the texts, and every quotation checked by script.",
+      "outcome": "changed",
+      "done": "The page said rule 3.7 speaks of reimbursable payments; it does not, and the sentence now rests on rule 5.5, quoted. A table of recovered money gave a row that was not a worked example; it was replaced with rows that are. Three passages in quotation marks that were not quotations were reworded.",
+      "record": "check_quotations.py"
+    },
+    {
+      "id": 8,
+      "date": "2026-12-09",
+      "from": "The authors, testing the built module",
+      "using": "No outside reviewer",
+      "challenge": "Did any test taken over from the Faster Payments rule fail against this rule for a reason other than the two differences in the wording?",
+      "outcome": "held",
+      "done": "None. The tests that changed are the caution ground, money recovered after payment, the hash record and the count of worked examples. 2,000 made-up claims run through both rules agree and differ exactly where the claims say.",
+      "record": "test_model.py"
+    }
+  ]
+}

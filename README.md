@@ -5,7 +5,7 @@
 An open library of UK rules. Each one is written as a small program, with statements about
 that program proved by machine, and built into a plain JavaScript file anyone can run.
 
-It starts with three rules: two pieces of law and one regulator's scheme. Law is the first
+It starts with five rules: two pieces of law, and three on one regulator's scheme for reimbursing the victims of payment scams. Law is the first
 example, not the limit: the same method fits any written rule that decides an outcome for
 people, such as a benefit regulation, a compensation scheme, a planning limit or a pay
 calculation. The library is meant to grow,
@@ -38,6 +38,7 @@ is what this library is for.
 | [How long copyright lasts](rules/cdpa_duration/) | Copyright | Section 12 of the Copyright, Designs and Patents Act 1988 | 18 laws (26 formal claims) proved, 21 worked examples, 12 planted mistakes all refused | [12 challenges: 12 changed, 0 held](rules/cdpa_duration/challenges.json) | Proved |
 | [The Carer's Allowance weekly earnings limit](rules/carers_allowance_earnings/) | Benefits | Regulation 8 of the 1976 Regulations and regulations 5 to 8 of the Computation of Earnings Regulations 1996 | 54 claims proved, 71 worked examples, 31 planted mistakes all refused | [12 challenges: 11 changed, 1 held](rules/carers_allowance_earnings/challenges.json) | Proved |
 | [Reimbursing the victim of a push payment scam](rules/app_scam_reimbursement/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4) and the Payment Systems Regulator's Specific Requirement 1 | 155 claims proved, 69 worked examples, 63 planted mistakes all refused | [32 challenges: 29 changed, 3 held](rules/app_scam_reimbursement/challenges.json) | Proved |
+| [Reimbursing the victim of a push payment scam sent by CHAPS](rules/chaps_scam_reimbursement/) | Money and consumer rights | The Bank of England's CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), set beside the Faster Payments rules | 41 claims proved, 22 worked examples, 15 planted mistakes all refused | [8 challenges: 7 changed, 1 held](rules/chaps_scam_reimbursement/challenges.json) | Proved |
 | [The time limits for reimbursing a push payment scam](rules/app_scam_deadlines/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4), rules 3.3, 4.5 to 4.9 and 5.7, and Specific Requirement 1 | 44 claims proved, 23 worked examples, 29 planted mistakes all refused | [7 challenges: 4 changed, 3 held](rules/app_scam_deadlines/challenges.json) | Proved |
 
 **Challenged** counts every attempt to find fault with the rule, and what came of it:
@@ -231,7 +232,7 @@ node run_model.mjs examples.json
 ## Using the rules
 
 Each rule ships as a plain JavaScript module (`cdpa_duration.mjs`,
-`carers_allowance_earnings.mjs`, `app_scam_reimbursement.mjs`), built by Bend from
+`carers_allowance_earnings.mjs`, `app_scam_reimbursement.mjs` and so on), built by Bend from
 `MODEL.bend`. The modules have no
 dependencies, need no key or server, and run in a browser or in Node. The copyright rule is
 a 12-kilobyte file. Each rule folder also holds a `rule.json`, which says in plain words

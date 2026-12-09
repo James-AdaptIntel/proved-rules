@@ -1,0 +1,161 @@
+# Reimbursing the victim of an authorised push payment scam made by CHAPS: which payments
+# are reimbursable, how much the sending firm must pay the victim, and how much each
+# receiving firm owes the sending firm.
+#
+# The rules are the Bank of England's CHAPS reimbursement rules (Annex A to the CHAPS
+# Reference Manual), which the Payment Systems Regulator's Specific Direction 21 requires
+# firms to follow. They were written to match Pay.UK's Faster Payments reimbursement rules,
+# and the arithmetic is the same. So this model does not write the arithmetic out again.
+# It uses the model in ../app_scam_reimbursement, called F here, and changes the one test
+# on which the two texts differ. README.md sets the clauses of the two side by side.
+#
+# Money is whole pence. Dates, payments and what the sending firm found about each payment
+# are the types of the Faster Payments model.
+
+import Base
+import ../app_scam_reimbursement/MODEL.bend as F
+
+# The one difference, rule 3.11(1)
+# --------------------------------
+
+# The Faster Payments rule 3.11(1) saves a payment from the consumer standard of caution
+# exception if "the Victim was a Vulnerable Consumer at the time when the APP scam payment
+# was authorised". The CHAPS rule 3.11(1) adds a condition: "and this had a material impact
+# on their ability to protect themselves from the scam". Rule 3.6 of both already lifts
+# the exception from the whole claim where the victim was vulnerable at one of its
+# payments and that had a material impact. So under the CHAPS rule, vulnerability at a
+# payment saves that payment only where it lifts the exception for every payment, and
+# vulnerability with no material impact saves nothing.
+#
+# This gives the Faster Payments model the payment with its three vulnerability facts set
+# to no, so that its test of rule 3.11(1) turns on the whole claim alone. Whether the
+# exception is lifted for the claim, and whether the excess is barred, are still worked
+# out from the payments as they were found.
+def plain(payment: F.Payment) -> F.Payment:
+  match payment:
+    case F.Payment{made, pence, firm, found}:
+      match found:
+        case F.Found{negligent, party, dishonest, dispute, unlawful, vulnerable, impact, affected}:
+          F.Payment{made, pence, firm, F.Found{negligent, party, dishonest, dispute, unlawful, False{}, False{}, False{}}}
+
+def all_plain(payments: +List<F.Payment>) -> +List<F.Payment>:
+  match payments:
+    case Nil{}:
+      []
+    case p <> rest:
+      plain(p) <> all_plain(rest)
+
+# The answer for a claim
+# ----------------------
+
+# Rule 3.6: is the consumer standard of caution exception lifted from the claim?
+def lifted(payments: +List<F.Payment>) -> Bool:
+  F.lifted(payments)
+
+# Rule 4.15(iii): is the excess barred?
+def barred(payments: +List<F.Payment>) -> Bool:
+  F.barred(payments)
+
+# Rules 3.8.1 and 3.11(6): was the claim reported within 13 months of its final payment?
+def in_time(reported: F.Date, payments: +List<F.Payment>) -> Bool:
+  F.in_time(reported, payments)
+
+# For each receiving firm, the reimbursable payments sent to it.
+def sent(reported: F.Date, +payments: +List<F.Payment>) -> +List<Nat>:
+  F.tally(F.lifted(payments), F.in_time(reported, payments), all_plain(payments))
+
+# Payment by payment: the grounds on which it is refused, and whether it is reimbursable.
+def payment_grounds(reported: F.Date, +payments: +List<F.Payment>) -> +List<F.Grounds>:
+  F.each_grounds(F.lifted(payments), F.in_time(reported, payments), all_plain(payments))
+
+def payments_reimbursable(reported: F.Date, +payments: +List<F.Payment>) -> +List<Bool>:
+  F.each_reimbursable(F.lifted(payments), F.in_time(reported, payments), all_plain(payments))
+
+# All that is claimed, and the part of it that is not reimbursable.
+def claimed(payments: +List<F.Payment>) -> Nat:
+  F.claimed(payments)
+
+def not_reimbursable(reported: F.Date, +payments: +List<F.Payment>) -> Nat:
+  F.refused(F.lifted(payments), F.in_time(reported, payments), all_plain(payments))
+
+# The reimbursable payments of the claim.
+def value(reported: F.Date, payments: +List<F.Payment>) -> Nat:
+  F.total(sent(reported, payments))
+
+# Rule 4.15: "the full value of the CHAPS APP scam payments up to the Maximum
+# Reimbursement Amount, less any claim excess imposed".
+def to_victim(reported: F.Date, +payments: +List<F.Payment>, maximum: Nat, maximum_excess: Nat, chosen: Nat) -> Nat:
+  F.required(F.barred(payments), maximum, maximum_excess, chosen, sent(reported, payments))
+
+def excess_taken(reported: F.Date, +payments: +List<F.Payment>, maximum: Nat, maximum_excess: Nat, chosen: Nat) -> Nat:
+  F.excess_off(F.barred(payments), maximum, maximum_excess, chosen, sent(reported, payments))
+
+def over_maximum(reported: F.Date, payments: +List<F.Payment>, maximum: Nat) -> Nat:
+  F.above_maximum(maximum, value(reported, payments))
+
+# Rules 5.5 and 5.6: what each receiving firm owes the sending firm, firm 0 first.
+def firms_owe(reported: F.Date, +payments: +List<F.Payment>, maximum: Nat, maximum_excess: Nat) -> +List<Nat>:
+  F.owed(F.barred(payments), maximum, maximum_excess, sent(reported, payments))
+
+def firms_owe_in_all(reported: F.Date, payments: +List<F.Payment>, maximum: Nat, maximum_excess: Nat) -> Nat:
+  F.total(firms_owe(reported, payments, maximum, maximum_excess))
+
+# What is left with the sending firm.
+def sending_firm_bears(reported: F.Date, +payments: +List<F.Payment>, maximum: Nat, maximum_excess: Nat, chosen: Nat) -> Nat:
+  F.borne(F.barred(payments), maximum, maximum_excess, chosen, sent(reported, payments))
+
+# Linked claims, rules 4.4 and 4.15
+# ---------------------------------
+
+# Rule 4.4: a new claim linked to an earlier one "must not involve any additional or new
+# excess being applied to the Victim and the Maximum Reimbursement Amount will also apply
+# across all linked claims". The same words as the Faster Payments rule, and the same
+# working: no excess, what is left of the one maximum, and nothing deducted from what the
+# receiving firms share.
+def linked_to_victim(reported: F.Date, payments: +List<F.Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
+  F.required(True{}, F.maximum_left(maximum, paid_before, excess_before), 0n, 0n, sent(reported, payments))
+
+def linked_over_maximum(reported: F.Date, payments: +List<F.Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
+  F.above_maximum(F.maximum_left(maximum, paid_before, excess_before), value(reported, payments))
+
+def linked_firms_owe(reported: F.Date, payments: +List<F.Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> +List<Nat>:
+  F.owed(True{}, F.maximum_left(maximum, paid_before, excess_before), 0n, sent(reported, payments))
+
+def linked_firms_owe_in_all(reported: F.Date, payments: +List<F.Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
+  F.total(linked_firms_owe(reported, payments, maximum, paid_before, excess_before))
+
+def linked_sending_firm_bears(reported: F.Date, payments: +List<F.Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
+  F.borne(True{}, F.maximum_left(maximum, paid_before, excess_before), 0n, 0n, sent(reported, payments))
+
+# What the victim has been paid across the linked claims, this one included.
+def paid_across(reported: F.Date, payments: +List<F.Payment>, maximum: Nat, +paid_before: Nat, excess_before: Nat) -> Nat:
+  Nat.add(paid_before, linked_to_victim(reported, payments, maximum, paid_before, excess_before))
+
+def linked_excess_taken(reported: F.Date, payments: +List<F.Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
+  F.excess_off(True{}, F.maximum_left(maximum, paid_before, excess_before), 0n, 0n, sent(reported, payments))
+
+# Money recovered, section 6
+# --------------------------
+
+# Before the victim is paid, rule 6.2 sends all of it to the victim through the sending
+# firm, as the Faster Payments rule does. Once the victim has been paid, rule 6.3 gives
+# "to the Sending PSP, the CHAPS Reimbursable Amount calculated under clause 4.15, minus
+# the CHAPS Reimbursable Contribution Amount", to the receiving firm its contribution,
+# and "any remainder to the Victim". That settles where the money goes when at least what
+# the sending firm had to pay the victim has been recovered. Where less has been recovered
+# the CHAPS rules do not say how it is divided, so this model gives no answer then.
+# `required` is what the sending firm had to pay the victim and `contribution` what the
+# receiving firm had to pay towards it.
+
+# Has at least what the sending firm had to pay the victim been recovered?
+def all_paid_is_recovered(recovered: Nat, required: Nat) -> Bool:
+  Nat.is_le(required, recovered)
+
+def back_to_receiving(contribution: Nat) -> Nat:
+  contribution
+
+def back_to_sending(required: Nat, contribution: Nat) -> Nat:
+  Nat.sub(required, contribution)
+
+def back_to_victim(recovered: Nat, required: Nat) -> Nat:
+  Nat.sub(recovered, required)

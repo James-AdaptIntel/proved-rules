@@ -1,0 +1,1122 @@
+{
+ "about": "Hand-worked cases for the CHAPS scam reimbursement rule. Each case is the defaults with its own facts written over them; payment_defaults is written beneath every payment of the case. Amounts are whole pence. The sources read give no worked example with figures, so every case here is worked by hand from the clause its source names, and its working says how.",
+ "defaults": {
+  "reported_on": "2025-04-03",
+  "excess_chosen_pence": 0,
+  "maximum_reimbursement_pence": 8500000,
+  "maximum_excess_pence": 10000,
+  "payment_defaults": {
+   "made_on": "2025-03-10",
+   "gross_negligence_shown": false,
+   "victim_party_to_fraud": false,
+   "claiming_dishonestly": false,
+   "private_civil_dispute": false,
+   "unlawful_purpose": false,
+   "vulnerable_when_made": false,
+   "vulnerability_material_impact": false,
+   "vulnerability_affected_ability": false
+  }
+ },
+ "cases": [
+  {
+   "name": "A £1,000 CHAPS payment, no excess taken",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rules 4.15, 5.5 and 5.6",
+   "working": "Rule 4.15: the £1,000 is paid in full. Rule 5.6: the firm took no excess, so the receiving firm owes half of (£1,000 less the £100 maximum excess), £450. The sending firm bears £550.",
+   "payments": [
+    {
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 100000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 100000,
+    "required_reimbursement_pence": 100000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 45000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 45000,
+    "sending_firm_bears_pence": 55000
+   }
+  },
+  {
+   "name": "A £1,000 CHAPS payment with the £100 excess",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rules 4.15(i) and 5.5",
+   "working": "£1,000 less the £100 excess is £900 to the victim. The receiving firm owes half of that, £450, and the sending firm bears £450.",
+   "payments": [
+    {
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "excess_chosen_pence": 10000,
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 100000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 100000,
+    "required_reimbursement_pence": 90000,
+    "excess_allowed_pence": 10000,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 45000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 45000,
+    "sending_firm_bears_pence": 45000
+   }
+  },
+  {
+   "name": "A £250,000 CHAPS payment with the £100 excess",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), the definition of Maximum Reimbursement Amount and rule 4.15",
+   "working": "The payment is above the £85,000 maximum. £85,000 less the £100 excess is £84,900 to the victim; £165,000 is above the maximum. The receiving firm owes half of £84,900, £42,450.",
+   "payments": [
+    {
+     "amount_pence": 25000000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "excess_chosen_pence": 10000,
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 25000000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 25000000,
+    "required_reimbursement_pence": 8490000,
+    "excess_allowed_pence": 10000,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 16500000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 25000000,
+      "owes_pence": 4245000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 4245000,
+    "sending_firm_bears_pence": 4245000
+   }
+  },
+  {
+   "name": "A £250,000 CHAPS payment, no excess taken",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rules 4.15 and 5.6",
+   "working": "£85,000 to the victim. Rule 5.6: the receiving firm owes half of (£85,000 less £100), £42,450, and the sending firm bears £42,550.",
+   "payments": [
+    {
+     "amount_pence": 25000000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 25000000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 25000000,
+    "required_reimbursement_pence": 8500000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 16500000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 25000000,
+      "owes_pence": 4245000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 4245000,
+    "sending_firm_bears_pence": 4255000
+   }
+  },
+  {
+   "name": "An excess of £150 entered",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), the definition of Maximum Claim Excess and rule 4.15(i)",
+   "working": "The maximum claim excess is £100, so £100 of the £150 is allowed and £50 is not. £20,000 less £100 is £19,900.",
+   "payments": [
+    {
+     "amount_pence": 2000000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "excess_chosen_pence": 15000,
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 2000000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 2000000,
+    "required_reimbursement_pence": 1990000,
+    "excess_allowed_pence": 10000,
+    "excess_not_allowed_pence": 5000,
+    "excess_above_the_maximum_excess": true,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 2000000,
+      "owes_pence": 995000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 995000,
+    "sending_firm_bears_pence": 995000
+   }
+  },
+  {
+   "name": "A vulnerable victim: paid in full, no excess",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rules 3.6 and 4.15(iii)",
+   "working": "The victim was vulnerable when making the payment, with a material impact, and vulnerability affected their ability to protect themselves. No excess may be taken, so the £100 entered is not allowed. £20,000 is paid and the receiving firm owes half, £10,000.",
+   "payments": [
+    {
+     "amount_pence": 2000000,
+     "receiving_firm": "Firm A",
+     "vulnerable_when_made": true,
+     "vulnerability_material_impact": true,
+     "vulnerability_affected_ability": true
+    }
+   ],
+   "excess_chosen_pence": 10000,
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": true,
+    "excess_barred": true,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 2000000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 2000000,
+    "required_reimbursement_pence": 2000000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 10000,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": true,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 2000000,
+      "owes_pence": 1000000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 1000000,
+    "sending_firm_bears_pence": 1000000
+   }
+  },
+  {
+   "name": "Gross negligence shown, the victim not vulnerable",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rules 3.6 and 3.11(1)",
+   "working": "The consumer standard of caution exception applies, so the payment is not reimbursable and nothing is paid.",
+   "payments": [
+    {
+     "amount_pence": 2000000,
+     "receiving_firm": "Firm A",
+     "gross_negligence_shown": true
+    }
+   ],
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": false,
+      "grounds_for_refusal": [
+       "consumer_standard_of_caution"
+      ]
+     }
+    ],
+    "claimed_pence": 2000000,
+    "not_reimbursable_pence": 2000000,
+    "reimbursable_pence": 0,
+    "required_reimbursement_pence": 0,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 0,
+      "owes_pence": 0
+     }
+    ],
+    "receiving_firms_owe_total_pence": 0,
+    "sending_firm_bears_pence": 0
+   }
+  },
+  {
+   "name": "Gross negligence shown at a payment made while vulnerable, with no material impact",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rule 3.11(1)",
+   "working": "Rule 3.11(1) of the CHAPS rules saves a payment from the exception only where the vulnerability had a material impact on the victim's ability to protect themselves. Here it did not, so the payment is not reimbursable and nothing is paid. This is the one case where the wording of the two sets of rules differs: the Faster Payments rule on the same findings gives £19,900.",
+   "payments": [
+    {
+     "amount_pence": 2000000,
+     "receiving_firm": "Firm A",
+     "gross_negligence_shown": true,
+     "vulnerable_when_made": true
+    }
+   ],
+   "excess_chosen_pence": 10000,
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": false,
+      "grounds_for_refusal": [
+       "consumer_standard_of_caution"
+      ]
+     }
+    ],
+    "claimed_pence": 2000000,
+    "not_reimbursable_pence": 2000000,
+    "reimbursable_pence": 0,
+    "required_reimbursement_pence": 0,
+    "excess_allowed_pence": 10000,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 0,
+      "owes_pence": 0
+     }
+    ],
+    "receiving_firms_owe_total_pence": 0,
+    "sending_firm_bears_pence": 0
+   }
+  },
+  {
+   "name": "The same payment where the vulnerability had a material impact",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rules 3.6 and 3.11(1)",
+   "working": "With a material impact the exception does not apply to the claim, and the payment is reimbursable. Vulnerability also affected the victim's ability to protect themselves, so no excess is taken: £20,000.",
+   "payments": [
+    {
+     "amount_pence": 2000000,
+     "receiving_firm": "Firm A",
+     "gross_negligence_shown": true,
+     "vulnerable_when_made": true,
+     "vulnerability_material_impact": true,
+     "vulnerability_affected_ability": true
+    }
+   ],
+   "excess_chosen_pence": 10000,
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": true,
+    "excess_barred": true,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 2000000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 2000000,
+    "required_reimbursement_pence": 2000000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 10000,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": true,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 2000000,
+      "owes_pence": 1000000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 1000000,
+    "sending_firm_bears_pence": 1000000
+   }
+  },
+  {
+   "name": "Two payments, gross negligence shown at one made while vulnerable with no material impact",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rule 3.11(1)",
+   "working": "The £5,000 payment is refused under the exception. The £15,000 payment has nothing found against it and is reimbursable: £15,000 less the £100 excess is £14,900, and its receiving firm owes half, £7,450.",
+   "payments": [
+    {
+     "amount_pence": 500000,
+     "receiving_firm": "Firm A",
+     "gross_negligence_shown": true,
+     "vulnerable_when_made": true
+    },
+    {
+     "amount_pence": 1500000,
+     "receiving_firm": "Firm B"
+    }
+   ],
+   "excess_chosen_pence": 10000,
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": false,
+      "grounds_for_refusal": [
+       "consumer_standard_of_caution"
+      ]
+     },
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 2000000,
+    "not_reimbursable_pence": 500000,
+    "reimbursable_pence": 1500000,
+    "required_reimbursement_pence": 1490000,
+    "excess_allowed_pence": 10000,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 0,
+      "owes_pence": 0
+     },
+     {
+      "receiving_firm": "Firm B",
+      "reimbursable_sent_pence": 1500000,
+      "owes_pence": 745000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 745000,
+    "sending_firm_bears_pence": 745000
+   }
+  },
+  {
+   "name": "A refused payment to one firm changes what the other firm owes",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rules 3.11(1), 4.15 and 5.5",
+   "working": "£150,000 went to Firm A while the victim was vulnerable, gross negligence shown, with no material impact: not reimbursable under rule 3.11(1). £50,000 went to Firm B with nothing found against it. The reimbursable payments are £50,000; less the £100 excess the victim is paid £49,900, and Firm B, which received all of the reimbursable payments, owes half of that, £24,950. Firm A owes nothing.",
+   "payments": [
+    {
+     "amount_pence": 15000000,
+     "receiving_firm": "Firm A",
+     "gross_negligence_shown": true,
+     "vulnerable_when_made": true
+    },
+    {
+     "amount_pence": 5000000,
+     "receiving_firm": "Firm B"
+    }
+   ],
+   "excess_chosen_pence": 10000,
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": false,
+      "grounds_for_refusal": [
+       "consumer_standard_of_caution"
+      ]
+     },
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 20000000,
+    "not_reimbursable_pence": 15000000,
+    "reimbursable_pence": 5000000,
+    "required_reimbursement_pence": 4990000,
+    "excess_allowed_pence": 10000,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 0,
+      "owes_pence": 0
+     },
+     {
+      "receiving_firm": "Firm B",
+      "reimbursable_sent_pence": 5000000,
+      "owes_pence": 2495000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 2495000,
+    "sending_firm_bears_pence": 2495000
+   }
+  },
+  {
+   "name": "Vulnerability at one payment lifts the exception from the whole claim",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rule 3.6",
+   "working": "The victim was vulnerable, with a material impact, when making the first payment. Rule 3.6 then lifts the exception from the claim, so the second payment, where gross negligence is shown, is reimbursable too. £30,000 in all, no excess; each firm owes half of what it was sent.",
+   "payments": [
+    {
+     "amount_pence": 1000000,
+     "receiving_firm": "Firm A",
+     "vulnerable_when_made": true,
+     "vulnerability_material_impact": true,
+     "vulnerability_affected_ability": true
+    },
+    {
+     "amount_pence": 2000000,
+     "receiving_firm": "Firm B",
+     "gross_negligence_shown": true
+    }
+   ],
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": true,
+    "excess_barred": true,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     },
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 3000000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 3000000,
+    "required_reimbursement_pence": 3000000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 1000000,
+      "owes_pence": 500000
+     },
+     {
+      "receiving_firm": "Firm B",
+      "reimbursable_sent_pence": 2000000,
+      "owes_pence": 1000000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 1500000,
+    "sending_firm_bears_pence": 1500000
+   }
+  },
+  {
+   "name": "Reported more than 13 months after the final payment",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rules 3.8.1 and 3.11(6)",
+   "working": "The payment was made on 10 March 2025 and the claim reported on 11 April 2026, a day after 13 months. Nothing is reimbursable.",
+   "reported_on": "2026-04-11",
+   "payments": [
+    {
+     "amount_pence": 2000000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "claim_reported_in_time": false,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": false,
+      "grounds_for_refusal": [
+       "reported_late"
+      ]
+     }
+    ],
+    "claimed_pence": 2000000,
+    "not_reimbursable_pence": 2000000,
+    "reimbursable_pence": 0,
+    "required_reimbursement_pence": 0,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 0,
+      "owes_pence": 0
+     }
+    ],
+    "receiving_firms_owe_total_pence": 0,
+    "sending_firm_bears_pence": 0
+   }
+  },
+  {
+   "name": "Reported on the last day of the 13 months",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rules 3.8.1 and 3.11(6)",
+   "working": "Reported on 10 April 2026, 13 months to the day after the payment: in time. £20,000 less the £100 excess.",
+   "reported_on": "2026-04-10",
+   "payments": [
+    {
+     "amount_pence": 2000000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "excess_chosen_pence": 10000,
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 2000000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 2000000,
+    "required_reimbursement_pence": 1990000,
+    "excess_allowed_pence": 10000,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 2000000,
+      "owes_pence": 995000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 995000,
+    "sending_firm_bears_pence": 995000
+   }
+  },
+  {
+   "name": "One payment before 7 October 2024 and one after",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rules 3.8.2 and 3.11(7)",
+   "working": "The payment of 4 October 2024 was made before the rules began and is not reimbursable. The payment of 8 October 2024 is: £10,000.",
+   "reported_on": "2024-10-21",
+   "payments": [
+    {
+     "amount_pence": 700000,
+     "receiving_firm": "Firm A",
+     "made_on": "2024-10-04"
+    },
+    {
+     "amount_pence": 1000000,
+     "receiving_firm": "Firm A",
+     "made_on": "2024-10-08"
+    }
+   ],
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": false,
+      "grounds_for_refusal": [
+       "before_7_october_2024"
+      ]
+     },
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 1700000,
+    "not_reimbursable_pence": 700000,
+    "reimbursable_pence": 1000000,
+    "required_reimbursement_pence": 1000000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 1000000,
+      "owes_pence": 495000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 495000,
+    "sending_firm_bears_pence": 505000
+   }
+  },
+  {
+   "name": "Two receiving firms, above the maximum",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rules 5.5 and 5.6",
+   "working": "£60,000 to one firm and £40,000 to another: £100,000, above the maximum. £85,000 less the £100 excess is £84,900. The firms owe half of that in proportion to what each was sent: six tenths of £42,450 is £25,470 and four tenths is £16,980.",
+   "payments": [
+    {
+     "amount_pence": 6000000,
+     "receiving_firm": "Firm A"
+    },
+    {
+     "amount_pence": 4000000,
+     "receiving_firm": "Firm B"
+    }
+   ],
+   "excess_chosen_pence": 10000,
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     },
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 10000000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 10000000,
+    "required_reimbursement_pence": 8490000,
+    "excess_allowed_pence": 10000,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 1500000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 6000000,
+      "owes_pence": 2547000
+     },
+     {
+      "receiving_firm": "Firm B",
+      "reimbursable_sent_pence": 4000000,
+      "owes_pence": 1698000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 4245000,
+    "sending_firm_bears_pence": 4245000
+   }
+  },
+  {
+   "name": "A claim linked to an earlier one",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rules 4.4 and 4.15(ii)",
+   "working": "The earlier claim paid £49,900 with the £100 excess, so £50,000 of the maximum is used and £35,000 is left. The linked claim is for £50,000: £35,000 is paid with no new excess, and £15,000 is above the maximum. The receiving firm owes half of the £35,000, £17,500.",
+   "payments": [
+    {
+     "amount_pence": 5000000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "earlier_linked_claims": {
+    "required_reimbursement_pence": 4990000,
+    "excess_taken_pence": 10000
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 5000000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 5000000,
+    "required_reimbursement_pence": 3500000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 1500000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 5000000,
+      "owes_pence": 1750000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 1750000,
+    "sending_firm_bears_pence": 1750000,
+    "linked_claims": {
+     "maximum_left_pence": 3500000,
+     "reimbursed_across_linked_claims_pence": 8490000,
+     "excess_across_linked_claims_pence": 10000,
+     "earlier_claims_above_the_maximum": false,
+     "earlier_excess_above_the_maximum_excess": false
+    }
+   }
+  },
+  {
+   "name": "Money recovered before the victim is paid",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rule 6.2",
+   "working": "£3,000 is recovered before the sending firm has paid the victim. All of it goes to the victim through the sending firm. The other figures are as they stand without the recovery.",
+   "payments": [
+    {
+     "amount_pence": 2000000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "recovered_funds": {
+    "amount_pence": 300000,
+    "when": "before_the_victim_was_paid"
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 2000000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 2000000,
+    "required_reimbursement_pence": 2000000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 2000000,
+      "owes_pence": 995000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 995000,
+    "sending_firm_bears_pence": 1005000,
+    "recovered_funds": {
+     "to_victim_pence": 300000,
+     "to_sending_firm_pence": 0,
+     "to_receiving_firm_pence": 0
+    }
+   }
+  },
+  {
+   "name": "£90,000 recovered after a £250,000 claim was paid",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rule 6.3",
+   "working": "The victim was paid £84,900 and the receiving firm paid its £42,450. Rule 6.3: the sending firm gets back £84,900 less £42,450, which is £42,450; the receiving firm gets back its £42,450; the remainder, £5,100, goes to the victim.",
+   "payments": [
+    {
+     "amount_pence": 25000000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "excess_chosen_pence": 10000,
+   "recovered_funds": {
+    "amount_pence": 9000000,
+    "when": "after_the_victim_and_the_contribution_were_paid"
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 25000000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 25000000,
+    "required_reimbursement_pence": 8490000,
+    "excess_allowed_pence": 10000,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 16500000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 25000000,
+      "owes_pence": 4245000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 4245000,
+    "sending_firm_bears_pence": 4245000,
+    "recovered_funds": {
+     "to_victim_pence": 510000,
+     "to_sending_firm_pence": 4245000,
+     "to_receiving_firm_pence": 4245000
+    }
+   }
+  },
+  {
+   "name": "Exactly what was paid is recovered",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rule 6.3",
+   "working": "£19,900 was paid to the victim on a £20,000 claim and the receiving firm paid £9,950. £19,900 is recovered: £9,950 to each firm and nothing left for the victim.",
+   "payments": [
+    {
+     "amount_pence": 2000000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "excess_chosen_pence": 10000,
+   "recovered_funds": {
+    "amount_pence": 1990000,
+    "when": "after_the_victim_and_the_contribution_were_paid"
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 2000000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 2000000,
+    "required_reimbursement_pence": 1990000,
+    "excess_allowed_pence": 10000,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 2000000,
+      "owes_pence": 995000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 995000,
+    "sending_firm_bears_pence": 995000,
+    "recovered_funds": {
+     "to_victim_pence": 0,
+     "to_sending_firm_pence": 995000,
+     "to_receiving_firm_pence": 995000
+    }
+   }
+  },
+  {
+   "name": "The whole of a claim is recovered after payment",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rule 6.3",
+   "working": "All £20,000 is recovered. Each firm gets back its £9,950 and the victim gets the £100 that was taken as the excess.",
+   "payments": [
+    {
+     "amount_pence": 2000000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "excess_chosen_pence": 10000,
+   "recovered_funds": {
+    "amount_pence": 2000000,
+    "when": "after_the_victim_and_the_contribution_were_paid"
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 2000000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 2000000,
+    "required_reimbursement_pence": 1990000,
+    "excess_allowed_pence": 10000,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 2000000,
+      "owes_pence": 995000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 995000,
+    "sending_firm_bears_pence": 995000,
+    "recovered_funds": {
+     "to_victim_pence": 10000,
+     "to_sending_firm_pence": 995000,
+     "to_receiving_firm_pence": 995000
+    }
+   }
+  },
+  {
+   "name": "A firm's own figures beside the rules'",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rules 4.15 and 5.6",
+   "working": "The firm paid the victim £19,900 and claimed £10,000 from the receiving firm. The rules give £19,900 and £9,950: the payment agrees and the claim on the receiving firm is £50 more.",
+   "payments": [
+    {
+     "amount_pence": 2000000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "excess_chosen_pence": 10000,
+   "paid_to_victim_pence": 1990000,
+   "claimed_from_receiving_firms_pence": [
+    {
+     "receiving_firm": "Firm A",
+     "claimed_pence": 1000000
+    }
+   ],
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 2000000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 2000000,
+    "required_reimbursement_pence": 1990000,
+    "excess_allowed_pence": 10000,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 2000000,
+      "owes_pence": 995000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 995000,
+    "sending_firm_bears_pence": 995000,
+    "paid_to_victim": {
+     "agrees": true,
+     "more_pence": 0,
+     "less_pence": 0
+    },
+    "claimed_from_receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "agrees": false,
+      "more_pence": 5000,
+      "less_pence": 0
+     }
+    ]
+   }
+  }
+ ]
+}
