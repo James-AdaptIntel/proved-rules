@@ -6,7 +6,10 @@
   "private": true,
   "license": "MIT",
   "exports": {
-    ".": "./index.mjs"
+    ".": {
+      "browser": "./browser.mjs",
+      "default": "./index.mjs"
+    }
   },
   "bin": {
     "uk-proved-rules-mcp": "mcp/server.mjs"
@@ -16,6 +19,7 @@
   },
   "files": [
     "index.mjs",
+    "browser.mjs",
     "lib/",
     "mcp/",
     "rules/*/rule.json",

@@ -235,7 +235,9 @@ def rule_description(rule: Path) -> tuple[bool, str]:
 
 def library_steps() -> list[tuple[str, object]]:
     tests = sorted(str(p) for p in (ROOT / "tests").glob("*.test.mjs"))
-    return [("one way to call any rule, and the tool server (node --test tests/)",
+    return [("browser.mjs is what the rules generate (node lib/build_browser.mjs --check)",
+             lambda: run(["node", "lib/build_browser.mjs", "--check"], ROOT)),
+            ("one way to call any rule, and the tool server (node --test tests/)",
              lambda: run(["node", "--test", *tests], ROOT) if tests else (False, "no tests/*.test.mjs")),
             ("the quotation checker and this check's own tests (pytest tests/)",
              lambda: run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"], ROOT))]

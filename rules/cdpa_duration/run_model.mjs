@@ -7,9 +7,9 @@
 // authors: [{known_from, died, uk_national}]}: years are whole numbers, null means
 // "never" for available and known_from, "still living" for died, and "not fixed" for
 // origin_term. The answer is the year at whose end copyright expires, or null.
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-
+//
+// Nothing here needs Node until the command-line part at the foot, so the same file runs
+// in a browser.
 import model from './cdpa_duration.mjs';
 
 const maybe = v => (v === null ? { $: 'None' } : { $: 'Some', value: v });
@@ -41,14 +41,18 @@ export function expiresEndOf({ work, authors }) {
 // Every rule's wrapper exports `run(facts)`: the same call for every rule, returning an object.
 export const run = facts => ({ expires_end_of: expiresEndOf(facts) });
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  if (process.argv[2]) {
-    for (const c of JSON.parse(readFileSync(process.argv[2], 'utf8')).cases) {
-      const year = expiresEndOf(c);
-      console.log(`${year === null ? 'not fixed' : `end of ${year}`}\t${c.name}`);
+if (globalThis.process?.argv?.[1]) {
+  const { readFileSync, realpathSync } = await import('node:fs');
+  const { fileURLToPath } = await import('node:url');
+  if (fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
+    if (process.argv[2]) {
+      for (const c of JSON.parse(readFileSync(process.argv[2], 'utf8')).cases) {
+        const year = expiresEndOf(c);
+        console.log(`${year === null ? 'not fixed' : `end of ${year}`}\t${c.name}`);
+      }
+    } else {
+      const cases = JSON.parse(readFileSync(0, 'utf8'));
+      process.stdout.write(JSON.stringify(cases.map(expiresEndOf)));
     }
-  } else {
-    const cases = JSON.parse(readFileSync(0, 'utf8'));
-    process.stdout.write(JSON.stringify(cases.map(expiresEndOf)));
   }
 }

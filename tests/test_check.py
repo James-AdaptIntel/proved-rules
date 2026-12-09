@@ -8,6 +8,7 @@ import importlib.util
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -489,6 +490,68 @@ def test_proofs_do_not_hold_when_the_run_took_too_long(monkeypatch, tmp_path):
     ok, message = check.proofs_hold(["bend"], tmp_path)
     assert ok is False
     assert message == check.TOO_LONG
+
+
+# ---- the browser entry -------------------------------------------------------------------
+
+
+def browser_step():
+    """The library step that holds browser.mjs to the rules."""
+    found = [step for label, step in check.library_steps() if "browser.mjs" in label]
+    assert len(found) == 1
+    return found[0]
+
+
+def copy_of_the_library(tmp_path):
+    """What lib/build_browser.mjs reads, copied where a test can change it."""
+    for name in ("index.mjs", "browser.mjs"):
+        shutil.copy(ROOT / name, tmp_path / name)
+    shutil.copytree(ROOT / "lib", tmp_path / "lib")
+    for rule in sorted((ROOT / "rules").iterdir()):
+        if (rule / "rule.json").exists():
+            target = tmp_path / "rules" / rule.name
+            target.mkdir(parents=True)
+            for file in (*rule.glob("*.mjs"), *rule.glob("*.sha256"), rule / "rule.json"):
+                shutil.copy(file, target / file.name)
+    return tmp_path
+
+
+def test_the_browser_entry_step_passes_on_the_library_as_it_is():
+    ok, message = browser_step()()
+    assert ok, message
+
+
+def test_the_browser_entry_step_fails_when_browser_mjs_was_edited(tmp_path, monkeypatch):
+    copy = copy_of_the_library(tmp_path)
+    monkeypatch.setattr(check, "ROOT", copy)
+    assert browser_step()()[0]
+    with (copy / "browser.mjs").open("a") as handle:
+        handle.write("// edited by hand\n")
+    ok, message = browser_step()()
+    assert not ok
+    assert "node lib/build_browser.mjs" in message
+
+
+def test_the_browser_entry_step_fails_when_a_rule_description_has_moved_on(tmp_path, monkeypatch):
+    copy = copy_of_the_library(tmp_path)
+    monkeypatch.setattr(check, "ROOT", copy)
+    path = copy / "rules" / "cdpa_duration" / "rule.json"
+    rule = json.loads(path.read_text())
+    rule["review_by"] = "2031-01-01"
+    path.write_text(json.dumps(rule, indent=2) + "\n")
+    ok, message = browser_step()()
+    assert not ok
+    assert "browser.mjs is not what" in message
+
+
+def test_the_browser_entry_step_fails_when_a_built_module_is_not_the_one_recorded(tmp_path, monkeypatch):
+    copy = copy_of_the_library(tmp_path)
+    monkeypatch.setattr(check, "ROOT", copy)
+    with (copy / "rules" / "cdpa_duration" / "cdpa_duration.mjs").open("a") as handle:
+        handle.write("// changed after it was checked\n")
+    ok, message = browser_step()()
+    assert not ok
+    assert "not the file its recorded hash names" in message
 
 
 # ---- run ---------------------------------------------------------------------------------
