@@ -29,8 +29,17 @@ const date = (value, name) => {
   return { $: 'Date', year, month, day };
 };
 
+// A plain object, as JSON gives it: not a list, a date or a map, and with nothing inherited
+// that could be read as a fact.
+const plain = value => {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const parent = Object.getPrototypeOf(value);
+  // The parent of a plain object is nothing, or the Object prototype of whatever realm made it.
+  return parent === null || (Object.getPrototypeOf(parent) === null && Object.hasOwn(parent, 'hasOwnProperty'));
+};
+
 const only = (object, names, what) => {
-  if (typeof object !== 'object' || object === null || Array.isArray(object)) refuse(`${what} must be an object`);
+  if (!plain(object)) refuse(`${what} must be an object`);
   for (const key of Object.keys(object)) {
     if (!names.includes(key)) refuse(`${key} is not one of the facts of ${what}`);
   }
@@ -59,7 +68,7 @@ const pence = (value, name) => {
   if (!Number.isSafeInteger(value) || value < 0 || value > MOST_PENCE) {
     refuse(`${name} must be a whole number of pence from 0 to ${MOST_PENCE}`);
   }
-  return value;
+  return value + 0; // so that a negative nought is answered as nought
 };
 
 // A sum as the module takes it: whole thousands of pounds, pounds left over, pence left over.
@@ -118,6 +127,10 @@ const named = (grounds, table) => table.filter(([key]) => grounds[key]).map(([, 
 // A fixed sentence: the rule decides nothing about a card scheme's chargeback.
 export const CHARGEBACK = 'A chargeback, if one is open, is a matter for the card scheme\'s own rules. This rule does not decide it.';
 
+// Added where the lender is the seller (section 12(a)), so that "neither" is not read as
+// leaving no claim against the lender.
+export const LENDER_SELLS = 'The lender is itself the seller under this agreement, so a claim about what it sold is made against the lender directly. This rule does not decide that claim.';
+
 const FACTS = ['agreement', 'transaction', 'items', 'linked_credit'];
 const AGREEMENT = [
   'made_on', 'regulated', 'credit_use', 'arrangements_with_the_supplier',
@@ -143,13 +156,22 @@ const SUPPLIER = [
 const settlementOf = input => {
   const running = yesNo(input.running_account, 'agreement.running_account');
   const periods = input.repayment_by_periods;
-  if (periods === undefined) return { $: 'Settlement', running, periodic: false, months: 0, one_payment: false };
+  const unreached = { $: 'Settlement', running, periodic: false, months: 0, one_payment: false };
+  if (periods === undefined) {
+    // Section 75(3)(c) can shut a running account out, so for one the question is not skipped.
+    if (running) {
+      refuse('agreement.repayment_by_periods is needed where running_account is true: say whether each period must be cleared in one payment (section 75(3)(c)); where there are no such periods, give {"must_clear_each_period_in_one_payment": false}');
+    }
+    return unreached;
+  }
   only(periods, PERIODS, 'agreement.repayment_by_periods');
+  const one = yesNo(periods.must_clear_each_period_in_one_payment, 'agreement.repayment_by_periods.must_clear_each_period_in_one_payment');
   const months = periods.longest_period_months;
+  // How long the periods are matters only where each must be cleared in one payment.
+  if (months === undefined && !one) return unreached;
   if (!Number.isSafeInteger(months) || months < 1 || months > 1200) {
     refuse('agreement.repayment_by_periods.longest_period_months must be a whole number of months from 1 to 1200');
   }
-  const one = yesNo(periods.must_clear_each_period_in_one_payment, 'agreement.repayment_by_periods.must_clear_each_period_in_one_payment');
   return { $: 'Settlement', running, periodic: true, months, one_payment: one };
 };
 
@@ -174,6 +196,10 @@ const linkedOf = input => {
   };
   const business = fact('mainly_for_business', yesNo);
   if (!exclusive) return { $: 'NotExclusively' };
+  // Left out, this would be read in the borrower's favour, so it is not skipped.
+  if (renovation.for_renovation && input.other_security_given === undefined) {
+    refuse('linked_credit.other_security_given must be true or false where the loan is for renovating a home: the exception needs an unsecured agreement (section 189)');
+  }
   const [untraced, no_response, insolvent, steps, satisfied, settled] = pursuit;
   return {
     $: 'Exclusively',
@@ -193,7 +219,7 @@ export function assess(input) {
   only(a, AGREEMENT, 'agreement');
   const made = date(a.made_on, 'agreement.made_on');
   if (!model['answerable'](made)) {
-    refuse('agreement.made_on is before 1985-05-20, the day both of today\'s price limits were in force: this rule does not answer earlier agreements');
+    refuse('agreement.made_on is before 1985-05-20, the day the later of today\'s two price limits came into force: this rule does not answer earlier agreements');
   }
   const agreement = {
     $: 'Agreement',
@@ -239,6 +265,9 @@ export function assess(input) {
   });
   const sums = list(prices.map(sum));
   const linked = linkedOf(input.linked_credit);
+  if (linked.$ === 'Exclusively' && a.secured_on_land === undefined) {
+    refuse('agreement.secured_on_land must be true or false where finances_only_this_supply is true (section 75A(8))');
+  }
 
   const grounds = model['grounds'](agreement, chain, settlement, claim);
   const covered = unlist(model['each_covered'](grounds, sums));
@@ -246,9 +275,12 @@ export function assess(input) {
   const groundsA = model['grounds_a'](agreement, chain, claim, linked);
   const open = model['none_a'](groundsA);
 
+  const within = LIMBS[model['limb_of'](chain).$];
+
   return {
     route: ROUTES[model['route_of'](agreement, chain, settlement, claim, sums, linked).$],
-    agreement_within_section_12: LIMBS[model['limb_of'](chain).$],
+    agreement_within_section_12: within,
+    ...(within === 'a' ? { lender_as_seller: LENDER_SELLS } : {}),
     section_75: {
       creditor_jointly_and_severally_liable: any,
       not_reached_because: named(grounds, GROUNDS),
@@ -275,7 +307,15 @@ export const run = assess;
 if (globalThis.process?.argv?.[1]) {
   const { readFileSync, realpathSync } = await import('node:fs');
   const { fileURLToPath } = await import('node:url');
-  if (fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
+  const real = path => {
+    try {
+      return realpathSync(path);
+    } catch {
+      return null; // imported by something whose first argument is not a file
+    }
+  };
+  const self = real(fileURLToPath(import.meta.url));
+  if (self !== null && self === real(process.argv[1])) {
     if (process.argv[2]) {
       const file = JSON.parse(readFileSync(process.argv[2], 'utf8'));
       const keep = facts => Object.fromEntries(Object.entries(facts).filter(([key]) => FACTS.includes(key)));

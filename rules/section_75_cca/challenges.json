@@ -29,7 +29,7 @@
       "using": "No outside reviewer",
       "challenge": "Regulation 101 is not the only way the changes applied early: regulation 101A, added later in 2010, is another",
       "outcome": "changed",
-      "done": "The fact is now applied_early_under_regulation_101_or_101a, and both regulations are quoted and cited.",
+      "done": "The fact is now applied_early_under_regulation_101_or_101a, and both regulations are cited.",
       "record": "MODEL.bend"
     },
     {
@@ -121,6 +121,366 @@
       "outcome": "changed",
       "done": "Right, checked against the 1989 exemption order as made and the note to the 2010 Regulations. The page, rule.json and two examples were corrected, and an example of an ordinary charge card added.",
       "record": "reviews/README.md"
+    },
+    {
+      "id": 13,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources and second reader",
+      "using": "Gemini 4 Neon and Claude Opus",
+      "challenge": "A person with an ordinary credit card would answer that their card company has no arrangements with the shop, and be told section 75 does not apply",
+      "outcome": "changed",
+      "done": "Right. The question and the page now say an ordinary card purchase is made_before, quoting the Court of Appeal's 2006 conclusion on cards with a separate firm signing up the shops. The outside review credited the House of Lords; the Lords heard only the point about purchases abroad.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 14,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources and second reader",
+      "using": "Gemini 4 Neon and Claude Opus",
+      "challenge": "Hire purchase and car finance are easy to answer wrongly, and a lender that is the seller got the answer neither with nothing to say the claim is against it",
+      "outcome": "changed",
+      "done": "The question names conditional sale and personal contract purchase, and the answer now carries a sentence saying the claim is against the lender.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 15,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "For section 75A, section 10(3) says how the amount of a running account is measured; the rule compares whatever figure it is given",
+      "outcome": "changed",
+      "done": "The question and the page now say how to give the figure under section 10(3). The rule does not apply section 10(3) itself.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 16,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "Three sentences under What is proved said more than the claims",
+      "outcome": "changed",
+      "done": "Right of the files as sent. The claims had been added before the reply was read.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 17,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "Other legislation changes how section 75 works, and the page did not say",
+      "outcome": "changed",
+      "done": "The change to the Misrepresentation Act is quoted and the question on misrepresentation says to answer yes in that case. The other note beside the section concerns the regulator's claims management rules, not who is liable, and is not listed.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 18,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources and second reader",
+      "using": "Gemini 4 Neon and Claude Opus",
+      "challenge": "Whether an agreement is regulated is a trap: buy now, pay later, business borrowing, mortgages and old large loans, and a lender being authorised, would all mislead",
+      "outcome": "changed",
+      "done": "The question and the page now list the common cases, with the 25,000 pound business limit and the 15 July 2026 start of buy now, pay later checked against the Regulated Activities Order.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 19,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "An agreement that is not regulated is still shown as within section 12(b)",
+      "outcome": "changed",
+      "done": "The letter says which paragraph the arrangements fit; its description now says that an unregulated agreement is not a section 12 agreement at all. The reason is reported separately.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 20,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "The overdraft example calls an overdraft credit that pays a supplier, when the borrower is free to use it",
+      "outcome": "changed",
+      "done": "Right. The example now says free to spend, and shows that the arrangements are disregarded even if the bank knew what the money was for.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 21,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "Refusing agreements made before 20 May 1985 has no basis in the 1983 order, and the page gave the wrong reason",
+      "outcome": "changed",
+      "done": "The page and rule.json give the real reason: a purchase before that day had a lower upper limit and the rule does not ask when the purchase was made. The rule still refuses those agreements.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 22,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "The page does not say that section 75 covers purchases abroad, or that it asks nothing about pursuing the supplier first",
+      "outcome": "changed",
+      "done": "Both are now said. Time limits and rescission of the agreement remain left out.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 23,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "Small points: regulation 99 not listed as a source, associate unexplained, the money type assumes split sums, the charge card reason shown for agreements outside section 12",
+      "outcome": "changed",
+      "done": "The first three were fixed. The charge card reason is still given whenever the facts fit it, which changes no answer.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 24,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "A date comparison that ignored the month would have passed every claim and example",
+      "outcome": "changed",
+      "done": "Right. Claims now say that dates and sums are compared in the ordinary order, with planted mistakes and an example in February 2016.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 25,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "No claim spoke of the early application window, so losing its end date would have passed",
+      "outcome": "changed",
+      "done": "Four claims added. A planted mistake cannot be used here, because only a refusal changes and the planted-mistakes check needs a changed example.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 26,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "No claim tied a reason to its fact, so two reasons could be swapped unnoticed",
+      "outcome": "changed",
+      "done": "Right. Three claims now fix every reason, with planted mistakes that swap and drop them.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 27,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "The runner took a date or a map as an object, and read facts an object had inherited",
+      "outcome": "changed",
+      "done": "Only plain objects are taken now, and a test passes what JSON cannot carry.",
+      "record": "run_model.mjs"
+    },
+    {
+      "id": 28,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "Importing the runner could fail when the first command line argument is not a file",
+      "outcome": "changed",
+      "done": "The check no longer throws.",
+      "record": "run_model.mjs"
+    },
+    {
+      "id": 29,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "rule.json does not give the last date taken, or state conditional requirements in the schema",
+      "outcome": "changed",
+      "done": "The last date is stated. Conditional requirements stay in the descriptions, as in the library's other rules.",
+      "record": "rule.json"
+    },
+    {
+      "id": 30,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "Several kinds of input were never tested, and the test of the built file could be passed by editing it and its record",
+      "outcome": "changed",
+      "done": "The missing inputs are tested. The library's check.py rebuilds the module from MODEL.bend and compares it, which covers the second point.",
+      "record": "test_model.py"
+    },
+    {
+      "id": 31,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "Four claims named for section 75A's limits never mentioned section 75A",
+      "outcome": "changed",
+      "done": "They are now stated of section 75A. The two claims with a second date hypothesis keep it, which narrows nothing.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 32,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "The runner took negative nought as a sum and gave it back",
+      "outcome": "changed",
+      "done": "It is answered as nought.",
+      "record": "run_model.mjs"
+    },
+    {
+      "id": 33,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "The library's planted-mistakes check could count a proof named only in a comment as part of a claim, and does not look at the checker's exit code",
+      "outcome": "open",
+      "done": "",
+      "record": "../../mutation_check.py"
+    },
+    {
+      "id": 34,
+      "date": "2026-12-09",
+      "from": "The authors' second reader",
+      "using": "Claude Opus",
+      "challenge": "With the items of a whole order entered, the answer says yes even if the thing complained of is not covered",
+      "outcome": "changed",
+      "done": "The question, the page and its worked case now say to enter only the items complained about. Each item also keeps its own answer.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 35,
+      "date": "2026-12-09",
+      "from": "The authors' second reader",
+      "using": "Claude Opus",
+      "challenge": "A charge card with the repayment question left out was answered in the borrower's favour",
+      "outcome": "changed",
+      "done": "The question is now required for every running account.",
+      "record": "run_model.mjs"
+    },
+    {
+      "id": 36,
+      "date": "2026-12-09",
+      "from": "The authors' second reader",
+      "using": "Claude Opus",
+      "challenge": "To agreements made from June 2010 to January 2011 section 75A applied only from 1 February 2011",
+      "outcome": "changed",
+      "done": "Said on the page and in the model's comments. It changes no answer given now.",
+      "record": "README.md"
+    },
+    {
+      "id": 37,
+      "date": "2026-12-09",
+      "from": "The authors' second reader",
+      "using": "Claude Opus",
+      "challenge": "The exemption order read starts in June 1989, so nothing is known of earlier charge cards",
+      "outcome": "changed",
+      "done": "The page now says so.",
+      "record": "README.md"
+    },
+    {
+      "id": 38,
+      "date": "2026-12-09",
+      "from": "The authors' second reader",
+      "using": "Claude Opus",
+      "challenge": "The money claims are stated through the model's own comparison, and the splitting of pence is not proved",
+      "outcome": "changed",
+      "done": "The comparison is now proved to be the ordinary order, and the page says the splitting is tested, not proved.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 39,
+      "date": "2026-12-09",
+      "from": "The authors' second reader",
+      "using": "Claude Opus",
+      "challenge": "Two saved copies of sources did not match their recorded hashes",
+      "outcome": "held",
+      "done": "A fresh download of all the sources matched every recorded hash. The saved copies were older downloads.",
+      "record": "sources.json"
+    },
+    {
+      "id": 40,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the changes",
+      "using": "Gemini 4 Neon",
+      "challenge": "The record said two regulations were quoted when they are only cited, and that associate was explained when it was not",
+      "outcome": "changed",
+      "done": "The first entry was corrected. The question now says who is an associate and section 184 is listed as a source.",
+      "record": "challenges.json"
+    },
+    {
+      "id": 41,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the changes",
+      "using": "Gemini 4 Neon",
+      "challenge": "The summaries of the charge card and buy now, pay later exemptions left out conditions, so a regulated agreement could be answered as not regulated",
+      "outcome": "changed",
+      "done": "Right. Both now give the three month, charges and number of payments conditions, checked against article 60F and the 2010 Regulations.",
+      "record": "rule.json"
+    },
+    {
+      "id": 42,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the changes",
+      "using": "Gemini 4 Neon",
+      "challenge": "The financial limit on regulated agreements ran into 2008, not up to it",
+      "outcome": "changed",
+      "done": "The question now says before 6 April 2008, for some purposes 31 October 2008.",
+      "record": "rule.json"
+    },
+    {
+      "id": 43,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the changes",
+      "using": "Gemini 4 Neon",
+      "challenge": "The note on misrepresentation was limited to England and Wales, which could lead someone in Scotland or Northern Ireland to answer no",
+      "outcome": "changed",
+      "done": "The same change was made for all of them, and the question and page now say so.",
+      "record": "rule.json"
+    },
+    {
+      "id": 44,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the changes",
+      "using": "Gemini 4 Neon",
+      "challenge": "The summary of section 10(3) said any term biting below the figure was enough, when only one favouring the lender is",
+      "outcome": "changed",
+      "done": "Right. Reworded to follow the section.",
+      "record": "rule.json"
+    },
+    {
+      "id": 45,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the changes",
+      "using": "Gemini 4 Neon",
+      "challenge": "The table left the charge card exemption off one row, and the House of Lords decision was stated without having been read",
+      "outcome": "changed",
+      "done": "The row says it, and the page says that decision was not read.",
+      "record": "README.md"
+    },
+    {
+      "id": 46,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the changes",
+      "using": "Gemini 4 Neon",
+      "challenge": "An account with no repayment periods, such as an overdraft, had no stated way to answer the new required question",
+      "outcome": "changed",
+      "done": "The question and the refusal now say what to give.",
+      "record": "run_model.mjs"
+    },
+    {
+      "id": 47,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the changes",
+      "using": "Gemini 4 Neon",
+      "challenge": "An object with a bare parent could still pass inherited facts, and the command line check could match nothing with nothing",
+      "outcome": "changed",
+      "done": "Both closed, with a test for the first.",
+      "record": "run_model.mjs"
+    },
+    {
+      "id": 48,
+      "date": "2026-12-09",
+      "from": "The authors' outside review of the changes",
+      "using": "Gemini 4 Neon",
+      "challenge": "Leaving out whether a renovation loan had other security was read in the borrower's favour",
+      "outcome": "changed",
+      "done": "The question is now required for a renovation loan, and so is whether a loan serving one supply is secured on land, which had the same fault.",
+      "record": "run_model.mjs"
     }
   ]
 }

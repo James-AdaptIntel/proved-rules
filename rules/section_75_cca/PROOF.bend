@@ -23,6 +23,196 @@ def Bool.and_false_r(a):
     case False{}:
       {==}
 
+# Numbers compared
+# ----------------
+
+law Nat.eq_refl:
+  for n: Nat
+  {Nat.is_eq(n, n) == True{} : Bool}
+
+def Nat.eq_refl(n):
+  match n:
+    case 0n:
+      {==}
+    case 1n+m:
+      Nat.eq_refl(m)
+
+law Nat.not_lt_itself:
+  for n: Nat
+  {Nat.is_lt(n, n) == False{} : Bool}
+
+def Nat.not_lt_itself(n):
+  match n:
+    case 0n:
+      {==}
+    case 1n+m:
+      Nat.not_lt_itself(m)
+
+law Nat.lt_not_eq:
+  for a: Nat
+  for b: Nat
+  for h: {Nat.is_lt(a, b) == True{} : Bool}
+  {Nat.is_eq(a, b) == False{} : Bool}
+
+def Nat.lt_not_eq(a, b, h):
+  match a b:
+    case 0n 0n:
+      Empty.absurd({Nat.is_eq(0n, 0n) == False{} : Bool}, N.Bool.false_is_not_true(h))
+    case 0n 1n+y:
+      {==}
+    case 1n+x 0n:
+      {==}
+    case 1n+x 1n+y:
+      Nat.lt_not_eq(x, y, h)
+
+law Nat.gt_not_eq:
+  for a: Nat
+  for b: Nat
+  for h: {Nat.is_lt(b, a) == True{} : Bool}
+  {Nat.is_eq(a, b) == False{} : Bool}
+
+def Nat.gt_not_eq(a, b, h):
+  match a b:
+    case 0n 0n:
+      Empty.absurd({Nat.is_eq(0n, 0n) == False{} : Bool}, N.Bool.false_is_not_true(h))
+    case 0n 1n+y:
+      {==}
+    case 1n+x 0n:
+      {==}
+    case 1n+x 1n+y:
+      Nat.gt_not_eq(x, y, h)
+
+law Nat.lt_not_gt:
+  for a: Nat
+  for b: Nat
+  for h: {Nat.is_lt(a, b) == True{} : Bool}
+  {Nat.is_lt(b, a) == False{} : Bool}
+
+def Nat.lt_not_gt(a, b, h):
+  match a b:
+    case 0n 0n:
+      {==}
+    case 0n 1n+y:
+      {==}
+    case 1n+x 0n:
+      Empty.absurd({Nat.is_lt(0n, 1n+x) == False{} : Bool}, N.Bool.false_is_not_true(h))
+    case 1n+x 1n+y:
+      Nat.lt_not_gt(x, y, h)
+
+# Dates and sums
+# --------------
+
+def Laws.a_date_in_an_earlier_year_is_before(ya, ma, da, yb, mb, db, h):
+  %Equal.sym(Bool, Nat.is_lt(ya, yb), True{}, h) : {Bool.or(_, Bool.and(Nat.is_eq(ya, yb), Bool.or(Nat.is_lt(ma, mb), Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == True{} : Bool}
+  {==}
+
+def Laws.a_date_in_a_later_year_is_not_before(ya, ma, da, yb, mb, db, h):
+  %Equal.sym(Bool, Nat.is_lt(ya, yb), False{}, Nat.lt_not_gt(yb, ya, h)) : {Bool.or(_, Bool.and(Nat.is_eq(ya, yb), Bool.or(Nat.is_lt(ma, mb), Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(ya, yb), False{}, Nat.gt_not_eq(ya, yb, h)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(ma, mb), Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == False{} : Bool}
+  {==}
+
+def Laws.an_earlier_month_of_the_same_year_is_before(y, ma, da, mb, db, h):
+  %Equal.sym(Bool, Nat.is_lt(y, y), False{}, Nat.not_lt_itself(y)) : {Bool.or(_, Bool.and(Nat.is_eq(y, y), Bool.or(Nat.is_lt(ma, mb), Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(y, y), True{}, Nat.eq_refl(y)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(ma, mb), Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(ma, mb), True{}, h) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == True{} : Bool}
+  {==}
+
+def Laws.a_later_month_of_the_same_year_is_not_before(y, ma, da, mb, db, h):
+  %Equal.sym(Bool, Nat.is_lt(y, y), False{}, Nat.not_lt_itself(y)) : {Bool.or(_, Bool.and(Nat.is_eq(y, y), Bool.or(Nat.is_lt(ma, mb), Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(y, y), True{}, Nat.eq_refl(y)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(ma, mb), Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(ma, mb), False{}, Nat.lt_not_gt(mb, ma, h)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(ma, mb), False{}, Nat.gt_not_eq(ma, mb, h)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(da, db))))) == False{} : Bool}
+  {==}
+
+def Laws.an_earlier_day_of_the_same_month_is_before(y, m, da, db, h):
+  %Equal.sym(Bool, Nat.is_lt(y, y), False{}, Nat.not_lt_itself(y)) : {Bool.or(_, Bool.and(Nat.is_eq(y, y), Bool.or(Nat.is_lt(m, m), Bool.and(Nat.is_eq(m, m), Nat.is_lt(da, db))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(y, y), True{}, Nat.eq_refl(y)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(m, m), Bool.and(Nat.is_eq(m, m), Nat.is_lt(da, db))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(m, m), False{}, Nat.not_lt_itself(m)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(m, m), Nat.is_lt(da, db))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(m, m), True{}, Nat.eq_refl(m)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(da, db))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(da, db), True{}, h) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(True{}, _)))) == True{} : Bool}
+  {==}
+
+def Laws.a_later_day_of_the_same_month_is_not_before(y, m, da, db, h):
+  %Equal.sym(Bool, Nat.is_lt(y, y), False{}, Nat.not_lt_itself(y)) : {Bool.or(_, Bool.and(Nat.is_eq(y, y), Bool.or(Nat.is_lt(m, m), Bool.and(Nat.is_eq(m, m), Nat.is_lt(da, db))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(y, y), True{}, Nat.eq_refl(y)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(m, m), Bool.and(Nat.is_eq(m, m), Nat.is_lt(da, db))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(m, m), False{}, Nat.not_lt_itself(m)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(m, m), Nat.is_lt(da, db))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(m, m), True{}, Nat.eq_refl(m)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(da, db))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(da, db), False{}, Nat.lt_not_gt(db, da, h)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(True{}, _)))) == False{} : Bool}
+  {==}
+
+def Laws.a_date_is_not_before_itself(y, m, d):
+  %Equal.sym(Bool, Nat.is_lt(y, y), False{}, Nat.not_lt_itself(y)) : {Bool.or(_, Bool.and(Nat.is_eq(y, y), Bool.or(Nat.is_lt(m, m), Bool.and(Nat.is_eq(m, m), Nat.is_lt(d, d))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(y, y), True{}, Nat.eq_refl(y)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(m, m), Bool.and(Nat.is_eq(m, m), Nat.is_lt(d, d))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(m, m), False{}, Nat.not_lt_itself(m)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(m, m), Nat.is_lt(d, d))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(m, m), True{}, Nat.eq_refl(m)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(d, d))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(d, d), False{}, Nat.not_lt_itself(d)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(True{}, _)))) == False{} : Bool}
+  {==}
+
+def Laws.more_thousands_is_more(ta, pa, ea, tb, pb, eb, h):
+  %Equal.sym(Bool, Nat.is_lt(tb, ta), True{}, h) : {Bool.or(_, Bool.and(Nat.is_eq(ta, tb), Bool.or(Nat.is_lt(pb, pa), Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == True{} : Bool}
+  {==}
+
+def Laws.fewer_thousands_is_not_more(ta, pa, ea, tb, pb, eb, h):
+  %Equal.sym(Bool, Nat.is_lt(tb, ta), False{}, Nat.lt_not_gt(ta, tb, h)) : {Bool.or(_, Bool.and(Nat.is_eq(ta, tb), Bool.or(Nat.is_lt(pb, pa), Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(ta, tb), False{}, Nat.lt_not_eq(ta, tb, h)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(pb, pa), Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == False{} : Bool}
+  {==}
+
+def Laws.with_the_same_thousands_more_pounds_is_more(t, pa, ea, pb, eb, h):
+  %Equal.sym(Bool, Nat.is_lt(t, t), False{}, Nat.not_lt_itself(t)) : {Bool.or(_, Bool.and(Nat.is_eq(t, t), Bool.or(Nat.is_lt(pb, pa), Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(t, t), True{}, Nat.eq_refl(t)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(pb, pa), Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(pb, pa), True{}, h) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == True{} : Bool}
+  {==}
+
+def Laws.with_the_same_thousands_fewer_pounds_is_not_more(t, pa, ea, pb, eb, h):
+  %Equal.sym(Bool, Nat.is_lt(t, t), False{}, Nat.not_lt_itself(t)) : {Bool.or(_, Bool.and(Nat.is_eq(t, t), Bool.or(Nat.is_lt(pb, pa), Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(t, t), True{}, Nat.eq_refl(t)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(pb, pa), Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(pb, pa), False{}, Nat.lt_not_gt(pa, pb, h)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(pa, pb), False{}, Nat.lt_not_eq(pa, pb, h)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(eb, ea))))) == False{} : Bool}
+  {==}
+
+def Laws.with_the_same_pounds_more_pence_is_more(t, p, ea, eb, h):
+  %Equal.sym(Bool, Nat.is_lt(t, t), False{}, Nat.not_lt_itself(t)) : {Bool.or(_, Bool.and(Nat.is_eq(t, t), Bool.or(Nat.is_lt(p, p), Bool.and(Nat.is_eq(p, p), Nat.is_lt(eb, ea))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(t, t), True{}, Nat.eq_refl(t)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(p, p), Bool.and(Nat.is_eq(p, p), Nat.is_lt(eb, ea))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(p, p), False{}, Nat.not_lt_itself(p)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(p, p), Nat.is_lt(eb, ea))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(p, p), True{}, Nat.eq_refl(p)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(eb, ea))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(eb, ea), True{}, h) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(True{}, _)))) == True{} : Bool}
+  {==}
+
+def Laws.with_the_same_pounds_fewer_pence_is_not_more(t, p, ea, eb, h):
+  %Equal.sym(Bool, Nat.is_lt(t, t), False{}, Nat.not_lt_itself(t)) : {Bool.or(_, Bool.and(Nat.is_eq(t, t), Bool.or(Nat.is_lt(p, p), Bool.and(Nat.is_eq(p, p), Nat.is_lt(eb, ea))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(t, t), True{}, Nat.eq_refl(t)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(p, p), Bool.and(Nat.is_eq(p, p), Nat.is_lt(eb, ea))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(p, p), False{}, Nat.not_lt_itself(p)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(p, p), Nat.is_lt(eb, ea))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(p, p), True{}, Nat.eq_refl(p)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(eb, ea))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(eb, ea), False{}, Nat.lt_not_gt(ea, eb, h)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(True{}, _)))) == False{} : Bool}
+  {==}
+
+def Laws.a_sum_is_not_more_than_itself(t, p, e):
+  %Equal.sym(Bool, Nat.is_lt(t, t), False{}, Nat.not_lt_itself(t)) : {Bool.or(_, Bool.and(Nat.is_eq(t, t), Bool.or(Nat.is_lt(p, p), Bool.and(Nat.is_eq(p, p), Nat.is_lt(e, e))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(t, t), True{}, Nat.eq_refl(t)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(p, p), Bool.and(Nat.is_eq(p, p), Nat.is_lt(e, e))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(p, p), False{}, Nat.not_lt_itself(p)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(p, p), Nat.is_lt(e, e))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(p, p), True{}, Nat.eq_refl(p)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(e, e))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(e, e), False{}, Nat.not_lt_itself(e)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(True{}, _)))) == False{} : Bool}
+  {==}
+
+# Early application
+# -----------------
+
+def Laws.nothing_is_applied_early_unless_a_condition_was_met(made):
+  {==}
+
+def Laws.no_agreement_before_30_april_2010_is_applied_early(made, early, h):
+  %Equal.sym(Bool, M.before(made, M.Date{2010n, 4n, 30n}), True{}, h) : {Bool.and(early, Bool.and(Bool.not(_), M.before(made, M.Date{2011n, 2n, 1n}))) == False{} : Bool}
+  Bool.and_false_r(early)
+
+def Laws.no_agreement_from_1_february_2011_is_applied_early(made, early, h):
+  %Equal.sym(Bool, M.before(made, M.Date{2011n, 2n, 1n}), False{}, h) : {Bool.and(early, Bool.and(Bool.not(M.before(made, M.Date{2010n, 4n, 30n})), _)) == False{} : Bool}
+  %Equal.sym(Bool, Bool.and(Bool.not(M.before(made, M.Date{2010n, 4n, 30n})), False{}), False{}, Bool.and_false_r(Bool.not(M.before(made, M.Date{2010n, 4n, 30n})))) : {Bool.and(early, _) == False{} : Bool}
+  Bool.and_false_r(early)
+
+def Laws.every_agreement_between_those_days_can_be_applied_early(made, h1, h2):
+  %Equal.sym(Bool, M.before(made, M.Date{2010n, 4n, 30n}), False{}, h1) : {Bool.and(Bool.not(_), M.before(made, M.Date{2011n, 2n, 1n})) == True{} : Bool}
+  h2
+
 # Which agreements are answered, and from when each provision applies
 # -----------------------------------------------------------------
 
@@ -1683,4 +1873,16 @@ def Laws.every_unsecured_renovation_agreement_from_21_march_2016_is_one(made, h)
   {==}
 
 def Laws.a_renovation_loan_over_60260_pounds_may_be_pursued():
+  {==}
+
+# Each reason for its own fact
+# ----------------------------
+
+def Laws.section_75_gives_each_reason_for_its_own_fact(made, regulated, non_commercial, secured, early, chain, settlement, misrepresentation, breach, financed, over_limit):
+  {==}
+
+def Laws.section_75a_gives_each_reason_for_its_own_fact(made, regulated, non_commercial, secured, early, chain, misrepresentation, breach, financed, over_limit, supplier_services, specified, value, credit, works, business, pursuit):
+  {==}
+
+def Laws.an_unlinked_agreement_is_given_only_the_general_reasons(made, regulated, non_commercial, secured, early, chain, misrepresentation, breach, financed, over_limit):
   {==}

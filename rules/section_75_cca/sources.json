@@ -148,6 +148,62 @@
       "read_on": "2026-12-09",
       "hash_of": "file",
       "sha256": "bdd4cfc02784fb404330b019f205ff2890e8b8e3826b6c39f96cfede5e272274"
+    },
+    {
+      "file": "ewca-civ-2006-268.xml",
+      "url": "https://caselaw.nationalarchives.gov.uk/ewca/civ/2006/268/data.xml",
+      "read_on": "2026-12-09",
+      "hash_of": "text",
+      "sha256": "bc7d207efc5fc00de6a9d89d971b6d2991fb784fe2d74f843777449f316190b2"
+    },
+    {
+      "file": "uksi-2010-1010-regulation-99-2023-08-28.xml",
+      "url": "https://www.legislation.gov.uk/uksi/2010/1010/regulation/99/2023-08-28/data.xml",
+      "read_on": "2026-12-09",
+      "hash_of": "text",
+      "sha256": "fa48f0e9dbef815ef769718b3b5f021cbf756cf6a4145806d214dbd6a4ad6833"
+    },
+    {
+      "file": "uksi-1989-869-article-1-made.xml",
+      "url": "https://www.legislation.gov.uk/uksi/1989/869/article/1/made/data.xml",
+      "read_on": "2026-12-09",
+      "hash_of": "text",
+      "sha256": "f894ab803a02410fe9ad60115d467322252c7a43d11a8c6fb16a7afa18499024"
+    },
+    {
+      "file": "uksi-2001-544-article-60C.xml",
+      "url": "https://www.legislation.gov.uk/uksi/2001/544/article/60C/data.xml",
+      "read_on": "2026-12-09",
+      "hash_of": "text",
+      "sha256": "c044943a3adb72300b3f56a9f9831f6e5b1c0241a2a90c009b2daa6a4df7b780"
+    },
+    {
+      "file": "uksi-2001-544-article-60F.xml",
+      "url": "https://www.legislation.gov.uk/uksi/2001/544/article/60F/data.xml",
+      "read_on": "2026-12-09",
+      "hash_of": "text",
+      "sha256": "af58b49ff961c08ef5ab0ed4f2d7e60914e751237e81fdc901e391fd781745a0"
+    },
+    {
+      "file": "uksi-2025-859.xml",
+      "url": "https://www.legislation.gov.uk/uksi/2025/859/data.xml",
+      "read_on": "2026-12-09",
+      "hash_of": "text",
+      "sha256": "0be5a02d5c70b85a8b1b64bd37ce5f79b24e3189f59ab68ff9e3d0a4b2db63aa"
+    },
+    {
+      "file": "ukpga-1967-7-section-2.xml",
+      "url": "https://www.legislation.gov.uk/ukpga/1967/7/section/2/data.xml",
+      "read_on": "2026-12-09",
+      "hash_of": "text",
+      "sha256": "4a444db330350f88069b8655ed60210785a0b4a836b24803024c3036bdf892d4"
+    },
+    {
+      "file": "ukpga-1974-39-section-184.xml",
+      "url": "https://www.legislation.gov.uk/ukpga/1974/39/section/184/data.xml",
+      "read_on": "2026-12-09",
+      "hash_of": "text",
+      "sha256": "6ec25abb5eda848bfbf2d69cffa07b07e38c6cd04ed17f36971023f237d97d30"
     }
   ]
 }

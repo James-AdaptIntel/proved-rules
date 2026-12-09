@@ -90,6 +90,38 @@
     {
       "title": "HM Treasury, policy statement on reform of the Consumer Credit Act 1974, May 2026 (policy, not law)",
       "url": "https://assets.publishing.service.gov.uk/media/6a06f7505f39105e0848a32a/HM_Treasury_-_Policy_statement_on_reform_of_the_Consumer_Credit_Act_1974.pdf"
+    },
+    {
+      "title": "Office of Fair Trading v Lloyds TSB Bank plc and others [2006] EWCA Civ 268 (Court of Appeal), as data",
+      "url": "https://caselaw.nationalarchives.gov.uk/ewca/civ/2006/268/data.xml"
+    },
+    {
+      "title": "The Consumer Credit (EU Directive) Regulations 2010 (S.I. 2010/1010), regulation 99 as it stood before revocation, as data",
+      "url": "https://www.legislation.gov.uk/uksi/2010/1010/regulation/99/2023-08-28/data.xml"
+    },
+    {
+      "title": "The Consumer Credit (Exempt Agreements) Order 1989 (S.I. 1989/869), article 1 as made, for the day it came into force, as data",
+      "url": "https://www.legislation.gov.uk/uksi/1989/869/article/1/made/data.xml"
+    },
+    {
+      "title": "The Regulated Activities Order (S.I. 2001/544), article 60C, as data",
+      "url": "https://www.legislation.gov.uk/uksi/2001/544/article/60C/data.xml"
+    },
+    {
+      "title": "The Regulated Activities Order (S.I. 2001/544), article 60F, as data",
+      "url": "https://www.legislation.gov.uk/uksi/2001/544/article/60F/data.xml"
+    },
+    {
+      "title": "The Financial Services and Markets Act 2000 (Regulated Activities etc.) (Amendment) Order 2025 (S.I. 2025/859), as data",
+      "url": "https://www.legislation.gov.uk/uksi/2025/859/data.xml"
+    },
+    {
+      "title": "Misrepresentation Act 1967, section 2, as data",
+      "url": "https://www.legislation.gov.uk/ukpga/1967/7/section/2/data.xml"
+    },
+    {
+      "title": "Consumer Credit Act 1974, section 184 (associates), as data",
+      "url": "https://www.legislation.gov.uk/ukpga/1974/39/section/184/data.xml"
     }
   ],
   "checked_on": "2026-12-09",
@@ -103,7 +135,8 @@
     "Time limits for bringing a claim, and everything about complaining to the lender or the Financial Ombudsman Service.",
     "Card scheme chargeback. It is not a right under the Act and this rule says nothing about whether one is open.",
     "Section 56 of the Act (what a dealer or supplier said in antecedent negotiations), sections 140A to 140C (unfair relationships) and the Consumer Rights Act 2015.",
-    "Credit agreements made before 20 May 1985.",
+    "Credit agreements made before 20 May 1985, though section 75 reaches those from 1 July 1977: the rule does not ask when the purchase was made, and a purchase before 20 May 1985 had a lower upper limit.",
+    "A claim against the lender where the lender is itself the seller, as in hire purchase.",
     "Green deal plans, which have their own modifications of these sections.",
     "Scams in which you sent money by bank transfer: those are authorised push payments, not card purchases, and are for the scam reimbursement rules.",
     "Any change that follows the government's further work on reforming the Act."
@@ -138,11 +171,11 @@
         "properties": {
           "made_on": {
             "type": "string",
-            "description": "The day the credit agreement was made, not the day of the purchase: for a credit card, the day the card agreement was made. Agreements before 1985-05-20 are refused."
+            "description": "The day the credit agreement was made, not the day of the purchase: for a credit card, the day the card agreement was made. Agreements before 1985-05-20 are refused, and so is a day after 2199-12-31."
           },
           "regulated": {
             "type": "boolean",
-            "description": "Whether it is a regulated consumer credit agreement. A consumer credit agreement is with an individual, which includes a partnership of two or three people not all companies and some unincorporated bodies, so a limited company's agreement is not one. Some agreements with individuals are exempt. Credit cards issued to consumers are normally regulated. An account that had to be cleared in one payment each period, as a charge card does, was generally exempt, so not regulated, before 2011-02-01, and can be exempt now where it carries no or insignificant charges."
+            "description": "Whether it is a regulated consumer credit agreement. This is about the agreement, not about whether the lender is authorised by the Financial Conduct Authority. A consumer credit agreement is with an individual, which includes a partnership of two or three people not all companies and some unincorporated bodies, so a limited company's agreement is not one. Credit cards issued to consumers are normally regulated. Common exceptions: borrowing of more than 25,000 pounds wholly or predominantly for a business; a mortgage that is a regulated mortgage contract; buy now, pay later made before 2026-07-15 with no interest and no other charges, repaid in no more than 12 payments within 12 months (fewer for some older ones), from that day generally regulated where the lender is not the seller; an account that had to be cleared in one payment each period, as a charge card does, if made before 2011-02-01, and one made since only where its periods are three months or less and it carries no interest or other significant charges (accounts secured on land differ); and, before 2008-04-06 (for some purposes 2008-10-31), an agreement above the financial limit of its day."
           },
           "credit_use": {
             "type": "string",
@@ -152,7 +185,7 @@
               "free_to_spend",
               "refinances_a_debt"
             ],
-            "description": "What the credit is for (section 11). buys_from_the_lender: the lender is the seller, as in hire purchase or a shop's own credit. pays_a_supplier: the credit pays someone else for goods or services, as a credit card purchase or a point of sale loan does. free_to_spend: the money is paid so that the borrower is free to use it as they choose, as with an ordinary loan paid into a bank account or cash drawn on a card. refinances_a_debt: it pays off an existing debt."
+            "description": "What the credit is for (section 11). buys_from_the_lender: the lender is the seller, as in a shop's own credit, hire purchase or conditional sale, and usually a personal contract purchase (PCP) for a car: there the finance company is the seller even though you dealt with a dealer. pays_a_supplier: the credit pays someone else for goods or services, as a credit card purchase or a point of sale loan does. free_to_spend: the money is paid so that the borrower is free to use it as they choose, as with an ordinary loan paid into a bank account or cash drawn on a card. refinances_a_debt: it pays off an existing debt."
           },
           "arrangements_with_the_supplier": {
             "type": "string",
@@ -161,11 +194,11 @@
               "expected",
               "none"
             ],
-            "description": "Whether the credit agreement was made under arrangements between the lender and the supplier (or their associates) already made (made_before), in the expectation that such arrangements would be made (expected), or neither (none). A card used with a business that takes that card network may rest on such arrangements; that is for you to answer. Where the lender is an associate of the supplier, the Act treats the arrangements as made before unless the contrary is proved."
+            "description": "Whether the credit agreement was made under arrangements between the lender and the supplier (or their associates) already made (made_before), in the expectation that such arrangements would be made (expected), or neither (none). An ordinary credit card purchase from a business that takes the card is made_before (or expected, if the business joined the card's network later), even though your card company never dealt with it: the Court of Appeal held in 2006 that card networks with a separate firm signing up the shop are within section 12(b). Where the payment went through a payment platform or another business in between, whether the arrangements reach the supplier is a legal question for you. Where the lender is an associate of the supplier (section 184: for a person, their husband, wife or civil partner, relatives and business partners; for companies, those under the same control), the Act treats the arrangements as made before unless the contrary is proved."
           },
           "arrangements_only_pay_suppliers_generally": {
             "type": "boolean",
-            "description": "Optional. True if the only arrangements are for the lender to pay the supplier in specified circumstances and the lender offers to pay suppliers generally in that way (section 187(3)). Such arrangements are disregarded."
+            "description": "Optional. True if the only arrangements are for the lender to pay the supplier in specified circumstances and the lender offers to pay suppliers generally in that way (section 187(3)). Such arrangements are disregarded. Do not answer true for an ordinary credit card used at a business that takes it."
           },
           "arrangements_only_move_money_from_a_current_account": {
             "type": "boolean",
@@ -181,18 +214,17 @@
           },
           "secured_on_land": {
             "type": "boolean",
-            "description": "Optional. True if the agreement is secured on land."
+            "description": "Optional, but needed where linked_credit.finances_only_this_supply is true. True if the agreement is secured on land."
           },
           "running_account": {
             "type": "boolean",
-            "description": "Whether the credit is running-account credit: a facility you can draw on again and again up to a limit, as a credit card is, and not a single loan or loan by instalments."
+            "description": "Whether the credit is running-account credit: a facility you can draw on again and again up to a limit, as a credit card is, and not a single loan or loan by instalments. If true, repayment_by_periods is needed."
           },
           "repayment_by_periods": {
             "type": "object",
-            "description": "Optional. Give it where the agreement provides for payments in relation to specified periods, such as monthly statements (section 75(3)(c)). It matters only for running-account credit that must be paid off in full each period, as a charge card is.",
+            "description": "Needed where running_account is true: whether the agreement provides for payments in relation to specified periods, such as monthly statements, and whether each period must be cleared in one payment (section 75(3)(c)). For an ordinary credit card that lets you carry a balance, give must_clear_each_period_in_one_payment as false and nothing else, and the same for an overdraft or any account with no such periods. It matters only for an account that must be paid off in full each period, as a charge card is.",
             "additionalProperties": false,
             "required": [
-              "longest_period_months",
               "must_clear_each_period_in_one_payment"
             ],
             "properties": {
@@ -200,7 +232,7 @@
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 1200,
-                "description": "The longest of those periods in months, a part of a month counted as a whole one. Monthly statements are 1 and quarterly ones 3. A period longer than three calendar months, even by a day, is 4 or more. Where a period is set in weeks or days close to three months (13 weeks, 90 days), settle first whether it exceeds three months. The three month limit does not apply to an agreement secured on land."
+                "description": "Needed where must_clear_each_period_in_one_payment is true: the longest of those periods in months, a part of a month counted as a whole one. Monthly statements are 1 and quarterly ones 3. A period longer than three calendar months, even by a day, is 4 or more. Where a period is set in weeks or days close to three months (13 weeks, 90 days), settle first whether it exceeds three months. The three month limit does not apply to an agreement secured on land."
               },
               "must_clear_each_period_in_one_payment": {
                 "type": "boolean",
@@ -230,7 +262,7 @@
           },
           "misrepresentation": {
             "type": "boolean",
-            "description": "Whether the borrower has a claim against the supplier in respect of a misrepresentation. A legal question you answer."
+            "description": "Whether the borrower has a claim against the supplier in respect of a misrepresentation. A legal question you answer. Answer yes also where you would have such a claim but for the 2014 rule that replaced damages for a misrepresentation with a statutory right to redress (the same was done for England and Wales, in section 2(4) and (5) of the Misrepresentation Act 1967, and for Scotland and Northern Ireland in their own Acts)."
           },
           "breach_of_contract": {
             "type": "boolean",
@@ -246,7 +278,7 @@
         "type": "array",
         "minItems": 1,
         "maxItems": 100,
-        "description": "Each single item the claim relates to, with the cash price the supplier attached to it. Four tickets at 30 pounds each are four items of 30 pounds, not one of 120. What counts as a single item is for you to answer.",
+        "description": "Each single item the claim relates to, with the cash price the supplier attached to it. Four tickets at 30 pounds each are four items of 30 pounds, not one of 120. What counts as a single item is for you to answer. Give only the items you are complaining about, not the rest of the order.",
         "items": {
           "type": "object",
           "additionalProperties": false,
@@ -293,7 +325,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 100000000000000,
-            "description": "Needed if finances_only_this_supply: the amount of credit the agreement is for, in pence."
+            "description": "Needed if finances_only_this_supply: the amount of credit the agreement is for, in pence. For a running account, section 10(3) takes the credit not to exceed 60,260 pounds if the credit limit does not, or if you could never draw more than that at once, or the agreement raises the rate of the charge for credit, or brings in another condition favouring the lender or its associate, if the balance goes above a figure of 60,260 pounds or less, or it was probable when the agreement was made that the balance would never go above it: in any of those cases give 6026000 or less."
           },
           "for_renovating_residential_property": {
             "type": "boolean",
@@ -301,7 +333,7 @@
           },
           "other_security_given": {
             "type": "boolean",
-            "description": "Optional: whether any security other than on land was given by you or at your request to secure the loan, such as a guarantee, an indemnity, a pledge or a charge on goods or shares (section 189, security). It matters only for the renovation exception, which needs an unsecured agreement."
+            "description": "Needed where for_renovating_residential_property is true: whether any security other than on land was given by you or at your request to secure the loan, such as a guarantee, an indemnity, a pledge or a charge on goods or shares (section 189, security). It matters only for the renovation exception, which needs an unsecured agreement."
           },
           "mainly_for_business": {
             "type": "boolean",
@@ -371,7 +403,14 @@
           "c",
           "none"
         ],
-        "description": "Which paragraph of section 12 the arrangement falls within on the facts given, if any: a (the lender's own sale), b or c (section 75 can apply), or none. Section 12 also requires the agreement to be regulated, which is reported as its own ground."
+        "description": "Which paragraph of section 12 the arrangement falls within on the facts given, if any: a (the lender's own sale), b or c (section 75 can apply), or none. Section 12 also requires the agreement to be regulated: one that is not regulated is not a section 12 agreement at all, whatever letter is shown, and that is reported as its own ground."
+      },
+      "lender_as_seller": {
+        "type": "string",
+        "enum": [
+          "The lender is itself the seller under this agreement, so a claim about what it sold is made against the lender directly. This rule does not decide that claim."
+        ],
+        "description": "Given only where agreement_within_section_12 is a: section 75 is not the route because the claim is already against the lender."
       },
       "section_75": {
         "type": "object",

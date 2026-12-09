@@ -12,7 +12,8 @@ give. The questions that decide most real disputes are facts you supply: whether
 supplier broke the contract or misrepresented something, whether the agreement is a
 regulated one, what arrangements the lender had with the supplier, and whether those links
 hold where a payment went through someone else. No consumer credit lawyer or other
-specialist has checked the reading, and no court decision was read in writing it.
+specialist has checked the reading. One court decision was read, about credit cards; it is
+quoted under [What to enter](#what-to-enter).
 
 **The mistake most easily made:** the £100 and £30,000 limits in section 75 are on the
 cash price of each single item, not on the order, and not on the amount paid with credit.
@@ -35,6 +36,7 @@ what the check reads.
   [10](https://www.legislation.gov.uk/ukpga/1974/39/section/10),
   [11](https://www.legislation.gov.uk/ukpga/1974/39/section/11),
   [12](https://www.legislation.gov.uk/ukpga/1974/39/section/12),
+  [184](https://www.legislation.gov.uk/ukpga/1974/39/section/184),
   [187](https://www.legislation.gov.uk/ukpga/1974/39/section/187),
   [189](https://www.legislation.gov.uk/ukpga/1974/39/section/189) and
   [Schedule 3](https://www.legislation.gov.uk/ukpga/1974/39/schedule/3).
@@ -45,6 +47,15 @@ what the check reads.
   and the explanatory note, which is not part of the Regulations. Regulation 66 as made.
 - [The Consumer Credit (Exempt Agreements) Order 1989, article 3](https://www.legislation.gov.uk/uksi/1989/869/article/3/made),
   as it was made, for the old exemption of accounts settled in one payment each period.
+- [Regulation 99](https://www.legislation.gov.uk/uksi/2010/1010/regulation/99/2023-08-28) of the same
+  Regulations, and [article 1](https://www.legislation.gov.uk/uksi/1989/869/article/1/made) of the 1989 Order.
+- The Regulated Activities Order, articles
+  [60C](https://www.legislation.gov.uk/uksi/2001/544/article/60C) and
+  [60F](https://www.legislation.gov.uk/uksi/2001/544/article/60F), the
+  [2025 Order that brought in buy now, pay later](https://www.legislation.gov.uk/uksi/2025/859), and the
+  [Misrepresentation Act 1967, section 2](https://www.legislation.gov.uk/ukpga/1967/7/section/2).
+- [Office of Fair Trading v Lloyds TSB Bank plc, Court of Appeal, 2006](https://caselaw.nationalarchives.gov.uk/ewca/civ/2006/268),
+  quoted under the [Open Justice Licence](https://caselaw.nationalarchives.gov.uk/open-justice-licence).
 - [The Financial Services and Markets Act 2023, section 1](https://www.legislation.gov.uk/ukpga/2023/29/section/1).
 - [Directive 2014/17/EU, article 46](https://www.legislation.gov.uk/eudr/2014/17/article/46), for the words it put
   into the consumer credit directive that the definition of a renovation agreement refers to.
@@ -81,6 +92,7 @@ Legislation is © Crown copyright, reused under the
    be jointly and severally liable to the debtor." (section 75(1)). Paying part of the
    price with the credit is enough: the ombudsman puts it that "The consumer doesn't have
    to pay the full cash price of the goods on credit to have a valid Section 75 claim."
+   Nothing in section 75 asks the borrower to try the supplier first, as section 75A does.
 3. **The exceptions** (section 75(3)). Not a claim "under a non-commercial agreement".
    Not "so far as the claim relates to any single item to which the supplier has attached a
    cash price not exceeding £100 or more than £30,000". So an item of exactly £100 is
@@ -121,10 +133,19 @@ Legislation is © Crown copyright, reused under the
 
 | Agreement made | What applies |
 |---|---|
-| Before 20 May 1985 | Not answered |
+| Before 20 May 1985 | Not answered (see below) |
 | From 20 May 1985 to 10 June 2010 | Section 75 with today's price limits. No section 75A. No charge card exception (but see below: such accounts were mostly exempt) |
-| From 11 June 2010 to 31 January 2011 | Section 75 and section 75A. No charge card exception |
+| From 11 June 2010 to 31 January 2011 | Section 75 and section 75A. No charge card exception (such accounts were mostly exempt) |
 | From 1 February 2011 | Section 75, with the charge card exception, and section 75A |
+
+Section 75 itself reaches further back: it "comes into operation on 1st July 1977 but only
+in relation to regulated agreements made on or after that day" (Schedule 3, paragraph 15).
+The rule starts later because a purchase made before 20 May 1985 had a lower upper price
+limit, and the rule does not ask when the purchase was made. A recent purchase on a card
+taken out between those two dates is judged on today's figures, but this rule will not
+answer it. And to agreements made from 11 June 2010 to 31 January 2011 the Regulations
+applied section 75A "from 1st February 2011", which makes no difference to a claim pursued
+now.
 
 An agreement made from 30 April 2010 to 31 January 2011 could have had the 2010 changes
 applied to it early (regulations 101 and 101A). If it did, say so with
@@ -139,9 +160,40 @@ applied to it early (regulations 101 and 101A). If it did, say so with
 | `items` | The cash price of each single item, in pence. |
 | `linked_credit` | Whether the credit served only this supply. If it did, the facts section 75A asks, and what happened when the supplier was pursued. |
 
-[`rule.json`](rule.json) describes every fact and every part of the answer. A card used in
-a shop that takes that card's network may rest on arrangements between the lender and the
-supplier; whether it does is for you to answer, not for the rule.
+[`rule.json`](rule.json) describes every fact and every part of the answer. The ones most
+easily answered wrongly:
+
+- **Items.** Only the ones you are complaining about, not the rest of the order.
+- **Arrangements, for a credit card.** An ordinary purchase from a business that takes your
+  card is `made_before` (or `expected`, if it joined the card's network later), even though
+  your card company never dealt with it. The Court of Appeal concluded that section 75
+  "attaches to all transactions entered into using credit cards issued under consumer credit
+  agreements regulated by the Consumer Credit Act 1974", and does so "whether they take
+  place within a three- or four-party structure and whether they are entered into in the
+  United Kingdom or elsewhere". A four-party structure is one with a separate firm that
+  signs up the shops. The conclusion settles those two questions; the price limits and the
+  other exceptions still apply. The House of Lords upheld the part about purchases abroad in
+  2007; its decision was not read here. Where a payment platform or another business came in
+  between, that is a separate question, and yours.
+- **Hire purchase and car finance.** In hire purchase, conditional sale and usually a
+  personal contract purchase, the finance company is the seller: `buys_from_the_lender`.
+  Section 75 is then not the route, because your claim is already against the lender, and
+  the answer says so.
+- **Regulated** is about the agreement, not about whether the lender is authorised. Not
+  regulated, among others: borrowing where "the lender provides the borrower with credit
+  exceeding £25,000" and it is "wholly or predominantly for the purposes of a business"; a
+  regulated mortgage contract; and, for the most part, buy now, pay later made before 15
+  July 2026. From that day buy now, pay later from a lender other than the seller is
+  generally regulated (article 60F(7A) reaches "agreements entered into on or after the
+  regulatory commencement date which are not secured on land").
+- **Running accounts.** Say whether each period must be cleared in one payment. For an
+  ordinary credit card the answer is no.
+- **The amount of credit on a running account**, for section 75A, is measured as section
+  10(3) says: it is taken not to exceed £60,260 if "the credit limit does not exceed the
+  specified amount", and in three other cases that [`rule.json`](rule.json) sets out.
+- **Security**, for a loan that serves only one supply. Say whether it is secured on land,
+  and for a renovation loan whether any other security was given, such as a guarantee. The
+  rule will not guess either.
 
 ## Chargeback is not decided
 
@@ -164,13 +216,23 @@ is an authorised push payment scam, with its own reimbursement rules. See
 
 ## What is proved
 
-`bend PROOF.bend` checks 103 claims, written in [`LAWS.bend`](LAWS.bend). 73 hold for every
+`bend PROOF.bend` checks 124 claims, written in [`LAWS.bend`](LAWS.bend). 94 hold for every
 case they describe; 30 are single cases, such as the penny each side of a limit. In plain
 words:
+
+### Dates, sums and reasons
+
+- Dates are compared by year, then month, then day, and sums by thousands of pounds, then
+  pounds, then pence. Splitting the pence you give into those three is done by the runner
+  and tested, not proved.
+- Each reason an answer gives is tied to its own fact. A loan that does not serve only one
+  supply is given only the reasons that do not depend on its being one.
 
 ### Which agreements
 
 - The rule answers every agreement from 20 May 1985, and none before.
+- Only an agreement made from 30 April 2010 to 31 January 2011 can have had the 2010 changes
+  applied early.
 - The charge card exception reaches every agreement from 1 February 2011; an earlier one
   only if the 2010 changes were applied early, and never one from before 30 April 2010.
   That is so for section 75A too.
@@ -255,8 +317,9 @@ examples and a specialist's review are for.
   misrepresentation, it does not make the lender jointly liable from the start, and the
   borrower must first meet one of the four conditions. The note to the 2010 Regulations
   calls it "making a creditor secondarily liable".
-- **A charge card from before February 2011 was usually outside the Act altogether.** The
-  1989 exemption order took out "an agreement for running-account credit which provides for
+- **A charge card taken out from June 1989 to January 2011 was usually outside the Act
+  altogether.** The 1989 exemption order, which was to "come into force on 19th June 1989",
+  took out "an agreement for running-account credit which provides for
   the making of payments by the debtor in relation to specified periods and requires that
   the number of payments to be made by the debtor in repayment of the whole amount of the
   credit provided in each such period shall not exceed one", unless it financed land, was
@@ -264,7 +327,8 @@ examples and a specialist's review are for.
   narrowed that exemption and added section 75(3)(c) "to ensure that the application of
   this section does not change". So answer `regulated: false` for such a card: the missing
   charge card exception for older agreements helps almost nobody. The order was read as it
-  was made; amendments to it before 2010 were not checked.
+  was made; amendments to it before 2010 were not checked, nor was the earlier order that
+  covered cards taken out before June 1989.
 
 ## Readings taken, and the other readings
 
@@ -307,6 +371,10 @@ examples and a specialist's review are for.
    paid to the borrower. *Other reading:* credit that the borrower is free to spend
    (section 11(3)) never serves exclusively to finance anything, and section 75A never
    reaches it.
+10. **Going over the credit limit does not shut section 75A out.** Section 75(4) says that
+    for section 75; section 75A says nothing, and the rule reads that as no bar. *Other
+    reading:* credit drawn beyond the agreement's limit is not credit under the linked
+    agreement, and section 75A does not reach what it paid for.
 
 ## What is left out
 
@@ -322,7 +390,15 @@ examples and a specialist's review are for.
   the supplier to proceedings (section 75(5)), section 56 and sections 140A to 140C.
 - Time limits for claiming, complaints to the lender, and the Financial Ombudsman Service.
 - Chargeback, for the reason given above.
-- Where the purchase was made or where the supplier is. The rule does not ask.
+- Where the purchase was made. The rule does not ask: for credit cards the Court of
+  Appeal's conclusion above covers purchases abroad; other credit used abroad was not looked
+  into.
+- A claim against a lender that is itself the seller, as in hire purchase.
+- Changes other legislation makes to section 75, noted beside it on legislation.gov.uk. The
+  one that bears on these answers: where a statutory right to redress has taken the place of
+  damages for a misrepresentation, that "does not prevent a debtor from bringing a claim
+  under section 75(1)". The same was done for Scotland and Northern Ireland. Answer
+  `misrepresentation` on that footing.
 - Green deal plans, and agreements made before 20 May 1985.
 
 [`rule.json`](rule.json) has the full list.
@@ -344,7 +420,8 @@ import with `section_75_cca.mjs` beside it.
 ```js
 assess({
   agreement: { made_on: '2019-06-01', regulated: true, credit_use: 'pays_a_supplier',
-    arrangements_with_the_supplier: 'made_before', running_account: true },
+    arrangements_with_the_supplier: 'made_before', running_account: true,
+    repayment_by_periods: { must_clear_each_period_in_one_payment: false } },
   transaction: { paid_with_this_credit: true, misrepresentation: false,
     breach_of_contract: true },
   items: [{ cash_price_pence: 120000 }, { cash_price_pence: 6000 }],
@@ -361,8 +438,8 @@ assess({
 //   chargeback: 'A chargeback, if one is open, is a matter for the card scheme\'s own rules. This rule does not decide it.' }
 ```
 
-A sofa at £1,200 and a lamp at £60, bought on a credit card: the lender is liable with the
-shop for the sofa and not for the lamp.
+A sofa at £1,200 and a lamp at £60, bought on a credit card and both faulty: the lender is
+liable with the shop for the sofa and not for the lamp.
 
 `assess` refuses, with a message, anything it cannot answer: a fact missing or of the wrong
 kind, a name it does not know, a date that is not a day of the calendar, an agreement made

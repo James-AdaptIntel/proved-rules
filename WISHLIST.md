@@ -41,7 +41,7 @@ a set of regulations.
 | [Education](#education) | 0 | 2 |
 | [Pay and work](#pay-and-work) | 0 | 5 |
 | [Councils](#councils) | 0 | 2 |
-| [Money and consumer rights](#money-and-consumer-rights) | 3 | 4 |
+| [Money and consumer rights](#money-and-consumer-rights) | 4 | 3 |
 | [Buying for the public](#buying-for-the-public) | 0 | 1 |
 | [Travel and trade](#travel-and-trade) | 0 | 3 |
 | [Copyright](#copyright) | 1 | 0 |
@@ -461,6 +461,12 @@ firm's five business days, with the bank holidays supplied by you. Still open to
 who wants them: claims that mix CHAPS and Faster Payments payments, and money recovered in
 the cases the rules do not settle.
 
+**Proved:** [is the lender liable too?](rules/section_75_cca/) (sections 75 and 75A of the
+Consumer Credit Act 1974): for one purchase paid for with credit, which of the two the Act
+gives, item by item. Whether the supplier broke the contract, whether the agreement is a
+regulated one and what arrangements the lender had are facts you supply. A card scheme's
+chargeback is not decided.
+
 ### The price cap on high-cost short-term credit
 
 - **Where it is written:** the Financial Conduct Authority's Handbook,
@@ -486,17 +492,6 @@ the cases the rules do not settle.
 - **Start with:** the order of the remedies in section 19 and the time limit in
   [section 22](https://www.legislation.gov.uk/ukpga/2015/15/section/22). Whether the goods are faulty at all is a
   judgement: take it as a fact supplied.
-- **Size:** small.
-
-### Card purchases: is the card issuer liable too?
-
-- **Where it is written:** [Consumer Credit Act 1974, section 75](https://www.legislation.gov.uk/ukpga/1974/39/section/75).
-- **What it would settle:** whether section 75 applies to a purchase, from the cash price
-  of the item and the kind of credit used.
-- **Already out there:** none found on GOV.UK.
-- **Start with:** the exclusions in section 75(3). Whether the seller broke the contract is
-  a legal question: take it as a fact supplied.
-- **Watch:** the test is the price of the single item, not of the whole order.
 - **Size:** small.
 
 ### Payments from water companies for missed service standards

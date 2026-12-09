@@ -287,6 +287,32 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "    case FreeToUse{}:\n      False{}",
         "unrestricted_credit_is_credit_for_a_supplier",
     ),
+    # The order of dates and sums
+    (
+        "dates of the same year compared without the month",
+        "Bool.or(Nat.is_lt(month_a, month_b), Bool.and(Nat.is_eq(month_a, month_b), Nat.is_lt(day_a, day_b)))",
+        "Bool.and(Nat.is_eq(month_a, month_b), Nat.is_lt(day_a, day_b))",
+        "an_earlier_month_of_the_same_year_is_before",
+    ),
+    (
+        "sums of the same pounds compared without the pence",
+        "Bool.and(Nat.is_eq(pounds_a, pounds_b), Nat.is_lt(pence_b, pence_a))",
+        "False{}",
+        "with_the_same_pounds_more_pence_is_more",
+    ),
+    # The reasons given
+    (
+        "the not regulated and non-commercial reasons swapped",
+        "Grounds{Bool.not(regulated), Bool.not(b_or_c(limb_of(chain))), non_commercial,",
+        "Grounds{non_commercial, Bool.not(b_or_c(limb_of(chain))), Bool.not(regulated),",
+        "section_75_gives_each_reason_for_its_own_fact",
+    ),
+    (
+        "an unlinked agreement not told that it is not regulated",
+        "GroundsA{Bool.not(regulated), Bool.not(section_75a_applies_to(made, early)), True{}, secured,",
+        "GroundsA{False{}, Bool.not(section_75a_applies_to(made, early)), True{}, secured,",
+        "an_unlinked_agreement_is_given_only_the_general_reasons",
+    ),
     # The route
     (
         "the two single routes named the wrong way round",

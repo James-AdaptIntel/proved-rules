@@ -10,7 +10,10 @@
         "regulated": true,
         "credit_use": "pays_a_supplier",
         "arrangements_with_the_supplier": "made_before",
-        "running_account": true
+        "running_account": true,
+        "repayment_by_periods": {
+          "must_clear_each_period_in_one_payment": false
+        }
       },
       "transaction": {
         "paid_with_this_credit": true,
@@ -88,7 +91,10 @@
         "regulated": true,
         "credit_use": "pays_a_supplier",
         "arrangements_with_the_supplier": "made_before",
-        "running_account": true
+        "running_account": true,
+        "repayment_by_periods": {
+          "must_clear_each_period_in_one_payment": false
+        }
       },
       "transaction": {
         "paid_with_this_credit": true,
@@ -136,7 +142,10 @@
         "regulated": true,
         "credit_use": "pays_a_supplier",
         "arrangements_with_the_supplier": "made_before",
-        "running_account": true
+        "running_account": true,
+        "repayment_by_periods": {
+          "must_clear_each_period_in_one_payment": false
+        }
       },
       "transaction": {
         "paid_with_this_credit": true,
@@ -182,7 +191,10 @@
         "regulated": true,
         "credit_use": "pays_a_supplier",
         "arrangements_with_the_supplier": "made_before",
-        "running_account": true
+        "running_account": true,
+        "repayment_by_periods": {
+          "must_clear_each_period_in_one_payment": false
+        }
       },
       "transaction": {
         "paid_with_this_credit": true,
@@ -228,7 +240,10 @@
         "regulated": true,
         "credit_use": "pays_a_supplier",
         "arrangements_with_the_supplier": "made_before",
-        "running_account": true
+        "running_account": true,
+        "repayment_by_periods": {
+          "must_clear_each_period_in_one_payment": false
+        }
       },
       "transaction": {
         "paid_with_this_credit": true,
@@ -276,7 +291,10 @@
         "regulated": true,
         "credit_use": "pays_a_supplier",
         "arrangements_with_the_supplier": "made_before",
-        "running_account": true
+        "running_account": true,
+        "repayment_by_periods": {
+          "must_clear_each_period_in_one_payment": false
+        }
       },
       "transaction": {
         "paid_with_this_credit": true,
@@ -315,15 +333,19 @@
     },
     {
       "name": "A debit card used on an overdraft",
-      "source": "Consumer Credit Act 1974, sections 12(b), 75(1) and 187(3A)",
-      "working": "The only arrangements move money from a current account, so they are disregarded. With no arrangements left the agreement is not within section 12(b) or (c).",
+      "source": "Consumer Credit Act 1974, sections 11(3), 12(c), 75(1) and 187(3A)",
+      "working": "An overdraft leaves the borrower free to use the money. The only arrangements move money from a current account, so they are disregarded, even if the bank knew what the money was for. With no arrangements left the agreement is not within section 12(c).",
       "agreement": {
         "made_on": "2018-06-01",
         "regulated": true,
-        "credit_use": "pays_a_supplier",
+        "credit_use": "free_to_spend",
         "arrangements_with_the_supplier": "made_before",
         "running_account": true,
-        "arrangements_only_move_money_from_a_current_account": true
+        "arrangements_only_move_money_from_a_current_account": true,
+        "repayment_by_periods": {
+          "must_clear_each_period_in_one_payment": false
+        },
+        "lender_knew_what_the_credit_was_for": true
       },
       "transaction": {
         "paid_with_this_credit": true,
@@ -485,6 +507,7 @@
       "expect": {
         "route": "neither",
         "agreement_within_section_12": "a",
+        "lender_as_seller": "The lender is itself the seller under this agreement, so a claim about what it sold is made against the lender directly. This rule does not decide that claim.",
         "section_75": {
           "creditor_jointly_and_severally_liable": false,
           "not_reached_because": [
@@ -618,7 +641,8 @@
         "regulated": true,
         "credit_use": "pays_a_supplier",
         "arrangements_with_the_supplier": "made_before",
-        "running_account": false
+        "running_account": false,
+        "secured_on_land": false
       },
       "transaction": {
         "paid_with_this_credit": true,
@@ -672,7 +696,8 @@
         "regulated": true,
         "credit_use": "pays_a_supplier",
         "arrangements_with_the_supplier": "made_before",
-        "running_account": false
+        "running_account": false,
+        "secured_on_land": false
       },
       "transaction": {
         "paid_with_this_credit": true,
@@ -726,7 +751,8 @@
         "regulated": true,
         "credit_use": "pays_a_supplier",
         "arrangements_with_the_supplier": "made_before",
-        "running_account": false
+        "running_account": false,
+        "secured_on_land": false
       },
       "transaction": {
         "paid_with_this_credit": true,
@@ -782,7 +808,8 @@
         "regulated": true,
         "credit_use": "pays_a_supplier",
         "arrangements_with_the_supplier": "made_before",
-        "running_account": false
+        "running_account": false,
+        "secured_on_land": false
       },
       "transaction": {
         "paid_with_this_credit": true,
@@ -804,7 +831,8 @@
         "supplier": {
           "contacted_but_no_response": true
         },
-        "for_renovating_residential_property": true
+        "for_renovating_residential_property": true,
+        "other_security_given": false
       },
       "expect": {
         "route": "section_75a",
@@ -837,7 +865,8 @@
         "regulated": true,
         "credit_use": "pays_a_supplier",
         "arrangements_with_the_supplier": "made_before",
-        "running_account": false
+        "running_account": false,
+        "secured_on_land": false
       },
       "transaction": {
         "paid_with_this_credit": true,
@@ -893,7 +922,8 @@
         "regulated": true,
         "credit_use": "pays_a_supplier",
         "arrangements_with_the_supplier": "made_before",
-        "running_account": false
+        "running_account": false,
+        "secured_on_land": false
       },
       "transaction": {
         "paid_with_this_credit": true,
@@ -950,7 +980,8 @@
         "regulated": true,
         "credit_use": "pays_a_supplier",
         "arrangements_with_the_supplier": "made_before",
-        "running_account": false
+        "running_account": false,
+        "secured_on_land": false
       },
       "transaction": {
         "paid_with_this_credit": true,
@@ -1010,7 +1041,8 @@
         "regulated": true,
         "credit_use": "pays_a_supplier",
         "arrangements_with_the_supplier": "made_before",
-        "running_account": false
+        "running_account": false,
+        "secured_on_land": false
       },
       "transaction": {
         "paid_with_this_credit": true,
@@ -1065,7 +1097,8 @@
         "regulated": true,
         "credit_use": "pays_a_supplier",
         "arrangements_with_the_supplier": "made_before",
-        "running_account": false
+        "running_account": false,
+        "secured_on_land": false
       },
       "transaction": {
         "paid_with_this_credit": true,
@@ -1119,7 +1152,8 @@
         "regulated": true,
         "credit_use": "pays_a_supplier",
         "arrangements_with_the_supplier": "made_before",
-        "running_account": false
+        "running_account": false,
+        "secured_on_land": false
       },
       "transaction": {
         "paid_with_this_credit": true,
@@ -1425,7 +1459,8 @@
         "regulated": true,
         "credit_use": "pays_a_supplier",
         "arrangements_with_the_supplier": "made_before",
-        "running_account": false
+        "running_account": false,
+        "secured_on_land": false
       },
       "transaction": {
         "paid_with_this_credit": true,
@@ -1447,7 +1482,8 @@
         "supplier": {
           "insolvent": true
         },
-        "for_renovating_residential_property": true
+        "for_renovating_residential_property": true,
+        "other_security_given": false
       },
       "expect": {
         "route": "section_75a",
@@ -1673,7 +1709,8 @@
         "regulated": false,
         "credit_use": "pays_a_supplier",
         "arrangements_with_the_supplier": "made_before",
-        "running_account": false
+        "running_account": false,
+        "secured_on_land": false
       },
       "transaction": {
         "paid_with_this_credit": true,
@@ -1876,7 +1913,8 @@
         "regulated": true,
         "credit_use": "pays_a_supplier",
         "arrangements_with_the_supplier": "made_before",
-        "running_account": false
+        "running_account": false,
+        "secured_on_land": false
       },
       "transaction": {
         "paid_with_this_credit": true,
@@ -1930,7 +1968,8 @@
         "regulated": true,
         "credit_use": "buys_from_the_lender",
         "arrangements_with_the_supplier": "none",
-        "running_account": false
+        "running_account": false,
+        "secured_on_land": false
       },
       "transaction": {
         "paid_with_this_credit": true,
@@ -1956,6 +1995,7 @@
       "expect": {
         "route": "neither",
         "agreement_within_section_12": "a",
+        "lender_as_seller": "The lender is itself the seller under this agreement, so a claim about what it sold is made against the lender directly. This rule does not decide that claim.",
         "section_75": {
           "creditor_jointly_and_severally_liable": false,
           "not_reached_because": [
@@ -1988,7 +2028,8 @@
         "regulated": true,
         "credit_use": "pays_a_supplier",
         "arrangements_with_the_supplier": "made_before",
-        "running_account": false
+        "running_account": false,
+        "secured_on_land": false
       },
       "transaction": {
         "paid_with_this_credit": false,
@@ -2069,7 +2110,8 @@
         "supplier": {
           "insolvent": true
         },
-        "for_renovating_residential_property": true
+        "for_renovating_residential_property": true,
+        "other_security_given": false
       },
       "expect": {
         "route": "neither",
@@ -2159,7 +2201,8 @@
         "regulated": true,
         "credit_use": "pays_a_supplier",
         "arrangements_with_the_supplier": "made_before",
-        "running_account": false
+        "running_account": false,
+        "secured_on_land": false
       },
       "transaction": {
         "paid_with_this_credit": true,
@@ -2218,7 +2261,8 @@
         "credit_use": "free_to_spend",
         "arrangements_with_the_supplier": "none",
         "lender_knew_what_the_credit_was_for": true,
-        "running_account": false
+        "running_account": false,
+        "secured_on_land": false
       },
       "transaction": {
         "paid_with_this_credit": true,
@@ -2262,6 +2306,65 @@
         "section_75a": {
           "claim_may_be_pursued_against_the_creditor": true,
           "not_because": []
+        }
+      }
+    },
+    {
+      "name": "A £75,000 renovation loan made in February 2016",
+      "source": "Consumer Credit Act 1974, section 75A(6)(b); section 189(1), residential renovation agreement",
+      "working": "A residential renovation agreement is one entered into on or after 21 March 2016. This one is a few weeks older, so the credit over £60,260 is outside section 75A.",
+      "agreement": {
+        "made_on": "2016-02-01",
+        "regulated": true,
+        "credit_use": "pays_a_supplier",
+        "arrangements_with_the_supplier": "made_before",
+        "running_account": false,
+        "secured_on_land": false
+      },
+      "transaction": {
+        "paid_with_this_credit": true,
+        "misrepresentation": false,
+        "breach_of_contract": true
+      },
+      "items": [
+        {
+          "cash_price_pence": 8000000
+        }
+      ],
+      "linked_credit": {
+        "finances_only_this_supply": true,
+        "supplier_helped_arrange_the_credit": true,
+        "agreement_names_the_goods_or_service": true,
+        "cash_value_pence": 8000000,
+        "amount_of_credit_pence": 7500000,
+        "mainly_for_business": false,
+        "supplier": {
+          "contacted_but_no_response": true
+        },
+        "for_renovating_residential_property": true,
+        "other_security_given": false
+      },
+      "expect": {
+        "route": "neither",
+        "agreement_within_section_12": "b",
+        "section_75": {
+          "creditor_jointly_and_severally_liable": false,
+          "not_reached_because": [],
+          "items": [
+            {
+              "cash_price_pence": 8000000,
+              "covered": false,
+              "price_outside_the_limits_because": [
+                "cash_price_over_30000_pounds"
+              ]
+            }
+          ]
+        },
+        "section_75a": {
+          "claim_may_be_pursued_against_the_creditor": false,
+          "not_because": [
+            "credit_over_60260_pounds"
+          ]
         }
       }
     }

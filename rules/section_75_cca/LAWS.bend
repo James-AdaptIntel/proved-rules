@@ -9,6 +9,154 @@
 import Base
 import ./MODEL.bend as M
 
+# Dates and sums are compared in the ordinary order
+# --------------------------------------------------
+
+law a_date_in_an_earlier_year_is_before:
+  for ya: Nat
+  for ma: Nat
+  for da: Nat
+  for yb: Nat
+  for mb: Nat
+  for db: Nat
+  for h: {Nat.is_lt(ya, yb) == True{} : Bool}
+  {M.before(M.Date{ya, ma, da}, M.Date{yb, mb, db}) == True{} : Bool}
+
+law a_date_in_a_later_year_is_not_before:
+  for +ya: Nat
+  for ma: Nat
+  for da: Nat
+  for +yb: Nat
+  for mb: Nat
+  for db: Nat
+  for +h: {Nat.is_lt(yb, ya) == True{} : Bool}
+  {M.before(M.Date{ya, ma, da}, M.Date{yb, mb, db}) == False{} : Bool}
+
+law an_earlier_month_of_the_same_year_is_before:
+  for +y: Nat
+  for ma: Nat
+  for da: Nat
+  for mb: Nat
+  for db: Nat
+  for h: {Nat.is_lt(ma, mb) == True{} : Bool}
+  {M.before(M.Date{y, ma, da}, M.Date{y, mb, db}) == True{} : Bool}
+
+law a_later_month_of_the_same_year_is_not_before:
+  for +y: Nat
+  for +ma: Nat
+  for da: Nat
+  for +mb: Nat
+  for db: Nat
+  for +h: {Nat.is_lt(mb, ma) == True{} : Bool}
+  {M.before(M.Date{y, ma, da}, M.Date{y, mb, db}) == False{} : Bool}
+
+law an_earlier_day_of_the_same_month_is_before:
+  for +y: Nat
+  for +m: Nat
+  for da: Nat
+  for db: Nat
+  for h: {Nat.is_lt(da, db) == True{} : Bool}
+  {M.before(M.Date{y, m, da}, M.Date{y, m, db}) == True{} : Bool}
+
+law a_later_day_of_the_same_month_is_not_before:
+  for +y: Nat
+  for +m: Nat
+  for +da: Nat
+  for +db: Nat
+  for h: {Nat.is_lt(db, da) == True{} : Bool}
+  {M.before(M.Date{y, m, da}, M.Date{y, m, db}) == False{} : Bool}
+
+law a_date_is_not_before_itself:
+  for +y: Nat
+  for +m: Nat
+  for +d: Nat
+  {M.before(M.Date{y, m, d}, M.Date{y, m, d}) == False{} : Bool}
+
+law more_thousands_is_more:
+  for ta: Nat
+  for pa: Nat
+  for ea: Nat
+  for tb: Nat
+  for pb: Nat
+  for eb: Nat
+  for h: {Nat.is_lt(tb, ta) == True{} : Bool}
+  {M.more(M.Sum{ta, pa, ea}, M.Sum{tb, pb, eb}) == True{} : Bool}
+
+law fewer_thousands_is_not_more:
+  for +ta: Nat
+  for pa: Nat
+  for ea: Nat
+  for +tb: Nat
+  for pb: Nat
+  for eb: Nat
+  for +h: {Nat.is_lt(ta, tb) == True{} : Bool}
+  {M.more(M.Sum{ta, pa, ea}, M.Sum{tb, pb, eb}) == False{} : Bool}
+
+law with_the_same_thousands_more_pounds_is_more:
+  for +t: Nat
+  for pa: Nat
+  for ea: Nat
+  for pb: Nat
+  for eb: Nat
+  for h: {Nat.is_lt(pb, pa) == True{} : Bool}
+  {M.more(M.Sum{t, pa, ea}, M.Sum{t, pb, eb}) == True{} : Bool}
+
+law with_the_same_thousands_fewer_pounds_is_not_more:
+  for +t: Nat
+  for +pa: Nat
+  for ea: Nat
+  for +pb: Nat
+  for eb: Nat
+  for +h: {Nat.is_lt(pa, pb) == True{} : Bool}
+  {M.more(M.Sum{t, pa, ea}, M.Sum{t, pb, eb}) == False{} : Bool}
+
+law with_the_same_pounds_more_pence_is_more:
+  for +t: Nat
+  for +p: Nat
+  for ea: Nat
+  for eb: Nat
+  for h: {Nat.is_lt(eb, ea) == True{} : Bool}
+  {M.more(M.Sum{t, p, ea}, M.Sum{t, p, eb}) == True{} : Bool}
+
+law with_the_same_pounds_fewer_pence_is_not_more:
+  for +t: Nat
+  for +p: Nat
+  for +ea: Nat
+  for +eb: Nat
+  for h: {Nat.is_lt(ea, eb) == True{} : Bool}
+  {M.more(M.Sum{t, p, ea}, M.Sum{t, p, eb}) == False{} : Bool}
+
+law a_sum_is_not_more_than_itself:
+  for +t: Nat
+  for +p: Nat
+  for +e: Nat
+  {M.more(M.Sum{t, p, e}, M.Sum{t, p, e}) == False{} : Bool}
+
+# Regulations 101 and 101A: early application, from 30 April 2010 to 31 January 2011
+# -----------------------------------------------------------------------------------
+
+law nothing_is_applied_early_unless_a_condition_was_met:
+  for made: M.Date
+  {M.applied_early(made, False{}) == False{} : Bool}
+
+law no_agreement_before_30_april_2010_is_applied_early:
+  for +made: M.Date
+  for early: Bool
+  for h: {M.before(made, M.Date{2010n, 4n, 30n}) == True{} : Bool}
+  {M.applied_early(made, early) == False{} : Bool}
+
+law no_agreement_from_1_february_2011_is_applied_early:
+  for +made: M.Date
+  for early: Bool
+  for h: {M.before(made, M.Date{2011n, 2n, 1n}) == False{} : Bool}
+  {M.applied_early(made, early) == False{} : Bool}
+
+law every_agreement_between_those_days_can_be_applied_early:
+  for +made: M.Date
+  for h1: {M.before(made, M.Date{2010n, 4n, 30n}) == False{} : Bool}
+  for h2: {M.before(made, M.Date{2011n, 2n, 1n}) == True{} : Bool}
+  {M.applied_early(made, True{}) == True{} : Bool}
+
 # Which agreements are answered, and from when each provision applies
 # -----------------------------------------------------------------
 
@@ -748,16 +896,32 @@ law going_over_the_credit_limit_makes_no_difference_to_section_75a:
 # The edges of section 75A's figures: £30,000 exactly is "or less"; £60,260 exactly does
 # not exceed £60,260.
 law a_cash_value_of_exactly_30000_pounds_is_outside_section_75a:
-  {M.more(M.Sum{30n, 0n, 0n}, M.Sum{30n, 0n, 0n}) == False{} : Bool}
+  {M.available_a(M.Agreement{M.Date{2018n, 6n, 1n}, True{}, False{}, False{}, False{}},
+    M.Chain{M.PaysSupplier{}, M.NoArrangements{}, False{}, False{}, False{}},
+    M.Claim{False{}, True{}, True{}, False{}},
+    M.Exclusively{True{}, False{}, M.Sum{30n, 0n, 0n}, M.Sum{20n, 0n, 0n}, M.Works{False{}, False{}}, False{},
+      M.Pursuit{False{}, False{}, True{}, False{}, False{}, False{}}}) == False{} : Bool}
 
 law a_cash_value_of_30000_pounds_and_a_penny_is_over_the_floor:
-  {M.more(M.Sum{30n, 0n, 1n}, M.Sum{30n, 0n, 0n}) == True{} : Bool}
+  {M.available_a(M.Agreement{M.Date{2018n, 6n, 1n}, True{}, False{}, False{}, False{}},
+    M.Chain{M.PaysSupplier{}, M.NoArrangements{}, False{}, False{}, False{}},
+    M.Claim{False{}, True{}, True{}, False{}},
+    M.Exclusively{True{}, False{}, M.Sum{30n, 0n, 1n}, M.Sum{20n, 0n, 0n}, M.Works{False{}, False{}}, False{},
+      M.Pursuit{False{}, False{}, True{}, False{}, False{}, False{}}}) == True{} : Bool}
 
 law credit_of_exactly_60260_pounds_does_not_exceed_it:
-  {M.more(M.Sum{60n, 260n, 0n}, M.Sum{60n, 260n, 0n}) == False{} : Bool}
+  {M.available_a(M.Agreement{M.Date{2018n, 6n, 1n}, True{}, False{}, False{}, False{}},
+    M.Chain{M.PaysSupplier{}, M.NoArrangements{}, False{}, False{}, False{}},
+    M.Claim{False{}, True{}, True{}, False{}},
+    M.Exclusively{True{}, False{}, M.Sum{70n, 0n, 0n}, M.Sum{60n, 260n, 0n}, M.Works{False{}, False{}}, False{},
+      M.Pursuit{False{}, False{}, True{}, False{}, False{}, False{}}}) == True{} : Bool}
 
 law credit_of_60260_pounds_and_a_penny_exceeds_it:
-  {M.more(M.Sum{60n, 260n, 1n}, M.Sum{60n, 260n, 0n}) == True{} : Bool}
+  {M.available_a(M.Agreement{M.Date{2018n, 6n, 1n}, True{}, False{}, False{}, False{}},
+    M.Chain{M.PaysSupplier{}, M.NoArrangements{}, False{}, False{}, False{}},
+    M.Claim{False{}, True{}, True{}, False{}},
+    M.Exclusively{True{}, False{}, M.Sum{70n, 0n, 0n}, M.Sum{60n, 260n, 1n}, M.Works{False{}, False{}}, False{},
+      M.Pursuit{False{}, False{}, True{}, False{}, False{}, False{}}}) == False{} : Bool}
 
 # No single price is both within section 75's limits and over section 75A's floor.
 law no_price_is_both_within_section_75_and_over_the_floor_of_75a:
@@ -826,3 +990,65 @@ law under_an_agreement_that_is_not_regulated_there_is_no_route:
   for +prices: +List<M.Sum>
   for linked: M.Linked
   {M.route_of(M.Agreement{made, False{}, non_commercial, secured, early}, chain, settlement, claim, prices, linked) == M.Neither{} : M.Route}
+
+# Each reason is reported for its own fact
+# ----------------------------------------
+
+law section_75_gives_each_reason_for_its_own_fact:
+  for made: M.Date
+  for regulated: Bool
+  for non_commercial: Bool
+  for secured: Bool
+  for early: Bool
+  for chain: M.Chain
+  for settlement: M.Settlement
+  for misrepresentation: Bool
+  for breach: Bool
+  for financed: Bool
+  for over_limit: Bool
+  {M.grounds(M.Agreement{made, regulated, non_commercial, secured, early}, chain, settlement, M.Claim{misrepresentation, breach, financed, over_limit})
+    == M.Grounds{Bool.not(regulated), Bool.not(M.b_or_c(M.limb_of(chain))), non_commercial,
+      Bool.and(M.charge_card_words_apply(made, early), M.charge_card(secured, settlement)),
+      Bool.not(Bool.or(misrepresentation, breach)), Bool.not(financed)} : M.Grounds}
+
+law section_75a_gives_each_reason_for_its_own_fact:
+  for +made: M.Date
+  for regulated: Bool
+  for non_commercial: Bool
+  for +secured: Bool
+  for early: Bool
+  for chain: M.Chain
+  for misrepresentation: Bool
+  for breach: Bool
+  for financed: Bool
+  for over_limit: Bool
+  for supplier_services: Bool
+  for specified: Bool
+  for value: M.Sum
+  for credit: M.Sum
+  for works: M.Works
+  for business: Bool
+  for pursuit: M.Pursuit
+  {M.grounds_a(M.Agreement{made, regulated, non_commercial, secured, early}, chain, M.Claim{misrepresentation, breach, financed, over_limit},
+      M.Exclusively{supplier_services, specified, value, credit, works, business, pursuit})
+    == M.GroundsA{Bool.not(regulated), Bool.not(M.section_75a_applies_to(made, early)),
+      Bool.not(Bool.and(M.for_a_supplier(M.use_of(chain)), Bool.or(supplier_services, specified))),
+      secured,
+      Bool.not(M.more(value, M.Sum{30n, 0n, 0n})),
+      Bool.and(M.more(credit, M.Sum{60n, 260n, 0n}), Bool.not(M.renovation_agreement(made, secured, works))),
+      business, Bool.not(breach), Bool.not(financed), Bool.not(M.condition_met(pursuit))} : M.GroundsA}
+
+law an_unlinked_agreement_is_given_only_the_general_reasons:
+  for made: M.Date
+  for regulated: Bool
+  for non_commercial: Bool
+  for secured: Bool
+  for early: Bool
+  for chain: M.Chain
+  for misrepresentation: Bool
+  for breach: Bool
+  for financed: Bool
+  for over_limit: Bool
+  {M.grounds_a(M.Agreement{made, regulated, non_commercial, secured, early}, chain, M.Claim{misrepresentation, breach, financed, over_limit}, M.NotExclusively{})
+    == M.GroundsA{Bool.not(regulated), Bool.not(M.section_75a_applies_to(made, early)), True{}, secured,
+      False{}, False{}, False{}, Bool.not(breach), Bool.not(financed), False{}} : M.GroundsA}

@@ -38,6 +38,7 @@ def on_or_after(a: Date, b: Date) -> Bool:
 # A sum of money as whole thousands of pounds, the pounds left over (under a thousand) and
 # the pence left over (under a hundred). The wrapper splits the sum it is given in pence,
 # so that the proof checker never has to write out a number as large as £30,000 in pence.
+# The comparison below is right only for sums split that way.
 type Sum is Data:
   Sum{thousands: Nat, pounds: Nat, pence: Nat}
 
@@ -52,9 +53,11 @@ def more(a: Sum, b: Sum) -> Bool:
 # Which agreements are answered, and from when each provision applies
 # -----------------------------------------------------------------
 
-# The rule answers agreements made on or after 20 May 1985, the day both of today's price
-# limits in section 75(3)(b) were in force. Section 75 itself applies to agreements made
-# on or after 1 July 1977 (Schedule 3, paragraph 15); the years between are left out.
+# The rule answers agreements made on or after 20 May 1985, the day the later of today's
+# two price limits in section 75(3)(b) came into force. Section 75 itself applies to
+# agreements made on or after 1 July 1977 (Schedule 3, paragraph 15). Those made between
+# are left out, because a purchase on one before 20 May 1985 had a lower upper limit and
+# the rule does not ask when the purchase was made.
 def answerable(made: Date) -> Bool:
   on_or_after(made, Date{1985n, 5n, 20n})
 
@@ -73,6 +76,8 @@ def charge_card_words_apply(+made: Date, early: Bool) -> Bool:
 # Section 75A was put in by regulation 25 of the same Regulations, which regulation
 # 100(3)(a) and (4)(a) also apply, from 1 February 2011, to agreements entered into "on or
 # after 11th June 2010 and before 1st February 2011".
+# Regulations 100(3) and (4) apply it "from 1st February 2011" to an agreement made from
+# 11 June 2010 to 31 January 2011, which makes no difference to a claim pursued now.
 def section_75a_applies_to(+made: Date, early: Bool) -> Bool:
   Bool.or(on_or_after(made, Date{2010n, 6n, 11n}), applied_early(made, early))
 

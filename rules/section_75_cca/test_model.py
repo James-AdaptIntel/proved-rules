@@ -66,6 +66,11 @@ SECTION_75A_REASONS = (
 )
 PRICE_REASONS = ("cash_price_100_pounds_or_less", "cash_price_over_30000_pounds")
 ROUTES = ("section_75", "section_75a", "section_75_and_section_75a", "neither")
+# Section 12(a): where the lender is the seller the answer says the claim is against it.
+LENDER_SELLS = (
+    "The lender is itself the seller under this agreement, so a claim about what it sold is "
+    "made against the lender directly. This rule does not decide that claim."
+)
 
 
 def _node(stdin: str) -> str:
@@ -136,8 +141,8 @@ def _section_75_reasons(agreement: Facts, transaction: Facts, within: str) -> li
         (made >= IN_FORCE or _early(agreement))
         and agreement["running_account"]
         and periods is not None
-        and (agreement.get("secured_on_land", False) or periods["longest_period_months"] <= 3)
         and periods["must_clear_each_period_in_one_payment"]
+        and (agreement.get("secured_on_land", False) or periods["longest_period_months"] <= 3)
     )
     holds = (
         not agreement["regulated"],  # section 12
@@ -243,6 +248,7 @@ def _by_hand(facts: Facts) -> Facts:
     return {
         "route": route,
         "agreement_within_section_12": within,
+        **({"lender_as_seller": LENDER_SELLS} if within == "a" else {}),
         "section_75": {
             "creditor_jointly_and_severally_liable": liable,
             "not_reached_because": general,
@@ -308,13 +314,16 @@ def test_worked_examples_give_the_hand_worked_answers() -> None:
 
 # ---- made-up purchases -------------------------------------------------------------------
 
+# Each day a provision turns on, a day each side, and days in an earlier or later month of
+# the same year.
 DATES = (
-    "1985-05-20", "1985-05-21", "2010-04-29", "2010-04-30", "2010-05-01", "2010-06-10",
-    "2010-06-11", "2011-01-31", "2011-02-01", "2016-03-20", "2016-03-21",
+    "1985-05-20", "1985-05-21", "1985-06-01", "2010-04-29", "2010-04-30", "2010-05-01",
+    "2010-05-15", "2010-06-10", "2010-06-11", "2010-07-01", "2011-01-31", "2011-02-01",
+    "2016-02-01", "2016-03-20", "2016-03-21", "2016-04-01",
 )
 PRICES = (0, 1, 9_999, 10_000, 10_001, 12_000, 2_999_999, 3_000_000, 3_000_001, 4_500_000)
-CASH_VALUES = (10_000, 2_999_999, 3_000_000, 3_000_001, 4_500_000, 9_000_000)
-CREDITS = (500_000, 4_000_000, 6_025_999, 6_026_000, 6_026_001, 8_000_000)
+CASH_VALUES = (0, 10_000, 2_999_999, 3_000_000, 3_000_001, 4_500_000, 9_000_000)
+CREDITS = (0, 500_000, 4_000_000, 6_025_999, 6_026_000, 6_026_001, 8_000_000)
 SUPPLIER_FACTS = (
     "cannot_be_traced", "contacted_but_no_response", "insolvent",
     "reasonable_steps_taken", "satisfaction_obtained", "settlement_accepted",
@@ -358,11 +367,13 @@ def _random_purchase(rng: random.Random) -> Facts:
     # True is refused for an agreement made outside the window, so is only made up inside.
     in_window = EARLY_FIRST <= date.fromisoformat(made) < IN_FORCE
     _maybe(rng, agreement, "applied_early_under_regulation_101_or_101a", 0.45 if in_window else 0)
-    if rng.random() < 0.4:
-        agreement["repayment_by_periods"] = {
-            "longest_period_months": rng.choice((1, 2, 3, 3, 4, 4, 12, 1200)),
-            "must_clear_each_period_in_one_payment": rng.random() < 0.7,
-        }
+    # Needed for a running account. How long the periods are may be left out where no
+    # period has to be cleared in one payment.
+    if agreement["running_account"] or rng.random() < 0.2:
+        periods: Facts = {"must_clear_each_period_in_one_payment": rng.random() < 0.4}
+        if periods["must_clear_each_period_in_one_payment"] or rng.random() < 0.5:
+            periods["longest_period_months"] = rng.choice((1, 2, 3, 3, 4, 4, 12, 1200))
+        agreement["repayment_by_periods"] = periods
     transaction: Facts = {
         "paid_with_this_credit": rng.random() < 0.92,
         "misrepresentation": rng.random() < 0.3,
@@ -385,13 +396,17 @@ def _random_purchase(rng: random.Random) -> Facts:
         linked |= {
             "supplier_helped_arrange_the_credit": rng.random() < 0.7,
             "agreement_names_the_goods_or_service": rng.random() < 0.6,
-            "cash_value_pence": rng.choices(CASH_VALUES, (5, 8, 12, 30, 30, 15))[0],
+            "cash_value_pence": rng.choices(CASH_VALUES, (3, 5, 8, 12, 30, 30, 15))[0],
             "amount_of_credit_pence": rng.choice(CREDITS),
             "mainly_for_business": rng.random() < 0.1,
             "supplier": supplier,
         }
         _maybe(rng, linked, "for_renovating_residential_property", 0.35)
         _maybe(rng, linked, "other_security_given", 0.15)
+        # Both must be said where leaving them out would favour the borrower.
+        agreement.setdefault("secured_on_land", False)
+        if linked.get("for_renovating_residential_property"):
+            linked.setdefault("other_security_given", False)
     return {"agreement": agreement, "transaction": transaction, "items": items,
             "linked_credit": linked}
 
@@ -426,6 +441,10 @@ def test_answers_match_the_second_working_on_random_purchases() -> None:
 
 
 def _purchase(made_on: str = "2018-06-01", price: int = 50_000, **agreement: Any) -> Facts:
+    if agreement.get("running_account", True):
+        agreement.setdefault(
+            "repayment_by_periods", {"must_clear_each_period_in_one_payment": False}
+        )
     return {
         "agreement": {
             "made_on": made_on,
@@ -453,7 +472,9 @@ def _linked(
     agreement: Facts | None = None,
     **linked: Any,
 ) -> Facts:
-    facts = _purchase(made_on, value, running_account=False, **(agreement or {}))
+    facts = _purchase(
+        made_on, value, running_account=False, **{"secured_on_land": False, **(agreement or {})}
+    )
     facts["linked_credit"] = {
         "finances_only_this_supply": True,
         "supplier_helped_arrange_the_credit": True,
@@ -464,6 +485,8 @@ def _linked(
         "supplier": {"insolvent": True} if supplier is None else supplier,
         **linked,
     }
+    if linked.get("for_renovating_residential_property"):
+        facts["linked_credit"].setdefault("other_security_given", False)
     return facts
 
 
@@ -517,14 +540,15 @@ def test_early_application_outside_its_window_is_refused() -> None:
 def test_renovation_exception_dates_and_security() -> None:
     cases = [
         _linked(made, credit=7_000_000, agreement={"secured_on_land": secured},
-                for_renovating_residential_property=True)
-        for made in ("2016-03-20", "2016-03-21")
+                for_renovating_residential_property=True, other_security_given=other)
+        for made in ("2016-02-29", "2016-03-20", "2016-03-21")
         for secured in (False, True)
+        for other in (False, True)
     ]
     answers = _agree(cases)
-    assert [a["section_75a"]["claim_may_be_pursued_against_the_creditor"] for a in answers] == [
-        False, False, True, False,
-    ]
+    open_ = [a["section_75a"]["claim_may_be_pursued_against_the_creditor"] for a in answers]
+    # Only the first day on, and with no security of either kind.
+    assert open_ == [False] * 8 + [True, False, False, False]
 
 
 def test_periods_of_three_and_four_months() -> None:
@@ -619,7 +643,7 @@ def test_the_runner_refuses_what_it_cannot_answer() -> None:
                 "running_account"):
         cases.append(_changed(card, ("agreement", key), GONE))
         cases.append(_changed(card, ("agreement", key), None))
-    for made in ("1985-05-19", "1899-12-31", "2200-01-01", "2019-02-29", "2100-02-29",
+    for made in ("1985-05-19", "1985-04-30", "1985-01-01", "1899-12-31", "2200-01-01", "2019-02-29", "2100-02-29",
                  "2018-6-1", "2018-06-01T00:00:00Z", 20180601):
         cases.append(_changed(card, ("agreement", "made_on"), made))
     cases.append(_changed(card, ("agreement", "credit_use"), "other"))
@@ -659,7 +683,87 @@ def test_the_runner_refuses_what_it_cannot_answer() -> None:
     cases.append(_changed(loan, ("linked_credit", "other_security_given"), None))
     for key in SUPPLIER_FACTS:
         cases.append(_changed(loan, ("linked_credit", "supplier", key), None))
+    # A running account must say how each period is repaid.
+    cases.append(_changed(card, ("agreement", "repayment_by_periods"), GONE))
+    for value in (None, [], 1, {**period, "extra": 1},
+                  {"must_clear_each_period_in_one_payment": "yes"}):
+        cases.append(_changed(card, ("agreement", "repayment_by_periods"), value))
+    # A list where an object is wanted, and other wrong kinds.
+    for key in ("agreement", "transaction", "linked_credit"):
+        cases.append(_changed(card, (key,), []))
+    cases.append(_changed(loan, ("linked_credit", "supplier"), []))
+    for items in ([None], [1], {}):
+        cases.append(_changed(card, ("items",), items))
+    cases.append(_changed(card, ("agreement", "regulated"), "true"))
+    cases.append(_changed(card, ("transaction", "paid_with_this_credit"), 1))
+    for word in ("toString", "constructor", "__proto__"):
+        cases.append(_changed(card, ("agreement", "credit_use"), word))
+        cases.append(_changed(card, ("agreement", "arrangements_with_the_supplier"), word))
+    # Left out, these would be read in the borrower's favour.
+    cases.append(_changed(loan, ("agreement", "secured_on_land"), GONE))
+    renovation = _linked(for_renovating_residential_property=True)
+    cases.append(_changed(renovation, ("linked_credit", "other_security_given"), GONE))
     _refused(cases)
+
+
+def test_well_formed_section_75a_facts_change_nothing_where_not_needed() -> None:
+    card = _purchase()
+    extra = _changed(card, ("linked_credit",), {**_linked()["linked_credit"],
+                                               "finances_only_this_supply": False,
+                                               "for_renovating_residential_property": True})
+    plain, filled = _agree([card, extra])
+    assert plain == filled
+
+
+def test_what_json_cannot_carry_is_refused_too() -> None:
+    """A caller in JavaScript can pass things no JSON holds."""
+    if shutil.which("node") is None:
+        assert not os.environ.get("CI"), "Node is needed to run the model"
+        pytest.skip("Node is needed to run the model")
+    script = """
+      import { run } from './run_model.mjs';
+      const base = JSON.parse(process.argv[1]);
+      const tries = {
+        a_date_as_the_supplier: f => { f.linked_credit.supplier = new Date(); },
+        a_map_as_the_supplier: f => { f.linked_credit.supplier = new Map(); },
+        an_inherited_fact: f => { f.agreement = Object.assign(Object.create({ non_commercial: true }), f.agreement); },
+        a_fact_inherited_from_a_bare_parent: f => {
+          const parent = Object.assign(Object.create(null), { non_commercial: true });
+          f.agreement = Object.assign(Object.create(parent), f.agreement);
+        },
+        not_a_number: f => { f.items[0].cash_price_pence = NaN; },
+        no_end: f => { f.items[0].cash_price_pence = Infinity; },
+        a_gap_in_the_list: f => { f.items = [f.items[0], , f.items[0]]; },
+      };
+      const out = {};
+      for (const [name, change] of Object.entries(tries)) {
+        const facts = structuredClone(base);
+        change(facts);
+        try { run(facts); out[name] = 'answered'; }
+        catch (error) { out[name] = error instanceof RangeError ? 'refused' : String(error); }
+      }
+      const nought = structuredClone(base);
+      nought.items[0].cash_price_pence = -0;
+      out.negative_nought = Object.is(run(nought).section_75.items[0].cash_price_pence, 0);
+      const bare = Object.assign(Object.create(null), structuredClone(base));
+      out.an_object_with_no_parent = typeof run(bare).route;
+      console.log(JSON.stringify(out));
+    """
+    completed = subprocess.run(
+        ["node", "--input-type=module", "-e", script, json.dumps(_linked())],
+        capture_output=True, text=True, check=True, cwd=MODEL_DIR, timeout=60,
+    )
+    assert json.loads(completed.stdout) == {
+        "a_date_as_the_supplier": "refused",
+        "a_map_as_the_supplier": "refused",
+        "an_inherited_fact": "refused",
+        "a_fact_inherited_from_a_bare_parent": "refused",
+        "not_a_number": "refused",
+        "no_end": "refused",
+        "a_gap_in_the_list": "refused",
+        "negative_nought": True,
+        "an_object_with_no_parent": "string",
+    }
 
 
 def test_a_badly_formed_fact_is_refused_even_where_it_is_not_needed() -> None:
