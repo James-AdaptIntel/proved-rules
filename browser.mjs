@@ -2588,7 +2588,7 @@ const RULES = {
         },
         "unfairness_rebuttal_shown": {
           "type": "boolean",
-          "description": "Whether the lender shows on evidence that the presumption of an unfair relationship is rebutted for every relevant arrangement that was not adequately disclosed: that the consumer could reasonably have known about or foreseen the arrangement because of their own knowledge or experience or earlier transactions with adequate disclosure, or, for a tie, that the tie did not affect the broker's choice of lender (CONRED 5.3.14R). Where more than one arrangement was not adequately disclosed, a rebuttal must apply to each (CONRED 5.3.15R). Taken as decided. Default false."
+          "description": "Whether the lender shows on evidence that the presumption of an unfair relationship is rebutted for every relevant arrangement that was not adequately disclosed: that the consumer could reasonably have known about or foreseen the arrangement because of their own knowledge or experience or earlier transactions with adequate disclosure, or, for a tie, that the tie did not affect the broker's choice of lender (CONRED 5.3.14R). Where more than one arrangement was not adequately disclosed, a rebuttal must apply to each (CONRED 5.3.15R): where a condition applies to some failures and not others, false, and every undisclosed arrangement still counts for the remedy (a reading). Taken as decided. Default false."
         },
         "adequately_disclosed": {
           "type": "array",
