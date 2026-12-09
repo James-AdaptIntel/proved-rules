@@ -136,3 +136,15 @@ of claims and worked examples, is about the website, not this repository, and is
 there.
 
 The rule still has 58 claims, 78 worked examples and 34 planted mistakes.
+
+## The copyright wrapper review, applied here
+
+The review of the copyright rule's wrapper and `rule.json`
+([`reviews/cdpa-wrapper/review.md`](../../../reviews/cdpa-wrapper/review.md) at the top of
+the repository) asked whether a runner imported on its own checks its facts as the library
+does. James asked for the same to be done here. Every point was already met by the work
+above except one, which is challenge 25: called directly, an optional fact given as `null`
+(`source`, `kind`, `least_weeks`, `spread_limit_pence`, `facts.cycle_weeks`,
+`facts.not_every_week`, `averaging`, `limit_changes`) was read as its default and answered,
+where the library refuses it. The runner now refuses a fact given as `null` or `undefined`:
+an optional fact is left out or given.

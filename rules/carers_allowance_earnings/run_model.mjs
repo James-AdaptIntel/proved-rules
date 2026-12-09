@@ -45,8 +45,10 @@ const whole = (value, name, least = 0) => {
 
 const only = (object, names, what) => {
   if (typeof object !== 'object' || object === null || Array.isArray(object)) refuse(`${what} must be an object`);
-  for (const key of Object.keys(object)) {
+  for (const [key, value] of Object.entries(object)) {
     if (!names.includes(key)) refuse(`${key} is not one of the facts of ${what}`);
+    // A fact that may be left out is left out, not given as null: null is not its default.
+    if (value === null || value === undefined) refuse(`${key} must be left out or given, not ${value}`);
   }
 };
 
