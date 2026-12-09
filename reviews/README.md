@@ -8,8 +8,9 @@ Each rule keeps its outside reviews, and what was done with each finding, in its
 - [`chaps_scam_reimbursement`](../rules/chaps_scam_reimbursement/reviews/)
 - [`app_scam_deadlines`](../rules/app_scam_deadlines/reviews/)
 
-This folder holds the two reviews of what the rules share, and one review that went through
-all five rules at once.
+This folder holds the two reviews of what the rules share, one review that went through
+all five rules at once, and one of the copyright rule's wrapper and `rule.json`
+([`cdpa-wrapper/`](cdpa-wrapper/), recorded in that rule's own folder).
 
 ## The shared checking code
 

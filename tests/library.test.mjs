@@ -111,29 +111,67 @@ test('a year below nought is refused, because the copyright model counts from no
 });
 
 // Found by tests/random.test.mjs on 9 December 2026: the built module throws a string, not
-// an error, when a year or a year plus the term is past the largest number it holds, and
-// the copyright wrapper let that string through.
+// an error, when a year or a year plus the term is past the largest number it holds. Since
+// challenge 14 the input description gives the largest year that fits, so such a year is
+// refused before the module runs.
 test('a year too large for the copyright model is refused, not thrown as a string', async () => {
   const work = { computer_generated: false, made: 1990, available: null, uk_origin: true, origin_term: null };
   const author = { known_from: 1990, died: 2000, uk_national: true };
   const largest = 2 ** 48 - 1;
   const refusals = [
-    { work: { ...work, made: largest - 69 }, authors: [] },
-    { work: { ...work, made: Number.MAX_SAFE_INTEGER }, authors: [author] },
-    { work: { ...work, computer_generated: true, made: largest + 1 }, authors: [] },
-    { work, authors: [{ ...author, died: largest - 69 }] },
-    { work, authors: [{ ...author, died: Number.MAX_SAFE_INTEGER }] },
+    [{ work: { ...work, made: largest - 69 }, authors: [] }, 'work.made:'],
+    [{ work: { ...work, made: Number.MAX_SAFE_INTEGER }, authors: [author] }, 'work.made:'],
+    [{ work: { ...work, computer_generated: true, made: largest + 1 }, authors: [] }, 'work.made:'],
+    [{ work, authors: [{ ...author, died: largest - 69 }] }, 'authors[0].died:'],
+    [{ work, authors: [{ ...author, died: Number.MAX_SAFE_INTEGER }] }, 'authors[0].died:'],
   ];
-  for (const facts of refusals) {
+  for (const [facts, path] of refusals) {
     await assert.rejects(run('cdpa_duration', facts), error => {
       assert.ok(error instanceof RuleInputError, `threw ${typeof error === 'string' ? `the string "${error}"` : error}`);
-      assert.match(error.problems[0], /a year too large to work out/);
+      assert.ok(error.problems.some(p => p.startsWith(path) && /at most 281474976710585/.test(p)), error.problems.join('; '));
       return true;
     });
   }
   // The last year that still fits is answered.
   const fits = await run('cdpa_duration', { work, authors: [{ ...author, died: largest - 70 }] });
   assert.equal(fits.answer.expires_end_of, largest);
+});
+
+// Challenge 14: the copyright wrapper imported on its own, with no input description in
+// front of it, gave answers to malformed facts. It now refuses what the library refuses.
+test('the copyright wrapper called directly refuses malformed facts', async () => {
+  const { expiresEndOf, run: direct, LARGEST_YEAR, MOST_AUTHORS } = await import('../rules/cdpa_duration/run_model.mjs');
+  const work = { computer_generated: false, made: 1990, available: null, uk_origin: true, origin_term: null };
+  const author = { known_from: 1990, died: 2000, uk_national: true };
+  const { died, ...noDeath } = author;
+  const { available, ...noAvailable } = work;
+  const refusals = [
+    [{ work, authors: [noDeath] }, /must give died/],
+    [{ work: noAvailable, authors: [] }, /must give available/],
+    [{ work: { ...work, computer_generated: 'false' }, authors: [] }, /computer_generated must be true or false/],
+    [{ work: { ...work, uk_origin: 'no' }, authors: [] }, /uk_origin must be true or false/],
+    [{ work, authors: [{ ...author, uk_national: 1 }] }, /uk_national must be true or false/],
+    [{ work: { ...work, computer_generated: true, made: -10 }, authors: [] }, /work.made must be a year/],
+    [{ work: { ...work, made: 2000.5 }, authors: [] }, /work.made must be a year/],
+    [{ work: { ...work, made: '1990' }, authors: [] }, /work.made must be a year/],
+    [{ work: { ...work, origin_term: LARGEST_YEAR + 1 }, authors: [] }, /origin_term must be no later than/],
+    [{ work: { ...work, mde: 1990 }, authors: [] }, /mde is not one of the facts/],
+    [{ work, authors: [{ ...author, dead: 2000 }] }, /dead is not one of the facts/],
+    [{ work, authors: [], extra: 1 }, /extra is not one of the facts/],
+    [{ work, authors: {} }, /authors must be a list/],
+    [{ work, authors: [, author] }, /authors\[0\]\) must be an object/],
+    [{ work, authors: Array(MOST_AUTHORS + 1).fill(author) }, /no more than 1000 authors/],
+    [{ work: null, authors: [] }, /the work must be an object/],
+    [null, /a case must be an object/],
+  ];
+  for (const [facts, message] of refusals) {
+    assert.throws(() => expiresEndOf(facts), error => error instanceof RangeError && message.test(error.message), String(message));
+    assert.throws(() => direct(facts), RangeError);
+  }
+  assert.equal(expiresEndOf({ work, authors: [author] }), 2070);
+  assert.equal(expiresEndOf({ work, authors: [{ ...author, died: null }] }), null);
+  assert.equal(expiresEndOf({ work, authors: Array(MOST_AUTHORS).fill(author) }), 2070);
+  assert.equal(expiresEndOf({ work, authors: [{ ...author, died: LARGEST_YEAR }] }), 2 ** 48 - 1);
 });
 
 test('facts too large to work through are refused in plain words', async () => {

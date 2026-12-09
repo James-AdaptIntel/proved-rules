@@ -5,7 +5,7 @@
   "status": "proved",
   "reviewed_by": null,
   "caution": "No lawyer has checked this reading of section 12. This is not legal advice, and it cannot tell you whether a real older work is in copyright, because the transitional provisions are not included.",
-  "applies_in": null,
+  "applies_in": "United Kingdom. Section 12 of the Copyright, Designs and Patents Act 1988 as in force from 31 December 2020, without the transitional provisions for older works.",
   "sources": [
     {
       "title": "Copyright, Designs and Patents Act 1988, section 12",
@@ -65,7 +65,8 @@
           "made": {
             "type": "integer",
             "description": "The year the work was made, as a whole number such as 1990.",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 281474976710585
           },
           "available": {
             "type": [
@@ -73,7 +74,8 @@
               "null"
             ],
             "description": "The year the work was first made available to the public by an authorised act, as a whole number. null means it never has been.",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 281474976710585
           },
           "uk_origin": {
             "type": "boolean",
@@ -85,13 +87,14 @@
               "null"
             ],
             "description": "For a work from outside the United Kingdom: the year at whose end the country of origin's term ends, as a whole number. null means not fixed, and then the full UK term is used.",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 281474976710585
           }
         }
       },
       "authors": {
         "type": "array",
-        "description": "The authors, one entry each. An empty list is treated as unknown authorship with no UK national among them.",
+        "description": "The authors, one entry each. An empty list is treated as unknown authorship with no UK national among them. At most 1000.",
         "items": {
           "type": "object",
           "additionalProperties": false,
@@ -107,7 +110,8 @@
                 "null"
               ],
               "description": "The year from which the author's identity is known or can be found by reasonable inquiry, as a whole number. null means never.",
-              "minimum": 0
+              "minimum": 0,
+              "maximum": 281474976710585
             },
             "died": {
               "type": [
@@ -115,14 +119,16 @@
                 "null"
               ],
               "description": "The year the author died, as a whole number. null means the author is still living, or no year of death is known.",
-              "minimum": 0
+              "minimum": 0,
+              "maximum": 281474976710585
             },
             "uk_national": {
               "type": "boolean",
               "description": "True if the author is a national of the United Kingdom."
             }
           }
-        }
+        },
+        "maxItems": 1000
       }
     }
   },
