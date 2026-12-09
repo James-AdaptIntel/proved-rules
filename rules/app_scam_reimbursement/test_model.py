@@ -750,7 +750,10 @@ def test_linked_claims_stay_within_one_maximum_and_one_excess() -> None:
     money, so it is reached part-way through, and every claim of a scam keeps the first
     claim's maximum and maximum excess. No excess is then taken but on the first claim,
     the scam as a whole stays within the one maximum, and what is paid across the linked
-    claims is what one claim of the same payments would have been paid.
+    claims is the claims' reimbursable payments together, up to the one maximum, less
+    the excess taken on the first claim. That is not always what one claim of the same
+    payments would be paid; the README's table of where the two differ is checked
+    separately.
     """
     rng = random.Random(2025)
     scams: list[list[dict[str, object]]] = []
@@ -818,6 +821,108 @@ def test_linked_claims_stay_within_one_maximum_and_one_excess() -> None:
         assert across + first["excess_taken_pence"] <= maximum
         whole_scam = sum(a["reimbursable_pence"] for a in chain)
         assert across == min(whole_scam, maximum) - first["excess_taken_pence"]
+
+
+# Each row of the README's table of linked claims and one claim: the payments as one
+# claim, then as a first claim and a linked claim, and what each is paid and what the
+# receiving firm owes. Amounts in pence; each payment is (made on, amount, findings).
+_VULNERABLE_AFFECTED = {
+    "vulnerable_when_made": True,
+    "vulnerability_material_impact": True,
+    "vulnerability_affected_ability": True,
+}
+_LINKED_AND_ONE_CLAIM = [
+    # (name, excess chosen, first claim's report, its payments, the linked claim's report,
+    #  its payments, one claim's (paid, owed), the first claim's (paid, owed), the linked
+    #  claim's (paid, owed))
+    ("a first claim smaller than the excess", 10_000,
+     "2025-03-01", [("2025-02-01", 4_000, {})],
+     "2025-03-05", [("2025-02-02", 100_000, {})],
+     (94_000, 47_000), (0, 0), (100_000, 50_000)),
+    ("a first claim with nothing reimbursable", 10_000,
+     "2025-03-01", [("2025-02-01", 50_000, {"private_civil_dispute": True})],
+     "2025-03-05", [("2025-02-02", 100_000, {})],
+     (90_000, 45_000), (0, 0), (100_000, 50_000)),
+    ("no excess, and a first claim smaller than the maximum excess", 0,
+     "2025-03-01", [("2025-02-01", 6_000, {})],
+     "2025-03-05", [("2025-02-02", 100_000, {})],
+     (106_000, 48_000), (6_000, 0), (100_000, 50_000)),
+    ("the caution exception lifted by a later payment", 10_000,
+     "2025-03-01", [("2025-02-01", 100_000, {"gross_negligence_shown": True})],
+     "2025-03-05", [("2025-02-02", 100_000, _VULNERABLE_AFFECTED)],
+     (200_000, 100_000), (0, 0), (100_000, 50_000)),
+    ("the excess barred by a later payment", 10_000,
+     "2025-03-01", [("2025-02-01", 100_000, {})],
+     "2025-03-05", [("2025-02-02", 100_000, _VULNERABLE_AFFECTED)],
+     (200_000, 100_000), (90_000, 45_000), (100_000, 50_000)),
+    ("the excess barred by a later payment, at the maximum", 10_000,
+     "2025-03-01", [("2025-02-01", 5_000_000, {})],
+     "2025-03-05", [("2025-02-02", 4_000_000, _VULNERABLE_AFFECTED)],
+     (8_500_000, 4_250_000), (4_990_000, 2_495_000), (3_500_000, 1_750_000)),
+    ("a first claim reported late", 0,
+     "2026-03-01", [("2025-01-10", 100_000, {})],
+     "2026-03-05", [("2025-12-20", 50_000, {})],
+     (150_000, 70_000), (0, 0), (50_000, 25_000)),
+]
+
+
+def _claim(reported: str, payments: list, excess: int) -> dict[str, object]:
+    findings = {
+        name: False
+        for name in (
+            "gross_negligence_shown", "victim_party_to_fraud", "claiming_dishonestly",
+            "private_civil_dispute", "unlawful_purpose", "vulnerable_when_made",
+            "vulnerability_material_impact", "vulnerability_affected_ability",
+        )
+    }
+    return {
+        "reported_on": reported,
+        "excess_chosen_pence": excess,
+        "maximum_reimbursement_pence": MAXIMUM_ON_FILE,
+        "maximum_excess_pence": MAXIMUM_EXCESS_ON_FILE,
+        "payments": [
+            {"made_on": made, "amount_pence": amount, "receiving_firm": "Firm A",
+             **findings, **found}
+            for made, amount, found in payments
+        ],
+    }
+
+
+def _paid_and_owed(answer: dict[str, object]) -> tuple[int, int]:
+    return int(answer["required_reimbursement_pence"]), int(answer["receiving_firms_owe_total_pence"])
+
+
+@pytest.mark.parametrize("row", _LINKED_AND_ONE_CLAIM, ids=[row[0] for row in _LINKED_AND_ONE_CLAIM])
+def test_where_linked_claims_and_one_claim_differ(row: tuple) -> None:
+    """Each row of the README's table "Linked claims and one claim", worked by the rule.
+
+    Linked claims share one maximum and take the excess once, but each is its own claim
+    for the time limit, the caution exception, the excess and rule 5.6's deduction. So in
+    these cases what they are paid between them differs from what one claim holding all
+    the payments would be paid. The figures are the README's; if a reading changes, the
+    table and this test change together.
+    """
+    _, excess, first_on, first, linked_on, later, one, first_figures, linked_figures = row
+    whole = _claim(first_on, first + later, excess)
+    opening = _claim(first_on, first, excess)
+    one_answer, first_answer = (
+        entry["answer"]
+        for entry in json.loads(_node([str(MODEL_DIR / "run_model.mjs")], json.dumps([whole, opening])))
+    )
+    follow = _claim(linked_on, later, excess)
+    follow["earlier_linked_claims"] = {
+        "required_reimbursement_pence": first_answer["required_reimbursement_pence"],
+        "excess_taken_pence": first_answer["excess_taken_pence"],
+    }
+    (entry,) = json.loads(_node([str(MODEL_DIR / "run_model.mjs")], json.dumps([follow])))
+    linked_answer = entry["answer"]
+    assert _paid_and_owed(one_answer) == one
+    assert _paid_and_owed(first_answer) == first_figures
+    assert _paid_and_owed(linked_answer) == linked_figures
+    assert linked_answer["excess_taken_pence"] == 0
+    # They differ: what the victim is paid between the two claims is not what one claim
+    # pays, or the receiving firm owes a different sum.
+    assert (first_figures[0] + linked_figures[0], first_figures[1] + linked_figures[1]) != one
 
 
 def _firms_sorted(answer: dict[str, object]) -> dict[str, object]:

@@ -1,6 +1,8 @@
 {
   "about": "The sources this rule quotes: the file name each is saved under when it is fetched, the day it was read and the SHA-256 of what was read (of the file for a PDF, of the page's text for a web page). The sources themselves are not kept in this repository. From the top of the repository, python3 check_quotations.py rules/app_scam_deadlines fetches them again, checks every quotation against them and says if any has changed.",
-  "not_quotations": [],
+  "not_quotations": [
+    "No later than"
+  ],
   "sources": [
     {
       "file": "FPS-Reimbursement-Rules-Schedule-4-v4.0.pdf",

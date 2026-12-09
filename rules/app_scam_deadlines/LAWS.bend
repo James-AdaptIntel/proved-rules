@@ -327,6 +327,61 @@ law done_on_the_last_day_is_in_time:
 law nought_is_no_day_found:
   {M.found(0n) == False{} : Bool}
 
+# Stopping the clock and bank holidays never bring a day forward
+# ---------------------------------------------------------------
+
+# Asking for more information never brings the time limit forward. Another request, added
+# to any others, leaves the time limit where it was or puts it later.
+law another_request_never_brings_the_time_limit_forward:
+  for +reported: M.Date
+  for +holidays: +List<M.Date>
+  for +pause: M.Pause
+  for +pauses: +List<M.Pause>
+  {Nat.is_le(M.limit_days(reported, holidays, pauses), M.limit_days(reported, holidays, pause <> pauses)) == True{} : Bool}
+
+# Nor does another bank holiday. Say the 35th business day is found with one more bank
+# holiday listed. Without that holiday it is no later ...
+law another_bank_holiday_never_brings_the_35th_business_day_forward:
+  for +reported: M.Date
+  for +holidays: +List<M.Date>
+  for +holiday: M.Date
+  for h: {M.found(M.close_days(reported, holiday <> holidays)) == True{} : Bool}
+  {Nat.is_le(M.close_days(reported, holidays), M.close_days(reported, holiday <> holidays)) == True{} : Bool}
+
+# ... and it is found without it too.
+law another_bank_holiday_never_brings_the_35th_business_day_forward_is_found_without_it:
+  for +reported: M.Date
+  for +holidays: +List<M.Date>
+  for +holiday: M.Date
+  for h: {M.found(M.close_days(reported, holiday <> holidays)) == True{} : Bool}
+  {M.found(M.close_days(reported, holidays)) == True{} : Bool}
+
+# ... and the time limit is no later without it, whatever requests were made. The 35th
+# business day has to be found, as the claim is refused without it.
+law another_bank_holiday_never_brings_the_time_limit_forward:
+  for +reported: M.Date
+  for +holidays: +List<M.Date>
+  for +holiday: M.Date
+  for +pauses: +List<M.Pause>
+  for +h: {M.found(M.close_days(reported, holiday <> holidays)) == True{} : Bool}
+  {Nat.is_le(M.limit_days(reported, holidays, pauses), M.limit_days(reported, holiday <> holidays, pauses)) == True{} : Bool}
+
+# The same for the receiving firm's five business days: no later without the holiday ...
+law another_bank_holiday_never_brings_the_contributions_day_forward:
+  for +notified: M.Date
+  for +holidays: +List<M.Date>
+  for +holiday: M.Date
+  for h: {M.found(M.contribution_days(notified, holiday <> holidays)) == True{} : Bool}
+  {Nat.is_le(M.contribution_days(notified, holidays), M.contribution_days(notified, holiday <> holidays)) == True{} : Bool}
+
+# ... and found without it.
+law another_bank_holiday_never_brings_the_contributions_day_forward_is_found_without_it:
+  for +notified: M.Date
+  for +holidays: +List<M.Date>
+  for +holiday: M.Date
+  for h: {M.found(M.contribution_days(notified, holiday <> holidays)) == True{} : Bool}
+  {M.found(M.contribution_days(notified, holidays)) == True{} : Bool}
+
 # Worked cases
 # ------------
 

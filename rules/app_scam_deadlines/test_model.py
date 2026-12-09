@@ -276,10 +276,12 @@ def _random_claim(
                 (limit - timedelta(days=1), limit, limit + timedelta(days=1), reported)
             )
         ).isoformat()
-    # The contribution: notified within 60 days of the report, paid on or beside its
-    # due day, or not yet.
+    # The contribution: notified within 60 days of the victim being paid (of the report,
+    # where no payment is given), paid on or beside its due day, or not yet. A notice
+    # before the victim was paid is refused, and is tested with the other refusals.
     if contribution_always or rng.random() < 0.4:
-        notified = reported + timedelta(days=rng.randrange(0, 61))
+        start = date.fromisoformat(str(claim.get("paid_on", reported.isoformat())))
+        notified = start + timedelta(days=rng.randrange(0, 61))
         _, bank_holidays, _ = _the_days(claim)
         due = _nth(
             5, lambda day: day.weekday() < 5 and day not in bank_holidays, notified
@@ -560,6 +562,14 @@ def _spoilt_claims() -> list[tuple[dict[str, object], str]]:
             "contribution.paid_on is before contribution.notified_on",
         ),
         (
+            {**good, "contribution": {"notified_on": "2025-01-10"}},
+            "contribution.notified_on is before paid_on",
+        ),
+        (
+            {**good, "contribution": {"notified_on": "2025-01-12", "paid_on": "2025-01-14"}},
+            "contribution.notified_on is before paid_on",
+        ),
+        (
             {**good, "bank_holidays": ["2025-01-07"] * (MOST_HOLIDAYS + 1)},
             "bank_holidays must list no more than 400",
         ),
@@ -685,3 +695,21 @@ def test_the_runner_refuses_what_it_cannot_answer() -> None:
     # What is not a claim at all is refused too.
     for entry in _answers([None, [], 7, "a claim"]):  # type: ignore[list-item]
         assert entry["refused"] == "a claim must be an object"
+
+
+def test_a_contribution_notified_before_the_victim_was_paid_is_refused() -> None:
+    """Rules 5.1 and 5.9(1): the contribution becomes payable once the victim has been
+    paid, and must not be asked for before then. A notice dated the day before the
+    victim was paid is refused, so the receiving firm is never shown as late on a
+    request it did not yet owe. A notice the same day is answered (the rule counts in
+    whole days), and so is one where no day of payment is given, which the rule cannot
+    check."""
+    good = _valid_claim()
+    paid = date.fromisoformat(str(good["paid_on"]))
+    day_before = {**good, "contribution": {"notified_on": (paid - timedelta(days=1)).isoformat()}}
+    same_day = {**good, "contribution": {"notified_on": paid.isoformat()}}
+    unpaid = {k: v for k, v in day_before.items() if k != "paid_on"}
+    refused, answered, unchecked = _answers([day_before, same_day, unpaid])
+    assert refused["refused"].startswith("contribution.notified_on is before paid_on"), refused
+    assert answered == {"answer": _by_hand(same_day)}, answered
+    assert unchecked == {"answer": _by_hand(unpaid)}, unchecked

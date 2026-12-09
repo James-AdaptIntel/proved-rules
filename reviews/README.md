@@ -10,8 +10,9 @@ Each rule keeps its outside reviews, and what was done with each finding, in its
 
 This folder holds the two reviews of what the rules share, one review that went through
 all five rules at once, one of the copyright rule's wrapper and `rule.json`
-([`cdpa-wrapper/`](cdpa-wrapper/), recorded in that rule's own folder), and one of the code
-behind the three payment scam rules.
+([`cdpa-wrapper/`](cdpa-wrapper/), recorded in that rule's own folder), one of the code
+behind the three payment scam rules, and one of whether those three are sound enough for a
+firm to rely on.
 
 ## The shared checking code
 
@@ -710,3 +711,57 @@ not this one.
 **3.3 `browser.mjs` loads every rule when it is loaded.** True, and not taken now. The
 five rules' built modules come to about 208 KB, which the reviewer agrees is fine. Loading
 each rule only when it is first run is worth doing once there are many more rules.
+
+## A third review of the payment scam rules
+
+A third outside review passed on by James on 9 December 2026 asked whether the three
+payment scam rules are sound enough for banks, payment firms and compliance teams to rely
+on. [`scam-rules-finance/review.md`](scam-rules-finance/review.md) is the reply as it was
+received. This project did not send for it, so there is no prompt and no cost to record,
+and which model wrote it is not recorded.
+
+Every finding was checked by running the rules or by reading the scheme rules before
+anything was changed. Those about one or more of the rules are in those rules' own
+records, and each is an entry in their `challenges.json`:
+
+| Finding | Rule | What came of it |
+|---|---|---|
+| 1.1 The page said linked claims are paid as one claim holding all their payments would be | [`app_scam_reimbursement`](../rules/app_scam_reimbursement/reviews/), [`chaps_scam_reimbursement`](../rules/chaps_scam_reimbursement/reviews/) | Taken: the page now says what is proved, and a table of seven cases where the two differ is tested in both rules |
+| 1.2 A first claim with nothing reimbursable, and vulnerability on a later linked claim | [`app_scam_reimbursement`](../rules/app_scam_reimbursement/reviews/) | Taken: both are among the readings, with their figures and the other reading |
+| 1.3 A notice to the receiving firm dated before the victim was paid | [`app_scam_deadlines`](../rules/app_scam_deadlines/reviews/) | Taken: refused, with tests and a reading |
+| 1.3 The dates in the worked example of the receiving firm's five business days | [`app_scam_deadlines`](../rules/app_scam_deadlines/reviews/) | Taken: the working gives the order of events |
+| 2.1 Prove that stopping the clock and bank holidays never bring a day forward | [`app_scam_deadlines`](../rules/app_scam_deadlines/reviews/) | Taken: six claims proved, four planted mistakes aimed at them |
+| 2.2 A claim about months held for numbers that are not months | [`app_scam_reimbursement`](../rules/app_scam_reimbursement/reviews/) | Taken: made for months 1 to 11 |
+| 2.3 Rule 6.3 names clause 5.5 only, where the CHAPS rules add clause 5.6 | [`app_scam_reimbursement`](../rules/app_scam_reimbursement/reviews/) | Taken: the reading on the receiving firm's limit sets this out |
+| 3.1 The scheme's other time limits, and the CHAPS business days | [`app_scam_deadlines`](../rules/app_scam_deadlines/reviews/) | Agreed, and open |
+| 3.2 The regulator's reporting codes, and a rule for whether a claim is in scope | [`app_scam_reimbursement`](../rules/app_scam_reimbursement/reviews/) | The codes are not taken into the rule; scope is a rule of its own |
+| 3.3 Partial recoveries on several receiving firms, hybrid claims, and Pay.UK's Best Practice Guide | both reimbursement rules | Kept out until the guide can be read and cited |
+| 3.4 Paragraph 5.12 of SR1 when the victim was paid less than required | both reimbursement rules | Confirmed, and said on the page and in `rule.json`. The fix is open: it needs a reading of how a shortfall is shared among several receiving firms, and is to be made once in the wrapper the two rules now share |
+
+Two are about the library and the website.
+
+**1.4.1 The website was said not to show the payment scam rules.** Not so when checked. On
+9 December 2026 the page at `the-rules` was dated 9 December, had the panel that `#scams`
+opens, and gave Carer's Allowance 58 claims and 78 worked examples. The reviewer seems to
+have read an earlier copy. Nothing was changed. The website's own count treats the three
+payment scam rules as one entry; it is in the website's repository, not this one.
+
+**1.4.2 The tracks table said Money and consumer rights had 1 rule proved, where the
+library has 3.** Right. The table in this front page and in `WISHLIST.md` now says 3, and
+nothing had held it to the library. `check.py` has a new library step, "the tracks count
+the rules proved in each", which fails unless each track's Proved figure is the number of
+rules the library table lists under that area, every rule folder has a row, and every area
+is a track. Six tests cover it (`tests/test_check.py`).
+
+Three smaller suggestions were about how the library is used.
+
+- **Types generated from each `rule.json`.** Noted, as before (3.3 of the second review of
+  the shared code): they can be generated whenever the library is published to npm.
+- **The clause behind each figure in the answer.** Noted, as before (3.1 there). It is a
+  change to what every rule returns. The two reimbursement rules already name, for each
+  payment, every ground on which it is not reimbursable.
+- **Subresource integrity for `browser.mjs`.** Noted. A page can give a hash for
+  `browser.mjs` in its script tag, but that covers that one file and not the rule modules it
+  imports, which would need their own hashes in the page's import map. The head of
+  `browser.mjs` and the front page already say that in a browser the module run is not
+  checked against its recorded hash.

@@ -540,7 +540,7 @@
             },
             "agrees": {
               "type": "boolean",
-              "description": "The firm's figure is the figure the rules give."
+              "description": "The firm's figure is the figure the rules give: the contribution once the victim has been paid what the rules require. Where paid_to_victim shows the firm paid the victim less, that contribution is not yet payable (rule 5.1); this comparison does not take that into account, so a claim of the full contribution still shows as agreeing."
             },
             "more_pence": {
               "type": "integer",

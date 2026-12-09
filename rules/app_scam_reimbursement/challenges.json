@@ -541,6 +541,86 @@
       "outcome": "held",
       "done": "True of the model. Measured: a claim of ten payments takes 0.08 ms with one receiving firm and 0.56 ms with ten, about 0.05 ms for each further firm. Changing it would mean proving the sharing again for no gain anyone would notice, so it is left as it is.",
       "record": "reviews/README.md"
+    },
+    {
+      "id": 55,
+      "date": "2026-12-09",
+      "from": "A third outside review of the payment scam rules, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "The page said linked claims are paid as one claim holding all their payments would be (in What is proved, item 10 of What writing it down brought out, and one reading), and a test's docstring said the same. The claim proved is narrower, and the rule's own readings make the two differ",
+      "outcome": "changed",
+      "done": "Right. Run through the rule, all four of the reviewer's cases come out as stated: £40 then £1,000 with the £100 excess is £940 as one claim and £1,000 as two linked claims; £60 then £1,000 with no excess leaves the receiving firm owing £480 as one claim and £500 as two; vulnerability at a later payment lifts the caution exception and bars the excess on one claim but not across linked claims (£2,000 against £1,000 or £1,900); and a first claim reported late loses its payment where one claim would not (£1,500 against £500). The page's own table already showed £50 then £1,000 paying £1,000. The three passages now say what is proved: across linked claims what the victim is paid and the one excess taken on the first claim come to their reimbursable payments together, up to the one maximum, which is one claim's figure only when the first claim took the whole excess and each payment is reimbursable on its own claim as it would be on one. A new table, Linked claims and one claim, sets out seven cases where they differ, each tied to its reading, and a new test checks every figure in it, for this rule and the CHAPS rule. The comment on the claim in LAWS.bend and the docstrings of both rules' linked-claims tests were corrected too.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 56,
+      "date": "2026-12-09",
+      "from": "A third outside review of the payment scam rules, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "A linked claim takes no excess even where nothing on the first claim was reimbursable, so that no excess was ever taken: the readings should say so, for a specialist to look at",
+      "outcome": "changed",
+      "done": "True of the rule: a first claim whose one payment was refused, then a £1,000 linked claim with the £100 excess chosen, is paid £1,000 and its receiving firm owes £500; worked as a claim not linked, £900 and £450. The reading that a linked claim takes no excess at all now names this case with those figures, gives the other reading (the unused excess, or all of it where none was taken, may be taken on the linked claim), and says that whether claims are linked is for the user to say. The model is unchanged: rule 4.4 says any additional or new excess, and which reading is right is for a payments specialist.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 57,
+      "date": "2026-12-09",
+      "from": "A third outside review of the payment scam rules, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "Where the first claim took the £100 excess and a later linked claim was made while the victim was vulnerable in a way that bars the excess, the earlier excess still counts against the maximum, leaving the victim £100 short of £85,000: the readings should say so",
+      "outcome": "changed",
+      "done": "True of the rule: £50,000 with the £100 excess, then a linked £40,000 made while vulnerable, which affected the victim's ability to protect themselves, come to £49,900 and £35,000, £84,900, where one claim of £90,000 pays £85,000. A new reading says that vulnerability on a linked claim does not give back an excess taken on an earlier one, quotes rule 4.15(iii)'s words about the payments within the claim, gives the other reading and its figure, and notes that the rules say nothing about paying back an excess already taken. The case is a row of the new table and is tested.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 58,
+      "date": "2026-12-09",
+      "from": "A third outside review of the payment scam rules, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "The claim that thirteen months after a month before December is the month after it, a year on, held for any number as a month, including numbers that are not months, where its comment speaks of a month before December",
+      "outcome": "changed",
+      "done": "True: the claim is an identity of the count of months and held for every number. It now says what its comment says: it is made for a month numbered 1 to 11, with that as its hypothesis. The proof needs nothing more, and checks.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 59,
+      "date": "2026-12-09",
+      "from": "A third outside review of the payment scam rules, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "Rule 6.3 names the contribution calculated under clause 5.5 for both firms and does not mention clause 5.6, where the CHAPS rules add it; the reading on the receiving firm's limit should cite this",
+      "outcome": "changed",
+      "done": "Right, checked against both texts: the Faster Payments rule 6.3 says calculated under clause 5.5 for both firms, and the CHAPS clause 6.3 adds or clause 5.6, as applicable. The reading that the receiving firm's limit is what it actually contributed now sets this out: read word for word, rule 6.3 would give back the rule 5.5 figure, half of what the victim was paid (£500 on £1,000 with no excess, where the firm paid £450), which its own last words forbid. The figure the rule uses is unchanged.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 60,
+      "date": "2026-12-09",
+      "from": "A third outside review of the payment scam rules, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "The answers could carry the codes of the regulator's Compliance Data Reporting Standard, and a further rule could decide whether a claim is in scope at all (who is a consumer, which accounts, account control)",
+      "outcome": "held",
+      "done": "Not taken into this rule. Each payment's grounds for refusal are already named in the answer; mapping them to the reporting codes is a table a firm can hold, and several of the codes (a payment system other than Faster Payments, an international payment, not a consumer, not an APP scam) are about scope, which this rule takes as decided and says so. Whether a claim is in scope is a rule of its own, with its own readings, and is to be written as one rather than inside this one.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 61,
+      "date": "2026-12-09",
+      "from": "A third outside review of the payment scam rules, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "Money recovered in part after a claim with more than one receiving firm, and claims mixing CHAPS and Faster Payments payments, are refused or left out; Pay.UK's Best Practice Guide would settle them",
+      "outcome": "held",
+      "done": "Both are left out and the page says so, with the reason: the rules send the reader to the Best Practice Guide for partial recoveries, and it is distributed to scheme participants rather than published. A reading taken without it would be a guess. They stay left out until the guide can be read and cited; nothing is answered wrongly meanwhile, since such claims are refused with a message.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 62,
+      "date": "2026-12-09",
+      "from": "A third outside review of the payment scam rules, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "Where the firm paid the victim less than the rules require, what it claimed from each receiving firm is still compared with the contribution on full payment, so a claim of that full contribution is shown as agreeing, though rule 5.1 makes nothing payable until the victim is paid in full and SR1 paragraph 5.12 caps the claim at half of the lower of what was paid and what was required",
+      "outcome": "open",
+      "done": "Confirmed by running it: required £1,000, paid £900, £500 claimed, and the comparison shows the claim as agreeing. The page's reading on contributions and rule.json now say this plainly, with that example, so the answer is not read as approving the claim. Working out the paragraph 5.12 figure and setting the claim beside it is a change to what the answer returns, with a reading of its own where there are several receiving firms (paragraph 5.12 takes what was paid that is attributable to each receiving firm's payments, and does not say how a shortfall is shared among several receiving firms, so that needs a reading of its own). It is to be made once, for this rule and the CHAPS rule, in the wrapper the two rules now share.",
+      "record": "reviews/README.md"
     }
   ]
 }
