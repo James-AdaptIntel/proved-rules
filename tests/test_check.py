@@ -802,3 +802,32 @@ def test_expected_answers_come_from_expect_or_from_the_answer_keys():
     assert all(set(want) == {"expires_end_of"} for want in cdpa)
     chaps = mutation_check.expected(ROOT / "rules" / "chaps_scam_reimbursement")
     assert all(want and "claimed_pence" in want for want in chaps)
+
+
+# ---- check.py --counts -------------------------------------------------------------------
+
+
+def test_counts_agree_with_the_front_page():
+    # The figures the website is built from are the ones the front page must already give.
+    done = subprocess.run([sys.executable, str(ROOT / "check.py"), "--counts"],
+                          capture_output=True, text=True, timeout=60)
+    assert done.returncode == 0, done.stderr
+    counts = json.loads(done.stdout)
+    folders = sorted(p.name for p in (ROOT / "rules").iterdir() if p.is_dir())
+    assert sorted(counts) == folders
+    for name in folders:
+        rule = ROOT / "rules" / name
+        figures = counts[name]
+        assert all(isinstance(figures[key], int) for key in
+                   ("claims", "general", "single", "examples", "mistakes", "challenges", "changed", "held"))
+        assert figures["claims"] == figures["general"] + figures["single"]
+        ok, text = check.front_page_counts(rule)
+        assert ok, text
+        for want in (f"{figures['claims']} claims", f"{figures['examples']} worked examples",
+                     f"{figures['mistakes']} planted mistakes"):
+            assert want in text
+        assert check.claims_text(figures["general"], figures["single"]) in text
+        ok, text = check.challenge_record(rule)
+        assert ok, text
+        assert text.startswith(f"{figures['challenges']} challenges: {figures['changed']} changed, "
+                               f"{figures['held']} held")

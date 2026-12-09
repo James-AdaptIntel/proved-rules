@@ -4,6 +4,7 @@
     python3 check.py                          check every rule
     python3 check.py rules/cdpa_duration      check one rule (or just: cdpa_duration)
     python3 check.py --no-verdict             skip the Lean kernel recheck (no Lean needed)
+    python3 check.py --counts                 print each rule's figures as JSON, and check nothing
 
 Needs bend, node and pytest: brew install bend node; python3 -m pip install pytest
 """
@@ -196,6 +197,23 @@ def front_page_counts(rule: Path) -> tuple[bool, str]:
     return True, want
 
 
+def rule_counts(rule: Path) -> dict[str, int]:
+    # The figures the front page and the website show for one rule, read from its files.
+    # Nothing is run, so this is fast.
+    general, single = claim_counts((rule / "LAWS.bend").read_text())
+    challenges = json.loads((rule / "challenges.json").read_text())["challenges"]
+    return {
+        "claims": general + single,
+        "general": general,
+        "single": single,
+        "examples": len(json.loads((rule / "examples.json").read_text())["cases"]),
+        "mistakes": planted_mistakes(rule),
+        "challenges": len(challenges),
+        "changed": sum(c.get("outcome") == "changed" for c in challenges),
+        "held": sum(c.get("outcome") == "held" for c in challenges),
+    }
+
+
 def module_is_current(rule: Path) -> tuple[bool, str]:
     module = f"{rule.name}.mjs"
     recorded = {}
@@ -275,7 +293,13 @@ def main() -> int:
     parser.add_argument("rules", nargs="*", help="rule folders (default: every folder under rules/)")
     parser.add_argument("--no-verdict", action="store_true",
                         help="skip the Lean kernel recheck of the proofs")
+    parser.add_argument("--counts", action="store_true",
+                        help="print each rule's figures as JSON and exit, without checking anything")
     args = parser.parse_args()
+    if args.counts:
+        folders = sorted(p for p in (ROOT / "rules").iterdir() if p.is_dir())
+        print(json.dumps({folder.name: rule_counts(folder) for folder in folders}, indent=2))
+        return 0
     # Each line is written as it is printed, so a log shows which step a stopped run was on.
     sys.stdout.reconfigure(line_buffering=True)
 
