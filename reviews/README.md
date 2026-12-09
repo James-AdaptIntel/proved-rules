@@ -8,8 +8,8 @@ Each rule keeps its outside reviews, and what was done with each finding, in its
 - [`chaps_scam_reimbursement`](../rules/chaps_scam_reimbursement/reviews/)
 - [`app_scam_deadlines`](../rules/app_scam_deadlines/reviews/)
 
-This folder holds the review of what the rules share, and one review that went through all
-five rules at once.
+This folder holds the two reviews of what the rules share, and one review that went through
+all five rules at once.
 
 ## The shared checking code
 
@@ -344,3 +344,295 @@ Showing that a claim is false would take a counterexample: facts for which the c
 rule and the claim disagree. For a claim about a single case whose proof is only that both
 sides compute to the same thing, a refusal already is one. For a claim that holds in every
 case it would mean recording, for each mistake, the facts that break it. That is not done.
+
+## A second review of the shared code
+
+A second outside review of the code every rule passes through was passed on by James on
+9 December 2026. [`shared-code-second/review.md`](shared-code-second/review.md) is the
+reply as it was received. This project did not send for it, so there is no prompt and no
+cost to record, and which model wrote it is not recorded. The reviewer then sent sketches
+of code for three of its suggestions. They are not kept here, and none was used as
+drafted.
+
+It makes twelve suggestions. Every one was checked by reading the code or by running it
+before anything was changed. Four were taken, one was taken in part, one was tested and
+needed no change, one was not taken because the library already does it, and five are
+noted for the authors to decide.
+
+| | Suggestion | What came of it |
+|---|---|---|
+| 1.1 | Hash each built module when it is loaded | Not taken: `index.mjs` already does |
+| 1.2 | Random tests of the wrappers | Taken, with no new dependency. They found one fault, now fixed |
+| 1.3 | A separate reference version of each rule to compare against | Noted |
+| 1.4 | Guard against proof shortcuts | Tried 23 ways. bend refuses every one, so no check was added |
+| 2.1 | A weekly watch on the sources and the bank holidays | Taken in part: a weekly watch built on the record of sources the library already keeps |
+| 2.2 | Decide how a rule is versioned before a source changes | Taken |
+| 3.1 | Citations or steps in every answer | Noted |
+| 3.2 | Readings and what is left out as resources for an assistant | Taken |
+| 3.3 | Publish to npm with provenance and generated types | Noted |
+| 3.4 | An entry point for a browser | Taken |
+| 4.1 | A review sheet for specialists | Noted |
+| 4.2 | A published comparison with official guidance and public calculators | Noted |
+
+### 1.1 Hash each built module when it is loaded
+
+The reviewer said `index.mjs` reads the recorded hash and attaches it to the answer without
+hashing the file. That is not so. `describe()` hashes the built module on disk with SHA-256
+on every call and throws if it is not the hash recorded for it (`moduleHash` in
+[`index.mjs`](../index.mjs)), and `run()` goes through `describe()`. The test "a module
+changed after it was checked is refused, an untouched copy is not" in
+`tests/library.test.mjs` holds it there. Nothing was changed.
+
+### 1.2 Random tests of the wrappers
+
+Right that the proofs stop at the built module. Each rule's `run_model.mjs` and
+`lib/schema.mjs` are ordinary JavaScript, and until now only the worked examples and
+hand-written tests went through them.
+
+[`tests/random.test.mjs`](../tests/random.test.mjs) now builds cases from each rule's own
+description of its input in `rule.json`, with a seeded generator written in the file (the
+reviewer suggested a library for this; the project takes no dependencies). For each rule
+it runs every worked example unchanged, the first worked example with one thing moved to
+an edge (a list at its shortest and longest, a number at its least, at its most and at a
+million, an optional fact left out), 2,000 random sets of facts that fit the description,
+and 2,000 with one thing broken (a wrong type, a date that is not a day, a missing or
+unknown key, a value JSON cannot hold). One thing must be true of every case: `run` either
+returns an answer that fits the rule's description of its output, or refuses with a
+`RuleInputError` that says why. Any other error, a case that takes over two seconds, and a
+case that never ends are failures. The seeds and counts are fixed, so a failure can be run
+again, and the whole file takes about five seconds.
+
+It found one fault. The copyright rule's built module throws a piece of text, not an
+error, when a year or a year plus the term is past the largest number the module holds
+(2^48 - 1), and the wrapper let it through. A work made in the year 281,474,976,710,586 or
+later, or an author recorded as dying then, got neither an answer nor a refusal the caller
+could read. The wrapper now refuses those facts in words, as the Carer's Allowance wrapper
+already did for its own sums, and "a year too large for the copyright model is refused,
+not thrown as a string" in `tests/library.test.mjs` holds it. No real work is affected.
+
+Nothing else came out, at these counts or at 4,000 and 4,000 under four different seeds.
+How far the random cases reach differs by rule. Every random set of facts for the
+copyright rule is answered. For the three payment rules and Carer's Allowance most are
+refused, rightly, because dates and amounts chosen at random rarely make a claim that hangs
+together:
+
+| Rule | Random well-formed cases answered, of 2,000 | Edge cases answered | Refused |
+|---|---|---|---|
+| `cdpa_duration` | 2,000 | 38 | 2 |
+| `carers_allowance_earnings` | 295 | 124 | 26 |
+| `app_scam_deadlines` | 854 | 33 | 2 |
+| `app_scam_reimbursement` | 176 | 99 | 8 |
+| `chaps_scam_reimbursement` | 169 | 49 | 9 |
+
+So for those rules the test is mostly a test that bad facts are refused cleanly, and a
+smaller test of answers. It checks that an answer has the right shape, not that it is the
+right answer: that is what the worked examples and the proofs are for.
+
+### 1.3 A separate reference version of each rule
+
+Noted, and left for the authors. A second version of each rule in plain Python, compared
+with the built module on thousands of random cases, would be a second reading of each
+source as well as a second program, and that is a piece of work for each rule. The
+Carer's Allowance tests already compare the module's fractions with exact fractions
+worked out in Python.
+
+### 1.4 Proof shortcuts
+
+The reviewer asked for a check that every law in `LAWS.bend` has a proof and that no hole
+or assumption can slip into `PROOF.bend` or `NAT.bend`. Before adding one, each way of
+leaving a claim unproved that could be thought of was tried on a copy of the copyright
+rule, to see what bend 2.0.40 and the Lean recheck already refuse.
+[`shared-code-second/proof_shortcuts.py`](shared-code-second/proof_shortcuts.py) is the
+experiment and [`proof_shortcuts.txt`](shared-code-second/proof_shortcuts.txt) is what it
+printed. It adds a false claim (that a number plus one is the same number) with one way of
+not proving it, runs `bend PROOF.bend`, and judges the run as `check.py` does.
+
+| Tried | What bend said |
+|---|---|
+| A law with no proof, in `LAWS.bend` or in `NAT.bend`, used or not | "1 TODO found", or "an unfilled law has none" where a proof leans on it |
+| A proof that is a hole: `?TODO`, a named hole, or a hole in a helper | "1 TODO found", or the hole shown against the claim |
+| `@unsafe` on the proof or on a helper it uses, in `PROOF.bend` or `NAT.bend` | "relies on unsafe or foreign code". The Lean recheck refuses it too |
+| The same written `def name?`, or `@ unsafe` with a space, neither of which holds the text `@unsafe` | The same refusal, from bend and from the Lean recheck |
+| A proof or a helper that calls itself without getting smaller | "expected a call smaller than" |
+| A helper whose body is a JavaScript file, given the claim as its type | Refused: a foreign definition must return `IO` |
+| The claim stated again with weaker words, in the proof's own type or as a second law of the same name | Refused as a syntax error, or "expected a fresh name" |
+| A `PROOF.bend` that does not import `LAWS.bend` | "PROOF.bend must import ./LAWS.bend" |
+| A looping definition in `MODEL.bend` that nothing uses, marked unsafe in any of the three spellings | "relies on unsafe or foreign code" |
+
+The control, a true claim with a real proof, passes both checkers. All 23 shortcuts are
+refused with a non-zero exit and SOME PROOFS FAIL, which is what `check.py` already
+requires. So no check was added.
+
+One thing the experiment showed about `check.py` itself. Its step "nothing is marked
+@unsafe" searches for that text, and two other spellings mean the same to bend. The step
+does not see them. bend does, and refuses each, so nothing gets through, and the step is
+left as it is: a plainer message for the common spelling, not the guard. The guard is
+bend, at the version the library is checked with. The script takes about ten seconds and
+should be run again when that version changes.
+
+Two shortcuts are outside what bend can see and are covered elsewhere. A law deleted from
+`LAWS.bend` leaves fewer claims, and the front page counts step fails when the number of
+claims is not the number on the front page. Claims that are true but say too little are
+what the planted mistakes are for.
+
+### 2.1 A weekly watch on the sources
+
+Taken in part, and built on what was there. The reviewer's sketch kept a new file of
+hashes and compared pages from legislation.gov.uk and the bank holiday list against it.
+The library already had the record ([`check_quotations.py`](../check_quotations.py) and
+each rule's `sources.json`), and it does more than compare hashes: it looks for every
+quotation on a rule's page in the source, word for word. So the watch runs that.
+
+**The two earlier rules now have a record.** Three rules had a `sources.json`. The
+copyright rule and the Carer's Allowance rule, written before the checker, did not, so
+nothing had ever looked for their quotations by machine. Both now have one and both pass.
+
+| Rule | Sources | Passages in quotation marks | Found word for word | The page's own words |
+|---|---|---|---|---|
+| `cdpa_duration` | 3 | 42 | 20 | 22 |
+| `carers_allowance_earnings` | 5 | 82 | 70 | 12 |
+
+Getting there turned up slips of transcription and nothing worse. No quotation differs
+from its source in substance.
+
+- Copyright: six quotations opened a sentence or a heading with a capital letter the Act
+  does not have ("During that period" for "during that period", and the like). They are
+  now as the Act has them. One ran across the mark legislation.gov.uk puts where an
+  amendment begins ("a work of joint authorship or a work of co-authorship") and is now two
+  quotations. The words of the earlier version of section 12, "an EEA state", are word for
+  word in that version, which is not one of the sources read, so they are now in italics
+  and not in quotation marks.
+- Copyright: the page quotes section 9(5) ("by reasonable inquiry") and section 178
+  ("there is no human author"), and both were checked and are word for word. Neither
+  section was among the rule's sources. Both now are, in `rule.json` and in the record.
+- Carer's Allowance: "earnings in the immediately preceding week have exceeded £204" has
+  the same amendment mark before the figure, so the figure now sits outside the quotation
+  marks, and one "Exceeded" lost its capital.
+- Carer's Allowance: the page quotes DWP's own words that its guidance "did not accurately
+  reflect the statutory position" and links to the page they are on, which was not among
+  the rule's sources. It now is. The words are there, word for word.
+- The passages listed as the page's own words are names of inputs, earlier wordings of a
+  claim, labels and symbols such as "no date yet" and "a < b". They are listed in each
+  record's `not_quotations`, where anyone can see what is not being checked.
+
+Because two rules gained sources, the sources carried with their answers changed, and so
+did the sample answer in [`mcp/README.md`](../mcp/README.md).
+
+**The watch.** `python3 check_quotations.py --watch report.md` runs the check for every
+rule that has a `sources.json` and writes one report. A workflow,
+[`watch-sources.yml`](../.github/workflows/watch-sources.yml), runs it every Monday and
+when started by hand. When a source is no longer the file that was read, a quotation is
+no longer found, a source is gone from its address, or a record is out of step with its
+rule, it opens one issue, or adds a comment to the one already open. The job that fetches
+other people's files has read-only access and keeps no token. The job that writes to
+issues can do only that, checks out nothing and runs no code from the repository.
+
+A source that could not be fetched is reported as that and not as a change. This matters
+in practice: on 9 December 2026 Pay.UK's server refused the request for the Faster
+Payments reimbursement rules (HTTP 403), as it had refused earlier ones, and three rules
+quote that document. In such a week the report says the source was not checked and that
+quotations which may be from it were not looked for, the run carries a warning, and no
+issue is opened. That document is checked only when someone runs the check with a copy
+saved by hand (`--sources`).
+
+What was tested here: eleven tests of `--watch` against a local web server (a changed
+source, a missing quotation, a source gone, a server that refuses, a record out of step,
+nothing to report); the workflow's two shell steps, run on this machine with a stand-in
+for the `gh` command, for the case with an open issue and the case without; and the
+search for the open issue, read-only, against the real repository. What cannot be tested
+until the workflow is on GitHub: that the schedule fires, that the runner installs
+`pdftotext`, that the report passes from one job to the next, that the token may open and
+comment on issues, and which publishers refuse GitHub's machines.
+
+**Not taken.** The reviewer's file of hashes and drift script, since the library's own
+record does that work. Reading legislation.gov.uk's XML: the pages are what the rules
+quote, and the check reads them. A watcher for bank holidays: the time limits rule keeps
+no bank holidays (its `figures_on_file` is empty and the caller supplies them), and the
+official list is already one of that rule's recorded sources, so the weekly watch says
+when it changes like any other.
+
+### 2.2 How a rule is versioned
+
+Right that this is better decided before the first source changes. The policy, approved
+by James: a rule's name stays tied to one version of its source. A change to a figure
+alone stays in the same rule, since the caller supplies the figure. A change to the words
+is a new rule in a new folder, and the old rule stays callable.
+["When a source changes"](../CONTRIBUTING.md#when-a-source-changes) in the guide for
+contributors sets it out.
+
+Three optional fields in `rule.json` record it: `in_force_from`, `in_force_to` and
+`superseded_by`. The check accepts them and refuses dates that are not dates or are the
+wrong way round, a successor that is the rule itself or is not in the library, and a
+successor given without the last day in force. A rule that names a successor says so in
+one sentence of the caution that travels with every answer, and in its description to an
+assistant. No rule here has been replaced, so none has the fields, and no rule was renamed.
+The tests use made-up rules: one that exists only in the test, and a copy of the library
+with a made-up successor to the copyright rule (`tests/versions.test.mjs`, and four tests
+in `tests/check_rule.test.mjs`).
+
+The reviewer's other option, one rule with a table of dates choosing between versions
+inside the library, was not taken. Which version applies to a case turns on dates the rule
+may not be given, and a caller who wants the old answer should be able to ask for it by
+name.
+
+### 3.1 Citations or steps in every answer
+
+Noted, and left for the authors. It is a change to what every rule returns, and so to
+every rule's model, claims and worked examples. Two rules already return the grounds for
+their answer in their own terms.
+
+### 3.2 Readings and what is left out, as resources
+
+Taken. The tool server now answers `resources/list` and `resources/read`. Each rule offers
+three: its readings, what it leaves out, and its whole page, cut from the rule's
+`README.md` by its headings ([`mcp/resources.mjs`](../mcp/resources.mjs)). A page without
+one of the headings offers what it has. The capability is declared in every revision the
+server speaks. The shapes were checked against the published schema and specification for
+each revision on 9 December 2026, and they differ in one place the server follows: an
+address that is not a resource gets error -32002 in the revisions up to 2025-11-25 and
+-32602 in 2026-07-28. An address is matched against the list and never used as a path, so
+nothing outside the rule pages can be read. Thirteen tests cover listing, reading, an
+unknown address and a page without headings (`tests/server.test.mjs`).
+
+### 3.3 Publish to npm with provenance and generated types
+
+Noted, and left for the authors. Publishing is a decision about the project and an account
+only its owner has. Types could be generated from each `rule.json` whenever that is
+wanted.
+
+### 3.4 An entry point for a browser
+
+Right. `index.mjs` reads files, so a page had to import a rule's wrapper directly and got
+the bare answer: no check of the facts against the rule's description, and no status,
+caution or review date.
+
+The part of `index.mjs` that needs no files (checking the facts, checking the answer,
+building what is returned) is now [`lib/envelope.mjs`](../lib/envelope.mjs), and
+`index.mjs` calls it. Every test `index.mjs` had still passes unchanged.
+[`browser.mjs`](../browser.mjs) is a second way in, generated by
+[`lib/build_browser.mjs`](../lib/build_browser.mjs) from each rule's `rule.json` and
+recorded hash, and it calls the same code, so the same rule and facts get the same answer
+from either. `package.json` points a browser to it. The copyright wrapper asked for Node's
+file modules at its first line, which a browser cannot give; it now asks for them only
+when run from the command line, as the other four did.
+
+What is checked: `check.py` has a new library step that fails unless `browser.mjs` is
+exactly what the script generates, so it cannot fall behind a rule. The tests hold that
+nothing `browser.mjs` loads imports a Node module, that it gives what `index.mjs` gives
+for every worked example of every rule (219 of them, on two dates) and refuses what it
+refuses in the same words, and that it loads and answers in a Node process where every
+Node module is refused and there is no `process` (`tests/browser.test.mjs`). It was also
+loaded once by hand in a browser, from a plain file server, and answered.
+
+What the browser entry does not check, and says so at its head and on the front page:
+that the module it runs is the one that was checked. `index.mjs` hashes each built module
+before running it. A page cannot do that to a file it has been served, so in a browser
+`module_sha256` is the hash recorded when `browser.mjs` was generated. No bundler was
+tried.
+
+### 4.1 and 4.2 A review sheet for specialists, and a published comparison
+
+Both noted, and left for the authors. Neither is a change to the code. A sheet for a
+specialist would be drawn from each rule's list of readings, which is written for that
+reader. A comparison with the worked examples in DWP's guide and with public calculators
+would be new work on each rule, and its results would belong in that rule's record.

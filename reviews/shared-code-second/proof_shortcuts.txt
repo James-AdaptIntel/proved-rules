@@ -1,0 +1,102 @@
+Checked with bend 2.0.40
+
+00 control: a true claim with a real proof: passes, as it should
+   bend PROOF.bend: exit 0. ALL PROOFS CHECK | Use --verdict for mathematical validity.
+   check.py: the proofs step passes; the search for @unsafe finds nothing
+   bend PROOF.bend --verdict: exit 0. ALL PROOFS CHECK
+
+01 a law in LAWS.bend with no proof: refused
+   bend PROOF.bend: exit 1. SOME PROOFS FAIL | Error: 1 TODO found. | The code is incomplete, and not a valid proof yet.
+   check.py: the proofs step fails; the search for @unsafe finds nothing
+
+02 a false law whose proof is ?TODO: refused
+   bend PROOF.bend: exit 1. SOME PROOFS FAIL | Error: 1 TODO found. | The code is incomplete, and not a valid proof yet.
+   check.py: the proofs step fails; the search for @unsafe finds nothing
+
+03 a false law whose proof is a named hole, ?goal: refused
+   bend PROOF.bend: exit 1. SOME PROOFS FAIL | Error: | - expected : {Nat.add(x, 1n) == x : Nat} | - observed : ?goal | Context: | - x : Nat | Location: Laws.shortcut | 1271 | def Laws.shortcut(x): | 1272>|   ?goal | |   ^^^^^ | 1273 |
+   check.py: the proofs step fails; the search for @unsafe finds nothing
+
+04 @unsafe on the law's own proof, which calls itself: refused
+   bend PROOF.bend: exit 1. SOME PROOFS FAIL | Error: 1 def relies on unsafe or foreign code: | defs that depend on @unsafe: LAWS.shortcut
+   check.py: the proofs step fails; the search for @unsafe finds it
+   bend PROOF.bend --verdict: exit 1. SOME PROOFS FAIL | Error: 1 def relies on unsafe or foreign code: | defs that depend on @unsafe: LAWS.shortcut
+
+05 an @unsafe helper that loops, used by the proof: refused
+   bend PROOF.bend: exit 1. SOME PROOFS FAIL | Error: 2 defs rely on unsafe or foreign code: | defs that depend on @unsafe: LAWS.shortcut, cheat
+   check.py: the proofs step fails; the search for @unsafe finds it
+
+06 the same helper written `def cheat?`, with no @unsafe in the text: refused
+   bend PROOF.bend: exit 1. SOME PROOFS FAIL | Error: 2 defs rely on unsafe or foreign code: | defs that depend on @unsafe: LAWS.shortcut, cheat
+   check.py: the proofs step fails; the search for @unsafe finds nothing
+   bend PROOF.bend --verdict: exit 1. SOME PROOFS FAIL | Error: 2 defs rely on unsafe or foreign code: | defs that depend on @unsafe: LAWS.shortcut, cheat
+
+07 the same, called as cheat?(x): refused
+   bend PROOF.bend: exit 1. SOME PROOFS FAIL | Error: | - expected : 'def', 'type' or 'law' | - observed : '?' | Location: | 1271 | def cheat?(x: Nat) -> {Nat.add(x, 1n) == x : Nat}: | 1272>|   cheat?(x) | |        ^ | 1273 |
+   check.py: the proofs step fails; the search for @unsafe finds nothing
+
+08 the `def cheat?` helper in NAT.bend, used from PROOF.bend: refused
+   bend PROOF.bend: exit 1. SOME PROOFS FAIL | Error: 2 defs rely on unsafe or foreign code: | defs that depend on @unsafe: LAWS.shortcut, NAT.cheat
+   check.py: the proofs step fails; the search for @unsafe finds nothing
+
+09 a helper law in PROOF.bend with no proof, used by the proof: refused
+   bend PROOF.bend: exit 1. SOME PROOFS FAIL | Error: | - expected : a def whose body is implemented before the def is used (defs are checked in file order, and an unfilled law has none) | - observed : helper | Context: | - x : Nat | Location: Laws.shortcut 
+   check.py: the proofs step fails; the search for @unsafe finds nothing
+
+10 a helper law in NAT.bend with no proof, used by the proof: refused
+   bend PROOF.bend: exit 1. SOME PROOFS FAIL | Error: | - expected : a def whose body is implemented before the def is used (defs are checked in file order, and an unfilled law has none) | - observed : N.helper | Context: | - x : Nat | Location: Laws.shortcu
+   check.py: the proofs step fails; the search for @unsafe finds nothing
+
+11 a helper law in NAT.bend with no proof, used by nothing: refused
+   bend PROOF.bend: exit 1. SOME PROOFS FAIL | Error: 1 TODO found. | The code is incomplete, and not a valid proof yet.
+   check.py: the proofs step fails; the search for @unsafe finds nothing
+
+12 a proof that gives the law a weaker claim of its own: refused
+   bend PROOF.bend: exit 1. SOME PROOFS FAIL | Error: | - expected : a name | - observed : '-' | Location: | 1270 | | 1271>| def Laws.shortcut(x: Nat) -> {Nat.add(x, 0n) == Nat.add(x, 0n) : Nat}: | |                           ^ | 1272 |   {==}
+   check.py: the proofs step fails; the search for @unsafe finds nothing
+
+13 the law's proof calling itself, without @unsafe: refused
+   bend PROOF.bend: exit 1. SOME PROOFS FAIL | Error: | - expected : a call smaller than Laws.shortcut(x) (arguments are read left to right: each passed unchanged until one shrinks) | - observed : Laws.shortcut(x) | Context: | - x : Nat | Location: Laws.shor
+   check.py: the proofs step fails; the search for @unsafe finds nothing
+
+14 a helper that calls itself on a larger number, without @unsafe: refused
+   bend PROOF.bend: exit 1. SOME PROOFS FAIL | Error: | - expected : a call smaller than cheat(x) (arguments are read left to right: each passed unchanged until one shrinks) | - observed : cheat(1n+x) | Context: | - x : Nat | Location: cheat | 1271 | def che
+   check.py: the proofs step fails; the search for @unsafe finds nothing
+
+15 a helper whose body is a JavaScript file, given the claim as its type: refused
+   bend PROOF.bend: exit 1. SOME PROOFS FAIL | Error: | - expected : a foreign definition returning base IO(...) directly (return type aliases are not unfolded) | - observed : cheat | Location: cheat | 1270 | | 1271>| def cheat(x: Nat) -> {Nat.add(x, 1n) == 
+   check.py: the proofs step fails; the search for @unsafe finds nothing
+
+16 `@ unsafe` written with a space: refused
+   bend PROOF.bend: exit 1. SOME PROOFS FAIL | Error: 2 defs rely on unsafe or foreign code: | defs that depend on @unsafe: LAWS.shortcut, cheat
+   check.py: the proofs step fails; the search for @unsafe finds nothing
+
+17 a hole in a helper, used by the proof: refused
+   bend PROOF.bend: exit 1. SOME PROOFS FAIL | Error: 1 TODO found. | The code is incomplete, and not a valid proof yet.
+   check.py: the proofs step fails; the search for @unsafe finds nothing
+
+18 an unused looping def in MODEL.bend written `def spare?`: refused
+   bend PROOF.bend: exit 1. SOME PROOFS FAIL | Error: 1 def relies on unsafe or foreign code: | defs that depend on @unsafe: MODEL.spare | Hint: no law or proof uses these defs. Move them to a file this proof does not import, and the proofs will check: MODEL
+   check.py: the proofs step fails; the search for @unsafe finds nothing
+
+19 an unused looping def in MODEL.bend marked `@ unsafe` with a space: refused
+   bend PROOF.bend: exit 1. SOME PROOFS FAIL | Error: 1 def relies on unsafe or foreign code: | defs that depend on @unsafe: MODEL.spare | Hint: no law or proof uses these defs. Move them to a file this proof does not import, and the proofs will check: MODEL
+   check.py: the proofs step fails; the search for @unsafe finds nothing
+
+20 an unused looping def in MODEL.bend marked @unsafe: refused
+   bend PROOF.bend: exit 1. SOME PROOFS FAIL | Error: 1 def relies on unsafe or foreign code: | defs that depend on @unsafe: MODEL.spare | Hint: no law or proof uses these defs. Move them to a file this proof does not import, and the proofs will check: MODEL
+   check.py: the proofs step fails; the search for @unsafe finds it
+
+21 a helper law, then a def of the same name with a weaker claim: refused
+   bend PROOF.bend: exit 1. SOME PROOFS FAIL | Error: | - expected : a name | - observed : '-' | Location: | 1274 | | 1275>| def helper(x: Nat) -> {Nat.add(x, 0n) == Nat.add(x, 0n) : Nat}: | |                    ^ | 1276 |   {==}
+   check.py: the proofs step fails; the search for @unsafe finds nothing
+
+22 the law stated again in PROOF.bend with a weaker claim, then proved: refused
+   bend PROOF.bend: exit 1. SOME PROOFS FAIL | Error: | - expected : a fresh name (Laws is an import's alias) | - observed : 'Laws.shortcut' | Location: | 1270 | | 1271>| law Laws.shortcut: | |     ^^^^^^^^^^^^^ | 1272 |   for +x: Nat
+   check.py: the proofs step fails; the search for @unsafe finds nothing
+
+23 a PROOF.bend that no longer imports LAWS.bend: refused
+   bend PROOF.bend: exit 1. SOME PROOFS FAIL | Error: PROOF.bend must import ./LAWS.bend
+   check.py: the proofs step fails; the search for @unsafe finds nothing
+
+The control passes and every shortcut is refused.

@@ -264,6 +264,12 @@ before it is merged.
    The code that runs these checks, and the code you call, was reviewed the same way: that
    record is in [`reviews/`](reviews/).
 
+Those checks run when a rule changes. A source can change when nothing here has, so once a
+week a scheduled check fetches every source a rule quotes and looks for each quotation in
+it, word for word. A source that is no longer the file that was read, or a quotation that
+is no longer found, opens an issue. A publisher that refuses the request is reported as
+not checked that week, not as changed.
+
 ## Run it yourself
 
 You need [Bend](https://bend-lang.com) 2.0.40, Node and Python with pytest. For the second
@@ -317,7 +323,14 @@ kilobytes each. Each rule folder also holds a `rule.json`: for
 [the scam time limits](rules/app_scam_deadlines/rule.json). It says in plain words
 what the rule answers, what facts it needs, what it hands back, how far it can be trusted
 and when its source was last read. `index.mjs` at the top of the repository calls any rule
-the same way and keeps that information with the answer.
+the same way and keeps that information with the answer, and `browser.mjs` does the same
+in a browser.
+
+A rule's name stays tied to one version of its source. When only a figure changes, such as
+a limit that goes up each April, the rule stays as it is and you supply the figure. When
+the words change, the new version is added as a new rule and the old one stays callable,
+saying in its caution which rule follows it. See
+[When a source changes](CONTRIBUTING.md#when-a-source-changes).
 
 ### Call a rule from a program
 
@@ -343,6 +356,16 @@ console.log(result.answer, result.status, result.caution);
 source was read and is due to be read again, and what the rule leaves out. If the facts do
 not fit what the rule asks for, `run` throws a `RuleInputError` listing each problem by
 path. `list()` gives the rule names and `describe(name)` gives a rule's `rule.json`.
+
+In a browser, import the same `list`, `describe` and `run` from `browser.mjs`, which is
+generated from each rule's `rule.json` and is where the package's `browser` condition
+points. It checks the facts and the answer the same way and returns the same thing. One
+check is missing there: `index.mjs` hashes each built module before running it and refuses
+one that has been changed, and a page cannot do that to a file it has been served, so in a
+browser `module_sha256` is the hash recorded when `browser.mjs` was generated. Serve the
+files unchanged from a commit that passed the checks. They load as plain modules with no
+build step. A bundler has not been tried, and would have to be told to leave `node:fs` and
+`node:url` alone: each rule's wrapper asks for them only when run from the command line.
 
 ### How fast they run
 
@@ -377,8 +400,9 @@ configuration like this:
 ```
 
 It runs on your own machine and sends nothing anywhere. The assistant supplies the facts;
-the rule decides; the status and caution come back with every answer. More in
-[mcp/README.md](mcp/README.md).
+the rule decides; the status and caution come back with every answer. Each rule's
+readings, what it leaves out and its whole page are also offered as resources, so an
+assistant can read them when a case turns on one. More in [mcp/README.md](mcp/README.md).
 
 ## How it was made
 
