@@ -174,6 +174,34 @@ test('the copyright wrapper called directly refuses malformed facts', async () =
   assert.equal(expiresEndOf({ work, authors: [{ ...author, died: LARGEST_YEAR }] }), 2 ** 48 - 1);
 });
 
+// Challenge 25 of the carers rule: called directly, its runner read an optional fact given
+// as null as the fact's default, where the library refuses it.
+test('the carers runner called directly refuses an optional fact given as null', async () => {
+  const { run: direct } = await import('../rules/carers_allowance_earnings/run_model.mjs');
+  const base = { limit_pence: 19600, weekly_rate_pence: 8310, weeks: 2,
+    pays: [{ pence: 10000, due: 0, next: 1, period: 'days', days: 7 }] };
+  const pay = base.pays[0];
+  const none = { pence: 100, due: 0, period: 'none' };
+  const nulls = [
+    { ...base, pays: [{ ...pay, source: null }] },
+    { ...base, pays: [{ ...pay, kind: null }] },
+    { ...base, pays: [{ ...none, least_weeks: null }] },
+    { ...base, pays: [{ ...none, spread_limit_pence: null }] },
+    { ...base, facts: { cycle_weeks: null } },
+    { ...base, facts: { not_every_week: null } },
+    { ...base, averaging: null },
+    { ...base, limit_changes: null },
+    { ...base, pays: [{ ...pay, source: undefined }] },
+  ];
+  for (const facts of nulls) {
+    assert.throws(() => direct(facts), error => error instanceof RangeError && /must be left out or given/.test(error.message));
+    await assert.rejects(run('carers_allowance_earnings', facts), RuleInputError);
+  }
+  // Left out, each takes its default.
+  assert.equal(direct(base).weeks_lost, 0);
+  assert.equal(direct({ ...base, pays: [none] }).weeks_lost, 0);
+});
+
 test('facts too large to work through are refused in plain words', async () => {
   const facts = { limit_pence: 20400, weekly_rate_pence: 8645, weeks: 1_000_000, pays: [] };
   await assert.rejects(run('carers_allowance_earnings', facts), error => {

@@ -241,6 +241,16 @@
       "outcome": "held",
       "done": "True, and kept. The runner calls averaged, the function the claims in LAWS.bend are about, so the figures returned are the ones proved. The second pass is a scan of at most 1,000 weeks.",
       "record": "reviews/README.md"
+    },
+    {
+      "id": 25,
+      "date": "2026-12-09",
+      "from": "The review of the copyright rule's wrapper (reviews/cdpa-wrapper/review.md), applied to this rule at James's request on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "Called directly, does the runner refuse every fact the library would refuse? An optional fact given as null was read as its default",
+      "outcome": "changed",
+      "done": "Every other point of that review was already met here (challenges 17 to 24). Reproduced the one left: called directly, source, kind, least_weeks, spread_limit_pence, facts.cycle_weeks, facts.not_every_week, averaging and limit_changes given as null were each read as their default and answered, where the library refuses them against rule.json. Changed: the runner now refuses any fact given as null or undefined, so an optional fact is either left out or given. The website's calculator never sends null, so it is not affected.",
+      "record": "reviews/README.md"
     }
   ]
 }
