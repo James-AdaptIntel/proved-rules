@@ -75,7 +75,7 @@ The day of the report, and the day of the notification, are not themselves count
 | `bank_holidays` | Every bank holiday in any part of the United Kingdom that could fall in the period. You must give the list, even if it is empty. |
 | `information_requests` | Optional. For each request: `requested_on`, and `answered_on` if the answer has been received. |
 | `paid_on` | Optional. The day the victim was paid, to be set beside the time limit. |
-| `contribution` | Optional. `notified_on`, the day the receiving firm was told its contribution is payable, and optionally `paid_on`. |
+| `contribution` | Optional. `notified_on`, the day the receiving firm was told its contribution is payable, and optionally `paid_on`. Not before the victim was paid: see reading 9. |
 
 Dates are written YYYY-MM-DD. [`rule.json`](rule.json) describes every fact and every part
 of the answer.
@@ -90,7 +90,7 @@ day. The rule has no list of its own because the list changes from year to year.
 
 ## What is proved
 
-`bend PROOF.bend` checks 52 claims, written in [`LAWS.bend`](LAWS.bend). 29 hold for every
+`bend PROOF.bend` checks 58 claims, written in [`LAWS.bend`](LAWS.bend). 35 hold for every
 date, every list of bank holidays and every set of requests. 19 are particular dates
 worked through, and 4 are fixed facts (Monday follows Sunday; nought is not a day found; a
 year has 365 days and a leap year 366). The general ones, in plain words:
@@ -138,14 +138,28 @@ year has 365 days and a leap year 366). The general ones, in plain words:
   business day is the time limit.
 - Something done on the last day of a time limit is done in time.
 
+### Stopping the clock and bank holidays never bring a day forward
+
+- Another request for information, added to any others, never brings the time limit
+  forward. The time limit stays where it was or moves later, whatever the request's dates
+  and whether or not it was answered.
+- Another bank holiday never brings the 35th business day forward. If the 35th business
+  day is found with the holiday listed, it is found without it too, and is no later.
+- The same holds for the time limit itself, whatever requests were made, and for the
+  receiving firm's five business days after it is notified.
+
+The model looks for the 35th business day, and for the receiving firm's fifth, in the 366
+days after the report or the notification, and refuses a claim where it is not found. The
+claims about bank holidays are therefore made for the days that are found, which is every
+claim the rule answers.
+
 Proved means each claim follows from the model for every case it covers. It does not show
 that the model reads the rules correctly; that is what the readings below and a
 specialist's review are for.
 
-**Not proved, and tested instead.** Two things one would expect are not among the claims:
-that stopping the clock never brings the time limit forward, and that adding a bank
-holiday never does. [`test_model.py`](test_model.py) checks each on thousands of made-up
-claims and finds no exception; that is a test, not a proof. The leap year rule and the
+**Tested as well as proved.** That stopping the clock and adding a bank holiday never bring
+a day forward was tested on thousands of made-up claims before it was proved, and
+[`test_model.py`](test_model.py) still runs those tests. The leap year rule and the
 lengths of the months are part of the model, not something proved about it: the tests
 check the model's calendar against the calendar of the Python language: every day to the
 end of 2031, and the ends of February and of the year in every year to 2199.
@@ -229,6 +243,18 @@ end of 2031, and the ends of February and of the year in every year to 2199.
    below, this rule gives Friday 11 April; counted from a notice given on Monday 7 April
    it would be Monday 14 April. The 35th business day is counted from the report on
    either reading (rule 4.9).
+9. **The receiving firm's five business days run only from a notice given once the victim
+   has been paid.** Rule 5.1 says the contribution "shall become payable" when the sending
+   firm has paid the victim, and rule 5.9(1) says a request for it must not be made where
+   its date and time precede the sending firm's "confirmation that the Victim has been
+   reimbursed". SR1 paragraph 5.13 says the same. So a notice dated before the day given
+   for paying the victim is refused: it would start no time limit, and the rule would
+   otherwise show the receiving firm as late on money it did not yet owe. A notice on the
+   day the victim was paid is answered, since the rule counts whole days (reading 2). Where
+   no day of payment is given, the rule cannot check this, and takes the notice as given.
+   The rule does not check either that the notice came after the receiving firm's three
+   business days to respond (rule 4.2), since whether every receiving firm had already
+   responded is not among its facts.
 
 ## What is left out
 
@@ -288,7 +314,8 @@ that.
 `assess` refuses, with a message, anything it cannot answer: a fact missing or of the
 wrong kind, a date that is not a day of the calendar, a report before 7 October 2024, no
 list of bank holidays, a request dated before the report or answered before it was sent,
-a payment dated before the report, a list of bank holidays so long that no 35th business
+a payment dated before the report, a contribution notified before the day the victim was
+paid, a list of bank holidays so long that no 35th business
 day comes within a year, or an answer that would fall after 31 December 2199. These refusals are the runner's own checks, not proved
 claims.
 
@@ -343,14 +370,15 @@ python3 mutation_check.py rules/app_scam_deadlines
 
 Run from the top of the library. The mistakes are listed in [`mistakes.py`](mistakes.py).
 
-Puts 35 deliberate mistakes into copies of the model (February given 28 days every year,
+Puts 39 deliberate mistakes into copies of the model (February given 28 days every year,
 every fourth year a leap year, a leap year moving the day of the week on by one day,
 Saturday a business day, bank holidays not looked at, the
 day of the request counted, the day of the answer not counted, only the first request
-stopping the clock, the clock stopped on every day once any request is made, four
+stopping the clock, two requests open at once cancelling each other, the clock stopped on
+every day once any request is made, only the first bank holiday of the list looked at, four
 business days for five, 34 for 35, the fifth counted day looked for past the 35th
 business day, the later of the two limits taken, the last day of a time limit counted as
-late, and so on). All 35 are refused by the proofs **and** change at least one worked
+late, and so on). All 39 are refused by the proofs **and** change at least one worked
 example. Refused means a proof as written no longer checks against the changed model, at
 a place the checker names. Each mistake also names the claim it is said to make false, and the check shows that
 this claim's proof, checked on its own with only the proofs it rests on, is refused. That
@@ -385,6 +413,6 @@ runner refuses what it should.
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 25 challenges: 21 changed, 4 held. To make one, see
+what came of it: 29 challenges: 24 changed, 4 held, 1 open. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.

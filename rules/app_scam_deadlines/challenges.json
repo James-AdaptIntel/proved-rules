@@ -249,6 +249,46 @@
       "outcome": "changed",
       "done": "Checked by running it: reported Thursday 3 April 2025, asked that day, answered 4 April, the limit is Thursday 10 April with the request or without it. The reading is kept. The case is now set out under reading 3 with the other reading's answer (Friday 11 April) and a sentence asking a payments specialist to say which is right; it is a worked example and a claim about that one case, and a new claim proved for every date says no day from the answer on is stopped.",
       "record": "reviews/README.md"
+    },
+    {
+      "id": 26,
+      "date": "2026-12-09",
+      "from": "A third outside review of the payment scam rules, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "A notice to the receiving firm dated before the victim was paid is answered and can show the receiving firm as late, though rule 5.1 makes the contribution payable only once the victim has been paid, rule 5.9(1) forbids asking for it before then, and SR1 paragraph 5.13 says the same",
+      "outcome": "changed",
+      "done": "Confirmed by running the reviewer's case: reported 3 April 2025, paid 10 April, notified 4 April, and the answer gave a day for the receiving firm to pay. The rule now refuses a notice dated before paid_on when both are given, naming rules 5.1 and 5.9(1). Notice and payment on the same day are answered. Without paid_on the rule cannot check and says so. Two refused cases and a test of the day before, the same day and no payment date are added, and reading 9 on the page sets out the rules and what is not checked (rule 4.2's three business days for the receiving firm to respond).",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 27,
+      "date": "2026-12-09",
+      "from": "A third outside review of the payment scam rules, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "In the worked example of the receiving firm's five business days, the victim is paid on 10 April and the receiving firm notified on 22 April, which looks late against rule 4.11(2)'s one business day after the assessment",
+      "outcome": "changed",
+      "done": "The dates are kept, as they are possible, and the working now gives the order of events: the victim was paid on 10 April, before the assessment was finished, as rule 4.2 allows; the assessment finished on Thursday 17 April; and the notice went on Tuesday 22 April, the next business day after the Easter holidays, within rule 4.11(2)'s one business day.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 28,
+      "date": "2026-12-09",
+      "from": "A third outside review of the payment scam rules, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "That stopping the clock never brings the time limit forward, and that another bank holiday never does, are only tested; both can be proved from one lemma about the count",
+      "outcome": "changed",
+      "done": "Proved. Six claims are added: another request never brings the time limit forward; and another bank holiday never brings forward the 35th business day, the time limit, or the receiving firm's fifth business day, each where the day is found with the holiday listed (it is then found without it, and no later). bend PROOF.bend checks 58 claims and the checker built on the Lean-proven kernel agrees. Four planted mistakes aimed at these claims (two requests cancelling each other, only the first bank holiday looked at, for the time limit and for the receiving firm, and a time limit of one day when no fifth counted day comes) are each refused, 39 of 39 in all. The tests that checked the two properties on made-up claims still run.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 29,
+      "date": "2026-12-09",
+      "from": "A third outside review of the payment scam rules, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "The rule gives two time limits, but the scheme's other time limits run on the same business days: the end of the third business day before which the assessment cannot be closed unless every receiving firm has answered (rule 4.2), the last day given to a receiving firm to answer a request (rule 4.7), one business day to tell the receiving firm the outcome (rules 4.11(2) and 4.12(2)), the repatriation days (rules 6.4 and 6.5), and the CHAPS rules' own business days, which leave out public holidays as well as bank holidays",
+      "outcome": "open",
+      "done": "Agreed that these belong here. Each is a new day for the rule to give, with its own reading of the rule's words and its own proofs and examples, and the CHAPS days need the CHAPS definition read clause by clause. Not done in this round; the page lists rule 4.2's three business days as not checked.",
+      "record": "reviews/README.md"
     }
   ]
 }

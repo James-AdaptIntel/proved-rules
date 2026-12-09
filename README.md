@@ -35,7 +35,7 @@ guidance, developer ticket, hand-coded logic, stale deployment. Here, the loop i
   where it can be disputed, with what the other reading would give where it can.
 - **Machine-proved and rechecked.** Every claim is proved in Bend 2, rechecked by a small
   kernel itself proved correct in Lean, and stress-tested against deliberate planted
-  mistakes: 170 across the library, all refused. See [How it is checked](#how-it-is-checked).
+  mistakes: 174 across the library, all refused. See [How it is checked](#how-it-is-checked).
 - **Hash-pinned.** Each built JavaScript module is tied by SHA-256 to the model it was
   built from, `index.mjs` refuses a module that does not match, and every answer carries
   the rule's status, caution, sources and review date.
@@ -76,9 +76,9 @@ what this library is for.
 |---|---|---|---|---|---|
 | [How long copyright lasts](rules/cdpa_duration/) | Copyright | Section 12 of the Copyright, Designs and Patents Act 1988 | 18 laws (34 formal claims: 28 for every case, 6 single cases) proved, 24 worked examples, 15 planted mistakes all refused | [14 challenges: 14 changed, 0 held](rules/cdpa_duration/challenges.json) | Proved |
 | [The Carer's Allowance weekly earnings limit](rules/carers_allowance_earnings/) | Benefits | Regulation 8 of the 1976 Regulations and regulations 5 to 8 of the Computation of Earnings Regulations 1996 | 58 claims proved (42 for every case, 16 single cases), 78 worked examples, 34 planted mistakes all refused | [25 challenges: 23 changed, 2 held](rules/carers_allowance_earnings/challenges.json) | Proved |
-| [Reimbursing the victim of a push payment scam](rules/app_scam_reimbursement/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4) and the Payment Systems Regulator's Specific Requirement 1 | 158 claims proved (115 for every case, 43 single cases), 71 worked examples, 66 planted mistakes all refused | [54 challenges: 50 changed, 4 held](rules/app_scam_reimbursement/challenges.json) | Proved |
-| [Reimbursing the victim of a push payment scam sent by CHAPS](rules/chaps_scam_reimbursement/) | Money and consumer rights | The Bank of England's CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), set beside the Faster Payments rules | 46 claims proved (35 for every case, 11 single cases), 22 worked examples, 20 planted mistakes all refused | [21 challenges: 20 changed, 1 held](rules/chaps_scam_reimbursement/challenges.json) | Proved |
-| [The time limits for reimbursing a push payment scam](rules/app_scam_deadlines/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4), rules 3.3, 4.5 to 4.9 and 5.7, and Specific Requirement 1 | 52 claims proved (29 for every case, 23 single cases), 24 worked examples, 35 planted mistakes all refused | [25 challenges: 21 changed, 4 held](rules/app_scam_deadlines/challenges.json) | Proved |
+| [Reimbursing the victim of a push payment scam](rules/app_scam_reimbursement/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4) and the Payment Systems Regulator's Specific Requirement 1 | 158 claims proved (115 for every case, 43 single cases), 71 worked examples, 66 planted mistakes all refused | [62 challenges: 55 changed, 6 held, 1 open](rules/app_scam_reimbursement/challenges.json) | Proved |
+| [Reimbursing the victim of a push payment scam sent by CHAPS](rules/chaps_scam_reimbursement/) | Money and consumer rights | The Bank of England's CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), set beside the Faster Payments rules | 46 claims proved (35 for every case, 11 single cases), 22 worked examples, 20 planted mistakes all refused | [24 challenges: 21 changed, 2 held, 1 open](rules/chaps_scam_reimbursement/challenges.json) | Proved |
+| [The time limits for reimbursing a push payment scam](rules/app_scam_deadlines/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4), rules 3.3, 4.5 to 4.9 and 5.7, and Specific Requirement 1 | 58 claims proved (35 for every case, 23 single cases), 24 worked examples, 39 planted mistakes all refused | [29 challenges: 24 changed, 4 held, 1 open](rules/app_scam_deadlines/challenges.json) | Proved |
 
 **Challenged** counts every attempt to find fault with the rule, and what came of it:
 "changed" means something was put right as a result, "held" means the rule stood, and
@@ -160,7 +160,7 @@ its source.
 | Education | 0 | 2 |
 | Pay and work | 0 | 5 |
 | Councils | 0 | 2 |
-| Money and consumer rights | 1 | 4 |
+| Money and consumer rights | 3 | 4 |
 | Buying for the public | 0 | 1 |
 | Travel and trade | 0 | 3 |
 | Copyright | 1 | 0 |
@@ -256,7 +256,7 @@ before it is merged.
    rule: 69 years for 70, a month taken as four weeks, averaging without the conditions
    the regulation sets, an excess taken before the maximum. Every one must be refused by
    the proofs, must break the proof of the claim it names when that proof is checked on
-   its own, and must change at least one worked example. All 170 are. That the named claim
+   its own, and must change at least one worked example. All 174 are. That the named claim
    is false, and not only that its proof no longer checks, is a person's reading.
 5. **An outside review.** A second model, from a different maker, read each rule against
    its source and looked for where the two part. Its findings, including the ones that were

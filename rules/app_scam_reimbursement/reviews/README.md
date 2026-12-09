@@ -319,3 +319,56 @@ own.
 6. **`times_over` does work in proportion to the square of its steps (3.2).** True.
    Measured: a claim of ten payments takes 0.08 ms with one receiving firm and 0.56 ms
    with ten. Proving the sharing again for that is not worth it, so it is left as it is.
+
+## A third review of the payment scam rules
+
+A third outside review, of whether the three payment scam rules are sound enough for firms
+to rely on, was passed on by James on 9 December 2026. It is kept as it was received in
+[`reviews/scam-rules-finance/review.md`](../../../reviews/scam-rules-finance/review.md) at
+the top of the repository. This project did not send for it, so there is no prompt and no
+cost to record, and which model wrote it is not recorded. Eight of its findings are about
+this rule. Each was checked by running the rule or reading the scheme rules before
+anything was changed, and each is an entry in [`challenges.json`](../challenges.json)
+(55 to 62). The numbers in brackets are the review's own.
+
+1. **Linked claims are not always paid as one claim would be (1.1).** Right. Run through
+   the rule, all four of the reviewer's cases came out as stated. The page had said in
+   three places that linked claims are paid as one claim holding all their payments would
+   be. The claim proved is narrower: across linked claims, what the victim is paid and the
+   one excess taken on the first claim come to their reimbursable payments together, up to
+   the one maximum. The three passages now say that, and a new table, "Linked claims and
+   one claim", sets out seven cases where the two differ, each tied to its reading. A new
+   test checks every figure in it, here and in the CHAPS rule. The comment on the claim in
+   `LAWS.bend` and the docstring of the linked-claims test were corrected too.
+2. **A linked claim after a first claim with nothing reimbursable (1.2).** True of the
+   rule: a £1,000 linked claim with the £100 excess chosen, after a first claim whose one
+   payment was refused, is paid £1,000, where a claim not linked is paid £900. The reading
+   that a linked claim takes no excess now names this case, gives the other reading, and
+   leaves which is right to a payments specialist.
+3. **Vulnerability on a later linked claim (1.2).** True: £50,000 with the excess, then a
+   linked £40,000 made while the victim was vulnerable, come to £84,900, where one claim
+   of £90,000 pays £85,000. A new reading says that vulnerability on a linked claim does
+   not give back an excess taken on an earlier one, with the other reading and its figure.
+4. **A claim about months held for numbers that are not months (2.2).** True. The claim
+   now has the month numbered 1 to 11 as its hypothesis, as its comment said. The proof
+   checks without change.
+5. **Rule 6.3 names clause 5.5 only (2.3).** Right, checked against both texts. The reading
+   on the receiving firm's limit now sets out that the Faster Payments rule names clause
+   5.5 for both firms where the CHAPS clause adds clause 5.6, and that, read word for word,
+   it would give back £500 where the firm paid £450. The figure the rule uses is unchanged.
+6. **The regulator's reporting codes, and a rule for scope (3.2).** Not taken into this
+   rule. Each payment's grounds for refusal are already named, and the codes about scope
+   belong to a rule of its own.
+7. **Pay.UK's Best Practice Guide (3.3).** Kept out, as before. Partial recoveries on a
+   claim with several receiving firms, and claims mixing CHAPS and Faster Payments
+   payments, are refused with a message until the guide can be read and cited.
+8. **Paragraph 5.12 of SR1 when the victim was paid less than required (3.4).** Confirmed:
+   with £1,000 required, £900 paid and £500 claimed, the claim is shown as agreeing, where
+   paragraph 5.12 allows £450 at most. The page and `rule.json` now say so, with that
+   example. Open: working out the paragraph 5.12 figure changes what the answer returns,
+   with a reading of its own where there are several receiving firms: paragraph 5.12 takes
+   what was paid that is attributable to each firm's payments, and does not say how a
+   shortfall is shared among them. It is to be made once, for this rule and the CHAPS
+   rule, in the wrapper the two rules now share.
+
+The rule still has 158 claims, 115 for every case.

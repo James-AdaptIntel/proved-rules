@@ -139,3 +139,40 @@ checked by running the code before anything was changed, and each is an entry in
 
 The rule now has 52 claims (29 that hold in every case and 23 about a single case), 24
 worked examples and 35 planted mistakes.
+
+## A third review of the payment scam rules
+
+A third outside review, of whether the three payment scam rules are sound enough for firms
+to rely on, was passed on by James on 9 December 2026. It is kept as it was received in
+[`reviews/scam-rules-finance/review.md`](../../../reviews/scam-rules-finance/review.md) at
+the top of the repository. This project did not send for it, so there is no prompt and no
+cost to record, and which model wrote it is not recorded. Four of its findings are about
+this rule. Each was checked by running the rule or reading the scheme rules before
+anything was changed, and each is an entry in [`challenges.json`](../challenges.json)
+(26 to 29). The numbers in brackets are the review's own.
+
+1. **A notice to the receiving firm dated before the victim was paid (1.3).** Right. Run
+   with the reviewer's dates, the rule gave the receiving firm a day to pay on a notice
+   sent six days before the victim was paid. The rule now refuses a notice dated before
+   `paid_on` when both are given, citing rules 5.1 and 5.9(1). A notice on the day of the
+   payment is answered. Two refused cases and a test of the day before, the same day and
+   no payment date were added, and a new reading (9) sets out the rules and what is not
+   checked, among it rule 4.2's three business days for the receiving firm to respond.
+2. **The dates in the worked example of the receiving firm's five business days (1.3).** The
+   dates are possible, so they are kept, and the working now gives the order of events:
+   the victim paid on 10 April, before the assessment was finished, as rule 4.2 allows;
+   the assessment finished on Thursday 17 April; the notice sent on Tuesday 22 April, the
+   next business day after the Easter holidays, within rule 4.11(2)'s one business day.
+3. **Prove that stopping the clock and bank holidays never bring a day forward (2.1).**
+   Taken. Six claims are proved: another request never brings the time limit forward; and
+   another bank holiday never brings forward the 35th business day, the time limit, or the
+   receiving firm's fifth business day, each where the day is found with the holiday
+   listed. The checker built on the Lean-proven kernel agrees. Four planted mistakes aimed
+   at these claims are each refused. The tests that checked the two properties on made-up
+   claims still run.
+4. **The scheme's other time limits, and the CHAPS business days (3.1).** Agreed, and open.
+   Each is a new day for the rule to give, with its own reading, proofs and examples, and
+   the CHAPS days need the CHAPS definition read clause by clause.
+
+The rule now has 58 claims (35 that hold in every case and 23 about a single case), 24
+worked examples and 39 planted mistakes.

@@ -49,7 +49,7 @@ def Laws.every_month_of_an_earlier_year_is_counted_first(year, month, gap, later
         h)),
     a_later_year_starts_after_thirteen_months(year, gap, later_month))
 
-def Laws.thirteen_months_after_a_month_before_december(year, month):
+def Laws.thirteen_months_after_a_month_before_december(year, month, h):
   Equal.cong(Nat, Nat, x => Nat.add(12n, x), Nat.add(Nat.mul(year, 12n), 1n+month), 1n+Nat.add(Nat.mul(year, 12n), month),
     N.Nat.add_succ_r(Nat.mul(year, 12n), month))
 

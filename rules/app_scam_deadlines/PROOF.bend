@@ -684,6 +684,479 @@ def Laws.done_on_the_last_day_is_in_time(days, start):
 def Laws.nought_is_no_day_found():
   {==}
 
+# Stopping the clock and bank holidays never bring a day forward
+# ---------------------------------------------------------------
+
+# Two lists of days that count, compared place by place: the first is no longer than the
+# second, and wherever the second counts a day, the first counts it too.
+def within(ys: +List<Bool>, xs: +List<Bool>) -> Bool:
+  match ys:
+    case Nil{}:
+      True{}
+    case y <> ys2:
+      match xs:
+        case Nil{}:
+          False{}
+        case x <> xs2:
+          Bool.and(Bool.or(Bool.not(x), y), within(ys2, xs2))
+
+# Where the day that counts for the (1+k)th time is: its place counted from 1, or one past
+# the end of the list if there is none.
+def reach(flags: +List<Bool>, k: Nat) -> Nat:
+  match flags:
+    case Nil{}:
+      1n
+    case flag <> rest:
+      match flag:
+        case False{}:
+          1n+reach(rest, k)
+        case True{}:
+          match k:
+            case 0n:
+              1n
+            case 1n+j:
+              1n+reach(rest, j)
+
+# What reach says, from the number the model gives: 0n, none, is one past the end.
+def from_nth(found: Nat, length: Nat) -> Nat:
+  match found:
+    case 0n:
+      1n+length
+    case 1n+p:
+      1n+p
+
+law reach_is_at_least_one:
+  for +flags: +List<Bool>
+  for k: Nat
+  {Nat.is_le(1n, reach(flags, k)) == True{} : Bool}
+
+def reach_is_at_least_one(flags, k):
+  match flags:
+    case Nil{}:
+      {==}
+    case flag <> rest:
+      match flag:
+        case False{}:
+          N.Nat.zero_le(reach(rest, k))
+        case True{}:
+          match k:
+            case 0n:
+              {==}
+            case 1n+j:
+              N.Nat.zero_le(reach(rest, j))
+
+law reach_step:
+  for +flags: +List<Bool>
+  for +k: Nat
+  {Nat.is_le(reach(flags, k), reach(flags, 1n+k)) == True{} : Bool}
+
+def reach_step(flags, k):
+  match flags:
+    case Nil{}:
+      {==}
+    case flag <> rest:
+      match flag:
+        case False{}:
+          reach_step(rest, k)
+        case True{}:
+          match k:
+            case 0n:
+              N.Nat.zero_le(reach(rest, 0n))
+            case 1n+j:
+              reach_step(rest, j)
+
+# The heart: where the second list has fewer days that count, so the day found in the first
+# is no sooner than in the second.
+law reach_is_later_with_fewer_days:
+  for +ys: +List<Bool>
+  for +xs: +List<Bool>
+  for +k: Nat
+  for h: {within(ys, xs) == True{} : Bool}
+  {Nat.is_le(reach(ys, k), reach(xs, k)) == True{} : Bool}
+
+def reach_is_later_with_fewer_days(ys, xs, k, h):
+  match ys:
+    case Nil{}:
+      reach_is_at_least_one(xs, k)
+    case y <> ys2:
+      match y:
+        case False{}:
+          match xs:
+            case Nil{}:
+              Empty.absurd({Nat.is_le(reach(False{} <> ys2, k), 1n) == True{} : Bool}, N.Bool.false_is_not_true(h))
+            case x <> xs2:
+              match x:
+                case False{}:
+                  reach_is_later_with_fewer_days(ys2, xs2, k, h)
+                case True{}:
+                  Empty.absurd({Nat.is_le(reach(False{} <> ys2, k), reach(True{} <> xs2, k)) == True{} : Bool}, N.Bool.false_is_not_true(h))
+        case True{}:
+          match xs:
+            case Nil{}:
+              Empty.absurd({Nat.is_le(reach(True{} <> ys2, k), 1n) == True{} : Bool}, N.Bool.false_is_not_true(h))
+            case x <> xs2:
+              match x:
+                case False{}:
+                  match k:
+                    case 0n:
+                      N.Nat.zero_le(reach(xs2, 0n))
+                    case 1n+j:
+                      N.Nat.le_trans(reach(ys2, j), reach(xs2, j), reach(xs2, 1n+j), reach_is_later_with_fewer_days(ys2, xs2, j, h), reach_step(xs2, j))
+                case True{}:
+                  match k:
+                    case 0n:
+                      {==}
+                    case 1n+j:
+                      reach_is_later_with_fewer_days(ys2, xs2, j, h)
+
+# One more day found, one more day on.
+def one_more(found: Nat, length: Nat, r: Nat, e: {r == from_nth(found, length) : Nat}) -> {1n+r == from_nth(M.after(found), 1n+length) : Nat}:
+  match found:
+    case 0n:
+      Equal.cong(Nat, Nat, x => 1n+x, r, 1n+length, e)
+    case 1n+p:
+      Equal.cong(Nat, Nat, x => 1n+x, r, 1n+p, e)
+
+law reach_is_the_day_found:
+  for +flags: +List<Bool>
+  for +k: Nat
+  {reach(flags, k) == from_nth(M.nth(flags, 1n+k), Laws.length(flags)) : Nat}
+
+def reach_is_the_day_found(flags, k):
+  match flags:
+    case Nil{}:
+      {==}
+    case flag <> rest:
+      match flag:
+        case False{}:
+          one_more(M.nth(rest, 1n+k), Laws.length(rest), reach(rest, k), reach_is_the_day_found(rest, k))
+        case True{}:
+          match k:
+            case 0n:
+              {==}
+            case 1n+j:
+              one_more(M.nth(rest, 1n+j), Laws.length(rest), reach(rest, j), reach_is_the_day_found(rest, j))
+
+# The model's number, with the length of the list put in for it.
+law reach_is_the_day_found_in_so_many_days:
+  for +flags: +List<Bool>
+  for +k: Nat
+  for +days: Nat
+  for h: {Laws.length(flags) == days : Nat}
+  {reach(flags, k) == from_nth(M.nth(flags, 1n+k), days) : Nat}
+
+def reach_is_the_day_found_in_so_many_days(flags, k, days, h):
+  %h : {reach(flags, k) == from_nth(M.nth(flags, 1n+k), _) : Nat}
+  reach_is_the_day_found(flags, k)
+
+# The time limit is the lower of where the fifth counted day is and the 35th business day.
+law the_earlier_of_the_two_is_the_lower:
+  for +found: Nat
+  for +close: Nat
+  {M.either(found, close) == Nat.min(from_nth(found, close), close) : Nat}
+
+def the_earlier_of_the_two_is_the_lower(found, close):
+  match found:
+    case 0n:
+      Equal.sym(Nat, Nat.min(1n+close, close), close, N.Nat.min_when_ge(1n+close, close, N.Nat.le_succ(close, close, N.Nat.le_refl(close))))
+    case 1n+p:
+      {==}
+
+# The days the fifth counted day is looked for in.
+def window(+reported: M.Date, +holidays: +List<M.Date>, pauses: +List<M.Pause>) -> +List<Bool>:
+  M.flags(M.close_days(reported, holidays), reported, M.weekday(reported), holidays, pauses)
+
+law the_time_limit_is_the_lower_of_the_two:
+  for +reported: M.Date
+  for +holidays: +List<M.Date>
+  for +pauses: +List<M.Pause>
+  {M.limit_days(reported, holidays, pauses) == Nat.min(reach(window(reported, holidays, pauses), 4n), M.close_days(reported, holidays)) : Nat}
+
+def the_time_limit_is_the_lower_of_the_two(reported, holidays, pauses):
+  %Equal.sym(Nat, reach(window(reported, holidays, pauses), 4n), from_nth(M.nth(window(reported, holidays, pauses), 5n), M.close_days(reported, holidays)),
+      reach_is_the_day_found_in_so_many_days(window(reported, holidays, pauses), 4n, M.close_days(reported, holidays),
+        Laws.the_count_runs_over_as_many_days_as_asked(M.close_days(reported, holidays), reported, M.weekday(reported), holidays, pauses))) :
+    {M.limit_days(reported, holidays, pauses) == Nat.min(_, M.close_days(reported, holidays)) : Nat}
+  the_earlier_of_the_two_is_the_lower(M.nth(window(reported, holidays, pauses), 5n), M.close_days(reported, holidays))
+
+# The lower of two numbers is no higher when the second is no higher.
+law the_lower_is_no_higher_when_the_second_is_no_higher:
+  for +b: Nat
+  for +c: Nat
+  for +d: Nat
+  for h: {Nat.is_le(c, d) == True{} : Bool}
+  {Nat.is_le(Nat.min(b, c), Nat.min(b, d)) == True{} : Bool}
+
+def the_lower_is_no_higher_when_the_second_is_no_higher(b, c, d, h):
+  match b c d:
+    case 0n _ _:
+      {==}
+    case 1n+bp 0n _:
+      N.Nat.zero_le(Nat.min(1n+bp, d))
+    case 1n+bp 1n+cp 0n:
+      Empty.absurd({Nat.is_le(Nat.min(1n+bp, 1n+cp), 0n) == True{} : Bool}, N.Bool.false_is_not_true(h))
+    case 1n+bp 1n+cp 1n+dp:
+      the_lower_is_no_higher_when_the_second_is_no_higher(bp, cp, dp, h)
+
+# Whether a day counts, with more bank holidays or more requests
+# ---------------------------------------------------------------
+
+law a_listed_holiday_only_takes_a_counted_day_away_in_booleans:
+  for w: Bool
+  for s: Bool
+  for l: Bool
+  for t: Bool
+  {Bool.or(Bool.not(Bool.and(Bool.not(Bool.or(w, Bool.or(s, l))), Bool.not(t))), Bool.and(Bool.not(Bool.or(w, l)), Bool.not(t))) == True{} : Bool}
+
+def a_listed_holiday_only_takes_a_counted_day_away_in_booleans(w, s, l, t):
+  match w:
+    case True{}:
+      {==}
+    case False{}:
+      match s:
+        case True{}:
+          {==}
+        case False{}:
+          match l:
+            case True{}:
+              {==}
+            case False{}:
+              match t:
+                case True{}:
+                  {==}
+                case False{}:
+                  {==}
+
+law a_request_only_takes_a_counted_day_away_in_booleans:
+  for b: Bool
+  for s: Bool
+  for t: Bool
+  {Bool.or(Bool.not(Bool.and(b, Bool.not(Bool.or(s, t)))), Bool.and(b, Bool.not(t))) == True{} : Bool}
+
+def a_request_only_takes_a_counted_day_away_in_booleans(b, s, t):
+  match b:
+    case False{}:
+      {==}
+    case True{}:
+      match s:
+        case True{}:
+          {==}
+        case False{}:
+          match t:
+            case True{}:
+              {==}
+            case False{}:
+              {==}
+
+# A day that counts with another bank holiday listed counts without it.
+law a_day_that_counts_with_another_holiday_counts_without_it:
+  for +weekday: Nat
+  for +date: M.Date
+  for +holiday: M.Date
+  for +holidays: +List<M.Date>
+  for +pauses: +List<M.Pause>
+  {Bool.or(Bool.not(M.counts(weekday, date, holiday <> holidays, pauses)), M.counts(weekday, date, holidays, pauses)) == True{} : Bool}
+
+def a_day_that_counts_with_another_holiday_counts_without_it(weekday, date, holiday, holidays, pauses):
+  a_listed_holiday_only_takes_a_counted_day_away_in_booleans(M.weekend(weekday), M.same(date, holiday), M.listed(date, holidays), M.stopped(date, pauses))
+
+# ... and a day that counts with another request made counts without it.
+law a_day_that_counts_with_another_request_counts_without_it:
+  for +weekday: Nat
+  for +date: M.Date
+  for +holidays: +List<M.Date>
+  for +pause: M.Pause
+  for +pauses: +List<M.Pause>
+  {Bool.or(Bool.not(M.counts(weekday, date, holidays, pause <> pauses)), M.counts(weekday, date, holidays, pauses)) == True{} : Bool}
+
+def a_day_that_counts_with_another_request_counts_without_it(weekday, date, holidays, pause, pauses):
+  a_request_only_takes_a_counted_day_away_in_booleans(M.business(weekday, date, holidays), M.stopped_by(date, pause), M.stopped(date, pauses))
+
+# The days that count, day by day
+# ---------------------------------------------------------------
+
+law with_another_holiday_fewer_days_count:
+  for +n: Nat
+  for +m: Nat
+  for +date: M.Date
+  for +weekday: Nat
+  for +holiday: M.Date
+  for +holidays: +List<M.Date>
+  for +pauses: +List<M.Pause>
+  for h: {Nat.is_le(n, m) == True{} : Bool}
+  {within(M.flags(n, date, weekday, holidays, pauses), M.flags(m, date, weekday, holiday <> holidays, pauses)) == True{} : Bool}
+
+def with_another_holiday_fewer_days_count(n, m, date, weekday, holiday, holidays, pauses, h):
+  match n m:
+    case 0n _:
+      {==}
+    case 1n+np 0n:
+      Empty.absurd({False{} == True{} : Bool}, N.Bool.false_is_not_true(h))
+    case 1n+np 1n+mp:
+      N.Bool.and_true(Bool.or(Bool.not(M.counts(M.next(weekday), M.tomorrow(date), holiday <> holidays, pauses)), M.counts(M.next(weekday), M.tomorrow(date), holidays, pauses)),
+        within(M.flags(np, M.tomorrow(date), M.next(weekday), holidays, pauses), M.flags(mp, M.tomorrow(date), M.next(weekday), holiday <> holidays, pauses)),
+        a_day_that_counts_with_another_holiday_counts_without_it(M.next(weekday), M.tomorrow(date), holiday, holidays, pauses),
+        with_another_holiday_fewer_days_count(np, mp, M.tomorrow(date), M.next(weekday), holiday, holidays, pauses, h))
+
+law with_another_request_fewer_days_count:
+  for +n: Nat
+  for +date: M.Date
+  for +weekday: Nat
+  for +holidays: +List<M.Date>
+  for +pause: M.Pause
+  for +pauses: +List<M.Pause>
+  {within(M.flags(n, date, weekday, holidays, pauses), M.flags(n, date, weekday, holidays, pause <> pauses)) == True{} : Bool}
+
+def with_another_request_fewer_days_count(n, date, weekday, holidays, pause, pauses):
+  match n:
+    case 0n:
+      {==}
+    case 1n+np:
+      N.Bool.and_true(Bool.or(Bool.not(M.counts(M.next(weekday), M.tomorrow(date), holidays, pause <> pauses)), M.counts(M.next(weekday), M.tomorrow(date), holidays, pauses)),
+        within(M.flags(np, M.tomorrow(date), M.next(weekday), holidays, pauses), M.flags(np, M.tomorrow(date), M.next(weekday), holidays, pause <> pauses)),
+        a_day_that_counts_with_another_request_counts_without_it(M.next(weekday), M.tomorrow(date), holidays, pause, pauses),
+        with_another_request_fewer_days_count(np, M.tomorrow(date), M.next(weekday), holidays, pause, pauses))
+
+# Where a day is found, in the 366 days
+# ---------------------------------------------------------------
+
+def no_number_is_below_itself(n: Nat, h: {Nat.is_le(1n+n, n) == True{} : Bool}) -> Empty:
+  match n:
+    case 0n:
+      N.Bool.false_is_not_true(h)
+    case 1n+r:
+      no_number_is_below_itself(r, h)
+
+# If the day found with more bank holidays listed is found, within a list of so many days,
+# the day found without them is found too, and no later. In numbers: a is where the day is
+# found with fewer, b with more.
+law the_day_found_with_fewer_is_found:
+  for +a: Nat
+  for +b: Nat
+  for +days: Nat
+  for h1: {Nat.is_le(from_nth(a, days), from_nth(b, days)) == True{} : Bool}
+  for h2: {Nat.is_le(b, days) == True{} : Bool}
+  for h3: {M.found(b) == True{} : Bool}
+  {M.found(a) == True{} : Bool}
+
+def the_day_found_with_fewer_is_found(a, b, days, h1, h2, h3):
+  match a:
+    case 0n:
+      match b:
+        case 0n:
+          Empty.absurd({M.found(0n) == True{} : Bool}, N.Bool.false_is_not_true(h3))
+        case 1n+q:
+          Empty.absurd({M.found(0n) == True{} : Bool}, no_number_is_below_itself(q, N.Nat.le_trans(1n+q, days, q, h2, h1)))
+    case 1n+p:
+      {==}
+
+law the_day_found_with_fewer_is_no_later:
+  for +a: Nat
+  for +b: Nat
+  for +days: Nat
+  for h1: {Nat.is_le(from_nth(a, days), from_nth(b, days)) == True{} : Bool}
+  for h2: {Nat.is_le(b, days) == True{} : Bool}
+  for h3: {M.found(b) == True{} : Bool}
+  {Nat.is_le(a, b) == True{} : Bool}
+
+def the_day_found_with_fewer_is_no_later(a, b, days, h1, h2, h3):
+  match a:
+    case 0n:
+      match b:
+        case 0n:
+          Empty.absurd({Nat.is_le(0n, 0n) == True{} : Bool}, N.Bool.false_is_not_true(h3))
+        case 1n+q:
+          Empty.absurd({Nat.is_le(0n, 1n+q) == True{} : Bool}, no_number_is_below_itself(q, N.Nat.le_trans(1n+q, days, q, h2, h1)))
+    case 1n+p:
+      match b:
+        case 0n:
+          Empty.absurd({Nat.is_le(1n+p, 0n) == True{} : Bool}, N.Bool.false_is_not_true(h3))
+        case 1n+q:
+          h1
+
+# The days the 35th business day, or the receiving firm's fifth, is looked for in: with one
+# more bank holiday listed, the first list is within the second.
+law the_day_found_with_another_holiday_is_no_sooner:
+  for +days: Nat
+  for +date: M.Date
+  for +weekday: Nat
+  for +holiday: M.Date
+  for +holidays: +List<M.Date>
+  for +k: Nat
+  {Nat.is_le(from_nth(M.nth(M.flags(days, date, weekday, holidays, []), 1n+k), days), from_nth(M.nth(M.flags(days, date, weekday, holiday <> holidays, []), 1n+k), days)) == True{} : Bool}
+
+def the_day_found_with_another_holiday_is_no_sooner(days, date, weekday, holiday, holidays, k):
+  %reach_is_the_day_found_in_so_many_days(M.flags(days, date, weekday, holidays, []), k, days, Laws.the_count_runs_over_as_many_days_as_asked(days, date, weekday, holidays, [])) :
+    {Nat.is_le(_, from_nth(M.nth(M.flags(days, date, weekday, holiday <> holidays, []), 1n+k), days)) == True{} : Bool}
+  %reach_is_the_day_found_in_so_many_days(M.flags(days, date, weekday, holiday <> holidays, []), k, days, Laws.the_count_runs_over_as_many_days_as_asked(days, date, weekday, holiday <> holidays, [])) :
+    {Nat.is_le(reach(M.flags(days, date, weekday, holidays, []), k), _) == True{} : Bool}
+  reach_is_later_with_fewer_days(M.flags(days, date, weekday, holidays, []), M.flags(days, date, weekday, holiday <> holidays, []), k,
+    with_another_holiday_fewer_days_count(days, days, date, weekday, holiday, holidays, [], N.Nat.le_refl(days)))
+
+law the_day_found_is_within_the_days_looked_at:
+  for +days: Nat
+  for +date: M.Date
+  for +weekday: Nat
+  for +holidays: +List<M.Date>
+  for +k: Nat
+  {Nat.is_le(M.nth(M.flags(days, date, weekday, holidays, []), 1n+k), days) == True{} : Bool}
+
+def the_day_found_is_within_the_days_looked_at(days, date, weekday, holidays, k):
+  %Laws.the_count_runs_over_as_many_days_as_asked(days, date, weekday, holidays, []) :
+    {Nat.is_le(M.nth(M.flags(days, date, weekday, holidays, []), 1n+k), _) == True{} : Bool}
+  Laws.no_day_is_found_past_the_days_looked_at(M.flags(days, date, weekday, holidays, []), 1n+k)
+
+# The claims
+# ---------------------------------------------------------------
+
+def Laws.another_request_never_brings_the_time_limit_forward(reported, holidays, pause, pauses):
+  %Equal.sym(Nat, M.limit_days(reported, holidays, pause <> pauses), Nat.min(reach(window(reported, holidays, pause <> pauses), 4n), M.close_days(reported, holidays)),
+      the_time_limit_is_the_lower_of_the_two(reported, holidays, pause <> pauses)) :
+    {Nat.is_le(M.limit_days(reported, holidays, pauses), _) == True{} : Bool}
+  %Equal.sym(Nat, M.limit_days(reported, holidays, pauses), Nat.min(reach(window(reported, holidays, pauses), 4n), M.close_days(reported, holidays)),
+      the_time_limit_is_the_lower_of_the_two(reported, holidays, pauses)) :
+    {Nat.is_le(_, Nat.min(reach(window(reported, holidays, pause <> pauses), 4n), M.close_days(reported, holidays))) == True{} : Bool}
+  N.Nat.min_le_mono(reach(window(reported, holidays, pauses), 4n), reach(window(reported, holidays, pause <> pauses), 4n), M.close_days(reported, holidays),
+    reach_is_later_with_fewer_days(window(reported, holidays, pauses), window(reported, holidays, pause <> pauses), 4n,
+      with_another_request_fewer_days_count(M.close_days(reported, holidays), reported, M.weekday(reported), holidays, pause, pauses)))
+
+def Laws.another_bank_holiday_never_brings_the_35th_business_day_forward_is_found_without_it(reported, holidays, holiday, h):
+  the_day_found_with_fewer_is_found(M.close_days(reported, holidays), M.close_days(reported, holiday <> holidays), 366n,
+    the_day_found_with_another_holiday_is_no_sooner(366n, reported, M.weekday(reported), holiday, holidays, 34n),
+    the_day_found_is_within_the_days_looked_at(366n, reported, M.weekday(reported), holiday <> holidays, 34n), h)
+
+def Laws.another_bank_holiday_never_brings_the_35th_business_day_forward(reported, holidays, holiday, h):
+  the_day_found_with_fewer_is_no_later(M.close_days(reported, holidays), M.close_days(reported, holiday <> holidays), 366n,
+    the_day_found_with_another_holiday_is_no_sooner(366n, reported, M.weekday(reported), holiday, holidays, 34n),
+    the_day_found_is_within_the_days_looked_at(366n, reported, M.weekday(reported), holiday <> holidays, 34n), h)
+
+def Laws.another_bank_holiday_never_brings_the_contributions_day_forward_is_found_without_it(notified, holidays, holiday, h):
+  the_day_found_with_fewer_is_found(M.contribution_days(notified, holidays), M.contribution_days(notified, holiday <> holidays), 366n,
+    the_day_found_with_another_holiday_is_no_sooner(366n, notified, M.weekday(notified), holiday, holidays, 4n),
+    the_day_found_is_within_the_days_looked_at(366n, notified, M.weekday(notified), holiday <> holidays, 4n), h)
+
+def Laws.another_bank_holiday_never_brings_the_contributions_day_forward(notified, holidays, holiday, h):
+  the_day_found_with_fewer_is_no_later(M.contribution_days(notified, holidays), M.contribution_days(notified, holiday <> holidays), 366n,
+    the_day_found_with_another_holiday_is_no_sooner(366n, notified, M.weekday(notified), holiday, holidays, 4n),
+    the_day_found_is_within_the_days_looked_at(366n, notified, M.weekday(notified), holiday <> holidays, 4n), h)
+
+def Laws.another_bank_holiday_never_brings_the_time_limit_forward(reported, holidays, holiday, pauses, h):
+  %Equal.sym(Nat, M.limit_days(reported, holiday <> holidays, pauses), Nat.min(reach(window(reported, holiday <> holidays, pauses), 4n), M.close_days(reported, holiday <> holidays)),
+      the_time_limit_is_the_lower_of_the_two(reported, holiday <> holidays, pauses)) :
+    {Nat.is_le(M.limit_days(reported, holidays, pauses), _) == True{} : Bool}
+  %Equal.sym(Nat, M.limit_days(reported, holidays, pauses), Nat.min(reach(window(reported, holidays, pauses), 4n), M.close_days(reported, holidays)),
+      the_time_limit_is_the_lower_of_the_two(reported, holidays, pauses)) :
+    {Nat.is_le(_, Nat.min(reach(window(reported, holiday <> holidays, pauses), 4n), M.close_days(reported, holiday <> holidays))) == True{} : Bool}
+  N.Nat.le_trans(Nat.min(reach(window(reported, holidays, pauses), 4n), M.close_days(reported, holidays)),
+    Nat.min(reach(window(reported, holiday <> holidays, pauses), 4n), M.close_days(reported, holidays)),
+    Nat.min(reach(window(reported, holiday <> holidays, pauses), 4n), M.close_days(reported, holiday <> holidays)),
+    N.Nat.min_le_mono(reach(window(reported, holidays, pauses), 4n), reach(window(reported, holiday <> holidays, pauses), 4n), M.close_days(reported, holidays),
+      reach_is_later_with_fewer_days(window(reported, holidays, pauses), window(reported, holiday <> holidays, pauses), 4n,
+        with_another_holiday_fewer_days_count(M.close_days(reported, holidays), M.close_days(reported, holiday <> holidays), reported, M.weekday(reported), holiday, holidays, pauses,
+          Laws.another_bank_holiday_never_brings_the_35th_business_day_forward(reported, holidays, holiday, h)))),
+    the_lower_is_no_higher_when_the_second_is_no_higher(reach(window(reported, holiday <> holidays, pauses), 4n), M.close_days(reported, holidays), M.close_days(reported, holiday <> holidays),
+      Laws.another_bank_holiday_never_brings_the_35th_business_day_forward(reported, holidays, holiday, h)))
+
 # Worked cases
 # ------------
 

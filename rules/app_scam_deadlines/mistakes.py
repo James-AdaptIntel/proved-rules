@@ -222,4 +222,29 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "True{}",
         "nought_is_no_day_found",
     ),
+    # Stopping the clock and bank holidays never bring a day forward
+    (
+        "two requests open at once cancelling each other",
+        "    case pause <> rest:\n      Bool.or(stopped_by(date, pause), stopped(date, rest))",
+        "    case +pause <> +rest:\n      Bool.and(Bool.or(stopped_by(date, pause), stopped(date, rest)), Bool.not(Bool.and(stopped_by(date, pause), stopped(date, rest))))",
+        "another_request_never_brings_the_time_limit_forward",
+    ),
+    (
+        "only the first bank holiday of the list looked at",
+        "Bool.or(same(date, holiday), listed(date, rest))",
+        "same(date, holiday)",
+        "another_bank_holiday_never_brings_the_35th_business_day_forward",
+    ),
+    (
+        "a time limit of one day when no fifth counted day comes",
+        "    case 0n:\n      close\n",
+        "    case 0n:\n      1n\n",
+        "another_bank_holiday_never_brings_the_time_limit_forward",
+    ),
+    (
+        "only the first bank holiday of the list looked at for the receiving firm",
+        "def contribution_days(+notified: Date, holidays: +List<Date>) -> Nat:\n  nth(flags(366n, notified, weekday(notified), holidays, []), 5n)",
+        "def first_only(holidays: +List<Date>) -> +List<Date>:\n  match holidays:\n    case Nil{}:\n      []\n    case holiday <> +rest:\n      [holiday]\n\ndef contribution_days(+notified: Date, holidays: +List<Date>) -> Nat:\n  nth(flags(366n, notified, weekday(notified), first_only(holidays), []), 5n)",
+        "another_bank_holiday_never_brings_the_contributions_day_forward",
+    ),
 ]

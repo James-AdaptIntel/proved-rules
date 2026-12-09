@@ -41,7 +41,7 @@ a set of regulations.
 | [Education](#education) | 0 | 2 |
 | [Pay and work](#pay-and-work) | 0 | 5 |
 | [Councils](#councils) | 0 | 2 |
-| [Money and consumer rights](#money-and-consumer-rights) | 1 | 4 |
+| [Money and consumer rights](#money-and-consumer-rights) | 3 | 4 |
 | [Buying for the public](#buying-for-the-public) | 0 | 1 |
 | [Travel and trade](#travel-and-trade) | 0 | 3 |
 | [Copyright](#copyright) | 1 | 0 |

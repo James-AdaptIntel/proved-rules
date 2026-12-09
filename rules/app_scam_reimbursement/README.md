@@ -223,7 +223,7 @@ right.
 | On any first claim, what the victim is paid and the excess taken add up to the reimbursable payments, or to the maximum if that is lower. That sum is what a claim uses of the maximum. | rule 4.15 |
 | A linked claim is paid its reimbursable payments, up to what is left of the maximum: the maximum less what the earlier claims required and the excess taken on them. | rule 4.4: "the maximum level of reimbursement will also apply across all linked claims" |
 | No excess is allowed on a linked claim and none is taken, whatever was entered and whoever the victim is. Any excess entered is shown as not allowed, with a warning; with none entered, or on a claim that is not linked, there is no such warning. | rule 4.4: "must not involve any additional or new excess being applied to the Victim" |
-| If the earlier claims were within the maximum, then with this claim they still are. Exactly: what the claims have used, this one included, is what the earlier ones used and this claim's reimbursable payments, up to the one maximum. So linked claims are paid as one claim holding all their payments would be. | rule 4.15(ii) |
+| If the earlier claims were within the maximum, then with this claim they still are. Exactly: what the claims have used, this one included, is what the earlier ones used and this claim's reimbursable payments, up to the one maximum. So across linked claims the one maximum is used as one claim holding all their reimbursable payments would use it, and the victim is paid that much less the one excess taken on the first claim. That is not always what one claim holding all the payments would be paid: see [Linked claims and one claim](#linked-claims-and-one-claim). | rule 4.15(ii) |
 | **However many claims are linked**, one after another, each working from the figures left by those before it: what the victim is paid across them, with the excess, never passes the one maximum. And from any first claim on: the only excess across them is the one taken on the first claim, and with it the payments stay within the maximum. | rules 4.4 and 4.15 |
 | Every penny of a linked claim's reimbursable payments is paid to the victim or is above what is left of the maximum. | |
 | On a linked claim the receiving firms share what the victim is paid on it, with nothing deducted for an excess. The sending firm still bears at least half, and what the firms owe and what it bears add up to the payment. | rule 5.5; see the readings |
@@ -317,16 +317,42 @@ is exact for these claims), and real dates:
 9. **Odd pennies.** Half of £100.01 is not a whole number of pence, and three firms'
    proportions of £500 can come to £166.665 each. Neither text says what happens to the
    fraction. See the readings.
-10. **Linked claims come to what one claim would have.** Because a claim's payment and
-    its excess together are its reimbursable payments up to the maximum, carrying those
-    two figures forward is enough: any number of linked claims are paid, across them, what
-    a single claim holding all their payments would be paid. That is proved for any
-    number of claims.
+10. **Linked claims share one maximum and one excess, and are not always paid as one
+    claim would be.** Because a claim's payment and its excess together are its
+    reimbursable payments up to the maximum, carrying those two figures forward is enough:
+    across any number of linked claims, what the victim is paid and the one excess taken
+    on the first claim come to the claims' reimbursable payments together, up to the one
+    maximum. That is proved for any number of claims. It is not the same as being paid
+    what one claim holding all the payments would be paid. Each linked claim is its own
+    claim for the time limit, the caution exception, the excess and the deduction from
+    the receiving firms' shares, so the two can differ. See
+    [Linked claims and one claim](#linked-claims-and-one-claim), below.
 11. **Halves of recovered money do not always fit.** A sending firm that took less than
     the full excess bore more than the receiving firm did. On £1,000 with no excess it
     bore £550 and the receiving firm £450. If £950 comes back, half each would be £475,
     which is more than the receiving firm paid. The texts cap each firm at what it paid;
     where the other firm's share then goes is a reading, below.
+
+### Linked claims and one claim
+
+Linked claims are paid between them what one claim holding all their payments would be
+paid when two things hold: the first claim took the whole excess that one claim would
+take, and each payment is reimbursable on its own claim exactly when it would be on one
+claim. Where either fails they can differ, as in each row below. Every row is the rule's
+own answer, and [`test_model.py`](test_model.py) checks each figure. Each difference comes
+from one of the [readings](#readings-taken-and-the-other-readings), named in the last
+column; on the other reading, that difference would close. With the £85,000 maximum and
+the £100 maximum excess:
+
+| Payments | As one claim | As a first claim, then a linked claim | Why |
+|---|---|---|---|
+| £40, then £1,000 found later; the firm chooses the £100 excess | £940 paid; the receiving firm owes £470 | £0, then £1,000: £1,000 paid. The receiving firm owes nothing, then £500 | The first claim takes its £40 as the excess, and a linked claim takes none (*a linked claim takes no excess at all*) |
+| £500 refused as a private civil dispute, then £1,000; the firm chooses the £100 excess | £900 paid; the receiving firm owes £450 | £0, then £1,000. The receiving firm owes nothing, then £500 | No excess was taken on the first claim, and still a linked claim takes none (the same reading) |
+| £60, then £1,000; no excess | £1,060 paid; the receiving firm owes £480 | £60, then £1,000. The receiving firm owes nothing, then £500 | Rule 5.6 deducts the maximum excess from what is shared on the first claim, where £60 leaves nothing to share (*nothing is deducted on a linked claim*) |
+| £1,000 where gross negligence is shown and the victim was not vulnerable; then £1,000 made while vulnerable, with a material impact on their ability to protect themselves | £2,000 paid: the caution exception is lifted from the whole claim (rule 3.6) | £0, then £1,000 | *Each linked claim is its own claim for the time limit and the caution exception* |
+| £1,000 with the £100 excess; then £1,000 made while vulnerable, which affected the victim's ability to protect themselves | £2,000 paid: no excess may be taken (rule 4.15(iii)) | £900, then £1,000: £1,900 | The excess taken on the first claim stays taken (*vulnerability on a linked claim does not give back an earlier excess*) |
+| £50,000 with the £100 excess; then £40,000 made while vulnerable, which affected the victim's ability to protect themselves | £85,000 paid, the maximum | £49,900, then £35,000: £84,900 | The same: the earlier excess still counts against the one maximum |
+| £1,000 on 10 January 2025, reported on 1 March 2026; then £500 on 20 December 2025, found and linked on 5 March 2026 | £1,500 paid: the final payment was within the 13 months | £0, reported late; then £500 | Each linked claim has its own final payment (*each linked claim is its own claim for the time limit and the caution exception*) |
 
 ## Readings taken, and the other readings
 
@@ -413,21 +439,36 @@ is exact for these claims), and real dates:
   you give what the firm actually paid, the answer shows how far it is over or short. A
   firm that paid more made a voluntary reimbursement, which is allowed and is not shared
   (rule 5.2: "any Voluntary reimbursement"). A firm that paid less is shown as short; the
-  contributions it could then claim under paragraph 5.12 are not worked out.
+  contributions it could then claim under paragraph 5.12 are not worked out. Nor is that
+  taken into account when what the firm claimed from each receiving firm is set beside
+  the rules: the comparison is with the contribution on full payment, so a firm that paid
+  the victim £900 of a required £1,000 and claimed £500 is shown as claiming the right
+  sum. It is not: rule 5.1 makes the contribution payable only once the victim has been
+  paid what the rules require, and paragraph 5.12 would cap the claim at £450. Where
+  `paid_to_victim` shows less, read `claimed_from_receiving_firms` with that in mind.
+  Working out the paragraph 5.12 figure is
+  [challenge 62](challenges.json), still open: with several receiving firms it needs a
+  reading of its own, since paragraph 5.12 takes what was paid that is "attributable to"
+  each firm's payments and does not say how a shortfall is shared among them.
 - **A claim with nothing reimbursable** draws no contribution, takes no excess and counts
   nothing as above the maximum. Anything the sending firm pays on it is voluntary, which
   rule 3.9 puts "outside of the scope of the FPS reimbursement requirement".
 - **A linked claim takes no excess at all.** Rule 4.4 says it "must not involve any
   additional or new excess being applied to the Victim". That is taken word for word, even
   where the first claim was smaller than the excess, so that less than the full excess was
-  taken on it. Another reading would let the firm take the unused part of its one excess
-  from the linked claim.
+  taken on it, and where nothing on the first claim was reimbursable, so that no excess
+  was taken on it at all. A £1,000 claim linked to a first claim whose only payment was
+  refused is paid £1,000, and its receiving firm owes £500; the same claim, not linked,
+  would be paid £900 with the £100 excess, and the firm would owe £450. Another reading
+  would let the firm take the unused part of its one excess from the linked claim, or all
+  of it where none was taken before. Whether claims are linked at all is for you to say:
+  give no earlier claims and the rule works the claim as a first claim.
 - **What earlier claims used of the maximum is what they required the victim to be paid,
   and the excess taken on them.** Rule 4.15 takes the excess off after the maximum, so a
   first claim of £85,000 with a £100 excess has used the whole maximum though only £84,900
   was paid. Another reading would count only what was paid, and leave £100 of the maximum
-  for a linked claim. With the reading taken, linked claims are paid what one claim
-  holding all their payments would be paid.
+  for a linked claim. With the reading taken, linked claims use the one maximum as one
+  claim holding all their reimbursable payments would use it.
 - **Nothing is deducted from the receiving firms' shares on a linked claim.** Rule 5.6
   reduces what is shared by the maximum excess, and its words do not except linked claims.
   The regulator's clarification on vulnerable consumers ties that deduction to the
@@ -440,6 +481,16 @@ is exact for these claims), and real dates:
   payment, and vulnerability at one of its payments lifts the exception for its payments.
   Rule 4.4 calls it "a new claim". Another reading would take the linked claims as one
   for these purposes too.
+- **Vulnerability on a linked claim does not give back an excess taken on an earlier
+  one.** Rule 4.15(iii) bars the excess where the victim was vulnerable at one of the
+  payments "within the FPS APP scam claim" and that affected their ability to protect
+  themselves. Each claim is assessed on its own payments. So vulnerability at a payment
+  of a linked claim bars an excess on that claim, which takes none anyway, and the excess
+  taken on the first claim stays taken and still counts against the one maximum: £50,000
+  with the £100 excess and then a linked claim of £40,000 made while vulnerable come to
+  £84,900, where one claim would pay £85,000. Another reading would let vulnerability on
+  any linked claim bar the excess across them all, so that the earlier excess is paid
+  back. The rules say nothing about paying back an excess already taken.
 - **The earlier figures are what the rules required.** Rule 4.15(ii) says "Any
   reimbursement to the Victim over the maximum level of reimbursement will be treated as
   a Voluntary reimbursement", so a firm that chose to pay more on an earlier claim has not
@@ -460,7 +511,15 @@ is exact for these claims), and real dates:
   sending firm £500.
 - **The receiving firm's limit is what it actually contributed**, after the deduction of
   rule 5.6. SR1 paragraph 5.17 says "not including any amount deducted under paragraph
-  5.15".
+  5.15". Rule 6.3 itself names, for both firms, the contribution "calculated under clause
+  5.5", and does not mention rule 5.6, which replaces that figure when the sending firm
+  takes less than the full excess. The Bank of England's CHAPS rules, at the same place
+  in their own clause 6.3, name clause 5.6 as well. Read word for word, rule 6.3 would
+  give the receiving firm back its share of half of what the victim was paid (rule 5.5).
+  Wherever rule 5.6 applies that is more than the firm contributed: on £1,000 with no
+  excess, £500 where it paid £450. Rule 6.3's own last words forbid that: "No party
+  should receive back more funds than they paid out". So the figure is the one after rule
+  5.6, as SR1 and the CHAPS wording give it.
 - **The odd penny of recovered money goes to the sending firm.** The receiving firm's half
   drops the fraction, as its contribution does.
 - **Money the sending firm itself recovers is shared in the same way.** The rules speak
@@ -724,6 +783,6 @@ linked claims worked through one after another, and checks the refusals.
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 54 challenges: 50 changed, 4 held. To make one, see
+what came of it: 62 challenges: 55 changed, 6 held, 1 open. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.
