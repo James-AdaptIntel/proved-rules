@@ -41,6 +41,12 @@ already exist. The first version is therefore published by hand.
    - repository: `uk-proved-rules`;
    - workflow filename: `publish.yml`;
    - environment: `npm`.
+
+   Under allowed actions, tick "Allow npm publish": the workflow runs `npm publish`, and
+   without it npm lets the workflow only stage a version. npm then marks the trusted
+   publisher as pending until the workflow has published a version, and gives two days to
+   do it. The tag in step 6 publishes nothing, so release the next version within those two
+   days.
 5. Under Publishing access on the same page, require two-factor authentication and
    disallow tokens. From then on only the workflow can publish. Run `npm logout` on the
    computer you published from.
