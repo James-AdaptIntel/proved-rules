@@ -28,22 +28,59 @@ review cost $0.33.
 
 Every finding was checked by reading the code or by running it before anything was changed.
 There were 21. Fourteen led to a change, three were taken in part, three were not taken, and
-one was a note that needed nothing.
+one was a note that needed nothing. A second, confirming pass is recorded at the end.
 
 ### The failed run that was put to the reviewer
 
 When the three payment scam rules were pushed on 9 December 2026, GitHub's first run of the
 check failed on one line. Of the 20 mistakes planted in the CHAPS rule, one was reported as
 "proofs PASSED", so 19 of 20 were caught. A second run of the same commit, with nothing
-changed, passed every step. On the machine the rules were written on, that mistake is
-refused every time it is tried. Both machines ran bend 2.0.40.
+changed, passed every step. So the check gave two results on the same code.
 
-The cause is not known. As the check stood, it printed "proofs PASSED" for any run of the
-proofs that did not end as a refusal, whether the proofs had passed or the run had broken,
-and it kept none of the tool's output. The planted-mistakes checks now print PASSED only for
-a run that finished cleanly and said that every proof checks. Any other run is reported as
-neither refused nor passed, with its exit code and the first lines of what the tool said, and
-still fails the check. If it happens again there will be something to read.
+As the check stood, it printed "proofs PASSED" for any run of the proofs that did not end as
+a refusal, whether the proofs had passed or the run had broken, and it kept none of the
+tool's output. When the reviewer was asked, the cause was not known. It was found
+afterwards, by running the proofs on that one planted mistake 96 times under heavy load on
+the machine the rules were written on. Three runs ended neither as a refusal nor as a pass:
+bend stopped with "Maximum call stack size exceeded" and gave no verdict.
+
+**The cause was the planted mistake itself.** It put the number `10000n` (a deduction of
+100 pounds, in pence) into the model. bend writes a number out one step at a time, and a
+number that size takes it to the edge of its call stack. Whether it goes over depends on
+how busy the machine is. With the same mistake planted with other numbers:
+
+| Number planted | What bend did |
+|---|---|
+| `100n` | Refused the proofs, every time (96 of 96 runs under the same load) |
+| `10000n` | Refused the proofs on most runs; on 3 of 96 under load, an overflow and no verdict |
+| `20000n` and `40000n` | An overflow and no verdict, every time |
+
+So no proof ever passed that should have failed. On the runs that broke, bend exited with an
+error and without its all-clear line, and the check failed, which is the safe direction.
+What was wrong was the check's wording, which called a run that broke "PASSED", and a
+planted mistake that asked more of the tool than it could reliably do. GitHub's own failed
+run kept no output, so that it broke in the same way is an inference: the same planted
+mistake, the same versions of bend and of its runtime, and a busy machine.
+
+What was changed:
+
+- The planted-mistakes checks print PASSED only for a run that finished cleanly and said
+  that every proof checks. Any other run is reported as neither refused nor passed, with its
+  exit code and the first lines of what the tool said, and still fails the check.
+- The two planted mistakes that used `10000n` (one in the CHAPS rule, one in the Faster
+  Payments rule) now plant `100n`. Each is still refused, at the claim it names, and still
+  changes a worked example.
+- A test refuses any planted number of 3,000 or more, in every rule. The largest number
+  written in any model, claim or proof is 5000, in one claim of the CHAPS rule; the next
+  largest are years. The proofs as they stand were run 64 times under the same load and
+  checked every time.
+
+**Is each planted mistake refused at the claim it names?** bend stops at the first proof
+that fails and names it. For the 119 planted mistakes of the three payment rules we
+recorded where that was: for 63 it is the claim the mistake names; for 56 another claim or
+a helper proof fails first, so the run does not show whether the named claim would fail
+too. Each rule's page already says that the naming is a person's reading, checked only to
+the extent that the claim exists. The mistake in the failed run is one of the 63.
 
 ### What was done with each finding
 
@@ -88,10 +125,10 @@ still fails the check. If it happens again there will be something to read.
    writes nothing under `~/.bend` (only the kernel for the second check lives there), and
    the runtime keeps four cached copies of the tool's own source in the home folder, written
    on first use and only read after that. Not changed: how many run at once, and whether
-   each gets a home folder of its own. The cause is not known and either change would be a
-   guess. What the check now prints tells the three apart: PASSED would mean bend gave a
-   different answer; an exit code of -9 or 137 a run that was killed; -11, 139, -6 or 134 a
-   crash; and an exit code of 1 with an error from the runtime, trouble with a file.
+   each gets a home folder of its own. The cause, found afterwards, was none of the
+   reviewer's three in full, and nearest its first: the tool overflowed its call stack on
+   one planted mistake when the machine was busy (see above). The planted mistake was
+   changed and the number run at once was left alone.
 8. **No step of `check.py` had a time limit.** Right. A step that runs longer than 15 minutes
    is now stopped and reported as failed, by name. The output is also written line by line,
    so the log of a run that is stopped shows which step it was on. In the failed run every

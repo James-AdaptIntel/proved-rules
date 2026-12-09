@@ -169,6 +169,12 @@ swapped, a clause dropped. It applies each to a copy of your rule. Every one mus
 refused by `bend PROOF.bend` **and** must change at least one worked example. If a planted
 mistake gets through, you are missing a claim or an example. Add it.
 
+Keep the numbers you plant small. bend writes a number out one step at a time, and a planted
+`10000n` once took it to the edge of its call stack: refused on most runs, and on a few an
+overflow with no verdict. The library's tests refuse a planted number of 3,000 or more. A
+run of the proofs that ends neither as a refusal nor as a pass is reported with what the
+tool said, and fails the check.
+
 Ten is a reasonable floor. Plant the mistakes a tired person would make.
 
 ### 8. Have a second model challenge it

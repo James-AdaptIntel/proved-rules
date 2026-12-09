@@ -6,6 +6,7 @@ None of these needs bend or node: the steps that call them are replaced by small
 import hashlib
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 import time
@@ -371,6 +372,18 @@ def test_mutation_check_refuses_to_pass_with_nothing_planted(rule, monkeypatch):
     module = load_mutation_check(rule)
     monkeypatch.setattr(module, "MUTANTS", [])
     assert module.main() == 1
+
+
+@pytest.mark.parametrize("rule", RULE_NAMES)
+def test_no_planted_mistake_holds_a_large_number(rule):
+    # bend writes a number out one step at a time. A planted mistake that put 10000n into a
+    # model took it to the edge of its call stack: refused on most runs, and on a few an
+    # overflow with no verdict. Numbers in what is planted are kept well below that: a year
+    # is allowed, a sum in pence of 3000 or more is not.
+    for mutant in load_mutation_check(rule).MUTANTS:
+        name, planted = mutant[0], mutant[2]
+        numbers = [int(digits) for digits in re.findall(r"(\d+)n\b", planted)]
+        assert all(number < 3000 for number in numbers), name
 
 
 @pytest.mark.parametrize("rule", RULE_NAMES)

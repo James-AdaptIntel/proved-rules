@@ -123,7 +123,7 @@ MUTANTS: list[tuple[str, str, str, str]] = [
     (
         "a deduction made from what the firms share on a linked claim",
         "F.owed(True{}, F.maximum_left(maximum, paid_before, excess_before), 0n, sent(reported, payments))",
-        "F.owed(False{}, F.maximum_left(maximum, paid_before, excess_before), 10000n, sent(reported, payments))",
+        "F.owed(False{}, F.maximum_left(maximum, paid_before, excess_before), 100n, sent(reported, payments))",
         "on_a_linked_claim_the_firms_share_what_is_paid",
     ),
     (

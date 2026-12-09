@@ -356,9 +356,9 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "a_linked_claim_is_paid_up_to_what_is_left_of_the_maximum_with_no_new_excess",
     ),
     (
-        "the excess entered on a linked claim allowed up to 100 pounds",
+        "the excess entered on a linked claim allowed up to 1 pound",
         "excess_allowed(True{}, 0n, chosen)",
-        "excess_allowed(False{}, 10000n, chosen)",
+        "excess_allowed(False{}, 100n, chosen)",
         "no_excess_is_allowed_on_a_linked_claim",
     ),
     (
