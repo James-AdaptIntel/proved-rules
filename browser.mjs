@@ -34,6 +34,7 @@ import { RuleInputError, answerFrom, dayOf, statusSentence } from './lib/envelop
 const LOADS = {
   app_scam_deadlines: () => import('./rules/app_scam_deadlines/run_model.mjs').then(module => module.run),
   app_scam_reimbursement: () => import('./rules/app_scam_reimbursement/run_model.mjs').then(module => module.run),
+  app_scam_scope: () => import('./rules/app_scam_scope/run_model.mjs').then(module => module.run),
   carers_allowance_earnings: () => import('./rules/carers_allowance_earnings/run_model.mjs').then(module => module.run),
   cdpa_duration: () => import('./rules/cdpa_duration/run_model.mjs').then(module => module.run),
   chaps_scam_reimbursement: () => import('./rules/chaps_scam_reimbursement/run_model.mjs').then(module => module.run),
@@ -798,6 +799,387 @@ const RULES = {
       }
     },
     "module_sha256": "375e24aa9d98df681c02f9744cfbf8b7cd9e6535f01f2c3b7c57c2375a2f5188"
+  },
+  app_scam_scope: {
+    "name": "app_scam_scope",
+    "title": "Is a push payment scam claim covered at all? (Faster Payments)",
+    "question": "For an authorised push payment scam claim over Faster Payments: is each payment within the reimbursement requirement at all, and is the claim rejected, or does it go on to be assessed? It tests whether the payer is a Consumer (a service user who is an individual, a microenterprise or a charity under the income limit), whether each payment is an FPS APP scam payment between relevant accounts, and whether it was made on or after 7 October 2024. Given the grounds app_scam_reimbursement found, it says whether the claim includes a reimbursable payment. It names the reason codes of the regulator's reporting standard that match each refusal.",
+    "status": "proved",
+    "reviewed_by": null,
+    "caution": "No payments lawyer or other specialist has checked this reading of the rules. Whether a payment was an APP scam, whether the payer authorised it, whether they control the account paid into, where an account is held, whether the payer takes part in Faster Payments, and the payer's staff and figures are facts and judgements you give it; it does not make them. Answer app_scam for whether the sending firm takes the payment as part of an APP scam claim to be assessed: a private civil dispute, the payer being party to the fraud and a dishonest claim are found in that assessment and given back as grounds, and on that reading a later payment found to be a civil dispute, or one the payer was party to the fraud in, is given to app_scam_reimbursement and can set the date from which the 13 months run; the README's reading 11 gives the other readings. It takes the grounds for refusing a payment from app_scam_reimbursement and does not work them out again. The reason codes come from a part of the regulator's reporting standard (Reporting Standard B) that had not come into effect when this was checked, and the standard does not say how a claim refused for several reasons is counted. A code says what a claim would be reported under, not that it must be reported: firms need not report issues unambiguously outside the requirement, and code vii for a failure the standard names no code for is this rule's reading. A payment outside this requirement may still be refunded another way: as an unauthorised payment under the Payment Services Regulations 2017, voluntarily (for instance under the CRM Code, for payments before 7 October 2024), or after a complaint to the Financial Ombudsman Service. This rule says only whether the Faster Payments reimbursement requirement applies.",
+    "applies_in": "United Kingdom. Payments made over Faster Payments on or after 7 October 2024.",
+    "sources": [
+      {
+        "title": "Pay.UK, Faster Payments Scheme rules, Schedule 4: FPS reimbursement rules, version 4.0 (1 May 2026)",
+        "url": "https://www.wearepay.uk/wp-content/uploads/2024/12/FPS-Reimbursement-Rules-Schedule-4-v4.0.pdf"
+      },
+      {
+        "title": "Payment Systems Regulator, Specific Direction 20 (amended July 2024)",
+        "url": "https://www.psr.org.uk/media/rqrpnb0w/amended-specific-direction-20-july-2024.pdf"
+      },
+      {
+        "title": "Payment Systems Regulator, Specific Requirement 1 (July 2024, corrected)",
+        "url": "https://www.psr.org.uk/media/xenefhgp/amended-specific-requirement-1-july-2024-corrected.pdf"
+      },
+      {
+        "title": "Payment Systems Regulator, Faster Payments APP scams: Compliance Data Reporting Standard (updated October 2024)",
+        "url": "https://www.psr.org.uk/media/egvjalcq/psr-compliance-data-reporting-standards.pdf"
+      },
+      {
+        "title": "Payment Systems Regulator, Compliance Data Reporting Standards (the page that publishes it)",
+        "url": "https://www.psr.org.uk/publications/policy-statements/compliance-data-reporting-standards/"
+      },
+      {
+        "title": "Pay.UK, FPS Reimbursement Rules Compliance Monitoring Regime, version 6.0 (5 June 2026)",
+        "url": "https://www.wearepay.uk/wp-content/uploads/2026/06/FPS-Reimbursement-Rules-Compliance-Monitoring-Regime-v6.0.pdf"
+      },
+      {
+        "title": "Payment Systems Regulator, PS25/5: APP scams reimbursement, consolidated policy statement (May 2025)",
+        "url": "https://www.psr.org.uk/media/rhelv4op/ps25-5-app-scams-reimbursement-consolidated-policy-statement-may-2025.pdf"
+      },
+      {
+        "title": "Payment Systems Regulator, PS23/3: Fighting authorised push payment fraud, a new reimbursement requirement (June 2023)",
+        "url": "https://www.psr.org.uk/media/iolpbw0u/ps23-3-app-fraud-reimbursement-policy-statement-final-june-2023.pdf"
+      },
+      {
+        "title": "Payment Systems Regulator, APP scams: policy clarifications",
+        "url": "https://www.psr.org.uk/our-work/app-scams/policy-clarifications/"
+      },
+      {
+        "title": "Payment Systems Regulator, APP scams policy roadmap",
+        "url": "https://www.psr.org.uk/our-work/app-scams/app-scams-policy-roadmap/"
+      },
+      {
+        "title": "Payment Systems Regulator, APP scams reimbursement dashboard",
+        "url": "https://www.psr.org.uk/information-for-consumers/app-scams-reimbursement-dashboard/"
+      }
+    ],
+    "checked_on": "2026-12-09",
+    "review_by": "2027-05-31",
+    "not_covered": [
+      "Deciding the facts: whether a payment was an APP scam, whether the payer authorised it, whether they can use the account paid into, where an account is held, whether the payer or the holder of the account paid into takes part in Faster Payments, whether an account keeps a record of each customer's money, whether a body is a charity under the Charities Acts or an enterprise, how its staff are counted and how its figures are turned into euros.",
+      "Which firm must deal with the claim: whether a firm is a directed firm, whether it has registered with Pay.UK, and what happens when the firm paid cannot be identified.",
+      "CHAPS payments, which have their own rules and reporting standard (see chaps_scam_reimbursement).",
+      "The other metrics of the reporting standard, such as the reasons of metric 5.2 for applying the consumer standard of caution.",
+      "Payments into a second victim's account (a victim beneficiary), and whether an internal transfer between two accounts at one firm went through Faster Payments: you say so through the facts. How much a victim beneficiary can be paid back, which other legislation may restrict, is not this rule's question.",
+      "Anything after the claim is decided: the money, the time limits, linked claims and money recovered (see app_scam_reimbursement and app_scam_deadlines)."
+    ],
+    "figures_on_file": [],
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One Faster Payments scam claim: who the payer is, and each payment with the facts about it. Yes-or-no facts are true or false and none is assumed; the rule does not decide them. Dates are written YYYY-MM-DD.",
+      "required": [
+        "payer",
+        "payments"
+      ],
+      "properties": {
+        "payer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "service_user",
+            "individual"
+          ],
+          "description": "The payer: the sending firm's customer who holds the account paid from, in the capacity in which it holds it. For a payment from a company's or a charity's account that is the company or the charity, not the person who made the payment for it. The payer is a Consumer if it is a service user and an individual, a microenterprise or a charity under the income limit; meeting any one of the three is enough.",
+          "properties": {
+            "service_user": {
+              "type": "boolean",
+              "description": "The payer is a service user: a person who uses a service provided by a payment system and is not a participant in it. A firm that takes part in Faster Payments, directly or indirectly, is not one. The account paid from is provided to the payer, so this also says whether that account is provided to a service user."
+            },
+            "individual": {
+              "type": "boolean",
+              "description": "The payer is an individual, holding the account in their own right (reading 3). An individual who is a service user is a Consumer whatever the size or kind of their business."
+            },
+            "enterprise": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "persons_employed",
+                "annual_turnover_euro_cents",
+                "annual_balance_sheet_euro_cents"
+              ],
+              "description": "Optional: give it only for a payer that is an enterprise. It is a microenterprise if it employs fewer than ten persons and either its annual turnover or its annual balance sheet total does not exceed 2 million euros. You say how persons are counted and how the figures are turned into euros.",
+              "properties": {
+                "persons_employed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 281474976710655,
+                  "description": "The number of persons the enterprise employs. Fewer than ten is needed."
+                },
+                "annual_turnover_euro_cents": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 281474976710655,
+                  "description": "The annual turnover in euro cents. 200000000 is exactly 2 million euros, which does not exceed it."
+                },
+                "annual_balance_sheet_euro_cents": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 281474976710655,
+                  "description": "The annual balance sheet total in euro cents. 200000000 is exactly 2 million euros, which does not exceed it."
+                }
+              }
+            },
+            "charity": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "annual_income_pence"
+              ],
+              "description": "Optional: give it only for a payer that is a charity as defined by the Charities Act 2011, the Charities and Trustee Investment (Scotland) Act 2005 or the Charities Act (Northern Ireland) 2008. It is a Consumer if it is a service user and its annual income is less than 1 million pounds.",
+              "properties": {
+                "annual_income_pence": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 281474976710655,
+                  "description": "The charity's annual income in pence. 100000000 is exactly 1 million pounds, which is not less than it."
+                }
+              }
+            }
+          }
+        },
+        "payments": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "One payment of the claim and what was found about it.",
+            "required": [
+              "made_on",
+              "through_faster_payments",
+              "executed_in_the_uk",
+              "authorised_by_the_payer",
+              "app_scam",
+              "sending_account",
+              "receiving_account"
+            ],
+            "properties": {
+              "made_on": {
+                "type": "string",
+                "description": "The day the payment was executed, written YYYY-MM-DD. It must be a real day of the calendar, from the year 0001. A payment executed before 7 October 2024 is outside the requirement (rule 3.2)."
+              },
+              "through_faster_payments": {
+                "type": "boolean",
+                "description": "The payment was executed and settled through the Faster Payments Scheme."
+              },
+              "executed_in_the_uk": {
+                "type": "boolean",
+                "description": "The sending firm executed the payment in the UK."
+              },
+              "authorised_by_the_payer": {
+                "type": "boolean",
+                "description": "The payer gave their explicit consent to the payment, or to a series of payments it was part of."
+              },
+              "app_scam": {
+                "type": "boolean",
+                "description": "A judgement for the sending firm: whether it takes the payment as part of an APP scam claim to be assessed (reading 11). That is: a person used a fraudulent or dishonest act or course of conduct to manipulate, deceive or persuade the payer into making it, and the recipient was not who the payer meant to pay, or it was not for the purpose they meant; and the payment went to the account named in the payer's payment order (rule 3.10(5)). A private civil dispute, the payer being party to the fraud and a dishonest claim are found in that assessment and given as grounds for refusal, not here. False for, say, a payment sent to the wrong account by the payer's own mistake, with no one deceiving them, or one the firm sent to an account other than the one in the payment order."
+              },
+              "sending_account": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "held_by_the_payer",
+                  "held_in_the_uk",
+                  "provided_by"
+                ],
+                "description": "The account the payment was paid from.",
+                "properties": {
+                  "held_by_the_payer": {
+                    "type": "boolean",
+                    "description": "The payer is a customer of the sending firm and holds this account with it (rule 3.10(1)): the account is provided to the payer, with at least a record, for the payer, of the money passing in, out and through it. Without that record there is no relevant account, and the answer is false."
+                  },
+                  "held_in_the_uk": {
+                    "type": "boolean",
+                    "description": "The account is held in the UK: Great Britain and Northern Ireland. The Channel Islands and the Isle of Man are not. Its identifier, such as a sort code and account number, is issued by a firm in the UK. A virtual account with a UK sort code and account number can be held in the UK wherever its holder lives."
+                  },
+                  "provided_by": {
+                    "type": "string",
+                    "enum": [
+                      "credit_union",
+                      "municipal_bank",
+                      "national_savings_bank",
+                      "another_firm"
+                    ],
+                    "description": "Who provides the account: credit_union, municipal_bank, national_savings_bank or another_firm. An account provided by a credit union, a municipal bank or a national savings bank is not a relevant account."
+                  }
+                }
+              },
+              "receiving_account": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "controlled_by_the_payer",
+                  "held_in_the_uk",
+                  "provided_to_a_service_user",
+                  "provided_by"
+                ],
+                "description": "The account the payment was paid into.",
+                "properties": {
+                  "controlled_by_the_payer": {
+                    "type": "boolean",
+                    "description": "The payer can access this account and make payments from it. Being in their name is not enough."
+                  },
+                  "held_in_the_uk": {
+                    "type": "boolean",
+                    "description": "The account is held in the UK: Great Britain and Northern Ireland. The Channel Islands and the Isle of Man are not. Its identifier, such as a sort code and account number, is issued by a firm in the UK. A virtual account with a UK sort code and account number can be held in the UK wherever its holder lives."
+                  },
+                  "provided_to_a_service_user": {
+                    "type": "boolean",
+                    "description": "The account is provided to someone who is not a participant in Faster Payments. An account provided to a payment firm, such as a money remittance firm, by an indirect access provider is not, and an account with no record, for each customer, of the money passing through it is not a relevant account at all."
+                  },
+                  "provided_by": {
+                    "type": "string",
+                    "enum": [
+                      "credit_union",
+                      "municipal_bank",
+                      "national_savings_bank",
+                      "another_firm"
+                    ],
+                    "description": "Who provides the account: credit_union, municipal_bank, national_savings_bank or another_firm. An account provided by a credit union, a municipal bank or a national savings bank is not a relevant account."
+                  }
+                }
+              },
+              "grounds_for_refusal": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "consumer_standard_of_caution",
+                    "party_to_the_fraud",
+                    "claiming_dishonestly",
+                    "private_civil_dispute",
+                    "unlawful_purpose",
+                    "reported_late"
+                  ]
+                },
+                "description": "Optional, for a payment in scope only: the grounds app_scam_reimbursement gave for refusing it, in any order, with none repeated; an empty list if it found none. Give it for every payment in scope or for none; it is refused for a payment that is not in scope. before_7_october_2024 is refused: a payment given to app_scam_reimbursement is in scope, and so made on or after 7 October 2024.",
+                "maxItems": 6
+              }
+            }
+          },
+          "description": "Every payment of the claim, in any order. At least one and no more than 1000."
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The answer for the claim, payment by payment.",
+      "required": [
+        "payer_is_a_consumer",
+        "payments",
+        "claim",
+        "cdrs_reason_codes"
+      ],
+      "properties": {
+        "payer_is_a_consumer": {
+          "type": "boolean",
+          "description": "The payer is a service user and an individual, a microenterprise or a charity under the income limit."
+        },
+        "payments": {
+          "type": "array",
+          "description": "One entry for each payment, in the order given.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "One payment.",
+            "required": [
+              "in_scope",
+              "outside_scope_because",
+              "cdrs_reason_codes"
+            ],
+            "properties": {
+              "in_scope": {
+                "type": "boolean",
+                "description": "The payment is taken to be an FPS APP scam payment (reading 11 says how app_scam is answered) made on or after 7 October 2024 by a payer who is a Consumer: it fails none of the tests. Give only the payments in scope to app_scam_reimbursement."
+              },
+              "outside_scope_because": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "payer_not_a_consumer",
+                    "made_before_7_october_2024",
+                    "not_through_faster_payments",
+                    "not_executed_in_the_uk",
+                    "not_authorised_by_the_payer",
+                    "not_an_app_scam",
+                    "sending_account_not_held_by_the_payer",
+                    "sending_account_not_held_in_the_uk",
+                    "sending_account_provided_by_an_excluded_firm",
+                    "receiving_account_controlled_by_the_payer",
+                    "receiving_account_not_held_in_the_uk",
+                    "receiving_account_not_provided_to_a_service_user",
+                    "receiving_account_provided_by_an_excluded_firm"
+                  ]
+                },
+                "description": "The tests the payment failed, in the order of the tests; empty exactly when the payment is in scope."
+              },
+              "reimbursable": {
+                "type": "boolean",
+                "description": "Only when grounds_for_refusal was given for the claim's payments in scope: the payment is in scope and no ground was found. A payment outside scope is then false."
+              },
+              "cdrs_reason_codes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "i",
+                    "ii",
+                    "iii",
+                    "iv",
+                    "v",
+                    "vi",
+                    "vii",
+                    "viii",
+                    "ix",
+                    "x"
+                  ]
+                },
+                "description": "The codes of the tests the payment failed and of its grounds, in the standard's order. The reason codes of metric 2.3 of the regulator's Compliance Data Reporting Standard, in its order: i before 7 October 2024; ii unlawful purpose; iii not Faster Payments; iv international; v civil dispute; vi not a Consumer; vii not an APP scam: not authorised, not an APP scam, from an account the payer does not hold, into an account the payer controls, from or into an account provided by a credit union, a municipal bank or a national savings bank, or into an account not provided to a service user (a payer who is not a service user is vi); viii consumer standard of caution; ix reported late; x first-party fraud. Every failure gives at least one code. A code says what a claim would be reported under, not that it must be reported. The codes belong to Reporting Standard B, which had not come into effect when this was checked."
+              }
+            }
+          }
+        },
+        "claim": {
+          "type": "string",
+          "enum": [
+            "no_payment_in_scope",
+            "in_scope",
+            "rejected",
+            "includes_reimbursable_payments"
+          ],
+          "description": "no_payment_in_scope: nothing in the claim is covered, and the claim is rejected. in_scope: at least one payment is covered and the grounds were not given; give those payments to app_scam_reimbursement. rejected: the grounds were given and no payment is reimbursable. includes_reimbursable_payments: the grounds were given and at least one payment is reimbursable."
+        },
+        "cdrs_reason_codes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "i",
+              "ii",
+              "iii",
+              "iv",
+              "v",
+              "vi",
+              "vii",
+              "viii",
+              "ix",
+              "x"
+            ]
+          },
+          "description": "The codes of every payment of the claim, in the standard's order, when the claim is no_payment_in_scope or rejected; empty otherwise. The reason codes of metric 2.3 of the regulator's Compliance Data Reporting Standard, in its order: i before 7 October 2024; ii unlawful purpose; iii not Faster Payments; iv international; v civil dispute; vi not a Consumer; vii not an APP scam: not authorised, not an APP scam, from an account the payer does not hold, into an account the payer controls, from or into an account provided by a credit union, a municipal bank or a national savings bank, or into an account not provided to a service user (a payer who is not a service user is vi); viii consumer standard of caution; ix reported late; x first-party fraud. Every failure gives at least one code. A code says what a claim would be reported under, not that it must be reported. The codes belong to Reporting Standard B, which had not come into effect when this was checked."
+        }
+      }
+    },
+    "entry": {
+      "module": "run_model.mjs",
+      "export": "run"
+    },
+    "module_sha256": "6aa8eb00a2f3387de9ac19876e0871cea2d49200793da82bbbc0d5d365d8716d"
   },
   carers_allowance_earnings: {
     "name": "carers_allowance_earnings",

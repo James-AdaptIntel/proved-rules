@@ -41,7 +41,7 @@ a set of regulations.
 | [Education](#education) | 0 | 2 |
 | [Pay and work](#pay-and-work) | 0 | 5 |
 | [Councils](#councils) | 0 | 2 |
-| [Money and consumer rights](#money-and-consumer-rights) | 3 | 4 |
+| [Money and consumer rights](#money-and-consumer-rights) | 4 | 4 |
 | [Buying for the public](#buying-for-the-public) | 0 | 1 |
 | [Travel and trade](#travel-and-trade) | 0 | 3 |
 | [Copyright](#copyright) | 1 | 0 |
@@ -457,9 +457,15 @@ negligence and vulnerability, are facts you supply.
 England's CHAPS reimbursement rules), built on the Faster Payments model with the one
 difference in the wording proved; and [the time limits](rules/app_scam_deadlines/): the
 five business days to pay, stopping the clock, the 35 business day limit and the receiving
-firm's five business days, with the bank holidays supplied by you. Still open to anyone
-who wants them: claims that mix CHAPS and Faster Payments payments, and money recovered in
-the cases the rules do not settle.
+firm's five business days, with the bank holidays supplied by you.
+
+**Proved:** [whether a claim is covered at all](rules/app_scam_scope/): whether the payer
+is a Consumer, whether each payment is an FPS APP scam payment between relevant accounts
+made on or after 7 October 2024, whether the claim is rejected or goes on to be assessed,
+and the reason codes of the regulator's reporting standard for each refusal.
+
+Still open to anyone who wants them: claims that mix CHAPS and Faster Payments payments,
+and money recovered in the cases the rules do not settle.
 
 ### The price cap on high-cost short-term credit
 
