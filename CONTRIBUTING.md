@@ -258,6 +258,8 @@ and the tally `check.py` prints for your challenge record, and open a pull reque
    questions about readings more than about code.
 3. Once merged, the rule is listed as **Proved**. It becomes **Reviewed** when a lawyer,
    adviser or other specialist has checked the list of readings and their review is linked.
+   We aim for at least two reviews, by people who did not see each other's work first, and
+   a reviewed rule stays open to challenge like any other.
 
 By opening a pull request you agree that your contribution is under the
 [MIT licence](LICENSE), like the rest of the library.
@@ -360,5 +362,6 @@ The most useful contributions need no code at all.
   which rule, where it is written, and who is hurt when it is applied wrongly. A few worked
   cases make it much easier for someone to pick up.
 - **Review a rule.** If you are a specialist in an area a rule covers and are willing to
-  check its readings, say so in an issue. That review is what moves a rule from Proved to
-  Reviewed.
+  check its readings, say so in an issue, or take one of the open review issues. That
+  review is what moves a rule from Proved to Reviewed. A second review, done without
+  seeing the first, is just as welcome, and a reviewed rule can still be challenged.
