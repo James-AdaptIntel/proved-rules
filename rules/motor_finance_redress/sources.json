@@ -91,14 +91,21 @@
       "url": "https://www.fca.org.uk/news/statements/motor-finance-legal-challenge-be-heard-february-2027",
       "read_on": "2026-12-09",
       "hash_of": "text",
-      "sha256": "95fab2cc80e77ad529477133815bde232504dfb3d9a23dd25b26eaab49960430"
+      "sha256": "8da4bc82427e8406c4a26eedd9991d8168533d76e06d9dcee57657f40f5e4334"
     },
     {
       "file": "motor-finance-compensation-scheme-calculation.html",
       "url": "https://www.fca.org.uk/news/statements/motor-finance-compensation-scheme-calculation",
       "read_on": "2026-12-09",
       "hash_of": "text",
-      "sha256": "a623c306ed7080e99f52f17e261f602fdcd5fd0126f84062744048c34a9c9bb6"
+      "sha256": "fe4bc80713b5f1b986113d7ca76768c6da4a452ff7c903737172459007790506"
+    },
+    {
+      "file": "motor-finance-settlement-offers.html",
+      "url": "https://www.fca.org.uk/firms/information-firms-motor-finance-complaints/settlement-offers",
+      "read_on": "2026-12-09",
+      "hash_of": "text",
+      "sha256": "c6a6fd753b28e74838a4365be6a6e85597b5b2b8d2277a24442a2d14da5a35c5"
     },
     {
       "file": "uksc_2024_0157_0158_0159_judgment_2bb00f4f49.pdf",

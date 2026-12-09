@@ -2821,6 +2821,80 @@
         "redress_pence": 169038,
         "no_figure_because": null
       }
+    },
+    {
+      "name": "An undisclosed tie alone: the hybrid remedy",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.2.19R, 5.4.3R and 5.4.9R",
+      "working": "The defaults with a tie, not disclosed, and no discretionary arrangement. The commission of £800 is 38.1% of the £2,100 charge for credit, so it is not high, and the tie is the only relevant arrangement: the hybrid remedy. The payment at the APR of 9.9% is £253.15; at 9.9% times 0.83, 8.217%, it is £245.15. So D is £8.00 a month for 48 months, with interest: £503.52. Half of C (£1,098.06) and D together is £800.79, below every cap.",
+      "tied": true,
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": false,
+        "very_high_commission": false,
+        "relevant_arrangements": [
+          "tied"
+        ],
+        "undisclosed_arrangements": [
+          "tied"
+        ],
+        "unfair_relationship": true,
+        "loss": true,
+        "remedy": "hybrid",
+        "commission_repayment_pence": 109806,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": 25315,
+        "market_adjusted_payment_pence": 24515,
+        "apr_adjustment_pence": 50352,
+        "hybrid_formula_pence": 80079,
+        "caps": {
+          "adjusted_commission_plus_interest_pence": 98825,
+          "adjusted_realised_cost_of_credit_pence": 202414,
+          "total_realised_cost_of_credit_pence": null
+        },
+        "redress_pence": 80079,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "The same agreement with a discretionary arrangement at its lowest rate",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.2.19R(3) and 5.4.9R(3)",
+      "working": "As the last case, with a discretionary arrangement under which the broker charged the lowest rate it could choose, 9.00%. That arrangement is not a relevant arrangement (5.2.19R(3)), so the tie alone makes the relationship unfair. But the agreement still \"includes a discretionary commission arrangement\", so the lowest rate is used in place of the market adjusted APR where it is higher (reading 14), and 9.00% is above 8.217%. The payment at 9.00% is £248.85, so D is £4.30 a month with interest: £270.64. The redress falls from £800.79 to £684.35.",
+      "tied": true,
+      "discretionary_commission": {
+        "rate_basis_points": 900,
+        "lowest_rate_basis_points": 900
+      },
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": false,
+        "very_high_commission": false,
+        "relevant_arrangements": [
+          "tied"
+        ],
+        "undisclosed_arrangements": [
+          "tied"
+        ],
+        "unfair_relationship": true,
+        "loss": true,
+        "remedy": "hybrid",
+        "commission_repayment_pence": 109806,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": 25315,
+        "market_adjusted_payment_pence": 24885,
+        "apr_adjustment_pence": 27064,
+        "hybrid_formula_pence": 68435,
+        "caps": {
+          "adjusted_commission_plus_interest_pence": 98825,
+          "adjusted_realised_cost_of_credit_pence": 202414,
+          "total_realised_cost_of_credit_pence": null
+        },
+        "redress_pence": 68435,
+        "no_figure_because": null
+      }
     }
   ]
 }

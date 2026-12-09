@@ -32,7 +32,10 @@ whole of CONRED 5.3 (whether the relationship was unfair and caused loss) and of
 (the remedy and the calculation), apart from 5.4.40R and 5.4.41G. In the answer, `scheme`,
 `scheme_case`, `not_a_scheme_case_because`, `high_commission`, `very_high_commission` and
 `relevant_arrangements` come from rules in force now. Everything after them comes from
-suspended rules. No lender has to pay under those now. The figures here are
+suspended rules. No lender has to pay under those now. A lender may still make a
+voluntary full and final settlement offer, and the FCA expects each to be "no less than the
+maximum redress that would be available under the scheme" for that consumer (its page on
+settlement offers, 3 November 2026). The figures here are
 what the rules as made would give, and the switches show what each outcome would do to
 them.
 
@@ -41,8 +44,10 @@ reading. Several facts are taken as the lender has decided them (see
 [What to enter](#what-to-enter)), and several steps of the scheme are left out (see
 [What is left out](#what-is-left-out)). **Two readings matter more than the rest.** The rules
 say nothing about rounding, so the rounding here is a choice (reading 2). And the rule works
-out the payment schedule with the FCA's amortisation formula (option 3) only, even where a
-lender holds the actual or contractual payments (reading 1).
+out the payment schedule with the FCA's amortisation formula (option 3) only. The rules
+require the actual payments (option 1) or the contract's payments (option 2) wherever the
+lender has them, so for a PCP with a balloon payment, or an agreement settled early, this
+rule's figure can differ from the scheme's (reading 1).
 
 ## The hearing, and what each switch does
 
@@ -116,6 +121,8 @@ rules at the links.
   (13 October 2026, updated 26 October 2026) and
   [on errors found in the calculation](https://www.fca.org.uk/news/statements/motor-finance-compensation-scheme-calculation)
   (26 November 2026).
+- The FCA's page on [settlement offers](https://www.fca.org.uk/firms/information-firms-motor-finance-complaints/settlement-offers)
+  during the suspension (3 November 2026, updated 12 November 2026).
 
 ## The rule in ten steps
 
@@ -150,8 +157,8 @@ rules at the links.
 8. **Hybrid**: £0 if the APR was no more than the 5th percentile for the year (CONRED
    5.4.6R). Otherwise half of C and the total APR adjustment (D) together.
    - **D**: every monthly payment is worked out again at the APR "multiplied by 0.83" (0.79
-     under CONRED 6). With a discretionary arrangement, the lowest rate the broker could
-     choose is used instead where it is higher. D is the differences in payment, plus
+     under CONRED 6). With a discretionary arrangement, relevant or not, the lowest rate
+     the broker could choose is used instead where it is higher (reading 14). D is the differences in payment, plus
      interest on each one.
 9. **Caps.** The hybrid figure is cut to "the lowest amount calculated under any of these
    caps":
@@ -331,6 +338,37 @@ them written out.
   it should. The tests run every worked example, 2,000 made-up agreements and the largest
   figures the runner takes through it, against a second working in Python.
 
+## What writing it down brought out
+
+- **Mr Johnson's own agreement falls short of the 55% and 26%.** The judgment's figures are
+  rounded: his commission of £1,650.95 was 54.6% of the £3,023.20 charge for credit and
+  25.8% of the £6,399 credit. So under `55_and_26` his agreement has no high commission
+  arrangement, and the worked examples move it from commission repayment, £2,305.26, to the
+  hybrid remedy, £1,524.09. The judgment gives no term or APR, so the hybrid figure rests on
+  the 60 months and 16.42% the examples take, and they treat his two agreements as one.
+- **A discretionary arrangement that did no harm can still lower the redress.** The
+  discretionary floor applies to any discretionary arrangement, relevant or not (reading
+  14). An agreement with an undisclosed tie gets £800.79. The same agreement with a
+  discretionary arrangement under which the broker charged its lowest rate, 9.00%, gets
+  £684.35: that arrangement is not a relevant arrangement, but its lowest rate is above the
+  market adjusted APR, so the APR adjustment falls from £503.52 to £270.64. Where the
+  lowest rate is as high as the APR, the adjustment is nothing.
+- **The FCA's own figures by year cut both ways, and cover four years of eighteen.**
+  Technical Annex 1 gives 24.2% for 2017 and 19.3% for 2018, more than the flat 17%, and
+  14.8% for 2019 and 11.1% for 2020, less. The schemes reach agreements from 2007 to 2024,
+  so for the other 14 years `by_year` gives no figure, unless the APR was at or below the
+  5th percentile, where the hybrid figure is £0 whatever the adjustment.
+- **One day in April 2008 decides whether an adapted vehicle helps.** On 5 April 2008,
+  credit of £25,000.01 is outside the scheme even for an adapted vehicle: a CONRED 6
+  agreement made before 6 April 2008 for more than £25,000 was not a regulated agreement.
+  On 6 April 2008 the limit from the table is £38,000, so £38,000.01 is out for an ordinary
+  car and in for an adapted vehicle, which the table's limit does not bind.
+- **The rules give no rounding, and do not say which end of a period of interest counts.**
+  Rounding each payment, or only the final figure, moves the APR adjustment by up to about
+  £1.20 over 120 months (reading 2). Counting the first day or the last can move a day of
+  interest into the next year's rate, a few pence on a typical agreement (reading 3). Two
+  lenders following the same rules can differ by these amounts and both be right.
+
 ## Readings taken, and the other readings
 
 1. **The payment schedule is worked out with the formula (option 3) only.** The rules give
@@ -404,6 +442,16 @@ them written out.
     a condition explains. Under that reading, a very high commission beside a tie whose
     failure is explained, with no discretionary arrangement, would get the hybrid remedy,
     where this rule gives commission repayment.
+14. **The discretionary floor applies to any discretionary arrangement.** CONRED 5.4.9R(3)
+    uses the lowest rate the broker could choose wherever the agreement "includes a
+    discretionary commission arrangement" and that rate is higher than the market adjusted
+    APR. This rule applies it whenever a discretionary arrangement is entered, even where
+    the arrangement is not a relevant arrangement because the rate charged was the lowest
+    (5.2.19R(3)), or was adequately disclosed, and the unfairness comes from a tie or a high
+    commission. The APR adjustment is then smaller, and nothing where the lowest rate is as
+    high as the APR; two worked examples show it. Another reading applies the floor only
+    where the discretionary arrangement is among the undisclosed arrangements, which gives a
+    larger adjustment in these cases. How often the floor matters also turns on reading 10.
 
 ## What is left out
 
@@ -415,6 +463,8 @@ them written out.
 - The figures to use where data is missing (5.4.27R to 5.4.33R).
 - A successor lender's share (5.4.44R).
 - Late payment interest (5.4.39R).
+- Income tax deducted from the redress. The scheme's letters show it, but the amount is a
+  matter of tax law.
 - The scheme's steps, notices and time limits, and settlement offers.
 - Limitation, and the conditions of a scheme case the rule takes as decided.
 - What the Tribunal might decide on Mercedes-Benz's ground on limitation, on the right to
@@ -508,7 +558,7 @@ of 300,000 agreements takes about 8 minutes on one core.
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 73 cases. The sources give no worked figure of
+[`examples.json`](examples.json) has 75 cases. The sources give no worked figure of
 redress: the instruments set out the method, and PS26/3's one numbered example is a payment
 differential under the actual payments option, which this rule leaves out. So every
 figure in the cases was worked out by a second program, written in Python from the rule
