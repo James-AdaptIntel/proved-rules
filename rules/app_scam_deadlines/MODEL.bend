@@ -9,8 +9,9 @@
 # and lists what is left out. This is not advice about anyone's claim.
 #
 # The rules count in business days. Saturdays and Sundays are worked out here from the
-# calendar. Bank holidays are facts given to the rule: a list of dates. So are the days on
-# which the sending firm asked for information and the days on which it was answered.
+# calendar. The bank holidays are a list of dates: the one the caller gives, or, where none
+# is given, the one on file at the end of this file. The days on which the sending firm
+# asked for information and the days on which it was answered are facts given to the rule.
 
 import Base
 
@@ -209,7 +210,7 @@ def no_later(+a: Date, +b: Date) -> Bool:
 
 # "any day (period of 24 hours beginning at midnight) that is not a Saturday or Sunday, or
 # a bank holiday in any part of the United Kingdom" (the rules' definition of a Business
-# day). The bank holidays are the dates the caller lists.
+# day). The bank holidays are the dates of the list it is given.
 def weekend(weekday: Nat) -> Bool:
   Nat.is_le(5n, weekday)
 
@@ -340,3 +341,93 @@ def found(days: Nat) -> Bool:
 # Was something done on a day in time for a limit so many days after a start?
 def in_time(done: Date, +days: Nat, start: Date) -> Bool:
   no_later(done, ahead(days, start))
+
+# The bank holidays on file
+# -------------------------
+
+# The rules count a business day as "any day (period of 24 hours beginning at midnight)
+# that is not a Saturday or Sunday, or a bank holiday in any part of the United Kingdom".
+# So the bank holidays of England and Wales, of Scotland and of Northern Ireland all count,
+# for every claim, wherever it is made.
+#
+# The three lists below are GOV.UK's official lists as data (https://www.gov.uk/bank-holidays.json,
+# read on 9 December 2026, SHA-256 d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c;
+# recorded in sources.json). Each is that division's dates from 7 October 2024, the day the
+# rules began, to 31 December 2029, the last day the file covers, generated from the file and
+# not typed. They are the bank holidays the rule uses when none are given. A list given in
+# their place is used instead, even an empty one. README.md says how to refresh them.
+
+def england_and_wales() -> +List<Date>:
+  [
+   Date{24n, 12n, 25n}, Date{24n, 12n, 26n},
+   Date{25n, 1n, 1n}, Date{25n, 4n, 18n}, Date{25n, 4n, 21n}, Date{25n, 5n, 5n}, Date{25n, 5n, 26n}, Date{25n, 8n, 25n}, Date{25n, 12n, 25n}, Date{25n, 12n, 26n},
+   Date{26n, 1n, 1n}, Date{26n, 4n, 3n}, Date{26n, 4n, 6n}, Date{26n, 5n, 4n}, Date{26n, 5n, 25n}, Date{26n, 8n, 31n}, Date{26n, 12n, 25n}, Date{26n, 12n, 28n},
+   Date{27n, 1n, 1n}, Date{27n, 3n, 26n}, Date{27n, 3n, 29n}, Date{27n, 5n, 3n}, Date{27n, 5n, 31n}, Date{27n, 8n, 30n}, Date{27n, 12n, 27n}, Date{27n, 12n, 28n},
+   Date{28n, 1n, 3n}, Date{28n, 4n, 14n}, Date{28n, 4n, 17n}, Date{28n, 5n, 1n}, Date{28n, 5n, 29n}, Date{28n, 8n, 28n}, Date{28n, 12n, 25n}, Date{28n, 12n, 26n},
+   Date{29n, 1n, 1n}, Date{29n, 3n, 30n}, Date{29n, 4n, 2n}, Date{29n, 5n, 7n}, Date{29n, 5n, 28n}, Date{29n, 8n, 27n}, Date{29n, 12n, 25n}, Date{29n, 12n, 26n}
+  ]
+
+def scotland() -> +List<Date>:
+  [
+   Date{24n, 12n, 2n}, Date{24n, 12n, 25n}, Date{24n, 12n, 26n},
+   Date{25n, 1n, 1n}, Date{25n, 1n, 2n}, Date{25n, 4n, 18n}, Date{25n, 5n, 5n}, Date{25n, 5n, 26n}, Date{25n, 8n, 4n}, Date{25n, 12n, 1n}, Date{25n, 12n, 25n}, Date{25n, 12n, 26n},
+   Date{26n, 1n, 1n}, Date{26n, 1n, 2n}, Date{26n, 4n, 3n}, Date{26n, 5n, 4n}, Date{26n, 5n, 25n}, Date{26n, 6n, 15n}, Date{26n, 8n, 3n}, Date{26n, 11n, 30n}, Date{26n, 12n, 25n}, Date{26n, 12n, 28n},
+   Date{27n, 1n, 1n}, Date{27n, 1n, 4n}, Date{27n, 3n, 26n}, Date{27n, 5n, 3n}, Date{27n, 5n, 31n}, Date{27n, 8n, 2n}, Date{27n, 11n, 30n}, Date{27n, 12n, 27n}, Date{27n, 12n, 28n},
+   Date{28n, 1n, 3n}, Date{28n, 1n, 4n}, Date{28n, 4n, 14n}, Date{28n, 5n, 1n}, Date{28n, 5n, 29n}, Date{28n, 8n, 7n}, Date{28n, 11n, 30n}, Date{28n, 12n, 25n}, Date{28n, 12n, 26n},
+   Date{29n, 1n, 1n}, Date{29n, 1n, 2n}, Date{29n, 3n, 30n}, Date{29n, 5n, 7n}, Date{29n, 5n, 28n}, Date{29n, 8n, 6n}, Date{29n, 11n, 30n}, Date{29n, 12n, 25n}, Date{29n, 12n, 26n}
+  ]
+
+def northern_ireland() -> +List<Date>:
+  [
+   Date{24n, 12n, 25n}, Date{24n, 12n, 26n},
+   Date{25n, 1n, 1n}, Date{25n, 3n, 17n}, Date{25n, 4n, 18n}, Date{25n, 4n, 21n}, Date{25n, 5n, 5n}, Date{25n, 5n, 26n}, Date{25n, 7n, 14n}, Date{25n, 8n, 25n}, Date{25n, 12n, 25n}, Date{25n, 12n, 26n},
+   Date{26n, 1n, 1n}, Date{26n, 3n, 17n}, Date{26n, 4n, 3n}, Date{26n, 4n, 6n}, Date{26n, 5n, 4n}, Date{26n, 5n, 25n}, Date{26n, 7n, 13n}, Date{26n, 8n, 31n}, Date{26n, 12n, 25n}, Date{26n, 12n, 28n},
+   Date{27n, 1n, 1n}, Date{27n, 3n, 17n}, Date{27n, 3n, 26n}, Date{27n, 3n, 29n}, Date{27n, 5n, 3n}, Date{27n, 5n, 31n}, Date{27n, 7n, 12n}, Date{27n, 8n, 30n}, Date{27n, 12n, 27n}, Date{27n, 12n, 28n},
+   Date{28n, 1n, 3n}, Date{28n, 3n, 17n}, Date{28n, 4n, 14n}, Date{28n, 4n, 17n}, Date{28n, 5n, 1n}, Date{28n, 5n, 29n}, Date{28n, 7n, 12n}, Date{28n, 8n, 28n}, Date{28n, 12n, 25n}, Date{28n, 12n, 26n},
+   Date{29n, 1n, 1n}, Date{29n, 3n, 19n}, Date{29n, 3n, 30n}, Date{29n, 4n, 2n}, Date{29n, 5n, 7n}, Date{29n, 5n, 28n}, Date{29n, 7n, 12n}, Date{29n, 8n, 27n}, Date{29n, 12n, 25n}, Date{29n, 12n, 26n}
+  ]
+
+def put_together(before: +List<Date>, after: +List<Date>) -> +List<Date>:
+  match before:
+    case Nil{}:
+      after
+    case date <> rest:
+      date <> put_together(rest, after)
+
+# Every part of the United Kingdom together, as the definition counts them. To leave a
+# part out, take its list out of this one place. A date on more than one list is listed
+# more than once, which changes nothing.
+def holidays_on_file() -> +List<Date>:
+  put_together(england_and_wales(), put_together(scotland(), northern_ireland()))
+
+# The lists cover every day of a year up to this one, counted from 2000: 31 December 2029.
+def last_year_on_file() -> Nat:
+  29n
+
+def last_day_on_file() -> Date:
+  Date{last_year_on_file(), 12n, 31n}
+
+def covered_by_the_list(day: Date) -> Bool:
+  match day:
+    case Date{+year, month, date}:
+      Nat.is_le(year, last_year_on_file())
+
+# The days found, when the day they lead to is one the list covers; 0n, the answer for no
+# day found, when it is not. A day counted to past the end of the list has not been counted
+# with its bank holidays, so no answer is given for it.
+def kept(covered: Bool, days: Nat) -> Nat:
+  match covered:
+    case True{}:
+      days
+    case False{}:
+      0n
+
+def within_the_list(+days: Nat, start: Date) -> Nat:
+  kept(covered_by_the_list(ahead(days, start)), days)
+
+# The 35th business day, and the receiving firm's fifth, counted with the list on file.
+def close_days_on_file(+reported: Date) -> Nat:
+  within_the_list(close_days(reported, holidays_on_file()), reported)
+
+def contribution_days_on_file(+notified: Date) -> Nat:
+  within_the_list(contribution_days(notified, holidays_on_file()), notified)

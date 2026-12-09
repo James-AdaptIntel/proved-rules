@@ -176,3 +176,67 @@ anything was changed, and each is an entry in [`challenges.json`](../challenges.
 
 The rule now has 58 claims (35 that hold in every case and 23 about a single case), 24
 worked examples and 39 planted mistakes.
+
+## A check of the commercial plan
+
+A check of the commercial plan, passed on by James on 9 December 2026, found that the rule
+asked for the bank holidays and held none. This project did not send for it, so there is
+no prompt and no cost to record, and which model made it is not recorded. It is entry 30
+in [`challenges.json`](../challenges.json).
+
+**What was found.** `bank_holidays` was a required input. Leave a bank holiday off the list,
+or give a list that stopped short, and the business-day clock was quietly wrong, with
+nothing in the answer to show which list had been used. The rule asks for dates of a claim
+and a calendar, and the calendar is a published figure the rule should hold.
+
+**What was checked.** The definition of a Business day in the Faster Payments rules,
+schedule 4, was read for the words that decide which holidays count: a day "that is not a
+Saturday or Sunday, or a bank holiday in any part of the United Kingdom". It names no part
+and ties no claim to a place, so the bank holidays of England and Wales, Scotland and
+Northern Ireland all count, for every claim. The three lists were taken from GOV.UK's file
+of bank holidays as data, read on 9 December 2026 (its hash is in `sources.json`), and
+every date was generated from the file with a script and not typed: from 7 October 2024,
+the day the rules began, to 31 December 2029, the last day the file covers, 42 days for
+England and Wales, 49 for Scotland and 52 for Northern Ireland, 69 different days in all.
+
+**What was done.**
+
+1. The model holds the three lists and joins them (`holidays_on_file`, one place to edit to
+   leave a part out). The wrapper uses that list when `bank_holidays` is left out; a list
+   given is used instead, even an empty one, and nothing is refused for the end of the list
+   on file.
+2. Every answer says which list was used. With the list on file it names the file, the day
+   it was read, its hash and the last day it covers. A test holds the three to
+   `sources.json`, so refreshing one without the other fails.
+3. A claim whose 35th business day, or the receiving firm's fifth, would fall after 31
+   December 2029 is refused with the list on file. Counting on past the end of the list
+   would count the days after it as business days with no bank holidays, which is the
+   quiet error the check found.
+4. Twenty-one claims are added and proved. Four say that the list on file holds every bank
+   holiday of England and Wales, of Scotland and of Northern Ireland, and nothing else,
+   against four groups of dates written apart from the model (every part, Scotland only,
+   England and Wales with Northern Ireland, Northern Ireland only). Two say it covers every
+   day of every year to 2029 and none after, and two that past its end there is no answer
+   and within it the count is as it was. Single cases at the edges: the 35th business day
+   of a claim reported on Wednesday 7 November 2029 is Monday 31 December 2029 and is
+   answered, the next day's claim would reach 1 January 2030 and is not; a receiving firm
+   notified on Thursday 20 December 2029 pays by 31 December, and one notified on the 21st
+   gets no answer. And three that the list counts each part's own holidays: St Andrew's
+   Day (Scotland), St Patrick's Day and the Battle of the Boyne holiday (Northern Ireland).
+5. Ten planted mistakes are added, aimed at these claims: Scotland's list left out of the
+   join, Northern Ireland's left out, Christmas Day 2025 dropped from every list, a date
+   moved by a day, the list taken to cover 2030 or only to 2028, the end of the list checked
+   a day too late (for the claim and for the receiving firm), and two on the count within
+   the list. Five worked examples are added, two of which give a list of their own.
+6. Two checks the brief asked for could not be made by a worked example. A worked example
+   holds an answer, and the list's end is a refusal, so a mistake that differs from the
+   rule only on a claim the rule refuses cannot change one. The end of the list checked on
+   the day of the report, and the receiving firm's end not checked at all, are such
+   mistakes. They are covered by the claims about the edges and by tests of the refusals,
+   not by the planted-mistake check.
+
+**What was not changed.** `figures_on_file` stays empty, since it holds numbers and the
+bank holidays are dates. `review_by` stays 31 May 2027, before the list runs short.
+
+The rule now has 79 claims (39 that hold in every case and 40 about a single case), 29
+worked examples and 49 planted mistakes.

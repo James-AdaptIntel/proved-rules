@@ -8,9 +8,12 @@
 //    information_requests: [{requested_on, answered_on}, ...],
 //    paid_on,
 //    contribution: {notified_on, paid_on}}
-// bank_holidays is every bank holiday in any part of the United Kingdom that could fall in
-// the period, and the rule does not know any that are not listed. A request not yet
-// answered leaves answered_on out. information_requests, paid_on, contribution and
+// bank_holidays is optional. Left out, the module's own list is used: GOV.UK's bank
+// holidays for England and Wales, Scotland and Northern Ireland together, to 31 December
+// 2029 (holidays_on_file in MODEL.bend), and a claim with a day it counts to that could
+// fall after that day is refused. A list given is used in its place, even an empty one.
+// Every answer says which list was used (bank_holidays_used). A request not yet answered
+// leaves answered_on out. information_requests, paid_on, contribution and
 // contribution.paid_on are optional.
 // The answer is described in rule.json. Every date and every yes or no in it comes from
 // the module. This file checks what it is given, writes years as the module counts them
@@ -66,14 +69,26 @@ const each = (value, name, most) => {
 
 const list = xs => xs.reduceRight((tail, head) => ({ $: 'Con', head, tail }), { $: 'Nil' });
 
+// Where the list on file came from. These are strings, not figures: test_model.py checks
+// them against sources.json, so one cannot be refreshed without the other.
+const ON_FILE = {
+  list: 'https://www.gov.uk/bank-holidays.json',
+  read_on: '2026-12-09',
+  sha256: 'd699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c',
+};
+
 const FACTS = ['reported_on', 'bank_holidays', 'information_requests', 'paid_on', 'contribution'];
 
 export function assess(input) {
   only(input, FACTS, 'a claim');
   const reported = date(input.reported_on, 'reported_on');
   if (input.reported_on < START) refuse(`reported_on is before ${START}, the day the reimbursement rules began`);
-  if (input.bank_holidays === undefined) refuse('bank_holidays must be given: the rule does not know the bank holidays');
-  const holidays = list(each(input.bank_holidays, 'bank_holidays', 400).map((d, i) => date(d, `bank_holidays[${i}]`)));
+  const given = input.bank_holidays !== undefined;
+  const holidays = given
+    ? list(each(input.bank_holidays, 'bank_holidays', 400).map((d, i) => date(d, `bank_holidays[${i}]`)))
+    : model['holidays_on_file']();
+  const lastOnFile = written(model['last_day_on_file']());
+  const beyondTheList = what => refuse(`${what} would fall after ${lastOnFile}, the last day the bank holidays on file cover: give bank_holidays`);
 
   const requests = input.information_requests === undefined ? [] : each(input.information_requests, 'information_requests', 100);
   const pauses = list(requests.map((r, i) => {
@@ -88,8 +103,10 @@ export function assess(input) {
     return { $: 'Pause', requested, waiting: false, answered };
   }));
 
-  const close = model['close_days'](reported, holidays);
+  // With the list on file, the module says no day is found for a day past the end of the list.
+  const close = given ? model['close_days'](reported, holidays) : model['close_days_on_file'](reported);
   if (!model['found'](close)) {
+    if (!given) beyondTheList('the 35th business day after reported_on');
     refuse('no 35th business day comes within 366 days of reported_on: check bank_holidays');
   }
   const pay = model['pay_days'](reported, holidays, pauses);
@@ -97,6 +114,7 @@ export function assess(input) {
   const fifth = model['found'](pay);
 
   const answer = {
+    bank_holidays_used: given ? { source: 'given' } : { source: 'on_file', ...ON_FILE, covers_to: lastOnFile },
     thirty_fifth_business_day: inTheAnswer(model['ahead'](close, reported), 'the 35th business day'),
     fifth_counted_day: fifth ? written(model['ahead'](pay, reported)) : null,
     time_limit: written(model['ahead'](limit, reported)),
@@ -118,8 +136,11 @@ export function assess(input) {
     if (input.paid_on !== undefined && input.contribution.notified_on < input.paid_on) {
       refuse('contribution.notified_on is before paid_on: the contribution becomes payable only once the victim has been paid (rule 5.1), and it must not be asked for before then (rule 5.9(1))');
     }
-    const due = model['contribution_days'](notified, holidays);
-    if (!model['found'](due)) refuse('no fifth business day comes within 366 days of contribution.notified_on: check bank_holidays');
+    const due = given ? model['contribution_days'](notified, holidays) : model['contribution_days_on_file'](notified);
+    if (!model['found'](due)) {
+      if (!given) beyondTheList('the 5th business day after contribution.notified_on');
+      refuse('no fifth business day comes within 366 days of contribution.notified_on: check bank_holidays');
+    }
     answer.contribution = { due_by: inTheAnswer(model['ahead'](due, notified), 'the day the contribution is due') };
     if (input.contribution.paid_on !== undefined) {
       const paid = date(input.contribution.paid_on, 'contribution.paid_on');

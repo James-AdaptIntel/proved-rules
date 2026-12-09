@@ -26,9 +26,12 @@ import pytest
 
 MODEL_DIR = Path(__file__).resolve().parent
 
-# The figures the regulator has set, in force from 7 October 2024.
+# The figures the regulator has set, in force from 7 October 2024, written out here by
+# hand: the rule holds them on file and uses them for a claim reported on or after that
+# day when a claim leaves them out.
 MAXIMUM_ON_FILE = 8_500_000
 MAXIMUM_EXCESS_ON_FILE = 10_000
+FIGURES_FROM = date(2024, 10, 7)
 # No single payment in the random claims is larger than this, so no random claim comes
 # anywhere near the size at which the module may refuse to answer.
 SENT_CAP = 30_000_000
@@ -112,6 +115,20 @@ def _thirteen_months_on(day: date) -> date:
     return date(year, month, min(day.day, monthrange(year, month)[1]))
 
 
+def _figures(claim: dict[str, object]) -> tuple[int, int]:
+    """The maximum and the maximum excess a claim is worked with: the figure given, or
+    else the figure on file. Only a claim reported on or after 7 October 2024 may leave
+    one out."""
+    maximum = claim.get("maximum_reimbursement_pence")
+    maximum_excess = claim.get("maximum_excess_pence")
+    if maximum is None or maximum_excess is None:
+        assert date.fromisoformat(str(claim["reported_on"])) >= FIGURES_FROM
+    return (
+        MAXIMUM_ON_FILE if maximum is None else int(maximum),
+        MAXIMUM_EXCESS_ON_FILE if maximum_excess is None else int(maximum_excess),
+    )
+
+
 def _beside(actual: int, ruled: int) -> dict[str, object]:
     """A figure the firm used, beside the figure the rules give."""
     return {
@@ -119,6 +136,14 @@ def _beside(actual: int, ruled: int) -> dict[str, object]:
         "more_pence": max(actual - ruled, 0),
         "less_pence": max(ruled - actual, 0),
     }
+
+
+def _used(claim: dict[str, object], name: str, pence: int) -> dict[str, object]:
+    """What the answer says of one figure: the pence, whether it was given or on file,
+    and for one on file the day the figures on file begin."""
+    if claim.get(name) is not None:
+        return {"pence": pence, "source": "given"}
+    return {"pence": pence, "source": "on_file", "period_from": "2024-10-07"}
 
 
 def _by_hand(claim: dict[str, object]) -> dict[str, object]:
@@ -176,8 +201,7 @@ def _by_hand(claim: dict[str, object]) -> dict[str, object]:
     ]
     claimed = sum(int(p["amount_pence"]) for p in payments)
     value = sum(sent)
-    maximum = int(claim["maximum_reimbursement_pence"])
-    maximum_excess = int(claim["maximum_excess_pence"])
+    maximum, maximum_excess = _figures(claim)
     chosen = int(claim["excess_chosen_pence"])
     capped = min(value, maximum)
     linked = "earlier_linked_claims" in claim
@@ -207,6 +231,10 @@ def _by_hand(claim: dict[str, object]) -> dict[str, object]:
         above_maximum = max(value - maximum, 0)
         taken = min(excess_allowed, capped)
     answer: dict[str, object] = {
+        "figures_used": {
+            "maximum_reimbursement": _used(claim, "maximum_reimbursement_pence", maximum),
+            "maximum_excess": _used(claim, "maximum_excess_pence", maximum_excess),
+        },
         "claim_reported_in_time": in_time,
         "caution_exception_lifted": lifted,
         "excess_barred": barred,
@@ -382,7 +410,8 @@ def _random_claim(rng: random.Random, payments_at_least: int = 1) -> dict[str, o
     of the tests that use it)."""
     count = rng.randrange(payments_at_least, 9)
     firms = rng.sample(_FIRM_LABELS, rng.randrange(1, 6))
-    if rng.random() < 0.3:
+    on_file = rng.random() < 0.3
+    if on_file:
         maximum, maximum_excess = MAXIMUM_ON_FILE, MAXIMUM_EXCESS_ON_FILE
     else:
         maximum = rng.randrange(0, 9_000_001)
@@ -463,6 +492,14 @@ def _random_claim(rng: random.Random, payments_at_least: int = 1) -> dict[str, o
         "maximum_excess_pence": maximum_excess,
         "payments": payments,
     }
+    if on_file and reported >= FIGURES_FROM:
+        # Where the figures given are the figures on file, a claim reported on or after
+        # the day they begin leaves out both, or either, or neither, by the day.
+        left_out = reported.toordinal() % 4
+        if left_out in (0, 1):
+            del claim["maximum_reimbursement_pence"]
+        if left_out in (0, 2):
+            del claim["maximum_excess_pence"]
     if rng.random() < 0.33:
         worked = _by_hand(claim)
         give_paid = rng.random() < 0.5
@@ -577,8 +614,7 @@ def test_what_the_proofs_say_holds_on_random_claims() -> None:
     answers = json.loads(_node([str(MODEL_DIR / "run_model.mjs")], json.dumps(claims)))
     for claim, entry in zip(claims, answers, strict=True):
         answer = entry["answer"]
-        maximum = int(claim["maximum_reimbursement_pence"])
-        maximum_excess = int(claim["maximum_excess_pence"])
+        maximum, maximum_excess = _figures(claim)
         chosen = int(claim["excess_chosen_pence"])
         required = answer["required_reimbursement_pence"]
         assert (
@@ -766,8 +802,7 @@ def test_linked_claims_stay_within_one_maximum_and_one_excess() -> None:
             claim = _random_claim(rng)
             claim.pop("recovered_funds", None)
             claim.pop("earlier_linked_claims", None)
-            claim["maximum_reimbursement_pence"] = first["maximum_reimbursement_pence"]
-            claim["maximum_excess_pence"] = first["maximum_excess_pence"]
+            claim["maximum_reimbursement_pence"], claim["maximum_excess_pence"] = _figures(first)
             scam.append(claim)
         # In about half the scams the maximum is placed within what the claims before
         # the last of them can pay, so it is reached part-way through.
@@ -811,8 +846,7 @@ def test_linked_claims_stay_within_one_maximum_and_one_excess() -> None:
         for i, entry in zip(at, entries, strict=True):
             answers[i].append(entry["answer"])
     for scam, chain in zip(scams, answers, strict=True):
-        maximum = int(scam[0]["maximum_reimbursement_pence"])
-        maximum_excess = int(scam[0]["maximum_excess_pence"])
+        maximum, maximum_excess = _figures(scam[0])
         first = chain[0]
         assert first["excess_taken_pence"] <= maximum_excess
         for later in chain[1:]:
@@ -1132,8 +1166,6 @@ def _spoilt_claims() -> list[dict[str, object]]:
         "reported_on",
         "payments",
         "excess_chosen_pence",
-        "maximum_reimbursement_pence",
-        "maximum_excess_pence",
     ):
         cases.append(_without(good, key))
     cases.append({**good, "extra_field": 1})
@@ -1478,3 +1510,147 @@ def test_a_claim_too_large_is_refused_not_answered_wrongly() -> None:
             assert message.startswith("this claim is too large"), message
             assert not any(word in message for word in ("Bend", "2^48", "nat")), message
     assert set(answers[-1]) == {"refused"}
+
+
+# The figures on file
+# -------------------
+# A maximum or a maximum excess left out is the figure on file for the day the claim was
+# reported; a claim reported on a day no figure on file covers is refused when one is left
+# out; a figure given is used in place of the one on file. README, reading 27.
+
+
+def _run_claims(claims: list[dict[str, object]]) -> list[dict[str, object]]:
+    return json.loads(_node([str(MODEL_DIR / "run_model.mjs")], json.dumps(claims)))
+
+
+def _left_out(claim: dict[str, object], *names: str) -> dict[str, object]:
+    return {k: v for k, v in claim.items() if k not in names}
+
+
+_BOTH = ("maximum_reimbursement_pence", "maximum_excess_pence")
+
+
+def test_leaving_the_figures_out_gives_the_answer_the_figures_on_file_give() -> None:
+    """For every worked example, the answer with the maximum and the maximum excess left
+    out is the answer with 8,500,000 and 10,000 pence given, apart from what it says of
+    where the figures came from. An example that gives a figure of its own keeps it."""
+    doc = json.loads((MODEL_DIR / "examples.json").read_text())
+    skip = ("name", "source", "working", "expect")
+    claims = []
+    for case in doc["cases"]:
+        claim = {**doc["defaults"], **{k: v for k, v in case.items() if k not in skip}}
+        claim = {k: v for k, v in claim.items() if k in _CLAIM_KEYS}
+        claim["payments"] = [
+            {**doc["defaults"]["payment_defaults"], **payment}
+            for payment in claim["payments"]
+        ]
+        claims.append(claim)
+    left = [_left_out(c, *[n for n in _BOTH if n in doc["defaults"]]) for c in claims]
+    given = [
+        {
+            "maximum_reimbursement_pence": MAXIMUM_ON_FILE,
+            "maximum_excess_pence": MAXIMUM_EXCESS_ON_FILE,
+            **c,
+        }
+        for c in claims
+    ]
+    for a, b, c, entry in zip(
+        _run_claims(left), _run_claims(given), claims, _run_claims(claims), strict=True
+    ):
+        if "answer" not in a:
+            # Only a claim reported before the figures on file begin refuses; it gives
+            # both figures in its worked example, as the other answer shows.
+            assert str(c["reported_on"]) < "2024-10-07", c
+            assert "answer" in entry, c
+            continue
+        assert {k: v for k, v in a["answer"].items() if k != "figures_used"} == {
+            k: v for k, v in b["answer"].items() if k != "figures_used"
+        }, c
+        assert entry == {"answer": _by_hand(c)}, c
+        for name in _BOTH:
+            assert a["answer"]["figures_used"][
+                "maximum_reimbursement" if name == _BOTH[0] else "maximum_excess"
+            ]["source"] == ("given" if name in c else "on_file"), c
+
+
+def test_a_figure_left_out_is_refused_where_none_is_on_file() -> None:
+    """A claim reported before 7 October 2024 that leaves a figure out is refused, with
+    a message that names the figure, the day, and the day the figures begin. The same
+    claim with both figures given is answered, on any day. 7 October 2024 is covered."""
+    refused = {
+        "2024-10-06": "2024-10-06",
+        "2024-09-30": "2024-09-30",
+        "2023-12-31": "2023-12-31",
+    }
+    claims: list[dict[str, object]] = []
+    for day in refused:
+        base = _clean_claim([day], day)
+        claims += [
+            _left_out(base, *_BOTH),
+            _left_out(base, _BOTH[0]),
+            _left_out(base, _BOTH[1]),
+            base,
+        ]
+    claims += [
+        _left_out(_clean_claim(["2024-10-07"], "2024-10-07"), *_BOTH),
+        _left_out(_clean_claim(["2024-10-06"], "2024-10-07"), *_BOTH),
+    ]
+    entries = _run_claims(claims)
+    for i, day in enumerate(refused):
+        both, maximum_only, excess_only, given = entries[4 * i : 4 * i + 4]
+        message = (
+            "{} was not given, and no figure is on file for a claim reported on "
+            "{}: the figures on file are for claims reported on or after 2024-10-07. "
+            "Give {}."
+        )
+        assert both == {"refused": message.format(_BOTH[0], day, _BOTH[0])}
+        assert maximum_only == both
+        assert excess_only == {"refused": message.format(_BOTH[1], day, _BOTH[1])}
+        # Given figures are never refused for the day: the payment, made on the day
+        # of the report, is before 7 October 2024 and so is not reimbursable.
+        assert "answer" in given
+        assert given["answer"]["figures_used"] == {
+            "maximum_reimbursement": {"pence": MAXIMUM_ON_FILE, "source": "given"},
+            "maximum_excess": {"pence": MAXIMUM_EXCESS_ON_FILE, "source": "given"},
+        }
+        assert given["answer"]["required_reimbursement_pence"] == 0
+    assert "answer" in entries[-2] and "answer" in entries[-1]
+    assert entries[-2]["answer"]["required_reimbursement_pence"] == 100_000
+
+
+def test_the_answer_says_which_figure_was_used() -> None:
+    """figures_used is right in all four combinations of given and left out: the pence,
+    the source, and for one on file the day the figures begin; and a figure given is
+    used in place of the one on file."""
+    base = _clean_claim(["2025-02-03"], "2025-03-03")
+    base["payments"][0]["amount_pence"] = 9_000_000
+    base["excess_chosen_pence"] = 50_000
+    given = {"maximum_reimbursement_pence": 5_000_000, "maximum_excess_pence": 2_000}
+    combos = [
+        ({**base, **given}, "given", "given"),
+        (_left_out({**base, **given}, _BOTH[1]), "given", "on_file"),
+        (_left_out({**base, **given}, _BOTH[0]), "on_file", "given"),
+        (_left_out(base, *_BOTH), "on_file", "on_file"),
+    ]
+    entries = _run_claims([c for c, _, _ in combos])
+    for (claim, maximum_source, excess_source), entry in zip(combos, entries, strict=True):
+        answer = entry["answer"]
+        maximum = given["maximum_reimbursement_pence"] if maximum_source == "given" else MAXIMUM_ON_FILE
+        excess = given["maximum_excess_pence"] if excess_source == "given" else MAXIMUM_EXCESS_ON_FILE
+        expected: dict[str, object] = {}
+        for key, source, pence in (
+            ("maximum_reimbursement", maximum_source, maximum),
+            ("maximum_excess", excess_source, excess),
+        ):
+            expected[key] = (
+                {"pence": pence, "source": "given"}
+                if source == "given"
+                else {"pence": pence, "source": "on_file", "period_from": "2024-10-07"}
+            )
+        assert answer["figures_used"] == expected
+        # A figure given is the figure worked with, not the one on file.
+        assert answer["required_reimbursement_pence"] == min(9_000_000, maximum) - min(
+            50_000, excess
+        )
+        assert answer["above_maximum_pence"] == 9_000_000 - maximum
+        assert entry == {"answer": _by_hand(claim)}

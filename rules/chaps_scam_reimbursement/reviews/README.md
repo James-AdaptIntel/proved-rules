@@ -133,3 +133,38 @@ anything was changed, and each is an entry in [`challenges.json`](../challenges.
 
 The review's note on rule 6.3 (2.3) is about the Faster Payments text. This rule's clause
 6.3 already names clause 5.6, and the rule follows it, so nothing changed here.
+
+## A check of the commercial plan
+
+A check of the commercial plan for the payment scam rules, passed on by James on 9 December
+2026, found one thing that applies here as it does to the Faster Payments rule: the Maximum
+Reimbursement Amount and the Maximum Claim Excess were required inputs, though Annex A
+writes both figures in, and the figures on file in `rule.json` were never used. It is
+challenge 25. What was done is set out in
+[the Faster Payments rule's record](../../app_scam_reimbursement/reviews/README.md#a-check-of-the-commercial-plan),
+and done the same way here.
+
+**What was checked.** The figures against Annex A: the Maximum Reimbursement Amount is "for
+a CHAPS APP scam claim and any linked claim(s), £85,000." and the Maximum Claim Excess is
+"for a CHAPS APP Scam Claim, £100.", and Annex A says "7 October 2024 is the effective date
+for this Annex A". Rule 3.4 says a claim "is deemed to be made when the Victim reports", so
+the day of the report is read as the day that decides, as under the Faster Payments rule.
+The quotation check finds every passage word for word.
+
+**What was done.**
+
+1. Both figures are optional. Left out, the rule uses the figure written into Annex A for
+   a claim reported on or after 7 October 2024; left out for an earlier claim, the claim
+   is refused; a figure given is used in place of the one on file.
+2. The CHAPS model has its own period and figures, quoting Annex A, and shares the choice
+   between a figure given and one left out with the Faster Payments model.
+3. Every answer says which figure was used for each, whether given or on file, and the day
+   the figures begin (`figures_used`).
+4. Twenty claims were added, over the CHAPS functions: the period and its edges, the two
+   figures, a figure given winning, a figure left out giving exactly the answer the figure
+   on file would give, and the refusal. Seven mistakes were planted and eight worked
+   examples added. The new reading (6) says why the day of the report decides.
+5. A change to Annex A across linked claims is not covered, and the page says so.
+
+The rule now has 66 claims (51 that hold in every case and 15 about a single case), 30
+worked examples and 27 planted mistakes.

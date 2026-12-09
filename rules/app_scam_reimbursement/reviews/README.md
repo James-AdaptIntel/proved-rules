@@ -372,3 +372,45 @@ anything was changed, and each is an entry in [`challenges.json`](../challenges.
    rule, in the wrapper the two rules now share.
 
 The rule still has 158 claims, 115 for every case.
+
+## A check of the commercial plan
+
+A check of the commercial plan for the payment scam rules, passed on by James on 9 December
+2026, found one thing about this rule: the maximum level of reimbursement and the maximum
+claim excess were required inputs, and the figures on file in `rule.json` (8,500,000 and
+10,000 pence from 7 October 2024) were never used. A caller who passed a wrong cap got a
+correctly computed wrong answer from a rule that already held the published figures. It is
+challenge 63.
+
+**What was checked.** That the two notices say what the reading needs: each "comes into
+force on 7 October 2024" and continues "until such time as it is varied or revoked", and
+neither has been varied; and that the rules and SR1 apply the maximum and the excess to
+each claim, not to each payment (rule 3.7, rule 4.15(i), SR1 paragraphs 4.4 and 5.20).
+Every passage quoted in the new reading is in the sources, word for word, by the
+library's quotation check. Which day decides, the report or the payment, is a choice the
+texts do not make in terms, so it is written down as reading 27 with the other reading and
+what it would change.
+
+**What was done.**
+
+1. Both figures are now optional. Left out, the rule uses the figure it holds on file for
+   the day the claim was reported; left out for a claim reported before 7 October 2024,
+   where none is on file, the claim is refused with a message that says so; a figure given
+   is used in place of the one on file.
+2. The figures, the day they begin and the choice between a figure given and one left out
+   are in `MODEL.bend`, not in the wrapper, which only converts and checks. Money on file
+   is written as pounds times the pence in a pound, so that each claim is proved for any
+   number of pence in a pound and the checker never expands a figure of millions.
+3. Every answer says which figure was used for each, whether given or on file, and for a
+   figure on file the day the figures begin (`figures_used`).
+4. Twenty claims were added: the period the figures cover and its edges, the two figures,
+   a figure given winning, a figure left out giving exactly the answer the figure on file
+   would give (for the amount paid and for what each receiving firm owes), and the
+   refusal where none is on file. Ten mistakes were planted against them and nine worked
+   examples added, among them £90,000 left to the figures on file and the same claim with
+   a maximum of £50,000 given.
+5. Claims linked to each other across a change to a figure are not covered, and the page
+   and `rule.json` say so.
+
+The rule now has 178 claims (131 that hold in every case and 47 about a single case), 80
+worked examples and 76 planted mistakes.
