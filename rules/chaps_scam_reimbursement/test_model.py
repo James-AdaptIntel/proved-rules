@@ -229,7 +229,11 @@ def _by_hand(claim: dict[str, object]) -> dict[str, object]:
         "required_reimbursement_pence": required,
         "excess_allowed_pence": excess_allowed,
         "excess_not_allowed_pence": chosen - excess_allowed,
-        "excess_above_the_maximum_excess": (not barred) and chosen > maximum_excess,
+        "excess_above_the_maximum_excess": (
+            (not barred)
+            and "earlier_linked_claims" not in claim
+            and chosen > maximum_excess
+        ),
         "excess_entered_where_none_is_allowed": barred and chosen > 0,
         "excess_entered_on_a_linked_claim": linked and chosen > 0,
         "excess_taken_pence": taken,
@@ -303,7 +307,7 @@ def test_worked_examples_give_the_hand_worked_answers() -> None:
     """The hand-worked cases in examples.json, all run through the wrapper at once.
 
     Each case's input is the defaults with the case's own facts over them, the payment
-    defaults written out on every payment, and only the seven claim keys kept; every key
+    defaults written out on every payment, and only the claim keys kept; every key
     the case says to expect must come back with the answer worked out by hand.
     """
     doc = json.loads((MODEL_DIR / "examples.json").read_text())
@@ -647,6 +651,9 @@ def test_what_the_proofs_say_holds_on_random_claims() -> None:
             or "earlier_linked_claims" in claim
         ):
             assert answer["excess_allowed_pence"] == chosen
+        if answer["excess_above_the_maximum_excess"]:
+            assert answer["excess_allowed_pence"] == maximum_excess
+            assert "earlier_linked_claims" not in claim
         assert (
             sum(f["reimbursable_sent_pence"] for f in answer["receiving_firms"])
             == answer["reimbursable_pence"]
@@ -918,7 +925,7 @@ def test_linked_claims_stay_within_one_maximum_and_one_excess() -> None:
         # In about half the scams the maximum is placed within what the claims before
         # the last of them can pay, so it is reached part-way through.
         within = sum(int(_by_hand(claim)["reimbursable_pence"]) for claim in scam[:-1])
-        if within:
+        if within and rng.random() < 0.5:
             small = rng.randrange(0, within + 1)
             for claim in scam:
                 claim["maximum_reimbursement_pence"] = small
@@ -1181,6 +1188,14 @@ def _spoilt_claims() -> list[dict[str, object]]:
     ):
         cases.append(_without(good, key))
     cases.append({**good, "extra_field": 1})
+    for key in (
+        "excess_chosen_pence",
+        "maximum_reimbursement_pence",
+        "maximum_excess_pence",
+        "paid_to_victim_pence",
+    ):
+        cases.append({**good, key: LARGEST + 1})
+    cases.append({**good, "payments": [good["payments"][0]] * 1001})
     cases.append({**good, "payments": []})
     cases.append({**good, "payments": 7})
     cases.append({**good, "payments": [None]})
@@ -1357,7 +1372,18 @@ const outcome = input => {
 const cases = JSON.parse(readFileSync(0, 'utf8'));
 const good = cases[0];
 const gapped = { ...good, payments: [, good.payments[0]] };
-process.stdout.write(JSON.stringify([cases.map(outcome), outcome(gapped)]));
+// What JSON cannot carry: no claim at all, and numbers that are not numbers of pence.
+const odd = [
+  null, undefined, [], 7, 'a claim',
+  { ...good, excess_chosen_pence: NaN },
+  { ...good, excess_chosen_pence: Infinity },
+  { ...good, maximum_reimbursement_pence: 2 ** 53 },
+  { ...good, excess_chosen_pence: '100' },
+  { ...good, earlier_linked_claims: null },
+  { ...good, recovered_funds: [] },
+  { ...good, payments: {} },
+];
+process.stdout.write(JSON.stringify([cases.map(outcome), outcome(gapped), odd.map(outcome)]));
 """
 
 
@@ -1378,7 +1404,7 @@ def test_the_runner_refuses_what_it_cannot_answer() -> None:
     amount = _first_payment_changed(_valid_claim(), {"amount_pence": -1})
     chosen = {**_valid_claim(), "excess_chosen_pence": 1.5}
     unknown = {**_valid_claim(), "extra_field": 1}
-    outcomes, gapped = json.loads(
+    outcomes, gapped, odd = json.loads(
         _node(
             ["--input-type=module", "-e", _REFUSES],
             json.dumps([_valid_claim(), amount, chosen, unknown]),
@@ -1386,6 +1412,7 @@ def test_the_runner_refuses_what_it_cannot_answer() -> None:
     )
     assert outcomes == ["answered", "RangeError", "RangeError", "RangeError"]
     assert gapped == "RangeError"
+    assert odd == ["RangeError"] * 12
 
 
 def _big_claim(
@@ -1414,6 +1441,23 @@ def _big_claim(
             for firm, amount in sent
         ],
     }
+
+
+def test_a_thousand_payments_and_odd_labels_are_answered() -> None:
+    """The most payments the wrapper takes, and firm labels that are also names every
+    JavaScript object carries, are answered as the plain arithmetic gives."""
+    one = _big_claim([("Firm A", 100)])["payments"]
+    assert isinstance(one, list)
+    long = {**_big_claim([("Firm A", 100)], chosen=5000), "payments": one * 1000}
+    labels = ("__proto__", "constructor", "toString", "hasOwnProperty", "Firm A")
+    odd = _big_claim([(label, 100_000 + i) for i, label in enumerate(labels)])
+    claims = [long, odd]
+    answers = json.loads(_node([str(MODEL_DIR / "run_model.mjs")], json.dumps(claims)))
+    for claim, entry in zip(claims, answers, strict=True):
+        assert entry == {"answer": _by_hand(claim)}
+    assert [
+        f["receiving_firm"] for f in answers[1]["answer"]["receiving_firms"]
+    ] == list(labels)
 
 
 def test_a_claim_of_any_real_size_is_answered_to_the_penny() -> None:

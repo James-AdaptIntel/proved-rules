@@ -116,6 +116,35 @@ def test_ellipsis(tmp_path, capsys):
     assert "not found" in capsys.readouterr().out
 
 
+def test_ellipsis_does_not_join_passages_far_apart(tmp_path, capsys):
+    near = "<p>The victim must be reimbursed" + " and so on" * 50 + " within the limit.</p>"
+    far = "<p>The victim must be reimbursed" + " and so on" * 70 + " within the limit.</p>"
+    readme = 'It reads "The victim must ... within the limit" with a gap.\n'
+    rule = make_rule(tmp_path / "a", readme=readme, record=bare_record())
+    assert run(rule, make_sources(tmp_path / "a", near.encode()), "--record") == 0
+    rule = make_rule(tmp_path / "b", readme=readme, record=bare_record())
+    assert run(rule, make_sources(tmp_path / "b", far.encode()), "--record") == 1
+    assert "1 quotations: 0 found, 1 not found" in capsys.readouterr().out
+
+
+def test_ellipsis_tries_a_later_start(tmp_path, capsys):
+    late = " The victim must be paid within the limit.</p>"
+    page = "<p>The victim must wait." + " and so on" * 70 + late
+    readme = 'It reads "The victim must ... within the limit" with a gap.\n'
+    rule = make_rule(tmp_path, readme=readme, record=bare_record())
+    assert run(rule, make_sources(tmp_path, page.encode()), "--record") == 0
+    assert "1 quotations: 1 found, 0 not found" in capsys.readouterr().out
+
+
+def test_a_source_must_have_a_web_address(tmp_path, capsys):
+    record = bare_record()
+    record["sources"][0]["url"] = "file:///etc/hosts"
+    rule_json = {"sources": [{"url": "file:///etc/hosts"}]}
+    rule = make_rule(tmp_path, rule_json=rule_json, record=record)
+    assert run(rule, make_sources(tmp_path)) == 2
+    assert "'url' must be a web address" in capsys.readouterr().out
+
+
 def test_trailing_full_stop_forgiven(tmp_path, capsys):
     rule = make_rule(tmp_path, readme='The page says "Fees & charges apply on request."\n')
     sources = make_sources(tmp_path)
@@ -281,7 +310,7 @@ def test_download(tmp_path, capsys, monkeypatch):
     calls = []
 
     class Response:
-        def read(self):
+        def read(self, most=-1):
             return PAGE
 
         def __enter__(self):
@@ -313,6 +342,25 @@ def test_download(tmp_path, capsys, monkeypatch):
     out = capsys.readouterr().out
     assert f"ok       page.html  (read {today()})" in out
     assert "1 quotations: 1 found, 0 not found" in out
+
+
+def test_a_download_that_is_too_large_is_refused(tmp_path, capsys, monkeypatch):
+    class Response:
+        def read(self, most=-1):
+            return PAGE if most < 0 else PAGE[:most]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    monkeypatch.setattr(cq, "LARGEST_SOURCE", 10)
+    monkeypatch.setattr(cq.urllib.request, "urlopen", lambda request, timeout: Response())
+    rule = make_rule(tmp_path, readme='It says "The victim must be reimbursed".\n')
+    assert cq.main([str(rule)]) == 1
+    out = capsys.readouterr().out
+    assert f"could not download {URL}: more than 10 bytes" in out
 
 
 def test_download_failure_is_reported(tmp_path, capsys, monkeypatch):

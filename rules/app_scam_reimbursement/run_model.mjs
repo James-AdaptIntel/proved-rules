@@ -29,8 +29,15 @@ const refuse = text => {
   throw new RangeError(text);
 };
 
+// The largest amount the built module takes: 2^48 - 1 pence.
+const LARGEST = 281474976710655;
+// The most payments in one claim. The built module walks the list one call deep for each
+// payment, and a much longer list would run out of call stack.
+const MOST_PAYMENTS = 1000;
+
 const whole = (value, name) => {
   if (!Number.isSafeInteger(value) || value < 0) refuse(`${name} must be a whole number of pence, 0 or more`);
+  if (value > LARGEST) refuse(`${name} must be no more than ${LARGEST} pence`);
   return value;
 };
 
@@ -133,6 +140,7 @@ function worked(input) {
 
   const given = each(input.payments, 'payments');
   if (given.length === 0) refuse('payments must list at least one payment (rule 3.4)');
+  if (given.length > MOST_PAYMENTS) refuse(`payments must list no more than ${MOST_PAYMENTS} payments`);
   const firms = [];
   const payments = list(given.map((p, i) => {
     const at = `payments[${i}]`;
@@ -198,7 +206,7 @@ function worked(input) {
     required_reimbursement_pence: required,
     excess_allowed_pence: linked ? model['linked_excess_allowed'](chosen) : model['excess_allowed'](barred, maximumExcess, chosen),
     excess_not_allowed_pence: linked ? model['linked_excess_refused'](chosen) : model['excess_refused'](barred, maximumExcess, chosen),
-    excess_above_the_maximum_excess: model['excess_over_the_limit'](barred, maximumExcess, chosen),
+    excess_above_the_maximum_excess: model['excess_over_the_limit_on'](linked, barred, maximumExcess, chosen),
     excess_entered_where_none_is_allowed: model['excess_where_barred'](barred, chosen),
     excess_entered_on_a_linked_claim: model['excess_on_a_linked_claim'](linked, chosen),
     excess_taken_pence: linked ? model['linked_excess_taken'](...later) : model['excess_taken'](...first, chosen),

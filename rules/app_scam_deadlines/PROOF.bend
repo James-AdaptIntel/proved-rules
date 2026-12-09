@@ -342,6 +342,18 @@ def Laws.the_clock_is_stopped_while_any_request_stops_it(date, before, pause, af
     case p <> rest:
       N.Bool.or_r(M.stopped_by(date, p), M.stopped(date, Laws.together(rest, pause <> after)), Laws.the_clock_is_stopped_while_any_request_stops_it(date, rest, pause, after, h))
 
+def Laws.a_request_that_does_not_stop_a_day_changes_nothing(date, before, pause, after, h):
+  match before:
+    case Nil{}:
+      %Equal.sym(Bool, M.stopped_by(date, pause), False{}, h) :
+        {Bool.or(_, M.stopped(date, after)) == M.stopped(date, after) : Bool}
+      {==}
+    case p <> rest:
+      Equal.cong(Bool, Bool, x => Bool.or(M.stopped_by(date, p), x), M.stopped(date, Laws.together(rest, pause <> after)), M.stopped(date, Laws.together(rest, after)), Laws.a_request_that_does_not_stop_a_day_changes_nothing(date, rest, pause, after, h))
+
+def Laws.with_no_request_the_clock_is_not_stopped(date):
+  {==}
+
 # Counting the days
 # -----------------
 
@@ -466,6 +478,34 @@ def a_later_day_is_within_a_longer_list(found, days, h):
       {==}
     case 1n+f:
       h
+
+# The day after a day that was found is a day found.
+law a_later_day_is_found:
+  for +found: Nat
+  for h: {M.found(found) == True{} : Bool}
+  {M.found(M.after(found)) == True{} : Bool}
+
+def a_later_day_is_found(found, h):
+  match found:
+    case 0n:
+      Empty.absurd({False{} == True{} : Bool}, N.Bool.false_is_not_true(h))
+    case 1n+days:
+      {==}
+
+def Laws.a_day_is_found_when_enough_days_count(flags, wanted, h):
+  match flags:
+    case Nil{}:
+      Empty.absurd({False{} == True{} : Bool}, N.Bool.false_is_not_true(h))
+    case flag <> rest:
+      match flag:
+        case False{}:
+          a_later_day_is_found(M.nth(rest, 1n+wanted), Laws.a_day_is_found_when_enough_days_count(rest, wanted, h))
+        case True{}:
+          match wanted:
+            case 0n:
+              {==}
+            case 1n+others:
+              a_later_day_is_found(M.nth(rest, 1n+others), Laws.a_day_is_found_when_enough_days_count(rest, others, h))
 
 def Laws.no_day_is_found_past_the_days_looked_at(flags, wanted):
   match flags:

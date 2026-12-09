@@ -69,6 +69,166 @@
       "outcome": "changed",
       "done": "A sentence saying how a bank holiday comes to be added was removed, because none of the sources read says it. The description of what rule 4.11 holds was corrected in rule.json.",
       "record": "check_quotations.py"
+    },
+    {
+      "id": 8,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "The page said the clock is stopped on a day exactly when one of the requests stops it, but only one direction was proved",
+      "outcome": "changed",
+      "done": "The other direction is now proved in two claims: a request that does not stop a day makes no difference, and with no request the clock is not stopped. A planted mistake that stops the clock on every day once any request is made is refused.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 9,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "The page said another reading of the day a request is sent and answered makes the time limit one business day later, or earlier, for each request; in many cases the difference is nothing",
+      "outcome": "changed",
+      "done": "The page now says up to one business day, and names the cases where there is no difference.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 10,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "rule.json cited rule 4.5 for the purposes a request may be made for; the six purposes are in rule 4.6",
+      "outcome": "changed",
+      "done": "rule.json now cites rules 4.5 and 4.6.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 11,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "Rule 4.14 was not mentioned. It counts the five business days from the sending firm's notice to the receiving firm under rule 4.1, which can fall on the business day after the report",
+      "outcome": "changed",
+      "done": "Checked against the rules: the wording is as the reviewer says. The count from the victim's report is kept, as rule 3.3 and Specific Requirement 1, paragraph 5.1 give it, and the page now sets rule 4.14 out as reading 8 with the other reading and a worked case. rule.json lists it under what is not covered.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 12,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "The page called 20 of the claims particular dates worked through; two of them are fixed facts, not dates",
+      "outcome": "changed",
+      "done": "The page now gives the three kinds separately.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 13,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "The list of periods left out gave rule 4.11 alone for the receiving firm's time to respond, and did not mention the two business hours in rule 4.1",
+      "outcome": "changed",
+      "done": "The page and rule.json now name rule 4.1 and rules 4.2 and 4.11.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 14,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "One planted mistake did not make the claim it names false: with it, the count finds no second or later day at all, so the claim that a day found is the one wanted still held",
+      "outcome": "changed",
+      "done": "Right. The mistake now names a new claim that it does make false: a day is found whenever enough days count. The reviewer read the other 28 planted mistakes against the claims they name and agreed with each.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 15,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "A claim reported late in 2199 was answered with a 35th business day in 2200, though no bank holiday in 2200 can be given",
+      "outcome": "changed",
+      "done": "An answer that would fall after 31 December 2199 is now refused, for the 35th business day and for the day a contribution is due, with a test of each.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 16,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "No general claim said that the count finds a day at all",
+      "outcome": "changed",
+      "done": "Added and proved: if at least as many of the days looked at count as are wanted, a day is found.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 17,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "The same gap in what is proved about several requests, found again from the code",
+      "outcome": "changed",
+      "done": "As in challenge 8: two claims and a planted mistake.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 18,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "A test description spoke of three century years where the years it covers hold one",
+      "outcome": "changed",
+      "done": "Corrected: the century year 2100.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 19,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "Several refusals had no test: a date after 2199, 29 February in a year that is not a leap year, nothing where a date should be, unknown or missing facts inside a request or a contribution, and a contribution for which no fifth business day comes",
+      "outcome": "changed",
+      "done": "Seventeen cases were added, and four things that are not claims. All were already refused.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 20,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "The arithmetic written out again in the tests takes the same reading of the day a request is sent and answered as the model, so it cannot catch a mistake in that reading",
+      "outcome": "changed",
+      "done": "That is so and is now said in the test file. The reading is stated on the page as the one a specialist most needs to look at.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 21,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "No planted mistake took the later of the two limits, took a day to be before itself, or shortened the days in which the 35th business day is looked for",
+      "outcome": "changed",
+      "done": "Three planted mistakes were added, each naming a claim it makes false, and a mistake now counts as refused only when the checker reports a proof that fails at a named place. All 33 are refused and change a worked example.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 22,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "The wrapper works the 35th business day out more than once for one claim, and could be made quicker by calling a smaller function",
+      "outcome": "held",
+      "done": "Not taken. The wrapper calls the function the claims are about, so what is proved of the time limit is proved of what the wrapper returns. The saving is small.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 23,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "build.sh does not rerun the proofs with the Lean-proven kernel, and rule.json gives the limits on the lists in words only",
+      "outcome": "changed",
+      "done": "A note in build.sh now says where the second check happens. The library's reader of rule.json was taught the most entries a list may have, with a test, and rule.json now gives the limits on both lists as well as stating them in words.",
+      "record": "reviews/README.md"
     }
   ]
 }

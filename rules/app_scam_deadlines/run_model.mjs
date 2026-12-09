@@ -42,6 +42,14 @@ const date = (value, name) => {
 const two = n => String(n).padStart(2, '0');
 const written = d => `${Number(d.year) + 2000}-${two(Number(d.month))}-${two(Number(d.day))}`;
 
+// A day of the answer. No bank holiday after the last day can be given, so a day that
+// falls after it could not have been counted with its bank holidays, and is refused.
+const inTheAnswer = (d, name) => {
+  const day = written(d);
+  if (day > LAST) refuse(`${name} would fall after ${LAST}, and bank holidays after that day cannot be given`);
+  return day;
+};
+
 const only = (object, names, what) => {
   if (typeof object !== 'object' || object === null || Array.isArray(object)) refuse(`${what} must be an object`);
   for (const key of Object.keys(object)) {
@@ -89,7 +97,7 @@ export function assess(input) {
   const fifth = model['found'](pay);
 
   const answer = {
-    thirty_fifth_business_day: written(model['ahead'](close, reported)),
+    thirty_fifth_business_day: inTheAnswer(model['ahead'](close, reported), 'the 35th business day'),
     fifth_counted_day: fifth ? written(model['ahead'](pay, reported)) : null,
     time_limit: written(model['ahead'](limit, reported)),
     time_limit_is_the_fifth_counted_day: fifth,
@@ -106,7 +114,7 @@ export function assess(input) {
     if (input.contribution.notified_on < input.reported_on) refuse('contribution.notified_on is before reported_on');
     const due = model['contribution_days'](notified, holidays);
     if (!model['found'](due)) refuse('no fifth business day comes within 366 days of contribution.notified_on: check bank_holidays');
-    answer.contribution = { due_by: written(model['ahead'](due, notified)) };
+    answer.contribution = { due_by: inTheAnswer(model['ahead'](due, notified), 'the day the contribution is due') };
     if (input.contribution.paid_on !== undefined) {
       const paid = date(input.contribution.paid_on, 'contribution.paid_on');
       if (input.contribution.paid_on < input.contribution.notified_on) refuse('contribution.paid_on is before contribution.notified_on');

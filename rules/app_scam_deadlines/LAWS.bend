@@ -154,6 +154,22 @@ law the_clock_is_stopped_while_any_request_stops_it:
   for h: {M.stopped_by(date, pause) == True{} : Bool}
   {M.stopped(date, together(before, pause <> after)) == True{} : Bool}
 
+# ... and only while one does. A request that does not stop a day makes no difference to
+# whether the clock is stopped on it, wherever it is in the list ...
+law a_request_that_does_not_stop_a_day_changes_nothing:
+  for +date: M.Date
+  for +before: +List<M.Pause>
+  for +pause: M.Pause
+  for +after: +List<M.Pause>
+  for h: {M.stopped_by(date, pause) == False{} : Bool}
+  {M.stopped(date, together(before, pause <> after)) == M.stopped(date, together(before, after)) : Bool}
+
+# ... and with no request at all the clock is not stopped. Together: the clock is stopped
+# on a day exactly when one of the requests stops it.
+law with_no_request_the_clock_is_not_stopped:
+  for +date: M.Date
+  {M.stopped(date, []) == False{} : Bool}
+
 # Counting the days
 # -----------------
 
@@ -231,6 +247,14 @@ law the_day_found_is_the_one_wanted:
   for +place: Nat
   for h: {M.nth(flags, wanted) == 1n+place : Nat}
   {counted(1n+place, flags) == wanted : Nat}
+
+# A day is found whenever enough days count: if at least as many of the days looked at
+# count as are wanted, the count does not come back with no day.
+law a_day_is_found_when_enough_days_count:
+  for +flags: +List<Bool>
+  for +wanted: Nat
+  for h: {Nat.is_le(1n+wanted, counted(length(flags), flags)) == True{} : Bool}
+  {M.found(M.nth(flags, 1n+wanted)) == True{} : Bool}
 
 # No day is found past the days looked at.
 law no_day_is_found_past_the_days_looked_at:

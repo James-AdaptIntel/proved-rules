@@ -2186,7 +2186,7 @@
    }
   },
   {
-   "name": "The firm's own figures beside the rules': both short",
+   "name": "The firm's own figures beside the rules': the payment short, the claim over",
    "source": "Rule 4.15; rule 5.5; rule 5.6",
    "working": "£1,000, £50 excess: the rules require £950 to the victim and £450 from the receiving firm. The firm paid £900, which is £50 less. It claimed £475 from the receiving firm, which is £25 more than the rules give.",
    "excess_chosen_pence": 5000,
@@ -2433,7 +2433,7 @@
   {
    "name": "A very large claim over three firms, to the penny",
    "source": "Rules 3.7, 4.15, 5.5 and 5.6; the note on the size of claims in README.md",
-   "working": "£3,333,333,333.33, £1,666,666,666.67 and 1p: £5,000,000,000.01 in all. £85,000 less the £100 excess is paid: £84,900, and £84,900 is shared. First firm: 8,490,000 x 333,333,333,333 / 1,000,000,000,002 = 2,829,999.99... pence, so £28,299.99. Second: 1,414,999.99..., so £14,149.99. Third: a fraction of a penny, so nothing.",
+   "working": "£3,333,333,333.33, £1,666,666,666.67 and 1p: £5,000,000,000.01 in all. £85,000 less the £100 excess is paid: £84,900, and £84,900 is shared. First firm: 8,490,000 x 333,333,333,333 / 1,000,000,000,002 = 2,829,999.99... pence, so £28,299.99. Second: 8,490,000 x 166,666,666,667 / 1,000,000,000,002 = 1,415,000 exactly, so £14,150.00. Third: a fraction of a penny, so nothing.",
    "excess_chosen_pence": 10000,
    "payments": [
     {
@@ -2633,6 +2633,62 @@
     "required_reimbursement_pence": 50000,
     "excess_allowed_pence": 0,
     "excess_not_allowed_pence": 10000,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": true,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 50000,
+      "owes_pence": 25000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 25000,
+    "sending_firm_bears_pence": 25000,
+    "linked_claims": {
+     "maximum_left_pence": 8400000,
+     "reimbursed_across_linked_claims_pence": 140000,
+     "excess_across_linked_claims_pence": 10000,
+     "earlier_claims_above_the_maximum": false,
+     "earlier_excess_above_the_maximum_excess": false
+    }
+   }
+  },
+  {
+   "name": "Linked claim: the firm entered a £150 excess on it",
+   "source": "Rule 4.4 (\"must not involve any additional or new excess being applied to the Victim\"); rule 4.15(i) (\"up to the maximum claim excess value set by the PSR\")",
+   "working": "£150 is more than the maximum excess of £100, but on a linked claim no excess at all may be taken. None of the £150 is allowed and £500 is paid. The answer says an excess was entered on a linked claim. It does not also say the excess is above the maximum excess: that warning is for a claim on which an excess may be taken.",
+   "reported_on": "2025-03-20",
+   "excess_chosen_pence": 15000,
+   "payments": [
+    {
+     "made_on": "2025-02-20",
+     "amount_pence": 50000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "earlier_linked_claims": {
+    "required_reimbursement_pence": 90000,
+    "excess_taken_pence": 10000
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 50000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 50000,
+    "required_reimbursement_pence": 50000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 15000,
     "excess_above_the_maximum_excess": false,
     "excess_entered_where_none_is_allowed": false,
     "excess_entered_on_a_linked_claim": true,

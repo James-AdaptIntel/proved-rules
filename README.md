@@ -37,14 +37,14 @@ is what this library is for.
 |---|---|---|---|---|---|
 | [How long copyright lasts](rules/cdpa_duration/) | Copyright | Section 12 of the Copyright, Designs and Patents Act 1988 | 18 laws (26 formal claims) proved, 21 worked examples, 12 planted mistakes all refused | [12 challenges: 12 changed, 0 held](rules/cdpa_duration/challenges.json) | Proved |
 | [The Carer's Allowance weekly earnings limit](rules/carers_allowance_earnings/) | Benefits | Regulation 8 of the 1976 Regulations and regulations 5 to 8 of the Computation of Earnings Regulations 1996 | 54 claims proved, 71 worked examples, 31 planted mistakes all refused | [12 challenges: 11 changed, 1 held](rules/carers_allowance_earnings/challenges.json) | Proved |
-| [Reimbursing the victim of a push payment scam](rules/app_scam_reimbursement/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4) and the Payment Systems Regulator's Specific Requirement 1 | 155 claims proved, 69 worked examples, 63 planted mistakes all refused | [32 challenges: 29 changed, 3 held](rules/app_scam_reimbursement/challenges.json) | Proved |
-| [Reimbursing the victim of a push payment scam sent by CHAPS](rules/chaps_scam_reimbursement/) | Money and consumer rights | The Bank of England's CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), set beside the Faster Payments rules | 41 claims proved, 22 worked examples, 15 planted mistakes all refused | [8 challenges: 7 changed, 1 held](rules/chaps_scam_reimbursement/challenges.json) | Proved |
-| [The time limits for reimbursing a push payment scam](rules/app_scam_deadlines/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4), rules 3.3, 4.5 to 4.9 and 5.7, and Specific Requirement 1 | 44 claims proved, 23 worked examples, 29 planted mistakes all refused | [7 challenges: 4 changed, 3 held](rules/app_scam_deadlines/challenges.json) | Proved |
+| [Reimbursing the victim of a push payment scam](rules/app_scam_reimbursement/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4) and the Payment Systems Regulator's Specific Requirement 1 | 157 claims proved, 70 worked examples, 66 planted mistakes all refused | [47 challenges: 44 changed, 3 held](rules/app_scam_reimbursement/challenges.json) | Proved |
+| [Reimbursing the victim of a push payment scam sent by CHAPS](rules/chaps_scam_reimbursement/) | Money and consumer rights | The Bank of England's CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), set beside the Faster Payments rules | 46 claims proved, 22 worked examples, 20 planted mistakes all refused | [17 challenges: 16 changed, 1 held](rules/chaps_scam_reimbursement/challenges.json) | Proved |
+| [The time limits for reimbursing a push payment scam](rules/app_scam_deadlines/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4), rules 3.3, 4.5 to 4.9 and 5.7, and Specific Requirement 1 | 47 claims proved, 23 worked examples, 33 planted mistakes all refused | [23 challenges: 19 changed, 4 held](rules/app_scam_deadlines/challenges.json) | Proved |
 
 **Challenged** counts every attempt to find fault with the rule, and what came of it:
 "changed" means something was put right as a result, "held" means the rule stood. So far
-every challenge has come from the outside reviews we commissioned ourselves. The next ones
-should come from you: see [Try to break a rule](#try-to-break-a-rule).
+every challenge has come from us: from the outside reviews we commissioned and from our
+own reading of the rules. The next ones should come from you: see [Try to break a rule](#try-to-break-a-rule).
 
 **Proved** means every check described below passes. **Reviewed** means a lawyer, adviser
 or other specialist has also checked the list of readings the rule takes, and their review
@@ -185,7 +185,7 @@ before it is merged.
 4. **Planted mistakes.** `mutation_check.py` puts deliberate errors into copies of the
    rule: 69 years for 70, a month taken as four weeks, averaging without the conditions
    the regulation sets, an excess taken before the maximum. Every one must be refused by
-   the proofs and must change at least one worked example. All 65 are.
+   the proofs and must change at least one worked example. All 162 are.
 5. **An outside review.** A second model, from a different maker, read each rule against
    its source and looked for where the two part. Its findings, including the ones that were
    right, are in each rule's `reviews/` folder with what was done about each.

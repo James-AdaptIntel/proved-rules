@@ -468,6 +468,16 @@ def paid_across(reported: Date, payments: +List<Payment>, maximum: Nat, +paid_be
 def excess_on_a_linked_claim(linked: Bool, chosen: Nat) -> Bool:
   Bool.and(linked, Nat.is_lt(0n, chosen))
 
+# Rule 4.15(i) again, for the answer: the warning that the excess entered is more than the
+# maximum claim excess. It is not given on a linked claim, where no excess at all is open
+# to the firm (rule 4.4) and the warning above is given.
+def excess_over_the_limit_on(linked: Bool, barred: Bool, maximum_excess: Nat, chosen: Nat) -> Bool:
+  match linked:
+    case True{}:
+      False{}
+    case False{}:
+      excess_over_the_limit(barred, maximum_excess, chosen)
+
 # The part of the excess entered on a linked claim that the rules allow, and the part
 # they do not: none of it, and all of it.
 def linked_excess_allowed(chosen: Nat) -> Nat:

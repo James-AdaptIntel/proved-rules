@@ -104,6 +104,12 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "a_day_in_2024_before_october_is_before_the_start",
     ),
     (
+        "the start put in 2025",
+        "Bool.or(Nat.is_lt(year, 2024n), Bool.and(Nat.is_eq(year, 2024n),",
+        "Bool.or(Nat.is_lt(year, 2025n), Bool.and(Nat.is_eq(year, 2025n),",
+        "a_day_later_in_2024_is_not_before_the_start",
+    ),
+    (
         "a payment before the start still reimbursable",
         "Bool.not(timely), before_the_start(made)}",
         "Bool.not(timely), False{}}",
@@ -356,6 +362,12 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "no_excess_is_allowed_on_a_linked_claim",
     ),
     (
+        "the warning of an excess above the maximum excess given on a linked claim",
+        "    case True{}:\n      False{}\n    case False{}:\n      excess_over_the_limit(barred, maximum_excess, chosen)",
+        "    case True{}:\n      excess_over_the_limit(barred, maximum_excess, chosen)\n    case False{}:\n      excess_over_the_limit(barred, maximum_excess, chosen)",
+        "on_a_linked_claim_no_warning_of_an_excess_above_the_maximum_excess_is_given",
+    ),
+    (
         "a deduction made from what the firms share on a linked claim",
         "owed(True{}, maximum_left(maximum, paid_before, excess_before), 0n, sent(reported, payments))",
         "owed(False{}, maximum_left(maximum, paid_before, excess_before), 100n, sent(reported, payments))",
@@ -415,6 +427,12 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "Nat.min(Nat.sub(recovered, returned_to_receiving(True{}, recovered, contribution)), Nat.sub(required, contribution))",
         "Nat.sub(recovered, returned_to_receiving(True{}, recovered, contribution))",
         "once_all_that_was_paid_is_recovered_the_sending_firm_has_back_what_it_bore",
+    ),
+    (
+        "half to the sending firm before the victim is paid",
+        "    case False{}:\n      0n\n    case True{}:\n      Nat.min(Nat.sub(recovered,",
+        "    case False{}:\n      Nat.div(recovered, 2n)\n    case True{}:\n      Nat.min(Nat.sub(recovered,",
+        "before_the_victim_is_paid_nothing_goes_to_the_sending_firm",
     ),
     (
         "half to the receiving firm before the victim is paid",
@@ -478,7 +496,14 @@ def _check(number: int, mutant: tuple[str, str, str, str], scratch: Path) -> tup
     if "ALL PROOFS CHECK" not in sound.stdout:
         raise RuntimeError(f"{name}: the changed model is not a well-formed model\n{sound.stdout}")
     proofs = _run(["bend", "PROOF.bend"], folder)
-    refused = "ALL PROOFS CHECK" not in proofs.stdout
+    # Refused means a proof was found not to check, at a named place in PROOF.bend. A run
+    # that fails some other way, such as a file that is not there, is not a refusal.
+    refused = (
+        proofs.returncode != 0
+        and "ALL PROOFS CHECK" not in proofs.stdout
+        and "SOME PROOFS FAIL" in proofs.stderr
+        and "Location:" in proofs.stderr
+    )
     wrong = _wrong_examples(folder)
     shutil.rmtree(folder, ignore_errors=True)
     verdict = "refused" if refused else "PASSED"

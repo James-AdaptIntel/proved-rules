@@ -44,7 +44,7 @@
     "A sending firm that paid the victim less than the rules require. The answer shows the shortfall, and gives each receiving firm's contribution on what the rules require.",
     "Whether the rules apply at all: that the payer, the accounts and the payment are ones the rules cover (rule 3.10 and the definitions), and that both firms are ones the regulator's direction binds. And anything decided by the Financial Ombudsman Service or a court.",
     "Which payment system the receiving firm uses to pay its contribution, and what must be reported to the Bank of England.",
-    "Claims of an unreal size: every claim whose reimbursable payments come to £562,949,953,421.31 or less is answered to the penny. A larger one spread over two or more receiving firms may be refused with no answer, and no single amount may be above £2,814,749,767,106.55.",
+    "Claims of an unreal size: every claim whose reimbursable payments come to £562,949,953,421.31 or less is answered to the penny. A larger one spread over two or more receiving firms may be refused with no answer, and no single amount may be above £2,814,749,767,106.55. A claim that lists more than 1,000 payments is refused.",
     "Any change to the CHAPS rules that follows a change to the Faster Payments rules, or the consultation in the regulator's APP scams policy roadmap planned for December 2026. The roadmap page does not mention CHAPS."
   ],
   "figures_on_file": [
@@ -77,11 +77,12 @@
     "properties": {
       "reported_on": {
         "type": "string",
-        "description": "The day the victim reported the claim to the sending firm, written YYYY-MM-DD. It must be a real day of the calendar, and not before any payment of the claim: a claim reports payments already made. The claim is in time if this is no more than 13 months after the latest made_on among the payments (rules 3.8 and 3.11(6))."
+        "description": "The day the victim reported the claim to the sending firm, written YYYY-MM-DD. It must be a real day of the calendar, and not before any payment of the claim: a claim reports payments already made. The claim is in time if this is no more than 13 months after the latest made_on among the payments (rules 3.8.1 and 3.11(6))."
       },
       "payments": {
         "type": "array",
         "minItems": 1,
+        "maxItems": 1000,
         "items": {
           "type": "object",
           "additionalProperties": false,
@@ -102,7 +103,7 @@
           "properties": {
             "made_on": {
               "type": "string",
-              "description": "The day the payment was made, written YYYY-MM-DD. It must be a real day of the calendar and not after reported_on. A payment made before 7 October 2024 is not reimbursable (rules 3.2 and 3.8)."
+              "description": "The day the payment was made, written YYYY-MM-DD. It must be a real day of the calendar and not after reported_on. A payment made before 7 October 2024 is not reimbursable (rules 3.2, 3.8.2 and 3.11(7))."
             },
             "amount_pence": {
               "type": "integer",
@@ -112,7 +113,7 @@
             },
             "receiving_firm": {
               "type": "string",
-              "description": "A label for the receiving firm the payment went to. Payments with the same label are payments to the same firm. The label is not looked up anywhere."
+              "description": "A label for the receiving firm the payment went to. Payments with the same label are payments to the same firm. The label is not looked up anywhere. It may not be blank."
             },
             "gross_negligence_shown": {
               "type": "boolean",
@@ -148,7 +149,7 @@
             }
           }
         },
-        "description": "Every payment reported in the claim, reimbursable or not, in any order. The rule works out which are reimbursable."
+        "description": "Every payment reported in the claim, reimbursable or not, in any order. The rule works out which are reimbursable. No more than 1,000 payments."
       },
       "excess_chosen_pence": {
         "type": "integer",
@@ -228,7 +229,7 @@
           "amount_pence",
           "when"
         ],
-        "description": "Optional. Money recovered from the reimbursable payments of this claim (repatriation, section 6 of the rules), and when. After the victim was paid, it is worked out only for a claim with one receiving firm, and only when at least the required reimbursement has been recovered.",
+        "description": "Optional. Money recovered from the reimbursable payments of this claim (repatriation, section 6 of the rules), and when. After the victim was paid, it is worked out only for a claim whose payments name one receiving firm (a firm that was sent only payments that are not reimbursable counts as one), and only when at least the required reimbursement has been recovered.",
         "properties": {
           "amount_pence": {
             "type": "integer",
@@ -356,7 +357,7 @@
       },
       "excess_above_the_maximum_excess": {
         "type": "boolean",
-        "description": "A warning: an excess may be taken on this claim, and the excess entered is more than the maximum excess (rule 4.15(i))."
+        "description": "A warning: an excess may be taken on this claim, and the excess entered is more than the maximum excess (rule 4.15(i)). It is not given on a linked claim, where no excess may be taken at all."
       },
       "excess_entered_where_none_is_allowed": {
         "type": "boolean",
@@ -481,13 +482,13 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 281474976710655,
-            "description": "To the sending firm: what it bore, which is what it had to pay the victim less the receiving firm's contribution."
+            "description": "To the sending firm. Nothing before the victim is paid (rule 6.2); afterwards, what it bore, which is what it had to pay the victim less the receiving firm's contribution."
           },
           "to_receiving_firm_pence": {
             "type": "integer",
             "minimum": 0,
             "maximum": 281474976710655,
-            "description": "To the receiving firm: its contribution."
+            "description": "To the receiving firm. Nothing before the victim is paid (rule 6.2); afterwards, its contribution."
           }
         }
       },

@@ -3,6 +3,9 @@
 # MODEL.bend is a layer over ../app_scam_reimbursement/MODEL.bend, so the module holds
 # both and that file's hash is recorded too.
 # Run from anywhere; needs bend on the PATH (built with 2.0.40) (brew install bend).
+# This checks the proofs but does not recheck them with the Lean-proven kernel, which
+# needs Lean 4: `python3 check.py` at the top of the library does that (bend PROOF.bend
+# --verdict), and rebuilds this module to compare it byte for byte.
 set -eu
 cd "$(dirname "$0")"
 bend MODEL.bend --check-only

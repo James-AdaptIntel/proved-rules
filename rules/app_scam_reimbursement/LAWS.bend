@@ -1055,6 +1055,22 @@ law a_claim_that_is_not_linked_is_not_flagged:
   for +chosen: Nat
   {M.excess_on_a_linked_claim(False{}, chosen) == False{} : Bool}
 
+# On a linked claim the warning that the excess entered is above the maximum excess is not
+# given, whatever was entered: no excess at all is open to the firm, and the warning above
+# says so ...
+law on_a_linked_claim_no_warning_of_an_excess_above_the_maximum_excess_is_given:
+  for +barred: Bool
+  for +maximum_excess: Nat
+  for +chosen: Nat
+  {M.excess_over_the_limit_on(True{}, barred, maximum_excess, chosen) == False{} : Bool}
+
+# ... and on any other claim the warning is the one for a single claim.
+law on_a_claim_that_is_not_linked_the_warning_is_the_one_for_a_single_claim:
+  for +barred: Bool
+  for +maximum_excess: Nat
+  for +chosen: Nat
+  {M.excess_over_the_limit_on(False{}, barred, maximum_excess, chosen) == M.excess_over_the_limit(barred, maximum_excess, chosen) : Bool}
+
 # "the maximum level of reimbursement will also apply across all linked claims": if the
 # earlier claims were within the maximum, then with this claim they still are ...
 law a_linked_claim_keeps_the_claims_within_the_one_maximum:

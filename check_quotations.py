@@ -56,6 +56,11 @@ FIXED_MARKS = {
     "\ufeff": "",
 }
 ELLIPSIS = re.compile(r"\s*(?:\.\.\.|\u2026)\s*")
+# The most characters an ellipsis may stand for. The parts of one quotation must come from
+# one passage, not from places far apart in a long document.
+MOST_LEFT_OUT = 600
+# The largest source that is downloaded, in bytes.
+LARGEST_SOURCE = 64 * 1024 * 1024
 
 
 class MissingTool(Exception):
@@ -259,17 +264,29 @@ def quotations_in(rule: Path) -> tuple[list[Quotation], list[str]]:
     return quotations, problems
 
 
-def find(parts: list[str], texts: list[str]) -> bool:
-    """Whether one text holds every part, in order, each part after the one before it."""
-    for text in texts:
-        position = 0
-        for part in parts:
-            position = text.find(part, position)
-            if position < 0:
-                break
-            position += len(part)
-        else:
+def follow(parts: list[str], text: str, start: int) -> bool:
+    """Whether the parts come next in the text, in order, each beginning no more than
+    MOST_LEFT_OUT characters after the end of the one before it."""
+    if not parts:
+        return True
+    part, limit = parts[0], start + MOST_LEFT_OUT + len(parts[0])
+    position = text.find(part, start, limit)
+    while position >= 0:
+        if follow(parts[1:], text, position + len(part)):
             return True
+        position = text.find(part, position + 1, limit)
+    return False
+
+
+def find(parts: list[str], texts: list[str]) -> bool:
+    """Whether one text holds every part, in order, with no more left out between two parts
+    than an ellipsis may stand for."""
+    for text in texts:
+        position = text.find(parts[0])
+        while position >= 0:
+            if follow(parts[1:], text, position + len(parts[0])):
+                return True
+            position = text.find(parts[0], position + 1)
     return False
 
 
@@ -301,6 +318,8 @@ def load_record(rule: Path) -> dict:
         ok = isinstance(entry, dict) and isinstance(entry.get("file"), str)
         if not ok or not isinstance(entry.get("url"), str):
             raise ValueError(f"{path}: every source needs a 'file' and a 'url'")
+        if not entry["url"].startswith(("https://", "http://")):
+            raise ValueError(f"{path}: 'url' must be a web address, not {entry['url']!r}")
         name = entry["file"]
         if name != Path(name).name or name.startswith("."):
             raise ValueError(f"{path}: 'file' must be a bare file name, not {name!r}")
@@ -345,7 +364,10 @@ def download(sources: list[dict], folder: Path) -> tuple[list[str], set[str]]:
         request = urllib.request.Request(entry["url"], headers={"User-Agent": USER_AGENT})
         try:
             with urllib.request.urlopen(request, timeout=60) as response:
-                (folder / entry["file"]).write_bytes(response.read())
+                content = response.read(LARGEST_SOURCE + 1)
+            if len(content) > LARGEST_SOURCE:
+                raise ValueError(f"more than {LARGEST_SOURCE} bytes")
+            (folder / entry["file"]).write_bytes(content)
         except Exception as error:  # a failed download must not stop the others
             problems.append(
                 f"could not download {entry['url']}: {error}. Save it by hand as "

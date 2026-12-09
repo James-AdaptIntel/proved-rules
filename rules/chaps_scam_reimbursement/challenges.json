@@ -77,6 +77,96 @@
       "outcome": "held",
       "done": "None. The tests that changed are the caution ground, money recovered after payment, the hash record and the count of worked examples. 2,000 made-up claims run through both rules agree and differ exactly where the claims say.",
       "record": "test_model.py"
+    },
+    {
+      "id": 9,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "The table of the two texts cited rule 3.11(7) of the Faster Payments rules for 7 October 2024; that rule has six tests and the date is in 3.11(6)",
+      "outcome": "changed",
+      "done": "Checked against the Faster Payments rules and corrected in the table.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 10,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "The page said that where the exception is lifted all four figures are the Faster Payments figures, but only three of the four were proved: what is not reimbursable was missing",
+      "outcome": "changed",
+      "done": "The fourth claim is added and proved, and a planted mistake that falsifies it is refused and changes worked examples.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 11,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "rule.json cited the Faster Payments clause numbers for the two dates",
+      "outcome": "changed",
+      "done": "The descriptions now cite the CHAPS clauses: 3.8.1 and 3.11(6) for the 13 months, and 3.2, 3.8.2 and 3.11(7) for 7 October 2024.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 12,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "Four of this rule's functions for linked claims (the part above the maximum, what each firm owes, what the firms owe in all and what the sending firm bears) appeared in no claim and no planted mistake, so a mistake in any of them would have passed the proofs",
+      "outcome": "changed",
+      "done": "Four claims are added, the same four the Faster Payments rule proves for its own answers, with four planted mistakes, each refused and each changing a worked example.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 13,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "On a linked claim the answer could give the warning that the excess entered is above the maximum excess",
+      "outcome": "changed",
+      "done": "Fixed in the Faster Payments model this rule is a layer over, with a claim and a planted mistake there; this rule's built module was rebuilt and its tests check it.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 14,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "rule.json did not say that a receiving firm's label may not be blank, or that nothing goes to either firm when money is recovered before the victim is paid",
+      "outcome": "changed",
+      "done": "Both are now said, with the limit of 1,000 payments.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 15,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "A test of linked claims lowered the maximum in nearly every made-up scam where it said about half",
+      "outcome": "changed",
+      "done": "The test now does what it says.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 16,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "A test description gave the wrong number of keys, and the tests did not try nothing at all in place of a claim or an amount above the largest in a field other than a payment",
+      "outcome": "changed",
+      "done": "The description is corrected and the cases added: twelve inputs that are not a claim or carry a number that is not a number of pence, and an amount one above the largest in four fields.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 17,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "build.sh does not rerun the proofs with the Lean-proven kernel",
+      "outcome": "changed",
+      "done": "A note in build.sh now says where the second check happens. Nothing else was changed: the library's check reruns the proofs with the second checker and rebuilds the module to compare it byte for byte.",
+      "record": "reviews/README.md"
     }
   ]
 }

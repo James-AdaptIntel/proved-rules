@@ -639,6 +639,14 @@ function $___app_scam_reimbursement_MODEL_excess_on_a_linked_claim(_linked_0, _c
   return $Bool_and(_linked_0, (0 < _chosen_0));
 }
 
+function $___app_scam_reimbursement_MODEL_excess_over_the_limit_on(_linked_0, _barred_0, _maximum_excess_0, _chosen_0) {
+  if (_linked_0) {
+    return false;
+  } else {
+    return $___app_scam_reimbursement_MODEL_excess_over_the_limit(_barred_0, _maximum_excess_0, _chosen_0);
+  }
+}
+
 function $___app_scam_reimbursement_MODEL_linked_excess_allowed(_chosen_0) {
   return $___app_scam_reimbursement_MODEL_excess_allowed(true, 0, _chosen_0);
 }
@@ -993,6 +1001,7 @@ const $$linked_to_victim = $linked_to_victim;export default {
   "../app_scam_reimbursement/MODEL:linked_sending_firm_bears": run_lib((a0,a1,a2,a3,a4) => run_loop($___app_scam_reimbursement_MODEL_linked_sending_firm_bears(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
   "../app_scam_reimbursement/MODEL:paid_across": run_lib((a0,a1,a2,a3,a4) => run_loop($___app_scam_reimbursement_MODEL_paid_across(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
   "../app_scam_reimbursement/MODEL:excess_on_a_linked_claim": run_lib((a0,a1) => run_loop($___app_scam_reimbursement_MODEL_excess_on_a_linked_claim(a0,nat_in(a1))), 2),
+  "../app_scam_reimbursement/MODEL:excess_over_the_limit_on": run_lib((a0,a1,a2,a3) => run_loop($___app_scam_reimbursement_MODEL_excess_over_the_limit_on(a0,a1,nat_in(a2),nat_in(a3))), 4),
   "../app_scam_reimbursement/MODEL:linked_excess_allowed": run_lib((a0) => run_loop($___app_scam_reimbursement_MODEL_linked_excess_allowed(nat_in(a0))), 1),
   "../app_scam_reimbursement/MODEL:linked_excess_refused": run_lib((a0) => run_loop($___app_scam_reimbursement_MODEL_linked_excess_refused(nat_in(a0))), 1),
   "../app_scam_reimbursement/MODEL:linked_excess_taken": run_lib((a0,a1,a2,a3,a4) => run_loop($___app_scam_reimbursement_MODEL_linked_excess_taken(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),

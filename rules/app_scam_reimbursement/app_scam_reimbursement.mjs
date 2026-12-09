@@ -639,6 +639,14 @@ function $excess_on_a_linked_claim(_linked_0, _chosen_0) {
   return $Bool_and(_linked_0, (0 < _chosen_0));
 }
 
+function $excess_over_the_limit_on(_linked_0, _barred_0, _maximum_excess_0, _chosen_0) {
+  if (_linked_0) {
+    return false;
+  } else {
+    return $excess_over_the_limit(_barred_0, _maximum_excess_0, _chosen_0);
+  }
+}
+
 function $linked_excess_allowed(_chosen_0) {
   return $excess_allowed(true, 0, _chosen_0);
 }
@@ -858,6 +866,7 @@ const $$returned_to_sending = $returned_to_sending;export default {
   "linked_sending_firm_bears": run_lib((a0,a1,a2,a3,a4) => run_loop($linked_sending_firm_bears(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
   "paid_across": run_lib((a0,a1,a2,a3,a4) => run_loop($paid_across(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
   "excess_on_a_linked_claim": run_lib((a0,a1) => run_loop($excess_on_a_linked_claim(a0,nat_in(a1))), 2),
+  "excess_over_the_limit_on": run_lib((a0,a1,a2,a3) => run_loop($excess_over_the_limit_on(a0,a1,nat_in(a2),nat_in(a3))), 4),
   "linked_excess_allowed": run_lib((a0) => run_loop($linked_excess_allowed(nat_in(a0))), 1),
   "linked_excess_refused": run_lib((a0) => run_loop($linked_excess_refused(nat_in(a0))), 1),
   "linked_excess_taken": run_lib((a0,a1,a2,a3,a4) => run_loop($linked_excess_taken(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),

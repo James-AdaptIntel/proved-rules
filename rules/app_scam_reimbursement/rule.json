@@ -68,7 +68,7 @@
     "A sending firm that paid the victim less than the rules require. The answer shows the shortfall, and gives each receiving firm's contribution on what the rules require; SR1 paragraph 5.12 would share the lower of what was paid and what was required.",
     "Cases with a 'victim beneficiary' (a second victim whose account the money passed through), where the footnotes to rules 4.11.1 and 5.5 say the Proceeds of Crime Act 2002 or the money laundering regulations may restrict what the victim is paid and what the receiving firm contributes.",
     "Whether the rules apply at all: that the payer, the accounts and the payment are ones the rules cover (rule 3.10 and the definitions). And anything decided by the Financial Ombudsman Service or a court.",
-    "Claims of an unreal size: every claim whose reimbursable payments come to £562,949,953,421.31 or less is answered to the penny. A larger one spread over two or more receiving firms may be refused with no answer, and no single amount may be above £2,814,749,767,106.55.",
+    "Claims of an unreal size: every claim whose reimbursable payments come to £562,949,953,421.31 or less is answered to the penny. A larger one spread over two or more receiving firms may be refused with no answer, and no single amount may be above £2,814,749,767,106.55. A claim that lists more than 1,000 payments is refused.",
     "Any change that follows the regulator's consultation planned for December 2026."
   ],
   "figures_on_file": [
@@ -106,6 +106,7 @@
       "payments": {
         "type": "array",
         "minItems": 1,
+        "maxItems": 1000,
         "items": {
           "type": "object",
           "additionalProperties": false,
@@ -126,7 +127,7 @@
           "properties": {
             "made_on": {
               "type": "string",
-              "description": "The day the payment was made, written YYYY-MM-DD. It must be a real day of the calendar and not after reported_on. A payment made before 7 October 2024 is not reimbursable (rules 3.2 and 3.8)."
+              "description": "The day the payment was made, written YYYY-MM-DD. It must be a real day of the calendar and not after reported_on. A payment made before 7 October 2024 is not reimbursable (rules 3.2, 3.8 and 3.11(6))."
             },
             "amount_pence": {
               "type": "integer",
@@ -136,7 +137,7 @@
             },
             "receiving_firm": {
               "type": "string",
-              "description": "A label for the receiving firm the payment went to. Payments with the same label are payments to the same firm. The label is not looked up anywhere."
+              "description": "A label for the receiving firm the payment went to. Payments with the same label are payments to the same firm. The label is not looked up anywhere. It may not be blank."
             },
             "gross_negligence_shown": {
               "type": "boolean",
@@ -172,7 +173,7 @@
             }
           }
         },
-        "description": "Every payment reported in the claim, reimbursable or not, in any order. The rule works out which are reimbursable."
+        "description": "Every payment reported in the claim, reimbursable or not, in any order. The rule works out which are reimbursable. No more than 1,000 payments."
       },
       "excess_chosen_pence": {
         "type": "integer",
@@ -252,7 +253,7 @@
           "amount_pence",
           "when"
         ],
-        "description": "Optional. Money recovered from the reimbursable payments of this claim (repatriation, section 6 of the rules), and when. After the victim was paid, it is worked out only for a claim with one receiving firm.",
+        "description": "Optional. Money recovered from the reimbursable payments of this claim (repatriation, section 6 of the rules), and when. After the victim was paid, it is worked out only for a claim whose payments name one receiving firm (a firm that was sent only payments that are not reimbursable counts as one).",
         "properties": {
           "amount_pence": {
             "type": "integer",
@@ -380,7 +381,7 @@
       },
       "excess_above_the_maximum_excess": {
         "type": "boolean",
-        "description": "A warning: an excess may be taken on this claim, and the excess entered is more than the maximum excess (rule 4.15(i))."
+        "description": "A warning: an excess may be taken on this claim, and the excess entered is more than the maximum excess (rule 4.15(i)). It is not given on a linked claim, where no excess may be taken at all."
       },
       "excess_entered_where_none_is_allowed": {
         "type": "boolean",
@@ -505,13 +506,13 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 281474976710655,
-            "description": "To the sending firm: never more than it bore, which is what it had to pay the victim less the receiving firm's contribution."
+            "description": "To the sending firm. Nothing before the victim is paid (rule 6.2); afterwards, never more than it bore, which is what it had to pay the victim less the receiving firm's contribution."
           },
           "to_receiving_firm_pence": {
             "type": "integer",
             "minimum": 0,
             "maximum": 281474976710655,
-            "description": "To the receiving firm: never more than its contribution."
+            "description": "To the receiving firm. Nothing before the victim is paid (rule 6.2); afterwards, never more than its contribution."
           }
         }
       },

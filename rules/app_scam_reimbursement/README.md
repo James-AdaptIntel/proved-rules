@@ -136,15 +136,16 @@ excess are answered, with a warning.
 
 **Money recovered.** Give the amount and when it came back. It may not be more than the
 reimbursable payments of the claim. Once the victim has been paid, the sharing is worked
-out only for a claim with one receiving firm; with more than one it is refused in plain
-words, for the reason given under what is left out. Without `recovered_funds`, the answer
+out only for a claim whose payments name one receiving firm; with more than one it is
+refused in plain words, for the reason given under what is left out. A firm that was sent
+only payments that are not reimbursable counts as one. Without `recovered_funds`, the answer
 takes it that nothing was recovered.
 
 ## What is proved
 
 **Proved** means checked by machine for **every** claim the statement allows: any number
 of payments, any dates, amounts, firms and findings, any maximum and any excess. It is not
-tested on samples. There are 155 claims in [`LAWS.bend`](LAWS.bend): 113 general ones, set
+tested on samples. There are 157 claims in [`LAWS.bend`](LAWS.bend): 115 general ones, set
 out below, and 42 about one particular claim each, which say so. A proof shows that the
 program does what the statement says. It does not show that the reading of the rules is
 right.
@@ -196,7 +197,7 @@ right.
 | What follows | The wording |
 |---|---|
 | The excess entered is the part the rules allow and the part they do not, added together. With neither warning, it is allowed in full. | |
-| Where the answer warns that the excess is above the maximum excess, the excess allowed is the maximum excess. | rule 4.15(i) |
+| Where the answer warns that the excess is above the maximum excess, the excess allowed is the maximum excess. That warning is never given on a linked claim, where no excess at all may be taken; on any other claim it is given exactly when the excess entered is above the maximum excess and the excess is not barred. | rule 4.15(i); rule 4.4 |
 | Where it warns that an excess was entered where none is allowed, none of it is allowed. | rule 4.15(iii) |
 | A figure the firm used, with the amount it falls short by, is the rules' figure with the amount it goes over by. A figure said to agree is the rules' figure; one said not to agree is over or short by at least a penny. | |
 
@@ -506,7 +507,7 @@ is exact for these claims), and real dates:
   £562,949,953,421.31 or less is answered to the penny, however it is spread over
   receiving firms. Beyond that, a claim spread over two or more firms may be refused with
   no answer at all, in plain words; it is never answered wrongly. No single amount may be
-  above £2,814,749,767,106.55.
+  above £2,814,749,767,106.55, and a claim may list no more than 1,000 payments.
 
 ## What may change
 
@@ -590,8 +591,8 @@ assess({
 ```
 
 Bad input throws `RangeError`: an amount that is missing, negative or not a whole number,
-a date that is not a real day, a report dated before a payment, no payments or a list with
-a gap in it, a yes-or-no fact that is not `true` or `false`, a fact that is not one of
+an amount above the largest the rule takes, a date that is not a real day, a report dated
+before a payment, no payments, more than 1,000 payments or a list with a gap in it, a yes-or-no fact that is not `true` or `false`, a fact that is not one of
 those above, a list of sums claimed that does not name each receiving firm once, more
 recovered than the reimbursable payments of the claim, money recovered after the victim
 was paid on a claim with more than one receiving firm, or a claim too large to work out
@@ -619,7 +620,7 @@ Lean, the third prints the worked examples. After changing `MODEL.bend`, run `./
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 69 cases with the working written out by hand: the
+[`examples.json`](examples.json) has 70 cases with the working written out by hand: the
 regulator's table, the boundaries, each ground for refusal, the calendar, the three
 vulnerability facts, the firm's own figures, linked claims, money recovered and each
 reading above. The first three are the three rows of the regulator's Table 5. One more
@@ -661,16 +662,24 @@ contribution were paid:
 python3 mutation_check.py
 ```
 
-Puts 63 deliberate mistakes into copies of the model (twelve months for thirteen, the
+Puts 66 deliberate mistakes into copies of the model (twelve months for thirteen, the
 start put a day late, the exception lifted without a material impact, the excess taken
 before the maximum, a third for a half, a step of the sharing dropped, the earlier excess
 left out of what linked claims have used, an excess allowed on a linked claim, the
-receiving firm's half of recovered money not held to its contribution, and so on). All 63
-are refused by the proofs **and** change at least one worked example. Refused means the
-proofs as written no longer check against the changed model. On its own that could mean
-only that a proof's wording stopped fitting, so each mistake in the list also names a
-claim it makes false; that naming is a person's reading, not a machine's. This tests the
-claims and examples against the model, not the reading of the rules.
+receiving firm's half of recovered money not held to its contribution, and so on). All 66
+are refused by the proofs **and** change at least one worked example. Refused means a
+proof as written no longer checks against the changed model, at a place the checker names.
+On its own that could mean only that a proof's wording stopped fitting, so each mistake in
+the list also names a claim it makes false; that naming is a person's reading, not a
+machine's. This tests the claims and examples against the model, not the reading of the
+rules.
+
+The proofs are about the functions in [`MODEL.bend`](MODEL.bend).
+[`run_model.mjs`](run_model.mjs) is outside them. It checks what you enter, refuses what
+the rule cannot answer, and for each figure calls the model's function for a single claim
+or its function for a linked claim, by whether earlier claims are given. No part of the
+rule is decided there, but that choice of function is tested, not proved: the worked
+examples and the made-up claims below include linked claims and claims that are not.
 
 Division in the proofs is Bend's own definition; the built module uses the machine's
 whole-number division. [`test_model.py`](test_model.py) checks the built module against
@@ -691,11 +700,11 @@ linked claims worked through one after another, and checks the refusals.
 | `sources.json` | The day each source was read and its SHA-256 |
 | `examples.json` | Hand-worked cases |
 | `test_model.py`, `mutation_check.py`, `build.sh` | The tests; the mistake check; rebuild |
-| [`reviews/`](reviews/) | An outside review of the rule against its sources and an audit of the code, with what was done about each finding |
+| [`reviews/`](reviews/) | Two rounds of outside review of the rule against its sources and of the code, with what was done about each finding |
 
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 32 challenges: 29 changed, 3 held. To make one, see
+what came of it: 47 challenges: 44 changed, 3 held. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.

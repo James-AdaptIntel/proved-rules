@@ -1,11 +1,118 @@
 # Outside reviews
 
+Two rounds of review are recorded here. The second, set out first, read the rule as it
+stood on 9 December 2026: worked payment by payment, with linked claims and money
+recovered. The first read the first version of the rule and is kept beneath it.
+
+## The second review
+
+This rule was read by a second model from a different maker (Google Gemini 4 Neon,
+`google/gemini-4-neon`, called through OpenRouter on 9 December 2026), twice: once against
+its sources, and once as a code audit. The reviewer was told the proofs already passed and
+was asked to look for what a proof cannot show: where the rule parts from the wording,
+where a claim says less than its plain-words sentence, where the code or the tests do less
+than they say, and what a reader is not told.
+
+Every finding was then checked against the sources or by running the code before anything
+was changed. Where a finding was not taken, or taken only in part, that is said below.
+Every finding is also an entry in [`challenges.json`](../challenges.json).
+
+Each folder holds `prompt.md` (what was asked) and `review.md` (the reply, as received).
+The reviews quote file and line numbers from the work as it stood when it was sent, before
+the changes below, so they will not always match the files here.
+
+| Folder | What was reviewed | Cost |
+|---|---|---|
+| [`sources/`](sources/) | The rule, its claims, its page, its wrapper and its examples against the Faster Payments reimbursement rules, Specific Requirement 1, the regulator's notices and its policy statements | $0.55 |
+| [`code/`](code/) | The model, the claims, the built module, the wrapper, the tests, the planted-mistakes check and the quotation checker | $0.67 |
+| [`confirm/`](confirm/) | The files after the changes below, with this record of them: whether each change does what the record says, and what the changes may have broken | $0.58 |
+
+The code audit's reply stopped at its length limit part-way through its closing list of
+what it found sound. Its nine findings and its check of the planted mistakes are complete.
+
+The source texts sent with the review against the sources are not reproduced here. Pay.UK's
+rules are its copyright, and every source can be read at the address in this rule's
+[README](../README.md).
+
+### Against the sources: what was done with each finding
+
+1. **A warning given on a linked claim that belongs to other claims.** Right, and
+   reproduced: a linked claim with £150 entered as the excess came back with the warning
+   that the excess is above the maximum excess, though no excess at all may be taken on a
+   linked claim. Taken. The warning is now worked out in the model and is never given on a
+   linked claim, with two claims saying so, a planted mistake and a worked example.
+2. **The working beside one worked example was a penny out.** Right. In the very large
+   claim over three firms the second firm's share comes to £14,150.00 exactly; the working
+   said £14,149.99. The expected answer was already right. The working is corrected.
+3. **A worked example's name said the wrong thing.** Right. The firm's payment was short
+   and its claim on the receiving firm was over; the name said both were short. Renamed.
+4. **Money recovered after payment is refused when a second firm is named that owes
+   nothing.** True, and kept. The facts do not say which firm the money came back from, so
+   a claim that names more than one receiving firm is refused whatever each was sent. The
+   page and `rule.json` now say that a firm sent only payments that are not reimbursable
+   counts as one.
+
+The reviewer also recomputed all 69 worked examples then in the file and both tables on
+the page, and found the figures right.
+
+### The code audit: what was done with each finding
+
+1. **The warning on a linked claim**, found again from the code. As finding 1 above.
+2. **Amounts above the largest the rule takes were let through in some fields.** Right,
+   and reproduced: 281,474,976,710,656 pence was taken as the maximum and as an excess
+   where the working never multiplies or adds it, and could come back in the answer.
+   Taken. Every amount above 281,474,976,710,655 pence is now refused by name.
+3. **The tests repeated the mistake in finding 1 and never checked the proved claim about
+   it.** Right. The tests' own arithmetic is corrected, and every made-up claim is now
+   checked: where the warning is given, the excess allowed is the maximum excess and the
+   claim is not linked.
+4. **The quotation checker was loose in three ways.** Taken in part. An ellipsis may now
+   stand for no more than 600 characters, a source must have a web address, and a download
+   is limited in size, each with a test. Not taken: looking for each quotation only in the
+   source named beside it. The pages do not mark that in a form a program can read, so the
+   checker still looks in all of the rule's sources.
+5. **A claim of several thousand payments ran out of call stack.** Right, and reproduced
+   with 10,000 payments. A claim may now list no more than 1,000 payments; a longer one is
+   refused in plain words, and the page and `rule.json` say so.
+6. **Refusals and odd labels not tested.** Taken. Numbers that are not numbers, a number
+   past 2^53, nothing at all in place of a claim, and receiving firms labelled `__proto__`,
+   `constructor` and the like are now tested. All were already handled correctly.
+7. **`build.sh` does not run the second checker, and the hash record does not cover the
+   claims and proofs.** True of those files. A note in `build.sh` now says where the second
+   check happens. Nothing else was changed: the library's check reruns the proofs with the
+   second checker and rebuilds the module from the model to compare it byte for byte.
+8. **A test did less than its description.** Right. The test of linked claims lowered the
+   maximum in nearly every made-up scam where it said about half. It now does what it says.
+9. **Parts of the model with no planted mistake, and a loose test of "refused".** Taken.
+   Planted mistakes were added for the year the rules began and for money sent to the
+   sending firm before the victim is paid, each naming a claim that was already there. A
+   mistake now counts as refused only when the checker reports a proof that fails at a
+   named place, not whenever its success line is missing. Not taken: planting mistakes in
+   the wrapper as well. This check is of the hold the proofs have on the model; the wrapper
+   is held by the worked examples and the tests.
+
+The reviewer read 22 of the 63 planted mistakes then in the list against the claims they
+name, and agreed that each makes its claim false.
+
+### The confirming pass
+
+The reviewer was then sent the changed files with the record above and asked whether each
+change does what the record says, and whether the changes broke anything. It traced the
+change for every finding it could see in the files and found each right, recomputed the
+two worked examples that changed, agreed that each of the three new planted mistakes makes
+its claim false, and found the counts on the page right. It raised two gaps, both taken:
+
+1. **The record said the limit on the size of a download has a test, and it had none.**
+   Right. The test is added.
+2. **The limit of 1,000 payments was in `rule.json` in words only.** Right. The library's
+   reader of `rule.json` was taught the most entries a list may have, with a test, and
+   `rule.json` now gives the limit there as well.
+
+## The first review
+
 **These two reviews read the first version of this rule**, which took one set of findings
-for a whole claim. The rule has since been reworked around each payment: the dates, the
-13 months and 7 October 2024 are worked out, there are three vulnerability facts, and the
-firm's own figures can be set beside the rules'. The numbers of claims, examples and
-planted mistakes given below are those of the first version. A fresh review of the
-reworked rule is to be recorded here before it is published.
+for a whole claim. The numbers of claims, examples and planted mistakes given below are
+those of the first version.
 
 This rule was read by a second model from a different maker (Google Gemini 4 Neon,
 `google/gemini-4-neon`, called through OpenRouter on 9 December 2026), twice: once against
@@ -24,20 +131,20 @@ rule before any of these changes; the code audit read it after the changes from 
 
 | Folder | What was reviewed | Cost |
 |---|---|---|
-| [`sources/`](sources/) | The rule, its claims, its page and its examples against the Faster Payments reimbursement rules, Specific Requirement 1, the regulator's notices and its policy statements | $1.19 |
-| [`code/`](code/) | The model, the claims and proofs, the built module, the wrapper, the tests and the planted-mistakes check | $0.42 |
+| [`first-sources/`](first-sources/) | The rule, its claims, its page and its examples against the Faster Payments reimbursement rules, Specific Requirement 1, the regulator's notices and its policy statements | $1.19 |
+| [`first-code/`](first-code/) | The model, the claims and proofs, the built module, the wrapper, the tests and the planted-mistakes check | $0.42 |
 
 The costs are for the replies kept here. The reviewer's first two replies, one to each
 request, came back empty: it spent its whole allowance of 40,000 tokens thinking and wrote
 nothing. Those two cost a further $1.52, so the reviews cost $3.13 in all. The first
 review's reply stopped at its length limit part-way through, and the rest was asked for in
-a follow-up; both parts are in `sources/review.md`.
+a follow-up; both parts are in `first-sources/review.md`.
 
 The source texts sent with the first review are not reproduced here. Pay.UK's rules are its
 copyright, and every source can be read at the address in this rule's
 [README](../README.md).
 
-## Against the sources: what was done with each finding
+### Against the sources: what was done with each finding
 
 1. **The claims about what the receiving firms owe were too weak.** Right, and checked by
    running it: a model that made the receiving firms' deduction for a vulnerable victim
@@ -99,7 +206,7 @@ copyright, and every source can be read at the address in this rule's
     on the page: a claim where only some payments are reimbursable is not modelled, and the
     built module is tested against the model, not proved equal to it.
 
-## The code audit: what was done with each finding
+### The code audit: what was done with each finding
 
 Each of the first five was reproduced by running the input the reviewer gave.
 

@@ -150,6 +150,10 @@ def _time_limits(claim: dict[str, object]) -> tuple[date, date | None, date]:
 def _by_hand(claim: dict[str, object]) -> dict[str, object]:
     """The contract's plain arithmetic for one claim, worked out again in Python.
 
+    It takes the same reading as the model of which days a request stops (the day it
+    is sent, and not the day it is answered), so it checks the arithmetic under that
+    reading and not the reading itself.
+
     Every answer key, in the order the wrapper lays them out, including the
     comparison with the payment and the receiving firm's contribution when the
     matching facts were given.
@@ -323,8 +327,8 @@ def test_every_day_of_seven_years_falls_on_the_right_day_of_the_week() -> None:
 def test_the_ends_of_february_and_of_the_year_to_2199() -> None:
     """Claims reported around the end of February and the end of December of every
     year from 2032 to 2199, with no bank holidays and no requests: each answer is the
-    plain arithmetic's. This crosses every leap day, and the three century years
-    (2100 is not a leap year), that the day-by-day walk above stops short of."""
+    plain arithmetic's. This crosses every leap day, and the century year 2100, which
+    is not a leap year, that the day-by-day walk above stops short of."""
     claims: list[dict[str, object]] = [
         {"reported_on": date(year, month, day).isoformat(), "bank_holidays": []}
         for year in range(2032, 2200)
@@ -570,6 +574,86 @@ def _spoilt_claims() -> list[tuple[dict[str, object], str]]:
             "information_requests must list no more than 100",
         ),
     ]
+    request = {"requested_on": "2025-01-07", "answered_on": "2025-01-08"}
+    cases += [
+        (
+            {**good, "reported_on": "2200-01-01"},
+            "reported_on must be from 2000-01-01 to 2199-12-31",
+        ),
+        (
+            {**good, "reported_on": "2025-02-29"},
+            "reported_on is not a day of the calendar",
+        ),
+        (
+            {**good, "bank_holidays": ["2100-02-29"]},
+            "bank_holidays[0] is not a day of the calendar",
+        ),
+        (
+            {**good, "bank_holidays": ["2200-01-01"]},
+            "bank_holidays[0] must be from 2000-01-01 to 2199-12-31",
+        ),
+        ({**good, "bank_holidays": 7}, "bank_holidays must be a list"),
+        ({**good, "paid_on": None}, "paid_on must be a date written YYYY-MM-DD"),
+        (
+            {**good, "information_requests": [{**request, "answered_on": None}]},
+            "information_requests[0].answered_on must be a date written YYYY-MM-DD",
+        ),
+        (
+            {**good, "information_requests": [{**request, "extra_field": 1}]},
+            "extra_field is not one of the facts of a request for information",
+        ),
+        (
+            {**good, "information_requests": [{"answered_on": "2025-01-08"}]},
+            "information_requests[0].requested_on must be a date written YYYY-MM-DD",
+        ),
+        (
+            {**good, "information_requests": [7]},
+            "a request for information must be an object",
+        ),
+        (
+            {**good, "information_requests": request},
+            "information_requests must be a list",
+        ),
+        (
+            {**good, "contribution": {"notified_on": "2025-01-20", "extra_field": 1}},
+            "extra_field is not one of the facts of contribution",
+        ),
+        (
+            {**good, "contribution": {"paid_on": "2025-01-27"}},
+            "contribution.notified_on must be a date written YYYY-MM-DD",
+        ),
+        ({**good, "contribution": []}, "contribution must be an object"),
+        # An answer after the last day a bank holiday can be given for is not given.
+        (
+            {"reported_on": "2199-12-01", "bank_holidays": []},
+            "the 35th business day would fall after 2199-12-31",
+        ),
+        (
+            {
+                "reported_on": "2199-10-01",
+                "bank_holidays": [],
+                "contribution": {"notified_on": "2199-12-27"},
+            },
+            "the day the contribution is due would fall after 2199-12-31",
+        ),
+    ]
+    # Every weekday of the 366 days after the notification listed as a bank holiday,
+    # so no fifth business day ever comes for the receiving firm.
+    notified = date(2025, 6, 2)
+    cases.append(
+        (
+            {
+                **good,
+                "bank_holidays": [
+                    (notified + timedelta(days=i)).isoformat()
+                    for i in range(1, SEARCH + 1)
+                    if (notified + timedelta(days=i)).weekday() < 5
+                ],
+                "contribution": {"notified_on": notified.isoformat()},
+            },
+            "no fifth business day comes within 366 days of contribution.notified_on",
+        )
+    )
     # Every weekday of the 366 days after the report listed as a bank holiday, so no
     # 35th business day ever comes.
     reported = date.fromisoformat(str(good["reported_on"]))
@@ -598,3 +682,6 @@ def test_the_runner_refuses_what_it_cannot_answer() -> None:
         assert set(entry) == {"refused"}, claim
         message = entry["refused"]
         assert isinstance(message, str) and message.startswith(prefix), (claim, message)
+    # What is not a claim at all is refused too.
+    for entry in _answers([None, [], 7, "a claim"]):  # type: ignore[list-item]
+        assert entry["refused"] == "a claim must be an object"

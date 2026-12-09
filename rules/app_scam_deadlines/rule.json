@@ -31,15 +31,16 @@
   "checked_on": "2026-12-09",
   "review_by": "2027-05-31",
   "not_covered": [
-    "Deciding whether the clock could be stopped: whether a request for information was made for one of the purposes the rules allow (rule 4.5 and Specific Requirement 1, paragraph 5.4), and whether it was sent and answered when you say. You supply the day each request was sent and the day its answer was received.",
+    "Deciding whether the clock could be stopped: whether a request for information was made for one of the purposes the rules allow (rules 4.5 and 4.6, and Specific Requirement 1, paragraph 5.4), and whether it was sent and answered when you say. You supply the day each request was sent and the day its answer was received.",
     "The bank holidays themselves. You supply them: every bank holiday in any part of the United Kingdom that could fall in the period, from the official list at https://www.gov.uk/bank-holidays (England and Wales, Scotland and Northern Ireland together). A day left off the list is counted as a business day if it is a weekday.",
     "A day made a bank holiday at short notice, or other public holidays that are not bank holidays: list them if they apply. The rules' definition speaks of a bank holiday.",
     "The time of day. The rules count whole days; a claim reported late in the evening is treated like any other claim reported that day.",
-    "The other periods in the rules: the receiving firm's time to answer a request for information (rule 4.7), the opportunity to respond and the one business day for notifying the receiving firm (rule 4.11), the timings for money recovered (rules 6.4 and 6.5), and the 13 months for reporting a claim, which is in app_scam_reimbursement.",
+    "Counting the five business days from the sending firm's notice to the receiving firm (rule 4.14 read with rule 4.1) in place of the victim's report. The five business days are counted from the report, as rule 3.3 and Specific Requirement 1, paragraph 5.1 count them. Where the notice is given on the business day after the report, rule 4.14 taken alone would give a time limit one business day later.",
+    "The other periods in the rules: the two business hours for telling the receiving firm of a reported claim (rule 4.1), the receiving firm's three business days to respond (rules 4.2 and 4.11), its time to answer a request for information (rule 4.7), the one business day for notifying the receiving firm that its contribution is payable (rule 4.11), the timings for money recovered (rules 6.4 and 6.5), and the 13 months for reporting a claim, which is in app_scam_reimbursement.",
     "What follows when a time limit is missed, and anything the regulator, the Financial Ombudsman Service or a court decides about it.",
     "Claims that cannot be resolved within 35 business days. The rules require the claim to be closed by then; the regulator has said it will consult on how such claims are treated.",
     "CHAPS payments. The Bank of England's CHAPS reimbursement rules set the same periods in the same clause numbers, with a business day defined to leave out a bank or public holiday; this rule was written from the Faster Payments rules and has not been proved against the CHAPS wording.",
-    "Dates before 7 October 2024 for the report, and dates after 31 December 2199.",
+    "Dates before 7 October 2024 for the report, and dates after 31 December 2199. No bank holiday after that day can be given, so a claim whose 35th business day or whose contribution would fall after it is refused.",
     "Any change that follows the regulator's consultation planned for December 2026."
   ],
   "figures_on_file": [],
@@ -58,10 +59,11 @@
     "properties": {
       "reported_on": {
         "type": "string",
-        "description": "The day the victim reported the claim to the sending firm. Not before 2024-10-07, the day the reimbursement rules began. It is not itself counted: the first business day is the first one after it (rule 3.3 counts from the report; this is the reading taken)."
+        "description": "The day the victim reported the claim to the sending firm. Not before 2024-10-07, the day the reimbursement rules began. It is not itself counted: the first business day is the first one after it (rule 3.3 and Specific Requirement 1, paragraph 5.1 count from the report; this is the reading taken)."
       },
       "bank_holidays": {
         "type": "array",
+        "maxItems": 400,
         "items": {
           "type": "string"
         },
@@ -69,6 +71,7 @@
       },
       "information_requests": {
         "type": "array",
+        "maxItems": 100,
         "description": "Optional. Each time the sending firm stopped the clock by asking for information (rules 4.5 to 4.8), in any order. The clock is stopped from the day a request was sent until the day its answer was received; while several are open it stays stopped until the last answer (rule 4.9(i)). No more than 100 requests.",
         "items": {
           "type": "object",

@@ -194,6 +194,12 @@ law where_the_exception_is_lifted_each_firm_owes_what_the_faster_payments_rule_g
   for h: {F.lifted(payments) == True{} : Bool}
   {M.firms_owe(reported, payments, maximum, maximum_excess) == F.firms_owe(reported, payments, maximum, maximum_excess) : +List<Nat>}
 
+law where_the_exception_is_lifted_the_same_is_not_reimbursable:
+  for +reported: F.Date
+  for +payments: +List<F.Payment>
+  for h: {F.lifted(payments) == True{} : Bool}
+  {M.not_reimbursable(reported, payments) == F.not_reimbursable(reported, payments) : Nat}
+
 # On every claim, whatever was found: the CHAPS rule never counts more as reimbursable
 # than the Faster Payments rule does on the same findings ...
 law the_chaps_rule_never_counts_more_as_reimbursable_than_the_faster_payments_rule:
@@ -317,6 +323,48 @@ law a_linked_claim_keeps_the_claims_within_the_one_maximum:
   for +excess_before: Nat
   for h: {Nat.is_le(Nat.add(paid_before, excess_before), maximum) == True{} : Bool}
   {Nat.is_le(Nat.add(M.paid_across(reported, payments, maximum, paid_before, excess_before), excess_before), maximum) == True{} : Bool}
+
+# Every penny of a linked claim's reimbursable payments is paid to the victim or is above
+# what is left of the maximum.
+law every_penny_of_a_linked_claim_is_paid_or_is_above_the_maximum:
+  for +reported: F.Date
+  for +payments: +List<F.Payment>
+  for +maximum: Nat
+  for +paid_before: Nat
+  for +excess_before: Nat
+  {Nat.add(M.linked_to_victim(reported, payments, maximum, paid_before, excess_before), M.linked_over_maximum(reported, payments, maximum, paid_before, excess_before))
+    == M.value(reported, payments) : Nat}
+
+# What the receiving firms share on a linked claim is what the victim is paid on it:
+# nothing is deducted for an excess the sending firm had no choice about.
+law on_a_linked_claim_the_firms_share_what_is_paid:
+  for +reported: F.Date
+  for +payments: +List<F.Payment>
+  for +maximum: Nat
+  for +paid_before: Nat
+  for +excess_before: Nat
+  {M.linked_firms_owe(reported, payments, maximum, paid_before, excess_before)
+    == F.contributions(M.linked_to_victim(reported, payments, maximum, paid_before, excess_before), M.value(reported, payments), M.sent(reported, payments)) : +List<Nat>}
+
+# On a linked claim too, the sending firm bears at least half ...
+law on_a_linked_claim_too_the_sending_firm_bears_at_least_half:
+  for +reported: F.Date
+  for +payments: +List<F.Payment>
+  for +maximum: Nat
+  for +paid_before: Nat
+  for +excess_before: Nat
+  {Nat.is_le(Nat.mul(2n, M.linked_firms_owe_in_all(reported, payments, maximum, paid_before, excess_before)),
+             M.linked_to_victim(reported, payments, maximum, paid_before, excess_before)) == True{} : Bool}
+
+# ... and what the firms owe and what it bears make the payment.
+law on_a_linked_claim_what_the_firms_owe_and_what_the_sending_firm_bears_make_the_payment:
+  for +reported: F.Date
+  for +payments: +List<F.Payment>
+  for +maximum: Nat
+  for +paid_before: Nat
+  for +excess_before: Nat
+  {Nat.add(M.linked_sending_firm_bears(reported, payments, maximum, paid_before, excess_before), M.linked_firms_owe_in_all(reported, payments, maximum, paid_before, excess_before))
+    == M.linked_to_victim(reported, payments, maximum, paid_before, excess_before) : Nat}
 
 # Money recovered, rule 6.3
 # -------------------------

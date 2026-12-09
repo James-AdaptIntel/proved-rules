@@ -71,6 +71,13 @@ test('minItems', () => {
   no({ type: 'array', minItems: 1 }, [], 'at least 1');
 });
 
+test('maxItems', () => {
+  ok({ type: 'array', maxItems: 2 }, []);
+  ok({ type: 'array', maxItems: 2 }, [1, 2]);
+  no({ type: 'array', maxItems: 2 }, [1, 2, 3], 'at most 2');
+  no({ type: 'array', maxItems: 1 }, [1, 2], 'at most 1 item');
+});
+
 test('description, title and default are annotations only', () => {
   ok({ type: 'integer', description: 'x', title: 'y', default: 'not applied' }, 3);
   assert.deepEqual(checkSchema({ type: 'integer', description: 'x', title: 'y', default: 1 }), []);

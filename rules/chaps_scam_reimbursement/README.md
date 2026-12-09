@@ -62,7 +62,7 @@ model's, used here unchanged, except the row marked as the difference.
 
 | Step | FPS rule | CHAPS rule | The working |
 |---|---|---|---|
-| Payments before 7 October 2024 are not reimbursable | 3.2, 3.8, 3.11(7) | 3.2, 3.8.2, 3.11(7) | The same |
+| Payments before 7 October 2024 are not reimbursable | 3.2, 3.8, 3.11(6) | 3.2, 3.8.2, 3.11(7) | The same |
 | A claim reported more than 13 months after its final payment | 3.8, 3.11(6) | 3.8.1, 3.11(6) | The same |
 | The caution exception, and when it is lifted from the whole claim | 3.6 | 3.6 | The same |
 | **Whether vulnerability at one payment saves that payment** | 3.11(1) | 3.11(1) | **The difference** |
@@ -122,7 +122,7 @@ Three of the findings are about vulnerability, and under the CHAPS wording they 
 
 ## What is proved
 
-`bend PROOF.bend` checks 41 claims, written in [`LAWS.bend`](LAWS.bend). 30 hold for every
+`bend PROOF.bend` checks 46 claims, written in [`LAWS.bend`](LAWS.bend). 35 hold for every
 claim, whatever its payments, dates, findings and figures; 11 are particular claims worked
 through. The general ones, in plain words:
 
@@ -142,7 +142,7 @@ through. The general ones, in plain words:
 - Where the victim was vulnerable at none of the payments, every figure is the Faster
   Payments figure: what each firm was sent in reimbursable payments, what the victim must
   be paid, what each receiving firm owes, and what is not reimbursable.
-- The same holds where the exception is lifted from the claim.
+- The same holds, for the same four figures, where the exception is lifted from the claim.
 - On every claim, whatever was found, the CHAPS rule never counts more as reimbursable
   than the Faster Payments rule does on the same findings, and never requires the victim
   to be paid more.
@@ -160,6 +160,10 @@ These are the Faster Payments rule's statements, proved again for this rule's an
   what they owe and what the sending firm bears make that payment.
 - A linked claim is paid up to what is left of the maximum with no new excess, and if the
   earlier claims were within the maximum, then with this claim they still are.
+- Every penny of a linked claim's reimbursable payments is paid to the victim or is above
+  what is left of the maximum. The receiving firms share what is paid on it, with nothing
+  deducted for an excess; the sending firm still bears at least half; and what the firms
+  owe and what it bears make the payment.
 
 ### Money recovered
 
@@ -297,7 +301,8 @@ The second payment is the case where the two rules part: the Faster Payments rul
 library would count it as reimbursable on the same findings.
 
 `assess` refuses, with a message, anything it cannot answer: a fact missing or of the
-wrong kind, a date that is not a day of the calendar, a payment dated after the report, a
+wrong kind, an amount above the largest the rule takes, more than 1,000 payments, a date
+that is not a day of the calendar, a payment dated after the report, a
 vulnerability finding without `vulnerable_when_made`, more money recovered than the
 reimbursable payments of the claim, money recovered after the victim was paid that is less
 than the required reimbursement or on a claim with more than one receiving firm, or a
@@ -359,16 +364,24 @@ On the first of these, £19,899.99 recovered is refused: it is less than what wa
 python3 mutation_check.py
 ```
 
-Puts 15 deliberate mistakes into copies of this rule's layer (vulnerability at a payment
+Puts 20 deliberate mistakes into copies of this rule's layer (vulnerability at a payment
 left to save it, the exception looked for after the findings are set aside, an excess
 taken where it is barred, a linked claim given the whole maximum again, the victim given
-all that is recovered, and so on). All 15 are refused by the proofs **and** change at
-least one worked example. Refused means the proofs as written no longer check against the
-changed model. On its own that could mean only that a proof's wording stopped fitting, so
-each mistake in the list also names a claim it makes false; that naming is a person's
-reading, not a machine's. Mistakes in the shared arithmetic are planted and caught in the
-Faster Payments folder's own check, not here. This tests the claims and examples against
-the model, not the reading of the rules.
+all that is recovered, and so on). All 20 are refused by the proofs **and** change at
+least one worked example. Refused means a proof as written no longer checks against the
+changed model, at a place the checker names. On its own that could mean only that a
+proof's wording stopped fitting, so each mistake in the list also names a claim it makes
+false; that naming is a person's reading, not a machine's. Mistakes in the shared
+arithmetic are planted and caught in the Faster Payments folder's own check, not here.
+This tests the claims and examples against the model, not the reading of the rules.
+
+The proofs are about the functions in [`MODEL.bend`](MODEL.bend) and in the Faster
+Payments model beneath it. [`run_model.mjs`](run_model.mjs) is outside them. It checks
+what you enter, refuses what the rule cannot answer, and for each figure calls the model's
+function for a single claim or its function for a linked claim, by whether earlier claims
+are given. No part of the rule is decided there, but that choice of function is tested,
+not proved: the worked examples and the made-up claims below include linked claims and
+claims that are not.
 
 [`test_model.py`](test_model.py) checks the built module against plain arithmetic written
 out again in Python on 4,000 made-up claims, on 2,000 more with money recovered after the
@@ -394,6 +407,6 @@ claims above say; and checks the refusals.
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 8 challenges: 7 changed, 1 held. To make one, see
+what came of it: 17 challenges: 16 changed, 1 held. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.

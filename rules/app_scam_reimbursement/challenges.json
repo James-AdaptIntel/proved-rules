@@ -321,6 +321,156 @@
       "outcome": "held",
       "done": "All sixteen are refused by the proofs and change at least one worked example. One of the first sixteen was not a well-formed change and was replaced before the run that counted.",
       "record": "mutation_check.py"
+    },
+    {
+      "id": 33,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "On a linked claim with an excess entered that is more than the maximum excess, the answer gave the warning that the excess is above the maximum excess, although no excess at all may be taken on a linked claim and rule.json says the warning is for a claim on which one may",
+      "outcome": "changed",
+      "done": "The warning is now worked out in the model and is never given on a linked claim. Two claims say so, a planted mistake that gives it on a linked claim is refused, and there is a worked example of a £150 excess entered on a linked claim.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 34,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "The working written beside the worked example of a very large claim over three firms gave the second firm's contribution as £14,149.99, where the sum comes to £14,150.00 exactly",
+      "outcome": "changed",
+      "done": "The working was wrong and the expected answer was right. The working now shows the sum: 8,490,000 x 166,666,666,667 / 1,000,000,000,002 is 1,415,000 exactly.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 35,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "A worked example was named as both of the firm's figures being short, when the payment was short and the claim on the receiving firm was over",
+      "outcome": "changed",
+      "done": "The example is renamed: the payment short, the claim over.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 36,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "Money recovered after the victim was paid is refused when the claim names two receiving firms, even where one of them was sent only payments that are not reimbursable and so owes nothing",
+      "outcome": "changed",
+      "done": "The behaviour is kept and now stated. The facts do not say which firm the money came back from, so a claim that names more than one receiving firm is refused whatever each was sent. The page and rule.json now say that a firm sent only payments that are not reimbursable counts as one.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 37,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "The same warning on a linked claim, found again from the code, with the input that shows it",
+      "outcome": "changed",
+      "done": "Reproduced by running the input given, and fixed as in challenge 33: the model now works the warning out, and the wrapper only passes it on.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 38,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "An amount above 281,474,976,710,655 pence was taken in the maximum, the maximum excess, the excess entered and the firm's own figures where the working never multiplies or adds it, and could come back in the answer, which rule.json forbids",
+      "outcome": "changed",
+      "done": "Reproduced by running it. Every amount above that figure is now refused by name, in every field, with tests for four of the fields.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 39,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "The arithmetic written out again in the tests repeated the mistake about the warning on a linked claim, and the tests never checked the proved claim that a warned excess is cut down to the maximum excess",
+      "outcome": "changed",
+      "done": "The tests' own arithmetic now gives no such warning on a linked claim, and every made-up claim is checked for it: where the warning is given, the excess allowed is the maximum excess and the claim is not linked.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 40,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "The quotation checker let an ellipsis stand for any amount of text, looked for each quotation in every source and not the one named beside it, fetched any address in sources.json and read a download of any size",
+      "outcome": "changed",
+      "done": "An ellipsis may now stand for no more than 600 characters, a source must have a web address, and a download is limited in size, each with a test. All quotations of this rule are still found. One part is not taken: the pages do not mark which source a quotation is from in a form a program can read, so the checker still looks in all of the rule's sources.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 41,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "A claim of several thousand payments ran out of call stack in the built module and was reported as an ordinary refusal",
+      "outcome": "changed",
+      "done": "Reproduced with 10,000 payments. A claim may now list no more than 1,000 payments and a longer one is refused in plain words. The page and rule.json say so, and a test answers a claim of exactly 1,000.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 42,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "The tests of refused input did not try a number that is not a number, a number past 2^53, nothing at all in place of a claim, or a receiving firm labelled with a name every JavaScript object carries",
+      "outcome": "changed",
+      "done": "All were tried. Each kind of bad input was already refused, and the labels were already answered correctly; the tests now hold both.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 43,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "build.sh does not rerun the proofs with the Lean-proven kernel, and the hash record covers the model and the built module but not the claims and proofs",
+      "outcome": "changed",
+      "done": "A note in build.sh now says where the second check happens. Nothing else was changed: the library's check reruns the proofs with the second checker and rebuilds the module from the model to compare it byte for byte.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 44,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "A test of linked claims said that in about half of its made-up scams the maximum is reached part-way through, but it lowered the maximum in nearly all of them",
+      "outcome": "changed",
+      "done": "The test now does what it says, so chains of linked claims that stay below the maximum are tested as well.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 45,
+      "date": "2026-12-09",
+      "from": "The authors' second outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "No planted mistake changed the year the rules began or sent money to the sending firm before the victim is paid, and a mistake was counted as refused whenever the proof checker did not print its success line, even if it had failed for another reason",
+      "outcome": "changed",
+      "done": "Two planted mistakes were added, each naming a claim that was already there, and a third for the warning on a linked claim. A mistake now counts as refused only when the checker reports a proof that fails at a named place. All 66 are refused and change a worked example. Mistakes are still planted in the model only: the wrapper is held by the worked examples and the tests. The reviewer read 22 of the earlier 63 against the claims they name and agreed with each.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 46,
+      "date": "2026-12-09",
+      "from": "The authors' confirming outside review of the changes",
+      "using": "Gemini 4 Neon",
+      "challenge": "The record of the second review said the limit on the size of a downloaded source has a test, and the quotation checker's tests had none",
+      "outcome": "changed",
+      "done": "Right. A test now gives the checker a download larger than the limit and holds that it is refused.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 47,
+      "date": "2026-12-09",
+      "from": "The authors' confirming outside review of the changes",
+      "using": "Gemini 4 Neon",
+      "challenge": "The limit of 1,000 payments was stated in rule.json in words only, so a program reading the input shape would not see it",
+      "outcome": "changed",
+      "done": "The library's reader of rule.json now knows the most entries a list may have, with a test, and rule.json gives the limit of 1,000 payments in the input shape as well as in words.",
+      "record": "reviews/README.md"
     }
   ]
 }

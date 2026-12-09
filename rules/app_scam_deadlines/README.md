@@ -90,9 +90,10 @@ day. The rule has no list of its own because the list changes from year to year.
 
 ## What is proved
 
-`bend PROOF.bend` checks 44 claims, written in [`LAWS.bend`](LAWS.bend). 24 hold for every
-date, every list of bank holidays and every set of requests; 20 are particular dates
-worked through. The general ones, in plain words:
+`bend PROOF.bend` checks 47 claims, written in [`LAWS.bend`](LAWS.bend). 27 hold for every
+date, every list of bank holidays and every set of requests. 18 are particular dates
+worked through, and 2 are fixed facts (Monday follows Sunday; nought is not a day found).
+The general ones, in plain words:
 
 ### The calendar
 
@@ -113,7 +114,10 @@ worked through. The general ones, in plain words:
 - The day a request is sent is stopped, if the request is still waiting or is answered on
   a later day. The day of the answer is not stopped. A request answered the same day stops
   nothing.
-- With several requests, the clock is stopped on a day exactly when one of them stops it.
+- With several requests, the clock is stopped on a day whenever one of them stops it,
+  wherever that one is in the list. A request that does not stop the day makes no
+  difference, and with no request the clock is not stopped. So the clock is stopped on a
+  day exactly when one of the requests stops it.
 
 ### Counting
 
@@ -121,6 +125,7 @@ worked through. The general ones, in plain words:
   week, and at as many days as it was asked to.
 - The day it finds does count, it is the one wanted (the fifth, or the 35th) and not an
   earlier or later one, and it is never past the last day looked at.
+- A day is found whenever enough of the days looked at count.
 
 ### The time limits
 
@@ -177,12 +182,15 @@ end of 2031, and the ends of February and of the year in every year to 2199.
 3. **A day is not counted if the clock is stopped at the end of it.** So the day a request
    is sent is not counted, the day its answer is received is counted, and a request
    answered the same day stops nothing. *Other readings:* (a) neither the day of the
-   request nor the day of the answer is counted, which makes the time limit one business
-   day later for each request; (b) both are counted, which makes it one business day
-   earlier for each request answered on a later day; (c) the pause is measured in hours
-   and minutes and added to the five days, which needs times of day that this rule does
-   not ask for and gives an answer within one business day of this one for each request.
-   The sources read do not choose between these. This is the reading a specialist most
+   request nor the day of the answer is counted, which can make the time limit up to one
+   business day later for each request; (b) both are counted, which can make it up to one
+   business day earlier for each request answered on a later day; (c) the pause is
+   measured in hours and minutes and added to the five days, which needs times of day
+   that this rule does not ask for and gives an answer within one business day of this
+   one for each request.
+   The difference is nothing where the day in question is a Saturday, a Sunday or a bank
+   holiday, where another request already stops it, or where the 35th business day is the
+   limit. The sources read do not choose between these. This is the reading a specialist most
    needs to look at.
 4. **The clock runs again only when nothing is outstanding.** Rule 4.8 says the five days
    continue "from such time as the Sending PSP has received all information requested",
@@ -198,21 +206,36 @@ end of 2031, and the ends of February and of the year in every year to 2199.
 7. **A bank holiday is a day on the list you give.** The rule does not decide what a bank
    holiday is. The definition says bank holiday; whether another public holiday counts is
    left to you, by listing it or not.
+8. **The five business days run from the victim's report.** Rule 3.3 and SR1 paragraph 5.1
+   count them from the report, and SR1 is the legal instrument. Rule 4.14 says the
+   account must be credited "by no later than the end of the fifth Business day" (subject
+   to stopping the clock) "following the notification of the reported FPS APP scam claim
+   under clause 4.1", and rule 4.1 is the sending firm's notice to the receiving firm, due
+   "within two Business hours of the FPS APP scam claim being reported". Business hours
+   are 9am to 5pm on a business day, so that notice can fall on the business day after
+   the report. *Other reading:* rule 4.14 taken alone, which can make the time limit one
+   business day later. For the claim reported on Saturday 5 April 2025 in the table
+   below, this rule gives Friday 11 April; counted from a notice given on Monday 7 April
+   it would be Monday 14 April. The 35th business day is counted from the report on
+   either reading (rule 4.9).
 
 ## What is left out
 
 - Whether the firm was entitled to stop the clock: the six purposes in rule 4.6, and
   whether a request was sent and answered when you say.
-- The other periods in the rules: the receiving firm's time to answer a request (rule
-  4.7), the opportunity to respond and the one business day for notifying the receiving
-  firm (rule 4.11), the timings for money recovered (rules 6.4 and 6.5), and the 13 months
-  for reporting a claim, which is in
-  [`app_scam_reimbursement`](../app_scam_reimbursement/).
+- The other periods in the rules: the two business hours for telling the receiving firm
+  of a reported claim (rule 4.1), the receiving firm's three business days to respond
+  (rules 4.2 and 4.11), its time to answer a request (rule 4.7), the one business day for
+  notifying the receiving firm that its contribution is payable (rule 4.11), the timings
+  for money recovered (rules 6.4 and 6.5), and the 13 months for reporting a claim, which
+  is in [`app_scam_reimbursement`](../app_scam_reimbursement/).
 - What follows when a time limit is missed.
 - CHAPS. The Bank of England's CHAPS reimbursement rules set the same periods in the same
   clause numbers. This rule was written from the Faster Payments wording and has not been
   set against the CHAPS wording clause by clause.
-- Reports before 7 October 2024, and dates after 31 December 2199.
+- Reports before 7 October 2024, and dates after 31 December 2199. No bank holiday after
+  that day can be given, so a claim whose 35th business day, or whose contribution, would
+  fall after it is refused.
 
 [`rule.json`](rule.json) has the full list.
 
@@ -254,8 +277,8 @@ that.
 `assess` refuses, with a message, anything it cannot answer: a fact missing or of the
 wrong kind, a date that is not a day of the calendar, a report before 7 October 2024, no
 list of bank holidays, a request dated before the report or answered before it was sent,
-a payment dated before the report, or a list of bank holidays so long that no 35th
-business day comes within a year. These refusals are the runner's own checks, not proved
+a payment dated before the report, a list of bank holidays so long that no 35th business
+day comes within a year, or an answer that would fall after 31 December 2199. These refusals are the runner's own checks, not proved
 claims.
 
 ## Run it
@@ -306,13 +329,15 @@ notified on Monday 22 December 2025 by Wednesday 31 December 2025.
 python3 mutation_check.py
 ```
 
-Puts 29 deliberate mistakes into copies of the model (February given 28 days every year,
+Puts 33 deliberate mistakes into copies of the model (February given 28 days every year,
 every fourth year a leap year, Saturday a business day, bank holidays not looked at, the
 day of the request counted, the day of the answer not counted, only the first request
-stopping the clock, four business days for five, 34 for 35, the fifth counted day looked
-for past the 35th business day, the last day of a time limit counted as late, and so on).
-All 29 are refused by the proofs **and** change at least one worked example. Refused
-means the proofs as written no longer check against the changed model. On its own that
+stopping the clock, the clock stopped on every day once any request is made, four
+business days for five, 34 for 35, the fifth counted day looked for past the 35th
+business day, the later of the two limits taken, the last day of a time limit counted as
+late, and so on). All 33 are refused by the proofs **and** change at least one worked
+example. Refused means a proof as written no longer checks against the changed model, at
+a place the checker names. On its own that
 could mean only that a proof's wording stopped fitting, so each mistake in the list also
 names a claim it makes false; that naming is a person's reading, not a machine's. This
 tests the claims and examples against the model, not the reading of the rules.
@@ -344,6 +369,6 @@ runner refuses what it should.
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 7 challenges: 4 changed, 3 held. To make one, see
+what came of it: 23 challenges: 19 changed, 4 held. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.

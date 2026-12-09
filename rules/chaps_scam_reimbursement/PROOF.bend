@@ -161,6 +161,41 @@ def Laws.where_the_exception_is_lifted_each_firm_owes_what_the_faster_payments_r
     {F.owed(F.barred(payments), maximum, maximum_excess, _) == F.owed(F.barred(payments), maximum, maximum_excess, F.sent(reported, payments)) : +List<Nat>}
   {==}
 
+# Where the exception is lifted, a payment is left out for the same under both rules ...
+law lifted_a_payment_is_left_out_the_same:
+  for +timely: Bool
+  for +p: F.Payment
+  {F.uncounted(True{}, timely, M.plain(p)) == F.uncounted(True{}, timely, p) : Nat}
+
+def lifted_a_payment_is_left_out_the_same(timely, p):
+  match p:
+    case F.Payment{made, pence, firm, found}:
+      match found:
+        case F.Found{negligent, party, dishonest, dispute, unlawful, vulnerable, impact, affected}:
+          {==}
+
+# ... so the same is not reimbursable.
+law lifted_the_same_is_left_out:
+  for +timely: Bool
+  for +payments: +List<F.Payment>
+  {F.refused(True{}, timely, M.all_plain(payments)) == F.refused(True{}, timely, payments) : Nat}
+
+def lifted_the_same_is_left_out(timely, payments):
+  match payments:
+    case Nil{}:
+      {==}
+    case p <> rest:
+      %Equal.sym(Nat, F.uncounted(True{}, timely, M.plain(p)), F.uncounted(True{}, timely, p), lifted_a_payment_is_left_out_the_same(timely, p)) :
+        {Nat.add(_, F.refused(True{}, timely, M.all_plain(rest))) == Nat.add(F.uncounted(True{}, timely, p), F.refused(True{}, timely, rest)) : Nat}
+      %Equal.sym(Nat, F.refused(True{}, timely, M.all_plain(rest)), F.refused(True{}, timely, rest), lifted_the_same_is_left_out(timely, rest)) :
+        {Nat.add(F.uncounted(True{}, timely, p), _) == Nat.add(F.uncounted(True{}, timely, p), F.refused(True{}, timely, rest)) : Nat}
+      {==}
+
+def Laws.where_the_exception_is_lifted_the_same_is_not_reimbursable(reported, payments, h):
+  %Equal.sym(Bool, F.lifted(payments), True{}, h) :
+    {F.refused(_, F.in_time(reported, payments), M.all_plain(payments)) == F.refused(_, F.in_time(reported, payments), payments) : Nat}
+  lifted_the_same_is_left_out(F.in_time(reported, payments), payments)
+
 # A payment never counts for more under the CHAPS rule than under the Faster Payments
 # rule ...
 law a_payment_never_counts_for_more:
@@ -332,6 +367,22 @@ def Laws.a_linked_claim_keeps_the_claims_within_the_one_maximum(reported, paymen
     True{},
     N.Nat.le_cancel_add(Nat.add(paid_before, excess_before), M.linked_to_victim(reported, payments, maximum, paid_before, excess_before), Nat.sub(maximum, Nat.add(paid_before, excess_before))),
     a_linked_claim_is_within_what_is_left(reported, payments, maximum, paid_before, excess_before))
+
+def Laws.every_penny_of_a_linked_claim_is_paid_or_is_above_the_maximum(reported, payments, maximum, paid_before, excess_before):
+  %Equal.sym(Nat, Nat.sub(Nat.min(M.value(reported, payments), Nat.sub(maximum, Nat.add(paid_before, excess_before))), 0n),
+      Nat.min(M.value(reported, payments), Nat.sub(maximum, Nat.add(paid_before, excess_before))),
+      N.Nat.sub_zero(Nat.min(M.value(reported, payments), Nat.sub(maximum, Nat.add(paid_before, excess_before))))) :
+    {Nat.add(_, Nat.sub(M.value(reported, payments), Nat.sub(maximum, Nat.add(paid_before, excess_before)))) == M.value(reported, payments) : Nat}
+  N.Nat.min_add_sub(M.value(reported, payments), Nat.sub(maximum, Nat.add(paid_before, excess_before)))
+
+def Laws.on_a_linked_claim_the_firms_share_what_is_paid(reported, payments, maximum, paid_before, excess_before):
+  {==}
+
+def Laws.on_a_linked_claim_too_the_sending_firm_bears_at_least_half(reported, payments, maximum, paid_before, excess_before):
+  FP.the_firms_owe_no_more_than_half_the_payment(True{}, F.maximum_left(maximum, paid_before, excess_before), 0n, 0n, M.sent(reported, payments))
+
+def Laws.on_a_linked_claim_what_the_firms_owe_and_what_the_sending_firm_bears_make_the_payment(reported, payments, maximum, paid_before, excess_before):
+  FP.owed_and_borne_make_the_payment(True{}, F.maximum_left(maximum, paid_before, excess_before), 0n, 0n, M.sent(reported, payments))
 
 # Money recovered
 # ---------------

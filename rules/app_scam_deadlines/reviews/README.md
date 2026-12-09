@@ -1,5 +1,107 @@
 # Outside reviews
 
-No outside review of this rule has been recorded yet. One is to be recorded here before
-the rule is published: a reading of the rule against its sources and an audit of the
-code, with what was done about each finding.
+This rule was read by a second model from a different maker (Google Gemini 4 Neon,
+`google/gemini-4-neon`, called through OpenRouter on 9 December 2026), twice: once against
+its sources, and once as a code audit. The reviewer was told the proofs already passed and
+was asked to look for what a proof cannot show: where the rule parts from the wording,
+where a claim says less than its plain-words sentence, where the code or the tests do less
+than they say, and what a reader is not told.
+
+Every finding was then checked against the sources or by running the code before anything
+was changed. Where a finding was not taken, or taken only in part, that is said below.
+Every finding is also an entry in [`challenges.json`](../challenges.json).
+
+Each folder holds `prompt.md` (what was asked) and `review.md` (the reply, as received).
+The reviews quote file and line numbers from the work as it stood when it was sent, before
+the changes below, so they will not always match the files here.
+
+| Folder | What was reviewed | Cost |
+|---|---|---|
+| [`sources/`](sources/) | The rule, its claims, its page, its wrapper and its examples against the Faster Payments reimbursement rules, Specific Requirement 1, the regulator's policy statement and roadmap, and the GOV.UK list of bank holidays | $0.38 |
+| [`code/`](code/) | The model, the claims and proofs, the built module, the wrapper, the tests and the planted-mistakes check | $0.43 |
+| [`confirm/`](confirm/) | The files after the changes below, with this record of them: whether each change does what the record says, and what the changes may have broken | $0.37 |
+
+The first reply to the code audit stopped at its length limit after a few lines, having
+spent its allowance thinking. It is kept as `code/review-cut-off.md` and cost a further
+$0.41. The request was sent again, unchanged, with a larger allowance; `code/review.md` is
+that reply, and it is complete.
+
+The source texts sent with the review against the sources are not reproduced here. Pay.UK's
+rules are its copyright, and every source can be read at the address in this rule's
+[README](../README.md).
+
+## Against the sources: what was done with each finding
+
+1. **The page said more than was proved about several requests.** Right. "Exactly when"
+   was proved in one direction only. Taken: the other direction is now proved in two
+   claims, with a planted mistake.
+2. **"One business day for each request" is too strong.** Right. Where the day in question
+   is a Saturday, a Sunday or a bank holiday, where another request already stops it, or
+   where the 35th business day is the limit, another reading gives the same answer. The
+   page now says up to one business day and names those cases.
+3. **A wrong rule number in `rule.json`.** Right. The six purposes are in rule 4.6, not
+   4.5. Corrected.
+4. **Rule 4.14 was not mentioned.** Right, and the most useful finding of this review.
+   Rule 4.14 says the victim's account must be credited by the end of the fifth business
+   day following the notification of the claim under rule 4.1, which is the sending firm's
+   notice to the receiving firm, due within two business hours of the report. That notice
+   can fall on the business day after the report. The count from the victim's report is
+   kept, because rule 3.3 and Specific Requirement 1, paragraph 5.1 count from it. The
+   page now sets rule 4.14 out as reading 8, with the other reading and a worked case, and
+   `rule.json` lists it under what is not covered.
+5. **Two of the claims called particular dates are fixed facts.** Right. The page now
+   gives the three kinds separately.
+6. **Rule numbers missing from the list of periods left out.** Right. The page and
+   `rule.json` now name rule 4.1, and rules 4.2 and 4.11 for the time to respond.
+
+The reviewer recounted the eight rows of the page's table, the two contribution examples
+and 13 of the worked examples by hand against the list of bank holidays, and found the
+dates and days of the week right. It found the reading of the day a request is sent and
+answered defensible and prominently stated; it remains the reading a specialist most needs
+to look at.
+
+## The code audit: what was done with each finding
+
+1. **A planted mistake that did not make its claim false.** Right. With that mistake the
+   count never finds a second or later day at all, so the claim it named still held; the
+   proofs refused it only because a proof's wording stopped fitting. Taken, with finding 3:
+   it now names a claim it does make false.
+2. **A claim reported late in 2199 was answered with dates in 2200**, for which no bank
+   holiday can be given. Right. An answer that would fall after 31 December 2199 is now
+   refused.
+3. **No claim said that the count finds a day.** Right. Added and proved: if at least as
+   many of the days looked at count as are wanted, a day is found.
+4. **What is proved about several requests**, found again from the code. As finding 1
+   above.
+5. **A wrong number in a test's description.** Right. Corrected.
+6. **Refusals with no test.** Taken. Seventeen cases and four things that are not claims
+   were added. All were already refused.
+7. **The tests take the same reading as the model of the day a request is sent and
+   answered.** True, and now said in the test file. The tests check the arithmetic under
+   the reading, not the reading.
+8. **Parts of the model with no planted mistake.** Taken. Three were added: the later of
+   the two limits taken, a day taken to be before itself, and the 35th business day looked
+   for in too few days. A mistake now counts as refused only when the checker reports a
+   proof that fails at a named place.
+9. **The wrapper works the 35th business day out more than once.** Not taken. The wrapper
+   calls the function the claims are about, so what is proved of the time limit is proved
+   of what the wrapper returns. The saving would be small.
+10. **`build.sh` does not run the second checker, and the limits on the lists are in words
+    only.** Both taken. A note in `build.sh` now says where the second check happens. The
+    library's reader of `rule.json` was taught the most entries a list may have, with a
+    test, and `rule.json` now gives the limits on both lists as well as stating them in
+    words.
+
+The reviewer read the other 28 planted mistakes against the claims they name and agreed
+with each, and recounted 15 of the worked examples.
+
+## The confirming pass
+
+The reviewer was then sent the changed files with the record above and the two source
+texts, and asked whether each change does what the record says, and whether the changes
+broke anything. It found nothing wrong. It read reading 8 against rules 3.3, 4.1, 4.9 and
+4.14 and found it fair, its quotations exact and its worked case right; agreed that the
+new claims, with those already there, give both directions of "exactly when"; agreed that
+each of the five new or renamed planted mistakes makes its claim false; and found the
+counts on the page right. The list limits in `rule.json` (code audit, finding 10) were
+added after this pass, so it saw them in words only.

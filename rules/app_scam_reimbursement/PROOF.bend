@@ -1867,6 +1867,12 @@ def Laws.a_linked_claim_with_no_excess_entered_is_not_flagged():
 def Laws.a_claim_that_is_not_linked_is_not_flagged(chosen):
   {==}
 
+def Laws.on_a_linked_claim_no_warning_of_an_excess_above_the_maximum_excess_is_given(barred, maximum_excess, chosen):
+  {==}
+
+def Laws.on_a_claim_that_is_not_linked_the_warning_is_the_one_for_a_single_claim(barred, maximum_excess, chosen):
+  {==}
+
 # What is paid on a linked claim is within what is left of the maximum.
 law a_linked_claim_is_within_what_is_left:
   for +reported: M.Date

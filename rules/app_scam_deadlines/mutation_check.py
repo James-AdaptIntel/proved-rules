@@ -139,6 +139,12 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "the_clock_is_stopped_while_any_request_stops_it",
     ),
     (
+        "the clock stopped on every day once any request is made",
+        "Bool.or(stopped_by(date, pause), stopped(date, rest))",
+        "True{}",
+        "a_request_that_does_not_stop_a_day_changes_nothing",
+    ),
+    (
         "a day counted though the clock is stopped",
         "Bool.and(business(weekday, date, holidays), Bool.not(stopped(date, pauses)))",
         "business(weekday, date, holidays)",
@@ -161,7 +167,7 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "a day that counts passed over",
         "after(nth(rest, 1n+others))",
         "after(nth(rest, 2n+others))",
-        "the_day_found_is_the_one_wanted",
+        "a_day_is_found_when_enough_days_count",
     ),
     (
         "a later day found a day early",
@@ -195,10 +201,28 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "thirty_five_business_days_across_easter_and_two_may_holidays",
     ),
     (
+        "the 35th business day looked for in only 40 days",
+        "flags(366n, reported, weekday(reported), holidays, [])",
+        "flags(40n, reported, weekday(reported), holidays, [])",
+        "thirty_five_business_days_across_easter_and_two_may_holidays",
+    ),
+    (
         "the fifth counted day looked for past the 35th business day",
         "flags(close_days(reported, holidays), reported, weekday(reported), holidays, pauses)",
         "flags(366n, reported, weekday(reported), holidays, pauses)",
         "the_fifth_counted_day_is_not_looked_for_past_the_35th_business_day",
+    ),
+    (
+        "the later of the fifth counted day and the 35th business day taken",
+        "Nat.min(1n+days, close)",
+        "Nat.max(1n+days, close)",
+        "a_fifth_counted_day_by_then_is_the_time_limit",
+    ),
+    (
+        "a day taken to be before itself",
+        "Nat.is_lt(day_a, day_b)",
+        "Nat.is_le(day_a, day_b)",
+        "done_on_the_last_day_is_in_time",
     ),
     (
         "no time limit when the clock stays stopped",
@@ -292,7 +316,14 @@ def _check(
             f"{name}: the changed model is not a well-formed model\n{sound.stdout}"
         )
     proofs = _run(["bend", "PROOF.bend"], folder)
-    refused = "ALL PROOFS CHECK" not in proofs.stdout
+    # Refused means a proof was found not to check, at a named place in PROOF.bend. A run
+    # that fails some other way, such as a file that is not there, is not a refusal.
+    refused = (
+        proofs.returncode != 0
+        and "ALL PROOFS CHECK" not in proofs.stdout
+        and "SOME PROOFS FAIL" in proofs.stderr
+        and "Location:" in proofs.stderr
+    )
     wrong = _wrong_examples(folder)
     shutil.rmtree(folder.parent, ignore_errors=True)
     verdict = "refused" if refused else "PASSED"

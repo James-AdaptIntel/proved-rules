@@ -78,6 +78,12 @@ MUTANTS: list[tuple[str, str, str, str]] = [
     ),
     # The amount and the contributions
     (
+        "the exception never lifted when what is not reimbursable is added up",
+        "F.refused(F.lifted(payments), F.in_time(reported, payments), all_plain(payments))",
+        "F.refused(False{}, F.in_time(reported, payments), all_plain(payments))",
+        "where_the_exception_is_lifted_the_same_is_not_reimbursable",
+    ),
+    (
         "an excess taken where it is barred",
         "F.required(F.barred(payments), maximum, maximum_excess, chosen, sent(reported, payments))",
         "F.required(False{}, maximum, maximum_excess, chosen, sent(reported, payments))",
@@ -107,6 +113,30 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "F.required(True{}, F.maximum_left(maximum, paid_before, excess_before), 0n, 0n, sent(reported, payments))",
         "F.required(True{}, maximum, 0n, 0n, sent(reported, payments))",
         "a_linked_claim_is_paid_up_to_what_is_left_of_the_maximum_with_no_new_excess",
+    ),
+    (
+        "a linked claim's part above the maximum measured against the whole maximum",
+        "F.above_maximum(F.maximum_left(maximum, paid_before, excess_before), value(reported, payments))",
+        "F.above_maximum(maximum, value(reported, payments))",
+        "every_penny_of_a_linked_claim_is_paid_or_is_above_the_maximum",
+    ),
+    (
+        "a deduction made from what the firms share on a linked claim",
+        "F.owed(True{}, F.maximum_left(maximum, paid_before, excess_before), 0n, sent(reported, payments))",
+        "F.owed(False{}, F.maximum_left(maximum, paid_before, excess_before), 10000n, sent(reported, payments))",
+        "on_a_linked_claim_the_firms_share_what_is_paid",
+    ),
+    (
+        "the firms of a linked claim sharing as if the whole maximum were left",
+        "F.total(linked_firms_owe(reported, payments, maximum, paid_before, excess_before))",
+        "F.total(firms_owe(reported, payments, maximum, 0n))",
+        "on_a_linked_claim_too_the_sending_firm_bears_at_least_half",
+    ),
+    (
+        "the sending firm of a linked claim shown as bearing all of it",
+        "F.borne(True{}, F.maximum_left(maximum, paid_before, excess_before), 0n, 0n, sent(reported, payments))",
+        "F.required(True{}, F.maximum_left(maximum, paid_before, excess_before), 0n, 0n, sent(reported, payments))",
+        "on_a_linked_claim_what_the_firms_owe_and_what_the_sending_firm_bears_make_the_payment",
     ),
     (
         "an excess taken on a linked claim",
@@ -209,7 +239,14 @@ def _check(
             f"{name}: the changed model is not a well-formed model\n{sound.stdout}"
         )
     proofs = _run(["bend", "PROOF.bend"], folder)
-    refused = "ALL PROOFS CHECK" not in proofs.stdout
+    # Refused means a proof was found not to check, at a named place in PROOF.bend. A run
+    # that fails some other way, such as a file that is not there, is not a refusal.
+    refused = (
+        proofs.returncode != 0
+        and "ALL PROOFS CHECK" not in proofs.stdout
+        and "SOME PROOFS FAIL" in proofs.stderr
+        and "Location:" in proofs.stderr
+    )
     wrong = _wrong_examples(folder)
     shutil.rmtree(folder.parent, ignore_errors=True)
     verdict = "refused" if refused else "PASSED"

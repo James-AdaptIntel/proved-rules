@@ -1,5 +1,82 @@
 # Outside reviews
 
-No outside review of this rule has been recorded yet. One is to be recorded here before
-the rule is published: a reading of the rule against its sources and an audit of the
-code, with what was done about each finding.
+This rule was read by a second model from a different maker (Google Gemini 4 Neon,
+`google/gemini-4-neon`, called through OpenRouter on 9 December 2026), twice: once against
+its sources, and once as a code audit. The reviewer was told the proofs already passed and
+was asked to look for what a proof cannot show: where the rule parts from the wording,
+where a claim says less than its plain-words sentence, where the code or the tests do less
+than they say, and what a reader is not told.
+
+Every finding was then checked against the sources or by running the code before anything
+was changed. Where a finding was not taken, or taken only in part, that is said below.
+Every finding is also an entry in [`challenges.json`](../challenges.json).
+
+Each folder holds `prompt.md` (what was asked) and `review.md` (the reply, as received).
+The reviews quote file and line numbers from the work as it stood when it was sent, before
+the changes below, so they will not always match the files here.
+
+| Folder | What was reviewed | Cost |
+|---|---|---|
+| [`sources/`](sources/) | The rule, its claims, its page, its wrapper and its examples against the Bank of England's CHAPS reimbursement rules and explanatory notes, Specific Direction 21, the regulator's policy statement and the Faster Payments reimbursement rules | $0.42 |
+| [`code/`](code/) | This rule's layer over the Faster Payments model, the claims and proofs, the wrapper, the tests and the planted-mistakes check | $0.48 |
+| [`confirm/`](confirm/) | The files after the changes below, with this record of them: whether each change does what the record says, and what the changes may have broken | $0.46 |
+
+The request for the confirming pass was sent twice. The first was cut off at our end a
+minute after it was sent and no reply was kept; `confirm/` holds the second.
+
+The source texts sent with the review against the sources are not reproduced here. Pay.UK's
+rules are its copyright, and every source can be read at the address in this rule's
+[README](../README.md).
+
+## Against the sources: what was done with each finding
+
+1. **A clause of the Faster Payments rules that does not exist.** Right. The table of the
+   two texts cited rule 3.11(7) of the Faster Payments rules for 7 October 2024. That rule
+   has six tests and the date is in 3.11(6). Corrected.
+2. **The page claimed one figure more than was proved.** Right. Where the exception is
+   lifted from the claim, the page said all four figures are the Faster Payments figures;
+   three were proved, and what is not reimbursable was not. Taken: the fourth claim is
+   added and proved, with a planted mistake that makes it false.
+3. **Faster Payments clause numbers in `rule.json`.** Right. The two dates now cite the
+   CHAPS clauses.
+
+The reviewer read the two texts clause by clause for a claim made wholly of CHAPS payments
+and found no other difference in wording that changes the working. It recomputed both
+tables on the page and 16 of the worked examples and found them right, and checked every
+quotation on the page.
+
+## The code audit: what was done with each finding
+
+1. **Four functions for linked claims that no claim and no planted mistake touched.**
+   Right: a mistake in the part above the maximum, in what each firm owes, in what the
+   firms owe in all or in what the sending firm bears on a linked claim would have passed
+   the proofs. Taken. Four claims are added, the same four the Faster Payments rule proves
+   for its own answers, with four planted mistakes.
+2. **A warning given on a linked claim that belongs to other claims.** Right. Fixed in the
+   Faster Payments model this rule is a layer over, where the claim and the planted mistake
+   for it are; this rule's module was rebuilt.
+3. **Descriptions in `rule.json` out of step.** Right in all three parts. The clause
+   numbers are corrected; a receiving firm's label may not be blank, and that is now said;
+   and the description of money recovered now says nothing goes to either firm before the
+   victim is paid.
+4. **A test did less than its description.** Right. The test of linked claims lowered the
+   maximum in nearly every made-up scam where it said about half. It now does what it says.
+5. **A wrong count in a description, and refusals not tested.** Taken. The description is
+   corrected, and the tests now try nothing at all in place of a claim, numbers that are
+   not numbers of pence, and an amount one above the largest in four fields.
+6. **`build.sh` does not run the second checker.** True of that file. A note in it now
+   says where the second check happens: the library's check reruns the proofs with the
+   second checker and rebuilds the module to compare it byte for byte.
+
+The reviewer read all 15 planted mistakes then in the list against the claims they name
+and agreed that each makes its claim false, and recomputed all 22 worked examples.
+
+## The confirming pass
+
+The reviewer was then sent the changed files with the record above and both sets of rules,
+and asked whether each change does what the record says, and whether the changes broke
+anything. It found nothing wrong. It checked the clause numbers now on the page and in
+`rule.json` against both texts, agreed that the five new claims say what the page says and
+that each of the five new planted mistakes makes its claim false, and found the counts on
+the page right. The limit of 1,000 payments was added to the input shape in `rule.json`
+after a finding of the same pass on the Faster Payments rule.
