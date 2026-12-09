@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // A Model Context Protocol server over stdio, with no dependencies. It offers every rule
-// that has a rule.json as one tool, so a new rule needs no change here.
+// that has a rule.json as one tool, and each rule's own page as resources (its readings,
+// what it leaves out and the whole page), so a new rule needs no change here.
 //
 // It speaks two eras of the protocol (https://modelcontextprotocol.io/specification):
 //   modern  2026-07-28: no handshake; every request carries params._meta with the protocol
@@ -15,6 +16,7 @@ import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 
 import { RuleInputError, describe, list, run, statusSentence } from '../index.mjs';
+import { resourcesFor } from './resources.mjs';
 
 const MODERN = '2026-07-28';
 const LEGACY = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
@@ -28,11 +30,13 @@ const serverInfo = { name: 'uk-proved-rules', version };
 const INSTRUCTIONS =
   'These tools work out UK rules from facts the caller supplies. Every answer carries a status and a caution: ' +
   'pass both on to the person, in your own words if you like, but do not drop them. ' +
+  'Each rule also offers resources: the readings it takes, what it leaves out and its whole page. Read them when a ' +
+  'case turns on how the source is read or may fall outside the rule. ' +
   'The server never supplies figures such as rates or limits unless the answer says they are in figures_on_file, ' +
   'so ask the person for any other figure. This is not legal or other advice.';
 
-// How long a client may reuse tools/list and server/discover (one hour). The tools do not
-// change while the process runs.
+// How long a client may reuse tools/list, server/discover and the resources listings (one
+// hour). The tools and the rule pages do not change while the process runs.
 const CACHE = { ttlMs: 3600000, cacheScope: 'public' };
 
 class ProtocolError extends Error {
@@ -60,6 +64,37 @@ function tools() {
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
     };
   });
+}
+
+// The resources of every rule that has a page, read from disk on each call the way tools()
+// is. A rule folder with no README.md has no resources. The list holds the text too; the
+// list method strips it, so listing and reading see the same set.
+function resources() {
+  const out = [];
+  for (const name of list()) {
+    let markdown;
+    try {
+      markdown = readFileSync(new URL(`../rules/${name}/README.md`, import.meta.url), 'utf8');
+    } catch {
+      continue;
+    }
+    out.push(...resourcesFor(name, describe(name).title, markdown));
+  }
+  return out;
+}
+
+function listResources() {
+  return resources().map(({ text, ...rest }) => rest);
+}
+
+// The not-found code is the protocol's own rule: -32002 up to revision 2025-11-25,
+// -32602 from revision 2026-07-28. A uri is found only by exact match against the list;
+// the uri never becomes a file path.
+function readResource(params, notFoundCode) {
+  if (typeof params.uri !== 'string') throw new ProtocolError(-32602, 'resources/read needs a uri');
+  const found = resources().find(resource => resource.uri === params.uri);
+  if (!found) throw new ProtocolError(notFoundCode, 'Resource not found', { uri: params.uri });
+  return { contents: [{ uri: found.uri, mimeType: 'text/markdown', text: found.text }] };
 }
 
 async function callTool(params) {
@@ -94,11 +129,17 @@ async function modern(method, params) {
   const wrap = result => ({ resultType: 'complete', ...result, _meta: { [SERVER_INFO]: serverInfo } });
   switch (method) {
     case 'server/discover':
-      return wrap({ supportedVersions: [MODERN], capabilities: { tools: {} }, instructions: INSTRUCTIONS, ...CACHE });
+      return wrap({ supportedVersions: [MODERN], capabilities: { tools: {}, resources: {} }, instructions: INSTRUCTIONS, ...CACHE });
     case 'tools/list':
       return wrap({ tools: tools(), ...CACHE });
     case 'tools/call':
       return wrap(await callTool(params));
+    case 'resources/list':
+      return wrap({ resources: listResources(), ...CACHE });
+    case 'resources/read':
+      return wrap({ ...readResource(params, -32602), ...CACHE });
+    case 'resources/templates/list':
+      return wrap({ resourceTemplates: [], ...CACHE });
     default:
       throw new ProtocolError(-32601, `Method not found: ${method}`);
   }
@@ -110,7 +151,7 @@ async function legacy(method, params) {
       if (typeof params.protocolVersion !== 'string') throw new ProtocolError(-32602, 'initialize needs a protocolVersion');
       return {
         protocolVersion: LEGACY.includes(params.protocolVersion) ? params.protocolVersion : LEGACY[0],
-        capabilities: { tools: {} },
+        capabilities: { tools: {}, resources: {} },
         serverInfo,
         instructions: INSTRUCTIONS,
       };
@@ -121,6 +162,12 @@ async function legacy(method, params) {
       return { tools: tools() };
     case 'tools/call':
       return callTool(params);
+    case 'resources/list':
+      return { resources: listResources() };
+    case 'resources/read':
+      return readResource(params, -32002);
+    case 'resources/templates/list':
+      return { resourceTemplates: [] };
     case 'server/discover':
       throw new ProtocolError(-32602, `Invalid params: server/discover needs _meta["${PV}"]`);
     default:

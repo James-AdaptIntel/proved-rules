@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { list, run } from '../index.mjs';
 import { workedExamples } from '../lib/examples.mjs';
+import { SCHEME, resourcesFor, section } from '../mcp/resources.mjs';
 
 const server = fileURLToPath(new URL('../mcp/server.mjs', import.meta.url));
 const MODERN = '2026-07-28';
@@ -40,7 +42,7 @@ test('legacy flow: initialize, initialized, list, call, ping', async () => {
   assert.equal(replies.length, 4, 'the notification gets no reply');
   const init = byId(replies, 0).result; // id 0 must be answered
   assert.equal(init.protocolVersion, '2025-06-18');
-  assert.deepEqual(init.capabilities, { tools: {} });
+  assert.deepEqual(init.capabilities, { tools: {}, resources: {} });
   assert.equal(init.serverInfo.name, 'uk-proved-rules');
   assert.match(init.instructions, /not legal or other advice/);
   assert.deepEqual(byId(replies, 1).result, {});
@@ -91,7 +93,7 @@ test('modern flow: discover, list, call, each stateless and fully described', as
   const discover = byId(replies, 'd').result;
   assert.equal(discover.resultType, 'complete');
   assert.deepEqual(discover.supportedVersions, [MODERN]);
-  assert.deepEqual(discover.capabilities, { tools: {} });
+  assert.deepEqual(discover.capabilities, { tools: {}, resources: {} });
   assert.equal(discover.ttlMs >= 0, true);
   assert.equal(discover.cacheScope, 'public');
   assert.match(discover.instructions, /status and a caution/);
@@ -151,7 +153,7 @@ test('errors: unknown tool, unknown method, ping in the modern era', async () =>
   const { replies } = await session([
     { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'nope', arguments: {} } },
     { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'nope', arguments: {}, _meta: meta() } },
-    { jsonrpc: '2.0', id: 3, method: 'resources/list' },
+    { jsonrpc: '2.0', id: 3, method: 'prompts/list' },
     { jsonrpc: '2.0', id: 4, method: 'ping', params: { _meta: meta() } },
   ]);
   assert.equal(byId(replies, 1).error.code, -32602);
@@ -234,4 +236,141 @@ test('params that are not an object, and arguments that are an array, get -32602
   assert.equal(byId(replies, 1).error.code, -32602);
   assert.equal(byId(replies, 1).id, 1);
   assert.equal(byId(replies, 2).error.code, -32602);
+});
+
+const resourceUris = () => list().flatMap(name => ['page', 'readings', 'left-out'].map(part => `${SCHEME}${name}/${part}`));
+
+test('resources/list, legacy: three parts per rule, no text, no resultType', async () => {
+  const { replies } = await session([{ jsonrpc: '2.0', id: 1, method: 'resources/list' }]);
+  const result = byId(replies, 1).result;
+  assert.equal('resultType' in result, false);
+  assert.equal(result.nextCursor, undefined);
+  assert.deepEqual(result.resources.map(r => r.uri), resourceUris());
+  for (const resource of result.resources) {
+    assert.deepEqual(Object.keys(resource).sort(), ['description', 'mimeType', 'name', 'title', 'uri']);
+    assert.equal(resource.mimeType, 'text/markdown');
+    assert.equal('text' in resource, false);
+  }
+});
+
+test('resources/list, modern: wrapped and cached, same uris as legacy', async () => {
+  const { replies } = await session([
+    { jsonrpc: '2.0', id: 'l', method: 'resources/list' },
+    { jsonrpc: '2.0', id: 'm', method: 'resources/list', params: { _meta: meta() } },
+  ]);
+  const legacy = byId(replies, 'l').result;
+  const modern = byId(replies, 'm').result;
+  assert.equal(modern.resultType, 'complete');
+  assert.equal(modern.ttlMs >= 0, true);
+  assert.equal(modern.cacheScope, 'public');
+  assert.equal(modern.nextCursor, undefined);
+  assert.deepEqual(modern._meta['io.modelcontextprotocol/serverInfo'].name, 'uk-proved-rules');
+  assert.deepEqual(modern.resources.map(r => r.uri), legacy.resources.map(r => r.uri));
+});
+
+test('resources/read serves each part of a rule in both eras', async () => {
+  const parts = ['page', 'readings', 'left-out'];
+  const requests = [];
+  for (const part of parts) {
+    requests.push({ jsonrpc: '2.0', id: `l-${part}`, method: 'resources/read', params: { uri: `${SCHEME}cdpa_duration/${part}` } });
+    requests.push({ jsonrpc: '2.0', id: `m-${part}`, method: 'resources/read', params: { uri: `${SCHEME}cdpa_duration/${part}`, _meta: meta() } });
+  }
+  const { replies } = await session(requests);
+  const page = readFileSync(fileURLToPath(new URL('../rules/cdpa_duration/README.md', import.meta.url)), 'utf8');
+  for (const part of parts) {
+    for (const era of ['l', 'm']) {
+      const result = byId(replies, `${era}-${part}`).result;
+      assert.equal(result.contents.length, 1);
+      assert.equal(result.contents[0].uri, `${SCHEME}cdpa_duration/${part}`);
+      assert.equal(result.contents[0].mimeType, 'text/markdown');
+      if (era === 'm') {
+        assert.equal(result.resultType, 'complete');
+        assert.equal(result.ttlMs >= 0, true);
+        assert.equal(result.cacheScope, 'public');
+      }
+    }
+    const text = byId(replies, `l-${part}`).result.contents[0].text;
+    if (part === 'page') assert.equal(text, page);
+    if (part === 'readings') {
+      assert.ok(text.startsWith('## Which reading this takes'));
+      assert.equal(text.split('\n').filter(l => l.startsWith('## ')).length, 1);
+    }
+    if (part === 'left-out') assert.ok(text.startsWith('## What is left out'));
+  }
+  const carers = await session([{ jsonrpc: '2.0', id: 1, method: 'resources/read', params: { uri: `${SCHEME}carers_allowance_earnings/readings` } }]);
+  assert.ok(byId(carers.replies, 1).result.contents[0].text.startsWith('## Readings taken'));
+});
+
+test('resources/read: an unknown address is not found, by the code of its era', async () => {
+  const unknown = [
+    `${SCHEME}nope/page`,
+    `${SCHEME}cdpa_duration/nope`,
+    `${SCHEME}cdpa_duration/../../package.json`,
+    'file:///etc/passwd',
+  ];
+  const requests = [];
+  let id = 0;
+  for (const uri of unknown) {
+    requests.push({ jsonrpc: '2.0', id: id++, method: 'resources/read', params: { uri } });
+    requests.push({ jsonrpc: '2.0', id: id++, method: 'resources/read', params: { uri, _meta: meta() } });
+  }
+  const { replies } = await session(requests);
+  for (let i = 0; i < id; i++) {
+    const error = byId(replies, i).error;
+    assert.equal(error.message, 'Resource not found');
+    assert.equal(error.code, i % 2 === 0 ? -32002 : -32602);
+    assert.equal(error.data.uri, unknown[Math.floor(i / 2)]);
+  }
+});
+
+test('resources/read: a missing uri or one that is not a string is -32602 in both eras', async () => {
+  const { replies } = await session([
+    { jsonrpc: '2.0', id: 1, method: 'resources/read' },
+    { jsonrpc: '2.0', id: 2, method: 'resources/read', params: { _meta: meta() } },
+    { jsonrpc: '2.0', id: 3, method: 'resources/read', params: { uri: 7 } },
+    { jsonrpc: '2.0', id: 4, method: 'resources/read', params: { uri: 7, _meta: meta() } },
+  ]);
+  for (const id of [1, 2, 3, 4]) assert.equal(byId(replies, id).error.code, -32602);
+});
+
+test('resources/templates/list is an empty list in both eras', async () => {
+  const { replies } = await session([
+    { jsonrpc: '2.0', id: 1, method: 'resources/templates/list' },
+    { jsonrpc: '2.0', id: 2, method: 'resources/templates/list', params: { _meta: meta() } },
+  ]);
+  assert.deepEqual(byId(replies, 1).result, { resourceTemplates: [] });
+  const modern = byId(replies, 2).result;
+  assert.equal(modern.resultType, 'complete');
+  assert.deepEqual(modern.resourceTemplates, []);
+});
+
+for (const revision of ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']) {
+  test(`initialize at ${revision} declares resources`, async () => {
+    const { replies } = await session([{ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: revision, capabilities: {} } }]);
+    assert.deepEqual(byId(replies, 1).result.capabilities.resources, {});
+  });
+}
+
+test('resources.mjs: a page without the headings offers only its whole page', () => {
+  const page = '# A rule\n\nSome words.\n';
+  assert.equal(section(page, ['Readings taken', 'Which reading']), null);
+  assert.equal(section(page, ['What is left out']), null);
+  assert.deepEqual(resourcesFor('x', 'X', page).map(r => r.uri), [`${SCHEME}x/page`]);
+  assert.equal(resourcesFor('x', 'X', page)[0].text, page);
+});
+
+test('resources.mjs: a ## line inside a code fence is not a heading', () => {
+  const page = '## Readings taken\n\n```\n## What is left out\n```\n\nStill the readings section.\n';
+  assert.equal(section(page, ['What is left out']), null);
+  assert.ok(section(page, ['Readings taken']).includes('## What is left out'));
+});
+
+test('resources.mjs: a section ends at the next ## heading and keeps its ### parts', () => {
+  const page = '## Readings taken\n\n### One reading\n\nWords.\n\n## Next section\n\nMore.\n';
+  assert.equal(section(page, ['Readings taken']), '## Readings taken\n\n### One reading\n\nWords.\n');
+});
+
+test('resources.mjs: the heading match ignores case, and the last section runs to the end', () => {
+  const page = '## First\n\nWords.\n\n## what is LEFT OUT\n\nEnds here.\n\n\n';
+  assert.equal(section(page, ['WHAT IS LEFT OUT']), '## what is LEFT OUT\n\nEnds here.\n');
 });

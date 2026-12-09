@@ -103,6 +103,19 @@ the status and caution on to the person. If the facts do not fit what the rule a
 call comes back as an error result that lists each problem, so the assistant can correct it
 and try again.
 
+## Resources: the readings and what is left out
+
+Each rule also offers three resources: the readings it takes where its source leaves room,
+what it leaves out, and its whole page. Their addresses are
+`uk-proved-rules://rules/<rule>/readings`, `uk-proved-rules://rules/<rule>/left-out` and
+`uk-proved-rules://rules/<rule>/page`. An assistant lists them with `resources/list` and
+fetches one with `resources/read`, which hands back the text as markdown. They are the
+rule's own page (`rules/<rule>/README.md`) read from the disk beside the server, and
+nothing else: no other file, no web page. A part is offered only if the page has that
+heading, so a page without a readings section simply does not list one. An address that is
+not one of the listed ones gets the protocol's own "Resource not found" error: code -32602
+in revision 2026-07-28, and -32002 in the earlier revisions.
+
 ## Limits
 
 - There are five rules: how long copyright lasts (section 12 of the Copyright, Designs and
