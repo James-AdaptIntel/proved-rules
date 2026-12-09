@@ -1,0 +1,522 @@
+{
+  "rule": "app_scam_scope",
+  "about": "Every attempt to find fault with this rule, and what happened. 'changed' means something was changed as a result (the rule, its claims, its examples, its page or its tooling; 'done' says which). 'held' means nothing needed changing, with the reason. 'open' means not yet settled. How to add one: CHALLENGE_PROMPT.md at the top of the repository.",
+  "challenges": [
+    {
+      "id": 1,
+      "date": "2026-12-09",
+      "from": "The authors, writing the limits down",
+      "using": "No outside reviewer",
+      "challenge": "Can the two million euro and one million pound limits be checked as written, with the sums in cents and pence?",
+      "outcome": "changed",
+      "done": "Two million euros is 200,000,000 cents, and bend writes a number out one step at a time: a first draft with that number in it did not finish checking. Each sum is now split into whole millions and what is left over, the wrapper does the split, and the claims are stated over the split. The tests check the split at 99,999,999, 100,000,000, 199,999,999, 200,000,000, 200,000,001 and the largest figure taken.",
+      "record": "LAWS.bend, under Money and the limits; test_model.py"
+    },
+    {
+      "id": 2,
+      "date": "2026-12-09",
+      "from": "The authors, reading SD20's definition of a relevant account and rule 3.10(4)",
+      "using": "No outside reviewer",
+      "challenge": "Is a Faster Payment into an account at a credit union, a municipal bank or a national savings bank outside scope, even when it was sent from a bank?",
+      "outcome": "held",
+      "done": "Rule 3.10(4) asks that the payment be received in a Relevant account, and the definition of a relevant account excludes accounts provided by those three. On the words it is outside scope. The page sets this out as reading 4, says a specialist should look at the consequence, and a worked example and a particular claim show it."
+    },
+    {
+      "id": 3,
+      "date": "2026-12-09",
+      "from": "The authors, reading rule 3.2 and app_scam_reimbursement",
+      "using": "No outside reviewer",
+      "challenge": "Should a payment made before 7 October 2024 be tested here, or left to app_scam_reimbursement's ground before_7_october_2024?",
+      "outcome": "changed",
+      "done": "The start is a test of scope (rule 3.2, SD20), so it is tested here and a payment made before it is not passed on. app_scam_reimbursement's ground before_7_october_2024 then cannot arise for a payment passed to it, so the wrapper refuses it as a ground, with a message saying why. A test checks that the two rules agree on the start for 606 days around it."
+    },
+    {
+      "id": 4,
+      "date": "2026-12-09",
+      "from": "The authors, reading rule 3.8 against app_scam_reimbursement",
+      "using": "No outside reviewer",
+      "challenge": "Can a payment that is not an FPS APP scam payment move the 13 months?",
+      "outcome": "changed",
+      "done": "app_scam_reimbursement counts the 13 months from the latest payment it is given, and rule 3.8 counts them from the final FPS APP scam payment of the claim. A later payment to the payer's own account would move the limit if it were passed on. The page now says to pass on only the payments in scope, and a worked example and a particular claim show the case (codes vii and ix)."
+    },
+    {
+      "id": 5,
+      "date": "2026-12-09",
+      "from": "The authors, reading the CDRS, PS25/5 and Pay.UK's compliance monitoring regime",
+      "using": "No outside reviewer",
+      "challenge": "Must firms report the reason codes of metric 2.3 today?",
+      "outcome": "changed",
+      "done": "The CDRS marks metric 2.3 for reporting standard B only. PS25/5 says standard B is to come into effect on a date to be confirmed, and Pay.UK's regime of June 2026 still speaks of the time the regulator decides to bring it in. The page, rule.json and the answer's description now say that the codes belong to a standard that had not come into effect when this was checked."
+    },
+    {
+      "id": 6,
+      "date": "2026-12-09",
+      "from": "The authors' outside code review",
+      "using": "Gemini 4 Carbon",
+      "challenge": "The tests a payment failed, which the answer lists, were not described by any claim: two tests could be swapped and every proof would still check.",
+      "outcome": "changed",
+      "done": "Fourteen claims now say what each place of the list of tests holds: each is failed exactly when the fact it names fails. A planted mistake that puts two tests in each other's places is refused. Bend cannot read a field by its name, so the names the answer prints are not in the proofs; a test now holds the model's field names to the places the claims speak of.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 7,
+      "date": "2026-12-09",
+      "from": "The authors' outside code review",
+      "using": "Gemini 4 Carbon",
+      "challenge": "The claim about a payment into a credit union account said it was rejected with no code, but no code is also what a claim going on to be assessed gets, so the claim would still hold if credit unions were let in.",
+      "outcome": "changed",
+      "done": "A claim that nothing is in scope for that payment is added beside it, and the page says both.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 8,
+      "date": "2026-12-09",
+      "from": "The authors' outside code review",
+      "using": "Gemini 4 Carbon",
+      "challenge": "A ground that is not a string, such as a BigInt, made the wrapper throw a TypeError while writing its message, not the RangeError it promises.",
+      "outcome": "changed",
+      "done": "The wrapper refuses a ground that is not a string before writing it out, in plain words. A test sends a BigInt and a Symbol.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 9,
+      "date": "2026-12-09",
+      "from": "The authors' outside code review",
+      "using": "Gemini 4 Carbon",
+      "challenge": "Grounds on a payment made before 7 October 2024 that included before_7_october_2024 were refused with a message saying the payment was in scope.",
+      "outcome": "changed",
+      "done": "The grounds are now read only once every payment given them is known to be in scope, so that case is refused for the payment being out of scope. A test checks the message.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 10,
+      "date": "2026-12-09",
+      "from": "The authors' outside code review",
+      "using": "Gemini 4 Carbon",
+      "challenge": "A list with a hundred million empty slots was copied in full before its length was checked.",
+      "outcome": "changed",
+      "done": "The length of a list is checked before it is copied: no more than 1000 payments, and no more than six grounds for a payment. A test sends both.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 11,
+      "date": "2026-12-09",
+      "from": "The authors' outside code review",
+      "using": "Gemini 4 Carbon",
+      "challenge": "The year 0000 is taken as a date, where the Python version of the rule in the tests would fail on it.",
+      "outcome": "changed",
+      "done": "Held at first: the answer was right (a payment dated in the year 0000 is before 7 October 2024, out of scope, code i), and app_scam_reimbursement reads dates the same way. When a second reviewer raised it again (challenge 32), the wrapper was changed to refuse the year 0000, which the calendar does not have. app_scam_reimbursement still takes it; that is noted for it.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 12,
+      "date": "2026-12-09",
+      "from": "The authors' outside code review",
+      "using": "Gemini 4 Carbon",
+      "challenge": "The claims' own way of asking whether some payment is in scope or reimbursable copies the model's, so a mistake in both would not be seen.",
+      "outcome": "changed",
+      "done": "Taken in part. Two claims now say it with the payment named at its place in the claim: a payment in scope anywhere sends a claim on to be assessed, and once assessed a reimbursable payment anywhere means it includes one. That no payment is in scope is still asked of the payments one by one, as the model does; the page says so.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 13,
+      "date": "2026-12-09",
+      "from": "The authors' outside code review",
+      "using": "Gemini 4 Carbon",
+      "challenge": "Nothing checked that the six grounds taken are the ones app_scam_reimbursement gives.",
+      "outcome": "changed",
+      "done": "A test now compares the grounds taken in rule.json and in the wrapper with the grounds app_scam_reimbursement's description says its answer can hold, less before_7_october_2024.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 14,
+      "date": "2026-12-09",
+      "from": "The authors' outside code review",
+      "using": "Gemini 4 Carbon",
+      "challenge": "No worked example had a payment that was not an APP scam, an account paid from outside the UK, an account not provided to a service user, or an account at a municipal bank or a national savings bank, so planted mistakes there could not change one.",
+      "outcome": "changed",
+      "done": "Six worked examples added, one for each, and six planted mistakes aimed at them, all caught. There are now 29 examples and 27 planted mistakes.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 15,
+      "date": "2026-12-09",
+      "from": "The authors' outside code review",
+      "using": "Gemini 4 Carbon",
+      "challenge": "The page said thirteen claims, one for each test a payment can fail; there are fourteen.",
+      "outcome": "changed",
+      "done": "Corrected.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 16,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "Reading 11 told callers to answer app_scam for whether the payer was deceived, so a civil dispute would come back out of scope with code vii. But rule 3.11 tests a civil dispute and the payer being party to the fraud as grounds on a payment that is already an FPS APP scam payment, and which reading is taken moves the 13 months.",
+      "outcome": "changed",
+      "done": "Right. app_scam now asks whether the firm takes the payment as part of an APP scam claim to be assessed; a civil dispute, the payer being party to the fraud and a dishonest claim are grounds found in that assessment. Reading 11 gives both readings, says that the definition's reading would take such a payment out of scope and stop it setting the 13 months, and asks a specialist to look at it. How to use it and rule.json's caution warn of it.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 17,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "SD20 says a Consumer refers to service users of payment firms, and a service user is not a participant in the payment system. The rule did not test this, so a firm that takes part in Faster Payments could be a Consumer.",
+      "outcome": "changed",
+      "done": "Right. The payer now has a fact of its own, service_user, and a payer who is not a service user is not a Consumer, with a claim, a worked example and a planted mistake. The account paid from is the payer's, so whether it is provided to a service user is the same question: that test of the account paid from was taken out, leaving thirteen tests, and reading 2 says so, with the other reading.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 18,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "Rule 3.10 parts from the definition in more places than reading 1 said: rule 3.10(5) asks that the payment went to the account in the payer's payment order, rule 3.10(1) that the payer holds the account as a Consumer, and rule 3.10(4) that the receiving firm is in the UK.",
+      "outcome": "changed",
+      "done": "Right. Reading 1 now lists the six places they part and how each is taken. app_scam now includes that the payment went to the account named in the payment order. Reading 3 says the payer is answered in the capacity in which it holds the account, with the other reading. Reading 6 takes a receiving firm in the UK to be met by an account held in the UK, as PS25/5's answer on Gibraltar does.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 19,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "Readings 14 and 15 used different tests for code vii. An account the payer controls was code vii because the definition of an APP scam is of a transfer to a relevant account not controlled by the consumer, yet an account that was not a relevant account had no code. Reading 15 also quoted PS25/5 4.9 too narrowly.",
+      "outcome": "changed",
+      "done": "Right. Every failure of the definition of an APP scam that has no code of its own is now code vii: a sending account the payer does not hold, an account provided by an excluded firm, and an account paid into that is not provided to a service user. No failure is left without a code. Reading 15 quotes 4.9 in full and gives the other reading, no code. The claims, worked examples, tests and planted mistakes follow.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 20,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "Two plain-words statements under What is proved said more than their claims: one spoke of a claim's codes where the claim is about the codes collected from its payments, and one about a payer who is not a Consumer covered a claim with no payments, which the claim does not.",
+      "outcome": "changed",
+      "done": "Right. Both are reworded to say what the claims say.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 21,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "Nothing warned that a payment outside this requirement may still be refunded another way.",
+      "outcome": "changed",
+      "done": "Right. The page and rule.json's caution now say so: unauthorised payments under the Payment Services Regulations 2017, the CRM Code for payments before 7 October 2024, and the Financial Ombudsman Service, each in PS25/5's words.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 22,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "The page did not give PS25/5's answers on virtual accounts with a UK sort code, on where the payer and the recipient live, on accounts with no record of each customer's money, or on firms that take part in Faster Payments indirectly.",
+      "outcome": "changed",
+      "done": "Right. Readings 2, 4 and 6 and the descriptions of held_in_the_uk and provided_to_a_service_user now give them, each quotation checked against PS25/5.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 23,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "The page could lead a caller to answer individual: true for a director or employee who made a payment from a company's or a charity's account.",
+      "outcome": "changed",
+      "done": "Right. The page, rule.json and reading 3 now say the payer is the customer who holds the account paid from: the company or the charity.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 24,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "The page did not say that the wrapper's split of each sum into whole millions and what is left over is not proved.",
+      "outcome": "changed",
+      "done": "Right. The sentence on the wrapper's own checks now names the split, which the tests check at each edge.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 25,
+      "date": "2026-12-09",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "Smaller points: metric 2.3 named twice in one worked example's source; a worked example named as paying abroad whose payment was in fact not executed in the UK; PS25/5's chapter 4 not listed among what was read; standard A does count claims rejected for the consumer standard of caution (metric 5.1); reading 4 named only credit unions and not SD20's own requirement that the account paid into be a relevant account; the regulator's dashboard counts a claim with a reimbursable payment as reimbursable; the dashboard leaves out transfers within one firm; a footnote on victim beneficiaries; and the day a payment was made is the day it was executed.",
+      "outcome": "changed",
+      "done": "All right, and all taken: each is corrected or added on the page, in rule.json or in the worked example.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 26,
+      "date": "2026-12-09",
+      "from": "The authors' outside code review",
+      "using": "Gemini 4 Neon",
+      "challenge": "Nothing said how two payments' codes are put together: a version that cancels a code two payments share passed every claim and every worked example.",
+      "outcome": "changed",
+      "done": "Right. Ten claims now say each code of two sets together is given exactly when either gives it. A worked example has two payments that share code i, and a planted mistake that cancels a shared code is refused.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 27,
+      "date": "2026-12-09",
+      "from": "The authors' outside code review",
+      "using": "Gemini 4 Neon",
+      "challenge": "run_model.mjs crashed when imported where node's first argument is not a file, and did nothing when run through a link.",
+      "outcome": "changed",
+      "done": "Right. Both paths are now resolved, and a first argument that is not a file means the file is not being run as a command. The sibling rules' wrappers share the old pattern; they are not changed here, and this is noted for them.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 28,
+      "date": "2026-12-09",
+      "from": "The authors' outside code review",
+      "using": "Gemini 4 Neon",
+      "challenge": "A payer that is both an enterprise and a charity, failing both tests, was left unconstrained by the claims and the worked examples.",
+      "outcome": "changed",
+      "done": "Right. Two claims (ten or more persons, or over two million euros on both figures, each with an income of one million pounds or more), two worked examples and a planted mistake.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 29,
+      "date": "2026-12-09",
+      "from": "The authors' outside code review",
+      "using": "Gemini 4 Neon",
+      "challenge": "The test that the start agrees with app_scam_reimbursement reported each payment on the day it was made, so a rule that tested the day of the report would pass; and its random days repeated.",
+      "outcome": "changed",
+      "done": "Right. It now checks every day from 1 December 2023 to 31 July 2025 and three days far off, each reported ten days after it was paid.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 30,
+      "date": "2026-12-09",
+      "from": "The authors' outside code review",
+      "using": "Gemini 4 Neon",
+      "challenge": "The test that holds the answer's names to the places the proofs speak of ignored the order in which each helper binds the places.",
+      "outcome": "changed",
+      "done": "Right. It now checks that each helper binds t1 to t13 in order.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 31,
+      "date": "2026-12-09",
+      "from": "The authors' outside code review",
+      "using": "Gemini 4 Neon",
+      "challenge": "No worked example had a payment in an earlier year or an earlier month, or party to the fraud or claiming dishonestly alone. Several plausible mistakes were not planted, and three planted ones were unlikely shapes.",
+      "outcome": "changed",
+      "done": "Right. Worked examples for each. Thirteen more planted mistakes, and the three mistakes at the money limits recast as the boundary errors a person would make: 40 planted mistakes, all caught.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 32,
+      "date": "2026-12-09",
+      "from": "The authors' outside code review",
+      "using": "Gemini 4 Neon",
+      "challenge": "Optional facts (enterprise, charity, grounds_for_refusal) were read even when they were only inherited from an object's prototype, and the year 0000 was taken as a date.",
+      "outcome": "changed",
+      "done": "Right. Only an object's own facts are read, and the year 0000, which the calendar does not have, is refused; both are tested. See challenge 11.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 33,
+      "date": "2026-12-09",
+      "from": "The authors' outside code review",
+      "using": "Gemini 4 Neon",
+      "challenge": "The random test did not check that it reaches every test, code and ground, and several kinds of bad input were not tested.",
+      "outcome": "changed",
+      "done": "Right. The random test now counts each test, code, ground, kind of firm and kind of payer and checks each is reached at least 20 times. Refusal tests now cover a claim that is not an object, accounts that are not objects, a null enterprise or charity, facts that are not true or false, a missing service_user, the year 0000, grounds that are not a list, NaN, Infinity and BigInt figures, inherited facts and a grounds list with a gap.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 34,
+      "date": "2026-12-09",
+      "from": "The authors' outside code review",
+      "using": "Gemini 4 Neon",
+      "challenge": "Smaller points: a test cited reading 3 where it meant reading 9; rule.json's description of reimbursable, and no maxItems or uniqueItems on grounds_for_refusal; three particular claims said rejected where they proved only the codes; and the order of the wrapper's checks gave the wrong message for seven grounds, and for null grounds on one of two payments.",
+      "outcome": "changed",
+      "done": "All right, and taken. The reference and the description are corrected, and the schema says at most six grounds. uniqueItems is not among the keywords the library's schema checker enforces, so the description says no ground may be repeated, and the wrapper refuses a repeat. Each particular claim that says rejected now has a claim about the outcome beside it. The wrapper takes up to seven grounds, so before_7_october_2024 gets its own message, and checks that grounds are a list before anything else.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 35,
+      "date": "2026-12-09",
+      "from": "The authors' outside code review",
+      "using": "Gemini 4 Neon",
+      "challenge": "Each payment's grounds were read from the input twice, and a getter could answer differently each time.",
+      "outcome": "changed",
+      "done": "Right. They are read once; a test with a getter that changes its answer shows the first answer is the one used.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 36,
+      "date": "2026-12-09",
+      "from": "The authors' outside code review",
+      "using": "Gemini 4 Neon",
+      "challenge": "PROOF.bend proves that one failed test fails a payment with thirteen nested ladders of cases, and proves the same relisting twice, once for scope and once for being reimbursable.",
+      "outcome": "changed",
+      "done": "Taken in part. Three small lemmas, chained, replace the ladders, and PROOF.bend is about 330 lines shorter. The two relisting proofs are left as they are: both are written by one function of the generator, so they cannot drift apart.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 37,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "With the account paid from no longer asked whether it is provided to a service user, PS25/5's test that there be at least a record, for each consumer, of the money passing through an account was not asked of it, and reading 2 said the two questions could differ only in a case that does not arise.",
+      "outcome": "changed",
+      "done": "Right. The record test is now asked of the account paid from with held_by_the_payer: the account is provided to the payer, with at least such a record, and without it the answer is false. Reading 2 says the service-user part is asked of the payer and the record part with held_by_the_payer, and gives the other reading with what it would change (code vii as well as vi). The model's comment, rule.json and the input table say the same. No test or claim changes: a payment failing it is out of scope with code vii either way.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 38,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "rule.json said an individual is a Consumer whatever their business, and a charity under the limit is one, without the service-user test; the first worked example's working said the same.",
+      "outcome": "changed",
+      "done": "Right. Both descriptions, the reading and the working now say a service user.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 39,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "A credit union, a municipal bank or a national savings bank provides no relevant accounts, so it is not a firm SD20 directs and reports nothing under the CDRS; yet a payment sent from an account one of them provides is given code vii.",
+      "outcome": "changed",
+      "done": "Right, and taken in part. The code is kept, so that every failure has one. Reading 15 now quotes SD20 10.1 and says that for such a payment no firm reports under the CDRS at all, and the code is only what the claim would be given if it were reported.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 40,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "Reading 11 left the payer being party to the fraud out of its warning about the 13 months, presented two readings where there is a third, and grouped a dishonest claim with failures of the payment. rule.json and the model's comment did not say plainly how to answer app_scam or warn of the 13 months.",
+      "outcome": "changed",
+      "done": "Right. Reading 11 now names both, says app_scam_reimbursement counts from the latest payment it is given, gives the third reading (codes v and x without setting the limit), says how to take the definition's reading, and says a dishonest claim is a fault of the claim, not of the payment. app_scam's description in rule.json and the page now starts with the question to answer and gives two cases where it is false. in_scope says the payment is taken to be an FPS APP scam payment. The caution warns of the 13 months, and the model's comment follows reading 11.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 41,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "Step 5 of the page still said a failure is matched to a code where the CDRS names one, which the change to code vii had made untrue.",
+      "outcome": "changed",
+      "done": "Right. Corrected.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 42,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "Neither the page nor rule.json said that metric 2.3 counts claims deemed in scope for assessment, that firms need not report issues unambiguously outside the requirement, or that code vii for a failure the CDRS names no code for is this rule's reading.",
+      "outcome": "changed",
+      "done": "Right. A paragraph under the codes table, the caution and the descriptions of the codes now say so, each in the sources' words.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 43,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "Reading 6 said a virtual account with a UK sort code is a relevant account, more strongly than PS25/5, which asks also that its identifier be issued by a firm in the UK and that it meet the other tests; the list of sources did not name PS25/5's paragraph 4.5, which the page quotes; and the first finding of what writing it down brought out named only credit unions.",
+      "outcome": "changed",
+      "done": "Right. Reading 6 now says it can be one when it meets those tests; the sources list names paragraphs 4.5 and 4.9; the finding names all three firms and SD20's own definitions.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 44,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "The plain-words sentence for a payer that is both an enterprise and a charity failing both tests did not say the payer is not an individual, which both claims assume.",
+      "outcome": "changed",
+      "done": "Right. The sentence now says it.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 45,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "Three plausible mistakes were not planted: an enterprise's or a charity's figures looked at without asking whether the payer is one, the test of an account the payer controls turned round, and the year left out of the test for a day before October 2024.",
+      "outcome": "changed",
+      "done": "Right. All planted, each refused by the claim named and changing worked examples.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 46,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "Two of the planted mistakes added after the first review, an enterprise and a charity let in together and a shared code cancelled out, are not mistakes a person would make, but the cases the review used to show a gap.",
+      "outcome": "changed",
+      "done": "Right. Both are kept, with a comment saying why. Two that a person would make are added beside them: the second payment's code vii dropped when two payments' codes are put together, and a charity tested as a charity only. For the second a worked example is added, a firm of nine that is also a charity with an income of two million pounds, which is a Consumer as a microenterprise. All 46 planted mistakes are caught.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 47,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "rule.json's description of code vii said an account paid from that is not provided to a service user gives code vii, where a payer who is not a service user gives code vi.",
+      "outcome": "changed",
+      "done": "Right. The description now lists exactly what gives vii and says a payer who is not a service user is vi; the model's comment says the same.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 48,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "Facts other than the grounds were still read from the input several times, so a getter could pass one check and fail the next, or make the wrapper throw a TypeError.",
+      "outcome": "changed",
+      "done": "Right. Each object's own facts are now read once into a plain copy, and every check reads the copy. A test with getters for the payer, the payments, the enterprise, the charity, the date, both accounts and the persons employed, each good on the first read and bad after, shows the claim is answered from the first values and each getter is read exactly once.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 49,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "Some tests named by the record were missing or did not test what they meant to: seven grounds, null grounds where the other payment has none, the names every object has from Object.prototype, and the kinds of payer in the coverage count.",
+      "outcome": "changed",
+      "done": "Right. Each is added: seven grounds with before_7_october_2024 and with a repeat, eight grounds, grounds that are not a list where the other payment has none, toString, __proto__, constructor and hasOwnProperty as providers and as grounds, and counts of seven kinds of payer, each reached at least 20 times.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 50,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "For a list of more than seven grounds the wrapper said no more than 7, though the description says at most six and no list of seven can be taken.",
+      "outcome": "changed",
+      "done": "Right. The message now says no more than 6. A list of seven is still read, so that before_7_october_2024 or a repeat is named.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 51,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "The wrapper copied a list with Array.from, which walks it the list's own way, so a list of one could give a thousand and one payments.",
+      "outcome": "changed",
+      "done": "Right. Lists are now copied slot by slot, reading the length once and each own slot once. Tests: a list whose own way of being walked gives 1001 payments, one with none, and an array subclass with a slot only on its prototype.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 52,
+      "date": "2026-12-09",
+      "from": "The authors' confirming review",
+      "using": "Gemini 4 Neon",
+      "challenge": "Smaller points: a random day computed and thrown away in the tests, a comment that no longer said what the test does, and no test of running the wrapper through a link or importing it from node -e.",
+      "outcome": "changed",
+      "done": "Right. The first two are corrected, and both command-line cases are tested.",
+      "record": "reviews/README.md"
+    }
+  ]
+}
