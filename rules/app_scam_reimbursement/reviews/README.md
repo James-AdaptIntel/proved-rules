@@ -270,3 +270,47 @@ The page's count of claims was also brought into step with the front page: 157 c
 114 that hold in every case and 43 about a single case. It had said 115 and 42, counting
 one claim with nothing left to vary (a linked claim with no excess entered) among the
 general ones. The rule now has 71 worked examples.
+
+## A review of the payment scam rules' code
+
+A second outside review, of the code behind the three payment scam rules, was passed on by
+James on 9 December 2026. It is kept as it was received in
+[`reviews/scam-rules-code/review.md`](../../../reviews/scam-rules-code/review.md) at the
+top of the repository. This project did not send for it, so there is no prompt and no cost
+to record, and which model wrote it is not recorded. Six of its findings are about this
+rule. Each was checked by running the code before anything was changed, and each is an
+entry in [`challenges.json`](../challenges.json). The number in brackets is the review's
+own.
+
+1. **The size every claim is answered up to (1.1).** Right. The refusal said every claim
+   whose reimbursable payments come to £562,949,953,421.31 or less is answered. The
+   reviewer's two claims were refused below that: one with two payments of £2 trillion
+   that are not reimbursable, one linked to earlier claims given as having required
+   £2,814,749,767,106.55. Nothing was answered wrongly; the claims were refused. The size
+   now counts every payment, reimbursable or not, and on a linked claim adds the earlier
+   claims' required reimbursement and excess taken. The refusal, this page and `rule.json`
+   say so, a test answers claims at that size and refuses the reviewer's two with the new
+   words, and 3,000 made-up claims at that size, half of them linked, were all answered.
+   The page had also said that only a claim spread over two or more receiving firms could
+   be refused. The reviewer's claims each had one firm, so that was dropped.
+2. **The flag for an excess entered where none is allowed, on a linked claim (1.2).**
+   True of the code: on a linked claim for a victim who was not vulnerable, with an excess
+   entered, the flag is false. The answer was right, since `excess_not_allowed_pence` gives
+   the excess entered and `excess_entered_on_a_linked_claim` is true. `rule.json` now says
+   that the flag is the bar for a vulnerable victim (rule 4.15(iii)), that a linked claim
+   does not raise it on its own, and that `excess_not_allowed_pence` above 0 is how to tell
+   whether any excess entered is not allowed. The name is kept, because programs may
+   already read it.
+3. **Money recovered on a linked claim (2.1).** Right. It is worked out against this
+   claim only. Money recovered from an earlier claim's payments, or shared across the
+   claims, is now among what is left out, here and in `rule.json`.
+4. **The claim about what comes back, made only for a claim that is not linked (2.2).**
+   Right. It is now made and proved for a linked claim too, reusing the proof of the
+   first. A version made false on purpose was refused at that claim. The rule has 158
+   claims, 115 for every case.
+5. **The two wrappers are nearly the same (3.1).** True: 33 lines of about 310 differ, and
+   this change made the same edits to both. Not done here. One shared wrapper changes the
+   code every caller of both rules runs, and is a change of its own.
+6. **`times_over` does work in proportion to the square of its steps (3.2).** True.
+   Measured: a claim of ten payments takes 0.08 ms with one receiving firm and 0.56 ms
+   with ten. Proving the sharing again for that is not worth it, so it is left as it is.

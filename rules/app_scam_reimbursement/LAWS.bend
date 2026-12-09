@@ -1322,6 +1322,19 @@ law with_what_comes_back_the_victim_never_has_more_than_the_reimbursable_payment
                      M.returned_to_victim(True{}, recovered, M.to_victim(reported, payments, maximum, maximum_excess, chosen), M.firms_owe_in_all(reported, payments, maximum, maximum_excess))),
              M.value(reported, payments)) == True{} : Bool}
 
+# The same for a claim linked to earlier claims.
+law on_a_linked_claim_too_with_what_comes_back_the_victim_never_has_more_than_the_reimbursable_payments:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +maximum: Nat
+  for +paid_before: Nat
+  for +excess_before: Nat
+  for +recovered: Nat
+  for h: {Nat.is_le(recovered, M.value(reported, payments)) == True{} : Bool}
+  {Nat.is_le(Nat.add(M.linked_to_victim(reported, payments, maximum, paid_before, excess_before),
+                     M.returned_to_victim(True{}, recovered, M.linked_to_victim(reported, payments, maximum, paid_before, excess_before), M.linked_firms_owe_in_all(reported, payments, maximum, paid_before, excess_before))),
+             M.value(reported, payments)) == True{} : Bool}
+
 # Worked cases
 # ------------
 

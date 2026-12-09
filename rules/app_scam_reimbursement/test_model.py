@@ -1317,6 +1317,39 @@ def test_a_claim_of_any_real_size_is_answered_to_the_penny() -> None:
         assert entry == {"answer": _by_hand(claim)}, claim
 
 
+def test_the_size_answered_counts_every_payment_and_earlier_linked_claims() -> None:
+    """The size every claim is answered up to counts the payments that are not
+    reimbursable, and on a linked claim the earlier claims' figures: claims at that size
+    are answered, and the two that an outside review found refused beyond it come back
+    with the message that says so."""
+    bound = 56_294_995_342_131
+    third = bound // 3
+    refused_payment = {"gross_negligence_shown": True}
+    at_the_bound = _big_claim([("Firm A", third), ("Firm B", third), ("Firm A", bound - 2 * third)])
+    at_the_bound["payments"][2].update(refused_payment)
+    linked = _big_claim([("Firm A", third), ("Firm B", third)])
+    linked["maximum_reimbursement_pence"] = LARGEST
+    linked["earlier_linked_claims"] = {
+        "required_reimbursement_pence": bound - 2 * third - 10_000,
+        "excess_taken_pence": 10_000,
+    }
+    big_refused = _big_claim([("Firm X", 100_000), ("Firm X", 200_000_000_000_000), ("Firm X", 200_000_000_000_000)])
+    for payment in big_refused["payments"][1:]:
+        payment.update(refused_payment)
+    big_earlier = _big_claim([("Firm X", 10_000)])
+    big_earlier["earlier_linked_claims"] = {"required_reimbursement_pence": LARGEST, "excess_taken_pence": 10_000}
+    claims = [at_the_bound, linked, big_refused, big_earlier]
+    answers = json.loads(_node([str(MODEL_DIR / "run_model.mjs")], json.dumps(claims)))
+    assert "answer" in answers[0] and "answer" in answers[1], answers[:2]
+    assert answers[0]["answer"]["claimed_pence"] == bound
+    assert answers[1]["answer"]["linked_claims"]["reimbursed_across_linked_claims_pence"] == bound - 10_000
+    for entry in answers[2:]:
+        assert set(entry) == {"refused"}, entry
+        assert entry["refused"].startswith("this claim is too large"), entry
+        assert "payments come to £562,949,953,421.31 or less in all" in entry["refused"], entry
+        assert "not reimbursable" in entry["refused"] and "linked claim" in entry["refused"], entry
+
+
 def test_a_claim_too_large_is_refused_not_answered_wrongly() -> None:
     """A claim larger than the module can work out comes back refused with the plain
     message, never with an answer worked out wrongly; and no amount above 2^48 - 1 is
