@@ -1,0 +1,52 @@
+{
+  "rule": "app_scam_scope",
+  "about": "Every attempt to find fault with this rule, and what happened. 'changed' means something was changed as a result (the rule, its claims, its examples, its page or its tooling; 'done' says which). 'held' means nothing needed changing, with the reason. 'open' means not yet settled. How to add one: CHALLENGE_PROMPT.md at the top of the repository.",
+  "challenges": [
+    {
+      "id": 1,
+      "date": "2026-12-09",
+      "from": "The authors, writing the limits down",
+      "using": "No outside reviewer",
+      "challenge": "Can the two million euro and one million pound limits be checked as written, with the sums in cents and pence?",
+      "outcome": "changed",
+      "done": "Two million euros is 200,000,000 cents, and bend writes a number out one step at a time: a first draft with that number in it did not finish checking. Each sum is now split into whole millions and what is left over, the wrapper does the split, and the claims are stated over the split. The tests check the split at 99,999,999, 100,000,000, 199,999,999, 200,000,000, 200,000,001 and the largest figure taken.",
+      "record": "LAWS.bend, under Money and the limits; test_model.py"
+    },
+    {
+      "id": 2,
+      "date": "2026-12-09",
+      "from": "The authors, reading SD20's definition of a relevant account and rule 3.10(4)",
+      "using": "No outside reviewer",
+      "challenge": "Is a Faster Payment into an account at a credit union, a municipal bank or a national savings bank outside scope, even when it was sent from a bank?",
+      "outcome": "held",
+      "done": "Rule 3.10(4) asks that the payment be received in a Relevant account, and the definition of a relevant account excludes accounts provided by those three. On the words it is outside scope. The page sets this out as reading 4, says a specialist should look at the consequence, and a worked example and a particular claim show it."
+    },
+    {
+      "id": 3,
+      "date": "2026-12-09",
+      "from": "The authors, reading rule 3.2 and app_scam_reimbursement",
+      "using": "No outside reviewer",
+      "challenge": "Should a payment made before 7 October 2024 be tested here, or left to app_scam_reimbursement's ground before_7_october_2024?",
+      "outcome": "changed",
+      "done": "The start is a test of scope (rule 3.2, SD20), so it is tested here and a payment made before it is not passed on. app_scam_reimbursement's ground before_7_october_2024 then cannot arise for a payment passed to it, so the wrapper refuses it as a ground, with a message saying why. A test checks that the two rules agree on the start for 606 days around it."
+    },
+    {
+      "id": 4,
+      "date": "2026-12-09",
+      "from": "The authors, reading rule 3.8 against app_scam_reimbursement",
+      "using": "No outside reviewer",
+      "challenge": "Can a payment that is not an FPS APP scam payment move the 13 months?",
+      "outcome": "changed",
+      "done": "app_scam_reimbursement counts the 13 months from the latest payment it is given, and rule 3.8 counts them from the final FPS APP scam payment of the claim. A later payment to the payer's own account would move the limit if it were passed on. The page now says to pass on only the payments in scope, and a worked example and a particular claim show the case (codes vii and ix)."
+    },
+    {
+      "id": 5,
+      "date": "2026-12-09",
+      "from": "The authors, reading the CDRS, PS25/5 and Pay.UK's compliance monitoring regime",
+      "using": "No outside reviewer",
+      "challenge": "Must firms report the reason codes of metric 2.3 today?",
+      "outcome": "changed",
+      "done": "The CDRS marks metric 2.3 for reporting standard B only. PS25/5 says standard B is to come into effect on a date to be confirmed, and Pay.UK's regime of June 2026 still speaks of the time the regulator decides to bring it in. The page, rule.json and the answer's description now say that the codes belong to a standard that had not come into effect when this was checked."
+    }
+  ]
+}
