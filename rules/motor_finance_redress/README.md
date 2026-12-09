@@ -1,0 +1,641 @@
+# Motor finance commission redress (CONRED 5 and 6), written down and proved, with the Upper Tribunal's choices as switches
+
+Between 2007 and 2024 most car finance in the UK was arranged by the dealer, who was paid
+commission by the lender. After the Supreme Court's judgment in *Johnson v FirstRand*
+([2025] UKSC 33), the Financial Conduct Authority made two schemes under section 404 of the
+Financial Services and Markets Act 2000. They require lenders to work out, agreement by
+agreement, whether the commission arrangements made the relationship unfair and, if they did,
+how much to pay. CONRED 5 covers agreements entered into from 1 April 2014 to 1 November 2024.
+CONRED 6 covers 6 April 2007 to 31 March 2014. This folder works through one agreement. It
+says whether the agreement is a scheme case on the facts the rule checks, which arrangements
+count, which remedy applies, and the redress in pence on the day you give.
+
+Four challenges to the schemes are listed in the Upper Tribunal for "12 days commencing
+16 February 2027" (the Tribunal's directions of 26 October 2026), that is, "between 16
+February and 3 March 2027" (FCA statement, 26 October 2026). Three lenders (Volkswagen
+Financial Services, CA Auto Finance and Mercedes-Benz Financial Services) say the schemes go
+too far. Consumer Voice says they pay too little, by "at least £4.6 billion". The rule takes
+each point the Tribunal could decide as a **switch**. Set it, and the answer is what the
+rules give on that outcome. What each switch can do to the answer is proved for every
+agreement, not tested on a few.
+
+**Most of the scheme is suspended.** On 1 July 2026 the Tribunal directed, with effect
+from 29 June, that the rules outside a retained list "shall be suspended until further order
+of the Tribunal or until the final determination of the Applications". The list keeps the
+whole of CONRED 5.1 (the definitions, and which agreements are scheme cases) and CONRED
+5.2.18G to 5.2.25R (which commission arrangements are relevant arrangements), and the same
+in CONRED 6. So lenders must still find their scheme cases and whether each had a relevant
+arrangement. Of the rest of CONRED 5.2 it keeps only parts: for example, the duty to invite
+consumers who have not complained to opt in, and the time limit for doing so, are
+suspended, and footnotes to the list narrow two of the duties it keeps. It suspends the
+whole of CONRED 5.3 (whether the relationship was unfair and caused loss) and of CONRED 5.4
+(the remedy and the calculation), apart from 5.4.40R and 5.4.41G. In the answer, `scheme`,
+`scheme_case`, `not_a_scheme_case_because`, `high_commission`, `very_high_commission` and
+`relevant_arrangements` come from rules in force now. Everything after them comes from
+suspended rules. No lender has to pay under those now. The figures here are
+what the rules as made would give, and the switches show what each outcome would do to
+them.
+
+**This is not advice about any agreement.** No lawyer or other specialist has checked the
+reading. Several facts are taken as the lender has decided them (see
+[What to enter](#what-to-enter)), and several steps of the scheme are left out (see
+[What is left out](#what-is-left-out)). **Two readings matter more than the rest.** The rules
+say nothing about rounding, so the rounding here is a choice (reading 2). And the rule works
+out the payment schedule with the FCA's amortisation formula (option 3) only, even where a
+lender holds the actual or contractual payments (reading 1).
+
+## The hearing, and what each switch does
+
+Every switch is in the `readings` fact. Leave a switch out and the rules as made apply.
+
+| Switch | Values (the first is the rules as made) | The challenge it stands for | What it does, proved for every agreement |
+|---|---|---|---|
+| `scheme_1` | `in_force`, `quashed` | Volkswagen ground 1, CA Auto Finance stage 1, Mercedes-Benz ground 1: the FCA "has no power to make rules in respect of agreements and/or failures prior to 1 April 2014" | Quashed: no scheme figure for any CONRED 6 agreement; every other answer unchanged |
+| `liability_rules` | `in_force`, `quashed` | Volkswagen grounds 2 and 3, CA Auto Finance stages 2 and 3, Mercedes-Benz ground 3 (whether loss or damage was shown at all, as section 404(1)(b) of the Act requires): which arrangements count, and the presumptions of unfairness and of loss | Quashed: no scheme figure for any scheme case |
+| `redress_rules` | `in_force`, `quashed` | Volkswagen ground 4 (redress not "rationally or reasonably connected" to loss), CA Auto Finance stage 4, Mercedes-Benz ground 4, and the remedy Consumer Voice asks for | Quashed: no figure exactly where the rules as made find an unfair relationship causing loss; every other answer unchanged |
+| `high_commission` | `39_and_10`, `55_and_26` | Volkswagen ground 2 and CA Auto Finance stage 2 set the 39% and 10% threshold beside the facts of *Johnson*, where the commission was 55% of the charge for credit and 26% of the credit | Never gives more than the rules as made, wherever both give a figure |
+| `commission_repayment_remedy` | `as_made`, `every_case` | Consumer Voice ground 2: the remedy should extend "to unfair relationship cases which did not closely align with Johnson" | Gives a figure wherever the rules as made do, and never less |
+| `apr_adjustment` | `flat`, `by_year` | Consumer Voice ground 3: the flat 17% and 21% were fixed "without any adequate evidential foundation"; it points to the FCA's own estimates by year, from 24.2% in 2017 to 11.1% in 2020 | For 2017 and 2018, never less than the rules as made; for 2019 and 2020, never more, wherever both give a figure; for any other year, no figure in a hybrid case, unless the APR is at or below the 5th percentile, which gives £0 as under the rules as made |
+| `compensatory_interest` | `table`, `eight_percent` | Consumer Voice ground 4: the interest rates are too low, against the 8% simple used in other redress | Gives a figure wherever the rules as made do, and never less |
+
+Four of the switches are **illustrations**, not outcomes the Tribunal could order in those
+words. A challenge under section 404D of the Act asks the Tribunal to quash rules. If it
+does, the FCA makes new ones. No party's grounds name a new threshold, a new class of cases
+for the commission repayment remedy, a new APR adjustment or a new interest rate.
+`55_and_26`, `every_case`, `by_year` and `eight_percent` take the figures the grounds
+themselves point to, to show the size and direction of what is at stake. `by_year` uses the
+FCA's own estimates in Table 11 of Technical Annex 1 to its policy statement: 24.2% for
+2017, 19.3% for 2018, 14.8% for 2019 and 11.1% for 2020. Consumer Voice cites them to show
+how far one flat rate departs from the FCA's own figures; it also criticises the data behind
+them and points to its own expert's higher estimates for earlier years. The FCA said that
+"it would not have been appropriate in principle to extrapolate these four observations
+into other time periods in a linear trend". So for an agreement from any other year, the
+switch gives no figure, rather than one the FCA never estimated.
+
+The 55% and 26% in *Johnson* are rounded. Mr Johnson's commission of £1,650.95, against a
+charge for credit of £3,023.20 and credit of £6,399, was 54.6% and 25.8%. So under
+`55_and_26` his own agreement would not have had a high commission arrangement, and the
+worked examples show it moving from commission repayment to the hybrid remedy. The switch
+shows how far the threshold reaches, not where *Johnson* falls.
+
+Switches can be combined. Each claim about a switch compares two answers that differ in that
+switch alone.
+
+## Sources
+
+Read on 9 December 2026. [`sources.json`](sources.json) records the day each was read and
+the SHA-256 of what was read. Every passage in double quotation marks on this page, in
+[`rule.json`](rule.json), in [`examples.json`](examples.json) and in the comments of the
+`.bend` files is a quotation from one of these sources. [`check_quotations.py`](../../check_quotations.py)
+checks each of them against the source texts word for word. The FCA Handbook may be reused
+only under the FCA's own terms, so its text is quoted here only in short passages. Read the
+rules at the links.
+
+- [FCA 2026/19, Motor Finance Commission Consumer Redress Scheme (2014-2024) Instrument](https://api-handbook.fca.org.uk/files/instrument/GLOSSARY-FEES-DISP-CONRED/FCA%202026/19-2026-03-31.pdf),
+  made 26 March 2026, in force 31 March 2026: CONRED 5, also at
+  [handbook.fca.org.uk/handbook/conred5](https://handbook.fca.org.uk/handbook/conred5).
+- [FCA 2026/20, Motor Finance Commission Consumer Redress Scheme (2007-2014) Instrument](https://api-handbook.fca.org.uk/files/instrument/CONRED/FCA%202026/20-2026-03-31.pdf):
+  CONRED 6, also at [handbook.fca.org.uk/handbook/conred6](https://handbook.fca.org.uk/handbook/conred6).
+- The FCA's [policy statement PS26/3](https://www.fca.org.uk/publication/policy/ps26-3.pdf)
+  and its [Technical Annex 1](https://www.fca.org.uk/publication/policy/ps26-3-technical-annex-1.pdf)
+  (Table 11, the APR adjustment by year).
+- The challenges, as the FCA publishes them on its
+  [legal challenge documents](https://www.fca.org.uk/firms/information-firms-motor-finance-complaints/legal-challenge-documents)
+  page:
+  - the statements of grounds of
+    [Volkswagen Financial Services](https://www.fca.org.uk/publication/documents/vw-statement-of-grounds.pdf),
+    [CA Auto Finance](https://www.fca.org.uk/publication/documents/caaf-statement-of-grounds.pdf),
+    [Mercedes-Benz Financial Services](https://www.fca.org.uk/publication/documents/mercedes-benz-statement-of-grounds.pdf) and
+    [Consumer Voice](https://www.fca.org.uk/publication/documents/consumer-voice-statement-of-grounds.pdf),
+    all of 27 April 2026;
+  - [the FCA's grounds of response](https://www.fca.org.uk/publication/documents/motor-finance-legal-challenge-fca-grounds-response.pdf) (6 July 2026);
+  - the Tribunal's [suspension direction](https://www.fca.org.uk/publication/documents/motor-finance-tribunal-suspension-order.pdf)
+    of 1 July 2026 and its [list of retained rules](https://www.fca.org.uk/publication/documents/motor-finance-retained-scheme-rules.pdf);
+  - the [directions of 26 October 2026](https://www.fca.org.uk/publication/documents/motor-finance-directions-26-oct-2026.pdf), which list the hearing.
+- The FCA's statements [on the hearing](https://www.fca.org.uk/news/statements/motor-finance-legal-challenge-be-heard-february-2027)
+  (13 October 2026, updated 26 October 2026) and
+  [on errors found in the calculation](https://www.fca.org.uk/news/statements/motor-finance-compensation-scheme-calculation)
+  (26 November 2026).
+
+## The rule in ten steps
+
+1. **Which scheme.** CONRED 6 for an agreement entered into from 6 April 2007 to 31 March
+   2014, CONRED 5 from 1 April 2014 to 1 November 2024. Any other date is in neither.
+2. **A scheme case**, so far as the rule checks: commission was payable, and the total
+   amount of credit was no more than the limit for the year in the table of CONRED 5.1.18R
+   or 6.1.18R. There is no such limit for a vehicle adapted for a disabled person. A CONRED 6
+   agreement made before 6 April 2008 has no limit from the table, but above £25,000 of
+   credit it was not a regulated agreement then, and so, the Note to the table in 6.1.18R
+   says, "would not be a motor finance agreement for the purposes of the scheme", adapted
+   vehicle or not. The other conditions are taken as decided.
+3. **The commission.** It is high if it was at least 39% of the total charge for credit and
+   at least 10% of the total amount of credit. It is very high at 50% and 22.5%.
+4. **Relevant arrangements** (CONRED 5.2.19R). A discretionary commission arrangement, a high
+   commission arrangement and a tied arrangement each count, with these exceptions:
+   - none counts if the commission was £150 or less (£120 under CONRED 6) or the APR was 0%;
+   - a discretionary arrangement does not count if the rate charged was the lowest the broker
+     could choose: the rate at which it would earn no commission from its discretion
+     (5.2.19R(5));
+   - a tie does not count if the captive or white label exception is shown.
+5. **Unfair relationship and loss.** Unfairness is presumed if any relevant arrangement was
+   not adequately disclosed. The lender may rebut it on evidence (5.3.14R), but where more
+   than one arrangement was not adequately disclosed, only if a rebuttal applies to each
+   (5.3.15R). Unless it is rebutted, loss is then presumed. The lender may rebut loss on evidence,
+   but the rebuttal "cannot be relied upon" where a discretionary arrangement is in play.
+6. **The remedy.** It is commission repayment where the undisclosed arrangements include "a
+   high commission arrangement that was also a very high commission arrangement", and a tie
+   or a discretionary arrangement. Otherwise it is the hybrid remedy.
+7. **Commission repayment** (C): "the total amount of commission payable" with compensatory
+   interest from the day the agreement was entered into to the redress date.
+8. **Hybrid**: £0 if the APR was no more than the 5th percentile for the year (CONRED
+   5.4.6R). Otherwise half of C and the total APR adjustment (D) together.
+   - **D**: every monthly payment is worked out again at the APR "multiplied by 0.83" (0.79
+     under CONRED 6). With a discretionary arrangement, the lowest rate the broker could
+     choose is used instead where it is higher. D is the differences in payment, plus
+     interest on each one.
+9. **Caps.** The hybrid figure is cut to "the lowest amount calculated under any of these
+   caps":
+   - 90% of C;
+   - the payments' excess over payments at the 5th percentile APR, with interest;
+   - where the total of all payments made is known, that total less the credit, with interest.
+10. **Interest** is simple. It is split by calendar year, at that year's rate, over 365 days, or
+    366 days in a leap year: "if the calendar year is a leap year, the denominator is 366".
+
+## What to enter
+
+| Fact | What it is |
+|---|---|
+| `agreement_date` | The day the consumer entered into the agreement. |
+| `first_payment_date` | The day of the first monthly payment. |
+| `term_months` | The number of monthly payments, 1 to 120. |
+| `total_amount_of_credit_pence` | The amount borrowed, in pence. |
+| `total_charge_for_credit_pence` | The total charge for credit, in pence. |
+| `commission_pence` | The total amount of commission payable, in pence. |
+| `apr_basis_points` | The APR in hundredths of a percent: 9.9% is `990`. |
+| `discretionary_commission` | Only if the agreement had a discretionary commission arrangement: the rate charged and the lowest rate the broker could have chosen, both in hundredths of a percent. The FCA banned them in 2021 (PS26/3 speaks of "our 2021 ban"). CONRED 5.1.3R(5) counts any arrangement that would have been one had it been entered into on or after 28 January 2021. |
+| `tied` | Whether there was a tied arrangement. |
+| `captive_or_white_label_exception_shown` | Whether the lender shows on evidence that the exception for captive and white label lenders applies (CONRED 5.2.20R). |
+| `adapted_vehicle` | Whether the vehicle was built or adapted for a disabled driver or passenger. |
+| `adequately_disclosed` | The arrangements the lender shows were adequately disclosed (CONRED 5.3.10R), each named once. |
+| `unfairness_rebuttal_shown` | Whether the lender shows on evidence that the presumption of unfairness is rebutted for every arrangement not adequately disclosed (CONRED 5.3.14R and 5.3.15R). Where a condition for rebuttal applies to some failures and not others, false (reading 13). |
+| `loss_rebuttal_shown` | Whether the lender shows on evidence that the consumer could not have had a lower APR elsewhere (CONRED 5.3.22R). |
+| `total_payments_made_pence` | Only if the lender can identify it: the total of "all actual payments made by the consumer under the motor finance agreement" (CONRED 5.4.21R). |
+| `redress_date` | The day the redress communication is sent. Not later than 31 December 2028, the last year with an interest rate. |
+| `readings` | The switches, as above. |
+
+Dates are written YYYY-MM-DD. [`rule.json`](rule.json) describes every fact and every part
+of the answer. The rule takes as decided whatever the lender has to decide on evidence:
+which arrangements there were, whether an exception is shown, whether each arrangement was
+adequately disclosed, whether unfairness is rebutted, and whether loss is rebutted. It also
+takes as decided the conditions of a scheme case it does not check: the agreement was a
+regulated agreement and the borrower a consumer as the scheme defines them, the agreement
+was not cancelled, the consumer lived in the UK, no offer was accepted, no court or
+ombudsman decided the merits, and the claim was not time-barred. And it takes the case as
+one the scheme has reached: a consumer who had not complained opted in, no court judgment
+ended it, and the lender had the evidence it needed rather than deciding under the rules
+for insufficient evidence (5.2.29R, 5.3.7R).
+
+## What is proved
+
+`bend PROOF.bend` checks 228 claims, written in [`LAWS.bend`](LAWS.bend). 135 hold
+for every agreement, every figure or every date. 93 are single cases: each figure of the
+rules' tables written out (the 5th percentiles, the credit limits, the interest rates, the
+multipliers and Table 11), facts of the calendar, the payment worked on small numbers, the
+days of interest on particular spans, and the rule's own settings for the payment.
+The general ones, in plain words:
+
+### Which scheme, and a scheme case
+
+- An agreement entered into before 6 April 2007 is in neither scheme; from then to 31 March
+  2014 it is in CONRED 6; from 1 April 2014 to 1 November 2024 it is in CONRED 5; after
+  that, in neither.
+- An agreement outside both schemes, not regulated, with no commission, or with credit
+  above the year's limit is not a scheme case and gets £0, under either scheme; and one
+  with none of these is a scheme case. (With `scheme_1` quashed, a CONRED 6 agreement gets
+  no figure first.)
+- Only a CONRED 6 agreement can be not regulated, and it is exactly one made before 6 April
+  2008 with credit over £25,000, whether or not the vehicle was adapted.
+- Credit up to the limit is within it and a penny more is not, for any limit: the pence
+  are counted up to whole pounds and the pounds up to whole thousands, and a figure in
+  whole thousands is at most k exactly when the pence are at most k × 100,000. A vehicle
+  adapted for a disabled person lifts the table's limit. Before 6 April 2008 the table sets
+  no limit, which two single cases show is not a limit of nothing.
+
+### Relevant arrangements
+
+- Commission of £150 or less under CONRED 5, or £120 or less under CONRED 6, or an APR of
+  0%, leaves no relevant arrangement. A pounds figure counted up is at most n exactly when
+  the pence are at most 100 n, for every n. Commission above those, with an APR above 0%, is not
+  excluded.
+- A discretionary arrangement at the lowest rate the broker could choose is not relevant;
+  at any higher rate it is.
+- A tie is relevant unless the captive or white label exception is shown.
+- Commission is high at 39% of the charge for credit and 10% of the credit (55% and 26%
+  under `55_and_26`), and very high at 50% and 22.5%. Under 39% and 10%, a very high
+  commission is always a high one.
+
+### Unfairness, loss and the remedy
+
+- Where every relevant arrangement was adequately disclosed, there is no unfair
+  relationship, no loss and £0.
+- Where the lender rebuts the presumption of unfairness, the answer reports no unfair
+  relationship, whatever else it says, and, with the liability rules in force, no remedy
+  and £0.
+- Where an undisclosed discretionary arrangement is among them, showing no loss changes
+  nothing. Otherwise it removes the loss.
+- The remedy is commission repayment exactly when the high commission arrangement was
+  undisclosed, the commission was very high, and a tie or a discretionary arrangement was
+  undisclosed. Otherwise it is the hybrid remedy. Under `every_case` it is always
+  commission repayment.
+
+### The figures
+
+- C is the commission with interest on it from the day of the agreement to the redress
+  date, so never less than the commission. A commission repayment case gets C exactly: no
+  cap applies, and nor does the 5th percentile.
+- In a hybrid case, an APR at or below the year's 5th percentile gives £0. Otherwise the
+  redress is the least of H, cap 1, cap 2 and, where the payments made are given, cap 3: it
+  is no more than any of them and is one of them. So it is never more than C.
+- H is half of C and D together, half a penny rounding up. Cap 1 is 90% of C, half a penny
+  rounding up. D and cap 2 are each the term times the monthly shortfall, with interest on
+  each month's shortfall from its payment date. D's shortfall is the payment at the APR less
+  the payment at the market adjusted rate; cap 2's is the payment at the APR less the
+  payment at the 5th percentile. Cap 3 is the payments made less the credit, never below
+  nothing, with interest on it.
+- The market adjusted rate is the APR times the multiplier, and with a discretionary
+  arrangement it is never below the lowest rate the broker could choose.
+- **The payment** is the textbook annuity, P r (1 + r)^n / ((1 + r)^n − 1) at the monthly
+  rate r, rounded to the nearest penny, half a penny up. This holds for every principal,
+  every rate and every term, though the module works it out digit by digit in numbers too
+  large for a computer's own arithmetic. A higher rate never gives a lower payment.
+  The module holds a payment in 34 bits. For credit below 2^31 pence, which is all the
+  runner takes, and a monthly rate of up to 100%, the payment is proved to be the annuity
+  itself, never cut to that limit. The runner's highest monthly rate is an APR of 100%
+  over 12, a twelfth of that.
+- **The interest** on a sum, given the days at each year's rate, is that simple interest
+  over 365 days or 366 in a leap year, rounded once, half a penny up. There is none on
+  nothing and none for no days, and never less on a larger sum or for more days. On single
+  spans, whatever the rates: one day inside a year is one day at that year's rate; 31
+  December to 1 January is one day at the earlier year's rate, after a leap year or not;
+  and a whole year is 366 days in a leap year and 365 otherwise. That the walk through the
+  calendar counts every span this way is tested, not proved (below).
+
+### The switches, on the whole answer
+
+Each of these compares the whole answer for the same agreement under two readings that
+differ in one switch alone.
+
+- `scheme_1` quashed: no figure for any CONRED 6 agreement, and the same answer as before
+  for every other agreement.
+- `liability_rules` quashed: no figure for any scheme case.
+- `redress_rules` quashed: no figure exactly where the rules as made find an unfair
+  relationship causing loss, and the same answer as before everywhere else, including
+  every agreement that is not a scheme case and every answer with `scheme_1` or
+  `liability_rules` quashed.
+- `every_case`: every case is a commission repayment case. Wherever the rules as made give
+  a figure, so does `every_case`, and never a smaller one.
+- `55_and_26`: a commission high on the 55% and 26% test is high on the 39% and 10% test.
+  So the narrower test never finds more arrangements, more loss or more commission
+  repayment, and its figure is never more than the rules as made give, wherever both give
+  one.
+- `eight_percent`: 8% is no lower than the table's rate in any year. Wherever the table
+  gives a figure, so does 8%, and never a smaller one.
+- `by_year`: for an agreement made in 2017 or 2018, the figure is never less than under
+  the flat 17%, and for 2019 or 2020 never more, wherever both give one. Table 11's 24.2%
+  and 19.3% are larger adjustments than 17%, and its 14.8% and 11.1% smaller. For any
+  other year Table 11 has no row, so there is no multiplier, and a hybrid case gets no
+  figure, unless its APR is at or below the 5th percentile, which gives £0 whatever the
+  adjustment.
+
+The claims about the payment and the switches are stated over the model's whole answer for
+any digit base from 2 and any rate divisor from 1. The published `assess` is that answer
+with the rule's own settings. Claims pin those the checker can compare: 48 steps for the
+interest, 34 bits for the payment, and a digit base of 64 × 64, and show the rate divisor
+is at least 1. Two figures are too large for the checker to compare: the rate divisor,
+12 × 1,000 × 10,000 (the APR in hundredths of a percent, by 1,000 for the multiplier, over
+12 months), and the interest divisor, 10,000 × 365 × 366. They are definitions, read
+rather than proved, and the tests check every answer against a working in Python that has
+them written out.
+
+### Not proved, and tested instead
+
+- That the reading of the rules is right. That is for a person to judge, and the readings
+  are set out below.
+- That the interest split by calendar year adds up to the days between any two dates.
+  The claims above prove it on single spans. [`test_model.py`](test_model.py) checks it
+  against interest summed day by day over 400 spans.
+- The two divisors above, and that the runner's highest rate, an APR of 100% over 12, is
+  within the rate divisor; the claim that the payment never reaches its 34-bit limit holds
+  for any rate up to the divisor, and that comparison is too large for the checker.
+- That the runner turns the facts into the model's terms and the answer back into JSON as
+  it should. The tests run every worked example, 2,000 made-up agreements and the largest
+  figures the runner takes through it, against a second working in Python.
+
+## Readings taken, and the other readings
+
+1. **The payment schedule is worked out with the formula (option 3) only.** The rules give
+   three ways to build the schedule:
+   - option 1 uses the actual payments, where all are known and there was early settlement;
+   - option 2 uses the contractual schedule, where that is possible;
+   - option 3 uses the amortisation formula, assuming the agreement "ran for the agreed term".
+
+   This rule uses option 3 for every agreement. For an agreement where option 1 or 2 applies,
+   its figures are not the scheme's. The schedule a lender holds would give other figures,
+   because option 3 works the monthly rate out as the APR divided by 12, ignores fees
+   and deposits, and assumes equal monthly payments made in full. So a final balloon
+   payment, as under personal contract purchase, missed payments and early settlement are
+   not in it.
+2. **Rounding.** The rules give no rounding, so this rule takes these choices:
+   - each monthly payment is rounded to the nearest penny, half a penny up;
+   - each interest sum is kept exact and rounded once, to the nearest penny, half up;
+   - the hybrid figure, half of C and D together, rounds half a penny up;
+   - 90% of C rounds to the nearest penny, half up.
+
+   Another reading keeps the payments exact and rounds only the final figure. Rounding
+   moves each payment by at most half a penny, so each month's difference by less than a
+   penny. D and cap 2 then move by less than a penny for each month of the term, plus
+   interest: up to about £1.20 over 120 months. H moves by half that. In the £592 example
+   under [Use it](#use-it), D would be 16p less and H 8p less.
+3. **Days of interest.** Interest runs from the day a sum arises to the redress date,
+   counting the first day and not the last. The period is split at each 1 January, so
+   a day is charged at the rate of the year it falls in: from 31 December to 1 January is
+   one day, at the earlier year's rate. CONRED 5.4.34R does not say which end counts. The
+   other choice gives the same number of days but can move a day into the next year, and
+   so moves the answer by a few pence on a typical agreement. CONRED 5.4.38R(1) has the
+   interest worked out again to the day the redress is paid, once the consumer accepts;
+   this rule works it out to the redress date given.
+4. **Payment days.** Each payment falls on the same day of the month as the first, or on the
+   last day of a month that has no such day. The rules do not say; option 3 needs a day for
+   each payment so that interest can run from it.
+5. **Payments after the redress date.** Option 3 takes the agreement to have "ran for the
+   agreed term". So every payment of the term is counted, even one due after the redress
+   date, which earns no interest. Another reading counts only payments due by the redress
+   date, and gives less for an agreement still running.
+6. **The redress date.** It is the day the redress communication is sent, as CONRED 5.4.4R(2)
+   and 5.4.13R(3) say for the provisional decision and the determination. The 8% interest
+   due if payment is late (CONRED 5.4.39R) is left out.
+7. **The year for the tables.** The 5th percentile and Table 11 are taken for the calendar
+   year the agreement was entered into, which the rules call the year it was "executed".
+8. **The commission repayment remedy needs both arrangements undisclosed.** CONRED 5.4.3R
+   turns on a failure to disclose both the very high commission and a tie or discretionary
+   arrangement. Here both must be among the undisclosed arrangements.
+9. **"arising out of a discretionary commission arrangement".** The loss rebuttal is shut out
+   where an undisclosed discretionary arrangement is among the relevant arrangements.
+   Another reading shuts it out only where that arrangement alone made the relationship
+   unfair.
+10. **The discretionary floor compares a rate of interest with an APR.** CONRED 5.4.9R(3)
+    puts "the lowest rate of interest" in place of the market adjusted APR, and this rule
+    compares the two as they are given, both in hundredths of a percent. The rule refuses a
+    lowest rate above the APR, which would make a payment differential negative.
+11. **Cap 3 is never below nothing.** Where the payments made come to less than the credit,
+    the excess is £0 and only its interest, also £0, is added.
+12. **`55_and_26` raises the high commission threshold only.** The very high threshold stays
+    at 50% and 22.5%. The commission repayment remedy needs "a high commission arrangement
+    that was also a very high commission arrangement", so under this switch it needs 55%
+    and 26%.
+13. **A rebuttal for some failures and not others.** CONRED 5.3.15R lets the presumption of
+    unfairness be rebutted only "if a condition for rebuttal applies in relation to each of
+    those failures". Where a condition applies to some failures and not to others, enter
+    `unfairness_rebuttal_shown` as false: the relationship is unfair. Every undisclosed
+    arrangement then still counts, both for the commission repayment remedy (5.4.3R) and for
+    shutting out the loss rebuttal (5.3.22R(4)), including one whose failure a condition
+    explains. 5.4.3R asks for an unfair relationship "arising from a failure to provide
+    adequate disclosure" of both arrangements, and another reading would leave out a failure
+    a condition explains. Under that reading, a very high commission beside a tie whose
+    failure is explained, with no discretionary arrangement, would get the hybrid remedy,
+    where this rule gives commission repayment.
+
+## What is left out
+
+- Options 1 and 2 for the payment schedule, and early settlement (CONRED 5.4.10R(2), (3)
+  and (6)). So balloon payments, missed payments and fees are not modelled (reading 1).
+- Working the interest out again to the day the redress is paid (CONRED 5.4.38R(1)).
+- More than one agreement for one vehicle (5.4.23R).
+- Set-off against arrears (5.4.24R to 5.4.26R).
+- The figures to use where data is missing (5.4.27R to 5.4.33R).
+- A successor lender's share (5.4.44R).
+- Late payment interest (5.4.39R).
+- The scheme's steps, notices and time limits, and settlement offers.
+- Limitation, and the conditions of a scheme case the rule takes as decided.
+- What the Tribunal might decide on Mercedes-Benz's ground on limitation, on the right to
+  property under the European Convention on Human Rights, or on Consumer Voice's ground on
+  market integrity. None of these has a figure the rule could work out.
+- Consumer Voice's ground 4 also challenges the removal of any way for a consumer to show
+  that a higher interest rate is due. That has no switch: it would turn on each consumer's
+  evidence.
+- Narrower outcomes than the switches. Each switch quashes or replaces a whole part of the
+  rules. The grounds also ask for narrower ones: CA Auto Finance, in the alternative, for
+  the scheme not to reach agreements whose credit relationship ended before 1 April 2014;
+  Mercedes-Benz, under its ground 4, for a remedy that does not overcompensate customers of
+  captive lenders; and several grounds for one kind of relevant arrangement to be taken
+  out. The rule has no switch for these.
+
+## What may change
+
+- The Tribunal's decision, which the FCA says is "expected in the following months" after the
+  hearing.
+- On 26 November 2026 the FCA said it had found errors in the data behind the 17% adjustment.
+  Their effect, if any, would be "less than 1 percentage point either side of 17%". If the
+  multiplier changes, so does this rule.
+- The interest table runs to 2028.
+
+## Use it
+
+`run_model.mjs` exports `assess` (and the same function as `run`), which a web page can
+import with `motor_finance_redress.mjs` beside it.
+
+```js
+assess({
+  agreement_date: '2018-05-14', first_payment_date: '2018-06-14', term_months: 48,
+  total_amount_of_credit_pence: 1000000, total_charge_for_credit_pence: 210000,
+  commission_pence: 80000, apr_basis_points: 990,
+  discretionary_commission: { rate_basis_points: 690, lowest_rate_basis_points: 290 },
+  redress_date: '2018-05-14',
+})
+// { scheme: 'CONRED 5', scheme_case: true, relevant_arrangements: ['discretionary_commission'],
+//   unfair_relationship: true, loss: true, remedy: 'hybrid',
+//   commission_repayment_pence: 80000, monthly_payment_pence: 25315,
+//   market_adjusted_payment_pence: 24515, apr_adjustment_pence: 38400,
+//   hybrid_formula_pence: 59200, redress_pence: 59200, ... }
+```
+
+This one can be checked by hand. Redress on the day the agreement was entered into
+earns no interest, so C is the £800 commission. At 9.9% the 48 payments are £253.15 each.
+At the market adjusted APR, 9.9% times 0.83 or 8.217%, they are £245.15. That is £8 a
+month, so D is £384. Half of £800 and £384 together is £592. That is below the 90% cap of
+£720 and below the adjusted realised cost of credit cap of £1,543.68.
+
+`assess` refuses, with a message, anything it cannot answer:
+- a fact missing, unknown or of the wrong kind, and anything but a plain object for the
+  agreement, the readings or the discretionary arrangement;
+- an arrangement named twice in `adequately_disclosed`;
+- a date that is not a day of the calendar, or is outside 1900 to 2199;
+- a first payment or a redress date before the agreement;
+- a redress date after 31 December 2028, the last year the interest table covers;
+- a term outside 1 to 120 months;
+- credit of 0;
+- an amount above the largest the module works with (credit up to 2,147,483,647 pence,
+  the others up to 68,719,476,735);
+- an APR above 100%;
+- a lowest rate above the rate charged or the APR;
+- a reading not in the list.
+
+These refusals are the runner's own checks, not proved claims.
+
+```bash
+bend PROOF.bend
+```
+
+```bash
+bend PROOF.bend --verdict
+```
+
+```bash
+node run_model.mjs examples.json
+```
+
+The first checks every claim, the second rechecks them with a kernel itself proved correct
+in Lean, the third prints the worked examples. After changing `MODEL.bend`, run
+`./build.sh`. Needs [Bend](https://bend-lang.com) 2.0.40 and Node, and Lean 4 for
+`--verdict`.
+
+**Speed.** The payment is worked out exactly, with numbers of up to about a thousand digits
+for a ten-year term, so the rule is slower than the others: about 1 ms an agreement for a
+one-year term, 3 ms for four or five years and 12 ms for ten, on one core of an M2 Mac
+mini. [`benchmark.mjs`](../../benchmark.mjs) at the top of the library works out 20,000 made-up
+agreements, with terms of one to five years, at about 600 a second. At that rate a book
+of 300,000 agreements takes about 8 minutes on one core.
+
+## Worked examples
+
+[`examples.json`](examples.json) has 73 cases. The sources give no worked figure of
+redress: the instruments set out the method, and PS26/3's one numbered example is a payment
+differential under the actual payments option, which this rule leaves out. So every
+figure in the cases was worked out by a second program, written in Python from the rule
+text and the contract rather than from the model. That program is in
+[`test_model.py`](test_model.py). It is checked against the textbook amortisation
+formula in exact fractions and against interest summed day by day. Each case's working
+names the rules it applies.
+
+Twenty-three of the cases test a threshold, a date or a table figure that no other case
+reaches:
+- the first day of CONRED 6;
+- credit of £25,000 and £25,000.01 on 5 April 2008, the second also with an adapted
+  vehicle, and £30,000 on 6 April 2008;
+- commission of £120 and £120.01 under CONRED 6;
+- exactly 39% and 10%, and 47% with a tie;
+- exactly 55% and 26%, and 55% with 25.5%, under `55_and_26`;
+- a 5th percentile and a credit limit in a year of each scheme;
+- the first day of the CONRED 6 credit limits;
+- Table 11 for 2016, 2017, 2020 and 2021;
+- a disclosed tie;
+- commission repayment in every case below the 5th percentile;
+- 8% interest in 2008.
+
+Two more show the rebuttal of unfairness: for one undisclosed arrangement, and for two,
+where a rebuttal must apply to each. Two show one arrangement disclosed and another not
+(readings 8 and 9), and one shows cap 3 at £0, where the payments made come to less than
+the credit (reading 11).
+
+A few of the cases:
+
+| Case | Remedy | Redress |
+|---|---|---|
+| A discretionary commission arrangement, not disclosed, 2018, redress on 1 June 2027 | Hybrid | £800.79 |
+| The same agreement, redress on the day it was entered into (checkable by hand, above) | Hybrid | £592.00 |
+| The facts of *Johnson* as one agreement, redress on 1 June 2027 | Commission repayment | £2,305.26 |
+| The same under `55_and_26` | Hybrid | £1,524.09 |
+| A tie and a very high commission under CONRED 6, 2012 | Commission repayment | £2,325.21 |
+| An APR exactly at the 2016 5th percentile, 2.90% | Hybrid | £0 |
+| An APR of 2.91% in 2016 | Hybrid | £3.27 |
+| Credit of exactly the 2019 limit, £70,000 | Hybrid | £3,380.06 |
+| One penny over it | Not a scheme case | £0 |
+| The first case with commission repayment in every case | Commission repayment | £1,098.06 |
+| The first case with the APR adjustment for 2018 by year | Hybrid | £834.46 |
+| The first case with interest at 8% | Hybrid | £989.18 |
+| The first case with the redress rules quashed | None | No figure |
+
+The *Johnson* cases use the judgment's figures for the credit, the charge for credit and
+the commission (paragraphs 292 and 323). The judgment gives no term or APR: 60 months and
+16.42% are taken, at which the formula's payments come to within 20p of the £9,422.20
+payable. Neither changes the commission repayment figure.
+
+## Does the check catch mistakes?
+
+```bash
+python3 mutation_check.py rules/motor_finance_redress
+```
+
+Run from the top of the library. The mistakes are listed in [`mistakes.py`](mistakes.py).
+
+Puts 77 deliberate mistakes into copies of the model. They include some that are easy to
+make in building a calculator for the scheme:
+- the 90% cap applied to a commission repayment case;
+- a leap year counted as 365 days;
+- only the commission above a threshold repaid;
+- no £25,000 limit before 6 April 2008, an adapted vehicle lifting it, or a table limit of
+  nothing in place of no table limit;
+- the rebuttal of unfairness ignored, or allowed only where one arrangement was undisclosed;
+- D or cap 2 worked out from the wrong pair of payments, and cap 3 without the credit taken
+  off;
+- interest counted on the last day of a span instead of the first;
+- the interest, or the monthly payment, rounded down in place of half up.
+
+The others move each date of the schemes by a day, each threshold by a little, each figure
+of the tables by one step, and the rounding of each figure the wrong way. They also break
+the interest, the payment and the remedy in the ways a hand-written calculator might.
+
+All 77 are refused by the proofs **and** change at least one worked example.
+Refused means a proof as written no longer checks against the changed model, at a place
+the checker names. Each mistake also names the claim it is said to make false, and the
+check shows that this claim's proof, checked on its own with only the proofs it rests on,
+is refused. That shows the proof written for the claim no longer checks. That the claim is
+false, and not only that its proof stopped fitting, is still a person's reading: each
+mistake was read against its claim with a case in mind where the claim fails. The outside
+review found two whose claim stayed true; they now name a claim they make false. This
+tests the claims and examples against the model, not the reading of the rules.
+
+Some proved settings have no planted mistake: 34 bits, 48 steps and the digit base. Within
+the runner's limits the payment is proved never to reach the 34-bit limit, so a mistake
+there changes no answer the runner gives, and the check counts a mistake only if a worked
+example changes.
+
+Counting every fourth year as a leap year is not among them. The rule counts days only from 2007 to
+2028, where that is the same rule, so no answer it gives could show the difference.
+
+[`test_model.py`](test_model.py) works every answer out again in Python, written from the
+rules rather than from the model, and compares the two:
+- on the worked examples;
+- on 2,000 made-up agreements, each under a random choice of switches;
+- on the largest figures the runner takes;
+- at the credit limit and the 5th percentile of every year of both schemes, and a penny
+  or one hundredth of a percent either side.
+
+It checks the payment against the textbook amortisation formula in exact fractions, and
+the interest against a sum taken day by day. On made-up agreements it checks that each
+switch moves the answer only the way the proofs say. It also checks that the runner
+refuses what it should.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `MODEL.bend` | The schemes, the tests, the remedies, the interest, the payment and the switches |
+| `LAWS.bend` | What is claimed |
+| `PROOF.bend` | The proofs |
+| `NAT.bend` | Lemmas about whole numbers the proofs need; nothing in it is about motor finance |
+| `motor_finance_redress.mjs` (+ `.sha256`) | The model as JavaScript, built by `bend`, tied to its source by hash |
+| `run_model.mjs` | The input and output shape above |
+| `rule.json` | What the rule answers, its sources and what it leaves out, for programs to read |
+| `sources.json` | The day each source was read and its SHA-256 |
+| `examples.json` | The worked cases |
+| `test_model.py`, `mistakes.py`, `build.sh` | The tests and the second working; the planted mistakes, which the library's `mutation_check.py` runs; rebuild |
+| [`reviews/`](reviews/) | Outside reviews of the rule against its sources and of the code, with what was done about each finding |
+
+## Challenges
+
+[`challenges.json`](challenges.json) records every attempt to find fault with the rule and
+what came of it. Two are open: errors the FCA has found in the data behind its tables, and
+the actual payments option. The outside
+reviews are in [`reviews/`](reviews/). To make a challenge, see
+[`CHALLENGE_PROMPT.md`](../../CHALLENGE_PROMPT.md).

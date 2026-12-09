@@ -1,0 +1,516 @@
+{
+  "rule": "motor_finance_redress",
+  "about": "Every attempt to find fault with this rule, and what happened. 'changed' means something was changed as a result (the rule, its claims, its examples, its page or its tooling; 'done' says which). 'held' means nothing needed changing, with the reason. 'open' means not yet settled. How to add one: CHALLENGE_PROMPT.md at the top of the repository.",
+  "challenges": [
+    {
+      "id": 1,
+      "date": "2026-12-09",
+      "from": "The authors, reading the hearing documents",
+      "using": "No outside reviewer",
+      "challenge": "When is the hearing? Earlier statements spoke of December 2026.",
+      "outcome": "changed",
+      "done": "The Tribunal's directions of 26 October 2026 list the hearing for 12 days from 16 February 2027, and the FCA's statement of the same day puts it between 16 February and 3 March 2027. The page gives those dates and cites both documents, not the earlier listing.",
+      "record": "README.md"
+    },
+    {
+      "id": 2,
+      "date": "2026-12-09",
+      "from": "The authors, reading Technical Annex 1",
+      "using": "No outside reviewer",
+      "challenge": "Consumer Voice's ground 3 asks for the APR adjustment to vary by year, but Table 11 has figures only for 2017 to 2020. Should the switch carry the nearest year's figure to other years?",
+      "outcome": "held",
+      "done": "No. The FCA said in Technical Annex 1 that the four observations should not be extrapolated to other periods, and the grounds name no other figures. For a hybrid case from another year the switch gives no figure, with the reason no_table_11_figure_for_the_year, and a claim proves it.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 3,
+      "date": "2026-12-09",
+      "from": "The authors, reading Johnson v FirstRand [2025] UKSC 33, paragraph 323",
+      "using": "No outside reviewer",
+      "challenge": "The 55_and_26 switch takes the percentages the judgment gives for Mr Johnson's commission. Does his own agreement meet them?",
+      "outcome": "changed",
+      "done": "No: the judgment's figures are rounded. His commission was 54.6% of the charge for credit and 25.8% of the credit. A worked example runs his facts under both thresholds, and the page says the switch shows how far the threshold reaches, not where Johnson falls.",
+      "record": "examples.json"
+    },
+    {
+      "id": 4,
+      "date": "2026-12-09",
+      "from": "An outside note on the design, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "CONRED 5.1 to 5.3 are mostly in force during the suspension, so lenders must carry out that triage now.",
+      "outcome": "changed",
+      "done": "Partly right. The Tribunal's Appendix 1 keeps CONRED 5.1 and 5.2.18G to 5.2.25R (scheme cases and relevant arrangements) and the same in CONRED 6, but none of CONRED 5.3: the presumptions of unfairness and of loss are suspended with the calculation. The page and rule.json now say which parts of the answer come from rules in force and which from suspended rules.",
+      "record": "README.md"
+    },
+    {
+      "id": 5,
+      "date": "2026-12-09",
+      "from": "An outside note on the design, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "Split the rule in two, as the scam rules are split: one for eligibility and remedy routing, one for the calculation.",
+      "outcome": "held",
+      "done": "Kept as one rule. The line the note draws does not match the suspension: the unfairness and loss presumptions (CONRED 5.3) and remedy routing (5.4.3R) are suspended, not in force. And the switches are only worth having end to end: 55_and_26 changes which arrangements count and, through them, the redress, and the claim that it never raises the redress runs across both halves. The library proves claims within one rule, so a split would lose those claims. The parts of the answer that come from rules in force are marked instead.",
+      "record": "README.md"
+    },
+    {
+      "id": 6,
+      "date": "2026-12-09",
+      "from": "An outside note on the design, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "Plant three mistakes: the 90% cap applied to commission repayment, a leap year divided by 365, and only the commission above the threshold repaid, the approach PS26/3 rejected.",
+      "outcome": "changed",
+      "done": "All three are planted mistakes. Two claims were added so they are caught: in a commission repayment case the redress is C exactly, and a whole calendar year earns exactly its rate.",
+      "record": "mistakes.py"
+    },
+    {
+      "id": 7,
+      "date": "2026-12-09",
+      "from": "An outside note on the design, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "A discretionary commission arrangement is defined retrospectively, for arrangements before 28 January 2021 (CONRED 5.1.3R).",
+      "outcome": "changed",
+      "done": "CONRED 5.1.3R(5) counts any arrangement that would have been a discretionary commission arrangement had it been entered into on or after 28 January 2021. The rule takes the lender's determination as given, so the model is unchanged. What to enter now says so.",
+      "record": "README.md"
+    },
+    {
+      "id": 8,
+      "date": "2026-12-09",
+      "from": "The authors, reading the FCA's statement of 26 November 2026",
+      "using": "No outside reviewer",
+      "challenge": "The FCA has found errors in data behind the calculation, and says the APR adjustment may move by less than a percentage point either side of 17%.",
+      "outcome": "open",
+      "done": "The rule follows the rules as made, 17% for CONRED 5 and 21% for CONRED 6. If the FCA changes a figure, the multiplier changes with it. Recorded under What may change.",
+      "record": "README.md"
+    },
+    {
+      "id": 9,
+      "date": "2026-12-09",
+      "from": "The authors, reading CONRED 5.4.10R",
+      "using": "No outside reviewer",
+      "challenge": "The rules let a lender use the actual or the contractual payments (options 1 and 2) before the amortisation formula. The rule uses only the formula.",
+      "outcome": "open",
+      "done": "Left out, and said so on the page, in rule.json and in the caution: the actual payments are the lender's records, which no one can enter in general form. Taking them as an optional list is the way to add it.",
+      "record": "README.md"
+    },
+    {
+      "id": 10,
+      "date": "2026-12-09",
+      "from": "A check of the commercial plan's build sheet against PS26/3, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "Plant two more mistakes: the 5th percentile cut-off applied to a commission repayment case, and high commission tested on one of its two limits. And include PS26/3's own worked examples.",
+      "outcome": "changed",
+      "done": "Both are planted mistakes. A claim now fixes the high commission test exactly, both limits together, and the claim that a commission repayment case gets C exactly catches the misplaced cut-off. PS26/3 has no worked redress example to include: its one example is a payment differential under the actual payments option, which this rule leaves out. The worked examples include a case checkable by hand and Mr Johnson's facts instead.",
+      "record": "mistakes.py"
+    },
+    {
+      "id": 11,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, reading the rule against its sources",
+      "challenge": "The lender can rebut the presumption of unfairness (CONRED 5.3.14R and 5.3.15R), but the model has no input for it, so a rebutted case still gets redress, and the page does not say the rebuttal is left out.",
+      "outcome": "changed",
+      "done": "Right. A new fact, unfairness_rebuttal_shown, says the lender has rebutted the presumption for every arrangement not adequately disclosed. 5.3.15R allows a rebuttal only where one applies to each failure, so it is all or nothing. With it there is no unfair relationship, no loss and £0, and the undisclosed arrangements are still listed. A claim proves it, a planted mistake that ignores it is refused, and two worked examples show it.",
+      "record": "MODEL.bend"
+    },
+    {
+      "id": 12,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, reading the rule against its sources",
+      "challenge": "The Note to the table in CONRED 6.1.18R says an agreement made before 6 April 2008 with credit over £25,000 was not regulated and so not a motor finance agreement. The model gave such agreements no limit, and a worked example paid £3,074.63 on £40,000 of credit in January 2008.",
+      "outcome": "changed",
+      "done": "Right, and the most serious finding. A CONRED 6 agreement made before 6 April 2008 with credit over £25,000 is now not a scheme case, with the new reason not_a_regulated_agreement, whatever the vehicle: an adapted vehicle lifts only the table's limit. The £40,000 example now gives £0, and new examples test £25,000, £25,000.01 (with and without an adapted vehicle) and £30,000 on 6 April 2008. Claims prove the limit and that the adapted vehicle does not lift it, and planted mistakes for both are refused.",
+      "record": "MODEL.bend"
+    },
+    {
+      "id": 13,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, reading the rule against its sources",
+      "challenge": "The page said interest counts the last day and not the first. The model counts the first day and not the last, so a day at a year end is charged at the other year's rate.",
+      "outcome": "changed",
+      "done": "Right about the page. The total of days is the same either way, and CONRED 5.4.34R does not say which end counts, so the model is kept and the page now says it counts the first day and not the last, with an example, and that the other choice moves the answer by a few pence.",
+      "record": "README.md"
+    },
+    {
+      "id": 14,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, reading the rule against its sources; the code audit found the same",
+      "challenge": "The page said by_year gives no figure in a hybrid case outside 2017 to 2020, but where the APR is at or below the 5th percentile it gives £0. And the claim about it held for four single years only, and one law was true of any model.",
+      "outcome": "changed",
+      "done": "Right. The 5th percentile rule (CONRED 5.4.6R) does not depend on the adjustment, so £0 is the right answer there and the page now says so. Claims now prove, for every year outside 2017 to 2020, that by_year gives no multiplier in either scheme, and that a hybrid case then gets no figure unless its APR is at or below the 5th percentile, where it gets £0. The law that was true of any model is replaced by one that pins the missing figure to no figure, and a planted mistake reading Table 11 a year late is refused.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 15,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, reading the rule against its sources",
+      "challenge": "The page said only the first two steps are in force. The Tribunal's list keeps only parts of the second step, and footnotes to it narrow two duties it keeps. very_high_commission comes from a rule in force but was not listed as such, and rule.json's applies_in did not mention the suspension.",
+      "outcome": "changed",
+      "done": "Right. The page and rule.json now say most of the scheme is suspended, which parts of CONRED 5.2 the list keeps, that footnotes narrow two of them, and that very_high_commission comes from a rule in force. applies_in mentions the suspension. Which fields of the answer come from suspended rules is in rule.json's description of each.",
+      "record": "README.md"
+    },
+    {
+      "id": 16,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, reading the rule against its sources",
+      "challenge": "Four claims on the page are stated more widely than in LAWS.bend: what makes a scheme case (one scheme each, no link to the answer), the credit limits and de minimis in pence (eight single values), the redress rules quashed changing nothing else (not for agreements that are not scheme cases), and the interest (the walk through the calendar not proved).",
+      "outcome": "changed",
+      "done": "Right. Each is now proved as the page states it, or the page is narrowed. The conditions of a scheme case are proved for both schemes and tied to the whole answer, both ways. The limits and the de minimis are proved in pence for every figure, through a lemma about rounding up. Quashing the redress rules is proved to change nothing wherever the rules as made find no loss, agreements that are not scheme cases included. The interest walk is proved on single spans, and the page now says that it covers every span is tested, not proved.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 17,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, reading the rule against its sources",
+      "challenge": "by_year is described as what Consumer Voice ground 3 asks for. The ground cites Table 11 only to show how far one flat rate departs from the FCA's own figures, criticises the data behind it and points to its expert's higher figures, so by_year is an illustration like the other three.",
+      "outcome": "changed",
+      "done": "Right. The page, the switch table and rule.json now call four switches illustrations, and describe ground 3 in its own words.",
+      "record": "README.md"
+    },
+    {
+      "id": 18,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, reading the rule against its sources",
+      "challenge": "The excerpt of Technical Annex 1 sent with the review stopped before Table 11, and the PS26/3 excerpt had no passage with \"our 2021 ban\", so neither could be checked from the packet.",
+      "outcome": "held",
+      "done": "A fault in what was sent, not in the rule: the excerpt was cut in the wrong place. Both are in the full documents, which check_quotations.py checks every quotation against: Table 11 gives 24.2, 19.3, 14.8 and 11.1, and PS26/3 speaks of \"our 2021 ban\". The confirming pass was sent the right excerpts.",
+      "record": "sources.json"
+    },
+    {
+      "id": 19,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, reading the rule against its sources",
+      "challenge": "The page said rounding only the final figure would move the answer by a few pence. Rounding each payment moves each month's difference by up to a penny, so over 120 months D can move by about £1.20 before interest.",
+      "outcome": "changed",
+      "done": "Right. The page now says D and cap 2 move by less than a penny for each month of the term plus interest, up to about £1.20 over 120 months, and H by half that, and gives the £592 example's figures: 16p and 8p.",
+      "record": "README.md"
+    },
+    {
+      "id": 20,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, reading the rule against its sources",
+      "challenge": "\"Half of C plus D\" reads as C/2 + D. The rule is (C + D) / 2.",
+      "outcome": "changed",
+      "done": "Right. The page, rule.json and the workings now say half of C and D together.",
+      "record": "README.md"
+    },
+    {
+      "id": 21,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, reading the rule against its sources; the code audit found the same",
+      "challenge": "node run_model.mjs examples.json, which the page gives as the way to print the worked examples, stopped at the first case: it passed each case's name, source and working as facts.",
+      "outcome": "changed",
+      "done": "Right. The command now builds each case the way the library does (the defaults, then the case, only the facts, null left out) and prints one line per case, and a test runs it.",
+      "record": "run_model.mjs"
+    },
+    {
+      "id": 22,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, reading the rule against its sources",
+      "challenge": "A worked example from 2015 cited CONRED 6, and another said the scope rules are not challenged, which is wrong: CONRED 6's scope and limitation are both challenged.",
+      "outcome": "changed",
+      "done": "Right. The 2015 case cites CONRED 5, and the other now says no ground challenges the condition that commission was payable, and that, for its CONRED 5 agreement, the answer is £0 under every switch.",
+      "record": "examples.json"
+    },
+    {
+      "id": 23,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, reading the rule against its sources",
+      "challenge": "Things that change real answers are not on the page: option 3 assumes equal monthly payments, so balloon payments and missed payments are not in it; several conditions of a scheme case are taken as decided without being listed; the interest is worked out again to the day of payment once the consumer accepts (5.4.38R(1)); the lowest rate of a discretionary arrangement has its own definition (5.2.19R(5)); and rule.json's \"deposits excluded\" is not the rule's wording.",
+      "outcome": "changed",
+      "done": "Right on each. The page and rule.json now say all of these: balloon payments, missed payments and fees under reading 1 and what is left out; the further conditions taken as decided (a regulated agreement, a consumer, an opt-in, no judgment, evidence enough); 5.4.38R(1); the definition of the lowest rate; and 5.4.21R's own words for the payments made.",
+      "record": "README.md"
+    },
+    {
+      "id": 24,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, reading the rule against its sources",
+      "challenge": "The grounds say more than the switches show: Mercedes-Benz ground 3 is about whether loss was shown at all; Consumer Voice ground 4 also challenges the removal of the consumer's way to show a higher interest rate is due; and several grounds ask for narrower outcomes than the switches give.",
+      "outcome": "changed",
+      "done": "Right. The switch table describes Mercedes-Benz ground 3 in those terms, and what is left out now lists Consumer Voice's challenge to the removed rebuttal and the narrower outcomes: CA Auto Finance's alternative for relationships that ended before 1 April 2014, Mercedes-Benz ground 4 for captive lenders, and taking out one kind of arrangement.",
+      "record": "README.md"
+    },
+    {
+      "id": 25,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, reading the rule against its sources; the code audit found the first",
+      "challenge": "Smaller faults: the challenges sentence on the page was unfinished; MODEL.bend's header gave the instruments' titles wrongly; a comment in LAWS.bend said the payment's rise with the rate is not proved when it is; rule.json described high_commission as in force under either threshold.",
+      "outcome": "changed",
+      "done": "All fixed. Only the definition at 39% and 10% (CONRED 5.1.1R(9)) is in force; rule.json now says so.",
+      "record": "README.md"
+    },
+    {
+      "id": 26,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, auditing the code",
+      "challenge": "The runner read each fact more than once, so an input whose properties answer differently each time could pass a check with one value and reach the model with another, such as a redress date after 2028.",
+      "outcome": "changed",
+      "done": "Right. Each fact is read once into a copy, the list of disclosed arrangements included, and only the copies are used. A test builds such an input and checks it is answered as read once.",
+      "record": "run_model.mjs"
+    },
+    {
+      "id": 27,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, auditing the code",
+      "challenge": "Two planted mistakes do not make their named claim false. Mistake 41 (or in place of and) leaves the commission repayment claim true under its own condition, and mistake 47 (cap 1 at 100% of C) leaves \"no more than C\" true. Each was refused only because a proof stopped fitting.",
+      "outcome": "changed",
+      "done": "Right about both. 41 now names the claim that the remedy is otherwise the hybrid, and 47 the claim that the hybrid figures are built as the rules say; each is false under its mistake. Every other mistake was read against its claim. Three more needed a new claim after the changes above: one whose claim had been deleted with the unused code, a leap year counted as 365 days, and the £25,000 limit; each now names a claim it makes false. The page says the check of the named claim is a reading.",
+      "record": "mistakes.py"
+    },
+    {
+      "id": 28,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, auditing the code",
+      "challenge": "The test of every year's limits and 5th percentiles skipped CONRED 6 in 2014, put a substitute in its place that tested neither, and checked only that the model and the Python working agree, not the outcome.",
+      "outcome": "changed",
+      "done": "Right. 2014 under CONRED 6 is tested, and each case now asserts its outcome: £0 at the 5th percentile and a figure a basis point above; a scheme case at the limit and not a penny over.",
+      "record": "test_model.py"
+    },
+    {
+      "id": 29,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, auditing the code",
+      "challenge": "rule.json allowed at most three disclosed arrangements but the runner took any number, with repeats.",
+      "outcome": "changed",
+      "done": "Right. The runner refuses an arrangement named twice, and a test checks it. rule.json says each is named once; the library's schema reader has no uniqueItems, so the runner's check is what enforces it.",
+      "record": "run_model.mjs"
+    },
+    {
+      "id": 30,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, auditing the code",
+      "challenge": "Nothing proved the walk through the calendar that splits the interest by year, a law tested a function the model no longer used, and the interest divisor's figure was not pinned.",
+      "outcome": "changed",
+      "done": "Right. The unused function is deleted. Claims now prove on single spans, whatever the rates, how the walk charges each day: inside a year, across 31 December after a leap year and after another, and whole years of 365 and 366 days. A planted mistake that counts the last day instead of the first is refused. That every span adds up to its days stays tested against interest summed day by day. The interest divisor, 10,000 × 365 × 366, is too large for the checker to compare: it is a definition, read, and the page says so.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 31,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, auditing the code",
+      "challenge": "The remedy claims were proved over a function the answer never called, and nothing tied cap 3, the hybrid figures or the reasons a case is not a scheme case to the answer.",
+      "outcome": "changed",
+      "done": "Right. The unused remedy function is deleted, and the remedy claims are stated over the answer's own path. Claims now tie the hybrid figures to the payments the rules name, cap 3 to the payments made less the credit with interest, and each reason a case is not a scheme case to the whole answer, in both schemes. Planted mistakes for each are refused.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 32,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, auditing the code",
+      "challenge": "Laws about the credit limit could not tell no limit from a limit of £0, so the 'no limit before 6 April 2008' rule was not really proved.",
+      "outcome": "changed",
+      "done": "Right. Two claims now say that before 6 April 2008 the table sets no limit, not a limit of nothing, and a planted mistake putting a limit of nothing there is refused. Since the £25,000 finding, an agreement made then with credit over £25,000 is not regulated, which separate claims prove, adapted vehicle or not.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 33,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, auditing the code",
+      "challenge": "The comparisons for the switches count as true wherever either side has no figure, so they say nothing about whether a switch keeps a figure.",
+      "outcome": "changed",
+      "done": "Right. For every_case and eight_percent a stronger comparison is now proved: wherever the rules as made give a figure, the switch gives one too, and never a smaller one. For 55_and_26 and by_year it does not hold: by_year gives no figure in a hybrid case outside 2017 to 2020, and with by_year set, 55_and_26 can turn a commission repayment case into a hybrid one with no figure (the facts of Johnson dated 29 July 2015 give £2,404.32 under 39% and 10%, and no figure under 55% and 26%). So the page says their comparisons hold wherever both give one.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 34,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, auditing the code",
+      "challenge": "The claim that quashing the redress rules changes nothing else did not cover agreements that are not scheme cases, nor CONRED 6 with the first scheme quashed, nor the liability rules quashed.",
+      "outcome": "changed",
+      "done": "Right. A claim now proves that quashing the redress rules changes nothing wherever the rules as made find no unfair relationship causing loss, including every agreement that is not a scheme case and every answer with the first scheme or the liability rules quashed.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 35,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, auditing the code",
+      "challenge": "The rounding up of pence to pounds and pounds to thousands was checked on four single values each, so the limits were never proved in pence.",
+      "outcome": "changed",
+      "done": "Right. A lemma about rounding up is proved, and from it the de minimis and the credit limit in pence for every figure: a pounds figure rounded up is at most n exactly when the pence are at most 100 n, and the thousands at most k exactly when the pence are at most 100,000 k. The checker cannot write £150 out in pence, so the claims are for every n, and the rule's own n are its table figures.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 36,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, auditing the code",
+      "challenge": "Whole kinds of mistake were not planted: in the walk through the calendar, cap 3, the wiring of the payments, the limit before 6 April 2008, the configuration figures, and the rounding.",
+      "outcome": "changed",
+      "done": "Taken in part. Mistakes are now planted for everything newly proved: no £25,000 limit, an adapted vehicle lifting it, a limit of nothing in place of no table limit, the unfairness rebuttal ignored or partial, D and cap 2 from the wrong payments, the payments swapped, cap 3 without the credit taken off, Table 11 a year late, and the walk counting the last day. Each is refused and changes a worked example. Mistakes in 34 bits, 48 steps or the digit base are refused by the proofs but change no answer the runner can give, so the check cannot count them; mistakes in the two large divisors cannot be caught by a proof the checker can run.",
+      "record": "mistakes.py"
+    },
+    {
+      "id": 37,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, auditing the code",
+      "challenge": "Tests were missing for many refusals (each amount one above its limit, an APR above 100%, rates out of range, dates out of range or impossible, null facts), the switch tests ran with no other switch set, and one assertion allowed an answer that cannot happen.",
+      "outcome": "changed",
+      "done": "Right. The refusals are tested, and the runner already refused each one. The switch tests run again with the other switches set at random, and the loose assertion checks the exact value.",
+      "record": "test_model.py"
+    },
+    {
+      "id": 38,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, auditing the code",
+      "challenge": "build.sh does not run the Lean recheck or the tests, does not check the version of Bend, and the hash file does not cover the runner.",
+      "outcome": "held",
+      "done": "build.sh is the author's build, the same in every rule. The library's check, run on every push, rebuilds each module from MODEL.bend and compares it with the committed one, runs the proofs with the Lean recheck, runs the tests and names the Bend version the modules were built with. The runner is source, not built, and the tests run it.",
+      "record": "check.py"
+    },
+    {
+      "id": 39,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, auditing the code, in a second request for the part its first reply did not reach",
+      "challenge": "mutation_check.py glues the comment before one proof onto the end of the one before, and reads names in it as things that proof uses. So a mistake that breaks only the second proof can count as refusing the first on its own.",
+      "outcome": "changed",
+      "done": "Right, and a fault in the library's shared checking code, not in this rule. It is fixed in mutation_check.py (pull request 17): comments, quoted text and the header line are stripped before names are read. Run on this rule's files, the fix changed the tracing of three claims, none named by a planted mistake, and no proof checked on its own. Each of this rule's mistakes was also read against its named claim.",
+      "record": "mutation_check.py"
+    },
+    {
+      "id": 40,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, auditing the code, in a second request",
+      "challenge": "The runner takes a Date, a Map or a regular expression as readings, treating it as no readings at all.",
+      "outcome": "changed",
+      "done": "Right. The runner now refuses anything but a plain object for the agreement, the readings and the discretionary arrangement, and tests check it. The command-line check could also crash on import; it now catches that, as the other rules' runners do.",
+      "record": "run_model.mjs"
+    },
+    {
+      "id": 41,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, auditing the code, in a second request",
+      "challenge": "No law pins the rule's own figures for the payment: 34 bits, the rate divisor of 120,000,000 and the digit base of 4096. A model with bits set to 1 passes every law.",
+      "outcome": "changed",
+      "done": "Taken in part. Claims now pin 48 steps, 34 bits and the digit base of 64 × 64. The rate divisor, 120,000,000, and the interest divisor are too large for the checker to compare, so the page now says they are definitions, read rather than proved, and that the tests check every answer against a working in Python that has them written out.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 42,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, auditing the code, in a second request",
+      "challenge": "Worked examples are missing for Table 11's 2020 figure, cap 3 at £0, and partial disclosure (readings 8 and 9), and the test of the largest figures never reaches the hybrid at the largest commission.",
+      "outcome": "changed",
+      "done": "Right. Examples now cover all four, and the test of the largest figures includes hybrid cases at the largest commission under both interest readings.",
+      "record": "examples.json"
+    },
+    {
+      "id": 43,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, auditing the code, in a second request",
+      "challenge": "Stale names and notes: the rate divisor called the day count, a law named for four payments that has three, a planted mistake described as 11% that is 100%, and remarks about rounds of work.",
+      "outcome": "changed",
+      "done": "All fixed.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 44,
+      "date": "2026-12-09",
+      "from": "An outside review, 9 December 2026",
+      "using": "Google Gemini 4 Neon (google/gemini-4-neon), through OpenRouter, auditing the code, in a second request",
+      "challenge": "The answer works out the payments and the commission with interest even where it then discards them, as for an agreement outside both schemes.",
+      "outcome": "held",
+      "done": "True, and kept. The runner answers about 600 agreements a second, and the claims are stated over the stage that decides, with the figures as its arguments. Working them out only where needed would change the shape every claim is stated over, for speed that no use of the rule needs.",
+      "record": "MODEL.bend"
+    },
+    {
+      "id": 45,
+      "date": "2026-12-09",
+      "from": "A second reading, 9 December 2026",
+      "using": "Claude Opus, a second reader of the authors' own, reading the changes made after the outside review and running the code",
+      "challenge": "The page says a rebutted presumption of unfairness gives no unfair relationship, but no claim reads the answer's finding of unfairness: a model that reported an unfair relationship despite the rebuttal passed every proof.",
+      "outcome": "changed",
+      "done": "Right. Two claims are added and proved: the finding built from the facts reports no unfair relationship where the rebuttal is shown, and, on every path of the whole answer, the answer reports none. A planted mistake that keeps the loss rebutted but reports the relationship as unfair is refused and changes two worked examples.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 46,
+      "date": "2026-12-09",
+      "from": "A second reading, 9 December 2026",
+      "using": "Claude Opus, a second reader of the authors' own, reading the changes made after the outside review and running the code",
+      "challenge": "Nothing says what happens where a condition for rebuttal applies to some undisclosed arrangements and not others. The presumption then stands (5.3.15R), and the model still counts an arrangement whose failure a condition explains for the commission repayment remedy (5.4.3R) and for shutting out the loss rebuttal (5.3.22R(4)), which can change the answer.",
+      "outcome": "changed",
+      "done": "Right. The page sets it out as reading 13, and rule.json's description of unfairness_rebuttal_shown says the same: enter false, the relationship is unfair, and every undisclosed arrangement still counts. 5.4.3R speaks of an unfair relationship \"arising from\" the failures, and the reading says what the other view would change: a very high commission beside an explained tie, with no discretionary arrangement, would get the hybrid remedy in place of commission repayment.",
+      "record": "README.md"
+    },
+    {
+      "id": 47,
+      "date": "2026-12-09",
+      "from": "A second reading, 9 December 2026",
+      "using": "Claude Opus, a second reader of the authors' own, reading the changes made after the outside review and running the code",
+      "challenge": "The page says each figure is planted rounding the wrong way, but the compensatory interest and the monthly payment are not.",
+      "outcome": "changed",
+      "done": "Right. Two mistakes are planted: the interest rounded down in place of half up, and the monthly payment rounded down in place of half up. Each is refused and changes more than 30 worked examples.",
+      "record": "mistakes.py"
+    },
+    {
+      "id": 48,
+      "date": "2026-12-09",
+      "from": "A second reading, 9 December 2026",
+      "using": "Claude Opus, a second reader of the authors' own, reading the changes made after the outside review and running the code",
+      "challenge": "The claim that by_year gives no figure in a hybrid case outside 2017 to 2020 is stated for CONRED 5 only; for CONRED 6 only the missing multiplier is proved.",
+      "outcome": "changed",
+      "done": "Right. A claim now proves it for any scheme and year without a multiplier, and another for CONRED 6 in every year. The CONRED 5 claim is kept and proved from the general one.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 49,
+      "date": "2026-12-09",
+      "from": "A second reading, 9 December 2026",
+      "using": "Claude Opus, a second reader of the authors' own, reading the changes made after the outside review and running the code",
+      "challenge": "A comment at the top of MODEL.bend still says the order suspends the calculation rules.",
+      "outcome": "changed",
+      "done": "Right. It now says the order of 1 July 2026 suspends most of CONRED 5 and 6, with effect from 29 June 2026, and that the retained rules keep the definitions and scope and parts of 5.2.",
+      "record": "MODEL.bend"
+    },
+    {
+      "id": 50,
+      "date": "2026-12-09",
+      "from": "A second reading, 9 December 2026",
+      "using": "Claude Opus, a second reader of the authors' own, reading the changes made after the outside review and running the code",
+      "challenge": "The record says 55_and_26 can leave a case with no figure; it can only with by_year set.",
+      "outcome": "changed",
+      "done": "Right. The wording in the review record and in challenge 33 is corrected, with the reviewer's example, which was run: the facts of Johnson dated 29 July 2015, with by_year, give £2,404.32 under 39% and 10% and no figure under 55% and 26%.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 51,
+      "date": "2026-12-09",
+      "from": "A second reading, 9 December 2026",
+      "using": "Claude Opus, a second reader of the authors' own, reading the changes made after the outside review and running the code",
+      "challenge": "The claim that by_year with an APR at or below the 5th percentile gives nothing is a special case of an older claim, and is counted among the claims.",
+      "outcome": "changed",
+      "done": "Right. It is removed; nothing used it and no planted mistake named it.",
+      "record": "LAWS.bend"
+    }
+  ]
+}
