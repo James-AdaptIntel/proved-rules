@@ -22,9 +22,10 @@ downloads are, whether any input to the library or the tool server gets a wrong 
 what to tighten or delete.
 
 [`library-code/`](library-code/) holds `prompt.md` (what was asked) and `review.md` (the
-reply, as received). The reply quotes line numbers from the files as they stood when they
+reply, as received), and [`library-code/confirm/`](library-code/confirm/) holds the same for
+the confirming pass. The reply quotes line numbers from the files as they stood when they
 were sent, before the changes below, so they will not always match the files here. The
-review cost $0.33.
+review cost $0.33 and the confirming pass $0.27.
 
 Every finding was checked by reading the code or by running it before anything was changed.
 There were 21. Fourteen led to a change, three were taken in part, three were not taken, and
@@ -73,7 +74,10 @@ What was changed:
 - A test refuses any planted number of 3,000 or more, in every rule. The largest number
   written in any model, claim or proof is 5000, in one claim of the CHAPS rule; the next
   largest are years. The proofs as they stand were run 64 times under the same load and
-  checked every time.
+  checked every time. All of these runs were on one machine (macOS, Apple silicon). GitHub's
+  machine is Linux on x86-64, where the edge may sit elsewhere; there the proofs as they
+  stand have checked on each run so far. A test now refuses a number above 5000 in any
+  model, claim or proof, so that a larger one is a choice and not an accident.
 
 **Is each planted mistake refused at the claim it names?** bend stops at the first proof
 that fails and names it. For the 119 planted mistakes of the three payment rules we
@@ -186,5 +190,30 @@ paths such as `../` as rule or property names, numbers too large to be exact, th
 pinned actions and read-only permission, a pull request from a fork and the cache, a test
 run that collects no tests, and requests of both eras of the protocol in one session. What
 it said about the cache and about pytest it said from memory, and we did not test either.
+
+### The confirming pass
+
+The files after the changes above, with this record and the runs behind the account of the
+failed run, went back to the same reviewer. It was asked whether each change does what the
+record says, whether the account of the cause is supported, and what the changes may have
+broken. It traced 17 of the 21 changes and found them complete, agreed with the reason for
+not taking finding 11, and raised six points on the rest:
+
+1. **A step that is stopped for taking too long could leave what it started running,** and
+   wait on it. Right: tried here, a stopped step waited a further ten seconds on a process
+   it had started, which was still running afterwards. Each step now runs in a session of
+   its own and is stopped with everything it started. A test starts such a process and
+   checks that it is gone.
+2. **Two test files still turned an address into a path in a way that fails on Windows.**
+   Right. Changed, as finding 18 was.
+3. **The runs behind the account of the failed run were all on one kind of machine.** Right.
+   Said above, with the test on numbers in models, claims and proofs. The reviewer agreed
+   that the runs support the cause given, that no proof passed that should have failed, and
+   that a run that breaks now fails the check and cannot pass it.
+4. **A line in the recorded hashes that was not a hash, two spaces and a name was passed
+   over in silence.** Right. Such a line now fails the step.
+5. **The pinned list of packages would not install on Windows,** where pytest needs one
+   more. A note. The list is what GitHub's Linux machine installs; nothing changed.
+6. **Finding 11.** The reviewer agreed with the reason for not taking it.
 
 No review, by a person or a model, shows that a rule reads its source correctly.

@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import { list, run } from '../index.mjs';
 import { workedExamples } from '../lib/examples.mjs';
 
-const server = new URL('../mcp/server.mjs', import.meta.url).pathname;
+const server = fileURLToPath(new URL('../mcp/server.mjs', import.meta.url));
 const MODERN = '2026-07-28';
 const meta = (extra = {}) => ({
   'io.modelcontextprotocol/protocolVersion': MODERN,
@@ -27,7 +28,7 @@ function session(lines) {
 const byId = (replies, id) => replies.find(r => r.id === id);
 
 test('legacy flow: initialize, initialized, list, call, ping', async () => {
-  const [{ facts, name }] = await workedExamples(new URL('../rules/cdpa_duration/', import.meta.url).pathname).then(e => e);
+  const [{ facts, name }] = await workedExamples(fileURLToPath(new URL('../rules/cdpa_duration/', import.meta.url))).then(e => e);
   const { code, replies } = await session([
     { jsonrpc: '2.0', id: 0, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '0' } } },
     { jsonrpc: '2.0', method: 'notifications/initialized' },
@@ -67,7 +68,7 @@ test('legacy: tools work even if initialize was never sent', async () => {
 
 for (const rule of list()) {
   test(`${rule}: first worked example, legacy and modern, equals a direct call`, async () => {
-    const [{ facts }] = await workedExamples(new URL(`../rules/${rule}/`, import.meta.url).pathname);
+    const [{ facts }] = await workedExamples(fileURLToPath(new URL(`../rules/${rule}/`, import.meta.url)));
     const direct = await run(rule, facts);
     const { replies } = await session([
       { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: rule, arguments: facts } },
@@ -81,7 +82,7 @@ for (const rule of list()) {
 }
 
 test('modern flow: discover, list, call, each stateless and fully described', async () => {
-  const [{ facts }] = await workedExamples(new URL('../rules/cdpa_duration/', import.meta.url).pathname);
+  const [{ facts }] = await workedExamples(fileURLToPath(new URL('../rules/cdpa_duration/', import.meta.url)));
   const { replies } = await session([
     { jsonrpc: '2.0', id: 'd', method: 'server/discover', params: { _meta: meta() } },
     { jsonrpc: '2.0', id: 'l', method: 'tools/list', params: { _meta: meta() } },
@@ -109,7 +110,7 @@ test('modern flow: discover, list, call, each stateless and fully described', as
 });
 
 test('modern: tools/call works on a fresh process with no earlier request', async () => {
-  const [{ facts }] = await workedExamples(new URL('../rules/cdpa_duration/', import.meta.url).pathname);
+  const [{ facts }] = await workedExamples(fileURLToPath(new URL('../rules/cdpa_duration/', import.meta.url)));
   const { replies } = await session([{ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'cdpa_duration', arguments: facts, _meta: meta() } }]);
   assert.equal(replies[0].result.resultType, 'complete');
 });

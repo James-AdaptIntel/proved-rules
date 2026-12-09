@@ -13,8 +13,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -36,12 +38,33 @@ STEP_LIMIT = 900
 TOO_LONG = f"did not finish within {STEP_LIMIT // 60} minutes, so it was stopped"
 
 
-def finish(command: list[str], cwd: Path) -> subprocess.CompletedProcess[str] | None:
-    """Run a command to its end. None means it did not finish within STEP_LIMIT."""
+def stop(process: subprocess.Popen[str]) -> None:
+    # A step runs in a session of its own, so whatever it started is stopped with it and
+    # nothing is left holding its output open.
     try:
-        return subprocess.run(command, cwd=cwd, capture_output=True, text=True, check=False, timeout=STEP_LIMIT)
+        os.killpg(process.pid, signal.SIGKILL)
+    except (AttributeError, ProcessLookupError, PermissionError):
+        process.kill()
+    try:
+        process.communicate(timeout=10)
     except subprocess.TimeoutExpired:
+        pass
+
+
+def finish(command: list[str], cwd: Path) -> subprocess.CompletedProcess[str] | None:
+    """Run a command to its end. None means it did not finish within STEP_LIMIT, and it and
+    everything it started were stopped."""
+    process = subprocess.Popen(command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                               start_new_session=True)
+    try:
+        out, err = process.communicate(timeout=STEP_LIMIT)
+    except subprocess.TimeoutExpired:
+        stop(process)
         return None
+    except BaseException:  # interrupted from the keyboard: do not leave the step running
+        stop(process)
+        raise
+    return subprocess.CompletedProcess(command, process.returncode, out, err)
 
 
 def run(command: list[str], cwd: Path) -> tuple[bool, str]:
@@ -113,9 +136,12 @@ def module_is_current(rule: Path) -> tuple[bool, str]:
     module = f"{rule.name}.mjs"
     recorded = {}
     for line in (rule / f"{module}.sha256").read_text().splitlines():
+        if not line.strip():
+            continue
         digest, _, name = line.strip().partition("  ")
-        if name:
-            recorded[name] = digest
+        if not name or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            return False, f"{module}.sha256 has a line that is not a hash, two spaces and a name: {line.strip()!r}"
+        recorded[name] = digest
     for name in ("MODEL.bend", module):
         if name not in recorded:
             return False, f"{module}.sha256 has no line for {name}: run rules/{rule.name}/build.sh"

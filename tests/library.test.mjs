@@ -3,14 +3,14 @@ import { appendFileSync, cpSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { RuleInputError, describe, list, run, statusSentence } from '../index.mjs';
 import { workedExamples } from '../lib/examples.mjs';
 import { checkSchema, validate } from '../lib/schema.mjs';
 
 const root = new URL('../', import.meta.url);
-const folder = name => new URL(`rules/${name}/`, root).pathname;
+const folder = name => fileURLToPath(new URL(`rules/${name}/`, root));
 
 test('list returns the rules, sorted', () => {
   const names = list();

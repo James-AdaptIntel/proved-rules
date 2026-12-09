@@ -6,6 +6,7 @@ None of these needs bend or node: the steps that call them are replaced by small
 import hashlib
 import importlib.util
 import json
+import os
 import re
 import subprocess
 import sys
@@ -192,6 +193,25 @@ def test_module_is_current_refuses_a_file_outside_rules(lib):
     assert "not a file under rules/" in message
 
 
+def test_module_is_current_refuses_a_line_that_is_not_a_hash_and_a_name(lib):
+    # One space where shasum writes two: the line must not be passed over in silence.
+    make_neighbour(lib)
+    lib.right_record()
+    record = lib.rule / "made_up.mjs.sha256"
+    record.write_text(record.read_text() + f"{'0' * 64} ../other_rule/MODEL.bend\n")
+    ok, message = check.module_is_current(lib.rule)
+    assert not ok
+    assert "two spaces" in message
+
+
+def test_module_is_current_passes_over_a_blank_line(lib):
+    lib.right_record()
+    record = lib.rule / "made_up.mjs.sha256"
+    record.write_text(record.read_text() + "\n")
+    ok, message = check.module_is_current(lib.rule)
+    assert ok, message
+
+
 def test_module_is_current_fails_when_the_rebuild_differs(lib):
     lib.right_record()
     lib.rebuilt = b"a different module"
@@ -342,6 +362,33 @@ def test_run_stops_a_step_that_takes_too_long(monkeypatch, tmp_path):
     assert time.monotonic() - started < 15
 
 
+@pytest.mark.skipif(not hasattr(os, "killpg"), reason="needs process groups")
+def test_run_stops_what_a_slow_step_started(monkeypatch, tmp_path):
+    # The step starts a process of its own that keeps the step's output open and would
+    # outlive it. Both must be gone when the step is stopped.
+    note = tmp_path / "pid"
+    inner = "import time; time.sleep(60)"
+    outer = (
+        "import subprocess, sys, time, pathlib; "
+        f"child = subprocess.Popen([sys.executable, '-c', {inner!r}]); "
+        f"pathlib.Path({str(note)!r}).write_text(str(child.pid)); time.sleep(60)"
+    )
+    monkeypatch.setattr(check, "STEP_LIMIT", 2)
+    started = time.monotonic()
+    result = check.run([sys.executable, "-c", outer], tmp_path)
+    assert result == (False, check.TOO_LONG)
+    assert time.monotonic() - started < 9
+    pid = int(note.read_text())
+    for _ in range(50):
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            break
+        time.sleep(0.1)
+    else:
+        pytest.fail("the process the step started is still running")
+
+
 def test_run_reports_a_failing_command(tmp_path):
     ok, out = check.run([sys.executable, "-c", "import sys; print('bad'); sys.exit(3)"], tmp_path)
     assert ok is False
@@ -384,6 +431,16 @@ def test_no_planted_mistake_holds_a_large_number(rule):
         name, planted = mutant[0], mutant[2]
         numbers = [int(digits) for digits in re.findall(r"(\d+)n\b", planted)]
         assert all(number < 3000 for number in numbers), name
+
+
+@pytest.mark.parametrize("rule", RULE_NAMES)
+def test_no_model_claim_or_proof_holds_a_number_above_5000(rule):
+    # The same edge, from the other side: the largest number written in any rule is 5000 (one
+    # claim of the CHAPS rule), and the proofs check with it. A larger one should be a choice
+    # somebody makes knowing this, not something that slips in.
+    for path in sorted((ROOT / "rules" / rule).rglob("*.bend")):
+        numbers = [int(digits) for digits in re.findall(r"\b(\d+)n\b", path.read_text())]
+        assert all(number <= 5000 for number in numbers), path.name
 
 
 @pytest.mark.parametrize("rule", RULE_NAMES)
