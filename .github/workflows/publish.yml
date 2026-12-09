@@ -1,0 +1,81 @@
+name: Publish to npm
+
+# Pushing a tag such as v0.2.0 publishes that version to npm, and nothing else does. The
+# tag must sit on a commit of main, must match the version in package.json, and the full
+# check of every rule must pass first. npm takes the package from this workflow through
+# trusted publishing: there is no npm token anywhere in the repository, and npm records
+# which commit and which run built each version. RELEASING.md gives the steps.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # npm is told to accept packages only from this workflow in this environment.
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Trusted publishing needs Node 22.14 or later and npm 11.5.1 or later.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: The tag is on main and matches package.json
+        id: version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME but package.json says $version."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$GITHUB_REF_NAME is not on main. Only commits of main are published."
+            exit 1
+          fi
+          node -e "
+            const [a, b, c] = process.argv[1].split('.').map(Number);
+            if (a < 11 || (a === 11 && (b < 5 || (b === 5 && c < 1)))) {
+              console.error('::error::npm ' + process.argv[1] + ' is too old for trusted publishing (11.5.1 or later).');
+              process.exit(1);
+            }" "$(npm --version)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # A version already on npm cannot be published again. This happens once, for the
+      # first version, which is published by hand before trusted publishing can be set up.
+      - name: Is this version already on npm?
+        id: published
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if npm view "uk-proved-rules@$VERSION" version >/dev/null 2>&1; then
+            echo "::notice::uk-proved-rules $VERSION is already on npm. Nothing to publish."
+            echo "already=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "already=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Test the package
+        if: steps.published.outputs.already == 'false'
+        run: npm test
+
+      - name: Publish
+        if: steps.published.outputs.already == 'false'
+        run: npm publish

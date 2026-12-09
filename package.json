@@ -2,9 +2,22 @@
   "name": "uk-proved-rules",
   "version": "0.1.0",
   "description": "UK rules written as small programs with machine-checked proofs, callable from code or from an AI assistant over the Model Context Protocol.",
+  "keywords": [
+    "uk",
+    "law",
+    "rules",
+    "rules-as-code",
+    "formal-verification",
+    "proofs",
+    "mcp",
+    "model-context-protocol"
+  ],
   "type": "module",
-  "private": true,
   "license": "MIT",
+  "homepage": "https://www.adaptiveintelligence.tech/the-rules",
+  "bugs": {
+    "url": "https://github.com/James-AdaptIntel/uk-proved-rules/issues"
+  },
   "exports": {
     ".": {
       "browser": "./browser.mjs",
@@ -35,5 +48,8 @@
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

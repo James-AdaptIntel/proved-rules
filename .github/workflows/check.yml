@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The publishing workflow runs this same check before anything goes to npm.
+  workflow_call:
 
 permissions:
   contents: read
