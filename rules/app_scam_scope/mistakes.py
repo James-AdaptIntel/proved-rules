@@ -9,6 +9,12 @@ which says what "caught" means.
 MUTANTS: list[tuple[str, str, str, str]] = [
     # The payer
     (
+        "a payer who is not a service user let in as a Consumer",
+        "Bool.and(service_user, Bool.or(individual,",
+        "Bool.and(True{}, Bool.or(individual,",
+        "a_payer_who_is_not_a_service_user_is_not_a_consumer",
+    ),
+    (
         "an individual not counted as a Consumer",
         "Bool.or(individual, Bool.or(Bool.and(enterprise,",
         "Bool.or(False{}, Bool.or(Bool.and(enterprise,",
@@ -27,24 +33,42 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "fewer_than_ten_with_turnover_within_2_million_is_a_consumer",
     ),
     (
-        "exactly two million euros taken as over the limit",
-        "Bool.and(Nat.is_eq(whole, 2n), Nat.is_eq(left_over, 0n))",
-        "Bool.and(Nat.is_eq(whole, 3n), Nat.is_eq(left_over, 0n))",
+        "does not exceed two million euros read as under two million",
+        "Bool.or(Nat.is_lt(whole, 2n), Bool.and(Nat.is_eq(whole, 2n), Nat.is_eq(left_over, 0n)))",
+        "Nat.is_lt(whole, 2n)",
         "exactly_2_million_does_not_exceed_2_million",
     ),
     (
-        "a cent over two million euros let in",
-        "Nat.is_eq(left_over, 0n)",
-        "Nat.is_lt(left_over, 2n)",
+        "the cents over two million euros not looked at",
+        "Bool.and(Nat.is_eq(whole, 2n), Nat.is_eq(left_over, 0n))",
+        "Bool.and(Nat.is_eq(whole, 2n), True{})",
         "a_cent_over_2_million_exceeds_2_million",
     ),
     (
-        "a charity with exactly one million pounds let in",
-        "Nat.is_eq(whole, 0n)",
-        "Nat.is_lt(whole, 2n)",
+        "less than one million pounds read as one million or less",
+        "      Nat.is_eq(whole, 0n)",
+        "      Bool.or(Nat.is_eq(whole, 0n), Bool.and(Nat.is_eq(whole, 1n), Nat.is_eq(left_over, 0n)))",
         "a_million_or_more_is_not_less_than_1_million",
     ),
+    (
+        "an enterprise and a charity that each fail let in together",
+        "Payer{service_user, individual, enterprise, persons, turnover, balance_sheet, charity, income}:\n      Bool.and(service_user, Bool.or(individual, Bool.or(Bool.and(enterprise, microenterprise(persons, turnover, balance_sheet)), Bool.and(charity, under_1_million(income)))))",
+        "Payer{service_user, individual, +enterprise, persons, turnover, balance_sheet, +charity, income}:\n      Bool.and(service_user, Bool.or(individual, Bool.or(Bool.and(enterprise, microenterprise(persons, turnover, balance_sheet)), Bool.or(Bool.and(enterprise, charity), Bool.and(charity, under_1_million(income))))))",
+        "an_enterprise_of_ten_or_more_and_a_charity_of_1_million_or_more_is_not_a_consumer",
+    ),
     # The start
+    (
+        "a day in an earlier year not before the start",
+        "Bool.or(Nat.is_lt(year, 2024n), Bool.and(",
+        "Bool.or(False{}, Bool.and(",
+        "a_day_in_an_earlier_year_is_before_the_start",
+    ),
+    (
+        "October counted from nought, as month 9",
+        "Bool.or(Nat.is_lt(month, 10n), Bool.and(Nat.is_eq(month, 10n),",
+        "Bool.or(Nat.is_lt(month, 9n), Bool.and(Nat.is_eq(month, 9n),",
+        "a_day_in_2024_before_october_is_before_the_start",
+    ),
     (
         "7 October 2024 taken as before the start",
         "Nat.is_lt(day, 7n)",
@@ -57,6 +81,42 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "    case CreditUnion{}:\n      True{}",
         "    case CreditUnion{}:\n      False{}",
         "a_credit_union_is_excluded",
+    ),
+    (
+        "a municipal bank not excluded",
+        "    case MunicipalBank{}:\n      True{}",
+        "    case MunicipalBank{}:\n      False{}",
+        "a_municipal_bank_is_excluded",
+    ),
+    (
+        "a national savings bank not excluded",
+        "    case NationalSavingsBank{}:\n      True{}",
+        "    case NationalSavingsBank{}:\n      False{}",
+        "a_national_savings_bank_is_excluded",
+    ),
+    (
+        "a payment that was not an APP scam let in",
+        "Bool.not(authorised), Bool.not(scam), Bool.not(holder)",
+        "Bool.not(authorised), False{}, Bool.not(holder)",
+        "a_payment_that_was_not_an_app_scam_is_not_in_scope",
+    ),
+    (
+        "an account paid from outside the UK taken for one held in it",
+        "Bool.not(holder), Bool.not(s_uk), excluded(s_provider)",
+        "Bool.not(holder), False{}, excluded(s_provider)",
+        "a_payment_from_an_account_not_held_in_the_uk_is_not_in_scope",
+    ),
+    (
+        "an account paid into that is not provided to a service user let in",
+        "Bool.not(r_uk), Bool.not(r_user), excluded(r_provider)",
+        "Bool.not(r_uk), False{}, excluded(r_provider)",
+        "a_payment_into_an_account_not_provided_to_a_service_user_is_not_in_scope",
+    ),
+    (
+        "two tests of the answer put in each other's places",
+        "Bool.not(s_uk), excluded(s_provider), controlled",
+        "excluded(s_provider), Bool.not(s_uk), controlled",
+        "the_test_sending_account_not_held_in_the_uk_is_its_fact",
     ),
     (
         "a sending account the payer does not hold let in",
@@ -76,6 +136,12 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "controlled, False{}, Bool.not(r_user)",
         "a_payment_into_an_account_not_held_in_the_uk_is_not_in_scope",
     ),
+    (
+        "only the account paid from checked for an excluded firm",
+        "Bool.not(r_user), excluded(r_provider)}",
+        "Bool.not(r_user), False{}}",
+        "a_payment_into_an_account_of_an_excluded_firm_is_not_in_scope",
+    ),
     # The codes
     (
         "a payment into an account held outside the UK given no code",
@@ -85,9 +151,21 @@ MUTANTS: list[tuple[str, str, str, str]] = [
     ),
     (
         "a payer who is not a Consumer given code vii, not vi",
-        "False{}, not_consumer, Bool.or(not_authorised, Bool.or(not_scam, controlled))",
-        "False{}, False{}, Bool.or(not_consumer, Bool.or(not_authorised, Bool.or(not_scam, controlled)))",
+        "False{}, not_consumer, Bool.or(not_authorised, Bool.or(not_scam, Bool.or(not_holder, Bool.or(s_excluded, Bool.or(controlled, Bool.or(r_not_user, r_excluded))))))",
+        "False{}, False{}, Bool.or(not_consumer, Bool.or(not_authorised, Bool.or(not_scam, Bool.or(not_holder, Bool.or(s_excluded, Bool.or(controlled, Bool.or(r_not_user, r_excluded)))))))",
         "code_vi_is_given_exactly_for_a_payer_who_is_not_a_consumer",
+    ),
+    (
+        "a payment from an account the payer does not hold given no code",
+        "Bool.or(not_holder, Bool.or(s_excluded,",
+        "Bool.or(False{}, Bool.or(s_excluded,",
+        "code_vii_is_given_exactly_for_a_payment_that_is_not_an_app_scam",
+    ),
+    (
+        "a payment into an account of an excluded firm given no code",
+        "Bool.or(r_not_user, r_excluded)",
+        "Bool.or(r_not_user, False{})",
+        "code_vii_is_given_exactly_for_a_payment_that_is_not_an_app_scam",
     ),
     (
         "a private civil dispute given the code for an unlawful purpose",
@@ -107,6 +185,24 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "caution, False{}, Bool.or(party, dishonest)",
         "code_ix_is_given_exactly_for_a_late_report",
     ),
+    (
+        "claiming dishonestly given no code",
+        "caution, late, Bool.or(party, dishonest)",
+        "caution, late, party",
+        "code_x_is_given_exactly_for_party_to_the_fraud_or_claiming_dishonestly",
+    ),
+    (
+        "party to the fraud given no code",
+        "caution, late, Bool.or(party, dishonest)",
+        "caution, late, dishonest",
+        "code_x_is_given_exactly_for_party_to_the_fraud_or_claiming_dishonestly",
+    ),
+    (
+        "a code given by two payments cancelled out",
+        "case Codes{a1, a2, a3, a4, a5, a6, a7, a8, a9, a10}:\n      match b:\n        case Codes{b1, b2, b3, b4, b5, b6, b7, b8, b9, b10}:\n          Codes{Bool.or(a1, b1),",
+        "case Codes{+a1, a2, a3, a4, a5, a6, a7, a8, a9, a10}:\n      match b:\n        case Codes{+b1, b2, b3, b4, b5, b6, b7, b8, b9, b10}:\n          Codes{Bool.and(Bool.or(a1, b1), Bool.not(Bool.and(a1, b1))),",
+        "code_i_of_two_together_is_code_i_of_either",
+    ),
     # The claim
     (
         "a payment refused on a ground still reimbursable",
@@ -121,6 +217,24 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "a_claim_with_a_payment_in_scope_goes_on_to_be_assessed",
     ),
     (
+        "a payment outside scope reimbursable once the claim is assessed",
+        "Bool.and(assessed, Bool.and(in_scope(consumer, payment), Bool.not(any_ground(grounds_of(payment)))))",
+        "Bool.and(assessed, Bool.not(any_ground(grounds_of(payment))))",
+        "a_payment_outside_scope_is_never_reimbursable",
+    ),
+    (
+        "only the first payment of a claim looked at for being reimbursable",
+        "Bool.or(reimbursable(consumer, assessed, p), any_reimbursable(consumer, assessed, rest))",
+        "reimbursable(consumer, assessed, p)",
+        "an_assessed_claim_with_a_reimbursable_payment_at_any_place_includes_one",
+    ),
+    (
+        "only the first payment of a claim looked at for its codes",
+        "both(codes(consumer, p), every_code(consumer, rest))",
+        "codes(consumer, p)",
+        "each_payment_adds_its_own_codes_wherever_it_is_listed",
+    ),
+    (
         "a claim with a reimbursable payment rejected anyway",
         "            case True{}:\n              IncludesReimbursable{}",
         "            case True{}:\n              Rejected{}",
@@ -131,5 +245,11 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "    case InScope{}:\n      no_codes()",
         "    case InScope{}:\n      every",
         "a_claim_going_on_to_be_assessed_has_no_code",
+    ),
+    (
+        "a claim that includes a reimbursable payment given the refused payments' codes",
+        "    case IncludesReimbursable{}:\n      no_codes()",
+        "    case IncludesReimbursable{}:\n      every",
+        "a_claim_with_a_reimbursable_payment_has_no_code",
     ),
 ]

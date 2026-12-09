@@ -19,6 +19,7 @@ import hashlib
 import json
 import os
 import random
+import re
 import shutil
 import subprocess
 from datetime import date, timedelta
@@ -43,7 +44,7 @@ MOST_PAYMENTS = 1000
 # The two facts of a claim, as the wrapper names them.
 CLAIM_KEYS = ("payer", "payments")
 
-# The fourteen tests of scope, in the order the answer lists them.
+# The thirteen tests of scope, in the order the answer lists them.
 TESTS = (
     "payer_not_a_consumer",
     "made_before_7_october_2024",
@@ -53,7 +54,6 @@ TESTS = (
     "not_an_app_scam",
     "sending_account_not_held_by_the_payer",
     "sending_account_not_held_in_the_uk",
-    "sending_account_not_provided_to_a_service_user",
     "sending_account_provided_by_an_excluded_firm",
     "receiving_account_controlled_by_the_payer",
     "receiving_account_not_held_in_the_uk",
@@ -125,12 +125,15 @@ def test_module_matches_the_committed_bend_source() -> None:
 
 
 def _is_consumer(payer: dict[str, object]) -> bool:
-    """An individual, a microenterprise or a charity under the income limit: any one.
+    """A service user, and an individual, a microenterprise or a charity under the income
+    limit: any one of the three.
 
     A microenterprise employs fewer than ten persons and has either an annual turnover
     or an annual balance sheet total that does not exceed 2 million euros. A charity's
     annual income is less than 1 million pounds.
     """
+    if not payer["service_user"]:
+        return False
     if payer["individual"]:
         return True
     enterprise = payer.get("enterprise")
@@ -141,16 +144,6 @@ def _is_consumer(payer: dict[str, object]) -> bool:
         return True
     charity = payer.get("charity")
     return charity is not None and charity["annual_income_pence"] < ONE_MILLION_POUNDS_PENCE
-
-
-def _is_relevant(account: dict[str, object]) -> bool:
-    """Held in the UK, provided to a service user, and not provided by a credit union,
-    a municipal bank or a national savings bank."""
-    return bool(
-        account["held_in_the_uk"]
-        and account["provided_to_a_service_user"]
-        and account["provided_by"] not in EXCLUDED
-    )
 
 
 def _failed_tests(consumer: bool, payment: dict[str, object]) -> list[str]:
@@ -165,9 +158,6 @@ def _failed_tests(consumer: bool, payment: dict[str, object]) -> list[str]:
         "not_an_app_scam": not payment["app_scam"],
         "sending_account_not_held_by_the_payer": not sending["held_by_the_payer"],
         "sending_account_not_held_in_the_uk": not sending["held_in_the_uk"],
-        "sending_account_not_provided_to_a_service_user": not sending[
-            "provided_to_a_service_user"
-        ],
         "sending_account_provided_by_an_excluded_firm": sending["provided_by"]
         in EXCLUDED,
         "receiving_account_controlled_by_the_payer": receiving[
@@ -202,10 +192,17 @@ def _payment_codes(failed: list[str], grounds: list[str]) -> list[str]:
         given.add("v")
     if "payer_not_a_consumer" in failed:
         given.add("vi")
+    # Every other failure fails the definition of an APP scam, a transfer "from the
+    # consumer's relevant account to a relevant account not controlled by the consumer"
+    # that the consumer authorised.
     if {
-        "not_an_app_scam",
         "not_authorised_by_the_payer",
+        "not_an_app_scam",
+        "sending_account_not_held_by_the_payer",
+        "sending_account_provided_by_an_excluded_firm",
         "receiving_account_controlled_by_the_payer",
+        "receiving_account_not_provided_to_a_service_user",
+        "receiving_account_provided_by_an_excluded_firm",
     } & set(failed):
         given.add("vii")
     if "consumer_standard_of_caution" in grounds:
@@ -262,14 +259,19 @@ def _by_hand(claim: dict[str, object]) -> dict[str, object]:
 
 
 def _account(kind: str, **change: object) -> dict[str, object]:
-    """A relevant account: held in the UK, to a service user, by another firm."""
-    held = "held_by_the_payer" if kind == "sending" else "controlled_by_the_payer"
-    account: dict[str, object] = {
-        held: kind == "sending",
-        "held_in_the_uk": True,
-        "provided_to_a_service_user": True,
-        "provided_by": "another_firm",
-    }
+    """A relevant account: held in the UK, by another firm, and the account paid into
+    provided to a service user. (The account paid from is the payer's, so it is
+    provided to a service user exactly when the payer is one.)"""
+    account: dict[str, object] = (
+        {"held_by_the_payer": True, "held_in_the_uk": True}
+        if kind == "sending"
+        else {
+            "controlled_by_the_payer": False,
+            "held_in_the_uk": True,
+            "provided_to_a_service_user": True,
+        }
+    )
+    account["provided_by"] = "another_firm"
     account.update(change)
     return account
 
@@ -294,7 +296,7 @@ def _claim(
 ) -> dict[str, object]:
     """A claim by an individual of one payment in scope, unless told otherwise."""
     return {
-        "payer": {"individual": True, **payer},
+        "payer": {"service_user": True, "individual": True, **payer},
         "payments": [_payment()] if payments is None else payments,
     }
 
@@ -365,7 +367,10 @@ def _figure(rng: random.Random) -> int:
 
 
 def _random_payer(rng: random.Random) -> dict[str, object]:
-    payer: dict[str, object] = {"individual": rng.random() < 0.4}
+    payer: dict[str, object] = {
+        "service_user": rng.random() < 0.9,
+        "individual": rng.random() < 0.4,
+    }
     if rng.random() < 0.5:
         payer["enterprise"] = {
             "persons_employed": rng.choice((0, 1, 8, 9, 10, 11, 250, _figure(rng))),
@@ -388,15 +393,16 @@ def _random_day(rng: random.Random) -> str:
 
 
 def _random_account(rng: random.Random, kind: str) -> dict[str, object]:
-    held = "held_by_the_payer" if kind == "sending" else "controlled_by_the_payer"
     # A fact that passes is the likelier one, so that many payments are in scope.
-    pass_value = kind == "sending"
-    return {
-        held: pass_value if rng.random() < 0.9 else not pass_value,
-        "held_in_the_uk": rng.random() < 0.9,
-        "provided_to_a_service_user": rng.random() < 0.9,
-        "provided_by": rng.choice(PROVIDERS) if rng.random() < 0.2 else "another_firm",
-    }
+    if kind == "sending":
+        account: dict[str, object] = {"held_by_the_payer": rng.random() < 0.9}
+    else:
+        account = {"controlled_by_the_payer": rng.random() >= 0.9}
+    account["held_in_the_uk"] = rng.random() < 0.9
+    if kind == "receiving":
+        account["provided_to_a_service_user"] = rng.random() < 0.9
+    account["provided_by"] = rng.choice(PROVIDERS) if rng.random() < 0.2 else "another_firm"
+    return account
 
 
 def _random_payment(rng: random.Random) -> dict[str, object]:
@@ -420,6 +426,7 @@ def _random_claim(rng: random.Random, grounds: bool | None = None) -> dict[str, 
     }
     if rng.random() < 0.3:
         # A claim that is mostly in scope, so that the grounds are exercised often.
+        claim["payer"]["service_user"] = True
         claim["payer"]["individual"] = True
         claim["payments"] = [
             {**_payment(_random_day(rng)), **{"made_on": _random_day(rng)}}
@@ -437,6 +444,33 @@ def _random_claim(rng: random.Random, grounds: bool | None = None) -> dict[str, 
                     name for name in GROUNDS if rng.random() < 0.25
                 ]
     return claim
+
+
+def _hits(claims: list[dict[str, object]], entries: list[dict[str, object]]) -> dict[str, int]:
+    """How often each name of a test, code, ground, provider and kind of payer turns up
+    in the claims and their answers: a payment (or a claim) is counted once for each."""
+    hits = {f"test {name}": 0 for name in TESTS}
+    hits.update({f"payment code {code}": 0 for code in CODES})
+    hits.update({f"claim code {code}": 0 for code in CODES})
+    hits.update({f"ground {name}": 0 for name in GROUNDS})
+    hits.update({f"sending {name}": 0 for name in PROVIDERS})
+    hits.update({f"receiving {name}": 0 for name in PROVIDERS})
+    hits.update({"service user": 0, "not a service user": 0})
+    for claim, entry in zip(claims, entries, strict=True):
+        answer = entry["answer"]
+        hits["service user" if claim["payer"]["service_user"] else "not a service user"] += 1
+        for code in answer["cdrs_reason_codes"]:
+            hits[f"claim code {code}"] += 1
+        for given, shown in zip(claim["payments"], answer["payments"], strict=True):
+            for name in shown["outside_scope_because"]:
+                hits[f"test {name}"] += 1
+            for code in shown["cdrs_reason_codes"]:
+                hits[f"payment code {code}"] += 1
+            for name in given.get("grounds_for_refusal", []):
+                hits[f"ground {name}"] += 1
+            hits[f"sending {given['sending_account']['provided_by']}"] += 1
+            hits[f"receiving {given['receiving_account']['provided_by']}"] += 1
+    return hits
 
 
 def test_answers_match_the_rule_written_again_on_random_claims() -> None:
@@ -457,6 +491,10 @@ def test_answers_match_the_rule_written_again_on_random_claims() -> None:
         seen[entry["answer"]["claim"]] += 1
     # The random claims reach every outcome, and plenty of each.
     assert all(count >= 100 for count in seen.values()), seen
+    # And they reach every test, code, ground, provider and kind of payer, so that none
+    # of them is left unexercised.
+    hits = _hits(claims, entries)
+    assert min(hits.values()) >= 20, {key: count for key, count in hits.items() if count < 20}
 
 
 def test_random_claims_without_grounds_are_answered_too() -> None:
@@ -562,6 +600,7 @@ def test_a_microenterprise_is_under_ten_persons_and_within_two_million_euros() -
 
     def enterprise(persons: int, turnover: int, balance: int) -> dict[str, object]:
         return {
+            "service_user": True,
             "individual": False,
             "enterprise": {
                 "persons_employed": persons,
@@ -584,15 +623,15 @@ def test_a_charity_is_under_one_million_pounds() -> None:
     wrapper takes are not."""
 
     def charity(pence: int) -> dict[str, object]:
-        return {"individual": False, "charity": {"annual_income_pence": pence}}
+        return {"service_user": True, "individual": False, "charity": {"annual_income_pence": pence}}
 
     assert _consumer(charity(0)) is True
     assert _consumer(charity(99_999_999)) is True
     assert _consumer(charity(100_000_000)) is False
     assert _consumer(charity(100_000_001)) is False
     assert _consumer(charity(LARGEST)) is False
-    assert _consumer({"individual": False}) is False
-    assert _consumer({"individual": True}) is True
+    assert _consumer({"service_user": True, "individual": False}) is False
+    assert _consumer({"service_user": True, "individual": True}) is True
 
 
 def test_any_one_of_the_three_makes_a_consumer() -> None:
@@ -603,9 +642,9 @@ def test_any_one_of_the_three_makes_a_consumer() -> None:
         "annual_turnover_euro_cents": 1,
         "annual_balance_sheet_euro_cents": 1,
     }
-    assert _consumer({"individual": False, "charity": big_charity, "enterprise": small})
+    assert _consumer({"service_user": True, "individual": False, "charity": big_charity, "enterprise": small})
     assert not _consumer(
-        {"individual": False, "charity": big_charity, "enterprise": {**small, "persons_employed": 10}}
+        {"service_user": True, "individual": False, "charity": big_charity, "enterprise": {**small, "persons_employed": 10}}
     )
 
 
@@ -646,31 +685,32 @@ def test_a_claim_with_one_reimbursable_payment_is_not_rejected() -> None:
 
 
 def test_each_failure_gives_the_code_the_readme_names() -> None:
-    """One payment failing one test at a time: the test it names and the code it gives,
-    and no code for the failures the standard names none for."""
+    """One payment failing one test at a time: the test it names and the code it gives.
+    Every failure gives a code."""
     cases = [
         ({"through_faster_payments": False}, "not_through_faster_payments", ["iii"]),
         ({"executed_in_the_uk": False}, "not_executed_in_the_uk", ["iv"]),
         ({"authorised_by_the_payer": False}, "not_authorised_by_the_payer", ["vii"]),
         ({"app_scam": False}, "not_an_app_scam", ["vii"]),
-        ({"sending_account": _account("sending", held_by_the_payer=False)}, "sending_account_not_held_by_the_payer", []),
+        ({"sending_account": _account("sending", held_by_the_payer=False)}, "sending_account_not_held_by_the_payer", ["vii"]),
         ({"sending_account": _account("sending", held_in_the_uk=False)}, "sending_account_not_held_in_the_uk", ["iv"]),
-        ({"sending_account": _account("sending", provided_to_a_service_user=False)}, "sending_account_not_provided_to_a_service_user", []),
-        ({"sending_account": _account("sending", provided_by="credit_union")}, "sending_account_provided_by_an_excluded_firm", []),
+        ({"sending_account": _account("sending", provided_by="credit_union")}, "sending_account_provided_by_an_excluded_firm", ["vii"]),
         ({"receiving_account": _account("receiving", controlled_by_the_payer=True)}, "receiving_account_controlled_by_the_payer", ["vii"]),
         ({"receiving_account": _account("receiving", held_in_the_uk=False)}, "receiving_account_not_held_in_the_uk", ["iv"]),
-        ({"receiving_account": _account("receiving", provided_to_a_service_user=False)}, "receiving_account_not_provided_to_a_service_user", []),
-        ({"receiving_account": _account("receiving", provided_by="municipal_bank")}, "receiving_account_provided_by_an_excluded_firm", []),
+        ({"receiving_account": _account("receiving", provided_to_a_service_user=False)}, "receiving_account_not_provided_to_a_service_user", ["vii"]),
+        ({"receiving_account": _account("receiving", provided_by="municipal_bank")}, "receiving_account_provided_by_an_excluded_firm", ["vii"]),
     ]
     for change, test, codes in cases:
         answer = _answer(_claim([_payment(**change)]))
         assert answer["payments"][0]["outside_scope_because"] == [test], test
         assert answer["payments"][0]["cdrs_reason_codes"] == codes, test
         assert answer["cdrs_reason_codes"] == codes, test
-    # Not a Consumer is code vi.
-    answer = _answer({"payer": {"individual": False}, "payments": [_payment()]})
-    assert answer["payments"][0]["outside_scope_because"] == ["payer_not_a_consumer"]
-    assert answer["cdrs_reason_codes"] == ["vi"]
+    # Not a Consumer is code vi, whether for being none of the three or for not being a
+    # service user.
+    for payer in ({"service_user": True, "individual": False}, {"service_user": False, "individual": True}):
+        answer = _answer({"payer": payer, "payments": [_payment()]})
+        assert answer["payments"][0]["outside_scope_because"] == ["payer_not_a_consumer"]
+        assert answer["cdrs_reason_codes"] == ["vi"]
     # Each ground, one at a time.
     for ground, code in (
         ("consumer_standard_of_caution", "viii"),
@@ -692,9 +732,9 @@ def test_each_failure_gives_the_code_the_readme_names() -> None:
 _START_CHECK = """
 import { readFileSync } from 'node:fs';
 import { run } from %(path)s;
-const days = JSON.parse(readFileSync(0, 'utf8'));
-const claim = day => ({
-  reported_on: day,
+const pairs = JSON.parse(readFileSync(0, 'utf8'));
+const claim = ([day, reported]) => ({
+  reported_on: reported,
   payments: [{
     made_on: day, amount_pence: 10000, receiving_firm: 'Firm A',
     gross_negligence_shown: false, victim_party_to_fraud: false, claiming_dishonestly: false,
@@ -704,27 +744,42 @@ const claim = day => ({
   }],
   excess_chosen_pence: 0, maximum_reimbursement_pence: 8500000, maximum_excess_pence: 10000,
 });
-process.stdout.write(JSON.stringify(days.map(day =>
-  run(claim(day)).payments[0].grounds_for_refusal.includes('before_7_october_2024'))));
+// A pair the other rule refuses is answered with null, and left out of the comparison.
+const before = pair => {
+  try {
+    return run(claim(pair)).payments[0].grounds_for_refusal.includes('before_7_october_2024');
+  } catch (e) {
+    if (e instanceof RangeError) return null;
+    throw e;
+  }
+};
+process.stdout.write(JSON.stringify(pairs.map(before)));
 """
 
 
 def test_the_start_date_agrees_with_app_scam_reimbursement() -> None:
-    """For 600 random days, this rule says a payment is made before 7 October 2024
-    exactly when app_scam_reimbursement gives it the ground before_7_october_2024, for
-    a one-payment claim reported the same day."""
-    rng = random.Random(2031)
-    days = [_random_day(rng) for _ in range(600)]
-    days += ["2024-10-05", "2024-10-06", "2024-10-07", "2024-10-08", "2000-01-01", "2199-12-31"]
+    """For every calendar day from 1 December 2023 to 31 July 2025 (609 days), and for
+    1 January 2000, 31 December 2199 and 1 January 0001, this rule says a payment is made
+    before 7 October 2024 exactly when app_scam_reimbursement gives it the ground
+    before_7_october_2024. Each is a one-payment claim reported ten days after the
+    payment, so that a rule that tested the day of the report and not the day of the
+    payment would be caught. A day the other rule refuses is left out, and the test says
+    that none is."""
+    first = date(2023, 12, 1)
+    sweep = [first + timedelta(days=n) for n in range((date(2025, 7, 31) - first).days + 1)]
+    days = sweep + [date(2000, 1, 1), date(2199, 12, 31), date(1, 1, 1)]
+    pairs = [[day.isoformat(), (day + timedelta(days=10)).isoformat()] for day in days]
     path = json.dumps((REIMBURSEMENT_DIR / "run_model.mjs").as_uri())
     theirs = json.loads(
-        _node(["--input-type=module", "-e", _START_CHECK % {"path": path}], json.dumps(days))
+        _node(["--input-type=module", "-e", _START_CHECK % {"path": path}], json.dumps(pairs))
     )
-    ours = _answers([_claim([_payment(day)]) for day in days])
+    assert len(sweep) == 609
+    assert None not in theirs
+    ours = _answers([_claim([_payment(day.isoformat())]) for day in days])
     assert any(theirs) and not all(theirs)
     for day, before, entry in zip(days, theirs, ours, strict=True):
         shown = "made_before_7_october_2024" in entry["answer"]["payments"][0]["outside_scope_because"]
-        assert shown == before == (date.fromisoformat(day) < START), day
+        assert shown == before == (day < START), day
 
 
 # ---------------------------------------------------------------------------
@@ -749,35 +804,42 @@ def _with(claim: dict[str, object], path: list[object], value: object) -> dict[s
 MISSING = object()
 
 
-def _spoilt() -> list[tuple[str, dict[str, object], str]]:
+def _spoilt() -> list[tuple[str, object, str]]:
     """The claims the wrapper must refuse, each with a name and what its message says."""
     good = _claim([_payment(), _payment("2025-03-01")])
-    cases: list[tuple[str, dict[str, object], str]] = []
+    cases: list[tuple[str, object, str]] = []
 
-    def add(name: str, claim: dict[str, object], says: str) -> None:
+    def add(name: str, claim: object, says: str) -> None:
         cases.append((name, claim, says))
 
-    for day in ("2025-02-30", "2025-13-01", "25-01-01", "2025-1-5", 20250105, "2025-01-05T00:00:00Z", "2023-02-29", "2100-02-29", None, ""):
-        add(f"date {day!r}", _with(good, ["payments", 1, "made_on"], day), "made_on")
+    for day in ("2025-02-30", "2025-13-01", "25-01-01", "2025-1-5", 20250105, "2025-01-05T00:00:00Z", "2023-02-29", "2100-02-29", None, "", "0000-01-01"):
+        add(f"date {day!r}", _with(good, ["payments", 1, "made_on"], day), "year 0000" if day == "0000-01-01" else "made_on")
     for number in (-1, 1.5, "5", True, None, LARGEST + 1, 1e300):
-        add(f"persons {number!r}", {**good, "payer": {"individual": False, "enterprise": {"persons_employed": number, "annual_turnover_euro_cents": 1, "annual_balance_sheet_euro_cents": 1}}}, "persons_employed")
-        add(f"turnover {number!r}", {**good, "payer": {"individual": False, "enterprise": {"persons_employed": 1, "annual_turnover_euro_cents": number, "annual_balance_sheet_euro_cents": 1}}}, "annual_turnover_euro_cents")
-        add(f"balance sheet {number!r}", {**good, "payer": {"individual": False, "enterprise": {"persons_employed": 1, "annual_turnover_euro_cents": 1, "annual_balance_sheet_euro_cents": number}}}, "annual_balance_sheet_euro_cents")
-        add(f"income {number!r}", {**good, "payer": {"individual": False, "charity": {"annual_income_pence": number}}}, "annual_income_pence")
+        add(f"persons {number!r}", {**good, "payer": {"service_user": True, "individual": False, "enterprise": {"persons_employed": number, "annual_turnover_euro_cents": 1, "annual_balance_sheet_euro_cents": 1}}}, "persons_employed")
+        add(f"turnover {number!r}", {**good, "payer": {"service_user": True, "individual": False, "enterprise": {"persons_employed": 1, "annual_turnover_euro_cents": number, "annual_balance_sheet_euro_cents": 1}}}, "annual_turnover_euro_cents")
+        add(f"balance sheet {number!r}", {**good, "payer": {"service_user": True, "individual": False, "enterprise": {"persons_employed": 1, "annual_turnover_euro_cents": 1, "annual_balance_sheet_euro_cents": number}}}, "annual_balance_sheet_euro_cents")
+        add(f"income {number!r}", {**good, "payer": {"service_user": True, "individual": False, "charity": {"annual_income_pence": number}}}, "annual_income_pence")
     for value in ("yes", 1, 0, None, "true"):
         add(f"individual {value!r}", _with(good, ["payer", "individual"], value), "individual")
         add(f"fps {value!r}", _with(good, ["payments", 0, "through_faster_payments"], value), "through_faster_payments")
         add(f"app_scam {value!r}", _with(good, ["payments", 0, "app_scam"], value), "app_scam")
         add(f"held {value!r}", _with(good, ["payments", 0, "sending_account", "held_by_the_payer"], value), "held_by_the_payer")
         add(f"controlled {value!r}", _with(good, ["payments", 0, "receiving_account", "controlled_by_the_payer"], value), "controlled_by_the_payer")
+    for value in ("yes", 1, 0, None, "true"):
+        add(f"service user {value!r}", _with(good, ["payer", "service_user"], value), "service_user")
+        add(f"executed in the UK {value!r}", _with(good, ["payments", 0, "executed_in_the_uk"], value), "executed_in_the_uk")
+        add(f"authorised {value!r}", _with(good, ["payments", 0, "authorised_by_the_payer"], value), "authorised_by_the_payer")
+        add(f"sending held in the UK {value!r}", _with(good, ["payments", 0, "sending_account", "held_in_the_uk"], value), "held_in_the_uk")
+        add(f"receiving held in the UK {value!r}", _with(good, ["payments", 0, "receiving_account", "held_in_the_uk"], value), "held_in_the_uk")
+        add(f"provided to a service user {value!r}", _with(good, ["payments", 0, "receiving_account", "provided_to_a_service_user"], value), "provided_to_a_service_user")
     for value in ("bank", "", None, 3, "Credit_Union"):
         add(f"provider {value!r}", _with(good, ["payments", 0, "sending_account", "provided_by"], value), "provided_by")
         add(f"receiving provider {value!r}", _with(good, ["payments", 0, "receiving_account", "provided_by"], value), "provided_by")
     # Unknown keys at each level.
     add("unknown key in the claim", {**good, "extra": 1}, "extra")
     add("unknown key in the payer", _with(good, ["payer", "extra"], 1), "extra")
-    add("unknown key in the enterprise", {**good, "payer": {"individual": False, "enterprise": {"persons_employed": 1, "annual_turnover_euro_cents": 1, "annual_balance_sheet_euro_cents": 1, "extra": 1}}}, "extra")
-    add("unknown key in the charity", {**good, "payer": {"individual": False, "charity": {"annual_income_pence": 1, "extra": 1}}}, "extra")
+    add("unknown key in the enterprise", {**good, "payer": {"service_user": True, "individual": False, "enterprise": {"persons_employed": 1, "annual_turnover_euro_cents": 1, "annual_balance_sheet_euro_cents": 1, "extra": 1}}}, "extra")
+    add("unknown key in the charity", {**good, "payer": {"service_user": True, "individual": False, "charity": {"annual_income_pence": 1, "extra": 1}}}, "extra")
     add("unknown key in a payment", _with(good, ["payments", 1, "extra"], 1), "extra")
     add("unknown key in the sending account", _with(good, ["payments", 0, "sending_account", "extra"], 1), "extra")
     add("unknown key in the receiving account", _with(good, ["payments", 0, "receiving_account", "extra"], 1), "extra")
@@ -785,38 +847,48 @@ def _spoilt() -> list[tuple[str, dict[str, object], str]]:
     add("no payer", {"payments": good["payments"]}, "payer")
     add("no payments", {"payer": good["payer"]}, "payments")
     add("no individual", _with(good, ["payer", "individual"], MISSING), "individual")
+    add("no service_user", _with(good, ["payer", "service_user"], MISSING), "service_user")
     for key in ("persons_employed", "annual_turnover_euro_cents", "annual_balance_sheet_euro_cents"):
         enterprise = {"persons_employed": 1, "annual_turnover_euro_cents": 1, "annual_balance_sheet_euro_cents": 1}
         del enterprise[key]
-        add(f"no {key}", {**good, "payer": {"individual": False, "enterprise": enterprise}}, key)
-    add("no annual_income_pence", {**good, "payer": {"individual": False, "charity": {}}}, "annual_income_pence")
+        add(f"no {key}", {**good, "payer": {"service_user": True, "individual": False, "enterprise": enterprise}}, key)
+    add("no annual_income_pence", {**good, "payer": {"service_user": True, "individual": False, "charity": {}}}, "annual_income_pence")
     for key in ("made_on", "through_faster_payments", "executed_in_the_uk", "authorised_by_the_payer", "app_scam", "sending_account", "receiving_account"):
         add(f"no {key}", _with(good, ["payments", 1, key], MISSING), key)
-    for key in ("held_by_the_payer", "held_in_the_uk", "provided_to_a_service_user", "provided_by"):
+    for key in ("held_by_the_payer", "held_in_the_uk", "provided_by"):
         add(f"no sending {key}", _with(good, ["payments", 0, "sending_account", key], MISSING), key)
     for key in ("controlled_by_the_payer", "held_in_the_uk", "provided_to_a_service_user", "provided_by"):
         add(f"no receiving {key}", _with(good, ["payments", 0, "receiving_account", key], MISSING), key)
     # Things that are not objects or lists.
     for value in (None, [], "x", 3):
+        add(f"claim {value!r}", value, "claim")
         add(f"payer {value!r}", {**good, "payer": value}, "payer")
         add(f"payments {value!r}" if value != [] else "empty payments", {**good, "payments": value}, "payments")
         add(f"a payment {value!r}", _with(good, ["payments", 0], value), "payment")
         add(f"sending account {value!r}", _with(good, ["payments", 0, "sending_account"], value), "account")
+        add(f"receiving account {value!r}", _with(good, ["payments", 0, "receiving_account"], value), "account")
     add("payments is an object", {**good, "payments": {"0": good["payments"][0]}}, "payments")
     add("more than 1000 payments", {**good, "payments": [_payment() for _ in range(MOST_PAYMENTS + 1)]}, "no more than 1000")
     add("enterprise is a number", _with(good, ["payer", "enterprise"], 3), "enterprise")
+    add("enterprise is null", _with(good, ["payer", "enterprise"], None), "enterprise")
+    add("charity is null", _with(good, ["payer", "charity"], None), "charity")
     add("charity is a list", _with(good, ["payer", "charity"], []), "charity")
     # Grounds.
-    add("unknown ground", _with(good, ["payments", 0, "grounds_for_refusal"], ["bad_luck"]), "bad_luck")
-    add("ground not a string", _with(good, ["payments", 0, "grounds_for_refusal"], [3]), "grounds_for_refusal")
-    add("grounds not a list", _with(good, ["payments", 0, "grounds_for_refusal"], "reported_late"), "must be a list")
-    add("grounds null", _with(good, ["payments", 0, "grounds_for_refusal"], None), "must be a list")
-    add("a ground twice", _with(good, ["payments", 0, "grounds_for_refusal"], ["reported_late", "reported_late"]), "twice")
-    add("before the start as a ground", _with(good, ["payments", 0, "grounds_for_refusal"], ["before_7_october_2024"]), "before_7_october_2024")
+    # The grounds are read once every payment given them is known to be in scope, so the
+    # spoilt grounds below go on a claim whose two payments both have grounds.
+    assessed = _claim([_payment(grounds_for_refusal=[]), _payment("2025-03-01", grounds_for_refusal=[])])
+    add("unknown ground", _with(assessed, ["payments", 0, "grounds_for_refusal"], ["bad_luck"]), "bad_luck")
+    add("ground not a string", _with(assessed, ["payments", 0, "grounds_for_refusal"], [3]), "grounds_for_refusal")
+    add("grounds not a list", _with(assessed, ["payments", 0, "grounds_for_refusal"], "reported_late"), "must be a list")
+    for value in ("reported_late", {}, 3):
+        add(f"grounds {value!r}", _with(assessed, ["payments", 1, "grounds_for_refusal"], value), "must be a list")
+    add("grounds null", _with(assessed, ["payments", 0, "grounds_for_refusal"], None), "must be a list")
+    add("a ground twice", _with(assessed, ["payments", 0, "grounds_for_refusal"], ["reported_late", "reported_late"]), "twice")
+    add("before the start as a ground", _with(assessed, ["payments", 0, "grounds_for_refusal"], ["before_7_october_2024"]), "before_7_october_2024")
     # Grounds on a payment not in scope.
     outside = _claim([_payment("2024-10-06", grounds_for_refusal=[])])
     add("grounds on a payment made before the start", outside, "not in scope")
-    add("grounds when the payer is not a Consumer", {"payer": {"individual": False}, "payments": [_payment(grounds_for_refusal=[])]}, "not in scope")
+    add("grounds when the payer is not a Consumer", {"payer": {"service_user": True, "individual": False}, "payments": [_payment(grounds_for_refusal=[])]}, "not in scope")
     mixed = _claim([_payment(grounds_for_refusal=[]), _payment("2024-10-06", grounds_for_refusal=["reported_late"])])
     add("grounds on one payment in scope and one outside", mixed, "payments[1]")
     # Grounds for some payments in scope but not all.
@@ -832,7 +904,8 @@ def test_the_wrapper_refuses_what_it_cannot_answer() -> None:
     named in the contract: bad dates, bad numbers, bad yes-or-no facts, unknown keys and
     missing keys at each level, an empty list or one over 1000 payments, grounds that
     are unknown, repeated, before_7_october_2024, or given for a payment not in scope,
-    and grounds given for some payments in scope and not others. Each refusal must say
+    grounds that are not a list, a claim, an account or a payer that is not an object,
+    a date in the year 0000, and grounds given for some payments in scope and not others. Each refusal must say
     what is wrong.
     """
     cases = _spoilt()
@@ -866,25 +939,64 @@ const payment = %(payment)s;
 const gapped = [payment, , payment];
 const list = [payment]; list[3] = payment;
 process.stdout.write(JSON.stringify([
-  outcome({payer: {individual: true}, payments: gapped}),
-  outcome({payer: {individual: true}, payments: list}),
-  outcome({payer: {individual: true}, payments: Array.from({length: 1001}, () => payment)}),
-  outcome({payer: {individual: true}, payments: Array.from({length: 1000}, () => payment)}).answer.claim,
+  outcome({payer: {service_user: true, individual: true}, payments: gapped}),
+  outcome({payer: {service_user: true, individual: true}, payments: list}),
+  outcome({payer: {service_user: true, individual: true}, payments: Array.from({length: 1001}, () => payment)}),
+  outcome({payer: {service_user: true, individual: true}, payments: Array.from({length: 1000}, () => payment)}).answer.claim,
+  outcome({payer: {service_user: true, individual: true}, payments: Object.assign([], {[100000000]: payment})}),
+  outcome({payer: {service_user: true, individual: true}, payments: [{...payment, grounds_for_refusal: Object.assign([], {[50000000]: 'reported_late'})}]}),
+  outcome({payer: {service_user: true, individual: true}, payments: [{...payment, grounds_for_refusal: [1n]}]}),
+  outcome({payer: {service_user: true, individual: true}, payments: [{...payment, grounds_for_refusal: [Symbol('late')]}]}),
+  outcome({payer: {service_user: true, individual: true}, payments: [{...payment, made_on: '2024-10-06', grounds_for_refusal: ['before_7_october_2024']}]}),
+  ...[NaN, Infinity, 1n].map(persons => outcome({payer: {service_user: true, individual: false, enterprise: {persons_employed: persons, annual_turnover_euro_cents: 1, annual_balance_sheet_euro_cents: 1}}, payments: [payment]})),
+  outcome({payer: Object.assign(Object.create({enterprise: {persons_employed: 1, annual_turnover_euro_cents: 1, annual_balance_sheet_euro_cents: 1}}), {service_user: true, individual: false}), payments: [payment]}),
+  outcome({payer: {service_user: true, individual: true}, payments: [Object.assign(Object.create({grounds_for_refusal: ['reported_late']}), payment)]}),
+  outcome({payer: Object.assign(Object.create({individual: true}), {service_user: true}), payments: [payment]}),
+  outcome({payer: {service_user: true, individual: true}, payments: [{...payment, grounds_for_refusal: ['reported_late', , 'unlawful_purpose']}]}),
+  outcome({payer: {service_user: true, individual: true}, payments: [Object.defineProperty({...payment}, 'grounds_for_refusal', {enumerable: true, get: (() => { let reads = 0; return () => (reads++ === 0 ? [] : ['reported_late']); })()})]}),
 ]));
 """
 
 
 def test_a_list_with_a_gap_is_refused() -> None:
     """A payments list with an empty slot in it is a RangeError, not skipped. A list of
-    exactly 1000 payments is answered and one of 1001 is refused."""
+    exactly 1000 payments is answered and one of 1001 is refused, and so is a list with a
+    hundred million slots, before it is copied. Grounds that are not strings are refused
+    as a RangeError in plain words, and grounds on a payment made before the start are
+    refused for that payment being out of scope, not for the ground. A persons_employed of
+    NaN, Infinity or a big integer is refused as a RangeError, not a crash. A payer or a
+    payment that would take enterprise, grounds_for_refusal or individual from its
+    prototype has none of its own: the first two are ignored and the third is refused. A
+    list of grounds with a gap is refused, and grounds that change each time they are
+    read are read once."""
     path = json.dumps((MODEL_DIR / "run_model.mjs").as_uri())
     code = _GAP % {"path": path, "payment": json.dumps(_payment())}
-    gapped, spaced, too_many, thousand = json.loads(_node(["--input-type=module", "-e", code], ""))
-    for entry in (gapped, spaced):
+    (gapped, spaced, too_many, thousand, huge, huge_grounds, big_int, symbol,
+     early, not_a_number, infinite, big_persons, inherited_enterprise, inherited_grounds,
+     inherited_individual, grounds_gap, changing_grounds) = json.loads(_node(["--input-type=module", "-e", code], ""))
+    for entry in (gapped, spaced, huge, huge_grounds, big_int, symbol, early, not_a_number,
+                  infinite, big_persons, inherited_individual, grounds_gap):
         assert set(entry) == {"refused"}
-        assert not entry["refused"].startswith("other")
+        assert not entry["refused"].startswith("other"), entry
     assert "no more than 1000" in too_many["refused"]
     assert thousand == "in_scope"
+    assert "no more than 1000" in huge["refused"]
+    assert "no more than 7 grounds" in huge_grounds["refused"]
+    for entry in (big_int, symbol):
+        assert "must be the name of a ground, written as a string" in entry["refused"]
+    assert "not in scope" in early["refused"]
+    assert "cannot have found" not in early["refused"]
+    for entry in (not_a_number, infinite, big_persons):
+        assert "persons_employed must be a whole number" in entry["refused"]
+    # Facts a payer or payment would take from its prototype are not its own: ignored.
+    assert inherited_enterprise["answer"]["payer_is_a_consumer"] is False
+    assert inherited_grounds["answer"]["claim"] == "in_scope"
+    assert "reimbursable" not in inherited_grounds["answer"]["payments"][0]
+    assert "individual must be given" in inherited_individual["refused"]
+    assert "must be the name of a ground, written as a string" in grounds_gap["refused"]
+    # Grounds that change each time they are read are read once, and the first reading is
+    # the one answered.
+    assert changing_grounds["answer"]["claim"] == "includes_reimbursable_payments"
 
 
 def test_the_listing_reads_the_examples() -> None:
@@ -895,3 +1007,36 @@ def test_the_listing_reads_the_examples() -> None:
     assert len(lines) == len(doc["cases"])
     for line, case in zip(lines, doc["cases"], strict=True):
         assert line.endswith("\t" + case["name"])
+
+
+def test_the_names_the_answer_prints_are_at_the_places_the_proofs_speak_of() -> None:
+    """The proofs say what each place of M.Tests holds (LAWS.bend reads each test by its
+    place, under the name the answer should print). The answer prints the field names
+    of M.Tests in MODEL.bend. They must be the same names in the same order, so that a
+    name put at the wrong place cannot pass with the proofs still checking."""
+    model = (MODEL_DIR / "MODEL.bend").read_text()
+    fields = re.search(r"Tests\{(payer_not_a_consumer: Bool[^}]*)\}", model).group(1)
+    in_model = [field.split(":")[0].strip() for field in fields.split(",")]
+    laws = (MODEL_DIR / "LAWS.bend").read_text()
+    by_place = re.findall(r"^def ([a-z_0-9]+)\(t: M\.Tests\) -> Bool:\n  match t:\n    case M\.Tests\{([^}]*)\}:\n      (t\d+)$", laws, re.M)
+    assert len(in_model) == 13 and len(by_place) == 13
+    for place, (name, bound, read) in enumerate(by_place, start=1):
+        assert read == f"t{place}", name
+        assert bound.replace(" ", "").split(",") == [f"t{n}" for n in range(1, 14)], name
+        assert in_model[place - 1] == name, (place, name, in_model[place - 1])
+    # And the laws that say what each place holds name every one.
+    for name in in_model:
+        assert f"law the_test_{name}_is_its_fact:" in laws, name
+
+
+def test_the_grounds_are_the_ones_app_scam_reimbursement_gives() -> None:
+    """The grounds taken are those app_scam_reimbursement's answer can hold, less
+    before_7_october_2024, which cannot arise for a payment in scope (reading 9)."""
+    rule = json.loads((REIMBURSEMENT_DIR / "rule.json").read_text())
+    given = rule["output"]["properties"]["payments"]["items"]["properties"]["grounds_for_refusal"]["items"]["enum"]
+    ours = json.loads((MODEL_DIR / "rule.json").read_text())
+    taken = ours["input"]["properties"]["payments"]["items"]["properties"]["grounds_for_refusal"]["items"]["enum"]
+    assert sorted(taken) == sorted(set(given) - {"before_7_october_2024"})
+    wrapper = (MODEL_DIR / "run_model.mjs").read_text()
+    grounds = re.search(r"const GROUNDS = \{([^}]*)\};", wrapper).group(1)
+    assert sorted(re.findall(r"^  ([a-z_]+):", grounds, re.M)) == sorted(taken)

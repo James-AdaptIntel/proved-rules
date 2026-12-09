@@ -33,6 +33,9 @@ def Laws.a_million_or_more_is_not_less_than_1_million(more, left_over):
 # The payer
 # ---------
 
+def Laws.a_payer_who_is_not_a_service_user_is_not_a_consumer(individual, enterprise, persons, turnover, balance_sheet, charity, income):
+  {==}
+
 def Laws.an_individual_is_a_consumer(enterprise, persons, turnover, balance_sheet, charity, income):
   {==}
 
@@ -84,6 +87,22 @@ def Laws.a_charity_under_1_million_is_a_consumer(individual, enterprise, persons
       N.Bool.or_true_r(Bool.and(enterprise, M.microenterprise(persons, turnover, balance_sheet)))
 
 def Laws.a_charity_of_1_million_or_more_is_not_a_consumer(persons, turnover, balance_sheet, more, left_over):
+  {==}
+
+def Laws.an_enterprise_of_ten_or_more_and_a_charity_of_1_million_or_more_is_not_a_consumer(more, turnover, balance_sheet, more_income, left_over):
+  match more:
+    case 0n:
+      {==}
+    case 1n+fewer:
+      {==}
+
+def Laws.an_enterprise_over_2_million_on_both_figures_and_a_charity_of_1_million_or_more_is_not_a_consumer(persons, turnover, balance_sheet, more_income, left_over, over, also_over):
+  %Equal.sym(Bool, M.not_over_2_million(turnover), False{}, over) :
+    {Bool.or(Bool.and(Nat.is_lt(persons, 10n), Bool.or(_, M.not_over_2_million(balance_sheet))), False{}) == False{} : Bool}
+  %Equal.sym(Bool, M.not_over_2_million(balance_sheet), False{}, also_over) :
+    {Bool.or(Bool.and(Nat.is_lt(persons, 10n), _), False{}) == False{} : Bool}
+  %Equal.sym(Bool, Bool.and(Nat.is_lt(persons, 10n), False{}), False{}, N.Bool.and_false_r(Nat.is_lt(persons, 10n))) :
+    {Bool.or(_, False{}) == False{} : Bool}
   {==}
 
 def Laws.a_payer_who_is_none_of_the_three_is_not_a_consumer(persons, turnover, balance_sheet, income):
@@ -151,7 +170,7 @@ def Laws.no_payment_of_a_payer_who_is_not_a_consumer_is_in_scope(payment):
   match payment:
     case M.Payment{made, fps, in_uk, authorised, scam, sending, receiving, grounds}:
       match sending:
-        case M.Sending{holder, s_uk, s_user, s_provider}:
+        case M.Sending{holder, s_uk, s_provider}:
           match receiving:
             case M.Receiving{controlled, r_uk, r_user, r_provider}:
               {==}
@@ -159,776 +178,398 @@ def Laws.no_payment_of_a_payer_who_is_not_a_consumer_is_in_scope(payment):
 # A payment that fails the test at one place, whatever the others, is not in scope. One
 # lemma for each place of M.Tests, in its order.
 
-law failed_at_2:
-  for t1: Bool
-  for t2: Bool
-  for t3: Bool
-  for t4: Bool
-  for t5: Bool
-  for t6: Bool
-  for t7: Bool
-  for t8: Bool
-  for t9: Bool
-  for t10: Bool
-  for t11: Bool
-  for t12: Bool
-  for t13: Bool
-  for t14: Bool
-  for h: {t2 == True{} : Bool}
-  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14})) == False{} : Bool}
+law or_l_not:
+  for +a: Bool
+  for +b: Bool
+  for h: {a == True{} : Bool}
+  {Bool.not(Bool.or(a, b)) == False{} : Bool}
 
-def failed_at_2(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, h):
-  match t1:
+def or_l_not(a, b, h):
+  %Equal.sym(Bool, a, True{}, h) :
+    {Bool.not(Bool.or(_, b)) == False{} : Bool}
+  {==}
+
+law or_r_not:
+  for +a: Bool
+  for +b: Bool
+  for h: {Bool.not(b) == False{} : Bool}
+  {Bool.not(Bool.or(a, b)) == False{} : Bool}
+
+def or_r_not(a, b, h):
+  match a:
     case True{}:
       {==}
     case False{}:
-      match t2:
-        case True{}:
-          {==}
-        case False{}:
-          Empty.absurd({Bool.not(M.any_failed(M.Tests{False{}, False{}, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14})) == False{} : Bool}, N.Bool.false_is_not_true(h))
+      h
+
+law not_of_true:
+  for +a: Bool
+  for h: {a == True{} : Bool}
+  {Bool.not(a) == False{} : Bool}
+
+def not_of_true(a, h):
+  %Equal.sym(Bool, a, True{}, h) :
+    {Bool.not(_) == False{} : Bool}
+  {==}
+
+law failed_at_2:
+  for +t1: Bool
+  for +t2: Bool
+  for +t3: Bool
+  for +t4: Bool
+  for +t5: Bool
+  for +t6: Bool
+  for +t7: Bool
+  for +t8: Bool
+  for +t9: Bool
+  for +t10: Bool
+  for +t11: Bool
+  for +t12: Bool
+  for +t13: Bool
+  for h: {t2 == True{} : Bool}
+  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13})) == False{} : Bool}
+
+def failed_at_2(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, h):
+  or_r_not(t1, Bool.or(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))))))), or_l_not(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))))))), h))
 
 law failed_at_3:
-  for t1: Bool
-  for t2: Bool
-  for t3: Bool
-  for t4: Bool
-  for t5: Bool
-  for t6: Bool
-  for t7: Bool
-  for t8: Bool
-  for t9: Bool
-  for t10: Bool
-  for t11: Bool
-  for t12: Bool
-  for t13: Bool
-  for t14: Bool
+  for +t1: Bool
+  for +t2: Bool
+  for +t3: Bool
+  for +t4: Bool
+  for +t5: Bool
+  for +t6: Bool
+  for +t7: Bool
+  for +t8: Bool
+  for +t9: Bool
+  for +t10: Bool
+  for +t11: Bool
+  for +t12: Bool
+  for +t13: Bool
   for h: {t3 == True{} : Bool}
-  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14})) == False{} : Bool}
+  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13})) == False{} : Bool}
 
-def failed_at_3(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, h):
-  match t1:
-    case True{}:
-      {==}
-    case False{}:
-      match t2:
-        case True{}:
-          {==}
-        case False{}:
-          match t3:
-            case True{}:
-              {==}
-            case False{}:
-              Empty.absurd({Bool.not(M.any_failed(M.Tests{False{}, False{}, False{}, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14})) == False{} : Bool}, N.Bool.false_is_not_true(h))
+def failed_at_3(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, h):
+  or_r_not(t1, Bool.or(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))))))), or_r_not(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))))))), or_l_not(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))))), h)))
 
 law failed_at_4:
-  for t1: Bool
-  for t2: Bool
-  for t3: Bool
-  for t4: Bool
-  for t5: Bool
-  for t6: Bool
-  for t7: Bool
-  for t8: Bool
-  for t9: Bool
-  for t10: Bool
-  for t11: Bool
-  for t12: Bool
-  for t13: Bool
-  for t14: Bool
+  for +t1: Bool
+  for +t2: Bool
+  for +t3: Bool
+  for +t4: Bool
+  for +t5: Bool
+  for +t6: Bool
+  for +t7: Bool
+  for +t8: Bool
+  for +t9: Bool
+  for +t10: Bool
+  for +t11: Bool
+  for +t12: Bool
+  for +t13: Bool
   for h: {t4 == True{} : Bool}
-  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14})) == False{} : Bool}
+  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13})) == False{} : Bool}
 
-def failed_at_4(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, h):
-  match t1:
-    case True{}:
-      {==}
-    case False{}:
-      match t2:
-        case True{}:
-          {==}
-        case False{}:
-          match t3:
-            case True{}:
-              {==}
-            case False{}:
-              match t4:
-                case True{}:
-                  {==}
-                case False{}:
-                  Empty.absurd({Bool.not(M.any_failed(M.Tests{False{}, False{}, False{}, False{}, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14})) == False{} : Bool}, N.Bool.false_is_not_true(h))
+def failed_at_4(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, h):
+  or_r_not(t1, Bool.or(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))))))), or_r_not(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))))))), or_r_not(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))))), or_l_not(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))))), h))))
 
 law failed_at_5:
-  for t1: Bool
-  for t2: Bool
-  for t3: Bool
-  for t4: Bool
-  for t5: Bool
-  for t6: Bool
-  for t7: Bool
-  for t8: Bool
-  for t9: Bool
-  for t10: Bool
-  for t11: Bool
-  for t12: Bool
-  for t13: Bool
-  for t14: Bool
+  for +t1: Bool
+  for +t2: Bool
+  for +t3: Bool
+  for +t4: Bool
+  for +t5: Bool
+  for +t6: Bool
+  for +t7: Bool
+  for +t8: Bool
+  for +t9: Bool
+  for +t10: Bool
+  for +t11: Bool
+  for +t12: Bool
+  for +t13: Bool
   for h: {t5 == True{} : Bool}
-  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14})) == False{} : Bool}
+  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13})) == False{} : Bool}
 
-def failed_at_5(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, h):
-  match t1:
-    case True{}:
-      {==}
-    case False{}:
-      match t2:
-        case True{}:
-          {==}
-        case False{}:
-          match t3:
-            case True{}:
-              {==}
-            case False{}:
-              match t4:
-                case True{}:
-                  {==}
-                case False{}:
-                  match t5:
-                    case True{}:
-                      {==}
-                    case False{}:
-                      Empty.absurd({Bool.not(M.any_failed(M.Tests{False{}, False{}, False{}, False{}, False{}, t6, t7, t8, t9, t10, t11, t12, t13, t14})) == False{} : Bool}, N.Bool.false_is_not_true(h))
+def failed_at_5(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, h):
+  or_r_not(t1, Bool.or(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))))))), or_r_not(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))))))), or_r_not(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))))), or_r_not(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))))), or_l_not(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))), h)))))
 
 law failed_at_6:
-  for t1: Bool
-  for t2: Bool
-  for t3: Bool
-  for t4: Bool
-  for t5: Bool
-  for t6: Bool
-  for t7: Bool
-  for t8: Bool
-  for t9: Bool
-  for t10: Bool
-  for t11: Bool
-  for t12: Bool
-  for t13: Bool
-  for t14: Bool
+  for +t1: Bool
+  for +t2: Bool
+  for +t3: Bool
+  for +t4: Bool
+  for +t5: Bool
+  for +t6: Bool
+  for +t7: Bool
+  for +t8: Bool
+  for +t9: Bool
+  for +t10: Bool
+  for +t11: Bool
+  for +t12: Bool
+  for +t13: Bool
   for h: {t6 == True{} : Bool}
-  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14})) == False{} : Bool}
+  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13})) == False{} : Bool}
 
-def failed_at_6(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, h):
-  match t1:
-    case True{}:
-      {==}
-    case False{}:
-      match t2:
-        case True{}:
-          {==}
-        case False{}:
-          match t3:
-            case True{}:
-              {==}
-            case False{}:
-              match t4:
-                case True{}:
-                  {==}
-                case False{}:
-                  match t5:
-                    case True{}:
-                      {==}
-                    case False{}:
-                      match t6:
-                        case True{}:
-                          {==}
-                        case False{}:
-                          Empty.absurd({Bool.not(M.any_failed(M.Tests{False{}, False{}, False{}, False{}, False{}, False{}, t7, t8, t9, t10, t11, t12, t13, t14})) == False{} : Bool}, N.Bool.false_is_not_true(h))
+def failed_at_6(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, h):
+  or_r_not(t1, Bool.or(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))))))), or_r_not(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))))))), or_r_not(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))))), or_r_not(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))))), or_r_not(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))), or_l_not(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))), h))))))
 
 law failed_at_7:
-  for t1: Bool
-  for t2: Bool
-  for t3: Bool
-  for t4: Bool
-  for t5: Bool
-  for t6: Bool
-  for t7: Bool
-  for t8: Bool
-  for t9: Bool
-  for t10: Bool
-  for t11: Bool
-  for t12: Bool
-  for t13: Bool
-  for t14: Bool
+  for +t1: Bool
+  for +t2: Bool
+  for +t3: Bool
+  for +t4: Bool
+  for +t5: Bool
+  for +t6: Bool
+  for +t7: Bool
+  for +t8: Bool
+  for +t9: Bool
+  for +t10: Bool
+  for +t11: Bool
+  for +t12: Bool
+  for +t13: Bool
   for h: {t7 == True{} : Bool}
-  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14})) == False{} : Bool}
+  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13})) == False{} : Bool}
 
-def failed_at_7(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, h):
-  match t1:
-    case True{}:
-      {==}
-    case False{}:
-      match t2:
-        case True{}:
-          {==}
-        case False{}:
-          match t3:
-            case True{}:
-              {==}
-            case False{}:
-              match t4:
-                case True{}:
-                  {==}
-                case False{}:
-                  match t5:
-                    case True{}:
-                      {==}
-                    case False{}:
-                      match t6:
-                        case True{}:
-                          {==}
-                        case False{}:
-                          match t7:
-                            case True{}:
-                              {==}
-                            case False{}:
-                              Empty.absurd({Bool.not(M.any_failed(M.Tests{False{}, False{}, False{}, False{}, False{}, False{}, False{}, t8, t9, t10, t11, t12, t13, t14})) == False{} : Bool}, N.Bool.false_is_not_true(h))
+def failed_at_7(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, h):
+  or_r_not(t1, Bool.or(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))))))), or_r_not(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))))))), or_r_not(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))))), or_r_not(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))))), or_r_not(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))), or_r_not(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))), or_l_not(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))), h)))))))
 
 law failed_at_8:
-  for t1: Bool
-  for t2: Bool
-  for t3: Bool
-  for t4: Bool
-  for t5: Bool
-  for t6: Bool
-  for t7: Bool
-  for t8: Bool
-  for t9: Bool
-  for t10: Bool
-  for t11: Bool
-  for t12: Bool
-  for t13: Bool
-  for t14: Bool
+  for +t1: Bool
+  for +t2: Bool
+  for +t3: Bool
+  for +t4: Bool
+  for +t5: Bool
+  for +t6: Bool
+  for +t7: Bool
+  for +t8: Bool
+  for +t9: Bool
+  for +t10: Bool
+  for +t11: Bool
+  for +t12: Bool
+  for +t13: Bool
   for h: {t8 == True{} : Bool}
-  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14})) == False{} : Bool}
+  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13})) == False{} : Bool}
 
-def failed_at_8(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, h):
-  match t1:
-    case True{}:
-      {==}
-    case False{}:
-      match t2:
-        case True{}:
-          {==}
-        case False{}:
-          match t3:
-            case True{}:
-              {==}
-            case False{}:
-              match t4:
-                case True{}:
-                  {==}
-                case False{}:
-                  match t5:
-                    case True{}:
-                      {==}
-                    case False{}:
-                      match t6:
-                        case True{}:
-                          {==}
-                        case False{}:
-                          match t7:
-                            case True{}:
-                              {==}
-                            case False{}:
-                              match t8:
-                                case True{}:
-                                  {==}
-                                case False{}:
-                                  Empty.absurd({Bool.not(M.any_failed(M.Tests{False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, t9, t10, t11, t12, t13, t14})) == False{} : Bool}, N.Bool.false_is_not_true(h))
+def failed_at_8(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, h):
+  or_r_not(t1, Bool.or(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))))))), or_r_not(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))))))), or_r_not(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))))), or_r_not(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))))), or_r_not(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))), or_r_not(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))), or_r_not(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))), or_l_not(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))), h))))))))
 
 law failed_at_9:
-  for t1: Bool
-  for t2: Bool
-  for t3: Bool
-  for t4: Bool
-  for t5: Bool
-  for t6: Bool
-  for t7: Bool
-  for t8: Bool
-  for t9: Bool
-  for t10: Bool
-  for t11: Bool
-  for t12: Bool
-  for t13: Bool
-  for t14: Bool
+  for +t1: Bool
+  for +t2: Bool
+  for +t3: Bool
+  for +t4: Bool
+  for +t5: Bool
+  for +t6: Bool
+  for +t7: Bool
+  for +t8: Bool
+  for +t9: Bool
+  for +t10: Bool
+  for +t11: Bool
+  for +t12: Bool
+  for +t13: Bool
   for h: {t9 == True{} : Bool}
-  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14})) == False{} : Bool}
+  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13})) == False{} : Bool}
 
-def failed_at_9(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, h):
-  match t1:
-    case True{}:
-      {==}
-    case False{}:
-      match t2:
-        case True{}:
-          {==}
-        case False{}:
-          match t3:
-            case True{}:
-              {==}
-            case False{}:
-              match t4:
-                case True{}:
-                  {==}
-                case False{}:
-                  match t5:
-                    case True{}:
-                      {==}
-                    case False{}:
-                      match t6:
-                        case True{}:
-                          {==}
-                        case False{}:
-                          match t7:
-                            case True{}:
-                              {==}
-                            case False{}:
-                              match t8:
-                                case True{}:
-                                  {==}
-                                case False{}:
-                                  match t9:
-                                    case True{}:
-                                      {==}
-                                    case False{}:
-                                      Empty.absurd({Bool.not(M.any_failed(M.Tests{False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, t10, t11, t12, t13, t14})) == False{} : Bool}, N.Bool.false_is_not_true(h))
+def failed_at_9(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, h):
+  or_r_not(t1, Bool.or(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))))))), or_r_not(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))))))), or_r_not(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))))), or_r_not(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))))), or_r_not(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))), or_r_not(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))), or_r_not(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))), or_r_not(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))), or_l_not(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))), h)))))))))
 
 law failed_at_10:
-  for t1: Bool
-  for t2: Bool
-  for t3: Bool
-  for t4: Bool
-  for t5: Bool
-  for t6: Bool
-  for t7: Bool
-  for t8: Bool
-  for t9: Bool
-  for t10: Bool
-  for t11: Bool
-  for t12: Bool
-  for t13: Bool
-  for t14: Bool
+  for +t1: Bool
+  for +t2: Bool
+  for +t3: Bool
+  for +t4: Bool
+  for +t5: Bool
+  for +t6: Bool
+  for +t7: Bool
+  for +t8: Bool
+  for +t9: Bool
+  for +t10: Bool
+  for +t11: Bool
+  for +t12: Bool
+  for +t13: Bool
   for h: {t10 == True{} : Bool}
-  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14})) == False{} : Bool}
+  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13})) == False{} : Bool}
 
-def failed_at_10(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, h):
-  match t1:
-    case True{}:
-      {==}
-    case False{}:
-      match t2:
-        case True{}:
-          {==}
-        case False{}:
-          match t3:
-            case True{}:
-              {==}
-            case False{}:
-              match t4:
-                case True{}:
-                  {==}
-                case False{}:
-                  match t5:
-                    case True{}:
-                      {==}
-                    case False{}:
-                      match t6:
-                        case True{}:
-                          {==}
-                        case False{}:
-                          match t7:
-                            case True{}:
-                              {==}
-                            case False{}:
-                              match t8:
-                                case True{}:
-                                  {==}
-                                case False{}:
-                                  match t9:
-                                    case True{}:
-                                      {==}
-                                    case False{}:
-                                      match t10:
-                                        case True{}:
-                                          {==}
-                                        case False{}:
-                                          Empty.absurd({Bool.not(M.any_failed(M.Tests{False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, t11, t12, t13, t14})) == False{} : Bool}, N.Bool.false_is_not_true(h))
+def failed_at_10(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, h):
+  or_r_not(t1, Bool.or(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))))))), or_r_not(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))))))), or_r_not(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))))), or_r_not(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))))), or_r_not(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))), or_r_not(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))), or_r_not(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))), or_r_not(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))), or_r_not(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))), or_l_not(t10, Bool.or(t11, Bool.or(t12, t13)), h))))))))))
 
 law failed_at_11:
-  for t1: Bool
-  for t2: Bool
-  for t3: Bool
-  for t4: Bool
-  for t5: Bool
-  for t6: Bool
-  for t7: Bool
-  for t8: Bool
-  for t9: Bool
-  for t10: Bool
-  for t11: Bool
-  for t12: Bool
-  for t13: Bool
-  for t14: Bool
+  for +t1: Bool
+  for +t2: Bool
+  for +t3: Bool
+  for +t4: Bool
+  for +t5: Bool
+  for +t6: Bool
+  for +t7: Bool
+  for +t8: Bool
+  for +t9: Bool
+  for +t10: Bool
+  for +t11: Bool
+  for +t12: Bool
+  for +t13: Bool
   for h: {t11 == True{} : Bool}
-  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14})) == False{} : Bool}
+  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13})) == False{} : Bool}
 
-def failed_at_11(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, h):
-  match t1:
-    case True{}:
-      {==}
-    case False{}:
-      match t2:
-        case True{}:
-          {==}
-        case False{}:
-          match t3:
-            case True{}:
-              {==}
-            case False{}:
-              match t4:
-                case True{}:
-                  {==}
-                case False{}:
-                  match t5:
-                    case True{}:
-                      {==}
-                    case False{}:
-                      match t6:
-                        case True{}:
-                          {==}
-                        case False{}:
-                          match t7:
-                            case True{}:
-                              {==}
-                            case False{}:
-                              match t8:
-                                case True{}:
-                                  {==}
-                                case False{}:
-                                  match t9:
-                                    case True{}:
-                                      {==}
-                                    case False{}:
-                                      match t10:
-                                        case True{}:
-                                          {==}
-                                        case False{}:
-                                          match t11:
-                                            case True{}:
-                                              {==}
-                                            case False{}:
-                                              Empty.absurd({Bool.not(M.any_failed(M.Tests{False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, t12, t13, t14})) == False{} : Bool}, N.Bool.false_is_not_true(h))
+def failed_at_11(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, h):
+  or_r_not(t1, Bool.or(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))))))), or_r_not(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))))))), or_r_not(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))))), or_r_not(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))))), or_r_not(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))), or_r_not(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))), or_r_not(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))), or_r_not(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))), or_r_not(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))), or_r_not(t10, Bool.or(t11, Bool.or(t12, t13)), or_l_not(t11, Bool.or(t12, t13), h)))))))))))
 
 law failed_at_12:
-  for t1: Bool
-  for t2: Bool
-  for t3: Bool
-  for t4: Bool
-  for t5: Bool
-  for t6: Bool
-  for t7: Bool
-  for t8: Bool
-  for t9: Bool
-  for t10: Bool
-  for t11: Bool
-  for t12: Bool
-  for t13: Bool
-  for t14: Bool
+  for +t1: Bool
+  for +t2: Bool
+  for +t3: Bool
+  for +t4: Bool
+  for +t5: Bool
+  for +t6: Bool
+  for +t7: Bool
+  for +t8: Bool
+  for +t9: Bool
+  for +t10: Bool
+  for +t11: Bool
+  for +t12: Bool
+  for +t13: Bool
   for h: {t12 == True{} : Bool}
-  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14})) == False{} : Bool}
+  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13})) == False{} : Bool}
 
-def failed_at_12(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, h):
-  match t1:
-    case True{}:
-      {==}
-    case False{}:
-      match t2:
-        case True{}:
-          {==}
-        case False{}:
-          match t3:
-            case True{}:
-              {==}
-            case False{}:
-              match t4:
-                case True{}:
-                  {==}
-                case False{}:
-                  match t5:
-                    case True{}:
-                      {==}
-                    case False{}:
-                      match t6:
-                        case True{}:
-                          {==}
-                        case False{}:
-                          match t7:
-                            case True{}:
-                              {==}
-                            case False{}:
-                              match t8:
-                                case True{}:
-                                  {==}
-                                case False{}:
-                                  match t9:
-                                    case True{}:
-                                      {==}
-                                    case False{}:
-                                      match t10:
-                                        case True{}:
-                                          {==}
-                                        case False{}:
-                                          match t11:
-                                            case True{}:
-                                              {==}
-                                            case False{}:
-                                              match t12:
-                                                case True{}:
-                                                  {==}
-                                                case False{}:
-                                                  Empty.absurd({Bool.not(M.any_failed(M.Tests{False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, t13, t14})) == False{} : Bool}, N.Bool.false_is_not_true(h))
+def failed_at_12(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, h):
+  or_r_not(t1, Bool.or(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))))))), or_r_not(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))))))), or_r_not(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))))), or_r_not(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))))), or_r_not(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))), or_r_not(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))), or_r_not(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))), or_r_not(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))), or_r_not(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))), or_r_not(t10, Bool.or(t11, Bool.or(t12, t13)), or_r_not(t11, Bool.or(t12, t13), or_l_not(t12, t13, h))))))))))))
 
 law failed_at_13:
-  for t1: Bool
-  for t2: Bool
-  for t3: Bool
-  for t4: Bool
-  for t5: Bool
-  for t6: Bool
-  for t7: Bool
-  for t8: Bool
-  for t9: Bool
-  for t10: Bool
-  for t11: Bool
-  for t12: Bool
-  for t13: Bool
-  for t14: Bool
+  for +t1: Bool
+  for +t2: Bool
+  for +t3: Bool
+  for +t4: Bool
+  for +t5: Bool
+  for +t6: Bool
+  for +t7: Bool
+  for +t8: Bool
+  for +t9: Bool
+  for +t10: Bool
+  for +t11: Bool
+  for +t12: Bool
+  for +t13: Bool
   for h: {t13 == True{} : Bool}
-  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14})) == False{} : Bool}
+  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13})) == False{} : Bool}
 
-def failed_at_13(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, h):
-  match t1:
-    case True{}:
-      {==}
-    case False{}:
-      match t2:
-        case True{}:
-          {==}
-        case False{}:
-          match t3:
-            case True{}:
-              {==}
-            case False{}:
-              match t4:
-                case True{}:
-                  {==}
-                case False{}:
-                  match t5:
-                    case True{}:
-                      {==}
-                    case False{}:
-                      match t6:
-                        case True{}:
-                          {==}
-                        case False{}:
-                          match t7:
-                            case True{}:
-                              {==}
-                            case False{}:
-                              match t8:
-                                case True{}:
-                                  {==}
-                                case False{}:
-                                  match t9:
-                                    case True{}:
-                                      {==}
-                                    case False{}:
-                                      match t10:
-                                        case True{}:
-                                          {==}
-                                        case False{}:
-                                          match t11:
-                                            case True{}:
-                                              {==}
-                                            case False{}:
-                                              match t12:
-                                                case True{}:
-                                                  {==}
-                                                case False{}:
-                                                  match t13:
-                                                    case True{}:
-                                                      {==}
-                                                    case False{}:
-                                                      Empty.absurd({Bool.not(M.any_failed(M.Tests{False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, t14})) == False{} : Bool}, N.Bool.false_is_not_true(h))
-
-law failed_at_14:
-  for t1: Bool
-  for t2: Bool
-  for t3: Bool
-  for t4: Bool
-  for t5: Bool
-  for t6: Bool
-  for t7: Bool
-  for t8: Bool
-  for t9: Bool
-  for t10: Bool
-  for t11: Bool
-  for t12: Bool
-  for t13: Bool
-  for t14: Bool
-  for h: {t14 == True{} : Bool}
-  {Bool.not(M.any_failed(M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14})) == False{} : Bool}
-
-def failed_at_14(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, h):
-  match t1:
-    case True{}:
-      {==}
-    case False{}:
-      match t2:
-        case True{}:
-          {==}
-        case False{}:
-          match t3:
-            case True{}:
-              {==}
-            case False{}:
-              match t4:
-                case True{}:
-                  {==}
-                case False{}:
-                  match t5:
-                    case True{}:
-                      {==}
-                    case False{}:
-                      match t6:
-                        case True{}:
-                          {==}
-                        case False{}:
-                          match t7:
-                            case True{}:
-                              {==}
-                            case False{}:
-                              match t8:
-                                case True{}:
-                                  {==}
-                                case False{}:
-                                  match t9:
-                                    case True{}:
-                                      {==}
-                                    case False{}:
-                                      match t10:
-                                        case True{}:
-                                          {==}
-                                        case False{}:
-                                          match t11:
-                                            case True{}:
-                                              {==}
-                                            case False{}:
-                                              match t12:
-                                                case True{}:
-                                                  {==}
-                                                case False{}:
-                                                  match t13:
-                                                    case True{}:
-                                                      {==}
-                                                    case False{}:
-                                                      match t14:
-                                                        case True{}:
-                                                          {==}
-                                                        case False{}:
-                                                          Empty.absurd({Bool.not(M.any_failed(M.Tests{False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}})) == False{} : Bool}, N.Bool.false_is_not_true(h))
+def failed_at_13(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, h):
+  or_r_not(t1, Bool.or(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))))))), or_r_not(t2, Bool.or(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))))))), or_r_not(t3, Bool.or(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))))), or_r_not(t4, Bool.or(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))))), or_r_not(t5, Bool.or(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))))), or_r_not(t6, Bool.or(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))))), or_r_not(t7, Bool.or(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))))), or_r_not(t8, Bool.or(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13)))), or_r_not(t9, Bool.or(t10, Bool.or(t11, Bool.or(t12, t13))), or_r_not(t10, Bool.or(t11, Bool.or(t12, t13)), or_r_not(t11, Bool.or(t12, t13), or_r_not(t12, t13, not_of_true(t13, h)))))))))))))
 
 def Laws.a_payment_made_before_the_start_is_not_in_scope(consumer, made, fps, in_uk, authorised, scam, sending, receiving, grounds, before):
   match sending:
-    case M.Sending{holder, s_uk, s_user, s_provider}:
+    case M.Sending{holder, s_uk, s_provider}:
       match receiving:
         case M.Receiving{controlled, r_uk, r_user, r_provider}:
-          failed_at_2(Bool.not(consumer), M.before_the_start(made), Bool.not(fps), Bool.not(in_uk), Bool.not(authorised), Bool.not(scam), Bool.not(holder), Bool.not(s_uk), Bool.not(s_user), M.excluded(s_provider), controlled, Bool.not(r_uk), Bool.not(r_user), M.excluded(r_provider), before)
+          failed_at_2(Bool.not(consumer), M.before_the_start(made), Bool.not(fps), Bool.not(in_uk), Bool.not(authorised), Bool.not(scam), Bool.not(holder), Bool.not(s_uk), M.excluded(s_provider), controlled, Bool.not(r_uk), Bool.not(r_user), M.excluded(r_provider), before)
 
 def Laws.a_payment_not_through_faster_payments_is_not_in_scope(consumer, made, in_uk, authorised, scam, sending, receiving, grounds):
   match sending:
-    case M.Sending{holder, s_uk, s_user, s_provider}:
+    case M.Sending{holder, s_uk, s_provider}:
       match receiving:
         case M.Receiving{controlled, r_uk, r_user, r_provider}:
-          failed_at_3(Bool.not(consumer), M.before_the_start(made), Bool.not(False{}), Bool.not(in_uk), Bool.not(authorised), Bool.not(scam), Bool.not(holder), Bool.not(s_uk), Bool.not(s_user), M.excluded(s_provider), controlled, Bool.not(r_uk), Bool.not(r_user), M.excluded(r_provider), {==})
+          failed_at_3(Bool.not(consumer), M.before_the_start(made), Bool.not(False{}), Bool.not(in_uk), Bool.not(authorised), Bool.not(scam), Bool.not(holder), Bool.not(s_uk), M.excluded(s_provider), controlled, Bool.not(r_uk), Bool.not(r_user), M.excluded(r_provider), {==})
 
 def Laws.a_payment_not_executed_in_the_uk_is_not_in_scope(consumer, made, fps, authorised, scam, sending, receiving, grounds):
   match sending:
-    case M.Sending{holder, s_uk, s_user, s_provider}:
+    case M.Sending{holder, s_uk, s_provider}:
       match receiving:
         case M.Receiving{controlled, r_uk, r_user, r_provider}:
-          failed_at_4(Bool.not(consumer), M.before_the_start(made), Bool.not(fps), Bool.not(False{}), Bool.not(authorised), Bool.not(scam), Bool.not(holder), Bool.not(s_uk), Bool.not(s_user), M.excluded(s_provider), controlled, Bool.not(r_uk), Bool.not(r_user), M.excluded(r_provider), {==})
+          failed_at_4(Bool.not(consumer), M.before_the_start(made), Bool.not(fps), Bool.not(False{}), Bool.not(authorised), Bool.not(scam), Bool.not(holder), Bool.not(s_uk), M.excluded(s_provider), controlled, Bool.not(r_uk), Bool.not(r_user), M.excluded(r_provider), {==})
 
 def Laws.a_payment_not_authorised_by_the_payer_is_not_in_scope(consumer, made, fps, in_uk, scam, sending, receiving, grounds):
   match sending:
-    case M.Sending{holder, s_uk, s_user, s_provider}:
+    case M.Sending{holder, s_uk, s_provider}:
       match receiving:
         case M.Receiving{controlled, r_uk, r_user, r_provider}:
-          failed_at_5(Bool.not(consumer), M.before_the_start(made), Bool.not(fps), Bool.not(in_uk), Bool.not(False{}), Bool.not(scam), Bool.not(holder), Bool.not(s_uk), Bool.not(s_user), M.excluded(s_provider), controlled, Bool.not(r_uk), Bool.not(r_user), M.excluded(r_provider), {==})
+          failed_at_5(Bool.not(consumer), M.before_the_start(made), Bool.not(fps), Bool.not(in_uk), Bool.not(False{}), Bool.not(scam), Bool.not(holder), Bool.not(s_uk), M.excluded(s_provider), controlled, Bool.not(r_uk), Bool.not(r_user), M.excluded(r_provider), {==})
 
 def Laws.a_payment_that_was_not_an_app_scam_is_not_in_scope(consumer, made, fps, in_uk, authorised, sending, receiving, grounds):
   match sending:
-    case M.Sending{holder, s_uk, s_user, s_provider}:
+    case M.Sending{holder, s_uk, s_provider}:
       match receiving:
         case M.Receiving{controlled, r_uk, r_user, r_provider}:
-          failed_at_6(Bool.not(consumer), M.before_the_start(made), Bool.not(fps), Bool.not(in_uk), Bool.not(authorised), Bool.not(False{}), Bool.not(holder), Bool.not(s_uk), Bool.not(s_user), M.excluded(s_provider), controlled, Bool.not(r_uk), Bool.not(r_user), M.excluded(r_provider), {==})
+          failed_at_6(Bool.not(consumer), M.before_the_start(made), Bool.not(fps), Bool.not(in_uk), Bool.not(authorised), Bool.not(False{}), Bool.not(holder), Bool.not(s_uk), M.excluded(s_provider), controlled, Bool.not(r_uk), Bool.not(r_user), M.excluded(r_provider), {==})
 
-def Laws.a_payment_from_an_account_the_payer_does_not_hold_is_not_in_scope(consumer, made, fps, in_uk, authorised, scam, uk, user, provider, receiving, grounds):
+def Laws.a_payment_from_an_account_the_payer_does_not_hold_is_not_in_scope(consumer, made, fps, in_uk, authorised, scam, uk, provider, receiving, grounds):
   match receiving:
     case M.Receiving{controlled, r_uk, r_user, r_provider}:
-      failed_at_7(Bool.not(consumer), M.before_the_start(made), Bool.not(fps), Bool.not(in_uk), Bool.not(authorised), Bool.not(scam), Bool.not(False{}), Bool.not(uk), Bool.not(user), M.excluded(provider), controlled, Bool.not(r_uk), Bool.not(r_user), M.excluded(r_provider), {==})
+      failed_at_7(Bool.not(consumer), M.before_the_start(made), Bool.not(fps), Bool.not(in_uk), Bool.not(authorised), Bool.not(scam), Bool.not(False{}), Bool.not(uk), M.excluded(provider), controlled, Bool.not(r_uk), Bool.not(r_user), M.excluded(r_provider), {==})
 
-def Laws.a_payment_from_an_account_not_held_in_the_uk_is_not_in_scope(consumer, made, fps, in_uk, authorised, scam, holder, user, provider, receiving, grounds):
+def Laws.a_payment_from_an_account_not_held_in_the_uk_is_not_in_scope(consumer, made, fps, in_uk, authorised, scam, holder, provider, receiving, grounds):
   match receiving:
     case M.Receiving{controlled, r_uk, r_user, r_provider}:
-      failed_at_8(Bool.not(consumer), M.before_the_start(made), Bool.not(fps), Bool.not(in_uk), Bool.not(authorised), Bool.not(scam), Bool.not(holder), Bool.not(False{}), Bool.not(user), M.excluded(provider), controlled, Bool.not(r_uk), Bool.not(r_user), M.excluded(r_provider), {==})
+      failed_at_8(Bool.not(consumer), M.before_the_start(made), Bool.not(fps), Bool.not(in_uk), Bool.not(authorised), Bool.not(scam), Bool.not(holder), Bool.not(False{}), M.excluded(provider), controlled, Bool.not(r_uk), Bool.not(r_user), M.excluded(r_provider), {==})
 
-def Laws.a_payment_from_an_account_not_provided_to_a_service_user_is_not_in_scope(consumer, made, fps, in_uk, authorised, scam, holder, uk, provider, receiving, grounds):
+def Laws.a_payment_from_an_account_of_an_excluded_firm_is_not_in_scope(consumer, made, fps, in_uk, authorised, scam, holder, uk, provider, receiving, grounds, excluded):
   match receiving:
     case M.Receiving{controlled, r_uk, r_user, r_provider}:
-      failed_at_9(Bool.not(consumer), M.before_the_start(made), Bool.not(fps), Bool.not(in_uk), Bool.not(authorised), Bool.not(scam), Bool.not(holder), Bool.not(uk), Bool.not(False{}), M.excluded(provider), controlled, Bool.not(r_uk), Bool.not(r_user), M.excluded(r_provider), {==})
-
-def Laws.a_payment_from_an_account_of_an_excluded_firm_is_not_in_scope(consumer, made, fps, in_uk, authorised, scam, holder, uk, user, provider, receiving, grounds, excluded):
-  match receiving:
-    case M.Receiving{controlled, r_uk, r_user, r_provider}:
-      failed_at_10(Bool.not(consumer), M.before_the_start(made), Bool.not(fps), Bool.not(in_uk), Bool.not(authorised), Bool.not(scam), Bool.not(holder), Bool.not(uk), Bool.not(user), M.excluded(provider), controlled, Bool.not(r_uk), Bool.not(r_user), M.excluded(r_provider), excluded)
+      failed_at_9(Bool.not(consumer), M.before_the_start(made), Bool.not(fps), Bool.not(in_uk), Bool.not(authorised), Bool.not(scam), Bool.not(holder), Bool.not(uk), M.excluded(provider), controlled, Bool.not(r_uk), Bool.not(r_user), M.excluded(r_provider), excluded)
 
 def Laws.a_payment_into_an_account_the_payer_controls_is_not_in_scope(consumer, made, fps, in_uk, authorised, scam, sending, uk, user, provider, grounds):
   match sending:
-    case M.Sending{holder, s_uk, s_user, s_provider}:
-      failed_at_11(Bool.not(consumer), M.before_the_start(made), Bool.not(fps), Bool.not(in_uk), Bool.not(authorised), Bool.not(scam), Bool.not(holder), Bool.not(s_uk), Bool.not(s_user), M.excluded(s_provider), True{}, Bool.not(uk), Bool.not(user), M.excluded(provider), {==})
+    case M.Sending{holder, s_uk, s_provider}:
+      failed_at_10(Bool.not(consumer), M.before_the_start(made), Bool.not(fps), Bool.not(in_uk), Bool.not(authorised), Bool.not(scam), Bool.not(holder), Bool.not(s_uk), M.excluded(s_provider), True{}, Bool.not(uk), Bool.not(user), M.excluded(provider), {==})
 
 def Laws.a_payment_into_an_account_not_held_in_the_uk_is_not_in_scope(consumer, made, fps, in_uk, authorised, scam, sending, controlled, user, provider, grounds):
   match sending:
-    case M.Sending{holder, s_uk, s_user, s_provider}:
-      failed_at_12(Bool.not(consumer), M.before_the_start(made), Bool.not(fps), Bool.not(in_uk), Bool.not(authorised), Bool.not(scam), Bool.not(holder), Bool.not(s_uk), Bool.not(s_user), M.excluded(s_provider), controlled, Bool.not(False{}), Bool.not(user), M.excluded(provider), {==})
+    case M.Sending{holder, s_uk, s_provider}:
+      failed_at_11(Bool.not(consumer), M.before_the_start(made), Bool.not(fps), Bool.not(in_uk), Bool.not(authorised), Bool.not(scam), Bool.not(holder), Bool.not(s_uk), M.excluded(s_provider), controlled, Bool.not(False{}), Bool.not(user), M.excluded(provider), {==})
 
 def Laws.a_payment_into_an_account_not_provided_to_a_service_user_is_not_in_scope(consumer, made, fps, in_uk, authorised, scam, sending, controlled, uk, provider, grounds):
   match sending:
-    case M.Sending{holder, s_uk, s_user, s_provider}:
-      failed_at_13(Bool.not(consumer), M.before_the_start(made), Bool.not(fps), Bool.not(in_uk), Bool.not(authorised), Bool.not(scam), Bool.not(holder), Bool.not(s_uk), Bool.not(s_user), M.excluded(s_provider), controlled, Bool.not(uk), Bool.not(False{}), M.excluded(provider), {==})
+    case M.Sending{holder, s_uk, s_provider}:
+      failed_at_12(Bool.not(consumer), M.before_the_start(made), Bool.not(fps), Bool.not(in_uk), Bool.not(authorised), Bool.not(scam), Bool.not(holder), Bool.not(s_uk), M.excluded(s_provider), controlled, Bool.not(uk), Bool.not(False{}), M.excluded(provider), {==})
 
 def Laws.a_payment_into_an_account_of_an_excluded_firm_is_not_in_scope(consumer, made, fps, in_uk, authorised, scam, sending, controlled, uk, user, provider, grounds, excluded):
   match sending:
-    case M.Sending{holder, s_uk, s_user, s_provider}:
-      failed_at_14(Bool.not(consumer), M.before_the_start(made), Bool.not(fps), Bool.not(in_uk), Bool.not(authorised), Bool.not(scam), Bool.not(holder), Bool.not(s_uk), Bool.not(s_user), M.excluded(s_provider), controlled, Bool.not(uk), Bool.not(user), M.excluded(provider), excluded)
+    case M.Sending{holder, s_uk, s_provider}:
+      failed_at_13(Bool.not(consumer), M.before_the_start(made), Bool.not(fps), Bool.not(in_uk), Bool.not(authorised), Bool.not(scam), Bool.not(holder), Bool.not(s_uk), M.excluded(s_provider), controlled, Bool.not(uk), Bool.not(user), M.excluded(provider), excluded)
+
+# Each test of scope, by its place
+# ---------------------------------
+
+def Laws.the_test_payer_not_a_consumer_is_its_fact(consumer, made, fps, in_uk, authorised, scam, holder, s_uk, s_provider, controlled, r_uk, r_user, r_provider, grounds):
+  {==}
+
+def Laws.the_test_made_before_7_october_2024_is_its_fact(consumer, made, fps, in_uk, authorised, scam, holder, s_uk, s_provider, controlled, r_uk, r_user, r_provider, grounds):
+  {==}
+
+def Laws.the_test_not_through_faster_payments_is_its_fact(consumer, made, fps, in_uk, authorised, scam, holder, s_uk, s_provider, controlled, r_uk, r_user, r_provider, grounds):
+  {==}
+
+def Laws.the_test_not_executed_in_the_uk_is_its_fact(consumer, made, fps, in_uk, authorised, scam, holder, s_uk, s_provider, controlled, r_uk, r_user, r_provider, grounds):
+  {==}
+
+def Laws.the_test_not_authorised_by_the_payer_is_its_fact(consumer, made, fps, in_uk, authorised, scam, holder, s_uk, s_provider, controlled, r_uk, r_user, r_provider, grounds):
+  {==}
+
+def Laws.the_test_not_an_app_scam_is_its_fact(consumer, made, fps, in_uk, authorised, scam, holder, s_uk, s_provider, controlled, r_uk, r_user, r_provider, grounds):
+  {==}
+
+def Laws.the_test_sending_account_not_held_by_the_payer_is_its_fact(consumer, made, fps, in_uk, authorised, scam, holder, s_uk, s_provider, controlled, r_uk, r_user, r_provider, grounds):
+  {==}
+
+def Laws.the_test_sending_account_not_held_in_the_uk_is_its_fact(consumer, made, fps, in_uk, authorised, scam, holder, s_uk, s_provider, controlled, r_uk, r_user, r_provider, grounds):
+  {==}
+
+def Laws.the_test_sending_account_provided_by_an_excluded_firm_is_its_fact(consumer, made, fps, in_uk, authorised, scam, holder, s_uk, s_provider, controlled, r_uk, r_user, r_provider, grounds):
+  {==}
+
+def Laws.the_test_receiving_account_controlled_by_the_payer_is_its_fact(consumer, made, fps, in_uk, authorised, scam, holder, s_uk, s_provider, controlled, r_uk, r_user, r_provider, grounds):
+  {==}
+
+def Laws.the_test_receiving_account_not_held_in_the_uk_is_its_fact(consumer, made, fps, in_uk, authorised, scam, holder, s_uk, s_provider, controlled, r_uk, r_user, r_provider, grounds):
+  {==}
+
+def Laws.the_test_receiving_account_not_provided_to_a_service_user_is_its_fact(consumer, made, fps, in_uk, authorised, scam, holder, s_uk, s_provider, controlled, r_uk, r_user, r_provider, grounds):
+  {==}
+
+def Laws.the_test_receiving_account_provided_by_an_excluded_firm_is_its_fact(consumer, made, fps, in_uk, authorised, scam, holder, s_uk, s_provider, controlled, r_uk, r_user, r_provider, grounds):
+  {==}
 
 # The reason codes
 # ----------------
 
 def Laws.code_i_is_given_exactly_for_a_payment_before_the_start(consumer, made, fps, in_uk, authorised, scam, sending, receiving, grounds):
   match sending:
-    case M.Sending{holder, s_uk, s_user, s_provider}:
+    case M.Sending{holder, s_uk, s_provider}:
       match receiving:
         case M.Receiving{controlled, r_uk, r_user, r_provider}:
           match grounds:
@@ -937,73 +578,66 @@ def Laws.code_i_is_given_exactly_for_a_payment_before_the_start(consumer, made, 
 
 def Laws.code_ii_is_given_exactly_for_an_unlawful_purpose(consumer, made, fps, in_uk, authorised, scam, sending, receiving, caution, party, dishonest, dispute, unlawful, late):
   match sending:
-    case M.Sending{holder, s_uk, s_user, s_provider}:
+    case M.Sending{holder, s_uk, s_provider}:
       match receiving:
         case M.Receiving{controlled, r_uk, r_user, r_provider}:
           {==}
 
 def Laws.code_iii_is_given_exactly_for_a_payment_not_through_faster_payments(consumer, made, fps, in_uk, authorised, scam, sending, receiving, grounds):
   match sending:
-    case M.Sending{holder, s_uk, s_user, s_provider}:
+    case M.Sending{holder, s_uk, s_provider}:
       match receiving:
         case M.Receiving{controlled, r_uk, r_user, r_provider}:
           match grounds:
             case M.Grounds{caution, party, dishonest, dispute, unlawful, late}:
               N.Bool.or_false_r(Bool.not(fps))
 
-def Laws.code_iv_is_given_exactly_for_a_payment_outside_the_uk(consumer, made, fps, in_uk, authorised, scam, holder, s_uk, s_user, s_provider, controlled, r_uk, r_user, r_provider, grounds):
+def Laws.code_iv_is_given_exactly_for_a_payment_outside_the_uk(consumer, made, fps, in_uk, authorised, scam, holder, s_uk, s_provider, controlled, r_uk, r_user, r_provider, grounds):
   match grounds:
     case M.Grounds{caution, party, dishonest, dispute, unlawful, late}:
       N.Bool.or_false_r(Bool.or(Bool.not(in_uk), Bool.or(Bool.not(s_uk), Bool.not(r_uk))))
 
 def Laws.code_v_is_given_exactly_for_a_private_civil_dispute(consumer, made, fps, in_uk, authorised, scam, sending, receiving, caution, party, dishonest, dispute, unlawful, late):
   match sending:
-    case M.Sending{holder, s_uk, s_user, s_provider}:
+    case M.Sending{holder, s_uk, s_provider}:
       match receiving:
         case M.Receiving{controlled, r_uk, r_user, r_provider}:
           {==}
 
 def Laws.code_vi_is_given_exactly_for_a_payer_who_is_not_a_consumer(consumer, made, fps, in_uk, authorised, scam, sending, receiving, grounds):
   match sending:
-    case M.Sending{holder, s_uk, s_user, s_provider}:
+    case M.Sending{holder, s_uk, s_provider}:
       match receiving:
         case M.Receiving{controlled, r_uk, r_user, r_provider}:
           match grounds:
             case M.Grounds{caution, party, dishonest, dispute, unlawful, late}:
               N.Bool.or_false_r(Bool.not(consumer))
 
-def Laws.code_vii_is_given_exactly_for_a_payment_that_is_not_an_app_scam(consumer, made, fps, in_uk, authorised, scam, sending, controlled, r_uk, r_user, r_provider, grounds):
-  match sending:
-    case M.Sending{holder, s_uk, s_user, s_provider}:
-      match grounds:
-        case M.Grounds{caution, party, dishonest, dispute, unlawful, late}:
-          N.Bool.or_false_r(Bool.or(Bool.not(authorised), Bool.or(Bool.not(scam), controlled)))
+def Laws.code_vii_is_given_exactly_for_a_payment_that_is_not_an_app_scam(consumer, made, fps, in_uk, authorised, scam, holder, s_uk, s_provider, controlled, r_uk, r_user, r_provider, grounds):
+  match grounds:
+    case M.Grounds{caution, party, dishonest, dispute, unlawful, late}:
+      N.Bool.or_false_r(Bool.or(Bool.not(authorised), Bool.or(Bool.not(scam), Bool.or(Bool.not(holder), Bool.or(M.excluded(s_provider), Bool.or(controlled, Bool.or(Bool.not(r_user), M.excluded(r_provider))))))))
 
 def Laws.code_viii_is_given_exactly_for_the_consumer_standard_of_caution(consumer, made, fps, in_uk, authorised, scam, sending, receiving, caution, party, dishonest, dispute, unlawful, late):
   match sending:
-    case M.Sending{holder, s_uk, s_user, s_provider}:
+    case M.Sending{holder, s_uk, s_provider}:
       match receiving:
         case M.Receiving{controlled, r_uk, r_user, r_provider}:
           {==}
 
 def Laws.code_ix_is_given_exactly_for_a_late_report(consumer, made, fps, in_uk, authorised, scam, sending, receiving, caution, party, dishonest, dispute, unlawful, late):
   match sending:
-    case M.Sending{holder, s_uk, s_user, s_provider}:
+    case M.Sending{holder, s_uk, s_provider}:
       match receiving:
         case M.Receiving{controlled, r_uk, r_user, r_provider}:
           {==}
 
 def Laws.code_x_is_given_exactly_for_party_to_the_fraud_or_claiming_dishonestly(consumer, made, fps, in_uk, authorised, scam, sending, receiving, caution, party, dishonest, dispute, unlawful, late):
   match sending:
-    case M.Sending{holder, s_uk, s_user, s_provider}:
+    case M.Sending{holder, s_uk, s_provider}:
       match receiving:
         case M.Receiving{controlled, r_uk, r_user, r_provider}:
           {==}
-
-def Laws.failures_the_cdrs_names_no_code_for_give_none(made, holder, s_user, s_provider, r_user, r_provider, started):
-  %Equal.sym(Bool, M.before_the_start(made), False{}, started) :
-    {M.Codes{Bool.or(_, False{}), False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}} == Laws.none_given() : M.Codes}
-  {==}
 
 # Whether a payment is reimbursable
 # ---------------------------------
@@ -1171,6 +805,50 @@ def Laws.a_rejected_claim_has_every_code_of_its_payments(consumer, payments, som
   %Equal.sym(M.Outcome, M.outcome(consumer, True{}, payments), M.Rejected{}, Laws.an_assessed_claim_with_nothing_reimbursable_is_rejected(consumer, payments, some, none)) :
     {M.codes_if_rejected(_, M.every_code(consumer, payments)) == M.every_code(consumer, payments) : M.Codes}
   {==}
+
+law in_scope_somewhere_at_a_place:
+  for +consumer: Bool
+  for before: +List<M.Payment>
+  for +payment: M.Payment
+  for +after: +List<M.Payment>
+  for +h: {M.in_scope(consumer, payment) == True{} : Bool}
+  {Laws.in_scope_somewhere(consumer, Laws.followed(before, payment <> after)) == True{} : Bool}
+
+def in_scope_somewhere_at_a_place(consumer, before, payment, after, h):
+  match before:
+    case Nil{}:
+      %Equal.sym(Bool, M.in_scope(consumer, payment), True{}, h) :
+        {Bool.or(_, Laws.in_scope_somewhere(consumer, after)) == True{} : Bool}
+      {==}
+    case q <> more:
+      %Equal.sym(Bool, Laws.in_scope_somewhere(consumer, Laws.followed(more, payment <> after)), True{}, in_scope_somewhere_at_a_place(consumer, more, payment, after, h)) :
+        {Bool.or(M.in_scope(consumer, q), _) == True{} : Bool}
+      N.Bool.or_true_r(M.in_scope(consumer, q))
+
+law reimbursable_somewhere_at_a_place:
+  for +consumer: Bool
+  for before: +List<M.Payment>
+  for +payment: M.Payment
+  for +after: +List<M.Payment>
+  for +h: {M.reimbursable(consumer, True{}, payment) == True{} : Bool}
+  {Laws.reimbursable_somewhere(consumer, True{}, Laws.followed(before, payment <> after)) == True{} : Bool}
+
+def reimbursable_somewhere_at_a_place(consumer, before, payment, after, h):
+  match before:
+    case Nil{}:
+      %Equal.sym(Bool, M.reimbursable(consumer, True{}, payment), True{}, h) :
+        {Bool.or(_, Laws.reimbursable_somewhere(consumer, True{}, after)) == True{} : Bool}
+      {==}
+    case q <> more:
+      %Equal.sym(Bool, Laws.reimbursable_somewhere(consumer, True{}, Laws.followed(more, payment <> after)), True{}, reimbursable_somewhere_at_a_place(consumer, more, payment, after, h)) :
+        {Bool.or(M.reimbursable(consumer, True{}, q), _) == True{} : Bool}
+      N.Bool.or_true_r(M.reimbursable(consumer, True{}, q))
+
+def Laws.a_claim_with_a_payment_in_scope_at_any_place_goes_on_to_be_assessed(consumer, before, payment, after, h):
+  Laws.a_claim_with_a_payment_in_scope_goes_on_to_be_assessed(consumer, Laws.followed(before, payment <> after), in_scope_somewhere_at_a_place(consumer, before, payment, after, h))
+
+def Laws.an_assessed_claim_with_a_reimbursable_payment_at_any_place_includes_one(consumer, before, payment, after, h):
+  Laws.an_assessed_claim_with_a_reimbursable_payment_includes_one(consumer, Laws.followed(before, payment <> after), reimbursable_somewhere_at_a_place(consumer, before, payment, after, h))
 
 def Laws.a_claim_with_no_payments_has_no_code(consumer):
   {==}
@@ -1442,8 +1120,84 @@ def Laws.however_the_payments_are_listed_the_codes_are_the_same(consumer, assess
     {M.codes_if_rejected(M.outcome(consumer, assessed, payments), _) == M.claim_codes(consumer, assessed, payments) : M.Codes}
   {==}
 
+# Codes put together
+# ------------------
+
+def Laws.code_i_of_two_together_is_code_i_of_either(a, b):
+  match a:
+    case M.Codes{a1, a2, a3, a4, a5, a6, a7, a8, a9, a10}:
+      match b:
+        case M.Codes{b1, b2, b3, b4, b5, b6, b7, b8, b9, b10}:
+          {==}
+
+def Laws.code_ii_of_two_together_is_code_ii_of_either(a, b):
+  match a:
+    case M.Codes{a1, a2, a3, a4, a5, a6, a7, a8, a9, a10}:
+      match b:
+        case M.Codes{b1, b2, b3, b4, b5, b6, b7, b8, b9, b10}:
+          {==}
+
+def Laws.code_iii_of_two_together_is_code_iii_of_either(a, b):
+  match a:
+    case M.Codes{a1, a2, a3, a4, a5, a6, a7, a8, a9, a10}:
+      match b:
+        case M.Codes{b1, b2, b3, b4, b5, b6, b7, b8, b9, b10}:
+          {==}
+
+def Laws.code_iv_of_two_together_is_code_iv_of_either(a, b):
+  match a:
+    case M.Codes{a1, a2, a3, a4, a5, a6, a7, a8, a9, a10}:
+      match b:
+        case M.Codes{b1, b2, b3, b4, b5, b6, b7, b8, b9, b10}:
+          {==}
+
+def Laws.code_v_of_two_together_is_code_v_of_either(a, b):
+  match a:
+    case M.Codes{a1, a2, a3, a4, a5, a6, a7, a8, a9, a10}:
+      match b:
+        case M.Codes{b1, b2, b3, b4, b5, b6, b7, b8, b9, b10}:
+          {==}
+
+def Laws.code_vi_of_two_together_is_code_vi_of_either(a, b):
+  match a:
+    case M.Codes{a1, a2, a3, a4, a5, a6, a7, a8, a9, a10}:
+      match b:
+        case M.Codes{b1, b2, b3, b4, b5, b6, b7, b8, b9, b10}:
+          {==}
+
+def Laws.code_vii_of_two_together_is_code_vii_of_either(a, b):
+  match a:
+    case M.Codes{a1, a2, a3, a4, a5, a6, a7, a8, a9, a10}:
+      match b:
+        case M.Codes{b1, b2, b3, b4, b5, b6, b7, b8, b9, b10}:
+          {==}
+
+def Laws.code_viii_of_two_together_is_code_viii_of_either(a, b):
+  match a:
+    case M.Codes{a1, a2, a3, a4, a5, a6, a7, a8, a9, a10}:
+      match b:
+        case M.Codes{b1, b2, b3, b4, b5, b6, b7, b8, b9, b10}:
+          {==}
+
+def Laws.code_ix_of_two_together_is_code_ix_of_either(a, b):
+  match a:
+    case M.Codes{a1, a2, a3, a4, a5, a6, a7, a8, a9, a10}:
+      match b:
+        case M.Codes{b1, b2, b3, b4, b5, b6, b7, b8, b9, b10}:
+          {==}
+
+def Laws.code_x_of_two_together_is_code_x_of_either(a, b):
+  match a:
+    case M.Codes{a1, a2, a3, a4, a5, a6, a7, a8, a9, a10}:
+      match b:
+        case M.Codes{b1, b2, b3, b4, b5, b6, b7, b8, b9, b10}:
+          {==}
+
 # Particular claims
 # -----------------
+
+def Laws.a_payment_to_the_payers_own_account_has_nothing_in_scope():
+  {==}
 
 def Laws.a_payment_to_the_payers_own_account_is_rejected_with_code_vii():
   {==}
@@ -1451,13 +1205,22 @@ def Laws.a_payment_to_the_payers_own_account_is_rejected_with_code_vii():
 def Laws.the_payment_on_from_it_goes_on_to_be_assessed():
   {==}
 
+def Laws.a_payment_into_an_account_held_in_jersey_has_nothing_in_scope():
+  {==}
+
 def Laws.a_payment_into_an_account_held_in_jersey_is_rejected_with_code_iv():
   {==}
 
-def Laws.a_payment_into_a_credit_union_account_is_rejected_with_no_code():
+def Laws.a_payment_into_a_credit_union_account_has_nothing_in_scope():
+  {==}
+
+def Laws.a_payment_into_a_credit_union_account_is_rejected_with_code_vii():
   {==}
 
 def Laws.of_payments_on_6_and_7_october_2024_only_the_second_is_in_scope():
+  {==}
+
+def Laws.a_claim_reported_late_with_a_payment_to_the_payers_own_account_is_rejected():
   {==}
 
 def Laws.a_claim_reported_late_with_a_payment_to_the_payers_own_account_is_rejected_with_codes_vii_and_ix():

@@ -171,7 +171,20 @@ law a_million_or_more_is_not_less_than_1_million:
 # The payer
 # ---------
 
-# "individuals": an individual is a Consumer, whatever else is said of them.
+# "Consumer, for the purposes of this direction, refers to service users of PSPs": a payer
+# who is not a service user is not a Consumer, whatever else is said of them.
+law a_payer_who_is_not_a_service_user_is_not_a_consumer:
+  for +individual: Bool
+  for +enterprise: Bool
+  for +persons: Nat
+  for +turnover: M.Millions
+  for +balance_sheet: M.Millions
+  for +charity: Bool
+  for +income: M.Millions
+  {M.consumer(M.Payer{False{}, individual, enterprise, persons, turnover, balance_sheet, charity, income}) == False{} : Bool}
+
+# The claims below are of a payer who is a service user. "individuals": an individual is a
+# Consumer, whatever else is said of them.
 law an_individual_is_a_consumer:
   for +enterprise: Bool
   for +persons: Nat
@@ -179,7 +192,7 @@ law an_individual_is_a_consumer:
   for +balance_sheet: M.Millions
   for +charity: Bool
   for +income: M.Millions
-  {M.consumer(M.Payer{True{}, enterprise, persons, turnover, balance_sheet, charity, income}) == True{} : Bool}
+  {M.consumer(M.Payer{True{}, True{}, enterprise, persons, turnover, balance_sheet, charity, income}) == True{} : Bool}
 
 # "microenterprises (an enterprise that employs fewer than ten persons and that has either
 # an annual turnover or annual balance sheet total that does not exceed €2 million)": an
@@ -194,7 +207,7 @@ law fewer_than_ten_with_turnover_within_2_million_is_a_consumer:
   for +income: M.Millions
   for few: {Nat.is_lt(persons, 10n) == True{} : Bool}
   for within: {M.not_over_2_million(turnover) == True{} : Bool}
-  {M.consumer(M.Payer{individual, True{}, persons, turnover, balance_sheet, charity, income}) == True{} : Bool}
+  {M.consumer(M.Payer{True{}, individual, True{}, persons, turnover, balance_sheet, charity, income}) == True{} : Bool}
 
 # ... and so is one whose balance sheet does not exceed it, whatever its turnover ...
 law fewer_than_ten_with_balance_sheet_within_2_million_is_a_consumer:
@@ -206,7 +219,7 @@ law fewer_than_ten_with_balance_sheet_within_2_million_is_a_consumer:
   for +income: M.Millions
   for few: {Nat.is_lt(persons, 10n) == True{} : Bool}
   for within: {M.not_over_2_million(balance_sheet) == True{} : Bool}
-  {M.consumer(M.Payer{individual, True{}, persons, turnover, balance_sheet, charity, income}) == True{} : Bool}
+  {M.consumer(M.Payer{True{}, individual, True{}, persons, turnover, balance_sheet, charity, income}) == True{} : Bool}
 
 # ... but an enterprise of ten or more is not a Consumer as an enterprise, whatever its
 # figures ...
@@ -215,7 +228,7 @@ law an_enterprise_of_ten_or_more_is_not_a_consumer:
   for +turnover: M.Millions
   for +balance_sheet: M.Millions
   for +income: M.Millions
-  {M.consumer(M.Payer{False{}, True{}, Nat.add(10n, more), turnover, balance_sheet, False{}, income}) == False{} : Bool}
+  {M.consumer(M.Payer{True{}, False{}, True{}, Nat.add(10n, more), turnover, balance_sheet, False{}, income}) == False{} : Bool}
 
 # ... nor one whose turnover and balance sheet both exceed €2 million, however few it
 # employs.
@@ -226,7 +239,7 @@ law an_enterprise_over_2_million_on_both_figures_is_not_a_consumer:
   for +income: M.Millions
   for over: {M.not_over_2_million(turnover) == False{} : Bool}
   for also_over: {M.not_over_2_million(balance_sheet) == False{} : Bool}
-  {M.consumer(M.Payer{False{}, True{}, persons, turnover, balance_sheet, False{}, income}) == False{} : Bool}
+  {M.consumer(M.Payer{True{}, False{}, True{}, persons, turnover, balance_sheet, False{}, income}) == False{} : Bool}
 
 # "charities (a body whose annual income is less than £1 million per year": a charity with
 # less than one whole million of income is a Consumer, whatever else ...
@@ -237,7 +250,7 @@ law a_charity_under_1_million_is_a_consumer:
   for +turnover: M.Millions
   for +balance_sheet: M.Millions
   for +left_over: Nat
-  {M.consumer(M.Payer{individual, enterprise, persons, turnover, balance_sheet, True{}, M.Millions{0n, left_over}}) == True{} : Bool}
+  {M.consumer(M.Payer{True{}, individual, enterprise, persons, turnover, balance_sheet, True{}, M.Millions{0n, left_over}}) == True{} : Bool}
 
 # ... and one with £1 million or more is not a Consumer as a charity.
 law a_charity_of_1_million_or_more_is_not_a_consumer:
@@ -246,15 +259,35 @@ law a_charity_of_1_million_or_more_is_not_a_consumer:
   for +balance_sheet: M.Millions
   for +more: Nat
   for +left_over: Nat
-  {M.consumer(M.Payer{False{}, False{}, persons, turnover, balance_sheet, True{}, M.Millions{1n+more, left_over}}) == False{} : Bool}
+  {M.consumer(M.Payer{True{}, False{}, False{}, persons, turnover, balance_sheet, True{}, M.Millions{1n+more, left_over}}) == False{} : Bool}
 
+# A payer that is both an enterprise and a charity, failing both tests, is not a Consumer:
+# ten or more persons, or over €2 million on both figures, and an income of £1 million or
+# more.
+law an_enterprise_of_ten_or_more_and_a_charity_of_1_million_or_more_is_not_a_consumer:
+  for more: Nat
+  for +turnover: M.Millions
+  for +balance_sheet: M.Millions
+  for more_income: Nat
+  for left_over: Nat
+  {M.consumer(M.Payer{True{}, False{}, True{}, Nat.add(10n, more), turnover, balance_sheet, True{}, M.Millions{1n+more_income, left_over}}) == False{} : Bool}
+
+law an_enterprise_over_2_million_on_both_figures_and_a_charity_of_1_million_or_more_is_not_a_consumer:
+  for +persons: Nat
+  for +turnover: M.Millions
+  for +balance_sheet: M.Millions
+  for more_income: Nat
+  for left_over: Nat
+  for over: {M.not_over_2_million(turnover) == False{} : Bool}
+  for also_over: {M.not_over_2_million(balance_sheet) == False{} : Bool}
+  {M.consumer(M.Payer{True{}, False{}, True{}, persons, turnover, balance_sheet, True{}, M.Millions{1n+more_income, left_over}}) == False{} : Bool}
 # A payer who is none of the three is not a Consumer, whatever figures are given.
 law a_payer_who_is_none_of_the_three_is_not_a_consumer:
   for +persons: Nat
   for +turnover: M.Millions
   for +balance_sheet: M.Millions
   for +income: M.Millions
-  {M.consumer(M.Payer{False{}, False{}, persons, turnover, balance_sheet, False{}, income}) == False{} : Bool}
+  {M.consumer(M.Payer{True{}, False{}, False{}, persons, turnover, balance_sheet, False{}, income}) == False{} : Bool}
 
 # Figures for an enterprise the payer is not are not looked at ...
 law the_figures_of_an_enterprise_the_payer_is_not_count_for_nothing:
@@ -267,7 +300,7 @@ law the_figures_of_an_enterprise_the_payer_is_not_count_for_nothing:
   for +other_balance_sheet: M.Millions
   for +charity: Bool
   for +income: M.Millions
-  {M.consumer(M.Payer{individual, False{}, persons, turnover, balance_sheet, charity, income}) == M.consumer(M.Payer{individual, False{}, other_persons, other_turnover, other_balance_sheet, charity, income}) : Bool}
+  {M.consumer(M.Payer{True{}, individual, False{}, persons, turnover, balance_sheet, charity, income}) == M.consumer(M.Payer{True{}, individual, False{}, other_persons, other_turnover, other_balance_sheet, charity, income}) : Bool}
 
 # ... nor the income of a charity the payer is not.
 law the_income_of_a_charity_the_payer_is_not_counts_for_nothing:
@@ -278,7 +311,7 @@ law the_income_of_a_charity_the_payer_is_not_counts_for_nothing:
   for +balance_sheet: M.Millions
   for +income: M.Millions
   for +other_income: M.Millions
-  {M.consumer(M.Payer{individual, enterprise, persons, turnover, balance_sheet, False{}, income}) == M.consumer(M.Payer{individual, enterprise, persons, turnover, balance_sheet, False{}, other_income}) : Bool}
+  {M.consumer(M.Payer{True{}, individual, enterprise, persons, turnover, balance_sheet, False{}, income}) == M.consumer(M.Payer{True{}, individual, enterprise, persons, turnover, balance_sheet, False{}, other_income}) : Bool}
 
 # The accounts
 # ------------
@@ -349,7 +382,7 @@ law a_payment_with_every_feature_is_in_scope:
   for +made: M.Date
   for +grounds: M.Grounds
   for started: {M.before_the_start(made) == False{} : Bool}
-  {M.in_scope(True{}, M.Payment{made, True{}, True{}, True{}, True{}, M.Sending{True{}, True{}, True{}, M.AnotherFirm{}}, M.Receiving{False{}, True{}, True{}, M.AnotherFirm{}}, grounds}) == True{} : Bool}
+  {M.in_scope(True{}, M.Payment{made, True{}, True{}, True{}, True{}, M.Sending{True{}, True{}, M.AnotherFirm{}}, M.Receiving{False{}, True{}, True{}, M.AnotherFirm{}}, grounds}) == True{} : Bool}
 
 # Each feature it lacks takes it out, whatever else is true of it. A payer who is not a
 # Consumer has no payment in scope ...
@@ -429,11 +462,10 @@ law a_payment_from_an_account_the_payer_does_not_hold_is_not_in_scope:
   for +authorised: Bool
   for +scam: Bool
   for +uk: Bool
-  for +user: Bool
   for +provider: M.Provider
   for +receiving: M.Receiving
   for +grounds: M.Grounds
-  {M.in_scope(consumer, M.Payment{made, fps, in_uk, authorised, scam, M.Sending{False{}, uk, user, provider}, receiving, grounds}) == False{} : Bool}
+  {M.in_scope(consumer, M.Payment{made, fps, in_uk, authorised, scam, M.Sending{False{}, uk, provider}, receiving, grounds}) == False{} : Bool}
 
 # ... nor one from an account that is not a relevant account: not held in the UK ...
 law a_payment_from_an_account_not_held_in_the_uk_is_not_in_scope:
@@ -444,26 +476,10 @@ law a_payment_from_an_account_not_held_in_the_uk_is_not_in_scope:
   for +authorised: Bool
   for +scam: Bool
   for +holder: Bool
-  for +user: Bool
   for +provider: M.Provider
   for +receiving: M.Receiving
   for +grounds: M.Grounds
-  {M.in_scope(consumer, M.Payment{made, fps, in_uk, authorised, scam, M.Sending{holder, False{}, user, provider}, receiving, grounds}) == False{} : Bool}
-
-# ... not provided to a service user ...
-law a_payment_from_an_account_not_provided_to_a_service_user_is_not_in_scope:
-  for +consumer: Bool
-  for +made: M.Date
-  for +fps: Bool
-  for +in_uk: Bool
-  for +authorised: Bool
-  for +scam: Bool
-  for +holder: Bool
-  for +uk: Bool
-  for +provider: M.Provider
-  for +receiving: M.Receiving
-  for +grounds: M.Grounds
-  {M.in_scope(consumer, M.Payment{made, fps, in_uk, authorised, scam, M.Sending{holder, uk, False{}, provider}, receiving, grounds}) == False{} : Bool}
+  {M.in_scope(consumer, M.Payment{made, fps, in_uk, authorised, scam, M.Sending{holder, False{}, provider}, receiving, grounds}) == False{} : Bool}
 
 # ... or provided by an excluded firm ...
 law a_payment_from_an_account_of_an_excluded_firm_is_not_in_scope:
@@ -475,12 +491,11 @@ law a_payment_from_an_account_of_an_excluded_firm_is_not_in_scope:
   for +scam: Bool
   for +holder: Bool
   for +uk: Bool
-  for +user: Bool
   for +provider: M.Provider
   for +receiving: M.Receiving
   for +grounds: M.Grounds
   for excluded: {M.excluded(provider) == True{} : Bool}
-  {M.in_scope(consumer, M.Payment{made, fps, in_uk, authorised, scam, M.Sending{holder, uk, user, provider}, receiving, grounds}) == False{} : Bool}
+  {M.in_scope(consumer, M.Payment{made, fps, in_uk, authorised, scam, M.Sending{holder, uk, provider}, receiving, grounds}) == False{} : Bool}
 
 # ... nor one into an account the payer controls ...
 law a_payment_into_an_account_the_payer_controls_is_not_in_scope:
@@ -605,14 +620,13 @@ law code_iv_is_given_exactly_for_a_payment_outside_the_uk:
   for +scam: Bool
   for +holder: Bool
   for +s_uk: Bool
-  for +s_user: Bool
   for +s_provider: M.Provider
   for +controlled: Bool
   for +r_uk: Bool
   for +r_user: Bool
   for +r_provider: M.Provider
   for +grounds: M.Grounds
-  {code_iv(M.codes(consumer, M.Payment{made, fps, in_uk, authorised, scam, M.Sending{holder, s_uk, s_user, s_provider}, M.Receiving{controlled, r_uk, r_user, r_provider}, grounds})) == Bool.or(Bool.not(in_uk), Bool.or(Bool.not(s_uk), Bool.not(r_uk))) : Bool}
+  {code_iv(M.codes(consumer, M.Payment{made, fps, in_uk, authorised, scam, M.Sending{holder, s_uk, s_provider}, M.Receiving{controlled, r_uk, r_user, r_provider}, grounds})) == Bool.or(Bool.not(in_uk), Bool.or(Bool.not(s_uk), Bool.not(r_uk))) : Bool}
 
 # ... (v) "Civil disputes": exactly for the ground private_civil_dispute ...
 law code_v_is_given_exactly_for_a_private_civil_dispute:
@@ -647,8 +661,11 @@ law code_vi_is_given_exactly_for_a_payer_who_is_not_a_consumer:
   {code_vi(M.codes(consumer, M.Payment{made, fps, in_uk, authorised, scam, sending, receiving, grounds})) == Bool.not(consumer) : Bool}
 
 # ... (vii) "Payments do not meet the definition of an APP scam": exactly for a payment
-# the payer did not authorise, one that was not an APP scam, or one into an account the
-# payer controls ...
+# the payer did not authorise, one that was not an APP scam, one from an account the payer
+# does not hold, one into an account the payer controls, or one from or to an account that
+# is not a relevant account because of who provided it or to whom. The definition is of
+# transferring funds "from the consumer's relevant account to a relevant account not
+# controlled by the consumer" ...
 law code_vii_is_given_exactly_for_a_payment_that_is_not_an_app_scam:
   for +consumer: Bool
   for +made: M.Date
@@ -656,13 +673,15 @@ law code_vii_is_given_exactly_for_a_payment_that_is_not_an_app_scam:
   for +in_uk: Bool
   for +authorised: Bool
   for +scam: Bool
-  for +sending: M.Sending
+  for +holder: Bool
+  for +s_uk: Bool
+  for +s_provider: M.Provider
   for +controlled: Bool
   for +r_uk: Bool
   for +r_user: Bool
   for +r_provider: M.Provider
   for +grounds: M.Grounds
-  {code_vii(M.codes(consumer, M.Payment{made, fps, in_uk, authorised, scam, sending, M.Receiving{controlled, r_uk, r_user, r_provider}, grounds})) == Bool.or(Bool.not(authorised), Bool.or(Bool.not(scam), controlled)) : Bool}
+  {code_vii(M.codes(consumer, M.Payment{made, fps, in_uk, authorised, scam, M.Sending{holder, s_uk, s_provider}, M.Receiving{controlled, r_uk, r_user, r_provider}, grounds})) == Bool.or(Bool.not(authorised), Bool.or(Bool.not(scam), Bool.or(Bool.not(holder), Bool.or(M.excluded(s_provider), Bool.or(controlled, Bool.or(Bool.not(r_user), M.excluded(r_provider))))))) : Bool}
 
 # ... (viii) "Consumer standard of caution": exactly for the ground
 # consumer_standard_of_caution ...
@@ -721,18 +740,312 @@ law code_x_is_given_exactly_for_party_to_the_fraud_or_claiming_dishonestly:
   for +late: Bool
   {code_x(M.codes(consumer, M.Payment{made, fps, in_uk, authorised, scam, sending, receiving, M.Grounds{caution, party, dishonest, dispute, unlawful, late}})) == Bool.or(party, dishonest) : Bool}
 
-# A payment that fails only tests the CDRS names no code for (an account of an excluded
-# firm, an account not provided to a service user, a sending account the payer does not
-# hold) has no code at all.
-law failures_the_cdrs_names_no_code_for_give_none:
+# Each test of scope, by its place
+# ---------------------------------
+
+# The answer names the tests a payment failed, in the order of M.Tests. Each test below is
+# read from its place in that order, and is failed exactly when the fact it names fails.
+# (The names the answer prints are the field names of M.Tests; the proofs fix what is at
+# each place, and a test holds the names to these places.)
+
+def payer_not_a_consumer(t: M.Tests) -> Bool:
+  match t:
+    case M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13}:
+      t1
+
+def made_before_7_october_2024(t: M.Tests) -> Bool:
+  match t:
+    case M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13}:
+      t2
+
+def not_through_faster_payments(t: M.Tests) -> Bool:
+  match t:
+    case M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13}:
+      t3
+
+def not_executed_in_the_uk(t: M.Tests) -> Bool:
+  match t:
+    case M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13}:
+      t4
+
+def not_authorised_by_the_payer(t: M.Tests) -> Bool:
+  match t:
+    case M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13}:
+      t5
+
+def not_an_app_scam(t: M.Tests) -> Bool:
+  match t:
+    case M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13}:
+      t6
+
+def sending_account_not_held_by_the_payer(t: M.Tests) -> Bool:
+  match t:
+    case M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13}:
+      t7
+
+def sending_account_not_held_in_the_uk(t: M.Tests) -> Bool:
+  match t:
+    case M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13}:
+      t8
+
+def sending_account_provided_by_an_excluded_firm(t: M.Tests) -> Bool:
+  match t:
+    case M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13}:
+      t9
+
+def receiving_account_controlled_by_the_payer(t: M.Tests) -> Bool:
+  match t:
+    case M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13}:
+      t10
+
+def receiving_account_not_held_in_the_uk(t: M.Tests) -> Bool:
+  match t:
+    case M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13}:
+      t11
+
+def receiving_account_not_provided_to_a_service_user(t: M.Tests) -> Bool:
+  match t:
+    case M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13}:
+      t12
+
+def receiving_account_provided_by_an_excluded_firm(t: M.Tests) -> Bool:
+  match t:
+    case M.Tests{t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13}:
+      t13
+
+# payer_not_a_consumer: exactly when the payer is not a Consumer.
+law the_test_payer_not_a_consumer_is_its_fact:
+  for +consumer: Bool
   for +made: M.Date
+  for +fps: Bool
+  for +in_uk: Bool
+  for +authorised: Bool
+  for +scam: Bool
   for +holder: Bool
-  for +s_user: Bool
+  for +s_uk: Bool
   for +s_provider: M.Provider
+  for +controlled: Bool
+  for +r_uk: Bool
   for +r_user: Bool
   for +r_provider: M.Provider
-  for started: {M.before_the_start(made) == False{} : Bool}
-  {M.codes(True{}, M.Payment{made, True{}, True{}, True{}, True{}, M.Sending{holder, True{}, s_user, s_provider}, M.Receiving{False{}, True{}, r_user, r_provider}, no_ground()}) == none_given() : M.Codes}
+  for +grounds: M.Grounds
+  {payer_not_a_consumer(M.tests(consumer, M.Payment{made, fps, in_uk, authorised, scam, M.Sending{holder, s_uk, s_provider}, M.Receiving{controlled, r_uk, r_user, r_provider}, grounds})) == Bool.not(consumer) : Bool}
+
+# made_before_7_october_2024: exactly when the payment was made before 7 October 2024.
+law the_test_made_before_7_october_2024_is_its_fact:
+  for +consumer: Bool
+  for +made: M.Date
+  for +fps: Bool
+  for +in_uk: Bool
+  for +authorised: Bool
+  for +scam: Bool
+  for +holder: Bool
+  for +s_uk: Bool
+  for +s_provider: M.Provider
+  for +controlled: Bool
+  for +r_uk: Bool
+  for +r_user: Bool
+  for +r_provider: M.Provider
+  for +grounds: M.Grounds
+  {made_before_7_october_2024(M.tests(consumer, M.Payment{made, fps, in_uk, authorised, scam, M.Sending{holder, s_uk, s_provider}, M.Receiving{controlled, r_uk, r_user, r_provider}, grounds})) == M.before_the_start(made) : Bool}
+
+# not_through_faster_payments: exactly when it did not go through Faster Payments.
+law the_test_not_through_faster_payments_is_its_fact:
+  for +consumer: Bool
+  for +made: M.Date
+  for +fps: Bool
+  for +in_uk: Bool
+  for +authorised: Bool
+  for +scam: Bool
+  for +holder: Bool
+  for +s_uk: Bool
+  for +s_provider: M.Provider
+  for +controlled: Bool
+  for +r_uk: Bool
+  for +r_user: Bool
+  for +r_provider: M.Provider
+  for +grounds: M.Grounds
+  {not_through_faster_payments(M.tests(consumer, M.Payment{made, fps, in_uk, authorised, scam, M.Sending{holder, s_uk, s_provider}, M.Receiving{controlled, r_uk, r_user, r_provider}, grounds})) == Bool.not(fps) : Bool}
+
+# not_executed_in_the_uk: exactly when it was not executed in the UK.
+law the_test_not_executed_in_the_uk_is_its_fact:
+  for +consumer: Bool
+  for +made: M.Date
+  for +fps: Bool
+  for +in_uk: Bool
+  for +authorised: Bool
+  for +scam: Bool
+  for +holder: Bool
+  for +s_uk: Bool
+  for +s_provider: M.Provider
+  for +controlled: Bool
+  for +r_uk: Bool
+  for +r_user: Bool
+  for +r_provider: M.Provider
+  for +grounds: M.Grounds
+  {not_executed_in_the_uk(M.tests(consumer, M.Payment{made, fps, in_uk, authorised, scam, M.Sending{holder, s_uk, s_provider}, M.Receiving{controlled, r_uk, r_user, r_provider}, grounds})) == Bool.not(in_uk) : Bool}
+
+# not_authorised_by_the_payer: exactly when the payer did not authorise it.
+law the_test_not_authorised_by_the_payer_is_its_fact:
+  for +consumer: Bool
+  for +made: M.Date
+  for +fps: Bool
+  for +in_uk: Bool
+  for +authorised: Bool
+  for +scam: Bool
+  for +holder: Bool
+  for +s_uk: Bool
+  for +s_provider: M.Provider
+  for +controlled: Bool
+  for +r_uk: Bool
+  for +r_user: Bool
+  for +r_provider: M.Provider
+  for +grounds: M.Grounds
+  {not_authorised_by_the_payer(M.tests(consumer, M.Payment{made, fps, in_uk, authorised, scam, M.Sending{holder, s_uk, s_provider}, M.Receiving{controlled, r_uk, r_user, r_provider}, grounds})) == Bool.not(authorised) : Bool}
+
+# not_an_app_scam: exactly when it was not an APP scam.
+law the_test_not_an_app_scam_is_its_fact:
+  for +consumer: Bool
+  for +made: M.Date
+  for +fps: Bool
+  for +in_uk: Bool
+  for +authorised: Bool
+  for +scam: Bool
+  for +holder: Bool
+  for +s_uk: Bool
+  for +s_provider: M.Provider
+  for +controlled: Bool
+  for +r_uk: Bool
+  for +r_user: Bool
+  for +r_provider: M.Provider
+  for +grounds: M.Grounds
+  {not_an_app_scam(M.tests(consumer, M.Payment{made, fps, in_uk, authorised, scam, M.Sending{holder, s_uk, s_provider}, M.Receiving{controlled, r_uk, r_user, r_provider}, grounds})) == Bool.not(scam) : Bool}
+
+# sending_account_not_held_by_the_payer: exactly when the payer does not hold the account paid from.
+law the_test_sending_account_not_held_by_the_payer_is_its_fact:
+  for +consumer: Bool
+  for +made: M.Date
+  for +fps: Bool
+  for +in_uk: Bool
+  for +authorised: Bool
+  for +scam: Bool
+  for +holder: Bool
+  for +s_uk: Bool
+  for +s_provider: M.Provider
+  for +controlled: Bool
+  for +r_uk: Bool
+  for +r_user: Bool
+  for +r_provider: M.Provider
+  for +grounds: M.Grounds
+  {sending_account_not_held_by_the_payer(M.tests(consumer, M.Payment{made, fps, in_uk, authorised, scam, M.Sending{holder, s_uk, s_provider}, M.Receiving{controlled, r_uk, r_user, r_provider}, grounds})) == Bool.not(holder) : Bool}
+
+# sending_account_not_held_in_the_uk: exactly when the account paid from is not held in the UK.
+law the_test_sending_account_not_held_in_the_uk_is_its_fact:
+  for +consumer: Bool
+  for +made: M.Date
+  for +fps: Bool
+  for +in_uk: Bool
+  for +authorised: Bool
+  for +scam: Bool
+  for +holder: Bool
+  for +s_uk: Bool
+  for +s_provider: M.Provider
+  for +controlled: Bool
+  for +r_uk: Bool
+  for +r_user: Bool
+  for +r_provider: M.Provider
+  for +grounds: M.Grounds
+  {sending_account_not_held_in_the_uk(M.tests(consumer, M.Payment{made, fps, in_uk, authorised, scam, M.Sending{holder, s_uk, s_provider}, M.Receiving{controlled, r_uk, r_user, r_provider}, grounds})) == Bool.not(s_uk) : Bool}
+
+# sending_account_provided_by_an_excluded_firm: exactly when the account paid from is provided by an excluded firm.
+law the_test_sending_account_provided_by_an_excluded_firm_is_its_fact:
+  for +consumer: Bool
+  for +made: M.Date
+  for +fps: Bool
+  for +in_uk: Bool
+  for +authorised: Bool
+  for +scam: Bool
+  for +holder: Bool
+  for +s_uk: Bool
+  for +s_provider: M.Provider
+  for +controlled: Bool
+  for +r_uk: Bool
+  for +r_user: Bool
+  for +r_provider: M.Provider
+  for +grounds: M.Grounds
+  {sending_account_provided_by_an_excluded_firm(M.tests(consumer, M.Payment{made, fps, in_uk, authorised, scam, M.Sending{holder, s_uk, s_provider}, M.Receiving{controlled, r_uk, r_user, r_provider}, grounds})) == M.excluded(s_provider) : Bool}
+
+# receiving_account_controlled_by_the_payer: exactly when the payer controls the account paid into.
+law the_test_receiving_account_controlled_by_the_payer_is_its_fact:
+  for +consumer: Bool
+  for +made: M.Date
+  for +fps: Bool
+  for +in_uk: Bool
+  for +authorised: Bool
+  for +scam: Bool
+  for +holder: Bool
+  for +s_uk: Bool
+  for +s_provider: M.Provider
+  for +controlled: Bool
+  for +r_uk: Bool
+  for +r_user: Bool
+  for +r_provider: M.Provider
+  for +grounds: M.Grounds
+  {receiving_account_controlled_by_the_payer(M.tests(consumer, M.Payment{made, fps, in_uk, authorised, scam, M.Sending{holder, s_uk, s_provider}, M.Receiving{controlled, r_uk, r_user, r_provider}, grounds})) == controlled : Bool}
+
+# receiving_account_not_held_in_the_uk: exactly when the account paid into is not held in the UK.
+law the_test_receiving_account_not_held_in_the_uk_is_its_fact:
+  for +consumer: Bool
+  for +made: M.Date
+  for +fps: Bool
+  for +in_uk: Bool
+  for +authorised: Bool
+  for +scam: Bool
+  for +holder: Bool
+  for +s_uk: Bool
+  for +s_provider: M.Provider
+  for +controlled: Bool
+  for +r_uk: Bool
+  for +r_user: Bool
+  for +r_provider: M.Provider
+  for +grounds: M.Grounds
+  {receiving_account_not_held_in_the_uk(M.tests(consumer, M.Payment{made, fps, in_uk, authorised, scam, M.Sending{holder, s_uk, s_provider}, M.Receiving{controlled, r_uk, r_user, r_provider}, grounds})) == Bool.not(r_uk) : Bool}
+
+# receiving_account_not_provided_to_a_service_user: exactly when the account paid into is not provided to a service user.
+law the_test_receiving_account_not_provided_to_a_service_user_is_its_fact:
+  for +consumer: Bool
+  for +made: M.Date
+  for +fps: Bool
+  for +in_uk: Bool
+  for +authorised: Bool
+  for +scam: Bool
+  for +holder: Bool
+  for +s_uk: Bool
+  for +s_provider: M.Provider
+  for +controlled: Bool
+  for +r_uk: Bool
+  for +r_user: Bool
+  for +r_provider: M.Provider
+  for +grounds: M.Grounds
+  {receiving_account_not_provided_to_a_service_user(M.tests(consumer, M.Payment{made, fps, in_uk, authorised, scam, M.Sending{holder, s_uk, s_provider}, M.Receiving{controlled, r_uk, r_user, r_provider}, grounds})) == Bool.not(r_user) : Bool}
+
+# receiving_account_provided_by_an_excluded_firm: exactly when the account paid into is provided by an excluded firm.
+law the_test_receiving_account_provided_by_an_excluded_firm_is_its_fact:
+  for +consumer: Bool
+  for +made: M.Date
+  for +fps: Bool
+  for +in_uk: Bool
+  for +authorised: Bool
+  for +scam: Bool
+  for +holder: Bool
+  for +s_uk: Bool
+  for +s_provider: M.Provider
+  for +controlled: Bool
+  for +r_uk: Bool
+  for +r_user: Bool
+  for +r_provider: M.Provider
+  for +grounds: M.Grounds
+  {receiving_account_provided_by_an_excluded_firm(M.tests(consumer, M.Payment{made, fps, in_uk, authorised, scam, M.Sending{holder, s_uk, s_provider}, M.Receiving{controlled, r_uk, r_user, r_provider}, grounds})) == M.excluded(r_provider) : Bool}
 
 # Whether a payment is reimbursable
 # ---------------------------------
@@ -846,8 +1159,80 @@ law a_rejected_claim_has_every_code_of_its_payments:
   for none: {reimbursable_somewhere(consumer, True{}, payments) == False{} : Bool}
   {M.claim_codes(consumer, True{}, payments) == M.every_code(consumer, payments) : M.Codes}
 
-# Every code of the claim: a claim with no payments has none, and each payment adds its
-# own codes, wherever it is listed, and no others.
+# The same two, with the payment named at its place in the claim, so that they do not rest
+# on in_scope_somewhere or reimbursable_somewhere: a payment in scope anywhere in a claim
+# sends it on to be assessed, and once assessed a reimbursable payment anywhere in it means
+# it includes one.
+law a_claim_with_a_payment_in_scope_at_any_place_goes_on_to_be_assessed:
+  for +consumer: Bool
+  for +before: +List<M.Payment>
+  for +payment: M.Payment
+  for +after: +List<M.Payment>
+  for h: {M.in_scope(consumer, payment) == True{} : Bool}
+  {M.outcome(consumer, False{}, followed(before, payment <> after)) == M.InScope{} : M.Outcome}
+
+law an_assessed_claim_with_a_reimbursable_payment_at_any_place_includes_one:
+  for +consumer: Bool
+  for +before: +List<M.Payment>
+  for +payment: M.Payment
+  for +after: +List<M.Payment>
+  for h: {M.reimbursable(consumer, True{}, payment) == True{} : Bool}
+  {M.outcome(consumer, True{}, followed(before, payment <> after)) == M.IncludesReimbursable{} : M.Outcome}
+
+# Codes put together: each code is given by the two together exactly when either gives it.
+law code_i_of_two_together_is_code_i_of_either:
+  for +a: M.Codes
+  for +b: M.Codes
+  {code_i(M.both(a, b)) == Bool.or(code_i(a), code_i(b)) : Bool}
+
+law code_ii_of_two_together_is_code_ii_of_either:
+  for +a: M.Codes
+  for +b: M.Codes
+  {code_ii(M.both(a, b)) == Bool.or(code_ii(a), code_ii(b)) : Bool}
+
+law code_iii_of_two_together_is_code_iii_of_either:
+  for +a: M.Codes
+  for +b: M.Codes
+  {code_iii(M.both(a, b)) == Bool.or(code_iii(a), code_iii(b)) : Bool}
+
+law code_iv_of_two_together_is_code_iv_of_either:
+  for +a: M.Codes
+  for +b: M.Codes
+  {code_iv(M.both(a, b)) == Bool.or(code_iv(a), code_iv(b)) : Bool}
+
+law code_v_of_two_together_is_code_v_of_either:
+  for +a: M.Codes
+  for +b: M.Codes
+  {code_v(M.both(a, b)) == Bool.or(code_v(a), code_v(b)) : Bool}
+
+law code_vi_of_two_together_is_code_vi_of_either:
+  for +a: M.Codes
+  for +b: M.Codes
+  {code_vi(M.both(a, b)) == Bool.or(code_vi(a), code_vi(b)) : Bool}
+
+law code_vii_of_two_together_is_code_vii_of_either:
+  for +a: M.Codes
+  for +b: M.Codes
+  {code_vii(M.both(a, b)) == Bool.or(code_vii(a), code_vii(b)) : Bool}
+
+law code_viii_of_two_together_is_code_viii_of_either:
+  for +a: M.Codes
+  for +b: M.Codes
+  {code_viii(M.both(a, b)) == Bool.or(code_viii(a), code_viii(b)) : Bool}
+
+law code_ix_of_two_together_is_code_ix_of_either:
+  for +a: M.Codes
+  for +b: M.Codes
+  {code_ix(M.both(a, b)) == Bool.or(code_ix(a), code_ix(b)) : Bool}
+
+law code_x_of_two_together_is_code_x_of_either:
+  for +a: M.Codes
+  for +b: M.Codes
+  {code_x(M.both(a, b)) == Bool.or(code_x(a), code_x(b)) : Bool}
+
+# The codes collected from a claim's payments, which a claim with no payment in scope and a
+# rejected claim carry: none from no payments, and each payment adds its own codes,
+# wherever it is listed, and no others.
 law a_claim_with_no_payments_has_no_code:
   for +consumer: Bool
   {M.every_code(consumer, Nil{}) == none_given() : M.Codes}
@@ -894,7 +1279,7 @@ law however_the_payments_are_listed_the_codes_are_the_same:
 # The facts of the particular claims below. A payment by a Consumer, on the day given,
 # with every feature but those named.
 def bank() -> M.Sending:
-  M.Sending{True{}, True{}, True{}, M.AnotherFirm{}}
+  M.Sending{True{}, True{}, M.AnotherFirm{}}
 
 def fraudster() -> M.Receiving:
   M.Receiving{False{}, True{}, True{}, M.AnotherFirm{}}
@@ -917,7 +1302,11 @@ def iv_only() -> M.Codes:
 
 # A scam in two steps: on 3 March 2025 the payer moves money to their own account at
 # another firm, and on 4 March 2025 pays it on from there to the fraudster. The claim to
-# the first firm has nothing in scope, code (vii) ...
+# the first firm has nothing in scope ...
+law a_payment_to_the_payers_own_account_has_nothing_in_scope:
+  {M.outcome(True{}, False{}, scam(M.Date{2025n, 3n, 3n}, M.Receiving{True{}, True{}, True{}, M.AnotherFirm{}}, no_ground()) <> Nil{}) == M.NoPaymentInScope{} : M.Outcome}
+
+# ... and is rejected with code (vii) ...
 law a_payment_to_the_payers_own_account_is_rejected_with_code_vii:
   {M.claim_codes(True{}, False{}, scam(M.Date{2025n, 3n, 3n}, M.Receiving{True{}, True{}, True{}, M.AnotherFirm{}}, no_ground()) <> Nil{}) == vii_only() : M.Codes}
 
@@ -926,13 +1315,21 @@ law the_payment_on_from_it_goes_on_to_be_assessed:
   {M.outcome(True{}, False{}, scam(M.Date{2025n, 3n, 4n}, fraudster(), no_ground()) <> Nil{}) == M.InScope{} : M.Outcome}
 
 # A Faster Payment into an account held in Jersey, which is not in the UK: nothing in
-# scope, code (iv).
+# scope ...
+law a_payment_into_an_account_held_in_jersey_has_nothing_in_scope:
+  {M.outcome(True{}, False{}, scam(M.Date{2025n, 3n, 3n}, M.Receiving{False{}, False{}, True{}, M.AnotherFirm{}}, no_ground()) <> Nil{}) == M.NoPaymentInScope{} : M.Outcome}
+
+# ... and code (iv).
 law a_payment_into_an_account_held_in_jersey_is_rejected_with_code_iv:
   {M.claim_codes(True{}, False{}, scam(M.Date{2025n, 3n, 3n}, M.Receiving{False{}, False{}, True{}, M.AnotherFirm{}}, no_ground()) <> Nil{}) == iv_only() : M.Codes}
 
-# A Faster Payment into an account at a credit union: nothing in scope, and no code.
-law a_payment_into_a_credit_union_account_is_rejected_with_no_code:
-  {M.claim_codes(True{}, False{}, scam(M.Date{2025n, 3n, 3n}, M.Receiving{False{}, True{}, True{}, M.CreditUnion{}}, no_ground()) <> Nil{}) == none_given() : M.Codes}
+# A Faster Payment into an account at a credit union: nothing in scope ...
+law a_payment_into_a_credit_union_account_has_nothing_in_scope:
+  {M.outcome(True{}, False{}, scam(M.Date{2025n, 3n, 3n}, M.Receiving{False{}, True{}, True{}, M.CreditUnion{}}, no_ground()) <> Nil{}) == M.NoPaymentInScope{} : M.Outcome}
+
+# ... and code (vii), as an account that is not a relevant account.
+law a_payment_into_a_credit_union_account_is_rejected_with_code_vii:
+  {M.claim_codes(True{}, False{}, scam(M.Date{2025n, 3n, 3n}, M.Receiving{False{}, True{}, True{}, M.CreditUnion{}}, no_ground()) <> Nil{}) == vii_only() : M.Codes}
 
 # A payment on 6 October 2024 and one on 7 October 2024: the first is out, the second in.
 law of_payments_on_6_and_7_october_2024_only_the_second_is_in_scope:
@@ -940,7 +1337,11 @@ law of_payments_on_6_and_7_october_2024_only_the_second_is_in_scope:
 
 # A payment to the fraudster on 10 November 2024 and one to the payer's own account on
 # 1 December 2025. Only the first is passed on; reported on 1 February 2026, it is more
-# than 13 months after it, and app_scam_reimbursement finds it late. The claim is rejected
-# with codes (vii) and (ix).
+# than 13 months after it, and app_scam_reimbursement finds it late. The claim is
+# rejected ...
+law a_claim_reported_late_with_a_payment_to_the_payers_own_account_is_rejected:
+  {M.outcome(True{}, True{}, scam(M.Date{2024n, 11n, 10n}, fraudster(), late()) <> scam(M.Date{2025n, 12n, 1n}, M.Receiving{True{}, True{}, True{}, M.AnotherFirm{}}, no_ground()) <> Nil{}) == M.Rejected{} : M.Outcome}
+
+# ... with codes (vii) and (ix).
 law a_claim_reported_late_with_a_payment_to_the_payers_own_account_is_rejected_with_codes_vii_and_ix:
   {M.claim_codes(True{}, True{}, scam(M.Date{2024n, 11n, 10n}, fraudster(), late()) <> scam(M.Date{2025n, 12n, 1n}, M.Receiving{True{}, True{}, True{}, M.AnotherFirm{}}, no_ground()) <> Nil{}) == vii_and_ix() : M.Codes}

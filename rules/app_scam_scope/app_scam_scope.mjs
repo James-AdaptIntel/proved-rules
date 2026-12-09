@@ -204,6 +204,7 @@ function $microenterprise(_persons_0, _turnover_0, _balance_sheet_0) {
 }
 
 function $consumer(_payer_0) {
+  const _service_user_0 = _payer_0["service_user"];
   const _individual_0 = _payer_0["individual"];
   const _enterprise_0 = _payer_0["enterprise"];
   const _persons_0 = _payer_0["persons"];
@@ -214,7 +215,7 @@ function $consumer(_payer_0) {
   const _x_0 = $$Bool_and(_enterprise_0, $$microenterprise(_persons_0, _turnover_0, _balance_sheet_0));
   const _x_1 = $$Bool_and(_charity_0, $$under_1_million(_income_0));
   const _x_2 = (_x_0 || _x_1);
-  return (_individual_0 || _x_2);
+  return $Bool_and(_service_user_0, (_individual_0 || _x_2));
 }
 
 function $excluded(_provider_0) {
@@ -238,14 +239,13 @@ function $tests(_consumer_0, _payment_0) {
   const _t_0 = _payment_0["sending"];
   const _holder_0 = _t_0["holder"];
   const _s_uk_0 = _t_0["uk"];
-  const _s_user_0 = _t_0["service_user"];
   const _s_provider_0 = _t_0["provider"];
   const _t_1 = _payment_0["receiving"];
   const _controlled_0 = _t_1["controlled"];
   const _r_uk_0 = _t_1["uk"];
   const _r_user_0 = _t_1["service_user"];
   const _r_provider_0 = _t_1["provider"];
-  return {$: "Tests", "payer_not_a_consumer": $$Bool_not(_consumer_0), "made_before_7_october_2024": $$before_the_start(_made_0), "not_through_faster_payments": $$Bool_not(_fps_0), "not_executed_in_the_uk": $$Bool_not(_in_uk_0), "not_authorised_by_the_payer": $$Bool_not(_authorised_0), "not_an_app_scam": $$Bool_not(_scam_0), "sending_account_not_held_by_the_payer": $$Bool_not(_holder_0), "sending_account_not_held_in_the_uk": $$Bool_not(_s_uk_0), "sending_account_not_provided_to_a_service_user": $$Bool_not(_s_user_0), "sending_account_provided_by_an_excluded_firm": $$excluded(_s_provider_0), "receiving_account_controlled_by_the_payer": _controlled_0, "receiving_account_not_held_in_the_uk": $$Bool_not(_r_uk_0), "receiving_account_not_provided_to_a_service_user": $$Bool_not(_r_user_0), "receiving_account_provided_by_an_excluded_firm": $$excluded(_r_provider_0)};
+  return {$: "Tests", "payer_not_a_consumer": $$Bool_not(_consumer_0), "made_before_7_october_2024": $$before_the_start(_made_0), "not_through_faster_payments": $$Bool_not(_fps_0), "not_executed_in_the_uk": $$Bool_not(_in_uk_0), "not_authorised_by_the_payer": $$Bool_not(_authorised_0), "not_an_app_scam": $$Bool_not(_scam_0), "sending_account_not_held_by_the_payer": $$Bool_not(_holder_0), "sending_account_not_held_in_the_uk": $$Bool_not(_s_uk_0), "sending_account_provided_by_an_excluded_firm": $$excluded(_s_provider_0), "receiving_account_controlled_by_the_payer": _controlled_0, "receiving_account_not_held_in_the_uk": $$Bool_not(_r_uk_0), "receiving_account_not_provided_to_a_service_user": $$Bool_not(_r_user_0), "receiving_account_provided_by_an_excluded_firm": $$excluded(_r_provider_0)};
 }
 
 function $any_failed(_t_0) {
@@ -257,25 +257,23 @@ function $any_failed(_t_0) {
   const _f_0 = _t_0["not_an_app_scam"];
   const _g_0 = _t_0["sending_account_not_held_by_the_payer"];
   const _h_0 = _t_0["sending_account_not_held_in_the_uk"];
-  const _i_0 = _t_0["sending_account_not_provided_to_a_service_user"];
-  const _j_0 = _t_0["sending_account_provided_by_an_excluded_firm"];
-  const _k_0 = _t_0["receiving_account_controlled_by_the_payer"];
-  const _l_0 = _t_0["receiving_account_not_held_in_the_uk"];
-  const _m_0 = _t_0["receiving_account_not_provided_to_a_service_user"];
-  const _n_0 = _t_0["receiving_account_provided_by_an_excluded_firm"];
-  const _x_0 = (_m_0 || _n_0);
-  const _x_1 = (_l_0 || _x_0);
-  const _x_2 = (_k_0 || _x_1);
-  const _x_3 = (_j_0 || _x_2);
-  const _x_4 = (_i_0 || _x_3);
-  const _x_5 = (_h_0 || _x_4);
-  const _x_6 = (_g_0 || _x_5);
-  const _x_7 = (_f_0 || _x_6);
-  const _x_8 = (_e_0 || _x_7);
-  const _x_9 = (_d_0 || _x_8);
-  const _x_10 = (_c_0 || _x_9);
-  const _x_11 = (_b_0 || _x_10);
-  return (_a_0 || _x_11);
+  const _i_0 = _t_0["sending_account_provided_by_an_excluded_firm"];
+  const _j_0 = _t_0["receiving_account_controlled_by_the_payer"];
+  const _k_0 = _t_0["receiving_account_not_held_in_the_uk"];
+  const _l_0 = _t_0["receiving_account_not_provided_to_a_service_user"];
+  const _m_0 = _t_0["receiving_account_provided_by_an_excluded_firm"];
+  const _x_0 = (_l_0 || _m_0);
+  const _x_1 = (_k_0 || _x_0);
+  const _x_2 = (_j_0 || _x_1);
+  const _x_3 = (_i_0 || _x_2);
+  const _x_4 = (_h_0 || _x_3);
+  const _x_5 = (_g_0 || _x_4);
+  const _x_6 = (_f_0 || _x_5);
+  const _x_7 = (_e_0 || _x_6);
+  const _x_8 = (_d_0 || _x_7);
+  const _x_9 = (_c_0 || _x_8);
+  const _x_10 = (_b_0 || _x_9);
+  return (_a_0 || _x_10);
 }
 
 function $in_scope(_consumer_0, _payment_0) {
@@ -340,12 +338,20 @@ function $test_codes(_t_0) {
   const _not_in_uk_0 = _t_0["not_executed_in_the_uk"];
   const _not_authorised_0 = _t_0["not_authorised_by_the_payer"];
   const _not_scam_0 = _t_0["not_an_app_scam"];
+  const _not_holder_0 = _t_0["sending_account_not_held_by_the_payer"];
   const _s_not_uk_0 = _t_0["sending_account_not_held_in_the_uk"];
+  const _s_excluded_0 = _t_0["sending_account_provided_by_an_excluded_firm"];
   const _controlled_0 = _t_0["receiving_account_controlled_by_the_payer"];
   const _r_not_uk_0 = _t_0["receiving_account_not_held_in_the_uk"];
+  const _r_not_user_0 = _t_0["receiving_account_not_provided_to_a_service_user"];
+  const _r_excluded_0 = _t_0["receiving_account_provided_by_an_excluded_firm"];
   const _x_0 = (_s_not_uk_0 || _r_not_uk_0);
-  const _x_1 = (_not_scam_0 || _controlled_0);
-  return {$: "Codes", "i": _before_0, "ii": false, "iii": _not_fps_0, "iv": (_not_in_uk_0 || _x_0), "v": false, "vi": _not_consumer_0, "vii": (_not_authorised_0 || _x_1), "viii": false, "ix": false, "x": false};
+  const _x_1 = (_r_not_user_0 || _r_excluded_0);
+  const _x_2 = (_controlled_0 || _x_1);
+  const _x_3 = (_s_excluded_0 || _x_2);
+  const _x_4 = (_not_holder_0 || _x_3);
+  const _x_5 = (_not_scam_0 || _x_4);
+  return {$: "Codes", "i": _before_0, "ii": false, "iii": _not_fps_0, "iv": (_not_in_uk_0 || _x_0), "v": false, "vi": _not_consumer_0, "vii": (_not_authorised_0 || _x_5), "viii": false, "ix": false, "x": false};
 }
 
 function $ground_codes(_grounds_0) {

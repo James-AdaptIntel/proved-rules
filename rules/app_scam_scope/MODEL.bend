@@ -50,26 +50,29 @@ def under_1_million(sum: Millions) -> Bool:
     case Millions{+whole, left_over}:
       Nat.is_eq(whole, 0n)
 
-# individual: the payer is an individual. enterprise: the payer is an enterprise, with
-# `persons` employed and its annual turnover and annual balance sheet total in euros.
-# charity: the payer is "a charity as defined by the Charities Act 2011, Charities and
-# Trustee Investment (Scotland) Act 2005 or the Charities Act (Northern Ireland) 2008",
-# with its annual income in pounds. Figures for an enterprise or a charity the payer is
-# not are not looked at.
+# The payer is the sending firm's customer who holds the account paid from. service_user:
+# the payer is a service user, "a person who uses a service provided by a payment system
+# and is not a participant in that payment system". individual: the payer is an
+# individual. enterprise: the payer is an enterprise, with `persons` employed and its
+# annual turnover and annual balance sheet total in euros. charity: the payer is "a
+# charity as defined by the Charities Act 2011, Charities and Trustee Investment (Scotland)
+# Act 2005 or the Charities Act (Northern Ireland) 2008", with its annual income in
+# pounds. Figures for an enterprise or a charity the payer is not are not looked at.
 type Payer is Data:
-  Payer{individual: Bool, enterprise: Bool, persons: Nat, turnover: Millions, balance_sheet: Millions, charity: Bool, income: Millions}
+  Payer{service_user: Bool, individual: Bool, enterprise: Bool, persons: Nat, turnover: Millions, balance_sheet: Millions, charity: Bool, income: Millions}
 
 # "an enterprise that employs fewer than ten persons and that has either an annual
 # turnover or annual balance sheet total that does not exceed €2 million"
 def microenterprise(+persons: Nat, turnover: Millions, balance_sheet: Millions) -> Bool:
   Bool.and(Nat.is_lt(persons, 10n), Bool.or(not_over_2_million(turnover), not_over_2_million(balance_sheet)))
 
-# "individuals, microenterprises ... or charities (a body whose annual income is less than
-# £1 million per year and is a charity". Any one of the three is enough.
+# "Consumer, for the purposes of this direction, refers to service users of PSPs. These
+# are individuals, microenterprises ... or charities (a body whose annual income is less
+# than £1 million per year and is a charity". A service user, and any one of the three.
 def consumer(payer: Payer) -> Bool:
   match payer:
-    case Payer{individual, enterprise, persons, turnover, balance_sheet, charity, income}:
-      Bool.or(individual, Bool.or(Bool.and(enterprise, microenterprise(persons, turnover, balance_sheet)), Bool.and(charity, under_1_million(income))))
+    case Payer{service_user, individual, enterprise, persons, turnover, balance_sheet, charity, income}:
+      Bool.and(service_user, Bool.or(individual, Bool.or(Bool.and(enterprise, microenterprise(persons, turnover, balance_sheet)), Bool.and(charity, under_1_million(income)))))
 
 # The accounts, SD20's definition of a relevant account
 # -----------------------------------------------------
@@ -83,10 +86,12 @@ type Provider is Data:
 # A relevant account is "an account that is provided to a service user, is held in the UK
 # and can send or receive payments using the Faster Payments Scheme, but excludes accounts
 # provided by credit unions, municipal banks and national savings banks". Each part is a
-# test of its own below, except the third: an account a payment went from or to over
+# test of its own below, except two. The third: an account a payment went from or to over
 # Faster Payments can send or receive payments using it, and a payment that did not go
-# over Faster Payments is outside scope already. Was the account provided by one of the
-# three?
+# over Faster Payments is outside scope already. The first, of the account paid from: it
+# is provided to the payer, who holds it, so it is provided to a service user exactly
+# when the payer is one, which is asked of the payer. Was the account provided by one of
+# the three?
 def excluded(provider: Provider) -> Bool:
   match provider:
     case CreditUnion{}:
@@ -101,7 +106,7 @@ def excluded(provider: Provider) -> Bool:
 # The account paid from. holder: the payer is "a customer of and holds a Relevant account
 # with the Sending PSP" (rule 3.10(1)).
 type Sending is Data:
-  Sending{holder: Bool, uk: Bool, service_user: Bool, provider: Provider}
+  Sending{holder: Bool, uk: Bool, provider: Provider}
 
 # The account paid into. controlled: the payer can access it and make payments from it.
 type Receiving is Data:
@@ -126,7 +131,7 @@ type Payment is Data:
 # Which tests of scope a payment fails, each by name; true means failed. The names are the
 # ones the answer uses.
 type Tests is Data:
-  Tests{payer_not_a_consumer: Bool, made_before_7_october_2024: Bool, not_through_faster_payments: Bool, not_executed_in_the_uk: Bool, not_authorised_by_the_payer: Bool, not_an_app_scam: Bool, sending_account_not_held_by_the_payer: Bool, sending_account_not_held_in_the_uk: Bool, sending_account_not_provided_to_a_service_user: Bool, sending_account_provided_by_an_excluded_firm: Bool, receiving_account_controlled_by_the_payer: Bool, receiving_account_not_held_in_the_uk: Bool, receiving_account_not_provided_to_a_service_user: Bool, receiving_account_provided_by_an_excluded_firm: Bool}
+  Tests{payer_not_a_consumer: Bool, made_before_7_october_2024: Bool, not_through_faster_payments: Bool, not_executed_in_the_uk: Bool, not_authorised_by_the_payer: Bool, not_an_app_scam: Bool, sending_account_not_held_by_the_payer: Bool, sending_account_not_held_in_the_uk: Bool, sending_account_provided_by_an_excluded_firm: Bool, receiving_account_controlled_by_the_payer: Bool, receiving_account_not_held_in_the_uk: Bool, receiving_account_not_provided_to_a_service_user: Bool, receiving_account_provided_by_an_excluded_firm: Bool}
 
 # Rule 3.10, the definition of an FPS APP scam payment in section 10, and rule 3.2, test by
 # test. consumer: whether the payer is a Consumer.
@@ -134,16 +139,16 @@ def tests(consumer: Bool, payment: Payment) -> Tests:
   match payment:
     case Payment{made, fps, in_uk, authorised, scam, sending, receiving, grounds}:
       match sending:
-        case Sending{holder, s_uk, s_user, s_provider}:
+        case Sending{holder, s_uk, s_provider}:
           match receiving:
             case Receiving{controlled, r_uk, r_user, r_provider}:
-              Tests{Bool.not(consumer), before_the_start(made), Bool.not(fps), Bool.not(in_uk), Bool.not(authorised), Bool.not(scam), Bool.not(holder), Bool.not(s_uk), Bool.not(s_user), excluded(s_provider), controlled, Bool.not(r_uk), Bool.not(r_user), excluded(r_provider)}
+              Tests{Bool.not(consumer), before_the_start(made), Bool.not(fps), Bool.not(in_uk), Bool.not(authorised), Bool.not(scam), Bool.not(holder), Bool.not(s_uk), excluded(s_provider), controlled, Bool.not(r_uk), Bool.not(r_user), excluded(r_provider)}
 
 # Did the payment fail any test?
 def any_failed(t: Tests) -> Bool:
   match t:
-    case Tests{a, b, c, d, e, f, g, h, i, j, k, l, m, n}:
-      Bool.or(a, Bool.or(b, Bool.or(c, Bool.or(d, Bool.or(e, Bool.or(f, Bool.or(g, Bool.or(h, Bool.or(i, Bool.or(j, Bool.or(k, Bool.or(l, Bool.or(m, n)))))))))))))
+    case Tests{a, b, c, d, e, f, g, h, i, j, k, l, m}:
+      Bool.or(a, Bool.or(b, Bool.or(c, Bool.or(d, Bool.or(e, Bool.or(f, Bool.or(g, Bool.or(h, Bool.or(i, Bool.or(j, Bool.or(k, Bool.or(l, m))))))))))))
 
 # A payment is in scope when it fails no test.
 def in_scope(consumer: Bool, payment: Payment) -> Bool:
@@ -191,14 +196,16 @@ def both(a: Codes, b: Codes) -> Codes:
 
 # The codes for the tests a payment failed. A payment made before the start is (i); one
 # not through Faster Payments (iii); one executed outside the UK, or from or to an account
-# held outside it, (iv); a payer who is not a Consumer (vi); a payment not authorised by
-# the payer, not an APP scam, or into an account the payer controls, (vii). An account
-# provided by an excluded firm or not to a service user, and a sending account the payer
-# does not hold, have no code.
+# held outside it, (iv); a payer who is not a Consumer (vi). Every other failure is a
+# failure of the definition of an APP scam, of transferring funds "from the consumer's
+# relevant account to a relevant account not controlled by the consumer" that the consumer
+# authorised, and is (vii): a payment not authorised by the payer, not an APP scam, from an
+# account the payer does not hold, into an account the payer controls, or from or to an
+# account that is not a relevant account because of who provided it or to whom.
 def test_codes(t: Tests) -> Codes:
   match t:
-    case Tests{not_consumer, before, not_fps, not_in_uk, not_authorised, not_scam, not_holder, s_not_uk, s_not_user, s_excluded, controlled, r_not_uk, r_not_user, r_excluded}:
-      Codes{before, False{}, not_fps, Bool.or(not_in_uk, Bool.or(s_not_uk, r_not_uk)), False{}, not_consumer, Bool.or(not_authorised, Bool.or(not_scam, controlled)), False{}, False{}, False{}}
+    case Tests{not_consumer, before, not_fps, not_in_uk, not_authorised, not_scam, not_holder, s_not_uk, s_excluded, controlled, r_not_uk, r_not_user, r_excluded}:
+      Codes{before, False{}, not_fps, Bool.or(not_in_uk, Bool.or(s_not_uk, r_not_uk)), False{}, not_consumer, Bool.or(not_authorised, Bool.or(not_scam, Bool.or(not_holder, Bool.or(s_excluded, Bool.or(controlled, Bool.or(r_not_user, r_excluded)))))), False{}, False{}, False{}}
 
 # The codes for the grounds app_scam_reimbursement gave: an unlawful purpose (ii), a
 # private civil dispute (v), the consumer standard of caution (viii), reported late (ix),

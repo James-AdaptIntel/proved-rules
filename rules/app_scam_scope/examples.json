@@ -2,6 +2,7 @@
   "about": "Hand-worked claims for whether an authorised push payment scam claim over Faster Payments is within the reimbursement requirement at all. Each case is the defaults with its own facts written over them. The sources give no worked example of these tests, so each case here is worked by hand from the wording README.md quotes, and its working says which test or limit decides it. Grounds for refusal, where given, are what app_scam_reimbursement returned for the payments in scope.",
   "defaults": {
     "payer": {
+      "service_user": true,
       "individual": true
     },
     "payments": [
@@ -14,7 +15,6 @@
         "sending_account": {
           "held_by_the_payer": true,
           "held_in_the_uk": true,
-          "provided_to_a_service_user": true,
           "provided_by": "another_firm"
         },
         "receiving_account": {
@@ -41,7 +41,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -70,6 +69,7 @@
       "source": "PSR Specific Direction 20 (July 2024), the definition of a consumer (microenterprises)",
       "working": "Nine persons is fewer than ten. Turnover of 200,000,000 cents is exactly two million euros, which does not exceed two million. One figure within the limit is enough, so the balance sheet of five million euros does not matter. The payer is a Consumer and the payment is in scope.",
       "payer": {
+        "service_user": true,
         "individual": false,
         "enterprise": {
           "persons_employed": 9,
@@ -87,7 +87,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -116,6 +115,7 @@
       "source": "PSR Specific Direction 20 (July 2024), the definition of a consumer (microenterprises); PSR Compliance Data Reporting Standard (October 2024), metric 2.3, code vi",
       "working": "Nine persons is fewer than ten, but 200,000,001 cents on both figures exceeds two million euros on both, so neither figure is within the limit. The payer is not a microenterprise, not an individual and not a charity, so not a Consumer. The only payment fails that test, so nothing is in scope: code vi.",
       "payer": {
+        "service_user": true,
         "individual": false,
         "enterprise": {
           "persons_employed": 9,
@@ -133,7 +133,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -168,6 +167,7 @@
       "source": "PSR Specific Direction 20 (July 2024), the definition of a consumer (microenterprises); PSR Compliance Data Reporting Standard (October 2024), metric 2.3, code vi",
       "working": "Ten persons is not fewer than ten, so the firm is not a microenterprise however small its turnover (fifty thousand euros) and balance sheet (ten thousand euros). Not a Consumer: code vi.",
       "payer": {
+        "service_user": true,
         "individual": false,
         "enterprise": {
           "persons_employed": 10,
@@ -185,7 +185,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -220,6 +219,7 @@
       "source": "PSR Specific Direction 20 (July 2024), the definition of a consumer (microenterprises)",
       "working": "Four persons is fewer than ten. Turnover of nine million euros exceeds two million, but the balance sheet of one and a half million euros does not, and either figure within the limit is enough. A Consumer; the payment is in scope.",
       "payer": {
+        "service_user": true,
         "individual": false,
         "enterprise": {
           "persons_employed": 4,
@@ -237,7 +237,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -266,6 +265,7 @@
       "source": "PSR Specific Direction 20 (July 2024), the definition of a consumer (charities)",
       "working": "Income of 99,999,999 pence is 999,999.99 pounds, less than one million pounds. A Consumer; the payment is in scope.",
       "payer": {
+        "service_user": true,
         "individual": false,
         "charity": {
           "annual_income_pence": 99999999
@@ -281,7 +281,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -310,6 +309,7 @@
       "source": "PSR Specific Direction 20 (July 2024), the definition of a consumer (charities); PSR Compliance Data Reporting Standard (October 2024), metric 2.3, code vi",
       "working": "Income of 100,000,000 pence is exactly one million pounds, which is not less than one million. The charity is not a Consumer: code vi.",
       "payer": {
+        "service_user": true,
         "individual": false,
         "charity": {
           "annual_income_pence": 100000000
@@ -325,7 +325,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -356,6 +355,110 @@
       }
     },
     {
+      "name": "A firm of ten that is also a charity with income of one million pounds",
+      "source": "PSR Specific Direction 20 (July 2024), the definition of a consumer; PSR Compliance Data Reporting Standard (October 2024), metric 2.3, code vi",
+      "working": "The payer is both an enterprise and a charity. Ten persons is not fewer than ten, so it is not a microenterprise; an income of 100,000,000 pence is exactly one million pounds, not less, so it is not a charity within the definition either. It is not an individual, so not a Consumer: code vi.",
+      "payer": {
+        "service_user": true,
+        "individual": false,
+        "enterprise": {
+          "persons_employed": 10,
+          "annual_turnover_euro_cents": 5000000,
+          "annual_balance_sheet_euro_cents": 1000000
+        },
+        "charity": {
+          "annual_income_pence": 100000000
+        }
+      },
+      "payments": [
+        {
+          "made_on": "2025-03-03",
+          "through_faster_payments": true,
+          "executed_in_the_uk": true,
+          "authorised_by_the_payer": true,
+          "app_scam": true,
+          "sending_account": {
+            "held_by_the_payer": true,
+            "held_in_the_uk": true,
+            "provided_by": "another_firm"
+          },
+          "receiving_account": {
+            "controlled_by_the_payer": false,
+            "held_in_the_uk": true,
+            "provided_to_a_service_user": true,
+            "provided_by": "another_firm"
+          }
+        }
+      ],
+      "expect": {
+        "payer_is_a_consumer": false,
+        "payments": [
+          {
+            "in_scope": false,
+            "outside_scope_because": [
+              "payer_not_a_consumer"
+            ],
+            "cdrs_reason_codes": [
+              "vi"
+            ]
+          }
+        ],
+        "claim": "no_payment_in_scope",
+        "cdrs_reason_codes": [
+          "vi"
+        ]
+      }
+    },
+    {
+      "name": "A firm of ten that is also a charity with income under one million pounds",
+      "source": "PSR Specific Direction 20 (July 2024), the definition of a consumer",
+      "working": "The payer is both an enterprise and a charity. Ten persons is not fewer than ten, so it is not a microenterprise, but an income of 50,000,000 pence is half a million pounds, less than one million, so it is a charity within the definition. Any one of the three is enough: a Consumer, and the payment is in scope.",
+      "payer": {
+        "service_user": true,
+        "individual": false,
+        "enterprise": {
+          "persons_employed": 10,
+          "annual_turnover_euro_cents": 5000000,
+          "annual_balance_sheet_euro_cents": 1000000
+        },
+        "charity": {
+          "annual_income_pence": 50000000
+        }
+      },
+      "payments": [
+        {
+          "made_on": "2025-03-03",
+          "through_faster_payments": true,
+          "executed_in_the_uk": true,
+          "authorised_by_the_payer": true,
+          "app_scam": true,
+          "sending_account": {
+            "held_by_the_payer": true,
+            "held_in_the_uk": true,
+            "provided_by": "another_firm"
+          },
+          "receiving_account": {
+            "controlled_by_the_payer": false,
+            "held_in_the_uk": true,
+            "provided_to_a_service_user": true,
+            "provided_by": "another_firm"
+          }
+        }
+      ],
+      "expect": {
+        "payer_is_a_consumer": true,
+        "payments": [
+          {
+            "in_scope": true,
+            "outside_scope_because": [],
+            "cdrs_reason_codes": []
+          }
+        ],
+        "claim": "in_scope",
+        "cdrs_reason_codes": []
+      }
+    },
+    {
       "name": "Paid on 6 October 2024",
       "source": "Pay.UK, FPS reimbursement rules, Schedule 4, version 4.0, rule 3.2; PSR Compliance Data Reporting Standard (October 2024), metric 2.3, code i",
       "working": "The implementation date is 7 October 2024, and 6 October 2024 is the day before it. The only payment is out: code i.",
@@ -369,7 +472,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -413,7 +515,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -432,7 +533,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -466,6 +566,76 @@
       }
     },
     {
+      "name": "Paid on 31 December 2023 and on 30 September 2024",
+      "source": "Pay.UK, FPS reimbursement rules, Schedule 4, version 4.0, rule 3.2; PSR Compliance Data Reporting Standard (October 2024), metric 2.3, code i",
+      "working": "The implementation date is 7 October 2024. The first payment is in an earlier year and the second in an earlier month of 2024, so both are before it and both are out with code i. Nothing is in scope, and the claim's code i is given once, not once for each payment.",
+      "payments": [
+        {
+          "made_on": "2023-12-31",
+          "through_faster_payments": true,
+          "executed_in_the_uk": true,
+          "authorised_by_the_payer": true,
+          "app_scam": true,
+          "sending_account": {
+            "held_by_the_payer": true,
+            "held_in_the_uk": true,
+            "provided_by": "another_firm"
+          },
+          "receiving_account": {
+            "controlled_by_the_payer": false,
+            "held_in_the_uk": true,
+            "provided_to_a_service_user": true,
+            "provided_by": "another_firm"
+          }
+        },
+        {
+          "made_on": "2024-09-30",
+          "through_faster_payments": true,
+          "executed_in_the_uk": true,
+          "authorised_by_the_payer": true,
+          "app_scam": true,
+          "sending_account": {
+            "held_by_the_payer": true,
+            "held_in_the_uk": true,
+            "provided_by": "another_firm"
+          },
+          "receiving_account": {
+            "controlled_by_the_payer": false,
+            "held_in_the_uk": true,
+            "provided_to_a_service_user": true,
+            "provided_by": "another_firm"
+          }
+        }
+      ],
+      "expect": {
+        "payer_is_a_consumer": true,
+        "payments": [
+          {
+            "in_scope": false,
+            "outside_scope_because": [
+              "made_before_7_october_2024"
+            ],
+            "cdrs_reason_codes": [
+              "i"
+            ]
+          },
+          {
+            "in_scope": false,
+            "outside_scope_because": [
+              "made_before_7_october_2024"
+            ],
+            "cdrs_reason_codes": [
+              "i"
+            ]
+          }
+        ],
+        "claim": "no_payment_in_scope",
+        "cdrs_reason_codes": [
+          "i"
+        ]
+      }
+    },
+    {
       "name": "A scam in two steps: first to the payer's own account",
       "source": "Pay.UK, FPS reimbursement rules, Schedule 4, version 4.0, rule 3.10(4); PSR Compliance Data Reporting Standard (October 2024), metric 2.3, code vii",
       "working": "On 3 March 2025 the payer moves money to their own account at another firm. They control that account, so this payment is not an FPS APP scam payment, which must go to an account the payer does not control. The claim to the first firm has nothing in scope: code vii.",
@@ -479,7 +649,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -523,7 +692,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -561,7 +729,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -593,8 +760,8 @@
     },
     {
       "name": "Into an account at a credit union",
-      "source": "PSR Specific Direction 20 (July 2024), the definition of a relevant account; PSR Compliance Data Reporting Standard (October 2024), metric 2.3, metric 2.3",
-      "working": "Accounts provided by credit unions are excluded from relevant accounts, so the payment is not in scope. None of the ten codes names this, so the rejected claim has no code.",
+      "source": "PSR Specific Direction 20 (July 2024), the definition of a relevant account; PSR Compliance Data Reporting Standard (October 2024), metric 2.3, code vii",
+      "working": "Accounts provided by credit unions are excluded from relevant accounts, so the account paid into is not a relevant account and the payment is not in scope. An APP scam is a transfer “to a relevant account”, so the payment does not meet the definition of one: code vii.",
       "payments": [
         {
           "made_on": "2025-03-03",
@@ -605,7 +772,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -624,17 +790,288 @@
             "outside_scope_because": [
               "receiving_account_provided_by_an_excluded_firm"
             ],
-            "cdrs_reason_codes": []
+            "cdrs_reason_codes": [
+              "vii"
+            ]
           }
         ],
         "claim": "no_payment_in_scope",
-        "cdrs_reason_codes": []
+        "cdrs_reason_codes": [
+          "vii"
+        ]
+      }
+    },
+    {
+      "name": "Not an APP scam",
+      "source": "Pay.UK, FPS reimbursement rules, Schedule 4, version 4.0, rule 3.10(5) and the definition of an APP scam; PSR Compliance Data Reporting Standard (October 2024), metric 2.3, code vii",
+      "working": "The facts given say no one used a fraudulent or dishonest act to deceive or persuade the payer into making the payment, so it is not an APP scam and not in scope: code vii.",
+      "payments": [
+        {
+          "made_on": "2025-03-03",
+          "through_faster_payments": true,
+          "executed_in_the_uk": true,
+          "authorised_by_the_payer": true,
+          "app_scam": false,
+          "sending_account": {
+            "held_by_the_payer": true,
+            "held_in_the_uk": true,
+            "provided_by": "another_firm"
+          },
+          "receiving_account": {
+            "controlled_by_the_payer": false,
+            "held_in_the_uk": true,
+            "provided_to_a_service_user": true,
+            "provided_by": "another_firm"
+          }
+        }
+      ],
+      "expect": {
+        "payer_is_a_consumer": true,
+        "payments": [
+          {
+            "in_scope": false,
+            "outside_scope_because": [
+              "not_an_app_scam"
+            ],
+            "cdrs_reason_codes": [
+              "vii"
+            ]
+          }
+        ],
+        "claim": "no_payment_in_scope",
+        "cdrs_reason_codes": [
+          "vii"
+        ]
+      }
+    },
+    {
+      "name": "From an account held in Guernsey",
+      "source": "PSR Specific Direction 20 (July 2024), the definition of a relevant account; PSR Compliance Data Reporting Standard (October 2024), metric 2.3, code iv",
+      "working": "Guernsey is not in the UK, so the account paid from is not held in the UK and is not a relevant account. Nothing in scope: code iv.",
+      "payments": [
+        {
+          "made_on": "2025-03-03",
+          "through_faster_payments": true,
+          "executed_in_the_uk": true,
+          "authorised_by_the_payer": true,
+          "app_scam": true,
+          "sending_account": {
+            "held_by_the_payer": true,
+            "held_in_the_uk": false,
+            "provided_by": "another_firm"
+          },
+          "receiving_account": {
+            "controlled_by_the_payer": false,
+            "held_in_the_uk": true,
+            "provided_to_a_service_user": true,
+            "provided_by": "another_firm"
+          }
+        }
+      ],
+      "expect": {
+        "payer_is_a_consumer": true,
+        "payments": [
+          {
+            "in_scope": false,
+            "outside_scope_because": [
+              "sending_account_not_held_in_the_uk"
+            ],
+            "cdrs_reason_codes": [
+              "iv"
+            ]
+          }
+        ],
+        "claim": "no_payment_in_scope",
+        "cdrs_reason_codes": [
+          "iv"
+        ]
+      }
+    },
+    {
+      "name": "A payer who is not a service user",
+      "source": "PSR Specific Direction 20 (July 2024), the definitions of a consumer and of a service user; PSR Compliance Data Reporting Standard (October 2024), metric 2.3, code vi",
+      "working": "Consumer, for the direction, “refers to service users of PSPs”, and a service user is a person who uses a service provided by a payment system and is not a participant in it. The facts given say the payer, a firm of five, is not a service user, so it is not a Consumer however small it is, and nothing is in scope: code vi.",
+      "payer": {
+        "service_user": false,
+        "individual": false,
+        "enterprise": {
+          "persons_employed": 5,
+          "annual_turnover_euro_cents": 5000000,
+          "annual_balance_sheet_euro_cents": 1000000
+        }
+      },
+      "payments": [
+        {
+          "made_on": "2025-03-03",
+          "through_faster_payments": true,
+          "executed_in_the_uk": true,
+          "authorised_by_the_payer": true,
+          "app_scam": true,
+          "sending_account": {
+            "held_by_the_payer": true,
+            "held_in_the_uk": true,
+            "provided_by": "another_firm"
+          },
+          "receiving_account": {
+            "controlled_by_the_payer": false,
+            "held_in_the_uk": true,
+            "provided_to_a_service_user": true,
+            "provided_by": "another_firm"
+          }
+        }
+      ],
+      "expect": {
+        "payer_is_a_consumer": false,
+        "payments": [
+          {
+            "in_scope": false,
+            "outside_scope_because": [
+              "payer_not_a_consumer"
+            ],
+            "cdrs_reason_codes": [
+              "vi"
+            ]
+          }
+        ],
+        "claim": "no_payment_in_scope",
+        "cdrs_reason_codes": [
+          "vi"
+        ]
+      }
+    },
+    {
+      "name": "From an account at a municipal bank",
+      "source": "PSR Specific Direction 20 (July 2024), the definition of a relevant account; PSR Compliance Data Reporting Standard (October 2024), metric 2.3, code vii",
+      "working": "Accounts provided by municipal banks are excluded from relevant accounts, so the account paid from is not a relevant account and the payment is not in scope. An APP scam is a transfer from the consumer's relevant account, so the payment does not meet the definition of one: code vii.",
+      "payments": [
+        {
+          "made_on": "2025-03-03",
+          "through_faster_payments": true,
+          "executed_in_the_uk": true,
+          "authorised_by_the_payer": true,
+          "app_scam": true,
+          "sending_account": {
+            "held_by_the_payer": true,
+            "held_in_the_uk": true,
+            "provided_by": "municipal_bank"
+          },
+          "receiving_account": {
+            "controlled_by_the_payer": false,
+            "held_in_the_uk": true,
+            "provided_to_a_service_user": true,
+            "provided_by": "another_firm"
+          }
+        }
+      ],
+      "expect": {
+        "payer_is_a_consumer": true,
+        "payments": [
+          {
+            "in_scope": false,
+            "outside_scope_because": [
+              "sending_account_provided_by_an_excluded_firm"
+            ],
+            "cdrs_reason_codes": [
+              "vii"
+            ]
+          }
+        ],
+        "claim": "no_payment_in_scope",
+        "cdrs_reason_codes": [
+          "vii"
+        ]
+      }
+    },
+    {
+      "name": "Into an account not provided to a service user",
+      "source": "PSR Specific Direction 20 (July 2024), the definition of a relevant account; Pay.UK, FPS reimbursement rules, Schedule 4, version 4.0, rule 3.10(4); PSR Compliance Data Reporting Standard (October 2024), metric 2.3, code vii",
+      "working": "The payment must be received in a relevant account, which is one provided to a service user. The facts given say the account paid into is not, so nothing is in scope, and the payment does not meet the definition of an APP scam, a transfer to a relevant account: code vii.",
+      "payments": [
+        {
+          "made_on": "2025-03-03",
+          "through_faster_payments": true,
+          "executed_in_the_uk": true,
+          "authorised_by_the_payer": true,
+          "app_scam": true,
+          "sending_account": {
+            "held_by_the_payer": true,
+            "held_in_the_uk": true,
+            "provided_by": "another_firm"
+          },
+          "receiving_account": {
+            "controlled_by_the_payer": false,
+            "held_in_the_uk": true,
+            "provided_to_a_service_user": false,
+            "provided_by": "another_firm"
+          }
+        }
+      ],
+      "expect": {
+        "payer_is_a_consumer": true,
+        "payments": [
+          {
+            "in_scope": false,
+            "outside_scope_because": [
+              "receiving_account_not_provided_to_a_service_user"
+            ],
+            "cdrs_reason_codes": [
+              "vii"
+            ]
+          }
+        ],
+        "claim": "no_payment_in_scope",
+        "cdrs_reason_codes": [
+          "vii"
+        ]
+      }
+    },
+    {
+      "name": "Into an account at a national savings bank",
+      "source": "PSR Specific Direction 20 (July 2024), the definition of a relevant account; Pay.UK, FPS reimbursement rules, Schedule 4, version 4.0, rule 3.10(4); PSR Compliance Data Reporting Standard (October 2024), metric 2.3, code vii",
+      "working": "Accounts provided by national savings banks are excluded from relevant accounts, and the payment must be received in a relevant account, so it is not in scope. It does not meet the definition of an APP scam, a transfer to a relevant account: code vii.",
+      "payments": [
+        {
+          "made_on": "2025-03-03",
+          "through_faster_payments": true,
+          "executed_in_the_uk": true,
+          "authorised_by_the_payer": true,
+          "app_scam": true,
+          "sending_account": {
+            "held_by_the_payer": true,
+            "held_in_the_uk": true,
+            "provided_by": "another_firm"
+          },
+          "receiving_account": {
+            "controlled_by_the_payer": false,
+            "held_in_the_uk": true,
+            "provided_to_a_service_user": true,
+            "provided_by": "national_savings_bank"
+          }
+        }
+      ],
+      "expect": {
+        "payer_is_a_consumer": true,
+        "payments": [
+          {
+            "in_scope": false,
+            "outside_scope_because": [
+              "receiving_account_provided_by_an_excluded_firm"
+            ],
+            "cdrs_reason_codes": [
+              "vii"
+            ]
+          }
+        ],
+        "claim": "no_payment_in_scope",
+        "cdrs_reason_codes": [
+          "vii"
+        ]
       }
     },
     {
       "name": "From an account the payer does not hold",
-      "source": "Pay.UK, FPS reimbursement rules, Schedule 4, version 4.0, rule 3.10(1)",
-      "working": "The payer must be a customer of the sending firm and hold a relevant account with it. Here they do not hold the account paid from, so nothing is in scope. No code names this.",
+      "source": "Pay.UK, FPS reimbursement rules, Schedule 4, version 4.0, rule 3.10(1); PSR Compliance Data Reporting Standard (October 2024), metric 2.3, code vii",
+      "working": "The payer must be a customer of the sending firm and hold a relevant account with it. Here they do not hold the account paid from, so nothing is in scope, and the payment is not a transfer from the consumer's relevant account, as an APP scam is: code vii.",
       "payments": [
         {
           "made_on": "2025-03-03",
@@ -645,7 +1082,6 @@
           "sending_account": {
             "held_by_the_payer": false,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -664,11 +1100,15 @@
             "outside_scope_because": [
               "sending_account_not_held_by_the_payer"
             ],
-            "cdrs_reason_codes": []
+            "cdrs_reason_codes": [
+              "vii"
+            ]
           }
         ],
         "claim": "no_payment_in_scope",
-        "cdrs_reason_codes": []
+        "cdrs_reason_codes": [
+          "vii"
+        ]
       }
     },
     {
@@ -685,7 +1125,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -729,7 +1168,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -760,10 +1198,11 @@
       }
     },
     {
-      "name": "A firm of fifty paying abroad",
+      "name": "A firm of fifty, with a payment not executed in the UK",
       "source": "PSR Specific Direction 20 (July 2024), the definition of a consumer; Pay.UK, FPS reimbursement rules, Schedule 4, version 4.0, the definition of an FPS APP scam payment; PSR Compliance Data Reporting Standard (October 2024), metric 2.3, codes iv and vi",
       "working": "Fifty persons is not fewer than ten: not a Consumer, code vi. The payment was not executed in the UK: code iv. The claim's codes are both, in the standard's order: iv, vi.",
       "payer": {
+        "service_user": true,
         "individual": false,
         "enterprise": {
           "persons_employed": 50,
@@ -781,7 +1220,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -828,7 +1266,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -868,7 +1305,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -914,7 +1350,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -936,7 +1371,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -990,7 +1424,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -1012,7 +1445,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -1067,7 +1499,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -1078,6 +1509,96 @@
           },
           "grounds_for_refusal": [
             "party_to_the_fraud",
+            "claiming_dishonestly"
+          ]
+        }
+      ],
+      "expect": {
+        "payer_is_a_consumer": true,
+        "payments": [
+          {
+            "in_scope": true,
+            "outside_scope_because": [],
+            "reimbursable": false,
+            "cdrs_reason_codes": [
+              "x"
+            ]
+          }
+        ],
+        "claim": "rejected",
+        "cdrs_reason_codes": [
+          "x"
+        ]
+      }
+    },
+    {
+      "name": "Assessed: party to the fraud",
+      "source": "Pay.UK, FPS reimbursement rules, Schedule 4, version 4.0, rule 3.11; PSR Compliance Data Reporting Standard (October 2024), metric 2.3, code x",
+      "working": "One payment in scope, refused because the payer was party to the fraud. That is first-party fraud: rejected with code x.",
+      "payments": [
+        {
+          "made_on": "2025-03-03",
+          "through_faster_payments": true,
+          "executed_in_the_uk": true,
+          "authorised_by_the_payer": true,
+          "app_scam": true,
+          "sending_account": {
+            "held_by_the_payer": true,
+            "held_in_the_uk": true,
+            "provided_by": "another_firm"
+          },
+          "receiving_account": {
+            "controlled_by_the_payer": false,
+            "held_in_the_uk": true,
+            "provided_to_a_service_user": true,
+            "provided_by": "another_firm"
+          },
+          "grounds_for_refusal": [
+            "party_to_the_fraud"
+          ]
+        }
+      ],
+      "expect": {
+        "payer_is_a_consumer": true,
+        "payments": [
+          {
+            "in_scope": true,
+            "outside_scope_because": [],
+            "reimbursable": false,
+            "cdrs_reason_codes": [
+              "x"
+            ]
+          }
+        ],
+        "claim": "rejected",
+        "cdrs_reason_codes": [
+          "x"
+        ]
+      }
+    },
+    {
+      "name": "Assessed: claiming dishonestly",
+      "source": "Pay.UK, FPS reimbursement rules, Schedule 4, version 4.0, rule 3.11; PSR Compliance Data Reporting Standard (October 2024), metric 2.3, code x",
+      "working": "One payment in scope, refused because the claim was made dishonestly. That is first-party fraud too: rejected with code x.",
+      "payments": [
+        {
+          "made_on": "2025-03-03",
+          "through_faster_payments": true,
+          "executed_in_the_uk": true,
+          "authorised_by_the_payer": true,
+          "app_scam": true,
+          "sending_account": {
+            "held_by_the_payer": true,
+            "held_in_the_uk": true,
+            "provided_by": "another_firm"
+          },
+          "receiving_account": {
+            "controlled_by_the_payer": false,
+            "held_in_the_uk": true,
+            "provided_to_a_service_user": true,
+            "provided_by": "another_firm"
+          },
+          "grounds_for_refusal": [
             "claiming_dishonestly"
           ]
         }
@@ -1114,7 +1635,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
@@ -1136,7 +1656,6 @@
           "sending_account": {
             "held_by_the_payer": true,
             "held_in_the_uk": true,
-            "provided_to_a_service_user": true,
             "provided_by": "another_firm"
           },
           "receiving_account": {
