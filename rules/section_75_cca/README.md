@@ -211,6 +211,7 @@ source for every step cannot be written from either. Every answer says so.
 
 If you were tricked into sending money by bank transfer, that is not a card purchase: it
 is an authorised push payment scam, with its own reimbursement rules. See
+[whether a claim is covered](../app_scam_scope/),
 [how much is reimbursed](../app_scam_reimbursement/) and
 [by when](../app_scam_deadlines/).
 

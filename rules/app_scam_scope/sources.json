@@ -1,0 +1,83 @@
+{
+  "about": "The sources this rule quotes: the file name each is saved under when it is fetched, the day it was read and the SHA-256 of what was read (of the file for a PDF, of the page's text for a web page). The sources themselves are not kept in this repository. From the top of the repository, python3 check_quotations.py rules/app_scam_scope fetches them again, checks every quotation against them and says if any has changed.",
+  "sources": [
+    {
+      "file": "FPS-Reimbursement-Rules-Schedule-4-v4.0.pdf",
+      "url": "https://www.wearepay.uk/wp-content/uploads/2024/12/FPS-Reimbursement-Rules-Schedule-4-v4.0.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "be4b3100aabc6f029520080ad809cea199b2f1d28a597b11aab897a005514381"
+    },
+    {
+      "file": "amended-specific-direction-20-july-2024.pdf",
+      "url": "https://www.psr.org.uk/media/rqrpnb0w/amended-specific-direction-20-july-2024.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "6b63877be6bb1ee6dc565dd56173675dc577e7a877acd2c24af50ae7959c1a41"
+    },
+    {
+      "file": "amended-specific-requirement-1-july-2024-corrected.pdf",
+      "url": "https://www.psr.org.uk/media/xenefhgp/amended-specific-requirement-1-july-2024-corrected.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "8146f40a512955f9630752eb716845a13f180bb4ce7c2560e46bb073fb127a79"
+    },
+    {
+      "file": "psr-compliance-data-reporting-standards.pdf",
+      "url": "https://www.psr.org.uk/media/egvjalcq/psr-compliance-data-reporting-standards.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "9e795cf080069cef7faa38a9ece90639df17881503d734842c5a29d18eb9dbd3"
+    },
+    {
+      "file": "cdrs-page.html",
+      "url": "https://www.psr.org.uk/publications/policy-statements/compliance-data-reporting-standards/",
+      "read_on": "2026-12-09",
+      "hash_of": "text",
+      "sha256": "254ff3b26fb646b5ab6f596f6bcc6d0c83197802a586c4b19dd72a51d00d354d"
+    },
+    {
+      "file": "FPS-Reimbursement-Rules-Compliance-Monitoring-Regime-v6.0.pdf",
+      "url": "https://www.wearepay.uk/wp-content/uploads/2026/06/FPS-Reimbursement-Rules-Compliance-Monitoring-Regime-v6.0.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "a6000eafaaa4532e7c0a2125735ebff746ea27995dba39a1e4d02da7f68131a8"
+    },
+    {
+      "file": "ps25-5-app-scams-reimbursement-consolidated-policy-statement-may-2025.pdf",
+      "url": "https://www.psr.org.uk/media/rhelv4op/ps25-5-app-scams-reimbursement-consolidated-policy-statement-may-2025.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "fdadda63d39a436912117a8b08fbca8f57eb1a7439f725903890d16d51b4a05a"
+    },
+    {
+      "file": "ps23-3-app-fraud-reimbursement-policy-statement-final-june-2023.pdf",
+      "url": "https://www.psr.org.uk/media/iolpbw0u/ps23-3-app-fraud-reimbursement-policy-statement-final-june-2023.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "7c2f169c96df110985b86e6305b996a718f56635ce00c11261556a6cd6b61c90"
+    },
+    {
+      "file": "psr-policy-clarifications.html",
+      "url": "https://www.psr.org.uk/our-work/app-scams/policy-clarifications/",
+      "read_on": "2026-12-09",
+      "hash_of": "text",
+      "sha256": "5fb476b19aa49eced2dd23c9b6b6c70697fe776bae8f145c0ca505eeb68e03d9"
+    },
+    {
+      "file": "psr-app-scams-policy-roadmap.html",
+      "url": "https://www.psr.org.uk/our-work/app-scams/app-scams-policy-roadmap/",
+      "read_on": "2026-12-09",
+      "hash_of": "text",
+      "sha256": "5e25c658e2f9ba82fe685d9d8da74d7fbac2042f7845608bb2d32e43db4e436e"
+    },
+    {
+      "file": "dashboard.html",
+      "url": "https://www.psr.org.uk/information-for-consumers/app-scams-reimbursement-dashboard/",
+      "read_on": "2026-12-09",
+      "hash_of": "text",
+      "sha256": "2444f4514905d4130585fd78afc653ffa95c071288cb978bd9c19007b5db549f"
+    }
+  ],
+  "not_quotations": []
+}

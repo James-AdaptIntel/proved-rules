@@ -14,7 +14,7 @@ that program proved by machine, and built into a plain JavaScript file anyone ca
 
 **The AI handles the conversation. The proved rule decides.**
 
-It starts with six rules: three pieces of law, and three on one regulator's scheme for reimbursing the victims of payment scams. Law is the first
+It starts with seven rules: three pieces of law, and four on one regulator's scheme for reimbursing the victims of payment scams. Law is the first
 example, not the limit: the same method fits any written rule that decides an outcome for
 people, such as a benefit regulation, a compensation scheme, a planning limit or a pay
 calculation. The library is meant to grow,
@@ -35,7 +35,7 @@ guidance, developer ticket, hand-coded logic, stale deployment. Here, the loop i
   where it can be disputed, with what the other reading would give where it can.
 - **Machine-proved and rechecked.** Every claim is proved in Bend 2, rechecked by a small
   kernel itself proved correct in Lean, and stress-tested against deliberate planted
-  mistakes: 224 across the library, all refused. See [How it is checked](#how-it-is-checked).
+  mistakes: 270 across the library, all refused. See [How it is checked](#how-it-is-checked).
 - **Hash-pinned.** Each built JavaScript module is tied by SHA-256 to the model it was
   built from, `index.mjs` refuses a module that does not match, and every answer carries
   the rule's status, caution, sources and review date.
@@ -79,6 +79,7 @@ what this library is for.
 | [Reimbursing the victim of a push payment scam](rules/app_scam_reimbursement/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4) and the Payment Systems Regulator's Specific Requirement 1 | 158 claims proved (115 for every case, 43 single cases), 71 worked examples, 66 planted mistakes all refused | [62 challenges: 55 changed, 6 held, 1 open](rules/app_scam_reimbursement/challenges.json) | Proved |
 | [Reimbursing the victim of a push payment scam sent by CHAPS](rules/chaps_scam_reimbursement/) | Money and consumer rights | The Bank of England's CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), set beside the Faster Payments rules | 46 claims proved (35 for every case, 11 single cases), 22 worked examples, 20 planted mistakes all refused | [24 challenges: 21 changed, 2 held, 1 open](rules/chaps_scam_reimbursement/challenges.json) | Proved |
 | [The time limits for reimbursing a push payment scam](rules/app_scam_deadlines/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4), rules 3.3, 4.5 to 4.9 and 5.7, and Specific Requirement 1 | 58 claims proved (35 for every case, 23 single cases), 24 worked examples, 39 planted mistakes all refused | [29 challenges: 24 changed, 4 held, 1 open](rules/app_scam_deadlines/challenges.json) | Proved |
+| [Is a push payment scam claim covered at all?](rules/app_scam_scope/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4), rules 3.2 and 3.10 and section 10, Specific Direction 20, and the regulator's Compliance Data Reporting Standard, metric 2.3 | 106 claims proved (91 for every case, 15 single cases), 35 worked examples, 46 planted mistakes all refused | [52 challenges: 51 changed, 1 held](rules/app_scam_scope/challenges.json) | Proved |
 | [Is the lender liable too? Purchases on a credit card or a loan](rules/section_75_cca/) | Money and consumer rights | Sections 75 and 75A of the Consumer Credit Act 1974 | 124 claims proved (94 for every case, 30 single cases), 44 worked examples, 50 planted mistakes all refused | [48 challenges: 41 changed, 3 held, 4 open](rules/section_75_cca/challenges.json) | Proved |
 
 **Challenged** counts every attempt to find fault with the rule, and what came of it:
@@ -161,7 +162,7 @@ its source.
 | Education | 0 | 2 |
 | Pay and work | 0 | 5 |
 | Councils | 0 | 2 |
-| Money and consumer rights | 4 | 3 |
+| Money and consumer rights | 5 | 3 |
 | Buying for the public | 0 | 1 |
 | Travel and trade | 0 | 3 |
 | Copyright | 1 | 0 |
@@ -257,7 +258,7 @@ before it is merged.
    rule: 69 years for 70, a month taken as four weeks, averaging without the conditions
    the regulation sets, an excess taken before the maximum. Every one must be refused by
    the proofs, must break the proof of the claim it names when that proof is checked on
-   its own, and must change at least one worked example. All 224 are. That the named claim
+   its own, and must change at least one worked example. All 270 are. That the named claim
    is false, and not only that its proof no longer checks, is a person's reading.
 5. **An outside review.** A second model, from a different maker, read each rule against
    its source and looked for where the two part. Its findings, including the ones that were
@@ -321,7 +322,8 @@ kilobytes each. Each rule folder also holds a `rule.json`: for
 [Carer's Allowance](rules/carers_allowance_earnings/rule.json),
 [Faster Payments scams](rules/app_scam_reimbursement/rule.json),
 [CHAPS scams](rules/chaps_scam_reimbursement/rule.json),
-[the scam time limits](rules/app_scam_deadlines/rule.json) and
+[the scam time limits](rules/app_scam_deadlines/rule.json),
+[whether a scam claim is covered](rules/app_scam_scope/rule.json) and
 [card and loan purchases](rules/section_75_cca/rule.json). It says in plain words
 what the rule answers, what facts it needs, what it hands back, how far it can be trusted
 and when its source was last read. `index.mjs` at the top of the repository calls any rule

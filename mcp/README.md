@@ -118,11 +118,11 @@ in revision 2026-07-28, and -32002 in the earlier revisions.
 
 ## Limits
 
-- There are six rules: how long copyright lasts (section 12 of the Copyright, Designs and
+- There are seven rules: how long copyright lasts (section 12 of the Copyright, Designs and
   Patents Act 1988), the Carer's Allowance weekly earnings limit, whether a lender is liable
-  with a supplier (sections 75 and 75A of the Consumer Credit Act 1974), and three on
-  reimbursing the victim of a push payment scam: the amounts for Faster Payments, the amounts
-  for CHAPS, and the time limits.
+  with a supplier (sections 75 and 75A of the Consumer Credit Act 1974), and four on
+  reimbursing the victim of a push payment scam: whether a Faster Payments claim is covered,
+  the amounts for Faster Payments, the amounts for CHAPS, and the time limits.
 - None has been checked by a specialist. "Proved" means the program keeps the claims
   written about it. It does not show the rule reads the source correctly.
 - The server never supplies a rate or a limit that can be changed without the rule: the
