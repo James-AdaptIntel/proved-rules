@@ -2179,6 +2179,35 @@ def Laws.with_what_comes_back_the_victim_never_has_more_than_the_reimbursable_pa
     Laws.never_more_than_the_reimbursable_payments(reported, payments, maximum, maximum_excess, chosen),
     h)
 
+# What a linked claim pays is within the reimbursable payments: with what is above the
+# maximum it makes them.
+law a_linked_claim_pays_no_more_than_the_reimbursable_payments:
+  for +reported: M.Date
+  for +payments: +List<M.Payment>
+  for +maximum: Nat
+  for +paid_before: Nat
+  for +excess_before: Nat
+  {Nat.is_le(M.linked_to_victim(reported, payments, maximum, paid_before, excess_before), M.value(reported, payments)) == True{} : Bool}
+
+def a_linked_claim_pays_no_more_than_the_reimbursable_payments(reported, payments, maximum, paid_before, excess_before):
+  %Equal.sym(Nat, M.value(reported, payments), Nat.add(M.linked_to_victim(reported, payments, maximum, paid_before, excess_before), M.linked_over_maximum(reported, payments, maximum, paid_before, excess_before)),
+      Equal.sym(Nat, Nat.add(M.linked_to_victim(reported, payments, maximum, paid_before, excess_before), M.linked_over_maximum(reported, payments, maximum, paid_before, excess_before)), M.value(reported, payments),
+        Laws.every_penny_of_a_linked_claim_is_paid_or_is_above_the_maximum(reported, payments, maximum, paid_before, excess_before))) :
+    {Nat.is_le(M.linked_to_victim(reported, payments, maximum, paid_before, excess_before), _) == True{} : Bool}
+  N.Nat.le_add_right(M.linked_to_victim(reported, payments, maximum, paid_before, excess_before), M.linked_to_victim(reported, payments, maximum, paid_before, excess_before), M.linked_over_maximum(reported, payments, maximum, paid_before, excess_before), N.Nat.le_refl(M.linked_to_victim(reported, payments, maximum, paid_before, excess_before)))
+
+def Laws.on_a_linked_claim_too_with_what_comes_back_the_victim_never_has_more_than_the_reimbursable_payments(reported, payments, maximum, paid_before, excess_before, recovered, h):
+  paid_and_back_are_within_the_payments_either_way(
+    Nat.is_le(recovered, M.linked_to_victim(reported, payments, maximum, paid_before, excess_before)),
+    recovered,
+    M.linked_to_victim(reported, payments, maximum, paid_before, excess_before),
+    M.linked_firms_owe_in_all(reported, payments, maximum, paid_before, excess_before),
+    M.value(reported, payments),
+    {==},
+    Laws.on_a_linked_claim_too_the_sending_firm_bears_at_least_half(reported, payments, maximum, paid_before, excess_before),
+    a_linked_claim_pays_no_more_than_the_reimbursable_payments(reported, payments, maximum, paid_before, excess_before),
+    h)
+
 # The worked cases
 # ----------------
 

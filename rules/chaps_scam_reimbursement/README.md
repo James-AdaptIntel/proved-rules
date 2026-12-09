@@ -410,6 +410,6 @@ claims above say; and checks the refusals.
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 17 challenges: 16 changed, 1 held. To make one, see
+what came of it: 21 challenges: 19 changed, 2 held. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.

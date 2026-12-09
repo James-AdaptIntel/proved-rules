@@ -103,8 +103,9 @@ const FOUND = [
 
 const PAYMENT = ['made_on', 'amount_pence', 'receiving_firm', ...FOUND.map(([, name]) => name)];
 
-// Above this many pence of reimbursable payments, a claim spread over several receiving
-// firms may be too large for the module's whole numbers.
+// Above this many pence of payments in all (those that are not reimbursable counted too
+// and, on a linked claim, the earlier claims' required reimbursement and excess added), a
+// claim may be too large for the module's whole numbers.
 const ALWAYS_ANSWERED_PENCE = 56294995342131;
 
 export function assess(input) {
@@ -114,7 +115,8 @@ export function assess(input) {
     // The module throws a string when a number outgrows the whole numbers it can hold exactly.
     if (typeof error === 'string') {
       refuse('this claim is too large for this rule to work out to the penny, so it gives no answer. '
-        + `Every claim whose reimbursable payments come to £${(ALWAYS_ANSWERED_PENCE / 100).toLocaleString('en-GB', { minimumFractionDigits: 2 })} or less is answered.`);
+        + `Every claim whose payments come to £${(ALWAYS_ANSWERED_PENCE / 100).toLocaleString('en-GB', { minimumFractionDigits: 2 })} or less in all is answered, `
+        + 'counting those that are not reimbursable and, on a linked claim, the earlier claims\' required reimbursement and excess taken.');
     }
     throw error;
   }

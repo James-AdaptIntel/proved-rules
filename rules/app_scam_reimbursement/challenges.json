@@ -481,6 +481,66 @@
       "outcome": "changed",
       "done": "The reading is kept, and was already stated. Read again against the words quoted on the page: rules 3.8 and 3.11(6) say the final FPS APP scam payment of the claim, rule 3.11 calls a payment an FPS APP scam payment before it applies any test, and rule 4.15 says Reimbursable where it means those that passed. The reviewer's case is now a worked example (£1,000 in November 2024, a refused £500 in December 2025, reported February 2026: the £1,000 is reimbursable), and the reading says what turns on it, gives the other reading's answer and asks for a specialist to look at it.",
       "record": "reviews/README.md"
+    },
+    {
+      "id": 49,
+      "date": "2026-12-09",
+      "from": "An outside review of the payment scam rules' code, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "The refusal for a claim too large said every claim whose reimbursable payments come to £562,949,953,421.31 or less is answered, but a claim with large payments that are not reimbursable, or with large figures for earlier linked claims, was refused below that",
+      "outcome": "changed",
+      "done": "Right, and both of the reviewer's claims were refused as described. No answer was ever wrong: the claims were refused. The guarantee now counts what the module adds up: every payment of the claim, reimbursable or not, and on a linked claim the earlier claims' required reimbursement and excess taken. The refusal, the page and rule.json say so. A test answers claims at that size, linked and not, with refused payments among them, and refuses the reviewer's two claims with the new words. 3,000 made-up claims at that size, half of them linked, were all answered.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 50,
+      "date": "2026-12-09",
+      "from": "An outside review of the payment scam rules' code, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "excess_entered_where_none_is_allowed is false on a linked claim with an excess entered, although no excess is allowed there, so a program reading the name would take it that the excess was allowed",
+      "outcome": "changed",
+      "done": "True of the code, and the answer was already right: excess_not_allowed_pence gives the excess entered and excess_entered_on_a_linked_claim is true. The flag is the bar for a vulnerable victim (rule 4.15(iii)). rule.json now says that, says the flag is not raised by a linked claim on its own, and says that excess_not_allowed_pence above 0 is how to tell whether any excess entered is not allowed. The name is kept, because programs may already read it.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 51,
+      "date": "2026-12-09",
+      "from": "An outside review of the payment scam rules' code, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "On a linked claim, recovered_funds is worked out against this claim only, not across the linked claims",
+      "outcome": "changed",
+      "done": "Right. The input was already described as money recovered from the reimbursable payments of this claim. rule.json and the page now list among what is left out money recovered from an earlier claim's payments or shared across linked claims, and say that recovered_funds is worked out against what this claim requires and what its receiving firms owe.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 52,
+      "date": "2026-12-09",
+      "from": "An outside review of the payment scam rules' code, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "The claim that the victim never has more than the reimbursable payments with what comes back was made only for a claim that is not linked, though it holds for a linked claim too",
+      "outcome": "changed",
+      "done": "Right. The same claim is now made and proved for a linked claim, with the proof of the first reused: a linked claim pays no more than the reimbursable payments, and the sending firm bears at least half of it. A version of the claim made false on purpose was refused at that claim. The page says the claim holds for any claim. The rule now has 158 claims, 115 for every case.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 53,
+      "date": "2026-12-09",
+      "from": "An outside review of the payment scam rules' code, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "The wrappers of this rule and the CHAPS rule are about 95% the same and could share one module",
+      "outcome": "held",
+      "done": "True: 33 lines of about 310 differ, and this change had to make the same edits to both. Not done here. Sharing one wrapper changes the code every caller of both rules runs, and is a change of its own with the random tests of both wrappers run against it.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 54,
+      "date": "2026-12-09",
+      "from": "An outside review of the payment scam rules' code, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "times_over does work in proportion to the square of its 48 steps, where returning the quotient and the remainder together would make it linear",
+      "outcome": "held",
+      "done": "True of the model. Measured: a claim of ten payments takes 0.08 ms with one receiving firm and 0.56 ms with ten, about 0.05 ms for each further firm. Changing it would mean proving the sharing again for no gain anyone would notice, so it is left as it is.",
+      "record": "reviews/README.md"
     }
   ]
 }

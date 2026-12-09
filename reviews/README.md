@@ -9,8 +9,9 @@ Each rule keeps its outside reviews, and what was done with each finding, in its
 - [`app_scam_deadlines`](../rules/app_scam_deadlines/reviews/)
 
 This folder holds the two reviews of what the rules share, one review that went through
-all five rules at once, and one of the copyright rule's wrapper and `rule.json`
-([`cdpa-wrapper/`](cdpa-wrapper/), recorded in that rule's own folder).
+all five rules at once, one of the copyright rule's wrapper and `rule.json`
+([`cdpa-wrapper/`](cdpa-wrapper/), recorded in that rule's own folder), and one of the code
+behind the three payment scam rules.
 
 ## The shared checking code
 
@@ -676,3 +677,36 @@ There were nine findings. Six led to a change, two were taken in part and one wa
    version shows the workflow works was corrected: trusted publishing is first used with
    the next version. Also from the reply: `publishConfig` was removed, because an
    unscoped package is public anyway.
+
+## A review of the payment scam rules' code
+
+A second outside review passed on by James on 9 December 2026 went through the code behind
+the three payment scam rules and the parts of `lib/` they use.
+[`scam-rules-code/review.md`](scam-rules-code/review.md) is the reply as it was received.
+This project did not send for it, so there is no prompt and no cost to record, and which
+model wrote it is not recorded.
+
+It has eight findings. Each was checked by running the code before anything was changed.
+Six are about the two reimbursement rules; what was done with each is in those rules' own
+records and their `challenges.json`:
+
+| Finding | Rule | What came of it |
+|---|---|---|
+| 1.1 The size every claim is answered up to left out payments that are not reimbursable and earlier linked claims | [`app_scam_reimbursement`](../rules/app_scam_reimbursement/reviews/), [`chaps_scam_reimbursement`](../rules/chaps_scam_reimbursement/reviews/) | Taken: the size is restated to count them, with a test. Nothing had been answered wrongly |
+| 1.2 The flag for an excess entered where none is allowed is false on a linked claim | both | Taken: `rule.json` says what the flag means and how to tell whether any excess is not allowed |
+| 2.1 Money recovered on a linked claim is worked out against that claim only | both | Taken: now among what is left out |
+| 2.2 The claim about what comes back was made only for a claim that is not linked | [`app_scam_reimbursement`](../rules/app_scam_reimbursement/reviews/) | Taken: proved for a linked claim too |
+| 3.1 The two wrappers are nearly the same | both | Not taken here: a change of its own |
+| 3.2 `times_over` does work in proportion to the square of its steps | [`app_scam_reimbursement`](../rules/app_scam_reimbursement/reviews/) | Measured and not taken: 0.05 ms for each further receiving firm |
+
+Two are about the library and the website.
+
+**1.3 Counts on the website's page that were out of date.** Right. The page's Carer's
+Allowance section said 54 claims and 71 cases worked by hand, where the counts above it
+said 58 and 78. Those two numbers were typed into the page; every other count there comes
+from one table. They now come from it too. The page is in the website's own repository,
+not this one.
+
+**3.3 `browser.mjs` loads every rule when it is loaded.** True, and not taken now. The
+five rules' built modules come to about 208 KB, which the reviewer agrees is fine. Loading
+each rule only when it is first run is worth doing once there are many more rules.

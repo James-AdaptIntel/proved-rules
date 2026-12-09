@@ -80,3 +80,26 @@ anything. It found nothing wrong. It checked the clause numbers now on the page 
 that each of the five new planted mistakes makes its claim false, and found the counts on
 the page right. The limit of 1,000 payments was added to the input shape in `rule.json`
 after a finding of the same pass on the Faster Payments rule.
+
+## A review of the payment scam rules' code
+
+A second outside review, of the code behind the three payment scam rules, was passed on by
+James on 9 December 2026. It is kept as it was received in
+[`reviews/scam-rules-code/review.md`](../../../reviews/scam-rules-code/review.md) at the
+top of the repository; which model wrote it is not recorded. Four of its findings are
+about this rule as well as the Faster Payments rule, and each was done the same way in
+both. What was done is set out in
+[the Faster Payments rule's record](../../app_scam_reimbursement/reviews/README.md#a-review-of-the-payment-scam-rules-code),
+and each is an entry in [`challenges.json`](../challenges.json):
+
+1. **The size every claim is answered up to (1.1).** The refusal and `rule.json` now count
+   every payment, reimbursable or not, and on a linked claim the earlier claims'
+   figures. Both of the reviewer's claims are refused with the new words, and a test
+   answers claims at that size.
+2. **The flag for an excess entered where none is allowed, on a linked claim (1.2).**
+   `rule.json` now says what the flag means and how to tell whether any excess entered is
+   not allowed.
+3. **Money recovered on a linked claim (2.1).** Now among what is left out in
+   `rule.json`.
+4. **The two wrappers are nearly the same (3.1).** Not done here, for the reason given in
+   the Faster Payments rule's record.

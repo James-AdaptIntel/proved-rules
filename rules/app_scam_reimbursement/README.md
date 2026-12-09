@@ -145,7 +145,7 @@ takes it that nothing was recovered.
 
 **Proved** means checked by machine for **every** claim the statement allows: any number
 of payments, any dates, amounts, firms and findings, any maximum and any excess. It is not
-tested on samples. There are 157 claims in [`LAWS.bend`](LAWS.bend): 114 that hold for
+tested on samples. There are 158 claims in [`LAWS.bend`](LAWS.bend): 115 that hold for
 every case, set out below, and 43 about a single case each (42 about one particular claim,
 which say so, and one about a linked claim with no excess entered). A proof shows that the
 program does what the statement says. It does not show that the reading of the rules is
@@ -239,7 +239,7 @@ right.
 | After the victim and the contribution are paid: while what is recovered is no more than twice the contribution, the receiving firm gets half of it, an odd penny dropped. From there on it has its contribution back in full. | SR1 paragraph 5.17: "50% each to the sending and receiving PSPs, subject to the following maximum amounts" |
 | Until all that the sending firm had to pay the victim has been recovered, the sending firm gets the rest and nothing goes to the victim. | see the readings |
 | Once that much has been recovered, the sending firm has back what it bore, the receiving firm its contribution, and the remainder goes to the victim. | rule 6.3: "any remainder to the Victim" |
-| On a claim that is not linked, with what comes back the victim never has more than the reimbursable payments, so long as no more than those was recovered. | PS23/3 paragraph 5.43: "There should not be any cases where victims receive more than 100% of their original claim." |
+| On any claim, linked to earlier claims or not, with what comes back the victim never has more than the reimbursable payments, so long as no more than those was recovered. | PS23/3 paragraph 5.43: "There should not be any cases where victims receive more than 100% of their original claim." |
 
 ### Particular claims
 
@@ -501,6 +501,11 @@ is exact for these claims), and real dates:
     then owes the rest of what it had to pay, and what the receiving firm then
     contributes, is not said. The answer gives where the recovered money goes; its other
     figures are as they stand without the recovery.
+  - *Money recovered across linked claims.* On a claim linked to earlier claims,
+    `recovered_funds` is money recovered from this claim's own payments, and is worked
+    out against what this claim requires and what its receiving firms owe. Money
+    recovered from an earlier claim's payments, or shared across the claims, is not
+    worked out.
   - *Money recovered from payments that are not reimbursable.* PS25/5 says "Our policy
     does not affect how PSPs should account for any out-of-scope APP scam payments that
     are successfully repatriated."
@@ -512,10 +517,12 @@ is exact for these claims), and real dates:
   through. Footnotes to rules 4.11.1 and 5.5, added in version 4.0, say the Proceeds of
   Crime Act 2002 or the money laundering regulations "may restrict the value" both of what
   the victim is paid and of the receiving firm's contribution.
-- **Claims of an unreal size.** Every claim whose reimbursable payments come to
-  £562,949,953,421.31 or less is answered to the penny, however it is spread over
-  receiving firms. Beyond that, a claim spread over two or more firms may be refused with
-  no answer at all, in plain words; it is never answered wrongly. No single amount may be
+- **Claims of an unreal size.** Every claim whose payments come to £562,949,953,421.31
+  or less in all is answered to the penny, however it is spread over receiving firms.
+  That counts the payments that are not reimbursable as well as those that are and, on a
+  claim linked to earlier claims, adds the earlier claims' required reimbursement and
+  excess taken. Beyond that a claim may be refused with no answer at all, in plain words;
+  it is never answered wrongly. No single amount may be
   above £2,814,749,767,106.55, and a claim may list no more than 1,000 payments.
 
 ## What may change
@@ -717,6 +724,6 @@ linked claims worked through one after another, and checks the refusals.
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 48 challenges: 45 changed, 3 held. To make one, see
+what came of it: 54 challenges: 49 changed, 5 held. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.

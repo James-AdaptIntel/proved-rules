@@ -167,6 +167,46 @@
       "outcome": "changed",
       "done": "A note in build.sh now says where the second check happens. Nothing else was changed: the library's check reruns the proofs with the second checker and rebuilds the module to compare it byte for byte.",
       "record": "reviews/README.md"
+    },
+    {
+      "id": 18,
+      "date": "2026-12-09",
+      "from": "An outside review of the payment scam rules' code, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "The refusal for a claim too large said every claim whose reimbursable payments come to £562,949,953,421.31 or less is answered, but a claim with large payments that are not reimbursable, or with large figures for earlier linked claims, was refused below that",
+      "outcome": "changed",
+      "done": "Right, and both of the reviewer's claims were refused as described. No answer was ever wrong: the claims were refused. The guarantee now counts what the module adds up: every payment of the claim, reimbursable or not, and on a linked claim the earlier claims' required reimbursement and excess taken. The refusal and rule.json say so. A test answers claims at that size, linked and not, with refused payments among them, and refuses the reviewer's two claims with the new words. 3,000 made-up claims at that size, half of them linked, were all answered.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 19,
+      "date": "2026-12-09",
+      "from": "An outside review of the payment scam rules' code, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "excess_entered_where_none_is_allowed is false on a linked claim with an excess entered, although no excess is allowed there, so a program reading the name would take it that the excess was allowed",
+      "outcome": "changed",
+      "done": "True of the code, and the answer was already right: excess_not_allowed_pence gives the excess entered and excess_entered_on_a_linked_claim is true. The flag is the bar for a vulnerable victim (rule 4.15(iii)). rule.json now says that, says the flag is not raised by a linked claim on its own, and says that excess_not_allowed_pence above 0 is how to tell whether any excess entered is not allowed. The name is kept, because programs may already read it.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 20,
+      "date": "2026-12-09",
+      "from": "An outside review of the payment scam rules' code, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "On a linked claim, recovered_funds is worked out against this claim only, not across the linked claims",
+      "outcome": "changed",
+      "done": "Right. The input was already described as money recovered from the reimbursable payments of this claim. rule.json, and the Faster Payments rule's page that this page points to, now list among what is left out money recovered from an earlier claim's payments or shared across linked claims, and say that recovered_funds is worked out against what this claim requires and what its receiving firms owe.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 21,
+      "date": "2026-12-09",
+      "from": "An outside review of the payment scam rules' code, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "The wrappers of this rule and the Faster Payments rule are about 95% the same and could share one module",
+      "outcome": "held",
+      "done": "True: 33 lines of about 310 differ, and this change had to make the same edits to both. Not done here. Sharing one wrapper changes the code every caller of both rules runs, and is a change of its own with the random tests of both wrappers run against it.",
+      "record": "reviews/README.md"
     }
   ]
 }
