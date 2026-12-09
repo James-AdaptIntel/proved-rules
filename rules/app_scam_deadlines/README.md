@@ -1,0 +1,349 @@
+# The time limits for reimbursing a push payment scam, written down and proved
+
+When a person reports an authorised push payment (APP) scam made over Faster Payments,
+their bank or payment firm (the **sending firm**) has five business days to reimburse
+them. It may stop the clock while it waits for information it has asked for, but it must
+close the claim by the 35th business day. The firm that received the money (the
+**receiving firm**) then has five business days to pay its share. This folder counts
+those days: give it the day of the report, the bank holidays and the days on which
+information was asked for and received, and it gives the day by which the victim must be
+paid.
+
+It is a companion to [`app_scam_reimbursement`](../app_scam_reimbursement/), which works
+out how much is paid. This rule works out by when.
+
+**This is not advice about anyone's claim.** It counts days from the dates you give. It
+does not decide whether the firm was entitled to stop the clock, and it says nothing about
+what follows when a time limit is missed. No payments lawyer or other specialist has
+checked the reading. **One reading matters more than the rest:** the rules pause the clock
+at a point in time and count in whole days, and they do not say in so many words whether
+the day a request is sent and the day its answer arrives are counted. The reading taken is
+set out under [Readings taken](#readings-taken-and-the-other-readings); another reading
+can move the answer by a business day for each request.
+
+## Sources
+
+Read on 9 December 2026. [`sources.json`](sources.json) records the day each was read and
+the SHA-256 of what was read. Every passage in double quotation marks on this page, in
+[`rule.json`](rule.json), in [`examples.json`](examples.json) and in the comments of the
+`.bend` files is a quotation from one of these sources, and
+[`check_quotations.py`](../../check_quotations.py) checks each of them against the source
+texts word for word. The sources themselves are not copied here; read them at the links.
+
+- [Pay.UK, Faster Payments Scheme rules, Schedule 4: FPS reimbursement rules](https://www.wearepay.uk/wp-content/uploads/2024/12/FPS-Reimbursement-Rules-Schedule-4-v4.0.pdf),
+  version 4.0, dated 1 May 2026 (**rule** below). © Pay.UK; quoted here only in short
+  passages.
+- [Payment Systems Regulator, Specific Requirement 1](https://www.psr.org.uk/media/xenefhgp/amended-specific-requirement-1-july-2024-corrected.pdf)
+  (July 2024, corrected; **SR1** below), the legal instrument the Pay.UK rules carry out.
+- The regulator's
+  [consolidated policy statement PS25/5](https://www.psr.org.uk/media/rhelv4op/ps25-5-app-scams-reimbursement-consolidated-policy-statement-may-2025.pdf)
+  (May 2025), paragraphs 3.27 to 3.29, and its
+  [APP scams policy roadmap](https://www.psr.org.uk/our-work/app-scams/app-scams-policy-roadmap/).
+  Policy, not legal instruments.
+- [GOV.UK, UK bank holidays](https://www.gov.uk/bank-holidays), the official list, with
+  the same list [as data](https://www.gov.uk/bank-holidays.json). The rule holds no bank
+  holidays; the worked examples use this list as it stood on 9 December 2026.
+
+## The rule in six steps
+
+1. **A business day** is "any day (period of 24 hours beginning at midnight) that is not a
+   Saturday or Sunday, or a bank holiday in any part of the United Kingdom". Saturdays and
+   Sundays are worked out from the date. Bank holidays are the list you give.
+2. **The clock is stopped** on a day if, at the end of that day, the firm has sent a
+   request for information and has not received the answer. Where several requests "are
+   all open in parallel, the clock remains stopped until the final response is received"
+   (rule 4.9(i)).
+3. **A day counts** if it is a business day and the clock is not stopped on it.
+4. **The 35th business day** after the report is found by counting every business day,
+   whether or not the clock was stopped. The firm "must complete the assessment, decide
+   whether the FPS APP scam claim is to be reimbursed or not and close the claim before
+   the end of the 35th Business day following the reporting" (rule 4.9).
+5. **The time limit for paying the victim** is the fifth day that counts after the report
+   (rule 3.3, with rules 4.5 to 4.8), if that day comes on or before the 35th business
+   day. If it does not, the time limit is the 35th business day.
+6. **The receiving firm** "must pay the Reimbursable Contribution Amount to the Sending PSP
+   within five Business days following the notification" (rule 5.7): the fifth business
+   day after the day it was notified. Stopping the clock on the claim does not move it.
+
+The day of the report, and the day of the notification, are not themselves counted.
+
+## What to enter
+
+| Fact | What it is |
+|---|---|
+| `reported_on` | The day the victim reported the claim to the sending firm. Not before 7 October 2024. |
+| `bank_holidays` | Every bank holiday in any part of the United Kingdom that could fall in the period. You must give the list, even if it is empty. |
+| `information_requests` | Optional. For each request: `requested_on`, and `answered_on` if the answer has been received. |
+| `paid_on` | Optional. The day the victim was paid, to be set beside the time limit. |
+| `contribution` | Optional. `notified_on`, the day the receiving firm was told its contribution is payable, and optionally `paid_on`. |
+
+Dates are written YYYY-MM-DD. [`rule.json`](rule.json) describes every fact and every part
+of the answer.
+
+**The bank holidays.** Take them from the official list at
+[gov.uk/bank-holidays](https://www.gov.uk/bank-holidays), and take England and Wales,
+Scotland and Northern Ireland together. The definition counts a bank holiday "in any part
+of the United Kingdom", so 2 January and St Andrew's Day (Scotland), and St Patrick's Day
+and the July holiday for the Battle of the Boyne (Northern Ireland), are not business days
+for a claim anywhere in the country. A weekday left off your list is counted as a business
+day. The rule has no list of its own because the list changes from year to year.
+
+## What is proved
+
+`bend PROOF.bend` checks 44 claims, written in [`LAWS.bend`](LAWS.bend). 24 hold for every
+date, every list of bank holidays and every set of requests; 20 are particular dates
+worked through. The general ones, in plain words:
+
+### The calendar
+
+- The day after any day of the calendar is itself a day of the calendar, and falls on the
+  next day of the week.
+- Any number of days on from a date falls on the day of the week that many days on.
+
+### Business days
+
+- A Saturday is never a business day, and nor is a Sunday, whatever list is given.
+- A day on the list of bank holidays is never a business day.
+- A day that is neither a Saturday, a Sunday nor on the list is a business day.
+
+### Stopping the clock
+
+- A day on which the clock is stopped does not count. With no request, every business day
+  counts.
+- The day a request is sent is stopped, if the request is still waiting or is answered on
+  a later day. The day of the answer is not stopped. A request answered the same day stops
+  nothing.
+- With several requests, the clock is stopped on a day exactly when one of them stops it.
+
+### Counting
+
+- The count looks at each day after the report in turn, each with its own day of the
+  week, and at as many days as it was asked to.
+- The day it finds does count, it is the one wanted (the fifth, or the 35th) and not an
+  earlier or later one, and it is never past the last day looked at.
+
+### The time limits
+
+- The fifth counted day is not looked for past the 35th business day.
+- The time limit is never after the 35th business day.
+- If a fifth counted day comes by then, it is the time limit. If none does, the 35th
+  business day is the time limit.
+- Something done on the last day of a time limit is done in time.
+
+Proved means each claim follows from the model for every case it covers. It does not show
+that the model reads the rules correctly; that is what the readings below and a
+specialist's review are for.
+
+**Not proved, and tested instead.** Two things one would expect are not among the claims:
+that stopping the clock never brings the time limit forward, and that adding a bank
+holiday never does. [`test_model.py`](test_model.py) checks each on thousands of made-up
+claims and finds no exception; that is a test, not a proof. The leap year rule and the
+lengths of the months are part of the model, not something proved about it: the tests
+check the model's calendar against the calendar of the Python language: every day to the
+end of 2031, and the ends of February and of the year in every year to 2199.
+
+## What writing it down brought out
+
+- **A bank holiday in one part of the United Kingdom moves the time limit everywhere.** A
+  claim reported on Thursday 27 November 2025 has until Friday 5 December, not Thursday
+  4 December, because Monday 1 December was a bank holiday in Scotland. The words are
+  plain; the consequence is easy to miss when a firm's own calendar holds only the
+  holidays of the place it works in.
+- **The pause is described as a moment and the limit is counted in days.** SR1 paragraph
+  5.5 says the timescale "is paused at the point when the sending PSP sends its request
+  for information" and "resumes as soon as the sending PSP receives a response". A
+  business day is a whole day. Neither text says what becomes of the part-days at either
+  end. See reading 3.
+- **The 35 business days run whether or not the clock is stopped.** A firm that asks for
+  information on the second business day and gets it more than six weeks later has no
+  further days: the 35th business day is the limit however few days have been counted.
+  The regulator has said it will consult on "the treatment of claims that cannot be
+  resolved within 35 business days".
+- **The 35th business day is a limit on paying, not only on deciding.** Rule 4.9 speaks of
+  closing the claim, and rule 4.13 says that to close it the victim must have been
+  reimbursed for any reimbursable payments. So we take the 35th business day as the last
+  day for payment where the clock was stopped for long enough.
+
+## Readings taken, and the other readings
+
+1. **The day of the report is not counted.** The first business day is the first one
+   after it. Rule 4.9 counts the 35 from the day "following the reporting", and rule 5.7
+   counts the receiving firm's five "following the notification". Rule 3.3 says "within
+   five Business days of the Victim reporting", which we read the same way. *Other
+   reading:* the day of the report is the first of the five, which would make every time
+   limit for paying the victim one business day earlier.
+2. **Whole days.** The time of day of a report, a request or an answer is not asked for. A
+   claim reported at any hour of a day is counted from that day.
+3. **A day is not counted if the clock is stopped at the end of it.** So the day a request
+   is sent is not counted, the day its answer is received is counted, and a request
+   answered the same day stops nothing. *Other readings:* (a) neither the day of the
+   request nor the day of the answer is counted, which makes the time limit one business
+   day later for each request; (b) both are counted, which makes it one business day
+   earlier for each request answered on a later day; (c) the pause is measured in hours
+   and minutes and added to the five days, which needs times of day that this rule does
+   not ask for and gives an answer within one business day of this one for each request.
+   The sources read do not choose between these. This is the reading a specialist most
+   needs to look at.
+4. **The clock runs again only when nothing is outstanding.** Rule 4.8 says the five days
+   continue "from such time as the Sending PSP has received all information requested",
+   and rule 4.9(i) keeps the clock stopped while requests are open in parallel. So a day
+   is stopped when any request stops it. The five days continue from where they were;
+   they do not begin again.
+5. **The time limit is the earlier of the fifth counted day and the 35th business day.**
+   See the last point of the section above. *Other reading:* that the 35th business day
+   limits only the assessment, and payment may follow it. Rule 4.13 is why we do not take
+   that reading.
+6. **Stopping the clock does not move the receiving firm's five business days.** Rules 4.5
+   to 4.9 speak of the timescale in rule 3.3, the sending firm's.
+7. **A bank holiday is a day on the list you give.** The rule does not decide what a bank
+   holiday is. The definition says bank holiday; whether another public holiday counts is
+   left to you, by listing it or not.
+
+## What is left out
+
+- Whether the firm was entitled to stop the clock: the six purposes in rule 4.6, and
+  whether a request was sent and answered when you say.
+- The other periods in the rules: the receiving firm's time to answer a request (rule
+  4.7), the opportunity to respond and the one business day for notifying the receiving
+  firm (rule 4.11), the timings for money recovered (rules 6.4 and 6.5), and the 13 months
+  for reporting a claim, which is in
+  [`app_scam_reimbursement`](../app_scam_reimbursement/).
+- What follows when a time limit is missed.
+- CHAPS. The Bank of England's CHAPS reimbursement rules set the same periods in the same
+  clause numbers. This rule was written from the Faster Payments wording and has not been
+  set against the CHAPS wording clause by clause.
+- Reports before 7 October 2024, and dates after 31 December 2199.
+
+[`rule.json`](rule.json) has the full list.
+
+## What may change
+
+The regulator's
+[APP scams policy roadmap](https://www.psr.org.uk/our-work/app-scams/app-scams-policy-roadmap/)
+plans a formal consultation for December 2026, and says of it: "this includes the treatment
+of claims that cannot be resolved within 35 business days". The 35 business day limit, and
+with it step 5 above, is therefore the part of this rule most likely to change. `review_by`
+in [`rule.json`](rule.json) is 31 May 2027. Bank holidays change too, which is why the
+rule holds none.
+
+## Use it
+
+`run_model.mjs` exports `assess` (and the same function as `run`), which a web page can
+import with `app_scam_deadlines.mjs` beside it.
+
+```js
+assess({
+  reported_on: '2025-04-03',
+  bank_holidays: ['2025-04-18', '2025-04-21', '2025-05-05', '2025-05-26'],
+  information_requests: [{ requested_on: '2025-04-07', answered_on: '2025-04-15' }],
+  paid_on: '2025-04-23',
+  contribution: { notified_on: '2025-04-22', paid_on: '2025-04-29' },
+})
+// { thirty_fifth_business_day: '2025-05-28', fifth_counted_day: '2025-04-22',
+//   time_limit: '2025-04-22', time_limit_is_the_fifth_counted_day: true,
+//   paid_within_the_time_limit: false,
+//   contribution: { due_by: '2025-04-29', paid_in_time: true } }
+```
+
+The claim was reported on Thursday 3 April 2025. Friday 4 April counts. The request went
+on Monday 7 April and was answered on Tuesday 15 April, so the days from the 7th to the
+14th do not count and the 15th does. The counted days are 4, 15, 16 and 17 April and,
+after Good Friday and Easter Monday, Tuesday 22 April. The victim was paid a day after
+that.
+
+`assess` refuses, with a message, anything it cannot answer: a fact missing or of the
+wrong kind, a date that is not a day of the calendar, a report before 7 October 2024, no
+list of bank holidays, a request dated before the report or answered before it was sent,
+a payment dated before the report, or a list of bank holidays so long that no 35th
+business day comes within a year. These refusals are the runner's own checks, not proved
+claims.
+
+## Run it
+
+Needs [Bend](https://bend-lang.com) 2.0.40, Node, and for `--verdict`, Lean 4. The proofs
+use the arithmetic file of [`../app_scam_reimbursement`](../app_scam_reimbursement/),
+which must sit beside this folder. The model itself stands alone.
+
+```bash
+bend PROOF.bend
+```
+
+```bash
+bend PROOF.bend --verdict
+```
+
+```bash
+node run_model.mjs examples.json
+```
+
+The first checks every claim, the second re-checks with a kernel itself proved correct in
+Lean, the third prints the worked examples. After changing `MODEL.bend`, run `./build.sh`.
+
+## Worked examples
+
+[`examples.json`](examples.json) has 23 cases with the days counted out by hand. We found
+no worked example that counts days in the sources listed above, so all 23 are invented
+claims. Their bank holidays are those of England and Wales, Scotland and Northern Ireland
+together, as GOV.UK listed them on 9 December 2026. A few:
+
+| Case | Pay the victim by | 35th business day |
+|---|---|---|
+| Reported Thursday 3 April 2025, clock never stopped | Thursday 10 April 2025 | Wednesday 28 May 2025 |
+| Reported Saturday 5 April 2025 | Friday 11 April 2025 | Thursday 29 May 2025 |
+| Reported Thursday 17 April 2025, the day before Good Friday | Monday 28 April 2025 | Wednesday 11 June 2025 |
+| Reported Thursday 27 November 2025 (St Andrew's Day bank holiday in Scotland) | Friday 5 December 2025 | Thursday 22 January 2026 |
+| Reported Monday 22 December 2025 | Wednesday 31 December 2025 | Friday 13 February 2026 |
+| Reported 3 April 2025; information asked for on 7 April, received on 15 April | Tuesday 22 April 2025 | Wednesday 28 May 2025 |
+| The same request never answered | Wednesday 28 May 2025 | Wednesday 28 May 2025 |
+| The same request answered on Friday 23 May | Wednesday 28 May 2025 | Wednesday 28 May 2025 |
+
+A receiving firm notified on Tuesday 22 April 2025 must pay by Tuesday 29 April 2025; one
+notified on Monday 22 December 2025 by Wednesday 31 December 2025.
+
+## Does the check catch mistakes?
+
+```bash
+python3 mutation_check.py
+```
+
+Puts 29 deliberate mistakes into copies of the model (February given 28 days every year,
+every fourth year a leap year, Saturday a business day, bank holidays not looked at, the
+day of the request counted, the day of the answer not counted, only the first request
+stopping the clock, four business days for five, 34 for 35, the fifth counted day looked
+for past the 35th business day, the last day of a time limit counted as late, and so on).
+All 29 are refused by the proofs **and** change at least one worked example. Refused
+means the proofs as written no longer check against the changed model. On its own that
+could mean only that a proof's wording stopped fitting, so each mistake in the list also
+names a claim it makes false; that naming is a person's reading, not a machine's. This
+tests the claims and examples against the model, not the reading of the rules.
+
+[`test_model.py`](test_model.py) works every answer out again in Python with that
+language's own calendar and compares: on the worked examples, on 3,000 made-up claims, and
+on a claim reported on each day from 7 October 2024 to the end of 2031, and on claims
+reported around the end of February and the end of December of every year from then to
+2199. It also checks, on
+made-up claims, that stopping the clock never brings the time limit forward, that another
+bank holiday never does, that the order of the lists makes no difference, and that the
+runner refuses what it should.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `MODEL.bend` | The calendar, business days, stopping the clock and the time limits |
+| `LAWS.bend` | What is claimed |
+| `PROOF.bend` | The proofs |
+| `app_scam_deadlines.mjs` (+ `.sha256`) | The model as JavaScript, built by `bend`, tied to its source by hash |
+| `run_model.mjs` | The input and output shape above |
+| `rule.json` | What the rule answers, its sources and what it leaves out, for programs to read |
+| `sources.json` | The day each source was read and its SHA-256 |
+| `examples.json` | Hand-worked cases |
+| `test_model.py`, `mutation_check.py`, `build.sh` | The tests; the mistake check; rebuild |
+| [`reviews/`](reviews/) | An outside review of the rule against its sources and an audit of the code, with what was done about each finding |
+
+## Challenges
+
+[`challenges.json`](challenges.json) records every attempt to find fault with this rule and
+what came of it: 7 challenges: 4 changed, 3 held. To make one, see
+[CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
+facts, the answer this rule gives, the answer the source gives, and the words that say so.

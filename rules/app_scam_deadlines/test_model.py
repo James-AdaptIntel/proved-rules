@@ -1,0 +1,600 @@
+"""The time limits of the Faster Payments scam reimbursement rule, day by day.
+
+The rule works out, for one scam claim reported to a sending firm, the 35th business
+day after the report, the fifth day counted when the clock is not stopped by a request
+for information, the time limit the two of them give, and the day the receiving firm
+must pay its contribution by. The model is ``MODEL.bend``, run here through the ES
+module ``bend`` emits from it and the wrapper ``run_model.mjs``. There is no second
+program of ours to compare it with, so this pins the module to its source, checks it
+against the hand-worked cases in ``examples.json``, works the whole of every answer
+out again in Python from the plain arithmetic of the contract, and checks the
+properties the proofs establish straight off the answers.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import random
+import shutil
+import subprocess
+from collections.abc import Callable
+from datetime import date, timedelta
+from pathlib import Path
+
+import pytest
+
+MODEL_DIR = Path(__file__).resolve().parent
+
+# The day the reimbursement rules began: no claim is reported before it.
+FIRST_DAY = date(2024, 10, 7)
+# The random claims are reported anywhere in this span, except one in fifty, which is
+# reported from 2096 to 2104 and so crosses the year 2100, a century year that is not
+# a leap year.
+LAST_ORDINARY_DAY = date(2030, 12, 31)
+CENTURY_FIRST = date(2096, 1, 1)
+CENTURY_LAST = date(2104, 12, 31)
+# The five facts of a claim, as the wrapper names them.
+FACT_KEYS = (
+    "reported_on",
+    "bank_holidays",
+    "information_requests",
+    "paid_on",
+    "contribution",
+)
+# The wrapper refuses a claim with more bank holidays, or more requests for
+# information, than these.
+MOST_HOLIDAYS = 400
+MOST_REQUESTS = 100
+# The module counts no further than this many days past the day it counts from.
+SEARCH = 366
+
+
+def _node(arguments: list[str], stdin: str) -> str:
+    if shutil.which("node") is None:
+        assert not os.environ.get("CI"), "Node is needed to run the model"
+        pytest.skip("Node is needed to run the model")
+    completed = subprocess.run(
+        ["node", *arguments],
+        input=stdin,
+        capture_output=True,
+        text=True,
+        check=True,
+        cwd=MODEL_DIR,
+    )
+    return completed.stdout
+
+
+def _answers(claims: list[dict[str, object]]) -> list[dict[str, object]]:
+    """Every claim run through the wrapper in one call, as answers or refusals."""
+    return json.loads(_node([str(MODEL_DIR / "run_model.mjs")], json.dumps(claims)))
+
+
+def test_module_matches_the_committed_bend_source() -> None:
+    """MODEL.bend and the built module must be the two files the hash record names.
+
+    This catches one changed without the other. It does not rebuild the module: the
+    library's check (``check.py``) does that, and compares the result byte for byte.
+    """
+    recorded: dict[str, str] = {}
+    for line in (MODEL_DIR / "app_scam_deadlines.mjs.sha256").read_text().splitlines():
+        digest, _, filename = line.partition("  ")
+        recorded[filename] = digest
+    for name in ("MODEL.bend", "app_scam_deadlines.mjs"):
+        actual = hashlib.sha256((MODEL_DIR / name).read_bytes()).hexdigest()
+        assert actual == recorded[name], (
+            f"{name} drifted from app_scam_deadlines.mjs.sha256: "
+            "run rules/app_scam_deadlines/build.sh"
+        )
+
+
+def _the_days(
+    claim: dict[str, object],
+) -> tuple[date, set[date], list[tuple[date, date | None]]]:
+    """The report, the bank holidays, and each request with the day it was answered,
+    or None when it has not been answered yet."""
+    reported = date.fromisoformat(str(claim["reported_on"]))
+    holidays = {date.fromisoformat(str(day)) for day in claim["bank_holidays"]}
+    pauses: list[tuple[date, date | None]] = []
+    for request in claim.get("information_requests", []):
+        asked = date.fromisoformat(str(request["requested_on"]))
+        answered = (
+            date.fromisoformat(str(request["answered_on"]))
+            if "answered_on" in request
+            else None
+        )
+        pauses.append((asked, answered))
+    return reported, holidays, pauses
+
+
+def _nth(count: int, holds: Callable[[date], bool], start: date) -> date:
+    """The count-th day after the start on which the predicate holds: the start
+    itself is never counted."""
+    day = start
+    for _ in range(count):
+        day += timedelta(days=1)
+        while not holds(day):
+            day += timedelta(days=1)
+    return day
+
+
+def _time_limits(claim: dict[str, object]) -> tuple[date, date | None, date]:
+    """The contract's plain arithmetic: the 35th business day after the report, the
+    fifth day counted when no request stops the clock (or None when it falls after
+    the 35th business day), and the time limit the two of them give."""
+    reported, holidays, pauses = _the_days(claim)
+
+    def business(day: date) -> bool:
+        return day.weekday() < 5 and day not in holidays
+
+    def stopped(day: date) -> bool:
+        return any(
+            asked <= day and (answered is None or day < answered)
+            for asked, answered in pauses
+        )
+
+    close = _nth(35, business, reported)
+    fifth: date | None = None
+    day = reported
+    found = 0
+    while day < close and found < 5:
+        day += timedelta(days=1)
+        if business(day) and not stopped(day):
+            found += 1
+            if found == 5:
+                fifth = day
+    return close, fifth, fifth if fifth is not None else close
+
+
+def _by_hand(claim: dict[str, object]) -> dict[str, object]:
+    """The contract's plain arithmetic for one claim, worked out again in Python.
+
+    Every answer key, in the order the wrapper lays them out, including the
+    comparison with the payment and the receiving firm's contribution when the
+    matching facts were given.
+    """
+    close, fifth, limit = _time_limits(claim)
+    answer: dict[str, object] = {
+        "thirty_fifth_business_day": close.isoformat(),
+        "fifth_counted_day": fifth.isoformat() if fifth is not None else None,
+        "time_limit": limit.isoformat(),
+        "time_limit_is_the_fifth_counted_day": fifth is not None,
+    }
+    if "paid_on" in claim:
+        answer["paid_within_the_time_limit"] = (
+            date.fromisoformat(str(claim["paid_on"])) <= limit
+        )
+    if "contribution" in claim:
+        contribution = claim["contribution"]
+        assert isinstance(contribution, dict)
+        _, holidays, _ = _the_days(claim)
+        notified = date.fromisoformat(str(contribution["notified_on"]))
+        due = _nth(5, lambda day: day.weekday() < 5 and day not in holidays, notified)
+        paid: dict[str, object] = {"due_by": due.isoformat()}
+        if "paid_on" in contribution:
+            paid["paid_in_time"] = (
+                date.fromisoformat(str(contribution["paid_on"])) <= due
+            )
+        answer["contribution"] = paid
+    return answer
+
+
+def test_worked_examples_give_the_hand_worked_answers() -> None:
+    """The hand-worked cases in examples.json, all run through the wrapper at once.
+
+    Each case's input is the defaults with the case's own facts written over them,
+    only the five fact keys kept; every case's expect must come back whole, and the
+    plain arithmetic worked out again in Python must give the same.
+    """
+    doc = json.loads((MODEL_DIR / "examples.json").read_text())
+    skip = ("name", "source", "working", "expect")
+    cases = [
+        {
+            key: value
+            for key, value in {**doc["defaults"], **case}.items()
+            if key in FACT_KEYS and key not in skip
+        }
+        for case in doc["cases"]
+    ]
+    answers = _answers(cases)
+    for case, claim, entry in zip(doc["cases"], cases, answers, strict=True):
+        assert entry == {"answer": case["expect"]}, case["name"]
+        assert _by_hand(claim) == case["expect"], case["name"]
+    names = [case["name"] for case in doc["cases"]]
+    assert len(set(names)) == len(names)
+    assert len(names) >= 20
+
+
+def _random_claim(
+    rng: random.Random,
+    requests_at_least: int = 0,
+    contribution_always: bool = False,
+    holidays_at_least: int = 0,
+) -> dict[str, object]:
+    """One made-up claim, covering every edge the contract names (see the docstrings
+    of the tests that use it)."""
+    if rng.random() < 1 / 50:
+        first, last = CENTURY_FIRST, CENTURY_LAST
+    else:
+        first, last = FIRST_DAY, LAST_ORDINARY_DAY
+    reported = first + timedelta(days=rng.randrange((last - first).days + 1))
+    # The bank holidays: none, a few, or a run of them, drawn from the 80 days after
+    # the report. Weekends and repeats can come up.
+    holidays: list[str] = []
+    count = rng.randrange(holidays_at_least, 41)
+    if count:
+        if rng.random() < 0.25:
+            opening = rng.randrange(0, 80)
+            run = rng.randrange(1, min(11, 81 - opening))
+            holidays = [
+                (reported + timedelta(days=opening + i)).isoformat() for i in range(run)
+            ]
+        else:
+            holidays = [
+                (reported + timedelta(days=rng.randrange(0, 81))).isoformat()
+                for _ in range(count)
+            ]
+            if rng.random() < 0.2:
+                holidays.append(holidays[0])
+    claim: dict[str, object] = {
+        "reported_on": reported.isoformat(),
+        "bank_holidays": holidays,
+    }
+    # The requests for information: up to four, each asked within 60 days of the
+    # report and answered the same day, up to 70 days later, or not at all.
+    requests: list[dict[str, object]] = []
+    for _ in range(rng.randrange(requests_at_least, 5)):
+        asked = reported + timedelta(days=rng.randrange(0, 61))
+        roll = rng.random()
+        if roll < 0.2:
+            requests.append(
+                {"requested_on": asked.isoformat(), "answered_on": asked.isoformat()}
+            )
+        elif roll < 0.6:
+            requests.append(
+                {
+                    "requested_on": asked.isoformat(),
+                    "answered_on": (
+                        asked + timedelta(days=rng.randrange(1, 71))
+                    ).isoformat(),
+                }
+            )
+        else:
+            requests.append({"requested_on": asked.isoformat()})
+    if requests:
+        claim["information_requests"] = requests
+    # The payment: near the time limit, or on the day of the report.
+    _, _, limit = _time_limits(claim)
+    if rng.random() < 0.5:
+        claim["paid_on"] = (
+            rng.choice(
+                (limit - timedelta(days=1), limit, limit + timedelta(days=1), reported)
+            )
+        ).isoformat()
+    # The contribution: notified within 60 days of the report, paid on or beside its
+    # due day, or not yet.
+    if contribution_always or rng.random() < 0.4:
+        notified = reported + timedelta(days=rng.randrange(0, 61))
+        _, bank_holidays, _ = _the_days(claim)
+        due = _nth(
+            5, lambda day: day.weekday() < 5 and day not in bank_holidays, notified
+        )
+        contribution: dict[str, object] = {"notified_on": notified.isoformat()}
+        if rng.random() >= 0.25:
+            contribution["paid_on"] = (
+                rng.choice((due - timedelta(days=1), due, due + timedelta(days=1)))
+            ).isoformat()
+        claim["contribution"] = contribution
+    return claim
+
+
+def test_answers_match_the_calendar_on_random_claims() -> None:
+    """3,000 made-up claims answered exactly as the plain arithmetic gives.
+
+    The reports run from the day the rules began to 2030, and one in fifty from 2096
+    to 2104, crossing the year 2100, which is not a leap year. The bank holidays are
+    drawn from the 80 days after the report, with runs of them, weekends and
+    repeats; up to four requests stop the clock; the payment and the contribution
+    land beside their deadlines. The whole answer must come back the same as worked
+    out by hand.
+    """
+    rng = random.Random(2025)
+    claims = [_random_claim(rng) for _ in range(3_000)]
+    answers = _answers(claims)
+    for claim, entry in zip(claims, answers, strict=True):
+        assert entry == {"answer": _by_hand(claim)}, claim
+
+
+def test_every_day_of_seven_years_falls_on_the_right_day_of_the_week() -> None:
+    """Every report day from the day the rules began to the end of 2031, with no bank
+    holidays and no requests, answered exactly as the plain arithmetic gives. This
+    walks every weekday, every month end and the leap day of 2028."""
+    claims: list[dict[str, object]] = []
+    day = FIRST_DAY
+    while day <= date(2031, 12, 31):
+        claims.append({"reported_on": day.isoformat(), "bank_holidays": []})
+        day += timedelta(days=1)
+    answers = _answers(claims)
+    for claim, entry in zip(claims, answers, strict=True):
+        assert entry == {"answer": _by_hand(claim)}, claim
+
+
+def test_the_ends_of_february_and_of_the_year_to_2199() -> None:
+    """Claims reported around the end of February and the end of December of every
+    year from 2032 to 2199, with no bank holidays and no requests: each answer is the
+    plain arithmetic's. This crosses every leap day, and the three century years
+    (2100 is not a leap year), that the day-by-day walk above stops short of."""
+    claims: list[dict[str, object]] = [
+        {"reported_on": date(year, month, day).isoformat(), "bank_holidays": []}
+        for year in range(2032, 2200)
+        for month, day in (
+            (2, 20),
+            (2, 23),
+            (2, 26),
+            (2, 27),
+            (2, 28),
+            (12, 20),
+            (12, 24),
+        )
+        if date(year, month, day) <= date(2199, 11, 1) or month == 2
+    ]
+    answers = _answers(claims)
+    assert len(answers) == len(claims) > 1_000
+    for claim, result in zip(claims, answers, strict=True):
+        assert result == {"answer": _by_hand(claim)}, claim
+
+
+def test_what_the_proofs_say_holds_on_random_claims() -> None:
+    """What the proofs establish must hold of every answer, checked straight off it.
+
+    The time limit never falls after the 35th business day; the 35th business day and
+    the time limit are Monday to Friday and not bank holidays; the answer says the
+    time limit is the fifth counted day exactly when it names one, and then the day
+    it names is the time limit, and no request for information stops the clock on it.
+    """
+    rng = random.Random(2026)
+    claims = [_random_claim(rng) for _ in range(2_000)]
+    answers = _answers(claims)
+    for claim, entry in zip(claims, answers, strict=True):
+        answer = entry["answer"]
+        limit = date.fromisoformat(answer["time_limit"])
+        close = date.fromisoformat(answer["thirty_fifth_business_day"])
+        _, holidays, pauses = _the_days(claim)
+        assert limit <= close
+        for day in (limit, close):
+            assert day.weekday() < 5, claim
+            assert day not in holidays, claim
+        named = answer["fifth_counted_day"]
+        assert answer["time_limit_is_the_fifth_counted_day"] == (named is not None)
+        if named is not None:
+            fifth = date.fromisoformat(named)
+            assert fifth == limit, claim
+            assert not any(
+                asked <= fifth and (answered is None or fifth < answered)
+                for asked, answered in pauses
+            ), claim
+
+
+def test_stopping_the_clock_never_brings_the_time_limit_forward() -> None:
+    """2,000 made-up claims with at least one request for information: taking the
+    requests away never moves the time limit later, and the 35th business day, which
+    no request touches, is the same either way."""
+    rng = random.Random(2027)
+    claims = [_random_claim(rng, requests_at_least=1) for _ in range(2_000)]
+    pairs: list[dict[str, object]] = []
+    for claim in claims:
+        pairs.append(claim)
+        pairs.append({k: v for k, v in claim.items() if k != "information_requests"})
+    answers = _answers(pairs)
+    for claim, (with_entry, without_entry) in zip(
+        claims, zip(answers[::2], answers[1::2], strict=True), strict=True
+    ):
+        stopped = with_entry["answer"]
+        running = without_entry["answer"]
+        assert (
+            stopped["thirty_fifth_business_day"] == running["thirty_fifth_business_day"]
+        ), claim
+        assert date.fromisoformat(stopped["time_limit"]) >= date.fromisoformat(
+            running["time_limit"]
+        ), claim
+
+
+def test_another_bank_holiday_never_brings_a_day_forward() -> None:
+    """1,000 made-up claims: writing one more working day into the bank holidays
+    never brings the time limit, the 35th business day or the day the contribution
+    is due by forward; writing in a Saturday or Sunday, or a day already listed,
+    changes nothing at all."""
+    rng = random.Random(2028)
+    cases: list[dict[str, object]] = []
+    for _ in range(1_000):
+        claim = _random_claim(rng, contribution_always=True, holidays_at_least=1)
+        cases.append(claim)
+        reported, holidays, _ = _the_days(claim)
+        working = reported + timedelta(days=1)
+        while working.weekday() >= 5 or working in holidays:
+            working += timedelta(days=1)
+        rest = reported + timedelta(days=1)
+        while rest.weekday() < 5:
+            rest += timedelta(days=1)
+        cases.append(
+            {**claim, "bank_holidays": [*claim["bank_holidays"], working.isoformat()]}
+        )
+        cases.append(
+            {**claim, "bank_holidays": [*claim["bank_holidays"], rest.isoformat()]}
+        )
+        cases.append(
+            {
+                **claim,
+                "bank_holidays": [*claim["bank_holidays"], claim["bank_holidays"][0]],
+            }
+        )
+    answers = _answers(cases)
+    for quarter in range(0, len(answers), 4):
+        claim = cases[quarter]
+        base, later, weekend, again = answers[quarter : quarter + 4]
+        assert set(base) == {"answer"} and set(later) == {"answer"}, claim
+        for key in ("time_limit", "thirty_fifth_business_day"):
+            assert date.fromisoformat(later["answer"][key]) >= date.fromisoformat(
+                base["answer"][key]
+            ), (claim, key)
+        assert date.fromisoformat(
+            later["answer"]["contribution"]["due_by"]
+        ) >= date.fromisoformat(base["answer"]["contribution"]["due_by"]), claim
+        assert weekend == base, claim
+        assert again == base, claim
+
+
+def test_the_order_of_the_lists_makes_no_difference() -> None:
+    """500 made-up claims: shuffling the bank holidays and the requests for
+    information among themselves leaves the answer the same."""
+    rng = random.Random(2029)
+    pairs: list[dict[str, object]] = []
+    for _ in range(500):
+        claim = _random_claim(rng)
+        shuffled = dict(claim)
+        holidays = list(claim["bank_holidays"])
+        assert isinstance(holidays, list)
+        rng.shuffle(holidays)
+        shuffled["bank_holidays"] = holidays
+        if "information_requests" in claim:
+            requests = list(claim["information_requests"])
+            assert isinstance(requests, list)
+            rng.shuffle(requests)
+            shuffled["information_requests"] = requests
+        pairs += [claim, shuffled]
+    answers = _answers(pairs)
+    for first, second in zip(answers[::2], answers[1::2], strict=True):
+        assert first == second
+
+
+def test_a_request_answered_the_same_day_changes_nothing() -> None:
+    """500 made-up claims: a request for information answered on the day it was
+    asked stops the clock on no day at all, and so leaves the answer the same."""
+    rng = random.Random(2030)
+    pairs: list[dict[str, object]] = []
+    for _ in range(500):
+        claim = _random_claim(rng)
+        reported, _, _ = _the_days(claim)
+        asked = (reported + timedelta(days=rng.randrange(0, 61))).isoformat()
+        pairs.append(claim)
+        pairs.append(
+            {
+                **claim,
+                "information_requests": [
+                    *claim.get("information_requests", []),
+                    {"requested_on": asked, "answered_on": asked},
+                ],
+            }
+        )
+    answers = _answers(pairs)
+    for first, second in zip(answers[::2], answers[1::2], strict=True):
+        assert first == second
+
+
+def _valid_claim() -> dict[str, object]:
+    """A clean claim the wrapper answers: reported on a Monday, one bank holiday."""
+    return {
+        "reported_on": "2025-01-06",
+        "bank_holidays": ["2025-04-07"],
+        "paid_on": "2025-01-13",
+        "contribution": {"notified_on": "2025-01-20", "paid_on": "2025-01-27"},
+    }
+
+
+def _spoilt_claims() -> list[tuple[dict[str, object], str]]:
+    """One claim spoilt in each of the ways the wrapper must refuse, each beside the
+    start of the message it must be refused with."""
+    good = _valid_claim()
+    cases: list[tuple[dict[str, object], str]] = [
+        ({**good, "reported_on": "2024-10-06"}, "reported_on is before 2024-10-07"),
+        (
+            {**good, "reported_on": "2025-02-30"},
+            "reported_on is not a day of the calendar",
+        ),
+        (
+            {**good, "reported_on": "2025-1-6"},
+            "reported_on must be a date written YYYY-MM-DD",
+        ),
+        (
+            {**good, "reported_on": "1999-12-31"},
+            "reported_on must be from 2000-01-01 to 2199-12-31",
+        ),
+        (
+            {k: v for k, v in good.items() if k != "bank_holidays"},
+            "bank_holidays must be given",
+        ),
+        ({**good, "extra_field": 1}, "extra_field is not one of the facts of a claim"),
+        (
+            {
+                **good,
+                "information_requests": [
+                    {"requested_on": "2025-01-03", "answered_on": "2025-01-04"}
+                ],
+            },
+            "information_requests[0].requested_on is before reported_on",
+        ),
+        (
+            {
+                **good,
+                "information_requests": [
+                    {"requested_on": "2025-01-10", "answered_on": "2025-01-09"}
+                ],
+            },
+            "information_requests[0].answered_on is before its requested_on",
+        ),
+        ({**good, "paid_on": "2025-01-05"}, "paid_on is before reported_on"),
+        (
+            {**good, "contribution": {"notified_on": "2025-01-05"}},
+            "contribution.notified_on is before reported_on",
+        ),
+        (
+            {
+                **good,
+                "contribution": {"notified_on": "2025-01-20", "paid_on": "2025-01-15"},
+            },
+            "contribution.paid_on is before contribution.notified_on",
+        ),
+        (
+            {**good, "bank_holidays": ["2025-01-07"] * (MOST_HOLIDAYS + 1)},
+            "bank_holidays must list no more than 400",
+        ),
+        (
+            {
+                **good,
+                "information_requests": [
+                    {"requested_on": "2025-01-07", "answered_on": "2025-01-08"}
+                ]
+                * (MOST_REQUESTS + 1),
+            },
+            "information_requests must list no more than 100",
+        ),
+    ]
+    # Every weekday of the 366 days after the report listed as a bank holiday, so no
+    # 35th business day ever comes.
+    reported = date.fromisoformat(str(good["reported_on"]))
+    wall = [
+        (reported + timedelta(days=i)).isoformat()
+        for i in range(1, SEARCH + 1)
+        if (reported + timedelta(days=i)).weekday() < 5
+    ]
+    cases.append(
+        (
+            {**good, "bank_holidays": wall},
+            "no 35th business day comes within 366 days of reported_on",
+        )
+    )
+    return cases
+
+
+def test_the_runner_refuses_what_it_cannot_answer() -> None:
+    """A claim the wrapper cannot answer is refused with the plain message, never
+    guessed at; the valid claim beside them is answered."""
+    cases = _spoilt_claims()
+    answers = _answers([_valid_claim(), *[claim for claim, _ in cases]])
+    good = answers[0]
+    assert good == {"answer": _by_hand(_valid_claim())}, good
+    for (claim, prefix), entry in zip(cases, answers[1:], strict=True):
+        assert set(entry) == {"refused"}, claim
+        message = entry["refused"]
+        assert isinstance(message, str) and message.startswith(prefix), (claim, message)

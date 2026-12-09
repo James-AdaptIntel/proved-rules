@@ -1,0 +1,74 @@
+{
+  "rule": "app_scam_deadlines",
+  "about": "Every attempt to find fault with this rule, and what happened. 'changed' means something was changed as a result (the rule, its claims, its examples, its page or its tooling; 'done' says which). 'held' means nothing needed changing, with the reason. 'open' means not yet settled. How to add one: CHALLENGE_PROMPT.md at the top of the repository.",
+  "challenges": [
+    {
+      "id": 1,
+      "date": "2026-12-09",
+      "from": "The authors, running the strict checker",
+      "using": "No outside reviewer",
+      "challenge": "Do the proofs pass the strict checker as well as the fast one?",
+      "outcome": "changed",
+      "done": "Working out the day of the week of a date in 2024 ran out of fuel in the strict checker, because years were counted from nought. The model now counts years from 2000, which is itself a leap year by the 400 rule, so the leap year test is unchanged; the wrapper converts. Both checkers pass.",
+      "record": "bend PROOF.bend --verdict"
+    },
+    {
+      "id": 2,
+      "date": "2026-12-09",
+      "from": "The authors, reading rules 4.9 and 4.13",
+      "using": "No outside reviewer",
+      "challenge": "Is the 35th business day a limit on paying the victim, or only on finishing the assessment?",
+      "outcome": "held",
+      "done": "Rule 4.9 requires the claim to be closed before the end of the 35th business day, and rule 4.13 says that to close it the victim must have been reimbursed for any reimbursable payments. The time limit for paying is therefore the earlier of the fifth counted day and the 35th business day. The other reading is set out on the page."
+    },
+    {
+      "id": 3,
+      "date": "2026-12-09",
+      "from": "The authors, reading SR1 paragraph 5.5 and rule 4.8",
+      "using": "No outside reviewer",
+      "challenge": "Are the day a request is sent and the day its answer is received counted? The pause is described as a moment and the limit is counted in whole days.",
+      "outcome": "changed",
+      "done": "The sources do not say. The reading taken (a day is not counted if the clock is stopped at the end of it) is stated in the caution of rule.json, at the head of the page and as reading 3, with the three other readings and how far each moves the answer. It is marked as the reading a specialist most needs to look at."
+    },
+    {
+      "id": 4,
+      "date": "2026-12-09",
+      "from": "The authors, planting mistakes",
+      "using": "No outside reviewer",
+      "challenge": "Does every planted mistake make a named claim false and change a worked example? Twenty-nine were tried.",
+      "outcome": "changed",
+      "done": "Two mistakes changed worked examples but made no claim false: the last day of a time limit counted as late, and nought taken for a day found. A third, every fourth year taken for a leap year, was refused by the proofs but changed no worked example. Claims were added for the first two and a worked example reported in February 2100 for the third. All twenty-nine are now refused by the proofs and change at least one worked example.",
+      "record": "mutation_check.py"
+    },
+    {
+      "id": 5,
+      "date": "2026-12-09",
+      "from": "The authors, working every answer out a second time",
+      "using": "No outside reviewer",
+      "challenge": "Does the built module ever differ from the same arithmetic written out again in Python with that language's own calendar?",
+      "outcome": "held",
+      "done": "No difference on the worked examples, on 3,000 made-up claims, on a claim reported on each day from 7 October 2024 to the end of 2031, or on claims around the end of February and of December in every year to 2199.",
+      "record": "test_model.py"
+    },
+    {
+      "id": 6,
+      "date": "2026-12-09",
+      "from": "The authors, asking what is not proved",
+      "using": "No outside reviewer",
+      "challenge": "Is it proved that stopping the clock never brings the time limit forward, and that another bank holiday never does?",
+      "outcome": "held",
+      "done": "Neither is proved. Both are tested on made-up claims with no exception found, and the page says in terms that these are tests and not proofs.",
+      "record": "test_model.py"
+    },
+    {
+      "id": 7,
+      "date": "2026-12-09",
+      "from": "The authors, checking the page against the sources",
+      "using": "No outside reviewer",
+      "challenge": "Is every statement about the sources on the page borne out by the source? The page was read against the texts, and every quotation checked by script.",
+      "outcome": "changed",
+      "done": "A sentence saying how a bank holiday comes to be added was removed, because none of the sources read says it. The description of what rule 4.11 holds was corrected in rule.json.",
+      "record": "check_quotations.py"
+    }
+  ]
+}

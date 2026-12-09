@@ -1,0 +1,41 @@
+{
+  "about": "The sources this rule quotes: the file name each is saved under when it is fetched, the day it was read and the SHA-256 of what was read (of the file for a PDF, of the page's text for a web page). The sources themselves are not kept in this repository. From the top of the repository, python3 check_quotations.py rules/app_scam_deadlines fetches them again, checks every quotation against them and says if any has changed.",
+  "not_quotations": [],
+  "sources": [
+    {
+      "file": "FPS-Reimbursement-Rules-Schedule-4-v4.0.pdf",
+      "url": "https://www.wearepay.uk/wp-content/uploads/2024/12/FPS-Reimbursement-Rules-Schedule-4-v4.0.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "be4b3100aabc6f029520080ad809cea199b2f1d28a597b11aab897a005514381"
+    },
+    {
+      "file": "amended-specific-requirement-1-july-2024-corrected.pdf",
+      "url": "https://www.psr.org.uk/media/xenefhgp/amended-specific-requirement-1-july-2024-corrected.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "8146f40a512955f9630752eb716845a13f180bb4ce7c2560e46bb073fb127a79"
+    },
+    {
+      "file": "ps25-5-app-scams-reimbursement-consolidated-policy-statement-may-2025.pdf",
+      "url": "https://www.psr.org.uk/media/rhelv4op/ps25-5-app-scams-reimbursement-consolidated-policy-statement-may-2025.pdf",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "fdadda63d39a436912117a8b08fbca8f57eb1a7439f725903890d16d51b4a05a"
+    },
+    {
+      "file": "psr-app-scams-policy-roadmap.html",
+      "url": "https://www.psr.org.uk/our-work/app-scams/app-scams-policy-roadmap/",
+      "read_on": "2026-12-09",
+      "hash_of": "text",
+      "sha256": "5e25c658e2f9ba82fe685d9d8da74d7fbac2042f7845608bb2d32e43db4e436e"
+    },
+    {
+      "file": "govuk-bank-holidays.json",
+      "url": "https://www.gov.uk/bank-holidays.json",
+      "read_on": "2026-12-09",
+      "hash_of": "file",
+      "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c"
+    }
+  ]
+}

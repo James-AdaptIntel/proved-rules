@@ -1,0 +1,360 @@
+# The claims, stated over MODEL.bend. Each is open here; PROOF.bend fills every one, and
+# `bend PROOF.bend` is the gate. The plain-words reading of each, beside the wording of the
+# rules, is in README.md.
+#
+# The rules' fixed numbers are written out here, not borrowed from the model. Years are
+# counted from 2000, as in the model: M.Date{25n, 4n, 3n} is 3 April 2025. Days of the
+# week are numbered from Monday, 0n, to Sunday, 6n.
+
+import Base
+import ./MODEL.bend as M
+
+# The calendar
+# ------------
+
+# A day of the calendar: a month from 1 to 12 and a day from 1 to the length of that month.
+def valid(date: M.Date) -> Bool:
+  match date:
+    case M.Date{+year, +month, +day}:
+      Bool.and(Nat.is_le(1n, month), Bool.and(Nat.is_le(month, 12n), Bool.and(Nat.is_le(1n, day), Nat.is_le(day, M.month_length(M.from_zero(month), M.leap(year))))))
+
+# The day of the week a number of days on, a day at a time.
+def on(days: Nat, weekday: Nat) -> Nat:
+  match days:
+    case 0n:
+      weekday
+    case 1n+fewer:
+      on(fewer, M.next(weekday))
+
+# The day after any day of the calendar falls on the next day of the week. This holds at
+# the end of a month, at the end of February in a leap year or not, and at the end of a
+# year, for every year from 2000 on.
+law the_day_after_is_the_next_day_of_the_week:
+  for +date: M.Date
+  for +h: {valid(date) == True{} : Bool}
+  {M.weekday(M.tomorrow(date)) == M.next(M.weekday(date)) : Nat}
+
+# ... the day after a day of the calendar is a day of the calendar ...
+law the_day_after_is_a_day_of_the_calendar:
+  for +date: M.Date
+  for +h: {valid(date) == True{} : Bool}
+  {valid(M.tomorrow(date)) == True{} : Bool}
+
+# ... so any number of days on, the day of the week worked out from the calendar is the
+# one reached by counting on a day at a time. The count of business days below moves a
+# day at a time, and this is why its Saturdays and Sundays are the calendar's.
+law any_number_of_days_on_the_day_of_the_week_is_the_calendars:
+  for +days: Nat
+  for +date: M.Date
+  for +h: {valid(date) == True{} : Bool}
+  {M.weekday(M.ahead(days, date)) == on(days, M.weekday(date)) : Nat}
+
+# After Sunday comes Monday.
+law after_sunday_comes_monday:
+  {M.next(6n) == 0n : Nat}
+
+# Business days
+# -------------
+
+def joined(before: +List<M.Date>, after: +List<M.Date>) -> +List<M.Date>:
+  match before:
+    case Nil{}:
+      after
+    case d <> rest:
+      d <> joined(rest, after)
+
+# "that is not a Saturday or Sunday": neither is ever a business day, whatever is listed.
+law a_saturday_is_never_a_business_day:
+  for +date: M.Date
+  for +holidays: +List<M.Date>
+  {M.business(5n, date, holidays) == False{} : Bool}
+
+law a_sunday_is_never_a_business_day:
+  for +date: M.Date
+  for +holidays: +List<M.Date>
+  {M.business(6n, date, holidays) == False{} : Bool}
+
+# "or a bank holiday in any part of the United Kingdom": a date in the list given, wherever
+# in the list it is, is never a business day.
+law a_listed_bank_holiday_is_never_a_business_day:
+  for +weekday: Nat
+  for +date: M.Date
+  for +before: +List<M.Date>
+  for +after: +List<M.Date>
+  {M.business(weekday, date, joined(before, date <> after)) == False{} : Bool}
+
+# Every other day is a business day.
+law a_day_that_is_neither_is_a_business_day:
+  for +weekday: Nat
+  for +date: M.Date
+  for +holidays: +List<M.Date>
+  for h1: {M.weekend(weekday) == False{} : Bool}
+  for h2: {M.listed(date, holidays) == False{} : Bool}
+  {M.business(weekday, date, holidays) == True{} : Bool}
+
+# Stopping the clock
+# ------------------
+
+def together(before: +List<M.Pause>, after: +List<M.Pause>) -> +List<M.Pause>:
+  match before:
+    case Nil{}:
+      after
+    case p <> rest:
+      p <> together(rest, after)
+
+# A day on which the clock is stopped does not count towards the five business days.
+law a_day_on_which_the_clock_is_stopped_does_not_count:
+  for +weekday: Nat
+  for +date: M.Date
+  for +holidays: +List<M.Date>
+  for +pauses: +List<M.Pause>
+  for h: {M.stopped(date, pauses) == True{} : Bool}
+  {M.counts(weekday, date, holidays, pauses) == False{} : Bool}
+
+# With no request for information, the days that count are the business days.
+law with_no_request_every_business_day_counts:
+  for +weekday: Nat
+  for +date: M.Date
+  for +holidays: +List<M.Date>
+  {M.counts(weekday, date, holidays, []) == M.business(weekday, date, holidays) : Bool}
+
+# The reading of which days a request stops. The day the request is made is not counted,
+# while the firm is still waiting ...
+law the_day_of_a_request_still_waiting_is_stopped:
+  for +day: M.Date
+  for +answered: M.Date
+  {M.stopped_by(day, M.Pause{day, True{}, answered}) == True{} : Bool}
+
+# ... or when the answer came on a later day.
+law the_day_of_a_request_answered_later_is_stopped:
+  for +day: M.Date
+  for +answered: M.Date
+  for h: {M.earlier(day, answered) == True{} : Bool}
+  {M.stopped_by(day, M.Pause{day, False{}, answered}) == True{} : Bool}
+
+# The day the answer comes is not stopped by that request.
+law the_day_of_the_answer_is_not_stopped:
+  for +requested: M.Date
+  for +answered: M.Date
+  {M.stopped_by(answered, M.Pause{requested, False{}, answered}) == False{} : Bool}
+
+# A request answered the day it was made stops no day.
+law a_request_answered_the_same_day_stops_nothing:
+  for +date: M.Date
+  for +day: M.Date
+  {M.stopped_by(date, M.Pause{day, False{}, day}) == False{} : Bool}
+
+# Rule 4.9(i): with several requests the clock is stopped while any one of them stops it,
+# wherever that one is in the list.
+law the_clock_is_stopped_while_any_request_stops_it:
+  for +date: M.Date
+  for +before: +List<M.Pause>
+  for +pause: M.Pause
+  for +after: +List<M.Pause>
+  for h: {M.stopped_by(date, pause) == True{} : Bool}
+  {M.stopped(date, together(before, pause <> after)) == True{} : Bool}
+
+# Counting the days
+# -----------------
+
+def at(flags: +List<Bool>, place: Nat) -> Bool:
+  match flags:
+    case Nil{}:
+      False{}
+    case flag <> rest:
+      match place:
+        case 0n:
+          flag
+        case 1n+earlier:
+          at(rest, earlier)
+
+def one_if(flag: Bool) -> Nat:
+  match flag:
+    case True{}:
+      1n
+    case False{}:
+      0n
+
+# How many of the first so many days count.
+def counted(days: Nat, flags: +List<Bool>) -> Nat:
+  match days:
+    case 0n:
+      0n
+    case 1n+fewer:
+      match flags:
+        case Nil{}:
+          0n
+        case flag <> rest:
+          Nat.add(one_if(flag), counted(fewer, rest))
+
+def length(flags: +List<Bool>) -> Nat:
+  match flags:
+    case Nil{}:
+      0n
+    case flag <> rest:
+      1n+length(rest)
+
+# The list of days the count runs over is the calendar's: the entry for each day says
+# whether that day counts, with its own date and its own day of the week.
+law each_day_of_the_count_is_its_own_day:
+  for +days: Nat
+  for +date: M.Date
+  for +weekday: Nat
+  for +holidays: +List<M.Date>
+  for +pauses: +List<M.Pause>
+  for +place: Nat
+  for h: {Nat.is_lt(place, days) == True{} : Bool}
+  {at(M.flags(days, date, weekday, holidays, pauses), place)
+    == M.counts(on(1n+place, weekday), M.ahead(1n+place, date), holidays, pauses) : Bool}
+
+law the_count_runs_over_as_many_days_as_asked:
+  for +days: Nat
+  for +date: M.Date
+  for +weekday: Nat
+  for +holidays: +List<M.Date>
+  for +pauses: +List<M.Pause>
+  {length(M.flags(days, date, weekday, holidays, pauses)) == days : Nat}
+
+# When a day is found for the fifth time, or the 35th, or any number: that day counts ...
+law the_day_found_counts:
+  for +flags: +List<Bool>
+  for +wanted: Nat
+  for +place: Nat
+  for h: {M.nth(flags, wanted) == 1n+place : Nat}
+  {at(flags, place) == True{} : Bool}
+
+# ... and of the days up to and including it, exactly the number wanted count. So it is
+# the fifth day that counts, or the 35th, and not a day before or after.
+law the_day_found_is_the_one_wanted:
+  for +flags: +List<Bool>
+  for +wanted: Nat
+  for +place: Nat
+  for h: {M.nth(flags, wanted) == 1n+place : Nat}
+  {counted(1n+place, flags) == wanted : Nat}
+
+# No day is found past the days looked at.
+law no_day_is_found_past_the_days_looked_at:
+  for +flags: +List<Bool>
+  for +wanted: Nat
+  {Nat.is_le(M.nth(flags, wanted), length(flags)) == True{} : Bool}
+
+# The time limits
+# ---------------
+
+# The fifth counted day is looked for no further than the 35th business day ...
+law the_fifth_counted_day_is_not_looked_for_past_the_35th_business_day:
+  for +reported: M.Date
+  for +holidays: +List<M.Date>
+  for +pauses: +List<M.Pause>
+  {Nat.is_le(M.pay_days(reported, holidays, pauses), M.close_days(reported, holidays)) == True{} : Bool}
+
+# ... and the time limit is never after the 35th business day, however often and for
+# however long the clock is stopped (rule 4.9).
+law the_time_limit_is_never_after_the_35th_business_day:
+  for +reported: M.Date
+  for +holidays: +List<M.Date>
+  for +pauses: +List<M.Pause>
+  {Nat.is_le(M.limit_days(reported, holidays, pauses), M.close_days(reported, holidays)) == True{} : Bool}
+
+# Where the fifth counted day comes by then, it is the time limit ...
+law a_fifth_counted_day_by_then_is_the_time_limit:
+  for +pay: Nat
+  for +close: Nat
+  for h: {Nat.is_le(1n+pay, close) == True{} : Bool}
+  {M.either(1n+pay, close) == 1n+pay : Nat}
+
+# ... and where it does not, the 35th business day is.
+law with_no_fifth_counted_day_by_then_the_35th_business_day_is_the_time_limit:
+  for +close: Nat
+  {M.either(0n, close) == close : Nat}
+
+# Something done on the last day of a time limit is done in time, whatever the limit.
+law done_on_the_last_day_is_in_time:
+  for +days: Nat
+  for +start: M.Date
+  {M.in_time(M.ahead(days, start), days, start) == True{} : Bool}
+
+# No day found is written as nought, and nought is not a day found.
+law nought_is_no_day_found:
+  {M.found(0n) == False{} : Bool}
+
+# Worked cases
+# ------------
+
+# 7 October 2024, the day the rules began, was a Monday. 1 January 2000 was a Saturday.
+# 29 February 2028 will be a Tuesday. 1 March 2100, after a February of 28 days, will be a
+# Monday.
+law the_rules_began_on_a_monday:
+  {M.weekday(M.Date{24n, 10n, 7n}) == 0n : Nat}
+
+law the_first_day_of_2000_was_a_saturday:
+  {M.weekday(M.Date{0n, 1n, 1n}) == 5n : Nat}
+
+law leap_day_2028_is_a_tuesday:
+  {M.weekday(M.Date{28n, 2n, 29n}) == 1n : Nat}
+
+law the_first_of_march_2100_is_a_monday:
+  {M.weekday(M.Date{100n, 3n, 1n}) == 0n : Nat}
+
+# The day after 28 February is the 29th in 2024 and 1 March in 2025 and in 2100. The day
+# after 31 December 2025 is 1 January 2026.
+law the_day_after_28_february_2024:
+  {M.tomorrow(M.Date{24n, 2n, 28n}) == M.Date{24n, 2n, 29n} : M.Date}
+
+law the_day_after_28_february_2025:
+  {M.tomorrow(M.Date{25n, 2n, 28n}) == M.Date{25n, 3n, 1n} : M.Date}
+
+law the_day_after_28_february_2100:
+  {M.tomorrow(M.Date{100n, 2n, 28n}) == M.Date{100n, 3n, 1n} : M.Date}
+
+law the_day_after_31_december_2025:
+  {M.tomorrow(M.Date{25n, 12n, 31n}) == M.Date{26n, 1n, 1n} : M.Date}
+
+# The bank holidays of spring 2025 in England and Wales: 18 and 21 April, 5 and 26 May.
+def spring_2025() -> +List<M.Date>:
+  [M.Date{25n, 4n, 18n}, M.Date{25n, 4n, 21n}, M.Date{25n, 5n, 5n}, M.Date{25n, 5n, 26n}]
+
+# A claim reported on Thursday 3 April 2025, the clock never stopped: the fifth business
+# day is 7 days on, Thursday 10 April ...
+law five_business_days_from_a_thursday:
+  {M.pay_days(M.Date{25n, 4n, 3n}, spring_2025(), []) == 7n : Nat}
+
+# ... and the 35th business day is 55 days on, Wednesday 28 May 2025.
+law thirty_five_business_days_across_easter_and_two_may_holidays:
+  {M.close_days(M.Date{25n, 4n, 3n}, spring_2025()) == 55n : Nat}
+
+law fifty_five_days_after_3_april_2025:
+  {M.ahead(55n, M.Date{25n, 4n, 3n}) == M.Date{25n, 5n, 28n} : M.Date}
+
+# The same claim with information asked for on Monday 7 April and received on Tuesday 15
+# April. The days from the 7th to the 14th are not counted, the 15th is, and the fifth
+# counted day is 19 days on, Tuesday 22 April, after the Easter holidays.
+law a_request_moves_the_fifth_counted_day:
+  {M.limit_days(M.Date{25n, 4n, 3n}, spring_2025(), [M.Pause{M.Date{25n, 4n, 7n}, False{}, M.Date{25n, 4n, 15n}}]) == 19n : Nat}
+
+# With that request never answered, no fifth counted day comes, and the time limit is the
+# 35th business day.
+law a_request_never_answered_leaves_the_35th_business_day:
+  {M.limit_days(M.Date{25n, 4n, 3n}, spring_2025(), [M.Pause{M.Date{25n, 4n, 7n}, True{}, M.Date{25n, 4n, 7n}}]) == 55n : Nat}
+
+# "in any part of the United Kingdom": a claim reported on Thursday 27 November 2025.
+# Monday 1 December 2025 is a bank holiday in Scotland only. With it listed the fifth
+# business day is 8 days on, Friday 5 December; without it, 7 days on.
+law a_bank_holiday_in_one_part_of_the_united_kingdom_is_not_a_business_day:
+  {M.pay_days(M.Date{25n, 11n, 27n}, [M.Date{25n, 12n, 1n}], []) == 8n : Nat}
+
+law and_without_it_the_day_is_one_sooner:
+  {M.pay_days(M.Date{25n, 11n, 27n}, [], []) == 7n : Nat}
+
+# Rule 5.7: a receiving firm notified on Monday 22 December 2025, with 25 and 26 December
+# and 1 and 2 January listed: the fifth business day is 9 days on, Wednesday 31 December.
+law a_contribution_notified_before_christmas:
+  {M.contribution_days(M.Date{25n, 12n, 22n}, [M.Date{25n, 12n, 25n}, M.Date{25n, 12n, 26n}, M.Date{26n, 1n, 1n}, M.Date{26n, 1n, 2n}]) == 9n : Nat}
+
+# Rule 3.3: a claim reported on 3 April 2025 with a time limit 7 days on. Paid on 10 April
+# is in time; paid on 11 April is not.
+law paid_on_the_fifth_business_day:
+  {M.in_time(M.Date{25n, 4n, 10n}, 7n, M.Date{25n, 4n, 3n}) == True{} : Bool}
+
+law paid_the_day_after:
+  {M.in_time(M.Date{25n, 4n, 11n}, 7n, M.Date{25n, 4n, 3n}) == False{} : Bool}

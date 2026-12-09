@@ -1,0 +1,168 @@
+{
+  "name": "app_scam_deadlines",
+  "title": "The time limits for reimbursing a push payment scam (Faster Payments)",
+  "question": "For one authorised push payment scam claim made over Faster Payments: by which day must the sending firm pay the victim, and by which day must a receiving firm pay its contribution? It counts five business days from the day the claim was reported, leaves out the days on which the clock was stopped while the firm waited for information it had asked for, and never goes past the 35th business day after the report. It counts five business days from the day a receiving firm was notified. Saturdays and Sundays are worked out; you supply the bank holidays. It can also say whether a payment made on a given day was in time.",
+  "status": "proved",
+  "reviewed_by": null,
+  "caution": "No payments lawyer or other specialist has checked this reading of the rules. It counts days from the dates you give; it does not decide whether a firm was entitled to stop the clock, whether a request for information was one the rules allow, or what follows when a time limit is missed. The rules do not say in so many words whether the day a request is sent and the day the answer arrives are counted; the reading taken here is set out in the README, and another reading can move the answer by a business day for each request. It is not advice about anyone's claim.",
+  "applies_in": "United Kingdom. Claims reported on or after 7 October 2024 for payments made over Faster Payments.",
+  "sources": [
+    {
+      "title": "Pay.UK, Faster Payments Scheme rules, Schedule 4: FPS reimbursement rules, version 4.0 (1 May 2026)",
+      "url": "https://www.wearepay.uk/wp-content/uploads/2024/12/FPS-Reimbursement-Rules-Schedule-4-v4.0.pdf"
+    },
+    {
+      "title": "Payment Systems Regulator, Specific Requirement 1 (July 2024, corrected)",
+      "url": "https://www.psr.org.uk/media/xenefhgp/amended-specific-requirement-1-july-2024-corrected.pdf"
+    },
+    {
+      "title": "Payment Systems Regulator, consolidated policy statement PS25/5 (May 2025), paragraphs 3.27 to 3.29 (policy, not a legal instrument)",
+      "url": "https://www.psr.org.uk/media/rhelv4op/ps25-5-app-scams-reimbursement-consolidated-policy-statement-may-2025.pdf"
+    },
+    {
+      "title": "Payment Systems Regulator, APP scams policy roadmap (consultation planned for December 2026, decision for May 2027)",
+      "url": "https://www.psr.org.uk/our-work/app-scams/app-scams-policy-roadmap/"
+    },
+    {
+      "title": "GOV.UK, UK bank holidays: the official list for England and Wales, Scotland and Northern Ireland, as data (the page for people is https://www.gov.uk/bank-holidays)",
+      "url": "https://www.gov.uk/bank-holidays.json"
+    }
+  ],
+  "checked_on": "2026-12-09",
+  "review_by": "2027-05-31",
+  "not_covered": [
+    "Deciding whether the clock could be stopped: whether a request for information was made for one of the purposes the rules allow (rule 4.5 and Specific Requirement 1, paragraph 5.4), and whether it was sent and answered when you say. You supply the day each request was sent and the day its answer was received.",
+    "The bank holidays themselves. You supply them: every bank holiday in any part of the United Kingdom that could fall in the period, from the official list at https://www.gov.uk/bank-holidays (England and Wales, Scotland and Northern Ireland together). A day left off the list is counted as a business day if it is a weekday.",
+    "A day made a bank holiday at short notice, or other public holidays that are not bank holidays: list them if they apply. The rules' definition speaks of a bank holiday.",
+    "The time of day. The rules count whole days; a claim reported late in the evening is treated like any other claim reported that day.",
+    "The other periods in the rules: the receiving firm's time to answer a request for information (rule 4.7), the opportunity to respond and the one business day for notifying the receiving firm (rule 4.11), the timings for money recovered (rules 6.4 and 6.5), and the 13 months for reporting a claim, which is in app_scam_reimbursement.",
+    "What follows when a time limit is missed, and anything the regulator, the Financial Ombudsman Service or a court decides about it.",
+    "Claims that cannot be resolved within 35 business days. The rules require the claim to be closed by then; the regulator has said it will consult on how such claims are treated.",
+    "CHAPS payments. The Bank of England's CHAPS reimbursement rules set the same periods in the same clause numbers, with a business day defined to leave out a bank or public holiday; this rule was written from the Faster Payments rules and has not been proved against the CHAPS wording.",
+    "Dates before 7 October 2024 for the report, and dates after 31 December 2199.",
+    "Any change that follows the regulator's consultation planned for December 2026."
+  ],
+  "figures_on_file": [],
+  "entry": {
+    "module": "run_model.mjs",
+    "export": "run"
+  },
+  "input": {
+    "type": "object",
+    "description": "One claim's dates. Every date is written YYYY-MM-DD and must be a real day of the calendar from 2000-01-01 to 2199-12-31.",
+    "additionalProperties": false,
+    "required": [
+      "reported_on",
+      "bank_holidays"
+    ],
+    "properties": {
+      "reported_on": {
+        "type": "string",
+        "description": "The day the victim reported the claim to the sending firm. Not before 2024-10-07, the day the reimbursement rules began. It is not itself counted: the first business day is the first one after it (rule 3.3 counts from the report; this is the reading taken)."
+      },
+      "bank_holidays": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Every bank holiday in any part of the United Kingdom that could fall within about three months of the dates you give, in any order. You must supply the list, even if it is empty; the rule holds none. The official list is at https://www.gov.uk/bank-holidays, with a machine-readable copy at https://www.gov.uk/bank-holidays.json: take England and Wales, Scotland and Northern Ireland together, because the rules count a bank holiday in any part of the United Kingdom for every claim. No more than 400 dates."
+      },
+      "information_requests": {
+        "type": "array",
+        "description": "Optional. Each time the sending firm stopped the clock by asking for information (rules 4.5 to 4.8), in any order. The clock is stopped from the day a request was sent until the day its answer was received; while several are open it stays stopped until the last answer (rule 4.9(i)). No more than 100 requests.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requested_on"
+          ],
+          "properties": {
+            "requested_on": {
+              "type": "string",
+              "description": "The day the sending firm sent the request. Not before reported_on. On the reading taken this day is not counted, unless the answer came the same day."
+            },
+            "answered_on": {
+              "type": "string",
+              "description": "The day the sending firm received the answer. Not before requested_on. On the reading taken this day is counted. Leave it out if no answer has been received."
+            }
+          }
+        }
+      },
+      "paid_on": {
+        "type": "string",
+        "description": "Optional. The day the sending firm paid the victim, to be set beside the time limit. Not before reported_on."
+      },
+      "contribution": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "notified_on"
+        ],
+        "description": "Optional. A receiving firm's contribution (rule 5.7).",
+        "properties": {
+          "notified_on": {
+            "type": "string",
+            "description": "The day the sending firm notified the receiving firm that the contribution is payable. Not before reported_on. It is not itself counted."
+          },
+          "paid_on": {
+            "type": "string",
+            "description": "Optional. The day the receiving firm paid, to be set beside its time limit. Not before notified_on."
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "thirty_fifth_business_day",
+      "fifth_counted_day",
+      "time_limit",
+      "time_limit_is_the_fifth_counted_day"
+    ],
+    "properties": {
+      "thirty_fifth_business_day": {
+        "type": "string",
+        "description": "The 35th business day after the report, counting every business day whether or not the clock was stopped. The claim must be closed before the end of it (rule 4.9)."
+      },
+      "fifth_counted_day": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The fifth business day after the report on which the clock was not stopped, if it comes on or before the 35th business day; null if it does not."
+      },
+      "time_limit": {
+        "type": "string",
+        "description": "The day by the end of which the sending firm must have paid the victim: the fifth counted day if there is one, and the 35th business day if not."
+      },
+      "time_limit_is_the_fifth_counted_day": {
+        "type": "boolean",
+        "description": "Whether time_limit is the fifth counted day. False means the clock was stopped for so long that the 35th business day is the limit."
+      },
+      "paid_within_the_time_limit": {
+        "type": "boolean",
+        "description": "Only when paid_on was given: whether it is on or before time_limit."
+      },
+      "contribution": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "due_by"
+        ],
+        "description": "Only when contribution was given.",
+        "properties": {
+          "due_by": {
+            "type": "string",
+            "description": "The fifth business day after the receiving firm was notified (rule 5.7). Stopping the clock on the claim does not move it."
+          },
+          "paid_in_time": {
+            "type": "boolean",
+            "description": "Only when the contribution's paid_on was given: whether it is on or before due_by."
+          }
+        }
+      }
+    }
+  }
+}
