@@ -1216,3 +1216,76 @@ def Laws.paid_on_the_fifth_business_day():
 
 def Laws.paid_the_day_after():
   {==}
+
+# The bank holidays on file
+# -------------------------
+# Each of the lists is a fixed list of dates, so the claims about them are checked by
+# computation. The two about the end of the list rewrite the answer by whether the day
+# counted to is covered, and the claims about single cases are worked through.
+
+def Laws.every_england_and_wales_bank_holiday_is_on_the_list_on_file():
+  {==}
+
+def Laws.every_scottish_bank_holiday_is_on_the_list_on_file():
+  {==}
+
+def Laws.every_northern_ireland_bank_holiday_is_on_the_list_on_file():
+  {==}
+
+def Laws.nothing_else_is_on_the_list_on_file():
+  {==}
+
+def Laws.the_list_covers_every_day_of_a_year_up_to_2029(year, month, day, h):
+  h
+
+def Laws.the_list_covers_no_day_of_a_year_after_2029(k, month, day):
+  {==}
+
+def Laws.the_last_day_on_file_is_31_december_2029():
+  {==}
+
+def Laws.past_the_end_of_the_list_there_is_no_answer(days, start, h):
+  %Equal.sym(Bool, M.covered_by_the_list(M.ahead(days, start)), False{}, h) :
+    {M.kept(_, days) == 0n : Nat}
+  {==}
+
+def Laws.within_the_list_the_count_is_unchanged(days, start, h):
+  %Equal.sym(Bool, M.covered_by_the_list(M.ahead(days, start)), True{}, h) :
+    {M.kept(_, days) == days : Nat}
+  {==}
+
+def Laws.the_35th_business_day_after_7_november_2029_is_answered():
+  {==}
+
+def Laws.the_54th_day_after_7_november_2029_is_31_december_2029():
+  {==}
+
+def Laws.the_35th_business_day_after_7_november_2029_is_counted_with_the_list_on_file():
+  {==}
+
+def Laws.the_35th_business_day_after_8_november_2029_is_refused():
+  {==}
+
+def Laws.the_35th_business_day_after_8_november_2029_is_found_without_the_check():
+  {==}
+
+def Laws.the_contributions_fifth_day_after_20_december_2029_is_answered():
+  {==}
+
+def Laws.the_contributions_fifth_day_after_20_december_2029_is_counted_with_the_list_on_file():
+  {==}
+
+def Laws.the_contributions_fifth_day_after_21_december_2029_is_refused():
+  {==}
+
+def Laws.the_contributions_fifth_day_after_21_december_2029_is_found_without_the_check():
+  {==}
+
+def Laws.the_list_on_file_counts_st_andrews_day():
+  {==}
+
+def Laws.the_list_on_file_counts_st_patricks_day():
+  {==}
+
+def Laws.the_list_on_file_counts_the_battle_of_the_boyne_holiday():
+  {==}

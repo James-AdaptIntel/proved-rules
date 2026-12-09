@@ -70,6 +70,35 @@ const withSuccessor = copy => {
   writeFileSync(join(copy, '..', 'made_up_2030', 'rule.json'), '{}');
 };
 
+// cdpa_duration holds no figures; these give it one, so the checks on figures_on_file can be seen.
+const withFigure = (copy, figure, optional = true) => editJson(copy, 'rule.json', v => {
+  v.input.properties.a_limit_pence = { type: 'integer', minimum: 0, description: 'A made-up limit.' };
+  if (!optional) v.input.required.push('a_limit_pence');
+  v.figures_on_file = [{ name: 'a_limit_pence', value: 100, period: 'from 2030', ...figure }];
+});
+
+test('a figure on file used when its input is left out is accepted for an input that may be left out', () => {
+  const { status, output } = checkCopy(copy => withFigure(copy, { used_when_left_out: true }));
+  assert.equal(status, 0, output);
+});
+
+test('a figure on file used when left out must name an input the caller may leave out', () => {
+  for (const [change, optional, said] of [
+    [{ used_when_left_out: 'yes' }, true, /used_when_left_out of a_limit_pence must be true or false/],
+    [{ used_when_left_out: true, name: 'no_such_input' }, true, /no_such_input is used when left out, so it must be an input of the rule/],
+    [{ used_when_left_out: true }, false, /a_limit_pence is used when left out, so it must not be a required input/],
+  ]) {
+    const { status, output } = checkCopy(copy => withFigure(copy, change, optional));
+    assert.equal(status, 1, JSON.stringify(change));
+    assert.match(output, said);
+  }
+});
+
+test('a figure on file marked as not used when left out is accepted', () => {
+  const { status, output } = checkCopy(copy => withFigure(copy, { used_when_left_out: false }));
+  assert.equal(status, 0, output);
+});
+
 test('a rule that names its successor and its last day in force is accepted', () => {
   const { status, output } = checkCopy(copy => {
     withSuccessor(copy);

@@ -412,4 +412,65 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "Nat.sub(recovered, returned_to_receiving(paid, recovered, contribution))",
         "nothing_recovered_is_lost_or_made",
     ),
+    # The figures on file
+    (
+        'the figures on file begin a day late',
+        'Nat.is_le(7n, day)',
+        'Nat.is_le(8n, day)',
+        'the_figures_on_file_cover_the_7th_of_october_2024_and_after',
+    ),
+    (
+        'the day test turned round, so October 2024 before the 7th is covered',
+        'Nat.is_le(7n, day)',
+        'Nat.is_le(day, 7n)',
+        'no_figures_are_on_file_for_a_claim_reported_in_october_2024_before_the_7th',
+    ),
+    (
+        'the month test turned round, so 2024 before October is covered',
+        'Nat.is_lt(10n, month)',
+        'Nat.is_lt(month, 10n)',
+        'no_figures_are_on_file_for_a_claim_reported_in_2024_before_october',
+    ),
+    (
+        'the year test turned round, so the years before 2024 are covered',
+        'Nat.is_lt(2024n, year)',
+        'Nat.is_lt(year, 2024n)',
+        'no_figures_are_on_file_for_a_claim_reported_in_an_earlier_year',
+    ),
+    (
+        'the maximum read as 84,000 pounds',
+        'Nat.mul(85n, Nat.mul(a_thousand(), pound))',
+        'Nat.mul(84n, Nat.mul(a_thousand(), pound))',
+        'the_maximum_on_file_is_85000_pounds',
+    ),
+    (
+        'the maximum excess read as 50 pounds',
+        'on_file_if(figures_cover(reported), Nat.mul(100n, pound))',
+        'on_file_if(figures_cover(reported), Nat.mul(50n, pound))',
+        'the_maximum_excess_on_file_is_100_pounds',
+    ),
+    (
+        'a pound counted as 10 pence',
+        'def pence_in_a_pound() -> Nat:\n  100n',
+        'def pence_in_a_pound() -> Nat:\n  10n',
+        'a_pound_is_a_hundred_pence',
+    ),
+    (
+        'a maximum given ignored for the one on file',
+        '    case Given{pence}:\n      pence\n    case Omitted{}:\n      on_file',
+        '    case Given{pence}:\n      on_file\n    case Omitted{}:\n      on_file',
+        'a_maximum_given_is_the_maximum_used',
+    ),
+    (
+        'a figure left out refused where it is on file, and answered where none is',
+        '    case Omitted{}:\n      covered',
+        '    case Omitted{}:\n      Bool.not(covered)',
+        'a_figure_left_out_is_refused_where_none_is_on_file',
+    ),
+    (
+        "the maximum's figure used for the maximum excess",
+        'used(figure, maximum_excess_on_file(reported, pound))',
+        'used(figure, maximum_on_file(reported, pound))',
+        'a_maximum_excess_left_out_is_the_maximum_excess_given_as_on_file',
+    ),
 ]

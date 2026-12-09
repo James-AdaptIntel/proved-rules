@@ -237,6 +237,16 @@
       "outcome": "open",
       "done": "Confirmed: the comparison is the same code as the Faster Payments rule's. rule.json now says so in the description of the comparison. The fix is to be made once, for both rules, in the wrapper they now share, with the Faster Payments rule's reading of how a shortfall is shared among several receiving firms.",
       "record": "reviews/README.md"
+    },
+    {
+      "id": 25,
+      "date": "2026-12-09",
+      "from": "A check of the commercial plan, passed on by James on 9 December 2026",
+      "using": "Not recorded",
+      "challenge": "The Maximum Reimbursement Amount and the Maximum Claim Excess were required inputs, though Annex A writes both figures in, and figures_on_file in rule.json was never used, so a caller who passed a wrong cap got a correctly computed wrong answer from a rule that already held the published figures",
+      "outcome": "changed",
+      "done": "Confirmed. The two figures are now optional, as under the Faster Payments rule, and the rule holds the figures written into Annex A (£85,000 and £100) for a claim reported on or after 7 October 2024, its effective date. Left out for an earlier claim, the claim is refused; a figure given is used in place of the one on file; every answer carries figures_used. The CHAPS model has its own period and figures, quoted from Annex A, and shares the choice between a figure given and one left out with the Faster Payments model. The new reading (6) says why the day of the report decides and what the other reading would change; 7 planted mistakes and 8 worked examples were added. A change to Annex A across linked claims is not covered, and is said to be left out.",
+      "record": "reviews/README.md"
     }
   ]
 }

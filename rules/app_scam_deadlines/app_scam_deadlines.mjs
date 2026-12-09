@@ -454,6 +454,65 @@ function $in_time(_done_0, _days_0, _start_0) {
   return $no_later(_done_0, $$ahead(_days_0, _start_0));
 }
 
+function $england_and_wales() {
+  return {$: "Con", "head": {$: "Date", "year": 24, "month": 12, "day": 25}, "tail": {$: "Con", "head": {$: "Date", "year": 24, "month": 12, "day": 26}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 1, "day": 1}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 4, "day": 18}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 4, "day": 21}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 5, "day": 5}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 5, "day": 26}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 8, "day": 25}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 12, "day": 25}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 12, "day": 26}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 1, "day": 1}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 4, "day": 3}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 4, "day": 6}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 5, "day": 4}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 5, "day": 25}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 8, "day": 31}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 12, "day": 25}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 12, "day": 28}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 1, "day": 1}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 3, "day": 26}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 3, "day": 29}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 5, "day": 3}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 5, "day": 31}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 8, "day": 30}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 12, "day": 27}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 12, "day": 28}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 1, "day": 3}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 4, "day": 14}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 4, "day": 17}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 5, "day": 1}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 5, "day": 29}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 8, "day": 28}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 12, "day": 25}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 12, "day": 26}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 1, "day": 1}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 3, "day": 30}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 4, "day": 2}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 5, "day": 7}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 5, "day": 28}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 8, "day": 27}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 12, "day": 25}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 12, "day": 26}, "tail": {$: "Nil"}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}};
+}
+
+function $scotland() {
+  return {$: "Con", "head": {$: "Date", "year": 24, "month": 12, "day": 2}, "tail": {$: "Con", "head": {$: "Date", "year": 24, "month": 12, "day": 25}, "tail": {$: "Con", "head": {$: "Date", "year": 24, "month": 12, "day": 26}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 1, "day": 1}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 1, "day": 2}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 4, "day": 18}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 5, "day": 5}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 5, "day": 26}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 8, "day": 4}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 12, "day": 1}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 12, "day": 25}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 12, "day": 26}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 1, "day": 1}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 1, "day": 2}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 4, "day": 3}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 5, "day": 4}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 5, "day": 25}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 6, "day": 15}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 8, "day": 3}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 11, "day": 30}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 12, "day": 25}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 12, "day": 28}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 1, "day": 1}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 1, "day": 4}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 3, "day": 26}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 5, "day": 3}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 5, "day": 31}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 8, "day": 2}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 11, "day": 30}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 12, "day": 27}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 12, "day": 28}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 1, "day": 3}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 1, "day": 4}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 4, "day": 14}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 5, "day": 1}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 5, "day": 29}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 8, "day": 7}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 11, "day": 30}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 12, "day": 25}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 12, "day": 26}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 1, "day": 1}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 1, "day": 2}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 3, "day": 30}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 5, "day": 7}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 5, "day": 28}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 8, "day": 6}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 11, "day": 30}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 12, "day": 25}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 12, "day": 26}, "tail": {$: "Nil"}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}};
+}
+
+function $northern_ireland() {
+  return {$: "Con", "head": {$: "Date", "year": 24, "month": 12, "day": 25}, "tail": {$: "Con", "head": {$: "Date", "year": 24, "month": 12, "day": 26}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 1, "day": 1}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 3, "day": 17}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 4, "day": 18}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 4, "day": 21}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 5, "day": 5}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 5, "day": 26}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 7, "day": 14}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 8, "day": 25}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 12, "day": 25}, "tail": {$: "Con", "head": {$: "Date", "year": 25, "month": 12, "day": 26}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 1, "day": 1}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 3, "day": 17}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 4, "day": 3}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 4, "day": 6}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 5, "day": 4}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 5, "day": 25}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 7, "day": 13}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 8, "day": 31}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 12, "day": 25}, "tail": {$: "Con", "head": {$: "Date", "year": 26, "month": 12, "day": 28}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 1, "day": 1}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 3, "day": 17}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 3, "day": 26}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 3, "day": 29}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 5, "day": 3}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 5, "day": 31}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 7, "day": 12}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 8, "day": 30}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 12, "day": 27}, "tail": {$: "Con", "head": {$: "Date", "year": 27, "month": 12, "day": 28}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 1, "day": 3}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 3, "day": 17}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 4, "day": 14}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 4, "day": 17}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 5, "day": 1}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 5, "day": 29}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 7, "day": 12}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 8, "day": 28}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 12, "day": 25}, "tail": {$: "Con", "head": {$: "Date", "year": 28, "month": 12, "day": 26}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 1, "day": 1}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 3, "day": 19}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 3, "day": 30}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 4, "day": 2}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 5, "day": 7}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 5, "day": 28}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 7, "day": 12}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 8, "day": 27}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 12, "day": 25}, "tail": {$: "Con", "head": {$: "Date", "year": 29, "month": 12, "day": 26}, "tail": {$: "Nil"}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}};
+}
+
+function $put_together(_before_0, _after_0) {
+  if (_before_0.$ === "Nil") {
+    return _after_0;
+  } else {
+    const _date_0 = _before_0["head"];
+    const _rest_0 = _before_0["tail"];
+    return {$: "Con", "head": _date_0, "tail": $$put_together(_rest_0, _after_0)};
+  }
+}
+
+function $holidays_on_file() {
+  return $put_together($$england_and_wales(), $$put_together($$scotland(), $$northern_ireland()));
+}
+
+function $last_year_on_file() {
+  return 29;
+}
+
+function $last_day_on_file() {
+  return {$: "Date", "year": $$last_year_on_file(), "month": 12, "day": 31};
+}
+
+function $covered_by_the_list(_day_0) {
+  const _year_0 = _day_0["year"];
+  return $Nat_is_le(_year_0, $$last_year_on_file());
+}
+
+function $kept(_covered_0, _days_0) {
+  if (_covered_0) {
+    return _days_0;
+  } else {
+    return 0;
+  }
+}
+
+function $within_the_list(_days_0, _start_0) {
+  return $kept($$covered_by_the_list($$ahead(_days_0, _start_0)), _days_0);
+}
+
+function $close_days_on_file(_reported_0) {
+  return $within_the_list($$close_days(_reported_0, $$holidays_on_file()), _reported_0);
+}
+
+function $contribution_days_on_file(_notified_0) {
+  return $within_the_list($$contribution_days(_notified_0, $$holidays_on_file()), _notified_0);
+}
+
 function $Nat_is_eq(_a_0, _b_0) {
   return $Cmp_is_eq(cmp_new(_a_0, _b_0));
 }
@@ -531,6 +590,14 @@ const $$weekday = $weekday;
 const $$close_days = $close_days;
 const $$pay_days = $pay_days;
 const $$ahead = $ahead;
+const $$put_together = $put_together;
+const $$england_and_wales = $england_and_wales;
+const $$scotland = $scotland;
+const $$northern_ireland = $northern_ireland;
+const $$last_year_on_file = $last_year_on_file;
+const $$covered_by_the_list = $covered_by_the_list;
+const $$holidays_on_file = $holidays_on_file;
+const $$contribution_days = $contribution_days;
 const TAB_0 = [1, 2, 3, 4, 5, 6, 0];export default {
   "next": run_lib((a0) => run_loop($next(nat_in(a0))), 1),
   "shift": run_lib((a0,a1) => run_loop($shift(nat_in(a0),nat_in(a1))), 2),
@@ -564,4 +631,16 @@ const TAB_0 = [1, 2, 3, 4, 5, 6, 0];export default {
   "contribution_days": run_lib((a0,a1) => run_loop($contribution_days(a0,a1)), 2),
   "found": run_lib((a0) => run_loop($found(nat_in(a0))), 1),
   "in_time": run_lib((a0,a1,a2) => run_loop($in_time(a0,nat_in(a1),a2)), 3),
+  "england_and_wales": run_lib(() => run_loop($england_and_wales()), 0),
+  "scotland": run_lib(() => run_loop($scotland()), 0),
+  "northern_ireland": run_lib(() => run_loop($northern_ireland()), 0),
+  "put_together": run_lib((a0,a1) => run_loop($put_together(a0,a1)), 2),
+  "holidays_on_file": run_lib(() => run_loop($holidays_on_file()), 0),
+  "last_year_on_file": run_lib(() => run_loop($last_year_on_file()), 0),
+  "last_day_on_file": run_lib(() => run_loop($last_day_on_file()), 0),
+  "covered_by_the_list": run_lib((a0) => run_loop($covered_by_the_list(a0)), 1),
+  "kept": run_lib((a0,a1) => run_loop($kept(a0,nat_in(a1))), 2),
+  "within_the_list": run_lib((a0,a1) => run_loop($within_the_list(nat_in(a0),a1)), 2),
+  "close_days_on_file": run_lib((a0) => run_loop($close_days_on_file(a0)), 1),
+  "contribution_days_on_file": run_lib((a0) => run_loop($contribution_days_on_file(a0)), 1),
 };
