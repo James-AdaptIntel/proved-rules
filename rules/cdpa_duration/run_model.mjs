@@ -23,10 +23,18 @@ const author = a => ({
 });
 
 export function expiresEndOf({ work, authors }) {
-  const term = model['duration'](
-    { $: 'Work', ...work, available: maybe(work.available), origin_term: maybe(work.origin_term) },
-    list(authors.map(author)),
-  );
+  let term;
+  try {
+    term = model['duration'](
+      { $: 'Work', ...work, available: maybe(work.available), origin_term: maybe(work.origin_term) },
+      list(authors.map(author)),
+    );
+  } catch (error) {
+    // The module throws a string when a year, or a year plus the term, is past the largest
+    // number it holds (2^48 - 1). That is a refusal of the facts, said as one.
+    if (typeof error === 'string') throw new RangeError(`a year too large to work out (${error})`);
+    throw error;
+  }
   return term.$ === 'EndOfYear' ? term.year : null;
 }
 

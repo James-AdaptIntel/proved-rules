@@ -110,6 +110,32 @@ test('a year below nought is refused, because the copyright model counts from no
   }
 });
 
+// Found by tests/random.test.mjs on 9 December 2026: the built module throws a string, not
+// an error, when a year or a year plus the term is past the largest number it holds, and
+// the copyright wrapper let that string through.
+test('a year too large for the copyright model is refused, not thrown as a string', async () => {
+  const work = { computer_generated: false, made: 1990, available: null, uk_origin: true, origin_term: null };
+  const author = { known_from: 1990, died: 2000, uk_national: true };
+  const largest = 2 ** 48 - 1;
+  const refusals = [
+    { work: { ...work, made: largest - 69 }, authors: [] },
+    { work: { ...work, made: Number.MAX_SAFE_INTEGER }, authors: [author] },
+    { work: { ...work, computer_generated: true, made: largest + 1 }, authors: [] },
+    { work, authors: [{ ...author, died: largest - 69 }] },
+    { work, authors: [{ ...author, died: Number.MAX_SAFE_INTEGER }] },
+  ];
+  for (const facts of refusals) {
+    await assert.rejects(run('cdpa_duration', facts), error => {
+      assert.ok(error instanceof RuleInputError, `threw ${typeof error === 'string' ? `the string "${error}"` : error}`);
+      assert.match(error.problems[0], /a year too large to work out/);
+      return true;
+    });
+  }
+  // The last year that still fits is answered.
+  const fits = await run('cdpa_duration', { work, authors: [{ ...author, died: largest - 70 }] });
+  assert.equal(fits.answer.expires_end_of, largest);
+});
+
 test('facts too large to work through are refused in plain words', async () => {
   const facts = { limit_pence: 20400, weekly_rate_pence: 8645, weeks: 1_000_000, pays: [] };
   await assert.rejects(run('carers_allowance_earnings', facts), error => {
