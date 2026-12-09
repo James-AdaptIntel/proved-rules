@@ -21,6 +21,9 @@ Sources, read 8 December 2026, Crown copyright under the Open Government Licence
   ("the guide"; the copy dated February 2026). Guidance, not law.
 - [Independent review of Carer's Allowance overpayments](https://www.gov.uk/government/publications/review-of-carers-allowance-overpayments/independent-review-of-carers-allowance-overpayments)
   ("the review").
+- [Sayce review into Carer's Allowance earnings-related overpayments: reassessment exercise, management information to September 2026](https://www.gov.uk/government/publications/sayce-review-into-carers-allowance-earnings-related-overpayments-reassessment-exercise-management-information-to-september-2026/sayce-review-into-carers-allowance-earnings-related-overpayments-reassessment-exercise-management-information-to-september-2026).
+  Context, not law: DWP's account of the guidance on averaging and the cases it is
+  reassessing, quoted below.
 
 ## The rule in four steps
 
