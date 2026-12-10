@@ -611,14 +611,36 @@ them written out.
     write it. A payment due on or before the settlement date counts as made before it. A part
     of a month is its days over the days from one payment date to the next (at the start, from
     the agreement to the first payment), compounded, as the first example takes 28 of 30.
+
+    The time from the agreement to the first payment always counts as one whole month,
+    whether it is 20 days or 45, in this sum and in the instalment worked again (reading 16).
+    So interest for days beyond a month is not charged, and a shorter first period is charged
+    as a whole month. Another reading counts that period by its days.
+
     The factors for a part of a month, the one that carries the balance on to the settlement
     date and the one that carries a part settlement back to the start of its month, are held
-    to nine decimal places: cut down, not rounded to the nearest. Where the loan, and what is
-    owed on it, are no more than £100,000, that can move a settlement figure by 1p at most,
-    always down, and only where the exact sum lies less than 0.011p above half way between two
-    pence. One worked example is such a case: £4,364.66, where the exact sum would give
-    £4,364.67. The other reading holds the factors to more places, or rounds them to the
-    nearest. The version of the Regulations turns on when the agreement was made (SI
+    to nine decimal places: cut down, not rounded to the nearest. That can only bring a
+    figure out low. Before rounding, the sum is short by less than a thousand-millionth of
+    two things added together: the exact sum, and each part settlement made part-way through
+    a month, grown with interest from the start of that month to the settlement date. The two
+    together are never more than the credit would grow to, with nothing paid, by a month
+    after the settlement date.
+    - With no part settlement, the shortfall is under 0.01p where £100,000 or less is owed,
+      so the penny moves only where the exact sum is that close above half way between two
+      pence. One worked example is such a case: £4,364.66, where the exact sum would give
+      £4,364.67.
+    - A part settlement counts in that limit however little is owed afterwards, so the
+      shortfall grows with the sum, the rate and the months since. Where later payments do
+      not bring the loan down, as can happen on option 1's lower-rate side, it can pass 1p:
+      on £100,000 at an APR of 83%, with £50,000 paid off in the first month and then the
+      interest alone for 115 months, the figure comes out 2p low.
+
+    Holding the rate to six places is the larger choice. Against the unrounded rate, with
+    level instalments at APRs up to 30%, it moves a settlement figure, up or down, by as much
+    as about 42p on £10,000 over five years and £23.60 on £100,000 over ten.
+
+    Other readings hold the factors to more places, round them to the nearest, or leave the
+    rate unrounded. The version of the Regulations turns on when the agreement was made (SI
     2010/1010, regulations 100 and 101), but a full settlement is worked the same way under
     each, so the rule does not ask. *For a specialist: no, unless a lender's own system
     divides the APR by 12 for settlements.*
@@ -650,7 +672,17 @@ them written out.
     3, where a difference falls below nothing only if the contract asks less than the payment
     worked at the lower rate. The other
     reading counts each such difference as nothing (`nil`), which gives a higher cap and so
-    the same redress or more. *For a specialist: yes.*
+    the same redress or more.
+
+    Under option 1 this matters for a missed or short month. D takes the payments as adopted
+    (reading 19), but the 5th percentile side, its settlement figure included, always takes
+    the instalments worked again, as if each had been paid. So a missed month is a difference
+    below nothing in cap 2. Netted, it cancels against the arrears when they are paid. Under
+    `nil` it does not, and cap 2 is higher by that month's 5th percentile instalment and its
+    interest. Take a £10,000 agreement of 14 May 2018 over 48 months at 9.9%, settled after
+    30, with redress on 1 June 2027. With the sixth instalment missed and paid with the
+    seventh, cap 2 is £1,917.48 under `nil`, against £1,617.73 netted, and £1,618.35 had every
+    instalment been on time. *For a specialist: yes.*
 21. **Cap 3 for option 1 is what was actually paid, with what is still due.** A total of
     payments given is used as it is (reading 15). Under option 1 with none given, the rule
     adds up the actual payments, the settlement included, and, for an agreement still running
@@ -918,7 +950,8 @@ Counting every fourth year as a leap year is not among them. The rule counts day
 2028, where that is the same rule, so no answer it gives could show the difference.
 
 [`test_model.py`](test_model.py) works every answer out again in Python, written from the
-rules rather than from the model, and compares the two:
+rules rather than from the model. It checks the arithmetic independently, but it takes the
+same readings, so a wrong reading would pass both. The two are compared:
 - on the worked examples;
 - on 2,000 made-up agreements, each under a random choice of switches;
 - on 1,500 made-up agreements with schedules and settlements;
@@ -952,8 +985,7 @@ refuses what it should.
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with the rule and
-what came of it. Two are open: errors the FCA has found in the data behind its tables, and
-the actual payments option. The outside
-reviews, made before the payment schedules were added, are in [`reviews/`](reviews/). To make
-a challenge, see
+what came of it. One is open: errors the FCA has found in the data behind its tables. The
+outside reviews, made before the payment schedules were added, are in [`reviews/`](reviews/).
+To make a challenge, see
 [`CHALLENGE_PROMPT.md`](../../CHALLENGE_PROMPT.md).
