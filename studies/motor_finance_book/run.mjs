@@ -10,7 +10,7 @@
 // Every figure in them comes from the answers, the book or the rule's page.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { closeSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { arch, cpus, platform, tmpdir, totalmem } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -18,6 +18,20 @@ import { ASSUMPTIONS, makeBook } from './book.mjs';
 
 const RULE = 'motor_finance_redress';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+
+// The machine a timing was measured on: its processor, how many cores it has, and how many
+// the run used (one: each scenario is one process, run one after another).
+const machine = () => {
+  const cores = cpus();
+  return {
+    processor: cores[0]?.model ?? 'unknown',
+    cores: cores.length,
+    cores_used: 1,
+    memory_gib: Math.round(totalmem() / 2 ** 30),
+    platform: `${platform()} ${arch()}`,
+    line: `${cores[0]?.model ?? 'an unknown processor'}, ${cores.length} cores (one used), ${Math.round(totalmem() / 2 ** 30)} GiB of memory, ${platform()} ${arch()}`,
+  };
+};
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const BATCH = join(ROOT, 'lib', 'batch.mjs');
 const PAGE = join(ROOT, 'rules', RULE, 'README.md');
@@ -363,6 +377,7 @@ function main() {
     }])),
     total_seconds: Math.round(runs.reduce((sum, run) => sum + run.seconds, 0) * 1000) / 1000,
     per_300000_minutes: Math.round(((300000 / book.length) * runs[0].seconds / 60) * 10) / 10,
+    machine: machine(),
   };
 
   const report = {
@@ -554,6 +569,7 @@ function markdown(report) {
   lines.push(`- Time: ${scenarios.length} runs took ${timing.total_seconds.toFixed(1)} seconds in all, one after another on one core. `
     + `The rules as made took ${made.seconds.toFixed(1)} seconds, ${commas(Math.round(made.agreements_a_second))} agreements a second, `
     + `so 300,000 agreements like these would take about ${timing.per_300000_minutes.toFixed(1)} minutes on one core.`);
+  lines.push(`- Machine: ${timing.machine.line}.`);
   lines.push('');
   return lines.join('\n');
 }
