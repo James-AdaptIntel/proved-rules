@@ -6,11 +6,7 @@
     "Which limit, the week the figure changes",
     "What figure to enter",
     "one_off",
-    "three_months",
-    "a < b",
-    "not b <= a",
-    "a + 1 <= b",
-    "<"
+    "three_months"
   ],
   "sources": [
     {

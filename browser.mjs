@@ -2530,7 +2530,7 @@ const RULES = {
         "url": "https://www.legislation.gov.uk/uksi/2010/1010/regulation/101/made/data.xml"
       }
     ],
-    "checked_on": "2026-12-09",
+    "checked_on": "2026-12-10",
     "review_by": "2027-03-31",
     "not_covered": [
       "Voluntary termination, repossession and termination by the lender (refused), and a part early settlement under option 2 or 3 (refused).",
@@ -3550,7 +3550,7 @@ const RULES = {
         "url": "https://www.legislation.gov.uk/ukpga/1974/39/section/184/data.xml"
       }
     ],
-    "checked_on": "2026-12-09",
+    "checked_on": "2026-12-10",
     "review_by": "2027-06-30",
     "not_covered": [
       "Whether the supplier misrepresented anything or broke the contract. You supply it.",

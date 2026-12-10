@@ -95,6 +95,15 @@ class _PageText(HTMLParser):
         self.parts: list[str] = []
         self.skipping = 0
 
+    def set_cdata_mode(self, elem: str, **options: bool) -> None:
+        """Read only script and style as raw text, whichever Python runs this.
+
+        Later releases also do it inside <title> and others, which leaves the tags of a
+        legislation.gov.uk <Title> in the text and gives one file two different hashes.
+        """
+        if elem in ("script", "style"):
+            super().set_cdata_mode(elem, **options)
+
     def handle_starttag(self, tag: str, attrs: object) -> None:
         if tag in DROPPED_TAGS:
             self.skipping += 1
