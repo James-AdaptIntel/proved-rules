@@ -219,7 +219,7 @@ rules at the links.
 | `total_payments_made_pence` | Only if the lender can identify it: the total of "all actual payments made by the consumer under the motor finance agreement" (CONRED 5.4.21R). For an agreement still running on the redress date, give the payments made and those still due under the schedule, or leave it out, which gives no cap 3. The payments made so far alone can bring the redress to £0 (reading 15). Under option 1, leave it out and the rule adds up the actual payments (reading 21). |
 | `redress_date` | The day the redress communication is sent. Not later than 31 December 2028, the last year with an interest rate. |
 | `readings` | The switches, as above. |
-| `payment_schedule` | The contract's payments, if you have them all: a row for each in date order, with `due_date` and `due_pence`. Give the whole contract, balloon included: `term_months` rows, or one more for a balloon payable a month after the last instalment (with `rework` `given`, any number up to 121). Put in `fixed_pence` the part of a payment that does not move with the interest rate, such as a balloon or a fee. What is left must be the same instalment on every row that has one; the last may differ by up to £1. |
+| `payment_schedule` | The contract's payments, if you have them all: a row for each, a month apart from `first_payment_date`, with `due_date` and `due_pence`. Together they must fit the APR and the credit, as the refusals below say. Give the whole contract, balloon included: `term_months` rows, or one more for a balloon payable a month after the last instalment (with `rework` `given`, any number up to 121). Put in `fixed_pence` the part of a payment that does not move with the interest rate, such as a balloon or a fee; a fee paid at signing goes in the first row. What is left must be the same instalment on every row that has one; the last may differ by up to £1. |
 | `paid_date`, `paid_pence` | In the same rows, for option 1: what was actually paid towards each instalment, and when, on every row due up to the full settlement, or up to the redress date. A missed payment is `paid_pence` 0. Count what was paid towards the loan or the cost of credit, whoever paid it; leave out deposits and charges the consumer did not owe (FCA further information, paragraphs 7.17 and 7.27). Where a payment is missing from the records, or the sum paid to settle is, the rule uses option 2 and does not read the rest. |
 | `early_settlement` | Each early settlement in date order, a full one last: `date`, `kind` (`full` or `part`) and `paid_pence`, the sum actually paid. The date is the settlement date with regulations 5 and 6 of the Early Settlement Regulations already applied. A part settlement is one the lender records and applies as one (reading 18). Where there is a sign of early settlement but no date to work from, leave it out (reading 22). |
 | `schedule_readings` | The settings below. |
@@ -525,7 +525,8 @@ them written out.
    this rule works it out to the redress date given.
 4. **Payment days.** Each payment falls on the same day of the month as the first, or on the
    last day of a month that has no such day. The rules do not say; option 3 needs a day for
-   each payment so that interest can run from it. Options 1 and 2 take the dates given.
+   each payment so that interest can run from it. Options 1 and 2 are given the dates,
+   and refuse any that differ from these.
 5. **Payments after the redress date.** Option 3 takes the agreement to have "ran for the
    agreed term". So every payment of the term is counted, even one due after the redress
    date, which earns no interest. Another reading counts only payments due by the redress
@@ -703,6 +704,8 @@ them written out.
 - Voluntary termination, repossession and termination by the lender, which the rule refuses
   (reading 22).
 - A part early settlement under option 2 or 3, which the rule refuses (reading 18).
+- A payment holiday, or a balloon due later than a month after the last instalment, in a
+  payment schedule, which the rule refuses.
 - Working a contract's payments again after a part settlement has changed them, and stepped
   or uneven instalments: give the lender's own figures with `rework` `given`.
 - Which actual payment answers which instalment, what counts as a part settlement, whether
@@ -782,6 +785,14 @@ month, so D is £384. Half of £800 and £384 together is £592. That is below t
 - a reading or a schedule setting not in the list;
 - schedule rows out of date order, a first row that is not on `first_payment_date`, or a
   number of rows that does not fit the term;
+- schedule rows that do not fall due a month apart from `first_payment_date`, on the same
+  day of the month or the last day of a month without it, with a balloon a month after the
+  last instalment. The rule works a contract again, and a settlement balance, as one row to
+  a month, so a payment holiday or a deferred balloon cannot be entered;
+- a schedule whose payments, fees and balloon included, are not worth the credit at the
+  stated APR to within 0.1 percentage points, with the monthly rate read as `contract_rate`
+  says and a first period longer or shorter than a month counted by its days. A fee paid at
+  signing goes in the first row. A larger misfit would go straight into D;
 - instalments that are not level, without `rework` `given`;
 - the lender's own figures without `rework` `given`, or `rework` `given` without them;
 - `fixed_pence` above its row's payment, or worth more than the credit in all;
