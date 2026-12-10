@@ -171,11 +171,11 @@ def _part_factor(rate: Decimal, part: Decimal) -> Decimal:
         return ((1 + rate) ** part).quantize(Decimal(1).scaleb(-9), rounding=ROUND_DOWN)
 
 
-def _balance(credit: int, rate: Decimal, paid: list, at: Decimal) -> int:
-    """What is owed after ``at`` periods, by regulation 4(1): the credit grown to that day,
-    less each earlier repayment grown from its own day. ``paid`` is (period, pence). A sum
-    paid part-way through a period counts at the start of it, divided by the factor for the
-    part gone. Worked whole and rounded once, never below nothing."""
+def _owed(credit: int, rate: Decimal, paid: list, at: Decimal) -> Decimal:
+    """What is owed after ``at`` periods, by regulation 4(1), before rounding: the credit
+    grown to that day, less each earlier repayment grown from its own day. ``paid`` is
+    (period, pence). A sum paid part-way through a period counts at the start of it, divided
+    by the factor for the part gone."""
     with localcontext() as context:
         context.prec = DIGITS
         grow = 1 + rate
@@ -184,7 +184,12 @@ def _balance(credit: int, rate: Decimal, paid: list, at: Decimal) -> int:
         for when, pence in paid:
             whole = int(when)
             owed -= pence / _part_factor(rate, when - whole) * grow ** (done - whole)
-        return max(_pence(owed * _part_factor(rate, at - done)), 0)
+        return owed * _part_factor(rate, at - done)
+
+
+def _balance(credit: int, rate: Decimal, paid: list, at: Decimal) -> int:
+    """The settlement figure: what is owed, rounded to the penny once, never below nothing."""
+    return max(_pence(_owed(credit, rate, paid, at)), 0)
 
 
 def _level(rows: list[dict]) -> int:
@@ -630,6 +635,40 @@ def test_the_settlement_gives_the_balances_the_regulations_print() -> None:
         assert (due[made] - due[made - 1]).days == 30
         assert (later_day - due[made - 1]).days == 28
         assert _balance(credit, rate, paid, _periods(agreed, due, later_day)) == later
+
+
+def test_the_cut_factors_move_a_settlement_only_just_above_a_half() -> None:
+    """Reading 17's reach. Up to £100,000 owed, cutting the part-month factors to nine
+    places never raises the sum before rounding and lowers it by less than 0.011p, so the
+    penny moves only where the exact sum is that close above a half. The exact sum here is
+    regulation 4(1)'s, with powers to 100 digits. A coarser cut breaks the bound; a finer
+    one, or rounding to the nearest, changes the factor asserted at the end."""
+    rng = random.Random(17)
+    tried = with_part_sum = 0
+    for _ in range(6000):
+        credit = rng.choice((10_000_000, rng.randrange(10_000, 10_000_001)))
+        rate = _monthly_rate(1000 * rng.choice((10_000, rng.randrange(1, 10_001))))
+        done = rng.randrange(0, 60)
+        # Instalments that cover the interest, so that no more is owed than was lent.
+        pence = int(credit * rate) + 1 + rng.randrange(0, credit // 400 + 1)
+        at = done + Decimal(rng.randrange(1, 31)) / 31
+        paid = [(Decimal(i), pence) for i in range(1, done + 1)]
+        part_sum = rng.random() < 0.5 and done > 0
+        if part_sum:
+            when = rng.randrange(0, done) + Decimal(rng.randrange(1, 31)) / 31
+            paid.append((when, rng.randrange(1, credit)))
+        with localcontext() as context:
+            context.prec = DIGITS
+            grow = 1 + rate
+            exact = credit * grow**at - sum((p * grow ** (at - w) for w, p in paid), Decimal(0))
+            if exact < 0:
+                continue
+            short = exact - _owed(credit, rate, paid, at)
+        assert 0 <= short < Decimal("0.011"), (credit, rate, done, pence, at, short)
+        tried += 1
+        with_part_sum += part_sum
+    assert tried > 2000 and with_part_sum > 500
+    assert _part_factor(Decimal("0.006602"), Decimal(26) / 31) == Decimal("1.005534220")
 
 
 def test_the_settlement_is_the_loan_rolled_forward_month_by_month() -> None:

@@ -564,12 +564,17 @@ them written out.
     write it. A payment due on or before the settlement date counts as made before it. A part
     of a month is its days over the days from one payment date to the next (at the start, from
     the agreement to the first payment), compounded, as the first example takes 28 of 30.
-    The factor for that part is cut to nine decimal places. On a loan of ordinary size that can
-    move a figure by a penny, where the exact sum is all but half way between two: one worked
-    example gets £4,364.66 where the exact sum would round to £4,364.67. The version of the Regulations turns on when the agreement was made (SI 2010/1010,
-    regulations 100 and 101), but a full settlement is worked the same way under each, so the
-    rule does not ask. *For a specialist: no, unless a lender's own system divides the APR
-    by 12 for settlements.*
+    The factors for a part of a month, the one that carries the balance on to the settlement
+    date and the one that carries a part settlement back to the start of its month, are held
+    to nine decimal places: cut down, not rounded to the nearest. Where the loan, and what is
+    owed on it, are no more than £100,000, that can move a settlement figure by 1p at most,
+    always down, and only where the exact sum lies less than 0.011p above half way between two
+    pence. One worked example is such a case: £4,364.66, where the exact sum would give
+    £4,364.67. The other reading holds the factors to more places, or rounds them to the
+    nearest. The version of the Regulations turns on when the agreement was made (SI
+    2010/1010, regulations 100 and 101), but a full settlement is worked the same way under
+    each, so the rule does not ask. *For a specialist: no, unless a lender's own system
+    divides the APR by 12 for settlements.*
 18. **A part settlement is paid at both rates** (`part_settlement`, `settlement_history`). The
     lower-rate side pays the same sum on the same day, and what is left to settle is worked
     from the lower-rate payments as adopted. The consumer chose the sum and would have paid it
