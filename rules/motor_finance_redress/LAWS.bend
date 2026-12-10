@@ -2586,3 +2586,237 @@ law the_multiplier_by_year_for_2019_is_no_lower_than_the_flat_830:
 law the_multiplier_by_year_for_2020_is_no_lower_than_the_flat_830:
   {opt_le(M.mult(M.Conred5{}, False{}, 2020n), M.mult(M.Conred5{}, True{}, 2020n)) == True{} : Bool}
 
+
+# Payment schedules: D and cap 2 line by line, 5.4.12R to 5.4.14R
+# ===============================================================
+# A line sets one payment against the same payment at a lower rate (a "gap"). What the rules
+# add up is written out here, apart from the model.
+
+# What a carry stands for, in parts of dv.
+def value(c: M.Carry, dv: Nat) -> Nat:
+  match c:
+    case M.Carry{whole, left}:
+      Nat.add(Nat.mul(whole, dv), left)
+
+def left_of(c: M.Carry) -> Nat:
+  match c:
+    case M.Carry{whole, left}:
+      left
+
+def up_of(t: M.Tally) -> Nat:
+  match t:
+    case M.Tally{up, down, int_up, int_down}:
+      up
+
+def down_of(t: M.Tally) -> Nat:
+  match t:
+    case M.Tally{up, down, int_up, int_down}:
+      down
+
+def int_up_of(t: M.Tally) -> M.Carry:
+  match t:
+    case M.Tally{up, down, int_up, int_down}:
+      int_up
+
+def int_down_of(t: M.Tally) -> M.Carry:
+  match t:
+    case M.Tally{up, down, int_up, int_down}:
+      int_down
+
+# The differentials above nothing, added up: what was paid over the lower figure ...
+def above(gaps: +List<M.Gap>) -> Nat:
+  match gaps:
+    case Nil{}:
+      0n
+    case gap <> rest:
+      match gap:
+        case M.Gap{date, paid, other}:
+          Nat.add(Nat.sub(paid, other), above(rest))
+
+# ... and those below it, which count as nothing where the reading says so.
+def below_one(nil: Bool, paid: Nat, other: Nat) -> Nat:
+  match nil:
+    case True{}:
+      0n
+    case False{}:
+      Nat.sub(other, paid)
+
+def below(+nil: Bool, gaps: +List<M.Gap>) -> Nat:
+  match gaps:
+    case Nil{}:
+      0n
+    case gap <> rest:
+      match gap:
+        case M.Gap{date, paid, other}:
+          Nat.add(below_one(nil, paid, other), below(nil, rest))
+
+# Each differential x 2 x its days of interest, each day at its year's rate (the units of
+# interest_is_the_rounded_half_up_quotient), added up and nowhere rounded.
+def days_above(+tbl: +List<Nat>, +redr: M.Date, gaps: +List<M.Gap>) -> Nat:
+  match gaps:
+    case Nil{}:
+      0n
+    case gap <> rest:
+      match gap:
+        case M.Gap{date, paid, other}:
+          Nat.add(Nat.mul(Nat.sub(paid, other), Nat.mul(2n, M.between(tbl, date, redr))), days_above(tbl, redr, rest))
+
+def days_below(+nil: Bool, +tbl: +List<Nat>, +redr: M.Date, gaps: +List<M.Gap>) -> Nat:
+  match gaps:
+    case Nil{}:
+      0n
+    case gap <> rest:
+      match gap:
+        case M.Gap{date, paid, other}:
+          Nat.add(Nat.mul(below_one(nil, paid, other), Nat.mul(2n, M.between(tbl, date, redr))), days_below(nil, tbl, redr, rest))
+
+# One walk of the binary digits gives the quotient and the remainder the rule's two long
+# divisions give.
+law one_walk_gives_the_same_quotient_and_remainder:
+  for +steps: Nat
+  for +base: Nat
+  for +sent: Nat
+  for +dv: Nat
+  {M.both(steps, base, sent, dv) == M.Qr{M.times_over(steps, base, sent, dv), M.left_over(steps, base, sent, dv)} : M.Qr}
+
+# Adding a line's interest to a carry adds it exactly ...
+law gathering_interest_adds_it_exactly:
+  for +steps: Nat
+  for +dp: Nat
+  for +c: M.Carry
+  for +p: Nat
+  for +g: Nat
+  {value(M.gather(steps, 1n+dp, c, p, g), 1n+dp) == Nat.add(Nat.mul(p, Nat.mul(2n, g)), value(c, 1n+dp)) : Nat}
+
+# ... and what is left over stays below the divisor, so nothing is ever rounded away.
+law what_is_left_over_stays_below_the_divisor:
+  for +steps: Nat
+  for +dp: Nat
+  for +c: M.Carry
+  for +p: Nat
+  for +g: Nat
+  {Nat.is_le(left_of(M.gather(steps, 1n+dp, c, p, g)), dp) == True{} : Bool}
+
+# Over any lines, the differentials are added up above and below nothing ...
+law the_differentials_are_added_up:
+  for +steps: Nat
+  for +dv: Nat
+  for +tbl: +List<Nat>
+  for +redr: M.Date
+  for +nil: Bool
+  for +gaps: +List<M.Gap>
+  {M.Tally{up_of(M.tally_of(steps, dv, tbl, redr, nil, gaps, M.nothing())), down_of(M.tally_of(steps, dv, tbl, redr, nil, gaps, M.nothing())), M.Carry{0n, 0n}, M.Carry{0n, 0n}} == M.Tally{above(gaps), below(nil, gaps), M.Carry{0n, 0n}, M.Carry{0n, 0n}} : M.Tally}
+
+# ... and the interest on them is the exact sum, in parts of dv.
+law the_interest_over_any_lines_is_the_exact_sum:
+  for +steps: Nat
+  for +dp: Nat
+  for +tbl: +List<Nat>
+  for +redr: M.Date
+  for +nil: Bool
+  for +gaps: +List<M.Gap>
+  {M.Tally{value(int_up_of(M.tally_of(steps, 1n+dp, tbl, redr, nil, gaps, M.nothing())), 1n+dp), value(int_down_of(M.tally_of(steps, 1n+dp, tbl, redr, nil, gaps, M.nothing())), 1n+dp), M.Carry{0n, 0n}, M.Carry{0n, 0n}} == M.Tally{days_above(tbl, redr, gaps), days_below(nil, tbl, redr, gaps), M.Carry{0n, 0n}, M.Carry{0n, 0n}} : M.Tally}
+
+# D, and cap 2, over any lines: the differentials and their interest, never below nothing,
+# worked exactly and rounded half up once. k = 1 + kp is half the divisor.
+law the_shortfall_is_the_exact_figure_rounded_half_up_once:
+  for +steps: Nat
+  for +kp: Nat
+  for +tbl: +List<Nat>
+  for +redr: M.Date
+  for +nil: Bool
+  for +gaps: +List<M.Gap>
+  {M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), tbl, redr, nil, gaps, M.nothing())) == Nat.div(Nat.sub(Nat.add(Nat.add(Nat.mul(above(gaps), Nat.add(1n+kp, 1n+kp)), days_above(tbl, redr, gaps)), 1n+kp), Nat.add(Nat.mul(below(nil, gaps), Nat.add(1n+kp, 1n+kp)), days_below(nil, tbl, redr, gaps))), Nat.add(1n+kp, 1n+kp)) : Nat}
+
+# A line as it was, and with more paid or less due at the lower rate.
+type Shift is Data:
+  Shift{date: M.Date, paid: Nat, other: Nat, more: Nat, less: Nat}
+
+def as_it_was(lines: +List<Shift>) -> +List<M.Gap>:
+  match lines:
+    case Nil{}:
+      Nil{}
+    case line <> rest:
+      match line:
+        case Shift{date, paid, other, more, less}:
+          M.Gap{date, paid, other} <> as_it_was(rest)
+
+def with_more(lines: +List<Shift>) -> +List<M.Gap>:
+  match lines:
+    case Nil{}:
+      Nil{}
+    case line <> rest:
+      match line:
+        case Shift{date, paid, other, more, less}:
+          M.Gap{date, Nat.add(paid, more), Nat.sub(other, less)} <> with_more(rest)
+
+# Paying more on any lines, or less being due at the lower rate, never lowers D or cap 2.
+law paying_more_or_a_lower_rate_never_lowers_the_shortfall:
+  for +steps: Nat
+  for +kp: Nat
+  for +tbl: +List<Nat>
+  for +redr: M.Date
+  for +nil: Bool
+  for +lines: +List<Shift>
+  {Nat.is_le(M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), tbl, redr, nil, as_it_was(lines), M.nothing())), M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), tbl, redr, nil, with_more(lines), M.nothing()))) == True{} : Bool}
+
+# The order two lines are taken in makes no difference, whatever has been added up before.
+law the_order_of_the_lines_makes_no_difference:
+  for +steps: Nat
+  for +dp: Nat
+  for +tbl: +List<Nat>
+  for +redr: M.Date
+  for +nil: Bool
+  for +first: M.Gap
+  for +second: M.Gap
+  for +rest: +List<M.Gap>
+  for +so_far: M.Tally
+  {M.tally_of(steps, 1n+dp, tbl, redr, nil, first <> second <> rest, so_far) == M.tally_of(steps, 1n+dp, tbl, redr, nil, second <> first <> rest, so_far) : M.Tally}
+
+# Lines where the lower figure is the payment itself.
+def unchanged(lines: +List<Shift>) -> +List<M.Gap>:
+  match lines:
+    case Nil{}:
+      Nil{}
+    case line <> rest:
+      match line:
+        case Shift{date, +paid, other, more, less}:
+          M.Gap{date, paid, paid} <> unchanged(rest)
+
+# Where the lower rate changes no payment there is no shortfall.
+law no_change_in_any_payment_is_no_shortfall:
+  for +steps: Nat
+  for +kp: Nat
+  for +tbl: +List<Nat>
+  for +redr: M.Date
+  for +nil: Bool
+  for +lines: +List<Shift>
+  {M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), tbl, redr, nil, unchanged(lines), M.nothing())) == 0n : Nat}
+
+def total_paid(gaps: +List<M.Gap>) -> Nat:
+  match gaps:
+    case Nil{}:
+      0n
+    case gap <> rest:
+      match gap:
+        case M.Gap{date, paid, other}:
+          Nat.add(paid, total_paid(rest))
+
+def total_other(gaps: +List<M.Gap>) -> Nat:
+  match gaps:
+    case Nil{}:
+      0n
+    case gap <> rest:
+      match gap:
+        case M.Gap{date, paid, other}:
+          Nat.add(other, total_other(rest))
+
+# Netted, the differentials are what was paid in all less what would have been in all
+# (above + all lower figures = below + all payments).
+law netted_differentials_are_all_paid_less_all_at_the_lower_rate:
+  for +steps: Nat
+  for +dv: Nat
+  for +tbl: +List<Nat>
+  for +redr: M.Date
+  for +gaps: +List<M.Gap>
+  {Nat.add(up_of(M.tally_of(steps, dv, tbl, redr, False{}, gaps, M.nothing())), total_other(gaps)) == Nat.add(down_of(M.tally_of(steps, dv, tbl, redr, False{}, gaps, M.nothing())), total_paid(gaps)) : Nat}

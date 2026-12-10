@@ -3321,3 +3321,696 @@ def iu_core(+scope: M.Scheme, +nc: M.Nc, +s1q: Bool, +liabq: Bool, +redq: Bool, 
 
 def Laws.a_rebutted_unfair_relationship_is_reported_as_not_unfair_on_the_whole_answer(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight):
   iu_core(scope, M.nc_of(scope, M.not_regulated(scope, agree, credit), Nat.is_eq(comm, 0n), Bool.not(M.credit_ok(adapted, M.cap_of(scope, agree), credit))), s1q, liabq, redq, M.info_of(M.high(high55, comm, tcc, credit), M.very_high(comm, tcc, credit), M.relevant(M.excluded(scope, comm, apr), M.high(high55, comm, tcc, credit), dca, tied, exc), d_dca, d_high, d_tied, True{}, rebut), M.repayment(every, M.undisclosed(M.relevant(M.excluded(scope, comm, apr), M.high(high55, comm, tcc, credit), dca, tied, exc), d_dca, d_high, d_tied), M.very_high(comm, tcc, credit)), M.crr_amount(cf, comm, M.between(M.table(eight), agree, redr)), M.hybrid(cf, M.minimal(scope, M.year_of(agree), apr), M.mult(scope, by_year, M.year_of(agree)), scope, M.year_of(agree), dca, apr, credit, n, M.crr_amount(cf, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(cf, paid, credit, M.between(M.table(eight), agree, redr))), rebutted_not_unfair(M.high(high55, comm, tcc, credit), M.very_high(comm, tcc, credit), M.relevant(M.excluded(scope, comm, apr), M.high(high55, comm, tcc, credit), dca, tied, exc), d_dca, d_high, d_tied, rebut))
+
+# Payment schedules: the carried interest
+# ---------------------------------------
+
+def Laws.one_walk_gives_the_same_quotient_and_remainder(steps, base, sent, dv):
+  match steps:
+    case 0n:
+      {==}
+    case 1n+fewer:
+      %Equal.sym(M.Qr, M.both(fewer, Nat.div(base, 2n), sent, dv), M.Qr{M.times_over(fewer, Nat.div(base, 2n), sent, dv), M.left_over(fewer, Nat.div(base, 2n), sent, dv)}, Laws.one_walk_gives_the_same_quotient_and_remainder(fewer, Nat.div(base, 2n), sent, dv)) : {M.next_digit(_, Nat.mod(base, 2n), sent, dv) == M.Qr{M.times_over(1n+fewer, base, sent, dv), M.left_over(1n+fewer, base, sent, dv)} : M.Qr}
+      {==}
+
+# The model's long division is exact: quotient x divisor + remainder is the product.
+def exact_split(+st: Nat, +base: Nat, +sent: Nat, +dp: Nat) -> {Nat.add(Nat.mul(M.times_over(st, base, sent, 1n+dp), 1n+dp), M.left_over(st, base, sent, 1n+dp)) == Nat.mul(base, sent) : Nat}:
+  %Equal.sym(Nat, M.times_over(st, base, sent, 1n+dp), Nat.div(Nat.mul(base, sent), 1n+dp), to_exact(st, base, sent, dp)) : {Nat.add(Nat.mul(_, 1n+dp), M.left_over(st, base, sent, 1n+dp)) == Nat.mul(base, sent) : Nat}
+  %Equal.sym(Nat, M.left_over(st, base, sent, 1n+dp), Nat.mod(Nat.mul(base, sent), 1n+dp), lo_exact(st, base, sent, dp)) : {Nat.add(Nat.mul(Nat.div(Nat.mul(base, sent), 1n+dp), 1n+dp), _) == Nat.mul(base, sent) : Nat}
+  N.Nat.div_mod(Nat.mul(base, sent), dp)
+
+# (w + (q + (l + r))) is (q + r) + (w + l).
+def regroup(+w: Nat, +q: Nat, +l: Nat, +r: Nat) -> {Nat.add(w, Nat.add(q, Nat.add(l, r))) == Nat.add(Nat.add(q, r), Nat.add(w, l)) : Nat}:
+  %Equal.sym(Nat, Nat.add(Nat.add(q, r), Nat.add(w, l)), Nat.add(q, Nat.add(r, Nat.add(w, l))), N.Nat.add_assoc(q, r, Nat.add(w, l))) : {Nat.add(w, Nat.add(q, Nat.add(l, r))) == _ : Nat}
+  %Equal.sym(Nat, Nat.add(r, Nat.add(w, l)), Nat.add(w, Nat.add(r, l)), N.Nat.add_swap(r, w, l)) : {Nat.add(w, Nat.add(q, Nat.add(l, r))) == Nat.add(q, _) : Nat}
+  %Equal.sym(Nat, Nat.add(q, Nat.add(w, Nat.add(r, l))), Nat.add(w, Nat.add(q, Nat.add(r, l))), N.Nat.add_swap(q, w, Nat.add(r, l))) : {Nat.add(w, Nat.add(q, Nat.add(l, r))) == _ : Nat}
+  %Equal.sym(Nat, Nat.add(r, l), Nat.add(l, r), N.Nat.add_comm(r, l)) : {Nat.add(w, Nat.add(q, Nat.add(l, r))) == Nat.add(w, Nat.add(q, _)) : Nat}
+  {==}
+
+# One step of the carry, with the line's quotient q and remainder r written as such.
+def step_arith(+w: Nat, +l: Nat, +x: Nat, +q: Nat, +r: Nat, +dp: Nat, +h: {Nat.add(Nat.mul(q, 1n+dp), r) == x : Nat}) -> {Nat.add(Nat.mul(Nat.add(w, Nat.add(q, Nat.div(Nat.add(l, r), 1n+dp))), 1n+dp), Nat.mod(Nat.add(l, r), 1n+dp)) == Nat.add(x, Nat.add(Nat.mul(w, 1n+dp), l)) : Nat}:
+  %Equal.sym(Nat, Nat.mul(Nat.add(w, Nat.add(q, Nat.div(Nat.add(l, r), 1n+dp))), 1n+dp), Nat.add(Nat.mul(w, 1n+dp), Nat.mul(Nat.add(q, Nat.div(Nat.add(l, r), 1n+dp)), 1n+dp)), N.Nat.mul_add_r(w, Nat.add(q, Nat.div(Nat.add(l, r), 1n+dp)), 1n+dp)) : {Nat.add(_, Nat.mod(Nat.add(l, r), 1n+dp)) == Nat.add(x, Nat.add(Nat.mul(w, 1n+dp), l)) : Nat}
+  %Equal.sym(Nat, Nat.mul(Nat.add(q, Nat.div(Nat.add(l, r), 1n+dp)), 1n+dp), Nat.add(Nat.mul(q, 1n+dp), Nat.mul(Nat.div(Nat.add(l, r), 1n+dp), 1n+dp)), N.Nat.mul_add_r(q, Nat.div(Nat.add(l, r), 1n+dp), 1n+dp)) : {Nat.add(Nat.add(Nat.mul(w, 1n+dp), _), Nat.mod(Nat.add(l, r), 1n+dp)) == Nat.add(x, Nat.add(Nat.mul(w, 1n+dp), l)) : Nat}
+  %Equal.sym(Nat, Nat.add(Nat.add(Nat.mul(w, 1n+dp), Nat.add(Nat.mul(q, 1n+dp), Nat.mul(Nat.div(Nat.add(l, r), 1n+dp), 1n+dp))), Nat.mod(Nat.add(l, r), 1n+dp)), Nat.add(Nat.mul(w, 1n+dp), Nat.add(Nat.add(Nat.mul(q, 1n+dp), Nat.mul(Nat.div(Nat.add(l, r), 1n+dp), 1n+dp)), Nat.mod(Nat.add(l, r), 1n+dp))), N.Nat.add_assoc(Nat.mul(w, 1n+dp), Nat.add(Nat.mul(q, 1n+dp), Nat.mul(Nat.div(Nat.add(l, r), 1n+dp), 1n+dp)), Nat.mod(Nat.add(l, r), 1n+dp))) : {_ == Nat.add(x, Nat.add(Nat.mul(w, 1n+dp), l)) : Nat}
+  %Equal.sym(Nat, Nat.add(Nat.add(Nat.mul(q, 1n+dp), Nat.mul(Nat.div(Nat.add(l, r), 1n+dp), 1n+dp)), Nat.mod(Nat.add(l, r), 1n+dp)), Nat.add(Nat.mul(q, 1n+dp), Nat.add(Nat.mul(Nat.div(Nat.add(l, r), 1n+dp), 1n+dp), Nat.mod(Nat.add(l, r), 1n+dp))), N.Nat.add_assoc(Nat.mul(q, 1n+dp), Nat.mul(Nat.div(Nat.add(l, r), 1n+dp), 1n+dp), Nat.mod(Nat.add(l, r), 1n+dp))) : {Nat.add(Nat.mul(w, 1n+dp), _) == Nat.add(x, Nat.add(Nat.mul(w, 1n+dp), l)) : Nat}
+  %Equal.sym(Nat, Nat.add(Nat.mul(Nat.div(Nat.add(l, r), 1n+dp), 1n+dp), Nat.mod(Nat.add(l, r), 1n+dp)), Nat.add(l, r), N.Nat.div_mod(Nat.add(l, r), dp)) : {Nat.add(Nat.mul(w, 1n+dp), Nat.add(Nat.mul(q, 1n+dp), _)) == Nat.add(x, Nat.add(Nat.mul(w, 1n+dp), l)) : Nat}
+  %h : {Nat.add(Nat.mul(w, 1n+dp), Nat.add(Nat.mul(q, 1n+dp), Nat.add(l, r))) == Nat.add(_, Nat.add(Nat.mul(w, 1n+dp), l)) : Nat}
+  regroup(Nat.mul(w, 1n+dp), Nat.mul(q, 1n+dp), l, r)
+
+def add_qr_value(+c: M.Carry, +q: Nat, +r: Nat, +x: Nat, +dp: Nat, +h: {Nat.add(Nat.mul(q, 1n+dp), r) == x : Nat}) -> {Laws.value(M.add_qr(c, M.Qr{q, r}, 1n+dp), 1n+dp) == Nat.add(x, Laws.value(c, 1n+dp)) : Nat}:
+  match c:
+    case M.Carry{+w, +l}:
+      step_arith(w, l, x, q, r, dp, h)
+
+def Laws.gathering_interest_adds_it_exactly(steps, dp, c, p, g):
+  %Equal.sym(M.Qr, M.both(steps, p, Nat.mul(2n, g), 1n+dp), M.Qr{M.times_over(steps, p, Nat.mul(2n, g), 1n+dp), M.left_over(steps, p, Nat.mul(2n, g), 1n+dp)}, Laws.one_walk_gives_the_same_quotient_and_remainder(steps, p, Nat.mul(2n, g), 1n+dp)) : {Laws.value(M.add_qr(c, _, 1n+dp), 1n+dp) == Nat.add(Nat.mul(p, Nat.mul(2n, g)), Laws.value(c, 1n+dp)) : Nat}
+  add_qr_value(c, M.times_over(steps, p, Nat.mul(2n, g), 1n+dp), M.left_over(steps, p, Nat.mul(2n, g), 1n+dp), Nat.mul(p, Nat.mul(2n, g)), dp, exact_split(steps, p, Nat.mul(2n, g), dp))
+
+def add_qr_left(+c: M.Carry, +qr: M.Qr, +dp: Nat) -> {Nat.is_le(Laws.left_of(M.add_qr(c, qr, 1n+dp)), dp) == True{} : Bool}:
+  match c:
+    case M.Carry{w, +l}:
+      match qr:
+        case M.Qr{q, +r}:
+          N.Nat.mod_small(Nat.add(l, r), dp)
+
+def Laws.what_is_left_over_stays_below_the_divisor(steps, dp, c, p, g):
+  add_qr_left(c, M.both(steps, p, Nat.mul(2n, g), 1n+dp), dp)
+
+# Two carries that stand for the same figure, each with less than the divisor left over, are
+# the same carry.
+def carry_same(+w1: Nat, +l1: Nat, +w2: Nat, +l2: Nat, +dp: Nat, +e: {Nat.add(Nat.mul(w1, 1n+dp), l1) == Nat.add(Nat.mul(w2, 1n+dp), l2) : Nat}, +h1: {Nat.is_le(l1, dp) == True{} : Bool}, +h2: {Nat.is_le(l2, dp) == True{} : Bool}) -> {M.Carry{w1, l1} == M.Carry{w2, l2} : M.Carry}:
+  +x = Nat.add(Nat.mul(w2, 1n+dp), l2)
+  +a = Equal.trans(Nat, w1, Nat.div(x, 1n+dp), w2, N.Nat.div_is(x, w1, l1, dp, e, h1), Equal.sym(Nat, w2, Nat.div(x, 1n+dp), N.Nat.div_is(x, w2, l2, dp, {==}, h2)))
+  %Equal.sym(Nat, w1, w2, a) : {M.Carry{_, l1} == M.Carry{w2, l2} : M.Carry}
+  Equal.cong(Nat, M.Carry, z => M.Carry{w2, z}, l1, l2, N.Nat.add_cancel(Nat.mul(w2, 1n+dp), l1, l2,
+    Equal.trans(Nat, Nat.add(Nat.mul(w2, 1n+dp), l1), Nat.add(Nat.mul(w1, 1n+dp), l1), x,
+      Equal.cong(Nat, Nat, z => Nat.add(Nat.mul(z, 1n+dp), l1), w2, w1, Equal.sym(Nat, w1, w2, a)),
+      e)))
+
+def carry_eq(+c: M.Carry, +d: M.Carry, +dp: Nat, +e: {Laws.value(c, 1n+dp) == Laws.value(d, 1n+dp) : Nat}, +h1: {Nat.is_le(Laws.left_of(c), dp) == True{} : Bool}, +h2: {Nat.is_le(Laws.left_of(d), dp) == True{} : Bool}) -> {c == d : M.Carry}:
+  match c:
+    case M.Carry{+w1, +l1}:
+      match d:
+        case M.Carry{+w2, +l2}:
+          carry_same(w1, l1, w2, l2, dp, e, h1, h2)
+
+# Payment schedules: adding up over the lines
+# -------------------------------------------
+
+def short_is(+nil: Bool, +paid: Nat, +other: Nat) -> {M.short(nil, paid, other) == Laws.below_one(nil, paid, other) : Nat}:
+  match nil:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def tally_add_up(+st: Nat, +dv: Nat, +t: M.Tally, +u: Nat, +d: Nat, +g: Nat) -> {Laws.up_of(M.tally_add(st, dv, t, u, d, g)) == Nat.add(Laws.up_of(t), u) : Nat}:
+  match t:
+    case M.Tally{tu, td, iu, id}:
+      {==}
+
+def tally_add_down(+st: Nat, +dv: Nat, +t: M.Tally, +u: Nat, +d: Nat, +g: Nat) -> {Laws.down_of(M.tally_add(st, dv, t, u, d, g)) == Nat.add(Laws.down_of(t), d) : Nat}:
+  match t:
+    case M.Tally{tu, td, iu, id}:
+      {==}
+
+def tally_add_int_up(+st: Nat, +dv: Nat, +t: M.Tally, +u: Nat, +d: Nat, +g: Nat) -> {Laws.int_up_of(M.tally_add(st, dv, t, u, d, g)) == M.gather(st, dv, Laws.int_up_of(t), u, g) : M.Carry}:
+  match t:
+    case M.Tally{tu, td, iu, id}:
+      {==}
+
+def tally_add_int_down(+st: Nat, +dv: Nat, +t: M.Tally, +u: Nat, +d: Nat, +g: Nat) -> {Laws.int_down_of(M.tally_add(st, dv, t, u, d, g)) == M.gather(st, dv, Laws.int_down_of(t), d, g) : M.Carry}:
+  match t:
+    case M.Tally{tu, td, iu, id}:
+      {==}
+
+def tally_up(+st: Nat, +dv: Nat, +tbl: +List<Nat>, +redr: M.Date, +nil: Bool, +gaps: +List<M.Gap>, +t: M.Tally) -> {Laws.up_of(M.tally_of(st, dv, tbl, redr, nil, gaps, t)) == Nat.add(Laws.up_of(t), Laws.above(gaps)) : Nat}:
+  match gaps:
+    case Nil{}:
+      Equal.sym(Nat, Nat.add(Laws.up_of(t), 0n), Laws.up_of(t), N.Nat.add_zero_r(Laws.up_of(t)))
+    case gap <> +rest:
+      match gap:
+        case M.Gap{+date, +paid, +other}:
+          +next = M.tally_add(st, dv, t, Nat.sub(paid, other), M.short(nil, paid, other), M.between(tbl, date, redr))
+          eq_trans3(Nat, Laws.up_of(M.tally_of(st, dv, tbl, redr, nil, rest, next)), Nat.add(Laws.up_of(next), Laws.above(rest)), Nat.add(Nat.add(Laws.up_of(t), Nat.sub(paid, other)), Laws.above(rest)), Nat.add(Laws.up_of(t), Nat.add(Nat.sub(paid, other), Laws.above(rest))),
+            tally_up(st, dv, tbl, redr, nil, rest, next),
+            Equal.cong(Nat, Nat, z => Nat.add(z, Laws.above(rest)), Laws.up_of(next), Nat.add(Laws.up_of(t), Nat.sub(paid, other)), tally_add_up(st, dv, t, Nat.sub(paid, other), M.short(nil, paid, other), M.between(tbl, date, redr))),
+            N.Nat.add_assoc(Laws.up_of(t), Nat.sub(paid, other), Laws.above(rest)))
+
+def tally_down(+st: Nat, +dv: Nat, +tbl: +List<Nat>, +redr: M.Date, +nil: Bool, +gaps: +List<M.Gap>, +t: M.Tally) -> {Laws.down_of(M.tally_of(st, dv, tbl, redr, nil, gaps, t)) == Nat.add(Laws.down_of(t), Laws.below(nil, gaps)) : Nat}:
+  match gaps:
+    case Nil{}:
+      Equal.sym(Nat, Nat.add(Laws.down_of(t), 0n), Laws.down_of(t), N.Nat.add_zero_r(Laws.down_of(t)))
+    case gap <> +rest:
+      match gap:
+        case M.Gap{+date, +paid, +other}:
+          +next = M.tally_add(st, dv, t, Nat.sub(paid, other), M.short(nil, paid, other), M.between(tbl, date, redr))
+          eq_trans3(Nat, Laws.down_of(M.tally_of(st, dv, tbl, redr, nil, rest, next)), Nat.add(Laws.down_of(next), Laws.below(nil, rest)), Nat.add(Nat.add(Laws.down_of(t), Laws.below_one(nil, paid, other)), Laws.below(nil, rest)), Nat.add(Laws.down_of(t), Nat.add(Laws.below_one(nil, paid, other), Laws.below(nil, rest))),
+            tally_down(st, dv, tbl, redr, nil, rest, next),
+            Equal.cong(Nat, Nat, z => Nat.add(z, Laws.below(nil, rest)), Laws.down_of(next), Nat.add(Laws.down_of(t), Laws.below_one(nil, paid, other)),
+              Equal.trans(Nat, Laws.down_of(next), Nat.add(Laws.down_of(t), M.short(nil, paid, other)), Nat.add(Laws.down_of(t), Laws.below_one(nil, paid, other)),
+                tally_add_down(st, dv, t, Nat.sub(paid, other), M.short(nil, paid, other), M.between(tbl, date, redr)),
+                Equal.cong(Nat, Nat, z => Nat.add(Laws.down_of(t), z), M.short(nil, paid, other), Laws.below_one(nil, paid, other), short_is(nil, paid, other)))),
+            N.Nat.add_assoc(Laws.down_of(t), Laws.below_one(nil, paid, other), Laws.below(nil, rest)))
+
+# (x + v) + r is v + (x + r).
+def shuffle_in(+x: Nat, +v: Nat, +r: Nat) -> {Nat.add(Nat.add(x, v), r) == Nat.add(v, Nat.add(x, r)) : Nat}:
+  Equal.trans(Nat, Nat.add(Nat.add(x, v), r), Nat.add(x, Nat.add(v, r)), Nat.add(v, Nat.add(x, r)), N.Nat.add_assoc(x, v, r), N.Nat.add_swap(x, v, r))
+
+def tally_value_up(+st: Nat, +dp: Nat, +tbl: +List<Nat>, +redr: M.Date, +nil: Bool, +gaps: +List<M.Gap>, +t: M.Tally) -> {Laws.value(Laws.int_up_of(M.tally_of(st, 1n+dp, tbl, redr, nil, gaps, t)), 1n+dp) == Nat.add(Laws.value(Laws.int_up_of(t), 1n+dp), Laws.days_above(tbl, redr, gaps)) : Nat}:
+  match gaps:
+    case Nil{}:
+      Equal.sym(Nat, Nat.add(Laws.value(Laws.int_up_of(t), 1n+dp), 0n), Laws.value(Laws.int_up_of(t), 1n+dp), N.Nat.add_zero_r(Laws.value(Laws.int_up_of(t), 1n+dp)))
+    case gap <> +rest:
+      match gap:
+        case M.Gap{+date, +paid, +other}:
+          +next = M.tally_add(st, 1n+dp, t, Nat.sub(paid, other), M.short(nil, paid, other), M.between(tbl, date, redr))
+          +x = Nat.mul(Nat.sub(paid, other), Nat.mul(2n, M.between(tbl, date, redr)))
+          eq_trans3(Nat, Laws.value(Laws.int_up_of(M.tally_of(st, 1n+dp, tbl, redr, nil, rest, next)), 1n+dp), Nat.add(Laws.value(Laws.int_up_of(next), 1n+dp), Laws.days_above(tbl, redr, rest)), Nat.add(Nat.add(x, Laws.value(Laws.int_up_of(t), 1n+dp)), Laws.days_above(tbl, redr, rest)), Nat.add(Laws.value(Laws.int_up_of(t), 1n+dp), Nat.add(x, Laws.days_above(tbl, redr, rest))),
+            tally_value_up(st, dp, tbl, redr, nil, rest, next),
+            Equal.cong(Nat, Nat, z => Nat.add(z, Laws.days_above(tbl, redr, rest)), Laws.value(Laws.int_up_of(next), 1n+dp), Nat.add(x, Laws.value(Laws.int_up_of(t), 1n+dp)),
+              Equal.trans(Nat, Laws.value(Laws.int_up_of(next), 1n+dp), Laws.value(M.gather(st, 1n+dp, Laws.int_up_of(t), Nat.sub(paid, other), M.between(tbl, date, redr)), 1n+dp), Nat.add(x, Laws.value(Laws.int_up_of(t), 1n+dp)),
+                Equal.cong(M.Carry, Nat, z => Laws.value(z, 1n+dp), Laws.int_up_of(next), M.gather(st, 1n+dp, Laws.int_up_of(t), Nat.sub(paid, other), M.between(tbl, date, redr)), tally_add_int_up(st, 1n+dp, t, Nat.sub(paid, other), M.short(nil, paid, other), M.between(tbl, date, redr))),
+                Laws.gathering_interest_adds_it_exactly(st, dp, Laws.int_up_of(t), Nat.sub(paid, other), M.between(tbl, date, redr)))),
+            shuffle_in(x, Laws.value(Laws.int_up_of(t), 1n+dp), Laws.days_above(tbl, redr, rest)))
+
+def tally_value_down(+st: Nat, +dp: Nat, +tbl: +List<Nat>, +redr: M.Date, +nil: Bool, +gaps: +List<M.Gap>, +t: M.Tally) -> {Laws.value(Laws.int_down_of(M.tally_of(st, 1n+dp, tbl, redr, nil, gaps, t)), 1n+dp) == Nat.add(Laws.value(Laws.int_down_of(t), 1n+dp), Laws.days_below(nil, tbl, redr, gaps)) : Nat}:
+  match gaps:
+    case Nil{}:
+      Equal.sym(Nat, Nat.add(Laws.value(Laws.int_down_of(t), 1n+dp), 0n), Laws.value(Laws.int_down_of(t), 1n+dp), N.Nat.add_zero_r(Laws.value(Laws.int_down_of(t), 1n+dp)))
+    case gap <> +rest:
+      match gap:
+        case M.Gap{+date, +paid, +other}:
+          +next = M.tally_add(st, 1n+dp, t, Nat.sub(paid, other), M.short(nil, paid, other), M.between(tbl, date, redr))
+          +x = Nat.mul(Laws.below_one(nil, paid, other), Nat.mul(2n, M.between(tbl, date, redr)))
+          eq_trans3(Nat, Laws.value(Laws.int_down_of(M.tally_of(st, 1n+dp, tbl, redr, nil, rest, next)), 1n+dp), Nat.add(Laws.value(Laws.int_down_of(next), 1n+dp), Laws.days_below(nil, tbl, redr, rest)), Nat.add(Nat.add(x, Laws.value(Laws.int_down_of(t), 1n+dp)), Laws.days_below(nil, tbl, redr, rest)), Nat.add(Laws.value(Laws.int_down_of(t), 1n+dp), Nat.add(x, Laws.days_below(nil, tbl, redr, rest))),
+            tally_value_down(st, dp, tbl, redr, nil, rest, next),
+            Equal.cong(Nat, Nat, z => Nat.add(z, Laws.days_below(nil, tbl, redr, rest)), Laws.value(Laws.int_down_of(next), 1n+dp), Nat.add(x, Laws.value(Laws.int_down_of(t), 1n+dp)),
+              eq_trans3(Nat, Laws.value(Laws.int_down_of(next), 1n+dp), Laws.value(M.gather(st, 1n+dp, Laws.int_down_of(t), M.short(nil, paid, other), M.between(tbl, date, redr)), 1n+dp), Nat.add(Nat.mul(M.short(nil, paid, other), Nat.mul(2n, M.between(tbl, date, redr))), Laws.value(Laws.int_down_of(t), 1n+dp)), Nat.add(x, Laws.value(Laws.int_down_of(t), 1n+dp)),
+                Equal.cong(M.Carry, Nat, z => Laws.value(z, 1n+dp), Laws.int_down_of(next), M.gather(st, 1n+dp, Laws.int_down_of(t), M.short(nil, paid, other), M.between(tbl, date, redr)), tally_add_int_down(st, 1n+dp, t, Nat.sub(paid, other), M.short(nil, paid, other), M.between(tbl, date, redr))),
+                Laws.gathering_interest_adds_it_exactly(st, dp, Laws.int_down_of(t), M.short(nil, paid, other), M.between(tbl, date, redr)),
+                Equal.cong(Nat, Nat, z => Nat.add(Nat.mul(z, Nat.mul(2n, M.between(tbl, date, redr))), Laws.value(Laws.int_down_of(t), 1n+dp)), M.short(nil, paid, other), Laws.below_one(nil, paid, other), short_is(nil, paid, other)))),
+            shuffle_in(x, Laws.value(Laws.int_down_of(t), 1n+dp), Laws.days_below(nil, tbl, redr, rest)))
+
+def tally_left_up(+st: Nat, +dp: Nat, +tbl: +List<Nat>, +redr: M.Date, +nil: Bool, +gaps: +List<M.Gap>, +t: M.Tally, +h: {Nat.is_le(Laws.left_of(Laws.int_up_of(t)), dp) == True{} : Bool}) -> {Nat.is_le(Laws.left_of(Laws.int_up_of(M.tally_of(st, 1n+dp, tbl, redr, nil, gaps, t))), dp) == True{} : Bool}:
+  match gaps:
+    case Nil{}:
+      h
+    case gap <> +rest:
+      match gap:
+        case M.Gap{+date, +paid, +other}:
+          +next = M.tally_add(st, 1n+dp, t, Nat.sub(paid, other), M.short(nil, paid, other), M.between(tbl, date, redr))
+          tally_left_up(st, dp, tbl, redr, nil, rest, next,
+            Equal.trans(Bool, Nat.is_le(Laws.left_of(Laws.int_up_of(next)), dp), Nat.is_le(Laws.left_of(M.gather(st, 1n+dp, Laws.int_up_of(t), Nat.sub(paid, other), M.between(tbl, date, redr))), dp), True{},
+              Equal.cong(M.Carry, Bool, z => Nat.is_le(Laws.left_of(z), dp), Laws.int_up_of(next), M.gather(st, 1n+dp, Laws.int_up_of(t), Nat.sub(paid, other), M.between(tbl, date, redr)), tally_add_int_up(st, 1n+dp, t, Nat.sub(paid, other), M.short(nil, paid, other), M.between(tbl, date, redr))),
+              Laws.what_is_left_over_stays_below_the_divisor(st, dp, Laws.int_up_of(t), Nat.sub(paid, other), M.between(tbl, date, redr))))
+
+def tally_left_down(+st: Nat, +dp: Nat, +tbl: +List<Nat>, +redr: M.Date, +nil: Bool, +gaps: +List<M.Gap>, +t: M.Tally, +h: {Nat.is_le(Laws.left_of(Laws.int_down_of(t)), dp) == True{} : Bool}) -> {Nat.is_le(Laws.left_of(Laws.int_down_of(M.tally_of(st, 1n+dp, tbl, redr, nil, gaps, t))), dp) == True{} : Bool}:
+  match gaps:
+    case Nil{}:
+      h
+    case gap <> +rest:
+      match gap:
+        case M.Gap{+date, +paid, +other}:
+          +next = M.tally_add(st, 1n+dp, t, Nat.sub(paid, other), M.short(nil, paid, other), M.between(tbl, date, redr))
+          tally_left_down(st, dp, tbl, redr, nil, rest, next,
+            Equal.trans(Bool, Nat.is_le(Laws.left_of(Laws.int_down_of(next)), dp), Nat.is_le(Laws.left_of(M.gather(st, 1n+dp, Laws.int_down_of(t), M.short(nil, paid, other), M.between(tbl, date, redr))), dp), True{},
+              Equal.cong(M.Carry, Bool, z => Nat.is_le(Laws.left_of(z), dp), Laws.int_down_of(next), M.gather(st, 1n+dp, Laws.int_down_of(t), M.short(nil, paid, other), M.between(tbl, date, redr)), tally_add_int_down(st, 1n+dp, t, Nat.sub(paid, other), M.short(nil, paid, other), M.between(tbl, date, redr))),
+              Laws.what_is_left_over_stays_below_the_divisor(st, dp, Laws.int_down_of(t), M.short(nil, paid, other), M.between(tbl, date, redr))))
+
+def two_nats(+a: Nat, +b: Nat, +c: Nat, +d: Nat, +p: {a == c : Nat}, +q: {b == d : Nat}) -> {M.Tally{a, b, M.Carry{0n, 0n}, M.Carry{0n, 0n}} == M.Tally{c, d, M.Carry{0n, 0n}, M.Carry{0n, 0n}} : M.Tally}:
+  %Equal.sym(Nat, a, c, p) : {M.Tally{_, b, M.Carry{0n, 0n}, M.Carry{0n, 0n}} == M.Tally{c, d, M.Carry{0n, 0n}, M.Carry{0n, 0n}} : M.Tally}
+  Equal.cong(Nat, M.Tally, z => M.Tally{c, z, M.Carry{0n, 0n}, M.Carry{0n, 0n}}, b, d, q)
+
+def Laws.the_differentials_are_added_up(steps, dv, tbl, redr, nil, gaps):
+  two_nats(Laws.up_of(M.tally_of(steps, dv, tbl, redr, nil, gaps, M.nothing())), Laws.down_of(M.tally_of(steps, dv, tbl, redr, nil, gaps, M.nothing())), Laws.above(gaps), Laws.below(nil, gaps),
+    tally_up(steps, dv, tbl, redr, nil, gaps, M.nothing()), tally_down(steps, dv, tbl, redr, nil, gaps, M.nothing()))
+
+def Laws.the_interest_over_any_lines_is_the_exact_sum(steps, dp, tbl, redr, nil, gaps):
+  two_nats(Laws.value(Laws.int_up_of(M.tally_of(steps, 1n+dp, tbl, redr, nil, gaps, M.nothing())), 1n+dp), Laws.value(Laws.int_down_of(M.tally_of(steps, 1n+dp, tbl, redr, nil, gaps, M.nothing())), 1n+dp), Laws.days_above(tbl, redr, gaps), Laws.days_below(nil, tbl, redr, gaps),
+    tally_value_up(steps, dp, tbl, redr, nil, gaps, M.nothing()), tally_value_down(steps, dp, tbl, redr, nil, gaps, M.nothing()))
+
+# Payment schedules: D and cap 2 are the exact figure rounded once
+# ----------------------------------------------------------------
+
+def sub_none(+a: Nat, +b: Nat, +h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.sub(a, b) == 0n : Nat}:
+  match a b:
+    case 0n _:
+      {==}
+    case 1n+ap 0n:
+      Empty.absurd({Nat.sub(1n+ap, 0n) == 0n : Nat}, N.Bool.false_is_not_true(h))
+    case 1n+ap 1n+bp:
+      sub_none(ap, bp, h)
+
+def short_side(+n1: Nat, +n2: Nat, +y: Nat, +r: Nat, +dp: Nat, +hr: {Nat.is_le(r, dp) == True{} : Bool}, +e: {Nat.add(n1, Nat.add(1n+dp, y)) == Nat.add(n2, r) : Nat}) -> {Nat.is_le(n1, n2) == True{} : Bool}:
+  +s = Nat.add(1n, Nat.add(n1, y))
+  +e2 = Equal.trans(Nat, Nat.add(dp, s), Nat.add(n1, Nat.add(1n+dp, y)), Nat.add(n2, r),
+    eq_trans3(Nat, Nat.add(dp, s), 1n+Nat.add(dp, Nat.add(n1, y)), Nat.add(1n+dp, Nat.add(n1, y)), Nat.add(n1, Nat.add(1n+dp, y)),
+      N.Nat.add_succ_r(dp, Nat.add(n1, y)),
+      {==},
+      N.Nat.add_swap(1n+dp, n1, y)),
+    e)
+  +h1 = Equal.trans(Bool, Nat.is_le(Nat.add(dp, s), Nat.add(n2, dp)), Nat.is_le(Nat.add(n2, r), Nat.add(n2, dp)), True{},
+    Equal.cong(Nat, Bool, z => Nat.is_le(z, Nat.add(n2, dp)), Nat.add(dp, s), Nat.add(n2, r), e2),
+    N.Nat.add_le_add(n2, n2, r, dp, N.Nat.le_refl(n2), hr))
+  +h2 = Equal.trans(Bool, Nat.is_le(s, n2), Nat.is_le(Nat.add(dp, s), Nat.add(dp, n2)), True{},
+    Equal.sym(Bool, Nat.is_le(Nat.add(dp, s), Nat.add(dp, n2)), Nat.is_le(s, n2), N.Nat.le_cancel_add(dp, s, n2)),
+    Equal.trans(Bool, Nat.is_le(Nat.add(dp, s), Nat.add(dp, n2)), Nat.is_le(Nat.add(dp, s), Nat.add(n2, dp)), True{},
+      Equal.cong(Nat, Bool, z => Nat.is_le(Nat.add(dp, s), z), Nat.add(dp, n2), Nat.add(n2, dp), N.Nat.add_comm(dp, n2)),
+      h1))
+  N.Nat.le_trans(n1, s, n2, N.Nat.le_succ(n1, Nat.add(n1, y), N.Nat.le_add_right(n1, n1, y, N.Nat.le_refl(n1))), h2)
+
+# If n1 + b d = n2 + a d + r with r below d, then a - b (never below nothing) is the quotient
+# of n1 - n2 (never below nothing) by d.
+def peel(+n1: Nat, +n2: Nat, +a: Nat, +b: Nat, +r: Nat, +dp: Nat, +hr: {Nat.is_le(r, dp) == True{} : Bool}, +e: {Nat.add(n1, Nat.mul(b, 1n+dp)) == Nat.add(Nat.add(n2, Nat.mul(a, 1n+dp)), r) : Nat}) -> {Nat.sub(a, b) == Nat.div(Nat.sub(n1, n2), 1n+dp) : Nat}:
+  match a b:
+    case 0n 0n:
+      +en = eq_trans3(Nat, n1, Nat.add(n1, 0n), Nat.add(Nat.add(n2, 0n), r), Nat.add(n2, r),
+        Equal.sym(Nat, Nat.add(n1, 0n), n1, N.Nat.add_zero_r(n1)),
+        e,
+        Equal.cong(Nat, Nat, z => Nat.add(z, r), Nat.add(n2, 0n), n2, N.Nat.add_zero_r(n2)))
+      +es = Equal.trans(Nat, Nat.sub(n1, n2), Nat.sub(Nat.add(n2, r), n2), r,
+        Equal.cong(Nat, Nat, z => Nat.sub(z, n2), n1, Nat.add(n2, r), en),
+        N.Nat.sub_add_same(n2, r))
+      %Equal.sym(Nat, Nat.sub(n1, n2), r, es) : {0n == Nat.div(_, 1n+dp) : Nat}
+      N.Nat.div_is(r, 0n, r, dp, {==}, hr)
+    case 1n+ap 1n+bp:
+      +l = N.Nat.add_swap(n1, 1n+dp, Nat.mul(bp, 1n+dp))
+      +rr = eq_trans3(Nat, Nat.add(Nat.add(n2, Nat.add(1n+dp, Nat.mul(ap, 1n+dp))), r), Nat.add(Nat.add(1n+dp, Nat.add(n2, Nat.mul(ap, 1n+dp))), r), Nat.add(1n+dp, Nat.add(Nat.add(n2, Nat.mul(ap, 1n+dp)), r)), Nat.add(1n+dp, Nat.add(Nat.add(n2, Nat.mul(ap, 1n+dp)), r)),
+        Equal.cong(Nat, Nat, z => Nat.add(z, r), Nat.add(n2, Nat.add(1n+dp, Nat.mul(ap, 1n+dp))), Nat.add(1n+dp, Nat.add(n2, Nat.mul(ap, 1n+dp))), N.Nat.add_swap(n2, 1n+dp, Nat.mul(ap, 1n+dp))),
+        N.Nat.add_assoc(1n+dp, Nat.add(n2, Nat.mul(ap, 1n+dp)), r),
+        {==})
+      +e2 = N.Nat.add_cancel(1n+dp, Nat.add(n1, Nat.mul(bp, 1n+dp)), Nat.add(Nat.add(n2, Nat.mul(ap, 1n+dp)), r),
+        eq_trans3(Nat, Nat.add(1n+dp, Nat.add(n1, Nat.mul(bp, 1n+dp))), Nat.add(n1, Nat.add(1n+dp, Nat.mul(bp, 1n+dp))), Nat.add(Nat.add(n2, Nat.add(1n+dp, Nat.mul(ap, 1n+dp))), r), Nat.add(1n+dp, Nat.add(Nat.add(n2, Nat.mul(ap, 1n+dp)), r)),
+          Equal.sym(Nat, Nat.add(n1, Nat.add(1n+dp, Nat.mul(bp, 1n+dp))), Nat.add(1n+dp, Nat.add(n1, Nat.mul(bp, 1n+dp))), l),
+          e,
+          rr))
+      peel(n1, n2, ap, bp, r, dp, hr, e2)
+    case 1n+ap 0n:
+      +q = Nat.add(1n+dp, Nat.mul(ap, 1n+dp))
+      +en = eq_trans3(Nat, n1, Nat.add(n1, 0n), Nat.add(Nat.add(n2, q), r), Nat.add(n2, Nat.add(q, r)),
+        Equal.sym(Nat, Nat.add(n1, 0n), n1, N.Nat.add_zero_r(n1)),
+        e,
+        N.Nat.add_assoc(n2, q, r))
+      +es = Equal.trans(Nat, Nat.sub(n1, n2), Nat.sub(Nat.add(n2, Nat.add(q, r)), n2), Nat.add(q, r),
+        Equal.cong(Nat, Nat, z => Nat.sub(z, n2), n1, Nat.add(n2, Nat.add(q, r)), en),
+        N.Nat.sub_add_same(n2, Nat.add(q, r)))
+      %Equal.sym(Nat, Nat.sub(n1, n2), Nat.add(q, r), es) : {1n+ap == Nat.div(_, 1n+dp) : Nat}
+      N.Nat.div_is(Nat.add(q, r), 1n+ap, r, dp, {==}, hr)
+    case 0n 1n+bp:
+      +e2 = Equal.trans(Nat, Nat.add(n1, Nat.add(1n+dp, Nat.mul(bp, 1n+dp))), Nat.add(Nat.add(n2, 0n), r), Nat.add(n2, r),
+        e,
+        Equal.cong(Nat, Nat, z => Nat.add(z, r), Nat.add(n2, 0n), n2, N.Nat.add_zero_r(n2)))
+      +es = sub_none(n1, n2, short_side(n1, n2, Nat.mul(bp, 1n+dp), r, dp, hr, e2))
+      %Equal.sym(Nat, Nat.sub(n1, n2), 0n, es) : {0n == Nat.div(_, 1n+dp) : Nat}
+      {==}
+
+# The shortfall once the rounded interest is known to be x - y, with
+# iu + k + y d = id + x d + r.
+def finish_net(+up: Nat, +down: Nat, +x: Nat, +y: Nat, +iu: Nat, +id: Nat, +k: Nat, +r: Nat, +dp: Nat, +hr: {Nat.is_le(r, dp) == True{} : Bool}, +e: {Nat.add(Nat.add(iu, k), Nat.mul(y, 1n+dp)) == Nat.add(Nat.add(id, Nat.mul(x, 1n+dp)), r) : Nat}) -> {Nat.sub(Nat.add(up, x), Nat.add(down, y)) == Nat.div(Nat.sub(Nat.add(Nat.add(Nat.mul(up, 1n+dp), iu), k), Nat.add(Nat.mul(down, 1n+dp), id)), 1n+dp) : Nat}:
+  peel(Nat.add(Nat.add(Nat.mul(up, 1n+dp), iu), k), Nat.add(Nat.mul(down, 1n+dp), id), Nat.add(up, x), Nat.add(down, y), r, dp, hr,
+    %Equal.sym(Nat, Nat.mul(Nat.add(down, y), 1n+dp), Nat.add(Nat.mul(down, 1n+dp), Nat.mul(y, 1n+dp)), N.Nat.mul_add_r(down, y, 1n+dp)) : {Nat.add(Nat.add(Nat.add(Nat.mul(up, 1n+dp), iu), k), _) == Nat.add(Nat.add(Nat.add(Nat.mul(down, 1n+dp), id), Nat.mul(Nat.add(up, x), 1n+dp)), r) : Nat}
+    %Equal.sym(Nat, Nat.mul(Nat.add(up, x), 1n+dp), Nat.add(Nat.mul(up, 1n+dp), Nat.mul(x, 1n+dp)), N.Nat.mul_add_r(up, x, 1n+dp)) : {Nat.add(Nat.add(Nat.add(Nat.mul(up, 1n+dp), iu), k), Nat.add(Nat.mul(down, 1n+dp), Nat.mul(y, 1n+dp))) == Nat.add(Nat.add(Nat.add(Nat.mul(down, 1n+dp), id), _), r) : Nat}
+    eq_trans3(Nat, Nat.add(Nat.add(Nat.add(Nat.mul(up, 1n+dp), iu), k), Nat.add(Nat.mul(down, 1n+dp), Nat.mul(y, 1n+dp))), Nat.add(Nat.add(Nat.mul(up, 1n+dp), Nat.mul(down, 1n+dp)), Nat.add(Nat.add(iu, k), Nat.mul(y, 1n+dp))), Nat.add(Nat.add(Nat.mul(up, 1n+dp), Nat.mul(down, 1n+dp)), Nat.add(Nat.add(id, Nat.mul(x, 1n+dp)), r)), Nat.add(Nat.add(Nat.add(Nat.mul(down, 1n+dp), id), Nat.add(Nat.mul(up, 1n+dp), Nat.mul(x, 1n+dp))), r),
+      N.Ac.same([Nat.mul(up, 1n+dp), iu, k, Nat.mul(down, 1n+dp), Nat.mul(y, 1n+dp)],
+        N.Plus{N.Plus{N.Plus{N.At{0n}, N.At{1n}}, N.At{2n}}, N.Plus{N.At{3n}, N.At{4n}}},
+        N.Plus{N.Plus{N.At{0n}, N.At{3n}}, N.Plus{N.Plus{N.At{1n}, N.At{2n}}, N.At{4n}}},
+        {==}),
+      Equal.cong(Nat, Nat, z => Nat.add(Nat.add(Nat.mul(up, 1n+dp), Nat.mul(down, 1n+dp)), z), Nat.add(Nat.add(iu, k), Nat.mul(y, 1n+dp)), Nat.add(Nat.add(id, Nat.mul(x, 1n+dp)), r), e),
+      N.Ac.same([Nat.mul(up, 1n+dp), Nat.mul(down, 1n+dp), id, Nat.mul(x, 1n+dp), r],
+        N.Plus{N.Plus{N.At{0n}, N.At{1n}}, N.Plus{N.Plus{N.At{2n}, N.At{3n}}, N.At{4n}}},
+        N.Plus{N.Plus{N.Plus{N.At{1n}, N.At{2n}}, N.Plus{N.At{0n}, N.At{3n}}}, N.At{4n}},
+        {==})))
+
+def signed_net(+up: Nat, +down: Nat, +x: Nat, +y: Nat) -> {Nat.sub(Nat.add(up, Nat.sub(x, y)), Nat.add(down, Nat.sub(y, x))) == Nat.sub(Nat.add(up, x), Nat.add(down, y)) : Nat}:
+  match x y:
+    case 0n 0n:
+      {==}
+    case 1n+xp 0n:
+      {==}
+    case 0n 1n+yp:
+      {==}
+    case 1n+xp 1n+yp:
+      %Equal.sym(Nat, Nat.add(up, 1n+xp), 1n+Nat.add(up, xp), N.Nat.add_succ_r(up, xp)) : {Nat.sub(Nat.add(up, Nat.sub(xp, yp)), Nat.add(down, Nat.sub(yp, xp))) == Nat.sub(_, Nat.add(down, 1n+yp)) : Nat}
+      %Equal.sym(Nat, Nat.add(down, 1n+yp), 1n+Nat.add(down, yp), N.Nat.add_succ_r(down, yp)) : {Nat.sub(Nat.add(up, Nat.sub(xp, yp)), Nat.add(down, Nat.sub(yp, xp))) == Nat.sub(1n+Nat.add(up, xp), _) : Nat}
+      signed_net(up, down, xp, yp)
+
+# The case where the part left over above is at least the part left over below.
+def round_over(+b: Bool, +kp: Nat, +up: Nat, +down: Nat, +wu: Nat, +lu: Nat, +wd: Nat, +ld: Nat, +hle: {Nat.is_le(ld, lu) == True{} : Bool}, +hb: {Nat.is_le(1n+kp, Nat.sub(lu, ld)) == b : Bool}, +hu: {Nat.is_le(lu, Nat.add(kp, 1n+kp)) == True{} : Bool}) -> {Nat.sub(Nat.add(up, Nat.add(wu, M.bump(b))), Nat.add(down, wd)) == Nat.div(Nat.sub(Nat.add(Nat.add(Nat.mul(up, 1n+Nat.add(kp, 1n+kp)), Nat.add(Nat.mul(wu, 1n+Nat.add(kp, 1n+kp)), lu)), 1n+kp), Nat.add(Nat.mul(down, 1n+Nat.add(kp, 1n+kp)), Nat.add(Nat.mul(wd, 1n+Nat.add(kp, 1n+kp)), ld))), 1n+Nat.add(kp, 1n+kp)) : Nat}:
+  match b:
+    case True{}:
+      +dp = Nat.add(kp, 1n+kp)
+      +k = Nat.add(1n, kp)
+      +bw = Nat.mul(wu, 1n+dp)
+      +bd = Nat.mul(wd, 1n+dp)
+      +m = Nat.sub(lu, ld)
+      +elu = N.Nat.add_then_sub(lu, ld, hle)
+      +hm = N.Nat.le_trans(m, lu, dp, N.Nat.sub_le(lu, ld), hu)
+      +r = Nat.sub(m, k)
+      +em = N.Nat.add_then_sub(m, k, hb)
+      +elu2 = Equal.trans(Nat, lu, Nat.add(ld, m), Nat.add(ld, Nat.add(k, r)),
+        Equal.sym(Nat, Nat.add(ld, m), lu, elu),
+        Equal.cong(Nat, Nat, z => Nat.add(ld, z), m, Nat.add(k, r), Equal.sym(Nat, Nat.add(k, r), m, em)))
+      finish_net(up, down, Nat.add(wu, 1n), wd, Nat.add(bw, lu), Nat.add(bd, ld), k, r, dp,
+        N.Nat.le_trans(r, m, dp, N.Nat.sub_le(m, k), hm),
+        %Equal.sym(Nat, Nat.mul(Nat.add(wu, 1n), 1n+dp), Nat.add(bw, Nat.mul(1n, 1n+dp)), N.Nat.mul_add_r(wu, 1n, 1n+dp)) : {Nat.add(Nat.add(Nat.add(bw, lu), k), bd) == Nat.add(Nat.add(Nat.add(bd, ld), _), r) : Nat}
+        %Equal.sym(Nat, Nat.mul(1n, 1n+dp), Nat.add(k, k), N.Nat.add_zero_r(1n+dp)) : {Nat.add(Nat.add(Nat.add(bw, lu), k), bd) == Nat.add(Nat.add(Nat.add(bd, ld), Nat.add(bw, _)), r) : Nat}
+        %Equal.sym(Nat, lu, Nat.add(ld, Nat.add(k, r)), elu2) : {Nat.add(Nat.add(Nat.add(bw, _), k), bd) == Nat.add(Nat.add(Nat.add(bd, ld), Nat.add(bw, Nat.add(k, k))), r) : Nat}
+        N.Ac.same([bw, ld, k, r, bd],
+          N.Plus{N.Plus{N.Plus{N.At{0n}, N.Plus{N.At{1n}, N.Plus{N.At{2n}, N.At{3n}}}}, N.At{2n}}, N.At{4n}},
+          N.Plus{N.Plus{N.Plus{N.At{4n}, N.At{1n}}, N.Plus{N.At{0n}, N.Plus{N.At{2n}, N.At{2n}}}}, N.At{3n}},
+          {==}))
+    case False{}:
+      +dp = Nat.add(kp, 1n+kp)
+      +k = Nat.add(1n, kp)
+      +bw = Nat.mul(wu, 1n+dp)
+      +bd = Nat.mul(wd, 1n+dp)
+      +m = Nat.sub(lu, ld)
+      +elu = N.Nat.add_then_sub(lu, ld, hle)
+      +hm = N.Nat.le_trans(m, lu, dp, N.Nat.sub_le(lu, ld), hu)
+      +r = Nat.add(m, k)
+      +hmk = Equal.trans(Bool, Nat.is_le(1n+m, k), Nat.is_lt(m, k), True{}, N.Nat.lt_is_succ_le(m, k), N.Nat.not_le_gives_lt(m, k, hb))
+      finish_net(up, down, Nat.add(wu, 0n), wd, Nat.add(bw, lu), Nat.add(bd, ld), k, r, dp,
+        N.Nat.add_le_add(m, kp, k, k, hmk, N.Nat.le_refl(k)),
+        %Equal.sym(Nat, Nat.add(wu, 0n), wu, N.Nat.add_zero_r(wu)) : {Nat.add(Nat.add(Nat.add(bw, lu), k), bd) == Nat.add(Nat.add(Nat.add(bd, ld), Nat.mul(_, 1n+dp)), r) : Nat}
+        %elu : {Nat.add(Nat.add(Nat.add(bw, _), k), bd) == Nat.add(Nat.add(Nat.add(bd, ld), bw), r) : Nat}
+        N.Ac.same([bw, ld, m, k, bd],
+          N.Plus{N.Plus{N.Plus{N.At{0n}, N.Plus{N.At{1n}, N.At{2n}}}, N.At{3n}}, N.At{4n}},
+          N.Plus{N.Plus{N.Plus{N.At{4n}, N.At{1n}}, N.At{0n}}, N.Plus{N.At{2n}, N.At{3n}}},
+          {==}))
+
+# The case where the part left over below is the larger: one whole unit is borrowed.
+def round_under(+b: Bool, +kp: Nat, +up: Nat, +down: Nat, +wu: Nat, +lu: Nat, +wd: Nat, +ld: Nat, +hle: {Nat.is_le(lu, ld) == True{} : Bool}, +hb: {Nat.is_le(Nat.sub(ld, lu), 1n+kp) == b : Bool}, +hd: {Nat.is_le(ld, Nat.add(kp, 1n+kp)) == True{} : Bool}) -> {Nat.sub(Nat.add(up, Nat.add(wu, M.bump(b))), Nat.add(down, Nat.add(wd, 1n))) == Nat.div(Nat.sub(Nat.add(Nat.add(Nat.mul(up, 1n+Nat.add(kp, 1n+kp)), Nat.add(Nat.mul(wu, 1n+Nat.add(kp, 1n+kp)), lu)), 1n+kp), Nat.add(Nat.mul(down, 1n+Nat.add(kp, 1n+kp)), Nat.add(Nat.mul(wd, 1n+Nat.add(kp, 1n+kp)), ld))), 1n+Nat.add(kp, 1n+kp)) : Nat}:
+  match b:
+    case True{}:
+      +dp = Nat.add(kp, 1n+kp)
+      +k = Nat.add(1n, kp)
+      +bw = Nat.mul(wu, 1n+dp)
+      +bd = Nat.mul(wd, 1n+dp)
+      +m = Nat.sub(ld, lu)
+      +eld = N.Nat.add_then_sub(ld, lu, hle)
+      +hm = N.Nat.le_trans(m, ld, dp, N.Nat.sub_le(ld, lu), hd)
+      +eyd = Equal.trans(Nat, Nat.mul(Nat.add(wd, 1n), 1n+dp), Nat.add(bd, Nat.mul(1n, 1n+dp)), Nat.add(bd, Nat.add(k, k)),
+        N.Nat.mul_add_r(wd, 1n, 1n+dp),
+        Equal.cong(Nat, Nat, z => Nat.add(bd, z), Nat.mul(1n, 1n+dp), Nat.add(k, k), N.Nat.add_zero_r(1n+dp)))
+      +r = Nat.sub(k, m)
+      +em = N.Nat.add_then_sub(k, m, hb)
+      finish_net(up, down, Nat.add(wu, 1n), Nat.add(wd, 1n), Nat.add(bw, lu), Nat.add(bd, ld), k, r, dp,
+        N.Nat.le_trans(r, k, dp, N.Nat.sub_le(k, m), N.Nat.le_add_left(k, kp, k, N.Nat.le_refl(k))),
+        %Equal.sym(Nat, Nat.mul(Nat.add(wd, 1n), 1n+dp), Nat.add(bd, Nat.add(k, k)), eyd) : {Nat.add(Nat.add(Nat.add(bw, lu), k), _) == Nat.add(Nat.add(Nat.add(bd, ld), Nat.mul(Nat.add(wu, 1n), 1n+dp)), r) : Nat}
+        %Equal.sym(Nat, Nat.mul(Nat.add(wu, 1n), 1n+dp), Nat.add(bw, Nat.mul(1n, 1n+dp)), N.Nat.mul_add_r(wu, 1n, 1n+dp)) : {Nat.add(Nat.add(Nat.add(bw, lu), k), Nat.add(bd, Nat.add(k, k))) == Nat.add(Nat.add(Nat.add(bd, ld), _), r) : Nat}
+        %Equal.sym(Nat, Nat.mul(1n, 1n+dp), Nat.add(k, k), N.Nat.add_zero_r(1n+dp)) : {Nat.add(Nat.add(Nat.add(bw, lu), k), Nat.add(bd, Nat.add(k, k))) == Nat.add(Nat.add(Nat.add(bd, ld), Nat.add(bw, _)), r) : Nat}
+        %eld : {Nat.add(Nat.add(Nat.add(bw, lu), k), Nat.add(bd, Nat.add(k, k))) == Nat.add(Nat.add(Nat.add(bd, _), Nat.add(bw, Nat.add(k, k))), r) : Nat}
+        eq_trans3(Nat, Nat.add(Nat.add(Nat.add(bw, lu), k), Nat.add(bd, Nat.add(k, k))), Nat.add(Nat.add(bw, Nat.add(lu, Nat.add(bd, Nat.add(k, k)))), k), Nat.add(Nat.add(bw, Nat.add(lu, Nat.add(bd, Nat.add(k, k)))), Nat.add(m, r)), Nat.add(Nat.add(Nat.add(bd, Nat.add(lu, m)), Nat.add(bw, Nat.add(k, k))), r),
+          N.Ac.same([bw, lu, k, bd],
+            N.Plus{N.Plus{N.Plus{N.At{0n}, N.At{1n}}, N.At{2n}}, N.Plus{N.At{3n}, N.Plus{N.At{2n}, N.At{2n}}}},
+            N.Plus{N.Plus{N.At{0n}, N.Plus{N.At{1n}, N.Plus{N.At{3n}, N.Plus{N.At{2n}, N.At{2n}}}}}, N.At{2n}},
+            {==}),
+          Equal.cong(Nat, Nat, z => Nat.add(Nat.add(bw, Nat.add(lu, Nat.add(bd, Nat.add(k, k)))), z), k, Nat.add(m, r), Equal.sym(Nat, Nat.add(m, r), k, em)),
+          N.Ac.same([bw, lu, bd, k, m, r],
+            N.Plus{N.Plus{N.At{0n}, N.Plus{N.At{1n}, N.Plus{N.At{2n}, N.Plus{N.At{3n}, N.At{3n}}}}}, N.Plus{N.At{4n}, N.At{5n}}},
+            N.Plus{N.Plus{N.Plus{N.At{2n}, N.Plus{N.At{1n}, N.At{4n}}}, N.Plus{N.At{0n}, N.Plus{N.At{3n}, N.At{3n}}}}, N.At{5n}},
+            {==})))
+    case False{}:
+      +dp = Nat.add(kp, 1n+kp)
+      +k = Nat.add(1n, kp)
+      +bw = Nat.mul(wu, 1n+dp)
+      +bd = Nat.mul(wd, 1n+dp)
+      +m = Nat.sub(ld, lu)
+      +eld = N.Nat.add_then_sub(ld, lu, hle)
+      +hm = N.Nat.le_trans(m, ld, dp, N.Nat.sub_le(ld, lu), hd)
+      +eyd = Equal.trans(Nat, Nat.mul(Nat.add(wd, 1n), 1n+dp), Nat.add(bd, Nat.mul(1n, 1n+dp)), Nat.add(bd, Nat.add(k, k)),
+        N.Nat.mul_add_r(wd, 1n, 1n+dp),
+        Equal.cong(Nat, Nat, z => Nat.add(bd, z), Nat.mul(1n, 1n+dp), Nat.add(k, k), N.Nat.add_zero_r(1n+dp)))
+      +r = Nat.sub(Nat.add(k, 1n+dp), m)
+      +hmm = N.Nat.le_trans(m, dp, Nat.add(k, 1n+dp), hm, N.Nat.le_add_left(dp, k, 1n+dp, N.Nat.le_succ(dp, dp, N.Nat.le_refl(dp))))
+      +em = N.Nat.add_then_sub(Nat.add(k, 1n+dp), m, hmm)
+      +hkm = Equal.trans(Bool, Nat.is_le(1n+k, m), Nat.is_lt(k, m), True{}, N.Nat.lt_is_succ_le(k, m), N.Nat.not_le_gives_lt(k, m, hb))
+      +hsum = Equal.trans(Bool, Nat.is_le(Nat.add(k, 1n+dp), Nat.add(m, dp)), Nat.is_le(1n+Nat.add(k, dp), Nat.add(m, dp)), True{},
+        Equal.cong(Nat, Bool, z => Nat.is_le(z, Nat.add(m, dp)), Nat.add(k, 1n+dp), 1n+Nat.add(k, dp), N.Nat.add_succ_r(k, dp)),
+        N.Nat.add_le_add(1n+k, m, dp, dp, hkm, N.Nat.le_refl(dp)))
+      finish_net(up, down, Nat.add(wu, 0n), Nat.add(wd, 1n), Nat.add(bw, lu), Nat.add(bd, ld), k, r, dp,
+        N.Nat.sub_le_when(Nat.add(k, 1n+dp), m, dp, hsum),
+        %Equal.sym(Nat, Nat.mul(Nat.add(wd, 1n), 1n+dp), Nat.add(bd, Nat.add(k, k)), eyd) : {Nat.add(Nat.add(Nat.add(bw, lu), k), _) == Nat.add(Nat.add(Nat.add(bd, ld), Nat.mul(Nat.add(wu, 0n), 1n+dp)), r) : Nat}
+        %Equal.sym(Nat, Nat.add(wu, 0n), wu, N.Nat.add_zero_r(wu)) : {Nat.add(Nat.add(Nat.add(bw, lu), k), Nat.add(bd, Nat.add(k, k))) == Nat.add(Nat.add(Nat.add(bd, ld), Nat.mul(_, 1n+dp)), r) : Nat}
+        %eld : {Nat.add(Nat.add(Nat.add(bw, lu), k), Nat.add(bd, Nat.add(k, k))) == Nat.add(Nat.add(Nat.add(bd, _), bw), r) : Nat}
+        eq_trans3(Nat, Nat.add(Nat.add(Nat.add(bw, lu), k), Nat.add(bd, Nat.add(k, k))), Nat.add(Nat.add(bw, Nat.add(lu, bd)), Nat.add(k, 1n+dp)), Nat.add(Nat.add(bw, Nat.add(lu, bd)), Nat.add(m, r)), Nat.add(Nat.add(Nat.add(bd, Nat.add(lu, m)), bw), r),
+          N.Ac.same([bw, lu, k, bd],
+            N.Plus{N.Plus{N.Plus{N.At{0n}, N.At{1n}}, N.At{2n}}, N.Plus{N.At{3n}, N.Plus{N.At{2n}, N.At{2n}}}},
+            N.Plus{N.Plus{N.At{0n}, N.Plus{N.At{1n}, N.At{3n}}}, N.Plus{N.At{2n}, N.Plus{N.At{2n}, N.At{2n}}}},
+            {==}),
+          Equal.cong(Nat, Nat, z => Nat.add(Nat.add(bw, Nat.add(lu, bd)), z), Nat.add(k, 1n+dp), Nat.add(m, r), Equal.sym(Nat, Nat.add(m, r), Nat.add(k, 1n+dp), em)),
+          N.Ac.same([bw, lu, bd, m, r],
+            N.Plus{N.Plus{N.At{0n}, N.Plus{N.At{1n}, N.At{2n}}}, N.Plus{N.At{3n}, N.At{4n}}},
+            N.Plus{N.Plus{N.Plus{N.At{2n}, N.Plus{N.At{1n}, N.At{3n}}}, N.At{0n}}, N.At{4n}},
+            {==})))
+
+def round_cases(+b: Bool, +kp: Nat, +up: Nat, +down: Nat, +wu: Nat, +lu: Nat, +wd: Nat, +ld: Nat, +hb: {Nat.is_le(ld, lu) == b : Bool}, +hu: {Nat.is_le(lu, Nat.add(kp, 1n+kp)) == True{} : Bool}, +hd: {Nat.is_le(ld, Nat.add(kp, 1n+kp)) == True{} : Bool}) -> {M.net_up(up, down, M.round_pair(b, 1n+kp, wu, lu, wd, ld)) == Nat.div(Nat.sub(Nat.add(Nat.add(Nat.mul(up, 1n+Nat.add(kp, 1n+kp)), Nat.add(Nat.mul(wu, 1n+Nat.add(kp, 1n+kp)), lu)), 1n+kp), Nat.add(Nat.mul(down, 1n+Nat.add(kp, 1n+kp)), Nat.add(Nat.mul(wd, 1n+Nat.add(kp, 1n+kp)), ld))), 1n+Nat.add(kp, 1n+kp)) : Nat}:
+  match b:
+    case True{}:
+      +x = Nat.add(wu, M.bump(Nat.is_le(1n+kp, Nat.sub(lu, ld))))
+      Equal.trans(Nat, Nat.sub(Nat.add(up, Nat.sub(x, wd)), Nat.add(down, Nat.sub(wd, x))), Nat.sub(Nat.add(up, x), Nat.add(down, wd)), Nat.div(Nat.sub(Nat.add(Nat.add(Nat.mul(up, 1n+Nat.add(kp, 1n+kp)), Nat.add(Nat.mul(wu, 1n+Nat.add(kp, 1n+kp)), lu)), 1n+kp), Nat.add(Nat.mul(down, 1n+Nat.add(kp, 1n+kp)), Nat.add(Nat.mul(wd, 1n+Nat.add(kp, 1n+kp)), ld))), 1n+Nat.add(kp, 1n+kp)),
+        signed_net(up, down, x, wd),
+        round_over(Nat.is_le(1n+kp, Nat.sub(lu, ld)), kp, up, down, wu, lu, wd, ld, hb, {==}, hu))
+    case False{}:
+      +x = Nat.add(wu, M.bump(Nat.is_le(Nat.sub(ld, lu), 1n+kp)))
+      +y = Nat.add(wd, 1n)
+      +hlt = N.Nat.not_le_gives_lt(lu, ld, hb)
+      Equal.trans(Nat, Nat.sub(Nat.add(up, Nat.sub(x, y)), Nat.add(down, Nat.sub(y, x))), Nat.sub(Nat.add(up, x), Nat.add(down, y)), Nat.div(Nat.sub(Nat.add(Nat.add(Nat.mul(up, 1n+Nat.add(kp, 1n+kp)), Nat.add(Nat.mul(wu, 1n+Nat.add(kp, 1n+kp)), lu)), 1n+kp), Nat.add(Nat.mul(down, 1n+Nat.add(kp, 1n+kp)), Nat.add(Nat.mul(wd, 1n+Nat.add(kp, 1n+kp)), ld))), 1n+Nat.add(kp, 1n+kp)),
+        signed_net(up, down, x, y),
+        round_under(Nat.is_le(Nat.sub(ld, lu), 1n+kp), kp, up, down, wu, lu, wd, ld, N.Nat.lt_to_le(lu, ld, hlt), {==}, hd))
+
+# D worked from the tally alone.
+def exact_net(+kp: Nat, +up: Nat, +down: Nat, +vu: Nat, +vd: Nat) -> Nat:
+  Nat.div(Nat.sub(Nat.add(Nat.add(Nat.mul(up, 1n+Nat.add(kp, 1n+kp)), vu), 1n+kp), Nat.add(Nat.mul(down, 1n+Nat.add(kp, 1n+kp)), vd)), 1n+Nat.add(kp, 1n+kp))
+
+def net_tally(+kp: Nat, +t: M.Tally, +hu: {Nat.is_le(Laws.left_of(Laws.int_up_of(t)), Nat.add(kp, 1n+kp)) == True{} : Bool}, +hd: {Nat.is_le(Laws.left_of(Laws.int_down_of(t)), Nat.add(kp, 1n+kp)) == True{} : Bool}) -> {M.net_of(1n+kp, t) == exact_net(kp, Laws.up_of(t), Laws.down_of(t), Laws.value(Laws.int_up_of(t), 1n+Nat.add(kp, 1n+kp)), Laws.value(Laws.int_down_of(t), 1n+Nat.add(kp, 1n+kp))) : Nat}:
+  match t:
+    case M.Tally{+up, +down, +iu, +id}:
+      match iu:
+        case M.Carry{+wu, +lu}:
+          match id:
+            case M.Carry{+wd, +ld}:
+              round_cases(Nat.is_le(ld, lu), kp, up, down, wu, lu, wd, ld, {==}, hu, hd)
+
+def exact_of(+kp: Nat, +a: Nat, +b: Nat, +c: Nat, +d: Nat, +a2: Nat, +b2: Nat, +c2: Nat, +d2: Nat, +ea: {a == a2 : Nat}, +eb: {b == b2 : Nat}, +ec: {c == c2 : Nat}, +ed: {d == d2 : Nat}) -> {exact_net(kp, a, b, c, d) == exact_net(kp, a2, b2, c2, d2) : Nat}:
+  %ea : {exact_net(kp, a, b, c, d) == exact_net(kp, _, b2, c2, d2) : Nat}
+  %eb : {exact_net(kp, a, b, c, d) == exact_net(kp, a, _, c2, d2) : Nat}
+  %ec : {exact_net(kp, a, b, c, d) == exact_net(kp, a, b, _, d2) : Nat}
+  %ed : {exact_net(kp, a, b, c, d) == exact_net(kp, a, b, c, _) : Nat}
+  {==}
+
+def Laws.the_shortfall_is_the_exact_figure_rounded_half_up_once(steps, kp, tbl, redr, nil, gaps):
+  +dp = Nat.add(kp, 1n+kp)
+  +t = M.tally_of(steps, 1n+dp, tbl, redr, nil, gaps, M.nothing())
+  Equal.trans(Nat, M.net_of(1n+kp, t), exact_net(kp, Laws.up_of(t), Laws.down_of(t), Laws.value(Laws.int_up_of(t), 1n+dp), Laws.value(Laws.int_down_of(t), 1n+dp)), exact_net(kp, Laws.above(gaps), Laws.below(nil, gaps), Laws.days_above(tbl, redr, gaps), Laws.days_below(nil, tbl, redr, gaps)),
+    net_tally(kp, t,
+      tally_left_up(steps, dp, tbl, redr, nil, gaps, M.nothing(), N.Nat.zero_le(dp)),
+      tally_left_down(steps, dp, tbl, redr, nil, gaps, M.nothing(), N.Nat.zero_le(dp))),
+    exact_of(kp, Laws.up_of(t), Laws.down_of(t), Laws.value(Laws.int_up_of(t), 1n+dp), Laws.value(Laws.int_down_of(t), 1n+dp), Laws.above(gaps), Laws.below(nil, gaps), Laws.days_above(tbl, redr, gaps), Laws.days_below(nil, tbl, redr, gaps),
+      tally_up(steps, 1n+dp, tbl, redr, nil, gaps, M.nothing()),
+      tally_down(steps, 1n+dp, tbl, redr, nil, gaps, M.nothing()),
+      tally_value_up(steps, dp, tbl, redr, nil, gaps, M.nothing()),
+      tally_value_down(steps, dp, tbl, redr, nil, gaps, M.nothing())))
+
+# Paying more, or less being due at the lower rate
+# ------------------------------------------------
+
+def net_gaps(+steps: Nat, +kp: Nat, +tbl: +List<Nat>, +redr: M.Date, +nil: Bool, +gaps: +List<M.Gap>) -> Nat:
+  M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), tbl, redr, nil, gaps, M.nothing()))
+
+def exact_mono(+kp: Nat, +a: Nat, +b: Nat, +c: Nat, +d: Nat, +a2: Nat, +b2: Nat, +c2: Nat, +d2: Nat, +ha: {Nat.is_le(a, a2) == True{} : Bool}, +hb: {Nat.is_le(b2, b) == True{} : Bool}, +hc: {Nat.is_le(c, c2) == True{} : Bool}, +hd: {Nat.is_le(d2, d) == True{} : Bool}) -> {Nat.is_le(exact_net(kp, a, b, c, d), exact_net(kp, a2, b2, c2, d2)) == True{} : Bool}:
+  +w = Nat.add(1n, Nat.add(kp, 1n+kp))
+  +p = Nat.add(Nat.add(Nat.mul(a, w), c), 1n+kp)
+  +p2 = Nat.add(Nat.add(Nat.mul(a2, w), c2), 1n+kp)
+  +q = Nat.add(Nat.mul(b, w), d)
+  +q2 = Nat.add(Nat.mul(b2, w), d2)
+  +hp = N.Nat.add_le_add(Nat.add(Nat.mul(a, w), c), Nat.add(Nat.mul(a2, w), c2), 1n+kp, 1n+kp,
+    N.Nat.add_le_add(Nat.mul(a, w), Nat.mul(a2, w), c, c2, le_mul_r(a, a2, w, ha), hc), N.Nat.le_refl(1n+kp))
+  +hq = N.Nat.add_le_add(Nat.mul(b2, w), Nat.mul(b, w), d2, d, le_mul_r(b2, b, w, hb), hd)
+  Nat.div_mono(Nat.sub(p, q), Nat.sub(p2, q2), Nat.add(kp, 1n+kp),
+    N.Nat.le_trans(Nat.sub(p, q), Nat.sub(p2, q), Nat.sub(p2, q2), N.Nat.sub_le_mono(p, p2, q, hp), N.Nat.sub_le_anti(p2, q2, q, hq)))
+
+def more_over(+paid: Nat, +other: Nat, +more: Nat, +less: Nat) -> {Nat.is_le(Nat.sub(paid, other), Nat.sub(Nat.add(paid, more), Nat.sub(other, less))) == True{} : Bool}:
+  N.Nat.le_trans(Nat.sub(paid, other), Nat.sub(Nat.add(paid, more), other), Nat.sub(Nat.add(paid, more), Nat.sub(other, less)),
+    N.Nat.sub_le_mono(paid, Nat.add(paid, more), other, N.Nat.le_add_right(paid, paid, more, N.Nat.le_refl(paid))),
+    N.Nat.sub_le_anti(Nat.add(paid, more), Nat.sub(other, less), other, N.Nat.sub_le(other, less)))
+
+def more_under(+nil: Bool, +paid: Nat, +other: Nat, +more: Nat, +less: Nat) -> {Nat.is_le(Laws.below_one(nil, Nat.add(paid, more), Nat.sub(other, less)), Laws.below_one(nil, paid, other)) == True{} : Bool}:
+  match nil:
+    case True{}:
+      {==}
+    case False{}:
+      N.Nat.le_trans(Nat.sub(Nat.sub(other, less), Nat.add(paid, more)), Nat.sub(other, Nat.add(paid, more)), Nat.sub(other, paid),
+        N.Nat.sub_le_mono(Nat.sub(other, less), other, Nat.add(paid, more), N.Nat.sub_le(other, less)),
+        N.Nat.sub_le_anti(other, paid, Nat.add(paid, more), N.Nat.le_add_right(paid, paid, more, N.Nat.le_refl(paid))))
+
+def above_mono(+lines: +List<Laws.Shift>) -> {Nat.is_le(Laws.above(Laws.as_it_was(lines)), Laws.above(Laws.with_more(lines))) == True{} : Bool}:
+  match lines:
+    case Nil{}:
+      {==}
+    case line <> +rest:
+      match line:
+        case Laws.Shift{date, +paid, +other, +more, +less}:
+          N.Nat.add_le_add(Nat.sub(paid, other), Nat.sub(Nat.add(paid, more), Nat.sub(other, less)), Laws.above(Laws.as_it_was(rest)), Laws.above(Laws.with_more(rest)),
+            more_over(paid, other, more, less), above_mono(rest))
+
+def below_mono(+nil: Bool, +lines: +List<Laws.Shift>) -> {Nat.is_le(Laws.below(nil, Laws.with_more(lines)), Laws.below(nil, Laws.as_it_was(lines))) == True{} : Bool}:
+  match lines:
+    case Nil{}:
+      {==}
+    case line <> +rest:
+      match line:
+        case Laws.Shift{date, +paid, +other, +more, +less}:
+          N.Nat.add_le_add(Laws.below_one(nil, Nat.add(paid, more), Nat.sub(other, less)), Laws.below_one(nil, paid, other), Laws.below(nil, Laws.with_more(rest)), Laws.below(nil, Laws.as_it_was(rest)),
+            more_under(nil, paid, other, more, less), below_mono(nil, rest))
+
+def days_above_mono(+tbl: +List<Nat>, +redr: M.Date, +lines: +List<Laws.Shift>) -> {Nat.is_le(Laws.days_above(tbl, redr, Laws.as_it_was(lines)), Laws.days_above(tbl, redr, Laws.with_more(lines))) == True{} : Bool}:
+  match lines:
+    case Nil{}:
+      {==}
+    case line <> +rest:
+      match line:
+        case Laws.Shift{+date, +paid, +other, +more, +less}:
+          +g = Nat.mul(2n, M.between(tbl, date, redr))
+          N.Nat.add_le_add(Nat.mul(Nat.sub(paid, other), g), Nat.mul(Nat.sub(Nat.add(paid, more), Nat.sub(other, less)), g), Laws.days_above(tbl, redr, Laws.as_it_was(rest)), Laws.days_above(tbl, redr, Laws.with_more(rest)),
+            le_mul_r(Nat.sub(paid, other), Nat.sub(Nat.add(paid, more), Nat.sub(other, less)), g, more_over(paid, other, more, less)), days_above_mono(tbl, redr, rest))
+
+def days_below_mono(+nil: Bool, +tbl: +List<Nat>, +redr: M.Date, +lines: +List<Laws.Shift>) -> {Nat.is_le(Laws.days_below(nil, tbl, redr, Laws.with_more(lines)), Laws.days_below(nil, tbl, redr, Laws.as_it_was(lines))) == True{} : Bool}:
+  match lines:
+    case Nil{}:
+      {==}
+    case line <> +rest:
+      match line:
+        case Laws.Shift{+date, +paid, +other, +more, +less}:
+          +g = Nat.mul(2n, M.between(tbl, date, redr))
+          N.Nat.add_le_add(Nat.mul(Laws.below_one(nil, Nat.add(paid, more), Nat.sub(other, less)), g), Nat.mul(Laws.below_one(nil, paid, other), g), Laws.days_below(nil, tbl, redr, Laws.with_more(rest)), Laws.days_below(nil, tbl, redr, Laws.as_it_was(rest)),
+            le_mul_r(Laws.below_one(nil, Nat.add(paid, more), Nat.sub(other, less)), Laws.below_one(nil, paid, other), g, more_under(nil, paid, other, more, less)), days_below_mono(nil, tbl, redr, rest))
+
+def Laws.paying_more_or_a_lower_rate_never_lowers_the_shortfall(steps, kp, tbl, redr, nil, lines):
+  +was = Laws.as_it_was(lines)
+  +now = Laws.with_more(lines)
+  %Equal.sym(Nat, net_gaps(steps, kp, tbl, redr, nil, was), exact_net(kp, Laws.above(was), Laws.below(nil, was), Laws.days_above(tbl, redr, was), Laws.days_below(nil, tbl, redr, was)), Laws.the_shortfall_is_the_exact_figure_rounded_half_up_once(steps, kp, tbl, redr, nil, was)) : {Nat.is_le(_, net_gaps(steps, kp, tbl, redr, nil, now)) == True{} : Bool}
+  %Equal.sym(Nat, net_gaps(steps, kp, tbl, redr, nil, now), exact_net(kp, Laws.above(now), Laws.below(nil, now), Laws.days_above(tbl, redr, now), Laws.days_below(nil, tbl, redr, now)), Laws.the_shortfall_is_the_exact_figure_rounded_half_up_once(steps, kp, tbl, redr, nil, now)) : {Nat.is_le(exact_net(kp, Laws.above(was), Laws.below(nil, was), Laws.days_above(tbl, redr, was), Laws.days_below(nil, tbl, redr, was)), _) == True{} : Bool}
+  exact_mono(kp, Laws.above(was), Laws.below(nil, was), Laws.days_above(tbl, redr, was), Laws.days_below(nil, tbl, redr, was), Laws.above(now), Laws.below(nil, now), Laws.days_above(tbl, redr, now), Laws.days_below(nil, tbl, redr, now),
+    above_mono(lines), below_mono(nil, lines), days_above_mono(tbl, redr, lines), days_below_mono(nil, tbl, redr, lines))
+
+# The order of the lines
+# ----------------------
+
+def gathered_value(+st: Nat, +dp: Nat, +c: M.Carry, +p1: Nat, +g1: Nat, +p2: Nat, +g2: Nat) -> {Laws.value(M.gather(st, 1n+dp, M.gather(st, 1n+dp, c, p1, g1), p2, g2), 1n+dp) == Nat.add(Nat.mul(p2, Nat.mul(2n, g2)), Nat.add(Nat.mul(p1, Nat.mul(2n, g1)), Laws.value(c, 1n+dp))) : Nat}:
+  Equal.trans(Nat, Laws.value(M.gather(st, 1n+dp, M.gather(st, 1n+dp, c, p1, g1), p2, g2), 1n+dp), Nat.add(Nat.mul(p2, Nat.mul(2n, g2)), Laws.value(M.gather(st, 1n+dp, c, p1, g1), 1n+dp)), Nat.add(Nat.mul(p2, Nat.mul(2n, g2)), Nat.add(Nat.mul(p1, Nat.mul(2n, g1)), Laws.value(c, 1n+dp))),
+    Laws.gathering_interest_adds_it_exactly(st, dp, M.gather(st, 1n+dp, c, p1, g1), p2, g2),
+    Equal.cong(Nat, Nat, z => Nat.add(Nat.mul(p2, Nat.mul(2n, g2)), z), Laws.value(M.gather(st, 1n+dp, c, p1, g1), 1n+dp), Nat.add(Nat.mul(p1, Nat.mul(2n, g1)), Laws.value(c, 1n+dp)), Laws.gathering_interest_adds_it_exactly(st, dp, c, p1, g1)))
+
+def gather_swaps(+st: Nat, +dp: Nat, +c: M.Carry, +p1: Nat, +g1: Nat, +p2: Nat, +g2: Nat) -> {M.gather(st, 1n+dp, M.gather(st, 1n+dp, c, p1, g1), p2, g2) == M.gather(st, 1n+dp, M.gather(st, 1n+dp, c, p2, g2), p1, g1) : M.Carry}:
+  carry_eq(M.gather(st, 1n+dp, M.gather(st, 1n+dp, c, p1, g1), p2, g2), M.gather(st, 1n+dp, M.gather(st, 1n+dp, c, p2, g2), p1, g1), dp,
+    eq_trans3(Nat, Laws.value(M.gather(st, 1n+dp, M.gather(st, 1n+dp, c, p1, g1), p2, g2), 1n+dp), Nat.add(Nat.mul(p2, Nat.mul(2n, g2)), Nat.add(Nat.mul(p1, Nat.mul(2n, g1)), Laws.value(c, 1n+dp))), Nat.add(Nat.mul(p1, Nat.mul(2n, g1)), Nat.add(Nat.mul(p2, Nat.mul(2n, g2)), Laws.value(c, 1n+dp))), Laws.value(M.gather(st, 1n+dp, M.gather(st, 1n+dp, c, p2, g2), p1, g1), 1n+dp),
+      gathered_value(st, dp, c, p1, g1, p2, g2),
+      N.Nat.add_swap(Nat.mul(p2, Nat.mul(2n, g2)), Nat.mul(p1, Nat.mul(2n, g1)), Laws.value(c, 1n+dp)),
+      Equal.sym(Nat, Laws.value(M.gather(st, 1n+dp, M.gather(st, 1n+dp, c, p2, g2), p1, g1), 1n+dp), Nat.add(Nat.mul(p1, Nat.mul(2n, g1)), Nat.add(Nat.mul(p2, Nat.mul(2n, g2)), Laws.value(c, 1n+dp))), gathered_value(st, dp, c, p2, g2, p1, g1))),
+    Laws.what_is_left_over_stays_below_the_divisor(st, dp, M.gather(st, 1n+dp, c, p1, g1), p2, g2),
+    Laws.what_is_left_over_stays_below_the_divisor(st, dp, M.gather(st, 1n+dp, c, p2, g2), p1, g1))
+
+def add_either(+a: Nat, +b: Nat, +c: Nat) -> {Nat.add(Nat.add(a, b), c) == Nat.add(Nat.add(a, c), b) : Nat}:
+  N.Ac.same([a, b, c], N.Plus{N.Plus{N.At{0n}, N.At{1n}}, N.At{2n}}, N.Plus{N.Plus{N.At{0n}, N.At{2n}}, N.At{1n}}, {==})
+
+def four(+a: Nat, +b: Nat, +c: M.Carry, +d: M.Carry, +a2: Nat, +b2: Nat, +c2: M.Carry, +d2: M.Carry, +ea: {a == a2 : Nat}, +eb: {b == b2 : Nat}, +ec: {c == c2 : M.Carry}, +ed: {d == d2 : M.Carry}) -> {M.Tally{a, b, c, d} == M.Tally{a2, b2, c2, d2} : M.Tally}:
+  %ea : {M.Tally{a, b, c, d} == M.Tally{_, b2, c2, d2} : M.Tally}
+  %eb : {M.Tally{a, b, c, d} == M.Tally{a, _, c2, d2} : M.Tally}
+  %ec : {M.Tally{a, b, c, d} == M.Tally{a, b, _, d2} : M.Tally}
+  %ed : {M.Tally{a, b, c, d} == M.Tally{a, b, c, _} : M.Tally}
+  {==}
+
+def adds_swap(+st: Nat, +dp: Nat, +t: M.Tally, +u1: Nat, +d1: Nat, +g1: Nat, +u2: Nat, +d2: Nat, +g2: Nat) -> {M.tally_add(st, 1n+dp, M.tally_add(st, 1n+dp, t, u1, d1, g1), u2, d2, g2) == M.tally_add(st, 1n+dp, M.tally_add(st, 1n+dp, t, u2, d2, g2), u1, d1, g1) : M.Tally}:
+  match t:
+    case M.Tally{+tu, +td, +iu, +id}:
+      four(Nat.add(Nat.add(tu, u1), u2), Nat.add(Nat.add(td, d1), d2), M.gather(st, 1n+dp, M.gather(st, 1n+dp, iu, u1, g1), u2, g2), M.gather(st, 1n+dp, M.gather(st, 1n+dp, id, d1, g1), d2, g2),
+        Nat.add(Nat.add(tu, u2), u1), Nat.add(Nat.add(td, d2), d1), M.gather(st, 1n+dp, M.gather(st, 1n+dp, iu, u2, g2), u1, g1), M.gather(st, 1n+dp, M.gather(st, 1n+dp, id, d2, g2), d1, g1),
+        add_either(tu, u1, u2), add_either(td, d1, d2), gather_swaps(st, dp, iu, u1, g1, u2, g2), gather_swaps(st, dp, id, d1, g1, d2, g2))
+
+def Laws.the_order_of_the_lines_makes_no_difference(steps, dp, tbl, redr, nil, first, second, rest, so_far):
+  match first:
+    case M.Gap{+d1, +p1, +o1}:
+      match second:
+        case M.Gap{+d2, +p2, +o2}:
+          Equal.cong(M.Tally, M.Tally, z => M.tally_of(steps, 1n+dp, tbl, redr, nil, rest, z),
+            M.tally_add(steps, 1n+dp, M.tally_add(steps, 1n+dp, so_far, Nat.sub(p1, o1), M.short(nil, p1, o1), M.between(tbl, d1, redr)), Nat.sub(p2, o2), M.short(nil, p2, o2), M.between(tbl, d2, redr)),
+            M.tally_add(steps, 1n+dp, M.tally_add(steps, 1n+dp, so_far, Nat.sub(p2, o2), M.short(nil, p2, o2), M.between(tbl, d2, redr)), Nat.sub(p1, o1), M.short(nil, p1, o1), M.between(tbl, d1, redr)),
+            adds_swap(steps, dp, so_far, Nat.sub(p1, o1), M.short(nil, p1, o1), M.between(tbl, d1, redr), Nat.sub(p2, o2), M.short(nil, p2, o2), M.between(tbl, d2, redr)))
+
+# No change in any payment, and the netted differentials
+# ------------------------------------------------------
+
+def same_above(+lines: +List<Laws.Shift>) -> {Laws.above(Laws.unchanged(lines)) == 0n : Nat}:
+  match lines:
+    case Nil{}:
+      {==}
+    case line <> +rest:
+      match line:
+        case Laws.Shift{date, +paid, other, more, less}:
+          %Equal.sym(Nat, Nat.sub(paid, paid), 0n, N.Nat.sub_same(paid)) : {Nat.add(_, Laws.above(Laws.unchanged(rest))) == 0n : Nat}
+          same_above(rest)
+
+def same_below(+nil: Bool, +paid: Nat) -> {Laws.below_one(nil, paid, paid) == 0n : Nat}:
+  match nil:
+    case True{}:
+      {==}
+    case False{}:
+      N.Nat.sub_same(paid)
+
+def same_belows(+nil: Bool, +lines: +List<Laws.Shift>) -> {Laws.below(nil, Laws.unchanged(lines)) == 0n : Nat}:
+  match lines:
+    case Nil{}:
+      {==}
+    case line <> +rest:
+      match line:
+        case Laws.Shift{date, +paid, other, more, less}:
+          %Equal.sym(Nat, Laws.below_one(nil, paid, paid), 0n, same_below(nil, paid)) : {Nat.add(_, Laws.below(nil, Laws.unchanged(rest))) == 0n : Nat}
+          same_belows(nil, rest)
+
+def same_days_above(+tbl: +List<Nat>, +redr: M.Date, +lines: +List<Laws.Shift>) -> {Laws.days_above(tbl, redr, Laws.unchanged(lines)) == 0n : Nat}:
+  match lines:
+    case Nil{}:
+      {==}
+    case line <> +rest:
+      match line:
+        case Laws.Shift{+date, +paid, other, more, less}:
+          %Equal.sym(Nat, Nat.sub(paid, paid), 0n, N.Nat.sub_same(paid)) : {Nat.add(Nat.mul(_, Nat.mul(2n, M.between(tbl, date, redr))), Laws.days_above(tbl, redr, Laws.unchanged(rest))) == 0n : Nat}
+          same_days_above(tbl, redr, rest)
+
+def same_days_below(+nil: Bool, +tbl: +List<Nat>, +redr: M.Date, +lines: +List<Laws.Shift>) -> {Laws.days_below(nil, tbl, redr, Laws.unchanged(lines)) == 0n : Nat}:
+  match lines:
+    case Nil{}:
+      {==}
+    case line <> +rest:
+      match line:
+        case Laws.Shift{+date, +paid, other, more, less}:
+          %Equal.sym(Nat, Laws.below_one(nil, paid, paid), 0n, same_below(nil, paid)) : {Nat.add(Nat.mul(_, Nat.mul(2n, M.between(tbl, date, redr))), Laws.days_below(nil, tbl, redr, Laws.unchanged(rest))) == 0n : Nat}
+          same_days_below(nil, tbl, redr, rest)
+
+def Laws.no_change_in_any_payment_is_no_shortfall(steps, kp, tbl, redr, nil, lines):
+  +g = Laws.unchanged(lines)
+  eq_trans3(Nat, net_gaps(steps, kp, tbl, redr, nil, g), exact_net(kp, Laws.above(g), Laws.below(nil, g), Laws.days_above(tbl, redr, g), Laws.days_below(nil, tbl, redr, g)), exact_net(kp, 0n, 0n, 0n, 0n), 0n,
+    Laws.the_shortfall_is_the_exact_figure_rounded_half_up_once(steps, kp, tbl, redr, nil, g),
+    exact_of(kp, Laws.above(g), Laws.below(nil, g), Laws.days_above(tbl, redr, g), Laws.days_below(nil, tbl, redr, g), 0n, 0n, 0n, 0n,
+      same_above(lines), same_belows(nil, lines), same_days_above(tbl, redr, lines), same_days_below(nil, tbl, redr, lines)),
+    small_div(1n+kp, Nat.add(kp, 1n+kp), N.Nat.le_add_left(1n+kp, kp, 1n+kp, N.Nat.le_refl(1n+kp))))
+
+# What one line adds on each side: the larger of the two figures, either way round.
+def either_way(+p: Nat, +o: Nat) -> {Nat.add(Nat.sub(p, o), o) == Nat.add(Nat.sub(o, p), p) : Nat}:
+  match p o:
+    case 0n 0n:
+      {==}
+    case 0n 1n+op:
+      Equal.cong(Nat, Nat, z => 1n+z, op, Nat.add(op, 0n), Equal.sym(Nat, Nat.add(op, 0n), op, N.Nat.add_zero_r(op)))
+    case 1n+pp 0n:
+      Equal.cong(Nat, Nat, z => 1n+z, Nat.add(pp, 0n), pp, N.Nat.add_zero_r(pp))
+    case 1n+pp 1n+op:
+      %Equal.sym(Nat, Nat.add(Nat.sub(pp, op), 1n+op), 1n+Nat.add(Nat.sub(pp, op), op), N.Nat.add_succ_r(Nat.sub(pp, op), op)) : {_ == Nat.add(Nat.sub(op, pp), 1n+pp) : Nat}
+      %Equal.sym(Nat, Nat.add(Nat.sub(op, pp), 1n+pp), 1n+Nat.add(Nat.sub(op, pp), pp), N.Nat.add_succ_r(Nat.sub(op, pp), pp)) : {1n+Nat.add(Nat.sub(pp, op), op) == _ : Nat}
+      Equal.cong(Nat, Nat, z => 1n+z, Nat.add(Nat.sub(pp, op), op), Nat.add(Nat.sub(op, pp), pp), either_way(pp, op))
+
+def netted_sums(+gaps: +List<M.Gap>) -> {Nat.add(Laws.above(gaps), Laws.total_other(gaps)) == Nat.add(Laws.below(False{}, gaps), Laws.total_paid(gaps)) : Nat}:
+  match gaps:
+    case Nil{}:
+      {==}
+    case gap <> +rest:
+      match gap:
+        case M.Gap{date, +p, +o}:
+          +a = Laws.above(rest)
+          +b = Laws.below(False{}, rest)
+          +to = Laws.total_other(rest)
+          +tp = Laws.total_paid(rest)
+          eq_trans3(Nat, Nat.add(Nat.add(Nat.sub(p, o), a), Nat.add(o, to)), Nat.add(Nat.add(Nat.sub(p, o), o), Nat.add(a, to)), Nat.add(Nat.add(Nat.sub(o, p), p), Nat.add(b, tp)), Nat.add(Nat.add(Nat.sub(o, p), b), Nat.add(p, tp)),
+            N.Ac.same([Nat.sub(p, o), a, o, to], N.Plus{N.Plus{N.At{0n}, N.At{1n}}, N.Plus{N.At{2n}, N.At{3n}}}, N.Plus{N.Plus{N.At{0n}, N.At{2n}}, N.Plus{N.At{1n}, N.At{3n}}}, {==}),
+            Equal.trans(Nat, Nat.add(Nat.add(Nat.sub(p, o), o), Nat.add(a, to)), Nat.add(Nat.add(Nat.sub(o, p), p), Nat.add(a, to)), Nat.add(Nat.add(Nat.sub(o, p), p), Nat.add(b, tp)),
+              Equal.cong(Nat, Nat, z => Nat.add(z, Nat.add(a, to)), Nat.add(Nat.sub(p, o), o), Nat.add(Nat.sub(o, p), p), either_way(p, o)),
+              Equal.cong(Nat, Nat, z => Nat.add(Nat.add(Nat.sub(o, p), p), z), Nat.add(a, to), Nat.add(b, tp), netted_sums(rest))),
+            N.Ac.same([Nat.sub(o, p), p, b, tp], N.Plus{N.Plus{N.At{0n}, N.At{1n}}, N.Plus{N.At{2n}, N.At{3n}}}, N.Plus{N.Plus{N.At{0n}, N.At{2n}}, N.Plus{N.At{1n}, N.At{3n}}}, {==}))
+
+def Laws.netted_differentials_are_all_paid_less_all_at_the_lower_rate(steps, dv, tbl, redr, gaps):
+  +t = M.tally_of(steps, dv, tbl, redr, False{}, gaps, M.nothing())
+  %Equal.sym(Nat, Laws.up_of(t), Laws.above(gaps), tally_up(steps, dv, tbl, redr, False{}, gaps, M.nothing())) : {Nat.add(_, Laws.total_other(gaps)) == Nat.add(Laws.down_of(t), Laws.total_paid(gaps)) : Nat}
+  %Equal.sym(Nat, Laws.down_of(t), Laws.below(False{}, gaps), tally_down(steps, dv, tbl, redr, False{}, gaps, M.nothing())) : {Nat.add(Laws.above(gaps), Laws.total_other(gaps)) == Nat.add(_, Laws.total_paid(gaps)) : Nat}
+  netted_sums(gaps)
