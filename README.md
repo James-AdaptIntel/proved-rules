@@ -127,12 +127,12 @@ Each rule has its own page in plain words: the wording of the source, what has b
 beside it, the choices of reading that were made, and what is left out.
 
 These can be tried in a browser, with nothing to install, at
-[The Rules](https://www.adaptiveintelligence.tech/the-rules), which also sets out the case
+[The Rules](https://provedrules.com/), which also sets out the case
 for the method:
 
-- [When copyright ends](https://www.adaptiveintelligence.tech/the-rules#copyright).
-- [Carer's Allowance and earnings: check the weeks yourself](https://www.adaptiveintelligence.tech/the-rules#carers).
-- [Payment scams: what the victim is paid, and by when](https://www.adaptiveintelligence.tech/the-rules#scams),
+- [When copyright ends](https://provedrules.com/copyright).
+- [Carer's Allowance and earnings: check the weeks yourself](https://provedrules.com/carers-allowance).
+- [Payment scams: what the victim is paid, and by when](https://provedrules.com/app-scams),
   for the Faster Payments rule and the time limits. The CHAPS rule has no form there.
 
 Nothing here is legal advice, and nothing here decides anyone's case.
@@ -217,7 +217,7 @@ organisation has complex written rules that cannot afford to drift:
   prompt.
 
 To have your own rules written and proved this way, and run across your own records,
-privately, [talk to Adaptive Intelligence](https://www.adaptiveintelligence.tech/contact).
+privately, [talk to Adaptive Intelligence](https://provedrules.com/contact).
 
 ### Why Britain can lead here
 
@@ -226,7 +226,7 @@ frontier AI models. What it can own is the verified rule layer that lets AI be d
 safely across public life and commerce. The law is already open data on legislation.gov.uk;
 the state is the largest user, with one department alone paying out more than £300 billion
 a year under statutory rules; and the world already contracts under English law. The full
-case is under [Why it matters](https://www.adaptiveintelligence.tech/the-rules#why).
+case is under [Why it matters](https://provedrules.com/writing/public-services).
 
 ## What "proved" means here
 
@@ -520,7 +520,7 @@ The code is under the [MIT licence](LICENSE): copy it, change it, build on it. W
 to the library is under the same licence.
 
 If you would like to back a larger piece of work, such as taking an area of rules through
-specialist review, [get in touch](https://www.adaptiveintelligence.tech/contact).
+specialist review, [get in touch](https://provedrules.com/contact).
 
 ## Sources
 
