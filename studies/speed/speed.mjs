@@ -236,7 +236,7 @@ async function rebuild() {
     warnings.push(`The machines' files were measured at ${commits[0]}; the checkout is now at ${commit}.`);
   }
   if (machines.some(m => !m.rule_tree_clean)) {
-    warnings.push(`Measured with changes to the rules, lib or index.mjs not yet committed: ${machines.filter(m => !m.rule_tree_clean).map(m => m.slug).join(', ')}.`);
+    warnings.push(`Measured with changes to the rules, base, lib or index.mjs not yet committed: ${machines.filter(m => !m.rule_tree_clean).map(m => m.slug).join(', ')}.`);
   }
 
   const names = ordered([...new Set(machines.flatMap(m => Object.keys(m.rules)))]);
@@ -285,7 +285,7 @@ async function rebuild() {
 async function main() {
   const options = parseArguments(process.argv.slice(2));
   const commit = git(['rev-parse', 'HEAD']);
-  const clean = git(['status', '--porcelain', '--', 'rules', 'lib', 'index.mjs']) === '';
+  const clean = git(['status', '--porcelain', '--', 'rules', 'base', 'lib', 'index.mjs']) === '';
   const folder = mkdtempSync(join(tmpdir(), 'speed-'));
   const measured = {};
   const found = conditions();

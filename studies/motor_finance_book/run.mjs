@@ -320,7 +320,7 @@ async function main() {
   }
   const git = args => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
   const ruleCommit = git(['rev-parse', 'HEAD']);
-  const ruleTreeClean = git(['status', '--porcelain', '--', `rules/${RULE}`, 'lib', 'index.mjs']) === '';
+  const ruleTreeClean = git(['status', '--porcelain', '--', `rules/${RULE}`, 'base', 'lib', 'index.mjs']) === '';
 
   const baseRecords = runs[0].records;
   const baseSummary = summarise(runs[0].scenario, baseRecords, null, book);
