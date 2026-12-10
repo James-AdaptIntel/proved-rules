@@ -1,14 +1,12 @@
 {
   "about": "Where each number and comparison in MODEL.bend comes from. CONTRIBUTING.md sets out the form; python3 check_figures.py rules/section_75_cca checks it.",
   "helpers": {
-    "before": "<",
-    "on_or_after": ">=",
     "more": ">"
   },
   "entries": [
     {
       "in": "answerable",
-      "code": "on_or_after(made, Date{1985n, 5n, 20n})",
+      "code": "D.no_later(D.Date{1985n, 5n, 20n}, made)",
       "quote": "Articles 1, 2 and 3 of this Order shall come into operation on 1st January 1984 and Article 4 on 20th May 1985.",
       "figure": "20th May 1985",
       "unit": "date",
@@ -27,7 +25,7 @@
     },
     {
       "in": "applied_early",
-      "code": "on_or_after(made, Date{2010n, 4n, 30n})",
+      "code": "D.no_later(D.Date{2010n, 4n, 30n}, made)",
       "quote": "Where one of the conditions A to E is satisfied in relation to a prospective regulated consumer credit agreement on a date on or after 30th April 2010 and before 1st February 2011, Parts 1 to 3 of these Regulations apply to that agreement",
       "figure": "30th April 2010",
       "unit": "date",
@@ -44,7 +42,7 @@
     },
     {
       "in": "applied_early",
-      "code": "before(made, Date{2011n, 2n, 1n})",
+      "code": "D.earlier(made, D.Date{2011n, 2n, 1n})",
       "quote": "Where one of the conditions A to E is satisfied in relation to a prospective regulated consumer credit agreement on a date on or after 30th April 2010 and before 1st February 2011, Parts 1 to 3 of these Regulations apply to that agreement",
       "figure": "1st February 2011",
       "unit": "date",
@@ -63,7 +61,7 @@
     },
     {
       "in": "charge_card_words_apply",
-      "code": "on_or_after(made, Date{2011n, 2n, 1n})",
+      "code": "D.no_later(D.Date{2011n, 2n, 1n}, made)",
       "quote": "these Regulations apply only to a regulated consumer credit agreement entered into on or after 1st February 2011.",
       "figure": "1st February 2011",
       "unit": "date",
@@ -78,7 +76,7 @@
     },
     {
       "in": "section_75a_applies_to",
-      "code": "on_or_after(made, Date{2010n, 6n, 11n})",
+      "code": "D.no_later(D.Date{2010n, 6n, 11n}, made)",
       "quote": "is entered into on or after 11th June 2010 and before 1st February 2011- a regulation 25 (linked credit agreements)",
       "figure": "11th June 2010",
       "unit": "date",
@@ -148,7 +146,7 @@
     },
     {
       "in": "renovation_agreement",
-      "code": "on_or_after(made, Date{2016n, 3n, 21n})",
+      "code": "D.no_later(D.Date{2016n, 3n, 21n}, made)",
       "quote": "\"residential renovation agreement\" means a consumer credit agreement entered into on or after 21st March 2016",
       "figure": "21st March 2016",
       "unit": "date",
@@ -203,16 +201,6 @@
     }
   ],
   "allow": [
-    {
-      "in": "before",
-      "code": "Bool.or(Nat.is_lt(year_a, year_b), Bool.and(Nat.is_eq(year_a, year_b), Bool.or(Nat.is_lt(month_a, month_b), Bool.and(Nat.is_eq(month_a, month_b), Nat.is_lt(day_a, day_b)))))",
-      "reason": "The body of the helper: one date strictly before another by year, month, day. Every call is annotated."
-    },
-    {
-      "in": "on_or_after",
-      "code": "before(a, b)",
-      "reason": "The body of the helper: on or after is not before. Every call of on_or_after is annotated."
-    },
     {
       "in": "more",
       "code": "Bool.or(Nat.is_lt(thousands_b, thousands_a), Bool.and(Nat.is_eq(thousands_a, thousands_b), Bool.or(Nat.is_lt(pounds_b, pounds_a), Bool.and(Nat.is_eq(pounds_a, pounds_b), Nat.is_lt(pence_b, pence_a)))))",

@@ -39,7 +39,7 @@
     },
     {
       "in": "figures_from",
-      "code": "F.Date{2024n, 10n, 7n}",
+      "code": "D.Date{2024n, 10n, 7n}",
       "quote": "7 October 2024 is the effective date for this Annex A.",
       "figure": "7 October 2024",
       "unit": "date"

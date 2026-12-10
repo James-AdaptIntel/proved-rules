@@ -82,7 +82,7 @@
     },
     {
       "in": "figures_from",
-      "code": "Date{2024n, 10n, 7n}",
+      "code": "D.Date{2024n, 10n, 7n}",
       "quote": "This Notice comes into force on 7 October 2024.",
       "figure": "7 October 2024",
       "unit": "date"

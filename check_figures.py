@@ -2,6 +2,7 @@
 """Trace every number and comparison in a rule back to the words it comes from.
 
     python3 check_figures.py rules/cdpa_duration
+    python3 check_figures.py base
 
 A rule's ``figures.json`` says, for each number and each comparison in its MODEL.bend, either
 the passage of the source it comes from or why it does not come from the source. This check
@@ -15,6 +16,12 @@ fails when:
 - an amount of money or a percentage does not name the instrument that sets it and the day;
 - a figure listed in rule.json's ``figures_on_file`` has no entry, or does not match it;
 - a threshold has no worked example at it and one unit either side, and no reason why not.
+
+A rule also runs the code of base/ that its model imports. That code has no source of its
+own: ``check_figures.py base`` requires a reason in base/figures.json for each number and
+comparison in it. A rule is given base/'s comparison helpers (``D.earlier``) so that its calls
+of them are traced, and may quote its own source for a line of base/ (``"in": "D.weekend"``);
+where base/figures.json says every rule that relies on a line must, it is required.
 
 It reads files only. That each quotation is in the source is for check_quotations.py, which
 reads the "quote" of every entry along with the rule's other quotations. CONTRIBUTING.md sets
@@ -167,6 +174,51 @@ def places(code: str, span: tuple[int, int], snippet: str) -> list[tuple[int, in
     if snippet.lstrip()[:1].isalnum():
         pattern = r"(?<![\w.])" + pattern
     return [(found.start() + span[0], found.end() + span[0]) for found in re.finditer(pattern, code[span[0]:span[1]])]
+
+
+# ---- the files read ------------------------------------------------------------------------
+
+
+# `import ../../base/DATE.bend as D`. `import Base`, the language's own, is not a .bend file.
+IMPORT = re.compile(r"^import\s+(\S+\.bend)(?:\s+as\s+(\w+))?\s*$", flags=re.M)
+
+
+def is_base(folder: Path) -> bool:
+    return folder.resolve().name == "base"
+
+
+def base_imports(model: Path) -> dict[str, Path]:
+    """The files of base/ a model imports, by the name it gives each."""
+    found = {}
+    for target, alias in IMPORT.findall(model.read_text()):
+        file = (model.parent / target).resolve()
+        if alias and file.parent.name == "base":
+            found[alias] = file
+    return found
+
+
+def shared_code(base: Path) -> list[Path]:
+    """The files of base/ that answers pass through: those a MODEL.bend imports, and what those
+    import. The rest of base/ is lemmas and proofs."""
+    wanted = [file for model in sorted((base.resolve().parent / "rules").glob("*/MODEL.bend"))
+              for file in base_imports(model).values()]
+    files: set[Path] = set()
+    while wanted:
+        file = wanted.pop().resolve()
+        if file not in files and file.parent == base.resolve():
+            files.add(file)
+            wanted += [file.parent / target for target, _ in IMPORT.findall(file.read_text())]
+    return sorted(files)
+
+
+def callers(code: str, spans: dict, name: str, prefix: str) -> list[str]:
+    """`name`, and each definition of the same file of base/ that calls it, directly or not."""
+    found = [name]
+    for target in found:
+        bare = re.escape(target[len(prefix):])
+        found += [other for other, (first, last) in spans.items() if other.startswith(prefix) and other not in found
+                  and re.search(rf"(?<![\w.]){bare}\(", code[first:last])]
+    return found
 
 
 # ---- the figure as written -----------------------------------------------------------------
@@ -525,11 +577,39 @@ def check_rule(rule: Path) -> tuple[list[str], dict[str, int], list[str]]:
         helpers = record.get("helpers", {})
     except (OSError, ValueError, KeyError) as error:
         return [f'figures.json needs "entries" and "allow": {error}'], {}, []
-    code = code_only((rule / "MODEL.bend").read_text())
-    spans = definitions(code)
-    cases = {case["name"]: case for case in json.loads((rule / "examples.json").read_text())["cases"]}
-    on_file = {item["name"]: {"value": item["value"], "used": bool(item.get("used_when_left_out"))}
-               for item in json.loads((rule / "rule.json").read_text()).get("figures_on_file", [])}
+    shared = is_base(rule)
+    if shared:
+        own, borrowed, cases, on_file = [("", file) for file in shared_code(rule)], [], {}, {}
+    else:
+        model = rule / "MODEL.bend"
+        own = [("", model)]
+        borrowed = [(f"{alias}.", file) for alias, file in sorted(base_imports(model).items())]
+        cases = {case["name"]: case for case in json.loads((rule / "examples.json").read_text())["cases"]}
+        on_file = {item["name"]: {"value": item["value"], "used": bool(item.get("used_when_left_out"))}
+                   for item in json.loads((rule / "rule.json").read_text()).get("figures_on_file", [])}
+    # One text: the rule's own code first, then the base/ files it imports, whose definitions
+    # are named as the model names them (D.weekend). Only the first part must be traced whole.
+    code, spans, parts, clashes, own_end = "", {}, [], [], 0
+    lent: list[tuple[str, dict]] = []
+    for index, (prefix, file) in enumerate(own + borrowed):
+        text = file.read_text()
+        bare = code_only(text)
+        parts.append((len(code), file.name, text))
+        for name, (first, last) in definitions(bare).items():
+            if prefix + name in spans:
+                clashes.append(f"{prefix + name} is defined in two files")
+            spans[prefix + name] = (len(code) + first, len(code) + last)
+        code += bare + "\n"
+        if index < len(own):
+            own_end = len(code)
+        else:
+            try:
+                lent.append((prefix, json.loads((file.parent / "figures.json").read_text())))
+            except (OSError, ValueError) as error:
+                clashes.append(f"base/figures.json cannot be read: {error}")
+    for prefix, record_of_base in lent:
+        helpers = {**helpers, **{prefix + name: operator for name, operator in record_of_base.get("helpers", {}).items()
+                                 if prefix + name in spans}}
     problems = [f"helpers: {name} must give one of {', '.join(MIRROR)}"
                 for name, operator in helpers.items() if operator not in MIRROR]
     helpers = {name: operator for name, operator in helpers.items() if operator in MIRROR}
@@ -540,11 +620,17 @@ def check_rule(rule: Path) -> tuple[list[str], dict[str, int], list[str]]:
     filed: set[str] = set()
     warnings: list[str] = []
     counted = {"figures": 0, "comparisons": 0, "allowed": 0}
+    problems += clashes
+    if shared and entries:
+        problems.append("base/ has no source of its own: allow a line there with a reason, and let each rule "
+                        "that relies on it quote its own source")
+        entries = []
 
     def spots(entry: dict) -> list[tuple[int, int]]:
         name, snippet = entry.get("in"), entry.get("code")
         if name not in spans or not isinstance(snippet, str):
-            raise Bad('"in" must name a definition of MODEL.bend and "code" the text in it')
+            raise Bad('"in" must name a definition of MODEL.bend (or of a base/ file it imports, as D.name) '
+                      'and "code" the text in it')
         found = places(code, spans[name], snippet)
         if len(found) != entry.get("times", 1):
             raise Bad(f'"code" stands {len(found)} time(s) in {name}, not {entry.get("times", 1)}')
@@ -554,6 +640,8 @@ def check_rule(rule: Path) -> tuple[list[str], dict[str, int], list[str]]:
         try:
             if not str(entry.get("reason", "")).strip():
                 raise Bad('needs a "reason"')
+            if any(str(entry.get("in")).startswith(prefix) for prefix, _ in borrowed):
+                raise Bad("a line of base/ is allowed in base/figures.json, not in a rule")
             for start, end in spots(entry):
                 inside = {at for at, _ in literals if start <= at < end}
                 within = {one["start"] for one in compared if start <= one["start"] < end}
@@ -671,32 +759,45 @@ def check_rule(rule: Path) -> tuple[list[str], dict[str, int], list[str]]:
         except (Bad, ValueError, KeyError) as error:
             problems.append(f"{label(entry)}: {error}")
 
-    source = (rule / "MODEL.bend").read_text()
-
     def where(at: int) -> str:
-        name = next((name for name, (start, end) in spans.items() if start <= at < end), "?")
-        line = source[:at].count("\n")
-        return f"MODEL.bend:{line + 1} ({name}) {source.splitlines()[line].strip()[:120]}"
+        name = next((name for name, (first, last) in spans.items() if first <= at < last), "?")
+        offset, file, text = next(part for part in reversed(parts) if part[0] <= at)
+        line = text[:at - offset].count("\n")
+        return f"{file}:{line + 1} ({name}) {text.splitlines()[line].strip()[:120]}"
 
     for at, value in literals:
-        if value > 1 and at not in traced_numbers:
+        if at < own_end and value > 1 and at not in traced_numbers:
             problems.append(f"the number {value} is traced to nothing: {where(at)}")
     for at in added:
-        if at not in traced_additions:
+        if at < own_end and at not in traced_additions:
             problems.append(f"an addition of one is traced to nothing: {where(at)}")
     for one in compared:
-        if one["start"] not in traced_comparisons:
+        if one["start"] < own_end and one["start"] not in traced_comparisons:
             problems.append(f"the comparison {one['name']} is traced to nothing: {where(one['start'])}")
+    # A line of base/ that each rule relying on it must trace to its own source.
+    for prefix, record_of_base in lent:
+        for line_of_base in record_of_base.get("allow", []):
+            name = prefix + str(line_of_base.get("in"))
+            if not line_of_base.get("quoted_by_each_user") or name not in spans:
+                continue
+            used = [user for user in callers(code, spans, name, prefix)
+                    if re.search(rf"(?<![\w.]){re.escape(user)}\(", code[:own_end])]
+            if used and any(
+                    one["start"] not in traced_comparisons
+                    for first, last in places(code, spans[name], line_of_base["code"])
+                    for one in compared if first <= one["start"] < last):
+                problems.append(f'the model uses {used[0]}, so give an entry with "in": "{name}" that quotes '
+                                "this rule's source for that line of base/")
     problems += [f"figure on file {name} in rule.json has no entry" for name in on_file if name not in filed]
     return problems, counted, warnings
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("rule_dir", help="a rule folder, for example rules/cdpa_duration")
+    parser.add_argument("rule_dir", help="a rule folder, for example rules/cdpa_duration, or base")
     args = parser.parse_args(argv)
     rule = Path(args.rule_dir)
-    if not (rule / "MODEL.bend").is_file():
+    if not is_base(rule) and not (rule / "MODEL.bend").is_file():
         print(f"No such rule folder: {rule}")
         return 2
     problems, counted, warnings = check_rule(rule)

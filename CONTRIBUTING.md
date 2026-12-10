@@ -132,7 +132,7 @@ the rule carries its own claim with it.
 rules share: `NAT.bend` and `BOOL.bend` (the number and Boolean lemmas the proofs lean on)
 and `DATE.bend` (the `Date` type, the order of dates, the calendar, the day of the week and
 business days counted forward with a list of bank holidays), with its own `LAWS.bend`,
-`PROOF.bend` and `mistakes.py`. Do not write a lemma or a date function again: import them,
+`PROOF.bend`, `mistakes.py` and `figures.json` (step 6). Do not write a lemma or a date function again: import them,
 for example `import ../../base/NAT.bend as N`, `import ../../base/BOOL.bend as B` and
 `import ../../base/DATE.bend as D` in `MODEL.bend`, `LAWS.bend` and `PROOF.bend`. A lemma or
 a function goes into `base/` only when a second rule needs it (or, for the calendar, when
@@ -233,6 +233,20 @@ Comparisons are the calls `Nat.is_lt`, `is_le`, `is_gt`, `is_ge`, `is_eq`, `min`
 A rule's own comparison, such as `before(a, b)`, is named under `helpers` with what it says of
 its first argument against its second, so that each call of it is traced too.
 
+**Code from `base/`.** A rule runs the code it imports, so `base/figures.json` is checked as
+well. `base/` has no source of its own: it has an `allow` list and no `entries`, and
+`python3 check_figures.py base` refuses a number or comparison without a reason in any file
+of `base/` that a `MODEL.bend` imports. In a rule:
+
+- Its comparison helpers are named for you, as your model writes them (`D.earlier(a, b)`,
+  `D.no_later(a, b)`), and each call needs an entry or a place on your `allow` list.
+- A line of `base/` can be what your source says: that a Saturday or Sunday is not a
+  business day. Give an entry for it with `"in": "D.weekend"` and the code as it stands in
+  `base/DATE.bend`. Where `base/figures.json` marks a line `quoted_by_each_user`, every rule
+  that calls its definition, or a function of `base/` that does, must have that entry.
+- A rule's `allow` list cannot name a line of `base/`; the reason belongs in
+  `base/figures.json`.
+
 **Edges.** A comparison taken from the source draws a line, and the line is where rules go
 wrong. `edges` names a worked example at it and one unit below and above:
 
@@ -263,6 +277,7 @@ Those are a person's reading, and `figures.json` is written to be read beside th
 
 ```bash
 python3 check_figures.py rules/your_rule
+python3 check_figures.py base            # if you changed base/
 ```
 
 ### 7. Describe the rule in `rule.json`

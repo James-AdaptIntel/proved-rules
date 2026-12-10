@@ -41,7 +41,7 @@ INSTALL = {
 # a rule, but its model is DATE.bend, and it has no built module, rule description, worked
 # examples or front page row.
 BASE = ROOT / "base"
-BASE_REQUIRED = ["DATE.bend", "NAT.bend", "BOOL.bend", "LAWS.bend", "PROOF.bend", "mistakes.py"]
+BASE_REQUIRED = ["DATE.bend", "NAT.bend", "BOOL.bend", "LAWS.bend", "PROOF.bend", "mistakes.py", "figures.json"]
 REQUIRED = ["README.md", "rule.json", "MODEL.bend", "LAWS.bend", "PROOF.bend", "examples.json",
             "run_model.mjs", "mistakes.py", "test_model.py", "build.sh", "challenges.json", "figures.json"]
 OUTCOMES = ("changed", "held", "open")
@@ -339,6 +339,8 @@ def base_steps(base: Path, verdict: bool) -> list[tuple[str, object]]:
     return [
         ("required files", lambda: files_present(base)),
         ("nothing is marked @unsafe", lambda: no_unsafe(base)),
+        ("figures and comparisons trace or have a reason",
+         lambda: run([py, str(ROOT / "check_figures.py"), str(base)], ROOT)),
         ("model checks (bend DATE.bend --check-only)",
          lambda: run(["bend", "DATE.bend", "--check-only"], base)),
         ("lemmas have proofs (bend NAT.bend, bend BOOL.bend)",

@@ -274,8 +274,10 @@ def test_an_edge_can_be_set_from_another_input_and_by_dates(tmp_path):
 
 
 def copy_of(tmp_path: Path, name: str, file: str, old: str, new: str) -> Path:
-    rule = tmp_path / name
+    # Placed as in the library, so that "../../base/DATE.bend" is found.
+    rule = tmp_path / "rules" / name
     shutil.copytree(ROOT / "rules" / name, rule, ignore=shutil.ignore_patterns("reviews", "__pycache__"))
+    shutil.copytree(ROOT / "base", tmp_path / "base", ignore=shutil.ignore_patterns("__pycache__"))
     text = (rule / file).read_text()
     assert old in text, f"{old!r} is no longer in {name}/{file}"
     (rule / file).write_text(text.replace(old, new, 1))
@@ -402,3 +404,106 @@ def test_every_quote_in_figures_json_is_checked_against_the_sources(tmp_path):
     found = [quotation.text for quotation in check_quotations.quotations_in(rule)[0]
              if quotation.file == "figures.json"]
     assert found == ["earnings have exceeded £204", "a second passage"]
+
+
+# ---- base/, the code rules share ------------------------------------------------------------
+
+SHARED = """import Base
+
+def earlier(a: Nat, b: Nat) -> Bool:
+  Nat.is_lt(a, b)
+
+def weekend(weekday: Nat) -> Bool:
+  Nat.is_le(5n, weekday)
+
+def business(weekday: Nat) -> Bool:
+  Bool.not(weekend(weekday))
+"""
+SHARED_FIGURES = {"helpers": {"earlier": "<"}, "entries": [], "allow": [
+    {"in": "earlier", "code": "Nat.is_lt(a, b)", "reason": "The order of two days."},
+    {"in": "weekend", "code": "Nat.is_le(5n, weekday)", "reason": "Days from Monday 0.", "quoted_by_each_user": True},
+]}
+BORROWER = """import Base
+import ../../base/DATE.bend as D
+
+def late(day: Nat, due: Nat) -> Bool:
+  D.earlier(due, day)
+"""
+LATE = {"in": "late", "code": "D.earlier(due, day)", "quote": "paid after the due day", "words": "after", "of": "day",
+        "no_edges": "Made up."}
+WEEKEND = {"in": "D.weekend", "code": "Nat.is_le(5n, weekday)", "quote": "not a Saturday or Sunday",
+           "words": "Saturday or Sunday", "means": ">=", "of": "weekday", "why": "Made up.", "no_edges": "Made up."}
+
+
+def library_with(tmp_path: Path, model: str = BORROWER, entries=(LATE,), allow=(), shared=SHARED,
+                 figures=SHARED_FIGURES) -> tuple[Path, Path]:
+    """A base/ and one rule that imports it, placed as in the library."""
+    base, rules = tmp_path / "base", tmp_path / "rules"
+    base.mkdir(parents=True)
+    rules.mkdir()
+    (base / "DATE.bend").write_text(shared)
+    (base / "figures.json").write_text(json.dumps(figures))
+    (base / "LEMMAS.bend").write_text("def unused() -> Nat:\n  99n\n")
+    return rule_with(rules, model=model, entries=list(entries), allow=allow, cases=[]), base
+
+
+def test_a_rule_traces_its_calls_of_a_shared_comparison(tmp_path):
+    rule, base = library_with(tmp_path)
+    assert problems(rule) == "" and problems(base) == ""
+
+
+def test_a_shared_comparison_called_with_no_entry_is_refused(tmp_path):
+    assert "the comparison D.earlier is traced to nothing" in problems(library_with(tmp_path, entries=[])[0])
+
+
+def test_a_shared_comparison_turned_round_is_refused(tmp_path):
+    code = "D.earlier(day, due)"
+    rule, _ = library_with(tmp_path, model=BORROWER.replace(LATE["code"], code), entries=[{**LATE, "code": code}])
+    assert "the code reads <, and the words give >" in problems(rule)
+
+
+def test_a_number_added_to_base_needs_a_reason_there(tmp_path):
+    _, base = library_with(tmp_path, shared=SHARED + "\ndef grace() -> Nat:\n  14n\n")
+    assert "the number 14 is traced to nothing: DATE.bend" in problems(base)
+
+
+def test_base_has_reasons_and_no_entries_of_its_own(tmp_path):
+    _, base = library_with(tmp_path, figures={**SHARED_FIGURES, "entries": [WEEKEND]})
+    assert "no source of its own" in problems(base)
+
+
+def test_a_rule_that_uses_business_days_must_quote_its_source_for_the_weekend(tmp_path):
+    model = BORROWER + "\ndef open_on(weekday: Nat) -> Bool:\n  D.business(weekday)\n"
+    assert 'give an entry with "in": "D.weekend"' in problems(library_with(tmp_path / "a", model=model)[0])
+    assert problems(library_with(tmp_path / "b", model=model, entries=[LATE, WEEKEND])[0]) == ""
+
+
+@pytest.mark.parametrize("called, added", [
+    ("D.weekend", ""),
+    ("D.open_on", "\ndef open_on(weekday: Nat) -> Bool:\n  business(weekday)\n"),
+])
+def test_the_weekend_is_quoted_however_a_rule_reaches_it(tmp_path, called, added):
+    model = BORROWER + f"\ndef shut(weekday: Nat) -> Bool:\n  {called}(weekday)\n"
+    rule, _ = library_with(tmp_path, model=model, shared=SHARED + added)
+    assert f"the model uses {called}, so give an entry" in problems(rule)
+
+
+def test_a_rule_cannot_wave_a_line_of_base_through(tmp_path):
+    allow = [{"in": "D.weekend", "code": "Nat.is_le(5n, weekday)", "reason": "Made up."}]
+    assert "allowed in base/figures.json, not in a rule" in problems(library_with(tmp_path, allow=allow)[0])
+
+
+def test_base_of_the_library_passes():
+    assert problems(ROOT / "base") == ""
+
+
+def test_the_time_limits_still_quote_the_rules_for_the_weekend(tmp_path):
+    rule = copy_of(tmp_path, "app_scam_deadlines", "figures.json", '"in": "D.weekend"', '"in": "D.weekend_gone"')
+    assert 'give an entry with "in": "D.weekend"' in problems(rule)
+
+
+def test_a_mistake_planted_in_base_of_the_library_is_refused(tmp_path):
+    copy_of(tmp_path, "section_75_cca", "figures.json", '"entries"', '"entries"')
+    date = tmp_path / "base" / "DATE.bend"
+    date.write_text(date.read_text().replace("29n", "30n", 1))
+    assert "the number 30 is traced to nothing" in problems(tmp_path / "base")

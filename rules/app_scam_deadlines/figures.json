@@ -1,9 +1,5 @@
 {
   "about": "Where each number and comparison in MODEL.bend comes from. CONTRIBUTING.md sets out the form; python3 check_figures.py rules/app_scam_deadlines checks it.",
-  "helpers": {
-    "earlier": "<",
-    "no_later": "<="
-  },
   "entries": [
     {
       "in": "close_days",
@@ -44,7 +40,7 @@
     },
     {
       "in": "stopped_by",
-      "code": "no_later(requested, date)",
+      "code": "D.no_later(requested, date)",
       "quote": "Where a sending PSP exercises the ‘stop the clock’ provision, the five business-day reimbursement timescale is paused at the point when the sending PSP sends its request for information. The five-day clock resumes as soon as the sending PSP receives a response.",
       "words": "at the point when",
       "means": "<=",
@@ -61,7 +57,7 @@
     },
     {
       "in": "stopped_by",
-      "code": "earlier(date, answered)",
+      "code": "D.earlier(date, answered)",
       "quote": "Where a sending PSP exercises the ‘stop the clock’ provision, the five business-day reimbursement timescale is paused at the point when the sending PSP sends its request for information. The five-day clock resumes as soon as the sending PSP receives a response.",
       "words": "resumes as soon as",
       "means": ">",
@@ -77,7 +73,7 @@
       }
     },
     {
-      "in": "weekend",
+      "in": "D.weekend",
       "code": "Nat.is_le(5n, weekday)",
       "quote": "means any day (period of 24 hours beginning at midnight) that is not a Saturday or Sunday, or a bank holiday in any part of the United Kingdom.",
       "words": "Saturday or Sunday",
@@ -88,7 +84,7 @@
     },
     {
       "in": "in_time",
-      "code": "no_later(done, ahead(days, start))",
+      "code": "D.no_later(done, D.ahead(days, start))",
       "quote": [
         "The sending PSP must reimburse any reimbursable FPS APP scam payment to the victim within five business days of the victim making an FPS APP scam claim to the sending PSP, unless the sending PSP exercises the ‘stop the clock’ provision set out in paragraph 5.4 of this specific requirement.",
         "must pay the Reimbursable Contribution Amount to the Sending PSP within five Business days following the notification"
@@ -106,71 +102,6 @@
   ],
   "allow": [
     {
-      "in": "next",
-      "code": "1n+a: match a: case 0n: 2n",
-      "reason": "Calendar arithmetic: the model's numbering of the days of the week."
-    },
-    {
-      "in": "next",
-      "code": "case 0n: 3n case 1n+c: match c: case 0n: 4n case 1n+d: match d: case 0n: 5n case 1n+e: match e: case 0n: 6n",
-      "reason": "Calendar arithmetic: the model's numbering of the days of the week."
-    },
-    {
-      "in": "leap",
-      "code": "Bool.or(Nat.is_eq(Nat.mod(year, 400n), 0n), Bool.and(Nat.is_eq(Nat.mod(year, 4n), 0n), Bool.not(Nat.is_eq(Nat.mod(year, 100n), 0n))))",
-      "reason": "Calendar arithmetic: the Gregorian leap year rule."
-    },
-    {
-      "in": "february",
-      "code": "29n case False{}: 28n",
-      "reason": "Calendar arithmetic: the length of February."
-    },
-    {
-      "in": "month_length",
-      "code": "match month:\n    case 0n:\n      31n\n    case 1n+a:\n      match a:\n        case 0n:\n          february(leap)\n        case 1n+b:\n          match b:\n            case 0n:\n              31n\n            case 1n+c:\n              match c:\n                case 0n:\n                  30n\n                case 1n+d:\n                  match d:\n                    case 0n:\n                      31n\n                    case 1n+e:\n                      match e:\n                        case 0n:\n                          30n\n                        case 1n+f:\n                          match f:\n                            case 0n:\n                              31n\n                            case 1n+g:\n                              match g:\n                                case 0n:\n                                  31n\n                                case 1n+h:\n                                  match h:\n                                    case 0n:\n                                      30n\n                                    case 1n+i:\n                                      match i:\n                                        case 0n:\n                                          31n\n                                        case 1n+j:\n                                          match j:\n                                            case 0n:\n                                              30n\n                                            case 1n+k:\n                                              31n",
-      "reason": "Calendar arithmetic: the lengths of the months of the year, nothing else is in this definition."
-    },
-    {
-      "in": "year_shift",
-      "code": "2n",
-      "reason": "Calendar arithmetic: a leap year of 366 days moves the day of the week on by two."
-    },
-    {
-      "in": "eve",
-      "code": "4n",
-      "reason": "Calendar arithmetic: 31 December 1999 was a Friday, numbered 4."
-    },
-    {
-      "in": "tomorrow",
-      "code": "Nat.is_lt(day, month_length(from_zero(month), leap(year))), Nat.is_lt(month, 12n)",
-      "reason": "Calendar arithmetic: whether the month or the year has another day, with twelve months in a year."
-    },
-    {
-      "in": "same",
-      "code": "Bool.and(Nat.is_eq(year_a, year_b), Bool.and(Nat.is_eq(month_a, month_b), Nat.is_eq(day_a, day_b)))",
-      "reason": "Date comparison helper: two dates are the same day."
-    },
-    {
-      "in": "earlier",
-      "code": "Bool.or(Nat.is_lt(year_a, year_b), Bool.and(Nat.is_eq(year_a, year_b), Bool.or(Nat.is_lt(month_a, month_b), Bool.and(Nat.is_eq(month_a, month_b), Nat.is_lt(day_a, day_b)))))",
-      "reason": "Date comparison helper: a is strictly before b."
-    },
-    {
-      "in": "no_later",
-      "code": "Bool.not(earlier(b, a))",
-      "reason": "Date comparison helper: a is on or before b; its calls are annotated."
-    },
-    {
-      "in": "weekend",
-      "code": "5n",
-      "reason": "Saturday's number in the model's numbering of the days from Monday 0; the comparison itself is traced to the definition of a business day."
-    },
-    {
-      "in": "after",
-      "code": "2n+days",
-      "reason": "Arithmetic of the search: one more day added to the count of days on."
-    },
-    {
       "in": "close_days",
       "code": "366n",
       "reason": "How far the model looks for the day, a bound of the search and not a period in the rules; a claim whose day is not found in it is refused."
@@ -187,17 +118,17 @@
     },
     {
       "in": "england_and_wales",
-      "code": "[ Date{24n, 12n, 25n}, Date{24n, 12n, 26n}, Date{25n, 1n, 1n}, Date{25n, 4n, 18n}, Date{25n, 4n, 21n}, Date{25n, 5n, 5n}, Date{25n, 5n, 26n}, Date{25n, 8n, 25n}, Date{25n, 12n, 25n}, Date{25n, 12n, 26n}, Date{26n, 1n, 1n}, Date{26n, 4n, 3n}, Date{26n, 4n, 6n}, Date{26n, 5n, 4n}, Date{26n, 5n, 25n}, Date{26n, 8n, 31n}, Date{26n, 12n, 25n}, Date{26n, 12n, 28n}, Date{27n, 1n, 1n}, Date{27n, 3n, 26n}, Date{27n, 3n, 29n}, Date{27n, 5n, 3n}, Date{27n, 5n, 31n}, Date{27n, 8n, 30n}, Date{27n, 12n, 27n}, Date{27n, 12n, 28n}, Date{28n, 1n, 3n}, Date{28n, 4n, 14n}, Date{28n, 4n, 17n}, Date{28n, 5n, 1n}, Date{28n, 5n, 29n}, Date{28n, 8n, 28n}, Date{28n, 12n, 25n}, Date{28n, 12n, 26n}, Date{29n, 1n, 1n}, Date{29n, 3n, 30n}, Date{29n, 4n, 2n}, Date{29n, 5n, 7n}, Date{29n, 5n, 28n}, Date{29n, 8n, 27n}, Date{29n, 12n, 25n}, Date{29n, 12n, 26n} ]",
+      "code": "[ D.Date{24n, 12n, 25n}, D.Date{24n, 12n, 26n}, D.Date{25n, 1n, 1n}, D.Date{25n, 4n, 18n}, D.Date{25n, 4n, 21n}, D.Date{25n, 5n, 5n}, D.Date{25n, 5n, 26n}, D.Date{25n, 8n, 25n}, D.Date{25n, 12n, 25n}, D.Date{25n, 12n, 26n}, D.Date{26n, 1n, 1n}, D.Date{26n, 4n, 3n}, D.Date{26n, 4n, 6n}, D.Date{26n, 5n, 4n}, D.Date{26n, 5n, 25n}, D.Date{26n, 8n, 31n}, D.Date{26n, 12n, 25n}, D.Date{26n, 12n, 28n}, D.Date{27n, 1n, 1n}, D.Date{27n, 3n, 26n}, D.Date{27n, 3n, 29n}, D.Date{27n, 5n, 3n}, D.Date{27n, 5n, 31n}, D.Date{27n, 8n, 30n}, D.Date{27n, 12n, 27n}, D.Date{27n, 12n, 28n}, D.Date{28n, 1n, 3n}, D.Date{28n, 4n, 14n}, D.Date{28n, 4n, 17n}, D.Date{28n, 5n, 1n}, D.Date{28n, 5n, 29n}, D.Date{28n, 8n, 28n}, D.Date{28n, 12n, 25n}, D.Date{28n, 12n, 26n}, D.Date{29n, 1n, 1n}, D.Date{29n, 3n, 30n}, D.Date{29n, 4n, 2n}, D.Date{29n, 5n, 7n}, D.Date{29n, 5n, 28n}, D.Date{29n, 8n, 27n}, D.Date{29n, 12n, 25n}, D.Date{29n, 12n, 26n} ]",
       "reason": "Generated from GOV.UK's bank-holidays.json (recorded in sources.json), not typed from legal wording: the England and Wales dates from 7 October 2024 to 31 December 2029. The three lists were compared with the downloaded file and are equal."
     },
     {
       "in": "scotland",
-      "code": "[ Date{24n, 12n, 2n}, Date{24n, 12n, 25n}, Date{24n, 12n, 26n}, Date{25n, 1n, 1n}, Date{25n, 1n, 2n}, Date{25n, 4n, 18n}, Date{25n, 5n, 5n}, Date{25n, 5n, 26n}, Date{25n, 8n, 4n}, Date{25n, 12n, 1n}, Date{25n, 12n, 25n}, Date{25n, 12n, 26n}, Date{26n, 1n, 1n}, Date{26n, 1n, 2n}, Date{26n, 4n, 3n}, Date{26n, 5n, 4n}, Date{26n, 5n, 25n}, Date{26n, 6n, 15n}, Date{26n, 8n, 3n}, Date{26n, 11n, 30n}, Date{26n, 12n, 25n}, Date{26n, 12n, 28n}, Date{27n, 1n, 1n}, Date{27n, 1n, 4n}, Date{27n, 3n, 26n}, Date{27n, 5n, 3n}, Date{27n, 5n, 31n}, Date{27n, 8n, 2n}, Date{27n, 11n, 30n}, Date{27n, 12n, 27n}, Date{27n, 12n, 28n}, Date{28n, 1n, 3n}, Date{28n, 1n, 4n}, Date{28n, 4n, 14n}, Date{28n, 5n, 1n}, Date{28n, 5n, 29n}, Date{28n, 8n, 7n}, Date{28n, 11n, 30n}, Date{28n, 12n, 25n}, Date{28n, 12n, 26n}, Date{29n, 1n, 1n}, Date{29n, 1n, 2n}, Date{29n, 3n, 30n}, Date{29n, 5n, 7n}, Date{29n, 5n, 28n}, Date{29n, 8n, 6n}, Date{29n, 11n, 30n}, Date{29n, 12n, 25n}, Date{29n, 12n, 26n} ]",
+      "code": "[ D.Date{24n, 12n, 2n}, D.Date{24n, 12n, 25n}, D.Date{24n, 12n, 26n}, D.Date{25n, 1n, 1n}, D.Date{25n, 1n, 2n}, D.Date{25n, 4n, 18n}, D.Date{25n, 5n, 5n}, D.Date{25n, 5n, 26n}, D.Date{25n, 8n, 4n}, D.Date{25n, 12n, 1n}, D.Date{25n, 12n, 25n}, D.Date{25n, 12n, 26n}, D.Date{26n, 1n, 1n}, D.Date{26n, 1n, 2n}, D.Date{26n, 4n, 3n}, D.Date{26n, 5n, 4n}, D.Date{26n, 5n, 25n}, D.Date{26n, 6n, 15n}, D.Date{26n, 8n, 3n}, D.Date{26n, 11n, 30n}, D.Date{26n, 12n, 25n}, D.Date{26n, 12n, 28n}, D.Date{27n, 1n, 1n}, D.Date{27n, 1n, 4n}, D.Date{27n, 3n, 26n}, D.Date{27n, 5n, 3n}, D.Date{27n, 5n, 31n}, D.Date{27n, 8n, 2n}, D.Date{27n, 11n, 30n}, D.Date{27n, 12n, 27n}, D.Date{27n, 12n, 28n}, D.Date{28n, 1n, 3n}, D.Date{28n, 1n, 4n}, D.Date{28n, 4n, 14n}, D.Date{28n, 5n, 1n}, D.Date{28n, 5n, 29n}, D.Date{28n, 8n, 7n}, D.Date{28n, 11n, 30n}, D.Date{28n, 12n, 25n}, D.Date{28n, 12n, 26n}, D.Date{29n, 1n, 1n}, D.Date{29n, 1n, 2n}, D.Date{29n, 3n, 30n}, D.Date{29n, 5n, 7n}, D.Date{29n, 5n, 28n}, D.Date{29n, 8n, 6n}, D.Date{29n, 11n, 30n}, D.Date{29n, 12n, 25n}, D.Date{29n, 12n, 26n} ]",
       "reason": "Generated from GOV.UK's bank-holidays.json (recorded in sources.json), not typed from legal wording: the Scotland dates from 7 October 2024 to 31 December 2029. The three lists were compared with the downloaded file and are equal."
     },
     {
       "in": "northern_ireland",
-      "code": "[ Date{24n, 12n, 25n}, Date{24n, 12n, 26n}, Date{25n, 1n, 1n}, Date{25n, 3n, 17n}, Date{25n, 4n, 18n}, Date{25n, 4n, 21n}, Date{25n, 5n, 5n}, Date{25n, 5n, 26n}, Date{25n, 7n, 14n}, Date{25n, 8n, 25n}, Date{25n, 12n, 25n}, Date{25n, 12n, 26n}, Date{26n, 1n, 1n}, Date{26n, 3n, 17n}, Date{26n, 4n, 3n}, Date{26n, 4n, 6n}, Date{26n, 5n, 4n}, Date{26n, 5n, 25n}, Date{26n, 7n, 13n}, Date{26n, 8n, 31n}, Date{26n, 12n, 25n}, Date{26n, 12n, 28n}, Date{27n, 1n, 1n}, Date{27n, 3n, 17n}, Date{27n, 3n, 26n}, Date{27n, 3n, 29n}, Date{27n, 5n, 3n}, Date{27n, 5n, 31n}, Date{27n, 7n, 12n}, Date{27n, 8n, 30n}, Date{27n, 12n, 27n}, Date{27n, 12n, 28n}, Date{28n, 1n, 3n}, Date{28n, 3n, 17n}, Date{28n, 4n, 14n}, Date{28n, 4n, 17n}, Date{28n, 5n, 1n}, Date{28n, 5n, 29n}, Date{28n, 7n, 12n}, Date{28n, 8n, 28n}, Date{28n, 12n, 25n}, Date{28n, 12n, 26n}, Date{29n, 1n, 1n}, Date{29n, 3n, 19n}, Date{29n, 3n, 30n}, Date{29n, 4n, 2n}, Date{29n, 5n, 7n}, Date{29n, 5n, 28n}, Date{29n, 7n, 12n}, Date{29n, 8n, 27n}, Date{29n, 12n, 25n}, Date{29n, 12n, 26n} ]",
+      "code": "[ D.Date{24n, 12n, 25n}, D.Date{24n, 12n, 26n}, D.Date{25n, 1n, 1n}, D.Date{25n, 3n, 17n}, D.Date{25n, 4n, 18n}, D.Date{25n, 4n, 21n}, D.Date{25n, 5n, 5n}, D.Date{25n, 5n, 26n}, D.Date{25n, 7n, 14n}, D.Date{25n, 8n, 25n}, D.Date{25n, 12n, 25n}, D.Date{25n, 12n, 26n}, D.Date{26n, 1n, 1n}, D.Date{26n, 3n, 17n}, D.Date{26n, 4n, 3n}, D.Date{26n, 4n, 6n}, D.Date{26n, 5n, 4n}, D.Date{26n, 5n, 25n}, D.Date{26n, 7n, 13n}, D.Date{26n, 8n, 31n}, D.Date{26n, 12n, 25n}, D.Date{26n, 12n, 28n}, D.Date{27n, 1n, 1n}, D.Date{27n, 3n, 17n}, D.Date{27n, 3n, 26n}, D.Date{27n, 3n, 29n}, D.Date{27n, 5n, 3n}, D.Date{27n, 5n, 31n}, D.Date{27n, 7n, 12n}, D.Date{27n, 8n, 30n}, D.Date{27n, 12n, 27n}, D.Date{27n, 12n, 28n}, D.Date{28n, 1n, 3n}, D.Date{28n, 3n, 17n}, D.Date{28n, 4n, 14n}, D.Date{28n, 4n, 17n}, D.Date{28n, 5n, 1n}, D.Date{28n, 5n, 29n}, D.Date{28n, 7n, 12n}, D.Date{28n, 8n, 28n}, D.Date{28n, 12n, 25n}, D.Date{28n, 12n, 26n}, D.Date{29n, 1n, 1n}, D.Date{29n, 3n, 19n}, D.Date{29n, 3n, 30n}, D.Date{29n, 4n, 2n}, D.Date{29n, 5n, 7n}, D.Date{29n, 5n, 28n}, D.Date{29n, 7n, 12n}, D.Date{29n, 8n, 27n}, D.Date{29n, 12n, 25n}, D.Date{29n, 12n, 26n} ]",
       "reason": "Generated from GOV.UK's bank-holidays.json (recorded in sources.json), not typed from legal wording: the Northern Ireland dates from 7 October 2024 to 31 December 2029. The three lists were compared with the downloaded file and are equal."
     },
     {
@@ -214,27 +145,6 @@
       "in": "covered_by_the_list",
       "code": "Nat.is_le(year, last_year_on_file())",
       "reason": "Whether the lists on file reach a day: the coverage of the data file, not a limit in the rules."
-    },
-    {
-      "in": "roll",
-      "code": "1n+day",
-      "reason": "Calendar arithmetic: the next day of the same month."
-    },
-    {
-      "in": "roll",
-      "code": "1n+month",
-      "reason": "Calendar arithmetic: the first day of the next month."
-    },
-    {
-      "in": "roll",
-      "code": "1n+year",
-      "reason": "Calendar arithmetic: 1 January of the next year."
-    },
-    {
-      "in": "nth",
-      "code": "1n+others",
-      "reason": "Counting through the list of days: rebuilds the number still wanted.",
-      "times": 2
     }
   ]
 }
