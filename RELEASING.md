@@ -67,40 +67,34 @@ already exist. The first version is therefore published by hand.
 
 ## Every later version
 
-One command releases a version and puts the website on exactly that version. From a clean
-checkout of `main` that matches `origin/main`, with the website checked out on its own
-`main`:
+The version number reaches `main` the way every other change does. `main` is protected, so
+open a pull request called "Version X.Y.Z" that sets `version` in `package.json`, and merge
+it once its checks pass. Use the patch number for corrections, the minor number for a new
+rule or a new field, and the major number for a change that breaks a caller.
+
+Then, from a clean checkout of `main` that matches `origin/main`:
 
 ```bash
-tools/release.sh 0.2.0 --site ../adaptive-intelligence-site          # dry run: changes nothing
-tools/release.sh 0.2.0 --site ../adaptive-intelligence-site --go    # the release
+tools/release.sh 0.2.0          # dry run: changes nothing
+tools/release.sh 0.2.0 --go     # the release
 ```
 
-Use the patch number for corrections, the minor number for a new rule or a new field, and
-the major number for a change that breaks a caller.
-
 The dry run checks everything that must be true first: the checkout is clean and on `main`,
-the version is plain `X.Y.Z` and higher than the one on npm, the tag does not exist, the
-website checkout is clean and on `main`, and `gh`, `npm`, `node`, `python3` and `npx` are
-installed. It then lists the steps. With `--go` the script:
+`package.json` is already at the version, the version is plain `X.Y.Z` and higher than the
+one on npm, the tag does not exist, and `gh`, `npm`, `node` and `git` are installed. It
+then lists the steps. With `--go` the script:
 
-1. sets `package.json` to the version (if it is not already), commits "Version X.Y.Z" and
-   pushes it to `main`;
-2. waits for "Check the proofs" to pass on that commit;
-3. tags the commit, pushes the tag, and waits for "Publish to npm" to pass;
-4. checks that npm shows that same commit as the version's `gitHead`;
-5. builds the website from the tag (`prototypes/build.py --proofs`, then `build_md.py`),
-   commits the result in the website checkout and deploys it to Cloudflare Pages;
-6. prints the version, the commit, npm's `gitHead`, the website commit and the deploy.
+1. waits for "Check the proofs" to pass on the commit;
+2. tags the commit, pushes the tag, and waits for "Publish to npm" to pass;
+3. checks that npm shows that same commit as the version's `gitHead`;
+4. prints the version, the commit and npm's `gitHead`.
 
 The script stops at the first failure and says which step it was on. Nothing is undone, so
-what it leaves behind is exactly what it has reported: for example a version commit on
-`main`, or a tag that is pushed while the website is not yet rebuilt. Fix the cause and put
-right the step it names by hand. The website commit stays in the website checkout, which is
-deployed from the Mac and has no remote.
+what it leaves behind is exactly what it has reported: for example a tag that is pushed
+while nothing is on npm. Fix the cause and put right the step it names by hand.
 
-The website is built with `check.py --counts`, which came after 0.1.1. A version tagged
-before it cannot be built from, so 0.1.2 is the first version this script can release.
+There is nothing to do for the website: [provedrules.com](https://provedrules.com) rebuilds
+itself from `main` once a day.
 
 A version on npm cannot be replaced. A mistake is put right by publishing the next
 version.
