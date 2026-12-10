@@ -2820,3 +2820,72 @@ law netted_differentials_are_all_paid_less_all_at_the_lower_rate:
   for +redr: M.Date
   for +gaps: +List<M.Gap>
   {Nat.add(up_of(M.tally_of(steps, dv, tbl, redr, False{}, gaps, M.nothing())), total_other(gaps)) == Nat.add(down_of(M.tally_of(steps, dv, tbl, redr, False{}, gaps, M.nothing())), total_paid(gaps)) : Nat}
+
+# Option 3 line by line
+# ---------------------
+# Option 3 is the same n payments of a, set against b: its lines are written out here.
+def level_lines(n: Nat, +k: Nat, +first: M.Date, +a: Nat, +b: Nat, +e: Nat) -> +List<M.Line>:
+  match n:
+    case 0n:
+      Nil{}
+    case 1n+rest:
+      M.Line{M.add_months(first, k), a, b, e} <> level_lines(rest, 1n+k, first, a, b, e)
+
+# The formula's rows build exactly those lines ...
+law the_formulas_rows_build_level_lines:
+  for +n: Nat
+  for +alone: Bool
+  for +first: M.Date
+  for +a: Nat
+  for +b: Nat
+  for +e: Nat
+  {M.merged(False{}, True{}, alone, M.formula_rows(n, 0n, first, a, b, e), Nil{}, 0n, 0n) == level_lines(n, 0n, first, a, b, e) : +List<M.Line>}
+
+# ... and over them the line-by-line D is the formula's D, at the adjusted rate ...
+law level_lines_give_the_formulas_shortfall:
+  for +steps: Nat
+  for +kp: Nat
+  for +d: Nat
+  for +bb: Nat
+  for +bits: Nat
+  for +tbl: +List<Nat>
+  for +redr: M.Date
+  for +nil: Bool
+  for +n: Nat
+  for +first: M.Date
+  for +a: Nat
+  for +b: Nat
+  for +e: Nat
+  {M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), tbl, redr, nil, M.against_adjusted(level_lines(n, 0n, first, a, b, e)), M.nothing())) == M.shortfall(M.Cfg{steps, kp, d, bb, bits}, n, Nat.sub(a, b), M.over_payments(n, tbl, first, redr)) : Nat}
+
+# ... and its cap 2 is the formula's, at the 5th percentile.
+law level_lines_give_the_formulas_second_cap:
+  for +steps: Nat
+  for +kp: Nat
+  for +d: Nat
+  for +bb: Nat
+  for +bits: Nat
+  for +tbl: +List<Nat>
+  for +redr: M.Date
+  for +nil: Bool
+  for +n: Nat
+  for +first: M.Date
+  for +a: Nat
+  for +b: Nat
+  for +e: Nat
+  {M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), tbl, redr, nil, M.against_low(level_lines(n, 0n, first, a, b, e)), M.nothing())) == M.shortfall(M.Cfg{steps, kp, d, bb, bits}, n, Nat.sub(a, e), M.over_payments(n, tbl, first, redr)) : Nat}
+
+def ans_of(out: M.Out) -> M.Ans:
+  match out:
+    case M.Out{ans, option, bad, work, comm_interest, limit, actual_unused, settlement_unused}:
+      ans
+
+# So with no schedule and no settlement, the line-by-line answer is the whole of the
+# formula's answer, whatever the facts, readings and settings.
+law with_no_schedule_the_answer_line_by_line_is_the_formulas:
+  for +cf: M.Cfg
+  for +facts: M.Facts
+  for +rd: M.Readings
+  for +st: M.Setting
+  for +show: Bool
+  {ans_of(M.scheduled_cf(cf, facts, rd, Nil{}, Nil{}, st, show)) == M.assess_cf(cf, facts, rd) : M.Ans}
