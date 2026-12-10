@@ -638,6 +638,19 @@ def _random_claim(rng: random.Random, payments_at_least: int = 1) -> dict[str, o
             "amount_pence": max(0, min(amount, value_here)),
             "when": when,
         }
+        # Paid short, the rule answers only money coming back before the victim was paid
+        # that leaves them with no more than they lost. Elsewhere nothing is said here of
+        # what was paid: test_money_recovered_while_the_victim_is_paid_short covers it.
+        paid = claim.get("paid_to_victim_pence")
+        if (
+            paid is not None
+            and int(paid) < needed_here
+            and (
+                when != "before_the_victim_was_paid"
+                or int(paid) + max(0, min(amount, value_here)) > value_here
+            )
+        ):
+            del claim["paid_to_victim_pence"]
     return claim
 
 
@@ -842,6 +855,63 @@ def test_a_claim_on_a_firm_never_agrees_while_the_victim_is_paid_short() -> None
             assert set(line) == {"receiving_firm", "agrees", "status", "reason"}
 
 
+def test_money_recovered_while_the_victim_is_paid_short() -> None:
+    """2,000 claims on which the victim was paid less than required and money came back.
+    Entered as recovered after the victim was paid, none is answered. Entered as before,
+    all of it goes to the victim where it and what was paid are no more than the
+    reimbursable payments, and nothing is answered past that. The amounts include nought,
+    what would make the victim exactly whole, a penny more and the whole claim."""
+    rng = random.Random(6_2)
+    claims: list[dict[str, object]] = []
+    while len(claims) < 2_000:
+        one = _short_paid_claim(rng)
+        if one is None:
+            continue
+        claim = one[0]
+        value = int(_by_hand(claim)["reimbursable_pence"])
+        left = value - int(claim["paid_to_victim_pence"])
+        claim["recovered_funds"] = {
+            "amount_pence": rng.choice(
+                (0, left, min(left + 1, value), value, rng.randrange(0, value + 1))
+            ),
+            "when": rng.choice(
+                (
+                    "before_the_victim_was_paid",
+                    "after_the_victim_and_the_contribution_were_paid",
+                )
+            ),
+        }
+        claims.append(claim)
+    entries = json.loads(_node([str(MODEL_DIR / "run_model.mjs")], json.dumps(claims)))
+    seen: set[str] = set()
+    for claim, entry in zip(claims, entries, strict=True):
+        given = claim["recovered_funds"]
+        assert isinstance(given, dict)
+        amount = int(given["amount_pence"])
+        paid = int(claim["paid_to_victim_pence"])
+        if given["when"] != "before_the_victim_was_paid":
+            assert entry["refused"].startswith(
+                "money recovered after the victim was paid is not worked out while "
+                "paid_to_victim_pence is less than the rules require"
+            ), claim
+            seen.add("after")
+        elif paid + amount > int(_by_hand(claim)["reimbursable_pence"]):
+            assert entry["refused"].startswith(
+                "recovered_funds.amount_pence and paid_to_victim_pence together are "
+                "more than the reimbursable payments"
+            ), claim
+            seen.add("past the loss")
+        else:
+            assert entry == {"answer": _by_hand(claim)}, claim
+            assert entry["answer"]["recovered_funds"] == {
+                "to_victim_pence": amount,
+                "to_sending_firm_pence": 0,
+                "to_receiving_firm_pence": 0,
+            }, claim
+            seen.add("to the victim")
+    assert seen == {"after", "past the loss", "to the victim"}
+
+
 def test_money_recovered_after_payment_matches_exact_arithmetic() -> None:
     """Money recovered after the victim and the contribution were paid.
 
@@ -858,7 +928,11 @@ def test_money_recovered_after_payment_matches_exact_arithmetic() -> None:
     claims: list[dict[str, object]] = []
     while len(claims) < 2_000:
         claim = _random_claim(rng)
-        for key in ("recovered_funds", "claimed_from_receiving_firms_pence"):
+        for key in (
+            "recovered_funds",
+            "claimed_from_receiving_firms_pence",
+            "paid_to_victim_pence",
+        ):
             claim.pop(key, None)
         payments = claim["payments"]
         assert isinstance(payments, list)
@@ -867,6 +941,8 @@ def test_money_recovered_after_payment_matches_exact_arithmetic() -> None:
         worked = _by_hand(claim)
         value = int(worked["reimbursable_pence"])
         required = int(worked["required_reimbursement_pence"])
+        if rng.random() < 0.5:
+            claim["paid_to_victim_pence"] = required + rng.choice((0, 0, 1, 10_000))
         roll = rng.random()
         if roll < 0.25:
             amount = required
@@ -904,7 +980,11 @@ def test_money_recovered_after_payment_matches_exact_arithmetic() -> None:
     short: list[dict[str, object]] = []
     while len(short) < 300:
         claim = _random_claim(rng)
-        for key in ("recovered_funds", "claimed_from_receiving_firms_pence"):
+        for key in (
+            "recovered_funds",
+            "claimed_from_receiving_firms_pence",
+            "paid_to_victim_pence",
+        ):
             claim.pop(key, None)
         payments = claim["payments"]
         assert isinstance(payments, list)

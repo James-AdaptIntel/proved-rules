@@ -155,6 +155,19 @@ def sending_firm_bears(reported: F.Date, +payments: +List<F.Payment>, maximum: N
 def claim_agrees(paid: F.Figure, required: Nat, claimed: Nat, owes: Nat) -> Bool:
   F.claim_agrees(paid, required, claimed, owes)
 
+# Money recovered where the victim was paid short, rules 6.2 and 6.3
+# ------------------------------------------------------------------
+
+# Rule 6.3 shares money recovered between the firms "If the Sending PSP has paid the
+# Reimbursable Amount to the Victim". A firm that paid less has not (README, reading 8).
+def rule_6_3_applies(paid: F.Figure, required: Nat) -> Bool:
+  F.rule_6_3_applies(paid, required)
+
+# Rule 6.2 sends all of it to the victim. Where part has already been paid, that is
+# answered only while the two together are no more than the reimbursable payments.
+def within_the_loss(paid: F.Figure, required: Nat, recovered: Nat, value: Nat) -> Bool:
+  F.within_the_loss(paid, required, recovered, value)
+
 # Linked claims, rules 4.4 and 4.15
 # ---------------------------------
 

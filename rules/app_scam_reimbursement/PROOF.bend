@@ -2467,6 +2467,68 @@ def Laws.on_a_linked_claim_too_with_what_comes_back_the_victim_never_has_more_th
     a_linked_claim_pays_no_more_than_the_reimbursable_payments(reported, payments, maximum, paid_before, excess_before),
     h)
 
+# Money recovered where the victim was paid short
+# -----------------------------------------------
+
+def Laws.rule_6_3_does_not_apply_while_the_victim_is_paid_short(paid, required, h):
+  %Equal.sym(Bool, Nat.is_lt(paid, required), True{}, h) : {Bool.not(_) == False{} : Bool}
+  {==}
+
+def Laws.with_the_victim_paid_in_full_rule_6_3_applies(paid, required, h):
+  %Equal.sym(Bool, Nat.is_lt(paid, required), False{}, h) : {Bool.not(_) == True{} : Bool}
+  {==}
+
+def Laws.with_nothing_said_of_what_was_paid_rule_6_3_applies(required):
+  %Equal.sym(Bool, Nat.is_lt(required, required), False{}, N.Nat.lt_irrefl(required)) : {Bool.not(_) == True{} : Bool}
+  {==}
+
+# While the victim is short, the question is whether the two together are within the loss.
+law within_the_loss_while_short:
+  for +paid: Nat
+  for +required: Nat
+  for +recovered: Nat
+  for +value: Nat
+  for h: {Nat.is_lt(paid, required) == True{} : Bool}
+  {M.within_the_loss(M.Given{paid}, required, recovered, value) == Nat.is_le(Nat.add(paid, recovered), value) : Bool}
+
+def within_the_loss_while_short(paid, required, recovered, value, h):
+  %Equal.sym(Bool, Nat.is_lt(paid, required), True{}, h) :
+    {Bool.or(Bool.not(_), Nat.is_le(Nat.add(paid, recovered), value)) == Nat.is_le(Nat.add(paid, recovered), value) : Bool}
+  {==}
+
+def Laws.money_back_to_a_victim_paid_in_part_never_passes_what_they_lost(paid, required, recovered, value, h1, h2):
+  Equal.trans(Bool, Nat.is_le(Nat.add(paid, recovered), value), M.within_the_loss(M.Given{paid}, required, recovered, value), True{},
+    Equal.sym(Bool, M.within_the_loss(M.Given{paid}, required, recovered, value), Nat.is_le(Nat.add(paid, recovered), value),
+      within_the_loss_while_short(paid, required, recovered, value, h1)),
+    h2)
+
+def Laws.past_what_a_victim_paid_in_part_lost_nothing_is_answered(paid, required, recovered, value, h1, h2):
+  Equal.trans(Bool, M.within_the_loss(M.Given{paid}, required, recovered, value), Nat.is_le(Nat.add(paid, recovered), value), False{},
+    within_the_loss_while_short(paid, required, recovered, value, h1),
+    N.Nat.lt_gives_not_le(value, Nat.add(paid, recovered), h2))
+
+def Laws.up_to_what_a_victim_paid_in_part_lost_money_back_is_answered(paid, required, recovered, value, h1, h2):
+  Equal.trans(Bool, M.within_the_loss(M.Given{paid}, required, recovered, value), Nat.is_le(Nat.add(paid, recovered), value), True{},
+    within_the_loss_while_short(paid, required, recovered, value, h1),
+    h2)
+
+def Laws.with_nothing_paid_all_that_may_be_recovered_goes_back_to_the_victim(required, recovered, value, h):
+  match required:
+    case 0n:
+      {==}
+    case 1n+r:
+      h
+
+def Laws.with_the_victim_paid_in_full_the_loss_is_not_asked_about(paid, required, recovered, value, h):
+  %Equal.sym(Bool, Nat.is_lt(paid, required), False{}, h) :
+    {Bool.or(Bool.not(_), Nat.is_le(Nat.add(paid, recovered), value)) == True{} : Bool}
+  {==}
+
+def Laws.with_nothing_said_of_what_was_paid_the_loss_is_not_asked_about(required, recovered, value):
+  %Equal.sym(Bool, Nat.is_lt(required, required), False{}, N.Nat.lt_irrefl(required)) :
+    {Bool.or(Bool.not(_), Nat.is_le(Nat.add(required, recovered), value)) == True{} : Bool}
+  {==}
+
 # The worked cases
 # ----------------
 
@@ -2600,4 +2662,13 @@ def Laws.having_paid_900_of_1000_a_claim_of_500_does_not_agree():
   {==}
 
 def Laws.and_the_cap_on_that_claim_is_450():
+  {==}
+
+def Laws.having_paid_900_of_1000_rule_6_3_does_not_apply():
+  {==}
+
+def Laws.having_paid_900_of_1000_a_further_100_recovered_is_answered():
+  {==}
+
+def Laws.having_paid_900_of_1000_all_1000_recovered_is_not_answered():
   {==}

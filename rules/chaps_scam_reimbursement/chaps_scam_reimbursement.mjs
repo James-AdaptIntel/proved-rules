@@ -707,6 +707,17 @@ function $___app_scam_reimbursement_MODEL_cap_settled(_paid_0, _required_0, _sen
   return $___app_scam_reimbursement_MODEL_settled_from((_x_0 < _value_0 ? _x_0 : _value_0), _sent_0, _value_0, _owes_0);
 }
 
+function $___app_scam_reimbursement_MODEL_rule_6_3_applies(_paid_0, _required_0) {
+  return $Bool_not($$___app_scam_reimbursement_MODEL_paid_short(_paid_0, _required_0));
+}
+
+function $___app_scam_reimbursement_MODEL_within_the_loss(_paid_0, _required_0, _recovered_0, _value_0) {
+  const _x_0 = $$___app_scam_reimbursement_MODEL_used(_paid_0, _required_0);
+  const _x_1 = $$Bool_not($$___app_scam_reimbursement_MODEL_paid_short(_paid_0, _required_0));
+  const _x_2 = $$Nat_is_le(nat_chk(_x_0 + _recovered_0), _value_0);
+  return (_x_1 || _x_2);
+}
+
 function $___app_scam_reimbursement_MODEL_maximum_left(_maximum_0, _paid_before_0, _excess_before_0) {
   const _x_0 = nat_chk(_paid_before_0 + _excess_before_0);
   return (_maximum_0 < _x_0 ? 0 : _maximum_0 - _x_0);
@@ -920,6 +931,14 @@ function $sending_firm_bears(_reported_0, _payments_0, _maximum_0, _maximum_exce
 
 function $claim_agrees(_paid_0, _required_0, _claimed_0, _owes_0) {
   return $___app_scam_reimbursement_MODEL_claim_agrees(_paid_0, _required_0, _claimed_0, _owes_0);
+}
+
+function $rule_6_3_applies(_paid_0, _required_0) {
+  return $___app_scam_reimbursement_MODEL_rule_6_3_applies(_paid_0, _required_0);
+}
+
+function $within_the_loss(_paid_0, _required_0, _recovered_0, _value_0) {
+  return $___app_scam_reimbursement_MODEL_within_the_loss(_paid_0, _required_0, _recovered_0, _value_0);
 }
 
 function $linked_to_victim(_reported_0, _payments_0, _maximum_0, _paid_before_0, _excess_before_0) {
@@ -1166,6 +1185,8 @@ const $$linked_to_victim = $linked_to_victim;export default {
   "../app_scam_reimbursement/MODEL:cap_on": run_lib((a0,a1) => run_loop($___app_scam_reimbursement_MODEL_cap_on(nat_in(a0),nat_in(a1))), 2),
   "../app_scam_reimbursement/MODEL:settled_from": run_lib((a0,a1,a2,a3) => run_loop($___app_scam_reimbursement_MODEL_settled_from(nat_in(a0),nat_in(a1),nat_in(a2),nat_in(a3))), 4),
   "../app_scam_reimbursement/MODEL:cap_settled": run_lib((a0,a1,a2,a3,a4) => run_loop($___app_scam_reimbursement_MODEL_cap_settled(a0,nat_in(a1),nat_in(a2),nat_in(a3),nat_in(a4))), 5),
+  "../app_scam_reimbursement/MODEL:rule_6_3_applies": run_lib((a0,a1) => run_loop($___app_scam_reimbursement_MODEL_rule_6_3_applies(a0,nat_in(a1))), 2),
+  "../app_scam_reimbursement/MODEL:within_the_loss": run_lib((a0,a1,a2,a3) => run_loop($___app_scam_reimbursement_MODEL_within_the_loss(a0,nat_in(a1),nat_in(a2),nat_in(a3))), 4),
   "../app_scam_reimbursement/MODEL:maximum_left": run_lib((a0,a1,a2) => run_loop($___app_scam_reimbursement_MODEL_maximum_left(nat_in(a0),nat_in(a1),nat_in(a2))), 3),
   "../app_scam_reimbursement/MODEL:linked_to_victim": run_lib((a0,a1,a2,a3,a4) => run_loop($___app_scam_reimbursement_MODEL_linked_to_victim(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
   "../app_scam_reimbursement/MODEL:linked_over_maximum": run_lib((a0,a1,a2,a3,a4) => run_loop($___app_scam_reimbursement_MODEL_linked_over_maximum(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
@@ -1208,6 +1229,8 @@ const $$linked_to_victim = $linked_to_victim;export default {
   "firms_owe_in_all": run_lib((a0,a1,a2,a3) => run_loop($firms_owe_in_all(a0,a1,nat_in(a2),nat_in(a3))), 4),
   "sending_firm_bears": run_lib((a0,a1,a2,a3,a4) => run_loop($sending_firm_bears(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
   "claim_agrees": run_lib((a0,a1,a2,a3) => run_loop($claim_agrees(a0,nat_in(a1),nat_in(a2),nat_in(a3))), 4),
+  "rule_6_3_applies": run_lib((a0,a1) => run_loop($rule_6_3_applies(a0,nat_in(a1))), 2),
+  "within_the_loss": run_lib((a0,a1,a2,a3) => run_loop($within_the_loss(a0,nat_in(a1),nat_in(a2),nat_in(a3))), 4),
   "linked_to_victim": run_lib((a0,a1,a2,a3,a4) => run_loop($linked_to_victim(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
   "linked_over_maximum": run_lib((a0,a1,a2,a3,a4) => run_loop($linked_over_maximum(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
   "linked_firms_owe": run_lib((a0,a1,a2,a3,a4) => run_loop($linked_firms_owe(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),

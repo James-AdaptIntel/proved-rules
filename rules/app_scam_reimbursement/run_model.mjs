@@ -314,6 +314,18 @@ function worked(model, recovery, short, input) {
     if (when !== BEFORE && when !== AFTER) refuse(`recovered_funds.when must be ${BEFORE} or ${AFTER}`);
     // Money recovered from payments that are not reimbursable is outside these rules.
     if (recovered > value) refuse('recovered_funds.amount_pence is more than the reimbursable payments of the claim');
+    // Rules 6.2 and 6.3 turn on whether the victim has been paid what the rules require
+    // (README.md, reading 30; the CHAPS page, reading 8). The module says what is answered.
+    const soFar = figure(input.paid_to_victim_pence, 'paid_to_victim_pence');
+    if (when === AFTER && !model['rule_6_3_applies'](soFar, required)) {
+      refuse('money recovered after the victim was paid is not worked out while paid_to_victim_pence is less than '
+        + 'the rules require: rule 6.3 shares it only once the sending firm has paid the reimbursable amount');
+    }
+    if (when === BEFORE && !model['within_the_loss'](soFar, required, recovered, value)) {
+      refuse('recovered_funds.amount_pence and paid_to_victim_pence together are more than the reimbursable payments '
+        + 'of the claim: rule 6.2 sends what is recovered to the victim, and the rules do not say who has the part '
+        + 'beyond those payments. If paid_to_victim_pence already counts the money recovered, leave it out');
+    }
     // Rule 6.3 is written for one receiving firm. How the money is shared when a claim has
     // several is not settled by the texts this rule reads, so it is not answered.
     if (when === AFTER && firms.length !== 1) {

@@ -277,6 +277,16 @@
       "outcome": "changed",
       "done": "A worked example of one was added. A victim paid nothing, and a firm sent nothing reimbursable, get the same entry as any other short payment under this rule, so no separate cases were added for them.",
       "record": "reviews/README.md"
+    },
+    {
+      "id": 29,
+      "date": "2026-12-10",
+      "from": "The authors, checking money recovered after answering challenge 24",
+      "using": "No outside reviewer",
+      "challenge": "A £1,000 claim with the excess barred, £900 paid to the victim and all £1,000 recovered afterwards was answered as for payment in full: nothing to the victim and £500 to each firm, though the victim was £100 short and rule 6.3 applies only where the sending firm has paid the Reimbursable Amount",
+      "outcome": "changed",
+      "done": "Confirmed by running it. Where paid_to_victim_pence is less than required, money entered as recovered after the victim was paid is now refused, and money entered as recovered before (rule 6.2) goes to the victim only while it and what was paid are no more than the reimbursable payments. Past that it is refused too: the same case entered that way gave a victim who had £900 a further £1,000. Reading 8 says why and gives the other readings' figures. 9 claims, 2 worked examples and 2 planted mistakes were added.",
+      "record": "reviews/README.md"
     }
   ]
 }

@@ -314,7 +314,7 @@ const RULES = {
       "Payments by CHAPS, and claims that mix CHAPS and Faster Payments (the Bank of England's CHAPS reimbursement rules).",
       "The deadlines: the five business days to pay, stopping the clock and the 35 business day limit (rules 3.3 and 4.5 to 4.9), and the receiving firm's five business days (rule 5.7).",
       "Deciding whether claims are linked (rule 4.4): whether later payments are part of the same scam as an earlier claim. You say a claim is linked by giving the earlier claims' figures.",
-      "Money recovered (section 6 of the rules) in the cases the text does not settle: a claim with more than one receiving firm, once the victim has been paid; money recovered after the victim was paid but before the receiving firm paid its contribution; what the sending firm must still pay a victim who had money back before being reimbursed; money recovered from payments that are not reimbursable; and, on a claim linked to earlier claims, money recovered from an earlier claim's payments or shared across the linked claims (recovered_funds is money recovered from this claim's own payments, and is worked out against what this claim requires and what its receiving firms owe). A footnote to rule 6.3 points to Pay.UK's APP Fraud Reimbursement Best Practice Guide for partial repatriation; we have not read that guide. Nor does this rule cover the timing in rules 6.4 and 6.5.",
+      "Money recovered (section 6 of the rules) in the cases the text does not settle: a claim with more than one receiving firm, once the victim has been paid; money recovered after the victim was paid but before the receiving firm paid its contribution; where the victim was paid less than required, anything shared with the firms and any money that would take the victim past the reimbursable payments of the claim; what the sending firm must still pay a victim who had money back before being reimbursed; money recovered from payments that are not reimbursable; and, on a claim linked to earlier claims, money recovered from an earlier claim's payments or shared across the linked claims (recovered_funds is money recovered from this claim's own payments, and is worked out against what this claim requires and what its receiving firms owe). A footnote to rule 6.3 points to Pay.UK's APP Fraud Reimbursement Best Practice Guide for partial repatriation; we have not read that guide. Nor does this rule cover the timing in rules 6.4 and 6.5.",
       "Voluntary reimbursement: anything a firm chooses to pay beyond what the rules require. The answer can show how much more than the rules require a firm paid; nothing else about it is worked out.",
       "A sending firm that paid the victim less than the rules require, where several receiving firms share the reimbursable payments and the figure would depend on how the shortfall is shared among them: SR1 paragraph 5.12 does not say, and it is not worked out. The contributions in receiving_firms are those on payment in full; the cap that applies to a short payment is given beside a claimed sum.",
       "Cases with a 'victim beneficiary' (a second victim whose account the money passed through), where the footnotes to rules 4.11.1 and 5.5 say the Proceeds of Crime Act 2002 or the money laundering regulations may restrict what the victim is paid and what the receiving firm contributes.",
@@ -450,7 +450,7 @@ const RULES = {
           "type": "integer",
           "minimum": 0,
           "maximum": 281474976710655,
-          "description": "Optional. What the sending firm actually paid the victim on this claim, in whole pence, to be set beside what the rules require. Where it is less, no claim on a receiving firm is shown as agreeing."
+          "description": "Optional. What the sending firm actually paid the victim on this claim, in whole pence, to be set beside what the rules require. Where it is less, no claim on a receiving firm is shown as agreeing. It also decides what is answered about recovered_funds."
         },
         "claimed_from_receiving_firms_pence": {
           "type": "array",
@@ -506,7 +506,7 @@ const RULES = {
             "amount_pence",
             "when"
           ],
-          "description": "Optional. Money recovered from the reimbursable payments of this claim (repatriation, section 6 of the rules), and when. After the victim was paid, it is worked out only for a claim whose payments name one receiving firm (a firm that was sent only payments that are not reimbursable counts as one).",
+          "description": "Optional. Money recovered from the reimbursable payments of this claim (repatriation, section 6 of the rules), and when. After the victim was paid, it is worked out only for a claim whose payments name one receiving firm (a firm that was sent only payments that are not reimbursable counts as one). Where paid_to_victim_pence is less than the rules require, money recovered after the victim was paid is refused (rule 6.3 shares it only once the reimbursable amount has been paid), and money recovered before is answered only while it and what was paid are no more than the reimbursable payments of the claim.",
           "properties": {
             "amount_pence": {
               "type": "integer",
@@ -922,7 +922,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "f16dbbe5d13327ae60e8d27aad9179c8f872dff5639a3fb68579b5e47dab44c8"
+    "module_sha256": "706cd663e8dae0ef043e9726ef2fb36b15d453b7d95c02c82f0a5fb457a77bf0"
   },
   app_scam_scope: {
     "name": "app_scam_scope",
@@ -1833,7 +1833,7 @@ const RULES = {
       "Hybrid claims: a claim that mixes CHAPS and Faster Payments payments. The CHAPS rules set the maximum and the excess for such a claim by what was done under the Faster Payments rules, which say nothing about hybrid claims, and the regulator made no provision for them (PS24/5, paragraph 3.77). This rule answers only claims made wholly of CHAPS payments; for the Faster Payments part alone, see app_scam_reimbursement.",
       "The deadlines: the five business days to pay, stopping the clock and the 35 business day limit (rules 3.3 and 4.5 to 4.9), and the receiving firm's five business days (rule 5.7). The rule app_scam_deadlines counts the same periods under the Faster Payments rules.",
       "Deciding whether claims are linked (rule 4.4): whether later payments are part of the same scam as an earlier claim. You say a claim is linked by giving the earlier claims' figures. A linked claim whose earlier claims held Faster Payments payments is a hybrid claim and is not covered.",
-      "Money recovered (section 6 of the rules) in the cases the text does not settle: less than the required reimbursement recovered after the victim was paid (rule 6.3 says what happens once all of it has been recovered, and a footnote points to Pay.UK's Best Practice Guidance for the rest; we have not read that guidance); a claim with more than one receiving firm, once the victim has been paid; money recovered after the victim was paid but before the receiving firm paid its contribution; what the sending firm must still pay a victim who had money back before being reimbursed; money recovered from payments that are not reimbursable; and, on a claim linked to earlier claims, money recovered from an earlier claim's payments or shared across the linked claims (recovered_funds is money recovered from this claim's own payments, and is worked out against what this claim requires and what its receiving firms owe). Nor does this rule cover the timing in rules 6.4 and 6.5.",
+      "Money recovered (section 6 of the rules) in the cases the text does not settle: less than the required reimbursement recovered after the victim was paid (rule 6.3 says what happens once all of it has been recovered, and a footnote points to Pay.UK's Best Practice Guidance for the rest; we have not read that guidance); a claim with more than one receiving firm, once the victim has been paid; money recovered after the victim was paid but before the receiving firm paid its contribution; where the victim was paid less than required, anything shared with the firms and any money that would take the victim past the reimbursable payments of the claim; what the sending firm must still pay a victim who had money back before being reimbursed; money recovered from payments that are not reimbursable; and, on a claim linked to earlier claims, money recovered from an earlier claim's payments or shared across the linked claims (recovered_funds is money recovered from this claim's own payments, and is worked out against what this claim requires and what its receiving firms owe). Nor does this rule cover the timing in rules 6.4 and 6.5.",
       "Voluntary reimbursement: anything a firm chooses to pay beyond what the rules require. The answer can show how much more than the rules require a firm paid; nothing else about it is worked out.",
       "A sending firm that paid the victim less than the rules require: what may then be claimed from a receiving firm. The answer shows the shortfall and that no contribution is yet payable; the contributions in receiving_firms are those on payment in full.",
       "Whether the rules apply at all: that the payer, the accounts and the payment are ones the rules cover (rule 3.10 and the definitions), and that both firms are ones the regulator's direction binds. And anything decided by the Financial Ombudsman Service or a court.",
@@ -1969,7 +1969,7 @@ const RULES = {
           "type": "integer",
           "minimum": 0,
           "maximum": 281474976710655,
-          "description": "Optional. What the sending firm actually paid the victim on this claim, in whole pence, to be set beside what the rules require. Where it is less, no claim on a receiving firm is shown as agreeing."
+          "description": "Optional. What the sending firm actually paid the victim on this claim, in whole pence, to be set beside what the rules require. Where it is less, no claim on a receiving firm is shown as agreeing. It also decides what is answered about recovered_funds."
         },
         "claimed_from_receiving_firms_pence": {
           "type": "array",
@@ -2025,7 +2025,7 @@ const RULES = {
             "amount_pence",
             "when"
           ],
-          "description": "Optional. Money recovered from the reimbursable payments of this claim (repatriation, section 6 of the rules), and when. After the victim was paid, it is worked out only for a claim whose payments name one receiving firm (a firm that was sent only payments that are not reimbursable counts as one), and only when at least the required reimbursement has been recovered.",
+          "description": "Optional. Money recovered from the reimbursable payments of this claim (repatriation, section 6 of the rules), and when. After the victim was paid, it is worked out only for a claim whose payments name one receiving firm (a firm that was sent only payments that are not reimbursable counts as one), and only when at least the required reimbursement has been recovered. Where paid_to_victim_pence is less than the rules require, money recovered after the victim was paid is refused (rule 6.3 shares it only once the reimbursable amount has been paid), and money recovered before is answered only while it and what was paid are no more than the reimbursable payments of the claim.",
           "properties": {
             "amount_pence": {
               "type": "integer",
@@ -2434,7 +2434,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "1e2e9e975a05fc0a456408f10bb4d28e6c4390db65df2cab7ea44ff1847a9227"
+    "module_sha256": "719b4f2e0a31c9a0858a77490a58e006576094ac7eaea15e9ac3838b357b0c97"
   },
   motor_finance_redress: {
     "name": "motor_finance_redress",

@@ -658,8 +658,8 @@
       "from": "The authors' outside review against the sources",
       "using": "Gemini 4 Neon",
       "challenge": "Money recovered 'after the victim and the contribution were paid' is shared as though payment had been in full, although paid_to_victim_pence shows it was short",
-      "outcome": "open",
-      "done": "Confirmed by running it. The behaviour is older than the comparison of claims on a short payment and is being changed separately.",
+      "outcome": "changed",
+      "done": "Confirmed by running it. Where paid_to_victim_pence is less than required, money entered as recovered after the victim was paid is now refused, and money entered as recovered before (rule 6.2) goes to the victim only while it and what was paid are no more than the reimbursable payments. Past that it is refused too: the same case entered that way gave a victim who had £900 a further £1,000. Reading 30 says why and gives the other readings' figures. 12 claims, 4 worked examples and 5 planted mistakes were added.",
       "record": "reviews/README.md"
     },
     {

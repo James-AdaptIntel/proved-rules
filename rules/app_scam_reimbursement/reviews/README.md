@@ -457,7 +457,7 @@ twice. Neither reading found an answer or a figure wrong.
 1. A claim of nothing on a firm that owes nothing is marked as not agreeing while the
    victim is short. Kept: no entry agrees then, and `rule.json` says so (challenge 65).
 2. Money recovered after payment is shared as though payment had been in full. Right,
-   and older than this change; it is being changed separately (challenge 66, open).
+   and older than this change; changed afterwards, as the next section says (challenge 66).
 3. Rule 5.1 also needs the claim data of clause 5.3. Right: the wording and
    `not_covered` say so now (challenge 67).
 4. The test did not show that a `not_settled` entry has two sharings that differ. Right:
@@ -469,3 +469,32 @@ twice. Neither reading found an answer or a figure wrong.
 
 The rule now has 193 claims (144 that hold in every case and 49 about a single case), 92
 worked examples and 84 planted mistakes.
+
+## Money recovered where the victim was paid short
+
+Found on 10 December 2026, after the comparison of claims had been put right: with
+`paid_to_victim_pence` at £900 of a required £1,000, all £1,000 recovered afterwards was
+still shared as for payment in full, nothing to the victim and £500 to each firm
+([challenge 66](../challenges.json)).
+
+**The check against the sources.** Rule 6.2 applies while the sending firm has not paid the
+Reimbursable Amount to the victim and rule 6.3 once it has; rule 5.1 makes the
+contribution payable only then. So a victim paid £900 of £1,000 has not been paid, and
+nothing in rule 6.3 shares money with the firms. Rule 6.2 sends the money to the victim,
+and says nothing of a part already paid. Every passage quoted is in the sources, word for
+word, by the library's quotation check.
+
+**What was done.**
+
+1. Money entered as recovered after the victim was paid is refused while the figure given
+   for what was paid is less than required.
+2. Money entered as recovered before goes to the victim while it and what was paid are no
+   more than the reimbursable payments, and is refused past that (reading 30).
+3. Twelve claims were added (nine that hold in every case and three about the case put),
+   with four worked examples and five planted mistakes.
+4. A planted mistake cannot show that dropping a refusal is caught by a worked example,
+   since the examples are all claims that are answered. That is held by the claims and by
+   the tests, which send claims the rule must refuse.
+
+The rule now has 205 claims (153 that hold in every case and 52 about a single case), 96
+worked examples and 89 planted mistakes.

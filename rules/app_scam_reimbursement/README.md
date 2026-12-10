@@ -80,7 +80,8 @@ texts word for word. The sources themselves are not copied here; read them at th
    it takes no new excess, and it has only what is left of the one maximum.
 7. **Did money come back?** (rules 6.2 and 6.3) Before the victim is paid, it all goes to
    the victim. After the victim and the contribution are paid, it goes first to the two
-   firms, each up to what it paid, and any remainder to the victim.
+   firms, each up to what it paid, and any remainder to the victim. A victim paid less
+   than required has not been paid, so nothing is then shared with the firms.
 
 ## What to enter
 
@@ -151,12 +152,17 @@ refused in plain words, for the reason given under what is left out. A firm that
 only payments that are not reimbursable counts as one. Without `recovered_funds`, the answer
 takes it that nothing was recovered.
 
+Where `paid_to_victim_pence` is less than what is required, enter the money as recovered
+`before_the_victim_was_paid`: the victim has not been paid in rule 6.3's sense. It is
+answered while it and what was paid are no more than the reimbursable payments, and
+`after_the_victim_and_the_contribution_were_paid` is refused (reading 30).
+
 ## What is proved
 
 **Proved** means checked by machine for **every** claim the statement allows: any number
 of payments, any dates, amounts, firms and findings, any maximum and any excess. It is not
-tested on samples. There are 193 claims in [`LAWS.bend`](LAWS.bend): 144 that hold for
-every case, set out below, and 49 about a single case each (48 about one particular claim,
+tested on samples. There are 205 claims in [`LAWS.bend`](LAWS.bend): 153 that hold for
+every case, set out below, and 52 about a single case each (51 about one particular claim,
 which say so, and one about a linked claim with no excess entered). A proof shows that the
 program does what the statement says. It does not show that the reading of the rules is
 right.
@@ -271,6 +277,9 @@ model; the rows on the pound and on the two figures are what pin them down.
 | Until all that the sending firm had to pay the victim has been recovered, the sending firm gets the rest and nothing goes to the victim. | see the readings |
 | Once that much has been recovered, the sending firm has back what it bore, the receiving firm its contribution, and the remainder goes to the victim. | rule 6.3: "any remainder to the Victim" |
 | On any claim, linked to earlier claims or not, with what comes back the victim never has more than the reimbursable payments, so long as no more than those was recovered. | PS23/3 paragraph 5.43: "There should not be any cases where victims receive more than 100% of their original claim." |
+| While the victim has been paid less than the rules require, rule 6.3 does not apply. Paid that or more, or with nothing said of what was paid, it does. | rule 6.3: "If the Sending PSP has paid the Reimbursable Amount to the Victim"; reading 30 |
+| With a victim paid in part, money going back to them is answered exactly while it and what was paid are no more than the reimbursable payments. With nothing paid, any sum that can be entered is answered. | rule 6.2: "If the Sending PSP has not paid the Reimbursable Amount to the Victim"; reading 30 |
+| Paid in full or more, or with nothing said, what was paid changes nothing about money entered as recovered before payment. | reading 30 |
 
 ### Particular claims
 
@@ -302,6 +311,7 @@ is exact for these claims), and real dates:
 | The same, £500 recovered; £350 recovered | £250 to each firm; £200 to the sending firm and £150 to the receiving firm |
 | £1,000 with no excess taken, £950 recovered; all recovered | £500 and £450; £550 and £450; nothing to the victim |
 | £1,000 recovered before the victim is paid | all of it to the victim |
+| £1,000 with the excess barred and £900 paid, money then recovered | rule 6.3 does not apply; £100 recovered is answered, and goes to the victim as any money recovered before payment does; all £1,000 is not answered |
 
 ## What writing it down brought out
 
@@ -608,6 +618,31 @@ the £100 maximum excess:
    not say so, and a part payment could as well be put against the payments in the order
    they were made. [Challenge 62](challenges.json) stays open for this.
 
+30. **While the victim is short, nothing recovered is shared between the firms.** Rule 6.2
+   applies "If the Sending PSP has not paid the Reimbursable Amount to the Victim", and
+   rule 6.3 "If the Sending PSP has paid the Reimbursable Amount to the Victim" (and the
+   receiving firm its contribution). A firm that paid £900 of a required £1,000 has not
+   paid it. So where `paid_to_victim_pence` is less than what is required, money entered as
+   recovered `after_the_victim_and_the_contribution_were_paid` is refused: the two facts
+   cannot both be so. Money entered as `before_the_victim_was_paid` falls under rule 6.2
+   and goes to the victim, so long as it and what was paid are no more than the
+   reimbursable payments of the claim. Past that it is refused too: it would give the
+   victim more than those payments (PS23/3 paragraph 5.43: "There should not be any cases where
+   victims receive more than 100% of their original claim."), and the rules do not say who
+   has the rest. If the figure for what was paid already counts money passed on from this
+   recovery, leave it out. The sum is asked only of a victim paid short, because for them
+   "before" takes in money that came back after a part payment. For a victim paid what is
+   required or more it means money that came back first: the answer is as it was, and what
+   should then have been paid is among the things left out. *Other readings:* work from what was paid, so that no party has
+   back more than it paid out (rule 6.3: "No party should receive back more funds than they
+   paid out"). With the excess barred, £900 paid and all £1,000 recovered, the victim would
+   get the £100 still owing and the firms £900 between them: £500 to the receiving firm and
+   £400 to the sending firm if the receiving firm paid the full contribution, £450 each if
+   it paid the cap of reading 28. Or take rule 6.2 word for word and send all £1,000 to a
+   victim who has already had £900. The first is set aside because rule 6.3 does not apply
+   until the victim is paid and the rule is not told what the receiving firm paid; the
+   second because the victim would end with £900 more than they lost.
+
 ## What is left out
 
 - **Deciding the facts.** Whether a payment was an APP scam at all, vulnerability, gross
@@ -642,6 +677,9 @@ the £100 maximum excess:
     out against what this claim requires and what its receiving firms owe. Money
     recovered from an earlier claim's payments, or shared across the claims, is not
     worked out.
+  - *A victim paid short.* Nothing is shared with the firms while the victim has been paid
+    less than required, and money that would take the victim past the reimbursable payments
+    is not answered (reading 30).
   - *Money recovered from payments that are not reimbursable.* PS25/5 says "Our policy
     does not affect how PSPs should account for any out-of-scope APP scam payments that
     are successfully repatriated."
@@ -757,7 +795,9 @@ an amount above the largest the rule takes, a date that is not a real day, a rep
 before a payment, no payments, more than 1,000 payments or a list with a gap in it, a yes-or-no fact that is not `true` or `false`, a fact that is not one of
 those above, a list of sums claimed that does not name each receiving firm once, more
 recovered than the reimbursable payments of the claim, money recovered after the victim
-was paid on a claim with more than one receiving firm, a figure left out for a claim reported before 7 October 2024, or a claim too large to work out
+was paid on a claim with more than one receiving firm or while `paid_to_victim_pence` is
+less than required, money that with what was already paid would give the victim more than
+the reimbursable payments, a figure left out for a claim reported before 7 October 2024, or a claim too large to work out
 to the penny. These refusals are the runner's own checks, not
 proved claims.
 
@@ -782,7 +822,7 @@ Lean, the third prints the worked examples. After changing `MODEL.bend`, run `./
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 92 cases with the working written out by hand: the
+[`examples.json`](examples.json) has 96 cases with the working written out by hand: the
 regulator's table, the boundaries, each ground for refusal, the calendar, the three
 vulnerability facts, the firm's own figures, linked claims, money recovered, the figures
 on file (left out, given in their place, and the first days they cover) and each reading
@@ -827,14 +867,14 @@ python3 mutation_check.py rules/app_scam_reimbursement
 
 Run from the top of the library. The mistakes are listed in [`mistakes.py`](mistakes.py).
 
-Puts 84 deliberate mistakes into copies of the model (twelve months for thirteen, the
+Puts 89 deliberate mistakes into copies of the model (twelve months for thirteen, the
 start put a day late, the exception lifted without a material impact, the excess taken
 before the maximum, a third for a half, a step of the sharing dropped, the earlier excess
 left out of what linked claims have used, an excess allowed on a linked claim, the
 receiving firm's half of recovered money not held to its contribution, the figures on
 file beginning a day late, the maximum read as £84,000, a pound counted as 10 pence, a
 figure given ignored for the one on file, a claim said to agree while the victim is
-paid short, and so on). All 84
+paid short, rule 6.3 applied only to a victim paid short, and so on). All 89
 are refused by the proofs **and** change at least one worked example. Refused means a
 proof as written no longer checks against the changed model, at a place the checker names.
 Each mistake also names the claim it is said to make false, and the check shows that
@@ -853,8 +893,9 @@ examples and the made-up claims below include linked claims and claims that are 
 Division in the proofs is Bend's own definition; the built module uses the machine's
 whole-number division. [`test_model.py`](test_model.py) checks the built module against
 plain arithmetic written out again in Python, with real calendar dates, on 4,000 made-up
-claims, on 2,000 more with the victim paid short, on 2,000 more with money recovered after
-the victim was paid, and on 300 chains of
+claims, on 2,000 more with the victim paid short, on 2,000 more with the victim paid short
+and money recovered, on 2,000 more with money recovered after the victim was paid, and on
+300 chains of
 linked claims worked through one after another, and checks the refusals.
 
 ## Files
@@ -875,6 +916,6 @@ linked claims worked through one after another, and checks the refusals.
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 70 challenges: 60 changed, 8 held, 2 open. To make one, see
+what came of it: 70 challenges: 61 changed, 8 held, 1 open. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.

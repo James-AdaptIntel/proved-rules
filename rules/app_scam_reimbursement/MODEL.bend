@@ -545,6 +545,20 @@ def settled_from(+paid: Nat, sent: Nat, value: Nat, +owes: Nat) -> Bool:
 def cap_settled(paid: Figure, required: Nat, sent: Nat, +value: Nat, owes: Nat) -> Bool:
   settled_from(Nat.min(used(paid, required), value), sent, value, owes)
 
+# Money recovered where the victim was paid short, rules 6.2 and 6.3
+# ------------------------------------------------------------------
+
+# Rule 6.3 shares money recovered between the firms "If the Sending PSP has paid the
+# Reimbursable Amount to the Victim". A firm that paid less has not (README, reading 30).
+def rule_6_3_applies(paid: Figure, required: Nat) -> Bool:
+  Bool.not(paid_short(paid, required))
+
+# Rule 6.2 sends all of it to the victim. Where part has already been paid, does that leave
+# the victim with no more than the reimbursable payments of the claim? Beyond that the
+# rules do not say who has the rest.
+def within_the_loss(+paid: Figure, +required: Nat, recovered: Nat, value: Nat) -> Bool:
+  Bool.or(Bool.not(paid_short(paid, required)), Nat.is_le(Nat.add(used(paid, required), recovered), value))
+
 # Linked claims, rule 4.4
 # -----------------------
 

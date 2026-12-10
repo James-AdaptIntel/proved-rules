@@ -1716,6 +1716,126 @@
      }
     ]
    }
+  },
+  {
+   "name": "Money recovered: £100 comes back to a victim paid £900 of £1,000",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rule 6.2 (\"If the Sending PSP has not paid the Reimbursable Amount to the Victim\")",
+   "working": "No excess may be taken, so £1,000 is required. £900 has been paid, so the sending firm has not paid the Reimbursable Amount and rule 6.2 applies: the £100 goes to the victim, who then has the £1,000 they lost.",
+   "payments": [
+    {
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A",
+     "vulnerable_when_made": true,
+     "vulnerability_material_impact": true,
+     "vulnerability_affected_ability": true
+    }
+   ],
+   "paid_to_victim_pence": 90000,
+   "recovered_funds": {
+    "amount_pence": 10000,
+    "when": "before_the_victim_was_paid"
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": true,
+    "excess_barred": true,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 100000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 100000,
+    "required_reimbursement_pence": 100000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 50000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 50000,
+    "sending_firm_bears_pence": 50000,
+    "paid_to_victim": {
+     "agrees": false,
+     "more_pence": 0,
+     "less_pence": 10000
+    },
+    "recovered_funds": {
+     "to_victim_pence": 10000,
+     "to_sending_firm_pence": 0,
+     "to_receiving_firm_pence": 0
+    }
+   }
+  },
+  {
+   "name": "Money recovered after the victim was paid in full, with what was paid given",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rule 6.3 (\"If the Sending PSP has paid the Reimbursable Amount to the Victim\")",
+   "working": "£1,000 is required and £1,000 was paid, so rule 6.3 applies. All £1,000 comes back: the receiving firm has its £500 and the sending firm the £500 it bore.",
+   "payments": [
+    {
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A",
+     "vulnerable_when_made": true,
+     "vulnerability_material_impact": true,
+     "vulnerability_affected_ability": true
+    }
+   ],
+   "paid_to_victim_pence": 100000,
+   "recovered_funds": {
+    "amount_pence": 100000,
+    "when": "after_the_victim_and_the_contribution_were_paid"
+   },
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": true,
+    "excess_barred": true,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 100000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 100000,
+    "required_reimbursement_pence": 100000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 50000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 50000,
+    "sending_firm_bears_pence": 50000,
+    "paid_to_victim": {
+     "agrees": true,
+     "more_pence": 0,
+     "less_pence": 0
+    },
+    "recovered_funds": {
+     "to_victim_pence": 0,
+     "to_sending_firm_pence": 50000,
+     "to_receiving_firm_pence": 50000
+    }
+   }
   }
  ]
 }

@@ -522,4 +522,35 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         'used(figure, maximum_on_file(reported, pound))',
         'a_maximum_excess_left_out_is_the_maximum_excess_given_as_on_file',
     ),
+    # Money recovered where the victim was paid short
+    (
+        "rule 6.3 applied only while the victim is paid short",
+        "def rule_6_3_applies(paid: Figure, required: Nat) -> Bool:\n  Bool.not(paid_short(paid, required))",
+        "def rule_6_3_applies(paid: Figure, required: Nat) -> Bool:\n  paid_short(paid, required)",
+        "rule_6_3_does_not_apply_while_the_victim_is_paid_short",
+    ),
+    (
+        "rule 6.3 never applied",
+        "def rule_6_3_applies(paid: Figure, required: Nat) -> Bool:\n  Bool.not(paid_short(paid, required))",
+        "def rule_6_3_applies(paid: Figure, required: Nat) -> Bool:\n  False{}",
+        "with_the_victim_paid_in_full_rule_6_3_applies",
+    ),
+    (
+        "a victim made exactly whole counted as past what they lost",
+        "Nat.is_le(Nat.add(used(paid, required), recovered), value)",
+        "Nat.is_lt(Nat.add(used(paid, required), recovered), value)",
+        "up_to_what_a_victim_paid_in_part_lost_money_back_is_answered",
+    ),
+    (
+        "what the victim has been paid counted twice against what they lost",
+        "Nat.is_le(Nat.add(used(paid, required), recovered), value)",
+        "Nat.is_le(Nat.add(Nat.add(used(paid, required), used(paid, required)), recovered), value)",
+        "up_to_what_a_victim_paid_in_part_lost_money_back_is_answered",
+    ),
+    (
+        "the loss asked about only where the victim was paid in full",
+        "Bool.or(Bool.not(paid_short(paid, required)), Nat.is_le(",
+        "Bool.or(paid_short(paid, required), Nat.is_le(",
+        "past_what_a_victim_paid_in_part_lost_nothing_is_answered",
+    ),
 ]
