@@ -244,6 +244,12 @@ const checkSchedule = (rows, settlements, settings, given, first, contract) => {
   });
   if (rows) {
     if (rows[0].dueText !== given.first_payment_date) refuse('the first payment_schedule row must fall due on first_payment_date');
+    // The rule works a contract again, and a settlement balance, with the time to the first
+    // payment as one whole month (reading 17). A contract's own payments count a longer first
+    // period by its days, so that interest would go into D as loss. Until the rule counts the
+    // first period by its days, a schedule is taken only where it is one calendar month.
+    const oneMonth = iso(model['add_months'](contract.agreed, 1));
+    if (given.first_payment_date !== oneMonth) refuse(`with a payment_schedule, first_payment_date must be ${oneMonth}, one month after agreement_date, not ${given.first_payment_date}: the rule works the contract again with the first period as one whole month, so a longer or shorter one would move D (reading 17). Leave payment_schedule out to use the formula (option 3)`);
     const n = given.term_months;
     if (!ownFigures && (rows.length < n || rows.length > n + 1)) refuse('payment_schedule must have term_months rows, or one more for a balloon a month later (any number with schedule_readings.rework "given")');
     rows.forEach((row, i) => {

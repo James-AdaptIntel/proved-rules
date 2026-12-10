@@ -112,16 +112,17 @@ console.log(`Motor finance redress: ${count(AGREEMENTS)} made-up agreements in $
 // The same agreements worked payment by payment: level instalments a month apart, and a
 // full early settlement half way through the term.
 const SCHEDULED = 2_000;
-// The made-up first payment is on the agreement date, on a day every month has.
+// The made-up dates fall on a day every month has. With a schedule the first payment is a
+// month after the agreement: the runner refuses any other first period (reading 17).
 const monthsOn = (date, months, days = 0) => {
   const [y, m, d] = date.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1 + months, d + days)).toISOString().slice(0, 10);
 };
-// The level instalment that repays the credit at the APR, the first paid at once: the
+// The level instalment that repays the credit at the APR, the first paid a month on: the
 // runner refuses a contract that does not fit its APR.
 const fitting = (credit, apr, n) => {
   const v = (1 + apr / 10_000) ** (-1 / 12);
-  return Math.round(credit * (1 - v) / (1 - v ** n));
+  return Math.round(credit * (1 - v) / (v * (1 - v ** n)));
 };
 const scheduled = {
   'with its payment schedule': ({ rows }) => ({ payment_schedule: rows }),
@@ -136,7 +137,8 @@ const scheduled = {
 };
 for (const [label, extra] of Object.entries(scheduled)) {
   const cases = Array.from({ length: SCHEDULED }, () => {
-    const agreement = madeUp();
+    const made = madeUp();
+    const agreement = { ...made, first_payment_date: monthsOn(made.agreement_date, 1) };
     const n = agreement.term_months;
     const instalment = fitting(agreement.total_amount_of_credit_pence, agreement.apr_basis_points, n);
     const rows = Array.from({ length: n }, (_, i) => ({ due_date: monthsOn(agreement.first_payment_date, i), due_pence: instalment }));

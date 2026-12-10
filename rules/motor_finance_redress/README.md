@@ -613,10 +613,13 @@ them written out.
     of a month is its days over the days from one payment date to the next (at the start, from
     the agreement to the first payment), compounded, as the first example takes 28 of 30.
 
-    The time from the agreement to the first payment always counts as one whole month,
-    whether it is 20 days or 45, in this sum and in the instalment worked again (reading 16).
-    So interest for days beyond a month is not charged, and a shorter first period is charged
-    as a whole month. Another reading counts that period by its days.
+    The time from the agreement to the first payment always counts as one whole month, in
+    this sum and in the instalment worked again (reading 16). A contract's own payments count
+    a longer first period by its days, so its extra interest would go into D as loss: on
+    £10,000 over 48 months at 9.9%, a first payment 45 days out would raise the redress from
+    £780.34 to £808.75, and 61 days out to £842.40. So with a schedule the rule refuses a
+    first payment that is not one calendar month after the agreement, until it counts that
+    period by its days. Without a schedule the formula (option 3) answers as before.
 
     The factors for a part of a month, the one that carries the balance on to the settlement
     date and the one that carries a part settlement back to the start of its month, are held
@@ -791,8 +794,10 @@ month, so D is £384. Half of £800 and £384 together is £592. That is below t
   a month, so a payment holiday or a deferred balloon cannot be entered;
 - a schedule whose payments, fees and balloon included, are not worth the credit at the
   stated APR to within 0.1 percentage points, with the monthly rate read as `contract_rate`
-  says and a first period longer or shorter than a month counted by its days. A fee paid at
-  signing goes in the first row. A larger misfit would go straight into D;
+  says. A fee paid at signing goes in the first row. A larger misfit would go straight into D;
+- a schedule whose first payment is not one calendar month after `agreement_date` (reading
+  17). The rule counts that period as a whole month, so a longer one would put the
+  contract's extra interest into D;
 - instalments that are not level, without `rework` `given`;
 - the lender's own figures without `rework` `given`, or `rework` `given` without them;
 - `fixed_pence` above its row's payment, or worth more than the credit in all;

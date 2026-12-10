@@ -2546,7 +2546,7 @@ const RULES = {
         },
         "first_payment_date": {
           "type": "string",
-          "description": "The day of the first monthly payment. Not before agreement_date. Each later payment falls on the same day of the month, or on the last day of a month without that day (a reading). Written YYYY-MM-DD, a real day from 1900 to 2199."
+          "description": "The day of the first monthly payment. Not before agreement_date. Each later payment falls on the same day of the month, or on the last day of a month without that day (a reading). Written YYYY-MM-DD, a real day from 1900 to 2199. With a payment_schedule it must be one month after agreement_date (reading 17)."
         },
         "term_months": {
           "type": "integer",

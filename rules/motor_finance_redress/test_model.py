@@ -1082,6 +1082,11 @@ def _random_scheduled_agreement(rng: random.Random) -> dict:
     facts["redress_date"] = redress_day.isoformat()
 
     shape = rng.choice(("schedule", "schedule", "schedule", "actual", "actual", "settlement_only"))
+    if shape != "settlement_only":
+        # With a schedule the first payment falls one month after the agreement: the runner
+        # refuses any other first period until the rule counts it by its days (reading 17).
+        first = _payment_day(agreed, 1)
+        facts["first_payment_date"] = first.isoformat()
     due = [_payment_day(first, k) for k in range(months)]
     readings = {}
     if shape == "settlement_only":
@@ -1730,8 +1735,8 @@ def test_the_runner_refuses_a_schedule_not_a_month_apart() -> None:
     ends = [_payment_day(date(2018, 1, 31), i) for i in range(48)]
     assert [ends[0], ends[1], ends[2], ends[3]] == [date(2018, 1, 31), date(2018, 2, 28),
                                                     date(2018, 3, 31), date(2018, 4, 30)]
-    amount = _instalment(1_000_000, 990, False, _months_to_first(date(2018, 1, 1), ends[0]), [0] * 48, 48)
-    month_end = {**_valid(), "agreement_date": "2018-01-01", "first_payment_date": "2018-01-31",
+    amount = _instalment(1_000_000, 990, False, _months_to_first(date(2017, 12, 31), ends[0]), [0] * 48, 48)
+    month_end = {**_valid(), "agreement_date": "2017-12-31", "first_payment_date": "2018-01-31",
                  "payment_schedule": [{"due_date": day.isoformat(), "due_pence": amount} for day in ends]}
     for facts, entry in zip((good, month_end), _answers([good, month_end]), strict=True):
         assert entry == {"answer": _by_hand(facts)}, facts
@@ -1749,9 +1754,6 @@ def test_the_runner_refuses_a_contract_that_does_not_fit_its_apr() -> None:
         # The APR is stated to one place: just under a tenth of a point away is taken.
         facts([25_112] * 48, apr_basis_points=980),
         facts([25_112] * 48, apr_basis_points=999),
-        # A first payment two months out, which the APR takes into account.
-        facts([_instalment(1_000_000, 990, False, _months_to_first(date(2018, 5, 14), date(2018, 7, 14)),
-                           [0] * 48, 48)] * 48, first="2018-07-14"),
         # £253.15 is what 9.9% divided by 12 gives, and is taken where that is the reading.
         facts([25_315] * 48, schedule_readings={"contract_rate": "twelfth"}),
     ]
@@ -1768,3 +1770,27 @@ def test_the_runner_refuses_a_contract_that_does_not_fit_its_apr() -> None:
     ]
     for (each, reason), entry in zip(spoilt, _answers([each for each, _ in spoilt]), strict=True):
         assert reason in entry.get("refused", ""), (reason, entry)
+
+
+def test_the_runner_refuses_a_schedule_whose_first_period_is_not_a_month() -> None:
+    """The rule works a contract again with the time to the first payment as one whole
+    month (reading 17). A contract's own payments count a longer first period by its days,
+    and that interest would go into D as loss, so with a schedule the first payment must
+    fall one month after the agreement. Without a schedule the same dates are answered by
+    the formula, as before."""
+    def facts(first: str, schedule: bool, agreed: str = "2018-05-14") -> dict:
+        lead = _months_to_first(date.fromisoformat(agreed), date.fromisoformat(first))
+        amount = _instalment(1_000_000, 990, False, lead, [0] * 48, 48)
+        base = {**_valid(), "agreement_date": agreed, "first_payment_date": first}
+        return {**base, "payment_schedule": _contract(first, [amount] * 48)} if schedule else base
+
+    cases = [facts(first, True) for first in ("2018-06-28", "2018-07-14", "2018-06-03")]
+    for entry in _answers(cases):
+        assert "first_payment_date must be 2018-06-14, one month after agreement_date" in entry.get("refused", ""), entry
+    plain = [facts(first, False) for first in ("2018-06-28", "2018-07-14", "2018-06-03")]
+    for each, entry in zip(plain, _answers(plain), strict=True):
+        assert entry == {"answer": _by_hand(each)}, each
+    # One month to the day, and the last day of a short month, are taken.
+    taken = [facts("2018-06-14", True), facts("2018-02-28", True, agreed="2018-01-31")]
+    for each, entry in zip(taken, _answers(taken), strict=True):
+        assert entry == {"answer": _by_hand(each)}, each
