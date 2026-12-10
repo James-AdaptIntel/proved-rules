@@ -219,7 +219,7 @@ rules at the links.
 | `total_payments_made_pence` | Only if the lender can identify it: the total of "all actual payments made by the consumer under the motor finance agreement" (CONRED 5.4.21R). For an agreement still running on the redress date, give the payments made and those still due under the schedule, or leave it out, which gives no cap 3. The payments made so far alone can bring the redress to £0 (reading 15). Under option 1, leave it out and the rule adds up the actual payments (reading 21). |
 | `redress_date` | The day the redress communication is sent. Not later than 31 December 2028, the last year with an interest rate. |
 | `readings` | The switches, as above. |
-| `payment_schedule` | The contract's payments, if you have them all: a row for each in date order, with `due_date` and `due_pence`. Give the whole contract, balloon included: `term_months` rows, or one more for a balloon payable a month after the last instalment (with `rework` `given`, any number up to 121). Put in `fixed_pence` the part of a payment that does not move with the interest rate, such as a balloon or a fee. What is left must be the same instalment on every row that has one; the last may differ by up to £1. |
+| `payment_schedule` | The contract's payments, if you have them all: a row for each, a month apart from `first_payment_date`, with `due_date` and `due_pence`. Together they must fit the APR and the credit, as the refusals below say. Give the whole contract, balloon included: `term_months` rows, or one more for a balloon payable a month after the last instalment (with `rework` `given`, any number up to 121). Put in `fixed_pence` the part of a payment that does not move with the interest rate, such as a balloon or a fee; a fee paid at signing goes in the first row. What is left must be the same instalment on every row that has one; the last may differ by up to £1. |
 | `paid_date`, `paid_pence` | In the same rows, for option 1: what was actually paid towards each instalment, and when, on every row due up to the full settlement, or up to the redress date. A missed payment is `paid_pence` 0. Count what was paid towards the loan or the cost of credit, whoever paid it; leave out deposits and charges the consumer did not owe (FCA further information, paragraphs 7.17 and 7.27). Where a payment is missing from the records, or the sum paid to settle is, the rule uses option 2 and does not read the rest. |
 | `early_settlement` | Each early settlement in date order, a full one last: `date`, `kind` (`full` or `part`) and `paid_pence`, the sum actually paid. The date is the settlement date with regulations 5 and 6 of the Early Settlement Regulations already applied. A part settlement is one the lender records and applies as one (reading 18). Where there is a sign of early settlement but no date to work from, leave it out (reading 22). |
 | `schedule_readings` | The settings below. |
@@ -525,7 +525,8 @@ them written out.
    this rule works it out to the redress date given.
 4. **Payment days.** Each payment falls on the same day of the month as the first, or on the
    last day of a month that has no such day. The rules do not say; option 3 needs a day for
-   each payment so that interest can run from it. Options 1 and 2 take the dates given.
+   each payment so that interest can run from it. Options 1 and 2 are given the dates,
+   and refuse any that differ from these.
 5. **Payments after the redress date.** Option 3 takes the agreement to have "ran for the
    agreed term". So every payment of the term is counted, even one due after the redress
    date, which earns no interest. Another reading counts only payments due by the redress
@@ -611,14 +612,36 @@ them written out.
     write it. A payment due on or before the settlement date counts as made before it. A part
     of a month is its days over the days from one payment date to the next (at the start, from
     the agreement to the first payment), compounded, as the first example takes 28 of 30.
+
+    The time from the agreement to the first payment always counts as one whole month,
+    whether it is 20 days or 45, in this sum and in the instalment worked again (reading 16).
+    So interest for days beyond a month is not charged, and a shorter first period is charged
+    as a whole month. Another reading counts that period by its days.
+
     The factors for a part of a month, the one that carries the balance on to the settlement
     date and the one that carries a part settlement back to the start of its month, are held
-    to nine decimal places: cut down, not rounded to the nearest. Where the loan, and what is
-    owed on it, are no more than £100,000, that can move a settlement figure by 1p at most,
-    always down, and only where the exact sum lies less than 0.011p above half way between two
-    pence. One worked example is such a case: £4,364.66, where the exact sum would give
-    £4,364.67. The other reading holds the factors to more places, or rounds them to the
-    nearest. The version of the Regulations turns on when the agreement was made (SI
+    to nine decimal places: cut down, not rounded to the nearest. That can only bring a
+    figure out low. Before rounding, the sum is short by less than a thousand-millionth of
+    two things added together: the exact sum, and each part settlement made part-way through
+    a month, grown with interest from the start of that month to the settlement date. The two
+    together are never more than the credit would grow to, with nothing paid, by a month
+    after the settlement date.
+    - With no part settlement, the shortfall is under 0.01p where £100,000 or less is owed,
+      so the penny moves only where the exact sum is that close above half way between two
+      pence. One worked example is such a case: £4,364.66, where the exact sum would give
+      £4,364.67.
+    - A part settlement counts in that limit however little is owed afterwards, so the
+      shortfall grows with the sum, the rate and the months since. Where later payments do
+      not bring the loan down, as can happen on option 1's lower-rate side, it can pass 1p:
+      on £100,000 at an APR of 83%, with £50,000 paid off in the first month and then the
+      interest alone for 115 months, the figure comes out 2p low.
+
+    Holding the rate to six places is the larger choice. Against the unrounded rate, with
+    level instalments at APRs up to 30%, it moves a settlement figure, up or down, by as much
+    as about 42p on £10,000 over five years and £23.60 on £100,000 over ten.
+
+    Other readings hold the factors to more places, round them to the nearest, or leave the
+    rate unrounded. The version of the Regulations turns on when the agreement was made (SI
     2010/1010, regulations 100 and 101), but a full settlement is worked the same way under
     each, so the rule does not ask. *For a specialist: no, unless a lender's own system
     divides the APR by 12 for settlements.*
@@ -650,7 +673,17 @@ them written out.
     3, where a difference falls below nothing only if the contract asks less than the payment
     worked at the lower rate. The other
     reading counts each such difference as nothing (`nil`), which gives a higher cap and so
-    the same redress or more. *For a specialist: yes.*
+    the same redress or more.
+
+    Under option 1 this matters for a missed or short month. D takes the payments as adopted
+    (reading 19), but the 5th percentile side, its settlement figure included, always takes
+    the instalments worked again, as if each had been paid. So a missed month is a difference
+    below nothing in cap 2. Netted, it cancels against the arrears when they are paid. Under
+    `nil` it does not, and cap 2 is higher by that month's 5th percentile instalment and its
+    interest. Take a £10,000 agreement of 14 May 2018 over 48 months at 9.9%, settled after
+    30, with redress on 1 June 2027. With the sixth instalment missed and paid with the
+    seventh, cap 2 is £1,917.48 under `nil`, against £1,617.73 netted, and £1,618.35 had every
+    instalment been on time. *For a specialist: yes.*
 21. **Cap 3 for option 1 is what was actually paid, with what is still due.** A total of
     payments given is used as it is (reading 15). Under option 1 with none given, the rule
     adds up the actual payments, the settlement included, and, for an agreement still running
@@ -671,6 +704,8 @@ them written out.
 - Voluntary termination, repossession and termination by the lender, which the rule refuses
   (reading 22).
 - A part early settlement under option 2 or 3, which the rule refuses (reading 18).
+- A payment holiday, or a balloon due later than a month after the last instalment, in a
+  payment schedule, which the rule refuses.
 - Working a contract's payments again after a part settlement has changed them, and stepped
   or uneven instalments: give the lender's own figures with `rework` `given`.
 - Which actual payment answers which instalment, what counts as a part settlement, whether
@@ -750,6 +785,14 @@ month, so D is £384. Half of £800 and £384 together is £592. That is below t
 - a reading or a schedule setting not in the list;
 - schedule rows out of date order, a first row that is not on `first_payment_date`, or a
   number of rows that does not fit the term;
+- schedule rows that do not fall due a month apart from `first_payment_date`, on the same
+  day of the month or the last day of a month without it, with a balloon a month after the
+  last instalment. The rule works a contract again, and a settlement balance, as one row to
+  a month, so a payment holiday or a deferred balloon cannot be entered;
+- a schedule whose payments, fees and balloon included, are not worth the credit at the
+  stated APR to within 0.1 percentage points, with the monthly rate read as `contract_rate`
+  says and a first period longer or shorter than a month counted by its days. A fee paid at
+  signing goes in the first row. A larger misfit would go straight into D;
 - instalments that are not level, without `rework` `given`;
 - the lender's own figures without `rework` `given`, or `rework` `given` without them;
 - `fixed_pence` above its row's payment, or worth more than the credit in all;
@@ -918,7 +961,8 @@ Counting every fourth year as a leap year is not among them. The rule counts day
 2028, where that is the same rule, so no answer it gives could show the difference.
 
 [`test_model.py`](test_model.py) works every answer out again in Python, written from the
-rules rather than from the model, and compares the two:
+rules rather than from the model. It checks the arithmetic independently, but it takes the
+same readings, so a wrong reading would pass both. The two are compared:
 - on the worked examples;
 - on 2,000 made-up agreements, each under a random choice of switches;
 - on 1,500 made-up agreements with schedules and settlements;
@@ -952,8 +996,7 @@ refuses what it should.
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with the rule and
-what came of it. Two are open: errors the FCA has found in the data behind its tables, and
-the actual payments option. The outside
-reviews, made before the payment schedules were added, are in [`reviews/`](reviews/). To make
-a challenge, see
+what came of it. One is open: errors the FCA has found in the data behind its tables. The
+outside reviews, made before the payment schedules were added, are in [`reviews/`](reviews/).
+To make a challenge, see
 [`CHALLENGE_PROMPT.md`](../../CHALLENGE_PROMPT.md).

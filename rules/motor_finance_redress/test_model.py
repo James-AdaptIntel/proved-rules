@@ -721,38 +721,115 @@ def test_the_settlement_gives_the_balances_the_regulations_print() -> None:
         assert _balance(credit, rate, paid, _periods(agreed, due, later_day)) == later
 
 
-def test_the_cut_factors_move_a_settlement_only_just_above_a_half() -> None:
-    """Reading 17's reach. Up to £100,000 owed, cutting the part-month factors to nine
-    places never raises the sum before rounding and lowers it by less than 0.011p, so the
-    penny moves only where the exact sum is that close above a half. The exact sum here is
-    regulation 4(1)'s, with powers to 100 digits. A coarser cut breaks the bound; a finer
-    one, or rounding to the nearest, changes the factor asserted at the end."""
+def _short_of_exact(credit: int, rate: Decimal, paid: list, at: Decimal) -> tuple[Decimal, ...] | None:
+    """Regulation 4(1)'s sum at the same rate with powers to 100 digits, how far the rule's
+    sum falls short of it, and the two limits reading 17 states; None where nothing is owed."""
+    with localcontext() as context:
+        context.prec = DIGITS
+        grow = 1 + rate
+        exact = credit * grow**at - sum((p * grow ** (at - w) for w, p in paid), Decimal(0))
+        if exact < 0:
+            return None
+        early = sum((p * grow ** (at - int(w)) for w, p in paid if w != int(w)), Decimal(0))
+        short = exact - _owed(credit, rate, paid, at)
+        return exact, short, (exact + early) / 10**9, credit * grow ** (at + 1) / 10**9
+
+
+def test_the_cut_factors_lower_a_settlement_by_no_more_than_stated() -> None:
+    """Reading 17's reach. Cutting the part-month factors to nine places never raises the sum
+    before rounding. It lowers it by less than a thousand-millionth of two things added: the
+    exact figure, and each sum paid part-way through a month, grown from the start of that
+    month to the settlement date; and those two together are no more than the credit grown,
+    with nothing paid, to a month after that date. The loans here are paid down, pay the
+    interest alone, fall short of it or pay nothing, with or without sums paid early. A
+    coarser cut breaks the first limit; a finer one, or rounding to the nearest, changes the
+    factor asserted at the end."""
     rng = random.Random(17)
-    tried = with_part_sum = 0
-    for _ in range(6000):
+    seen: dict[tuple[str, bool], int] = {}
+    furthest = nearest_the_limit = Decimal(0)
+    for _ in range(1500):
         credit = rng.choice((10_000_000, rng.randrange(10_000, 10_000_001)))
         rate = _monthly_rate(1000 * rng.choice((10_000, rng.randrange(1, 10_001))))
-        done = rng.randrange(0, 60)
-        # Instalments that cover the interest, so that no more is owed than was lent.
-        pence = int(credit * rate) + 1 + rng.randrange(0, credit // 400 + 1)
+        done = rng.randrange(0, 120)
         at = done + Decimal(rng.randrange(1, 31)) / 31
-        paid = [(Decimal(i), pence) for i in range(1, done + 1)]
-        part_sum = rng.random() < 0.5 and done > 0
-        if part_sum:
-            when = rng.randrange(0, done) + Decimal(rng.randrange(1, 31)) / 31
-            paid.append((when, rng.randrange(1, credit)))
+        early = []
+        for _ in range(rng.choice((0, 1, 2))):
+            when = rng.randrange(0, done + 1) + Decimal(rng.randrange(1, 31)) / 31
+            if when < at:
+                early.append((when, rng.randrange(1, credit // 2 + 1)))
+        interest = int(max(credit - sum(sum_paid for _, sum_paid in early), 0) * rate)
+        kind = rng.choice(("paid_down", "interest_only", "short", "nothing"))
+        pence = {"paid_down": interest + 1 + rng.randrange(0, credit // 400 + 1),
+                 "interest_only": interest, "short": rng.randrange(0, interest + 1), "nothing": 0}[kind]
+        paid = [(Decimal(i), pence) for i in range(1, done + 1)] + early
+        found = _short_of_exact(credit, rate, paid, at)
+        if found is None:
+            continue
+        exact, short, limit, outer = found
+        assert 0 <= short < limit <= outer, (credit, rate, done, pence, early, at, short, limit)
+        seen[kind, bool(early)] = seen.get((kind, bool(early)), 0) + 1
+        furthest = max(furthest, short)
+        nearest_the_limit = max(nearest_the_limit, short / limit)
+    assert len(seen) == 8 and min(seen.values()) > 30, seen
+    assert furthest > 1 and nearest_the_limit > Decimal("0.9"), (furthest, nearest_the_limit)
+
+    # GBP 100,000 at 83%: GBP 50,000 paid off in the first month, then the interest alone for
+    # 115 months. The figure comes out 2p low.
+    rate = _monthly_rate(1000 * 8300)
+    at = 115 + Decimal(20) / 30
+    paid = [(Decimal(18) / 31, 5_000_000)] + [(Decimal(i), 265_686) for i in range(1, 116)]
+    exact, short, limit, _ = _short_of_exact(10_000_000, rate, paid, at)
+    assert 1 < short < limit
+    assert (_pence(exact), _balance(10_000_000, rate, paid, at)) == (5_326_210, 5_326_208)
+    assert _part_factor(Decimal("0.006602"), Decimal(26) / 31) == Decimal("1.005534220")
+
+
+def test_the_six_place_rate_moves_a_settlement_by_the_sums_reading_17_gives() -> None:
+    """The settlement at the monthly rate held to six places against the same sum at the
+    rate unrounded, at the instalment, APR and month where level instalments on these two
+    loans differ most at APRs up to 30%."""
+    for credit, bps, pence, made, difference in (
+        (1_000_000, 2940, 29_972, 59, 42),
+        (10_000_000, 2975, 236_930, 119, 2361),
+    ):
         with localcontext() as context:
             context.prec = DIGITS
-            grow = 1 + rate
-            exact = credit * grow**at - sum((p * grow ** (at - w) for w, p in paid), Decimal(0))
-            if exact < 0:
-                continue
-            short = exact - _owed(credit, rate, paid, at)
-        assert 0 <= short < Decimal("0.011"), (credit, rate, done, pence, at, short)
-        tried += 1
-        with_part_sum += part_sum
-    assert tried > 2000 and with_part_sum > 500
-    assert _part_factor(Decimal("0.006602"), Decimal(26) / 31) == Decimal("1.005534220")
+            unrounded = (1 + Decimal(bps) / 10_000) ** (Decimal(1) / 12) - 1
+        paid = [(Decimal(i), pence) for i in range(1, made + 1)]
+        held, full = (_short_of_exact(credit, rate, paid, Decimal(made))
+                      for rate in (_monthly_rate(1000 * bps), unrounded))
+        assert held is not None and full is not None
+        assert abs(_pence(held[0]) - _pence(full[0])) == difference, (held[0], full[0])
+
+
+def test_a_missed_month_counted_as_nothing_raises_cap_2() -> None:
+    """Reading 20's figures. GBP 10,000 over 48 months at 9.9%, settled after 30: every
+    instalment on time, then the sixth missed and paid with the seventh, netted and nil."""
+    due = [_payment_day(date(2018, 6, 14), k).isoformat() for k in range(48)]
+
+    def agreement(paid: dict, negative: str) -> dict:
+        rows = []
+        for i, day in enumerate(due):
+            row = {"due_date": day, "due_pence": 25_112}
+            if i < 30:
+                row["paid_pence"] = paid.get(i, 25_112)
+                if row["paid_pence"]:
+                    row["paid_date"] = day
+            rows.append(row)
+        return {
+            "agreement_date": "2018-05-14", "first_payment_date": due[0], "term_months": 48,
+            "total_amount_of_credit_pence": 1_000_000, "total_charge_for_credit_pence": 210_000,
+            "commission_pence": 80_000, "apr_basis_points": 990, "redress_date": "2027-06-01",
+            "tied": True, "payment_schedule": rows,
+            "early_settlement": [{"date": due[29], "kind": "full", "paid_pence": 419_837}],
+            "schedule_readings": {"negative_differential": negative},
+        }
+
+    late = {5: 0, 6: 50_224}
+    agreements = [agreement({}, "netted"), agreement(late, "netted"), agreement(late, "nil")]
+    answers = [each["answer"] for each in _answers(agreements)]
+    assert answers == [_by_hand(each) for each in agreements]
+    assert [a["caps"]["adjusted_realised_cost_of_credit_pence"] for a in answers] == [161_835, 161_773, 191_748]
 
 
 def test_the_settlement_is_the_loan_rolled_forward_month_by_month() -> None:
