@@ -1,39 +1,41 @@
 // The rule motor_finance_redress on a made-up book, one choice changed at a time.
 //
-//   node studies/motor_finance_book/run.mjs [--size N] [--seed S] [--out DIR]
+//   node studies/motor_finance_book/run.mjs [--size N] [--seed S] [--out DIR] [--cores N|all]
 //
-// Defaults: seed 2026, size 10000, out this folder. Makes the book (book.mjs), writes each
-// scenario's facts as JSONL to a temporary folder, runs
+// Defaults: seed 2026, size 10000, out this folder, one core. Makes the book (book.mjs),
+// writes each scenario's facts as JSONL to a temporary folder, runs
 //   node lib/batch.mjs motor_finance_redress < in.jsonl > out.jsonl
-// as a child process for each scenario, one after another on one core, times each run,
-// and writes sensitivity.json and SENSITIVITY.md. Both are generated: do not edit them.
-// Every figure in them comes from the answers, the book or the rule's page.
-import { execFileSync, spawnSync } from 'node:child_process';
-import { closeSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { arch, cpus, platform, tmpdir, totalmem } from 'node:os';
+// for each scenario, one after another, times each run, and writes sensitivity.json and
+// SENSITIVITY.md. Both are generated: do not edit them. Every figure in them comes from the
+// answers, the book or the rule's page. With --cores N (all: every core Node may use), each
+// scenario's file is split across N child processes at once (../parallel.mjs); the answers,
+// and so every figure but the times, are the same as on one core.
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { arch, availableParallelism, cpus, platform, tmpdir, totalmem } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { runBatch } from '../parallel.mjs';
 import { ASSUMPTIONS, makeBook } from './book.mjs';
 
 const RULE = 'motor_finance_redress';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
 // The machine a timing was measured on: its processor, how many cores it has, and how many
-// the run used (one: each scenario is one process, run one after another).
-const machine = () => {
+// the run used: the most child processes any scenario ran at once.
+const machine = used => {
   const cores = cpus();
   return {
     processor: cores[0]?.model ?? 'unknown',
     cores: cores.length,
-    cores_used: 1,
+    cores_used: used,
     memory_gib: Math.round(totalmem() / 2 ** 30),
     platform: `${platform()} ${arch()}`,
-    line: `${cores[0]?.model ?? 'an unknown processor'}, ${cores.length} cores (one used), ${Math.round(totalmem() / 2 ** 30)} GiB of memory, ${platform()} ${arch()}`,
+    line: `${cores[0]?.model ?? 'an unknown processor'}, ${cores.length} cores (${used === 1 ? 'one' : used} used), ${Math.round(totalmem() / 2 ** 30)} GiB of memory, ${platform()} ${arch()}`,
   };
 };
 const HERE = fileURLToPath(new URL('.', import.meta.url));
-const BATCH = join(ROOT, 'lib', 'batch.mjs');
 const PAGE = join(ROOT, 'rules', RULE, 'README.md');
 
 // ---- the scenarios ------------------------------------------------------------------------
@@ -178,40 +180,35 @@ function notRun() {
 // ---- running ------------------------------------------------------------------------------
 
 function parseArguments(argv) {
-  const options = { size: 10000, seed: 2026, out: HERE };
+  const options = { size: 10000, seed: 2026, out: HERE, cores: 1 };
   for (let i = 0; i < argv.length; i += 2) {
     const [flag, value] = [argv[i], argv[i + 1]];
     if (value === undefined) throw new Error(`${flag} needs a value`);
     if (flag === '--size') options.size = Number(value);
     else if (flag === '--seed') options.seed = Number(value);
     else if (flag === '--out') options.out = value;
-    else throw new Error(`unknown option ${flag}: use --size N, --seed S, --out DIR`);
+    else if (flag === '--cores') options.cores = value === 'all' ? availableParallelism() : Number(value);
+    else throw new Error(`unknown option ${flag}: use --size N, --seed S, --out DIR, --cores N|all`);
   }
   if (!Number.isInteger(options.size) || options.size < 1) throw new Error('--size must be a whole number from 1');
   if (!Number.isInteger(options.seed) || options.seed < 0 || options.seed > 0xffffffff) throw new Error('--seed must be a whole number from 0 to 4294967295');
+  if (!Number.isInteger(options.cores) || options.cores < 1) throw new Error('--cores must be a whole number from 1, or all');
   return options;
 }
 
-function runScenario(folder, scenario, book) {
+// The batch runner stops with status 1 if any line failed in the library, and runBatch then
+// throws: a run with errors writes no table.
+async function runScenario(folder, scenario, book, cores) {
   const inPath = join(folder, `${scenario.key}.in.jsonl`);
   const outPath = join(folder, `${scenario.key}.out.jsonl`);
   writeFileSync(inPath, book.map(entry => `${JSON.stringify({ id: entry.id, ...scenario.apply(entry.facts) })}\n`).join(''));
-  const input = openSync(inPath, 'r');
-  const output = openSync(outPath, 'w');
-  const started = performance.now();
-  const child = spawnSync(process.execPath, [BATCH, RULE], { cwd: ROOT, stdio: [input, output, 'pipe'], encoding: 'utf8' });
-  const seconds = (performance.now() - started) / 1000;
-  closeSync(input);
-  closeSync(output);
-  if (child.status !== 0 && child.status !== 1) {
-    throw new Error(`the batch runner could not start for ${scenario.key}: ${child.stderr || child.error}`);
-  }
+  const run = await runBatch(RULE, inPath, outPath, { cores });
   const records = readFileSync(outPath, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line));
   if (records.length !== book.length) throw new Error(`${scenario.key}: ${records.length} answers for ${book.length} agreements`);
   records.forEach((record, i) => {
     if (record.line !== i + 1 || ('id' in record && record.id !== book[i].id)) throw new Error(`${scenario.key}: answers out of order at line ${i + 1}`);
   });
-  return { records, seconds, preamble: child.stderr.split('\n')[0] };
+  return { records, seconds: run.seconds, cores: run.cores, preamble: run.preamble.split('\n')[0] };
 }
 
 // A refusal grouped by its message up to the first colon, or by the kind of ending.
@@ -301,7 +298,7 @@ function summarise(scenario, records, base, book) {
   return { result, split, lost, gained, moved };
 }
 
-function main() {
+async function main() {
   const options = parseArguments(process.argv.slice(2));
   const book = makeBook(options.seed, options.size);
   const folder = mkdtempSync(join(tmpdir(), 'motor-book-'));
@@ -309,8 +306,8 @@ function main() {
   try {
     for (const scenario of SCENARIOS) {
       process.stderr.write(`${scenario.key}: ${book.length} agreements ... `);
-      const run = runScenario(folder, scenario, book);
-      process.stderr.write(`${run.seconds.toFixed(1)} s\n`);
+      const run = await runScenario(folder, scenario, book, options.cores);
+      process.stderr.write(`${run.seconds.toFixed(1)} s${run.cores > 1 ? ` on ${run.cores} cores` : ''}\n`);
       runs.push({ scenario, ...run });
     }
   } finally {
@@ -369,15 +366,18 @@ function main() {
       && e.facts.payment_schedule.at(-1).due_date > ASSUMPTIONS.redress_date.date),
   };
 
+  const coresUsed = Math.max(...runs.map(run => run.cores));
   const timing = {
-    note: 'Wall time of each child process, starting Node and loading the module included, one at a time on one core.',
+    note: coresUsed === 1
+      ? 'Wall time of each child process, starting Node and loading the module included, one at a time on one core.'
+      : `Wall time of each scenario, from the start of the first of its child processes to the end of the last, starting Node and loading the module included: each scenario's file split across ${coresUsed} processes run at once, and the scenarios one after another. Splitting the file and joining the answers are not included.`,
     scenarios: Object.fromEntries(runs.map(run => [run.scenario.key, {
       seconds: Math.round(run.seconds * 1000) / 1000,
       agreements_a_second: Math.round((book.length / run.seconds) * 10) / 10,
     }])),
     total_seconds: Math.round(runs.reduce((sum, run) => sum + run.seconds, 0) * 1000) / 1000,
     per_300000_minutes: Math.round(((300000 / book.length) * runs[0].seconds / 60) * 10) / 10,
-    machine: machine(),
+    machine: machine(coresUsed),
   };
 
   const report = {
@@ -566,12 +566,15 @@ function markdown(report) {
   lines.push(`- Generated ${report.generated.slice(0, 10)} with Node ${report.node}.`);
   lines.push(`- To run it again: \`node studies/motor_finance_book/run.mjs --size ${book.size} --seed ${book.seed}\`.`);
   const made = timing.scenarios.as_made;
-  lines.push(`- Time: ${scenarios.length} runs took ${timing.total_seconds.toFixed(1)} seconds in all, one after another on one core. `
+  const used = timing.machine.cores_used;
+  const on = used === 1 ? 'on one core' : `on ${used} cores`;
+  lines.push(`- Time: ${scenarios.length} runs took ${timing.total_seconds.toFixed(1)} seconds in all, one after another, `
+    + (used === 1 ? 'on one core. ' : `each split across ${used} cores at once. `)
     + `The rules as made took ${made.seconds.toFixed(1)} seconds, ${commas(Math.round(made.agreements_a_second))} agreements a second, `
-    + `so 300,000 agreements like these would take about ${timing.per_300000_minutes.toFixed(1)} minutes on one core.`);
+    + `so 300,000 agreements like these would take about ${timing.per_300000_minutes.toFixed(1)} minutes ${on}.`);
   lines.push(`- Machine: ${timing.machine.line}.`);
   lines.push('');
   return lines.join('\n');
 }
 
-process.exitCode = main();
+process.exitCode = await main();

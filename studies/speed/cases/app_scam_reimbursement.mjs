@@ -1,6 +1,6 @@
-// A made-up file of push payment scam claims, for timing the rule app_scam_reimbursement over
-// many claims. Seeded, so the same seed and size give the same claims. The figures it gives
-// are of no interest: only how long the rule takes.
+// Made-up push payment scam claims for the rule app_scam_reimbursement, for timing it over
+// many claims (../speed.mjs). Seeded, so the same seed and size give the same claims. The
+// figures it gives are of no interest: only how long the rule takes.
 
 export const ASSUMPTIONS = {
   reported_on: {
@@ -51,7 +51,7 @@ const DAY = 86_400_000;
 const dayNumber = text => Date.parse(`${text}T00:00:00Z`) / DAY;
 const dayText = number => new Date(number * DAY).toISOString().slice(0, 10);
 
-export function makeClaims(seed, size) {
+export function makeCases(seed, size) {
   const random = generator(seed);
   const pick = n => Math.floor(random() * n);
   const chance = share => random() < share;
