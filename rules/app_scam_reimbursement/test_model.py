@@ -1467,6 +1467,7 @@ def _spoilt_claims() -> list[dict[str, object]]:
         "2025-1-5",
         20250105,
         "2025-01-05T00:00:00Z",
+        "0000-01-01",
     )
     cases: list[dict[str, object]] = [good]
     for key in (
@@ -1659,6 +1660,17 @@ const odd = [
 ];
 process.stdout.write(JSON.stringify([cases.map(outcome), outcome(gapped), odd.map(outcome)]));
 """
+
+
+def test_the_year_0000_is_refused() -> None:
+    """The calendar has no year 0000. A payment made in it, or a report dated in it, is
+    refused in plain words, not answered as a day long before 7 October 2024."""
+    made = _first_payment_changed(_valid_claim(), {"made_on": "0000-01-01"})
+    reported = {**_valid_claim(), "reported_on": "0000-12-31"}
+    entries = json.loads(_node([str(MODEL_DIR / "run_model.mjs")], json.dumps([made, reported])))
+    for entry in entries:
+        assert set(entry) == {"refused"}
+        assert "year 0000" in entry["refused"], entry
 
 
 def test_the_runner_refuses_what_it_cannot_answer() -> None:

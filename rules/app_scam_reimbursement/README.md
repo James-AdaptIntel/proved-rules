@@ -127,9 +127,9 @@ leave a figure out for a claim reported before 7 October 2024 there is no figure
 and the claim is refused with a message that says so; give the figure and the claim is
 answered. Reading 27 sets out why the day of the report decides.
 
-Dates are never guessed. A date that is not a real day of the calendar (`2025-02-30`) is
-refused, and so is a report dated before one of its payments: a claim reports payments
-already made. The last two vulnerability facts cannot be true of a payment made while the
+Dates are never guessed. A date that is not a real day of the calendar (`2025-02-30`, or
+any day of the year 0000, which the calendar does not have) is refused, and so is a report
+dated before one of its payments: a claim reports payments already made. The last two vulnerability facts cannot be true of a payment made while the
 victim was not vulnerable, and such input is refused too.
 
 It is for you to know that the rules apply at all: that the payer, the accounts and the
@@ -916,6 +916,6 @@ linked claims worked through one after another, and checks the refusals.
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 74 challenges: 65 changed, 8 held, 1 open. To make one, see
+what came of it: 76 challenges: 67 changed, 8 held, 1 open. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.

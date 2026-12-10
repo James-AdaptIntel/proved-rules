@@ -263,9 +263,9 @@
       "date": "2026-12-09",
       "from": "The authors' outside code review",
       "using": "Gemini 4 Neon",
-      "challenge": "run_model.mjs crashed when imported where node's first argument is not a file, and did nothing when run through a link.",
+      "challenge": "run_model.mjs crashed when imported where node's first argument is not a file, and did nothing when run through a link where node keeps the link's path (--preserve-symlinks-main).",
       "outcome": "changed",
-      "done": "Right. Both paths are now resolved, and a first argument that is not a file means the file is not being run as a command. The sibling rules' wrappers share the old pattern; they are not changed here, and this is noted for them.",
+      "done": "Right. Both paths are now resolved, and a first argument that is not a file means the file is not being run as a command. Four other wrappers shared the old pattern, and five rules failed the same way; they were fixed afterwards, and the library's tests/wrappers.test.mjs tests both cases for every rule.",
       "record": "reviews/README.md"
     },
     {
@@ -515,7 +515,7 @@
       "using": "Gemini 4 Neon",
       "challenge": "Smaller points: a random day computed and thrown away in the tests, a comment that no longer said what the test does, and no test of running the wrapper through a link or importing it from node -e.",
       "outcome": "changed",
-      "done": "Right. The first two are corrected, and both command-line cases are tested.",
+      "done": "Right. The first two are corrected. Both command-line cases were tested here, and those tests were later replaced by the library's tests/wrappers.test.mjs, which tests every rule's wrapper, through a link with the link's path kept.",
       "record": "reviews/README.md"
     }
   ]

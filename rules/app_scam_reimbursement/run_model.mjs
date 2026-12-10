@@ -64,11 +64,13 @@ const yesOrNo = (value, name) => {
   return value;
 };
 
-// A real day of the calendar, written YYYY-MM-DD. Nothing else is read as a date.
+// A real day of the calendar, written YYYY-MM-DD, from the year 0001. Nothing else is read
+// as a date.
 const date = (value, name) => {
   const parts = typeof value === 'string' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(value) : null;
   if (!parts) refuse(`${name} must be a date written YYYY-MM-DD`);
   const [year, month, day] = parts.slice(1).map(Number);
+  if (year === 0) refuse(`${name} is in the year 0000, which the calendar does not have: ${value}`);
   const real = new Date(Date.UTC(2000, month - 1, day));
   real.setUTCFullYear(year);
   if (real.getUTCFullYear() !== year || real.getUTCMonth() !== month - 1 || real.getUTCDate() !== day) {
@@ -382,7 +384,18 @@ export async function commandLine(address, assess) {
   if (globalThis.process?.argv?.[1]) {
     const { readFileSync, realpathSync } = await import('node:fs');
     const { fileURLToPath } = await import('node:url');
-    if (fileURLToPath(address) !== realpathSync(process.argv[1])) return;
+    // Both paths are resolved, so a link to the file runs it too, even where node keeps the
+    // link's path; a first argument that is not a file (as when a wrapper is imported from
+    // `node -e`) means it is not being run.
+    const real = path => {
+      try {
+        return realpathSync(path);
+      } catch {
+        return null;
+      }
+    };
+    const self = real(fileURLToPath(address));
+    if (self === null || self !== real(process.argv[1])) return;
     if (process.argv[2]) {
       const file = JSON.parse(readFileSync(process.argv[2], 'utf8'));
       const keep = facts => Object.fromEntries(Object.entries(facts).filter(([key]) => CLAIM.includes(key)));

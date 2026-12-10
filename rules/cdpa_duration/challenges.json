@@ -141,6 +141,16 @@
       "outcome": "changed",
       "done": "Reproduced each wrong answer by calling the wrapper directly: computer_generated \"false\" gave 50 years, made -10 gave 40, made 2000.5 gave 2050.5, a missing died was not read as living. Changed: run_model.mjs now refuses, with a RangeError, a fact that is missing or not one of the rule's, a yes-or-no that is not true or false, a year that is not a whole number from 0 to 2^48 - 71 (the largest the module can add 70 to), and more than 1000 authors. rule.json gives that largest year as the maximum of every year, gives at most 1000 authors, and fills applies_in. The wrapper's catch for the module's overflow string is gone, because no checked year can reach it. Not changed: years out of order are still answered. A literary, dramatic or musical work is made when it is recorded (s.3(2)), by the author or anyone else (s.3(3)), so a song performed in public before it was written down, or written down from dictation after the author died, is made after it was made available or after the death. Refusing either would refuse real cases.",
       "record": "reviews/README.md"
+    },
+    {
+      "id": 15,
+      "date": "2026-12-09",
+      "from": "The outside code review of app_scam_scope (rules/app_scam_scope/reviews/code/review.md), applied to this rule at James's request on 9 December 2026",
+      "using": "Gemini 4 Neon",
+      "challenge": "run_model.mjs crashed when imported where node's first argument is not a file (as from node -e with an argument), and did nothing when run through a link where node keeps the link's path (--preserve-symlinks-main).",
+      "outcome": "changed",
+      "done": "Right, and reproduced: importing it from node -e with an argument threw ENOENT, and run through a linked copy of the library with --preserve-symlinks-main it printed nothing. Both paths are now resolved inside a try, so a link runs it and a first argument that is not a file means it is not being run. The library's tests/wrappers.test.mjs tests both cases for every rule; on the old wrapper both failed. No answer changes.",
+      "record": "tests/wrappers.test.mjs"
     }
   ]
 }

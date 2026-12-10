@@ -157,7 +157,18 @@ export const run = assess;
 if (globalThis.process?.argv?.[1]) {
   const { readFileSync, realpathSync } = await import('node:fs');
   const { fileURLToPath } = await import('node:url');
-  if (fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
+  // Both paths are resolved, so a link to this file runs it too, even where node keeps the
+  // link's path; a first argument that is not a file (as when the module is imported from
+  // `node -e`) means it is not being run.
+  const real = path => {
+    try {
+      return realpathSync(path);
+    } catch {
+      return null;
+    }
+  };
+  const self = real(fileURLToPath(import.meta.url));
+  if (self !== null && self === real(process.argv[1])) {
     if (process.argv[2]) {
       const file = JSON.parse(readFileSync(process.argv[2], 'utf8'));
       const keep = facts => Object.fromEntries(Object.entries(facts).filter(([key]) => FACTS.includes(key)));

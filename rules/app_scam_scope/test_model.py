@@ -1159,31 +1159,6 @@ def test_the_listing_reads_the_examples() -> None:
         assert line.endswith("\t" + case["name"])
 
 
-def test_the_listing_runs_through_a_link_to_the_wrapper(tmp_path: Path) -> None:
-    """Run through a symbolic link, ``node run_model.mjs examples.json`` still gives one
-    line for each worked case (the cases are counted from the file)."""
-    link = tmp_path / "run_model.mjs"
-    try:
-        link.symlink_to(MODEL_DIR / "run_model.mjs")
-    except OSError:
-        pytest.skip("symbolic links are not available here")
-    doc = json.loads(EXAMPLES.read_text())
-    lines = _node([str(link), str(EXAMPLES)], "").splitlines()
-    assert len(lines) == len(doc["cases"])
-    for line, case in zip(lines, doc["cases"], strict=True):
-        assert line.endswith("\t" + case["name"])
-
-
-def test_importing_the_wrapper_from_node_e_does_not_run_it() -> None:
-    """From ``node -e`` the first argument after the code is not a file. Node puts it in
-    process.argv[1], and the wrapper must see it is not the file being run, and so import
-    cleanly and not read it: it prints the type of ``run`` and exits 0."""
-    uri = json.dumps((MODEL_DIR / "run_model.mjs").as_uri())
-    code = f"import {{ run }} from {uri}; console.log(process.argv[1], typeof run);"
-    out = _node(["--input-type=module", "-e", code, "not-a-file"], "")
-    assert out.split() == ["not-a-file", "function"]
-
-
 def test_the_names_the_answer_prints_are_at_the_places_the_proofs_speak_of() -> None:
     """The proofs say what each place of M.Tests holds (LAWS.bend reads each test by its
     place, under the name the answer should print). The answer prints the field names
