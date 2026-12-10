@@ -3942,8 +3942,8 @@
     },
     {
       "name": "Option 1: a month missed and made up with the next, entered against the next",
-      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.4.10R(2) and 5.4.12R",
-      "working": "The 6th payment was missed and £502.24 paid with the 7th. The missed month differs by nothing (5.4.12R(2)), and the double payment is set against one market adjusted payment, so its month differs by more than a whole instalment. The settlement figure at the lower rate is cut to what was paid. D is £420.17 of differences and £146.71 of interest, £566.88. Half of C (£1,098.06) and D together is £832.47, below every cap, so that is the redress.",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.4.10R(2) and 5.4.12R; FCA, Further information for firms, paragraph 7.26",
+      "working": "The 6th payment was missed and £502.24 paid with the 7th. The missed month differs by nothing (5.4.12R(2)), and the double payment is set against one market adjusted payment, so its month differs by more than a whole instalment, as the FCA's further information treats it. The settlement figure at the lower rate is cut to what was paid. D is £420.17 of differences and £146.71 of interest, £566.88. Half of C (£1,098.06) and D together is £832.47, below every cap, so that is the redress. Paid on time, the same money gave redress of £717.78.",
       "tied": true,
       "payment_schedule": [
         {"due_date": "2018-06-14", "due_pence": 25112, "paid_date": "2018-06-14", "paid_pence": 25112},
@@ -4032,7 +4032,7 @@
     {
       "name": "The same money, entered against the month it was owed for",
       "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.4.10R(2) and 5.4.12R",
-      "working": "The same payments on the same days, with the late £251.12 entered as the 6th instalment paid a month late. D is £253.27 of differences and £84.20 of interest, £337.47. Half of C (£1,098.06) and D together is £717.77, below every cap, so that is the redress. Entered against the 7th it was £832.47. The rules do not say which payment answers which instalment, so the lender decides it by the rows it gives.",
+      "working": "The same payments on the same days, with the late £251.12 entered as the 6th instalment paid a month late. D is £253.27 of differences and £84.20 of interest, £337.47. Half of C (£1,098.06) and D together is £717.77, below every cap, so that is the redress. Entered against the 7th it was £832.47. The FCA's further information counts an added payment in the later month; this case shows what the other way gives.",
       "tied": true,
       "payment_schedule": [
         {"due_date": "2018-06-14", "due_pence": 25112, "paid_date": "2018-06-14", "paid_pence": 25112},
@@ -4114,6 +4114,98 @@
           "total_realised_cost_of_credit_pence": 205559
         },
         "redress_pence": 71777,
+        "no_figure_because": null,
+        "payment_option": 1
+      }
+    },
+    {
+      "name": "Option 1: six months' arrears cleared at once",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.4.12R, 5.4.20R and 5.4.22R; FCA, Further information for firms, paragraph 7.26",
+      "working": "£10,000 at 3.9%, £225.04 a month, a total charge for credit of £801.92. Payments 4 to 9 were missed and £1,575.28 paid with the 10th. The missed months differ by nothing and the 10th by six instalments and more, so D is £1,888.35, more than twice the charge for credit. Half of C (£411.77) and D together is £1,150.06, but cap 2, the cost over the 5th percentile payments, is £207.13, which is the redress.",
+      "tied": true,
+      "apr_basis_points": 390,
+      "total_charge_for_credit_pence": 80192,
+      "commission_pence": 30000,
+      "payment_schedule": [
+        {"due_date": "2018-06-14", "due_pence": 22504, "paid_date": "2018-06-14", "paid_pence": 22504},
+        {"due_date": "2018-07-14", "due_pence": 22504, "paid_date": "2018-07-14", "paid_pence": 22504},
+        {"due_date": "2018-08-14", "due_pence": 22504, "paid_date": "2018-08-14", "paid_pence": 22504},
+        {"due_date": "2018-09-14", "due_pence": 22504, "paid_pence": 0},
+        {"due_date": "2018-10-14", "due_pence": 22504, "paid_pence": 0},
+        {"due_date": "2018-11-14", "due_pence": 22504, "paid_pence": 0},
+        {"due_date": "2018-12-14", "due_pence": 22504, "paid_pence": 0},
+        {"due_date": "2019-01-14", "due_pence": 22504, "paid_pence": 0},
+        {"due_date": "2019-02-14", "due_pence": 22504, "paid_pence": 0},
+        {"due_date": "2019-03-14", "due_pence": 22504, "paid_date": "2019-03-14", "paid_pence": 157528},
+        {"due_date": "2019-04-14", "due_pence": 22504, "paid_date": "2019-04-14", "paid_pence": 22504},
+        {"due_date": "2019-05-14", "due_pence": 22504, "paid_date": "2019-05-14", "paid_pence": 22504},
+        {"due_date": "2019-06-14", "due_pence": 22504, "paid_date": "2019-06-14", "paid_pence": 22504},
+        {"due_date": "2019-07-14", "due_pence": 22504, "paid_date": "2019-07-14", "paid_pence": 22504},
+        {"due_date": "2019-08-14", "due_pence": 22504, "paid_date": "2019-08-14", "paid_pence": 22504},
+        {"due_date": "2019-09-14", "due_pence": 22504, "paid_date": "2019-09-14", "paid_pence": 22504},
+        {"due_date": "2019-10-14", "due_pence": 22504, "paid_date": "2019-10-14", "paid_pence": 22504},
+        {"due_date": "2019-11-14", "due_pence": 22504, "paid_date": "2019-11-14", "paid_pence": 22504},
+        {"due_date": "2019-12-14", "due_pence": 22504, "paid_date": "2019-12-14", "paid_pence": 22504},
+        {"due_date": "2020-01-14", "due_pence": 22504, "paid_date": "2020-01-14", "paid_pence": 22504},
+        {"due_date": "2020-02-14", "due_pence": 22504, "paid_date": "2020-02-14", "paid_pence": 22504},
+        {"due_date": "2020-03-14", "due_pence": 22504, "paid_date": "2020-03-14", "paid_pence": 22504},
+        {"due_date": "2020-04-14", "due_pence": 22504, "paid_date": "2020-04-14", "paid_pence": 22504},
+        {"due_date": "2020-05-14", "due_pence": 22504, "paid_date": "2020-05-14", "paid_pence": 22504},
+        {"due_date": "2020-06-14", "due_pence": 22504},
+        {"due_date": "2020-07-14", "due_pence": 22504},
+        {"due_date": "2020-08-14", "due_pence": 22504},
+        {"due_date": "2020-09-14", "due_pence": 22504},
+        {"due_date": "2020-10-14", "due_pence": 22504},
+        {"due_date": "2020-11-14", "due_pence": 22504},
+        {"due_date": "2020-12-14", "due_pence": 22504},
+        {"due_date": "2021-01-14", "due_pence": 22504},
+        {"due_date": "2021-02-14", "due_pence": 22504},
+        {"due_date": "2021-03-14", "due_pence": 22504},
+        {"due_date": "2021-04-14", "due_pence": 22504},
+        {"due_date": "2021-05-14", "due_pence": 22504},
+        {"due_date": "2021-06-14", "due_pence": 22504},
+        {"due_date": "2021-07-14", "due_pence": 22504},
+        {"due_date": "2021-08-14", "due_pence": 22504},
+        {"due_date": "2021-09-14", "due_pence": 22504},
+        {"due_date": "2021-10-14", "due_pence": 22504},
+        {"due_date": "2021-11-14", "due_pence": 22504},
+        {"due_date": "2021-12-14", "due_pence": 22504},
+        {"due_date": "2022-01-14", "due_pence": 22504},
+        {"due_date": "2022-02-14", "due_pence": 22504},
+        {"due_date": "2022-03-14", "due_pence": 22504},
+        {"due_date": "2022-04-14", "due_pence": 22504},
+        {"due_date": "2022-05-14", "due_pence": 22504}
+      ],
+      "early_settlement": [
+        {"date": "2020-05-14", "kind": "full", "paid_pence": 520699}
+      ],
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": false,
+        "very_high_commission": false,
+        "relevant_arrangements": [
+          "tied"
+        ],
+        "undisclosed_arrangements": [
+          "tied"
+        ],
+        "unfair_relationship": true,
+        "loss": true,
+        "remedy": "hybrid",
+        "commission_repayment_pence": 41177,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": 22504,
+        "market_adjusted_payment_pence": 22218,
+        "apr_adjustment_pence": 188835,
+        "hybrid_formula_pence": 115006,
+        "caps": {
+          "adjusted_commission_plus_interest_pence": 37059,
+          "adjusted_realised_cost_of_credit_pence": 20713,
+          "total_realised_cost_of_credit_pence": 83445
+        },
+        "redress_pence": 20713,
         "no_figure_because": null,
         "payment_option": 1
       }
