@@ -1,11 +1,13 @@
 # Proofs of LAWS.bend over MODEL.bend. `bend PROOF.bend` checks them; `bend PROOF.bend
 # --verdict` rechecks them with the Lean-proven kernel. Helper lemmas sit above the claim
-# they serve; the arithmetic they need is in NAT.bend.
+# they serve; the arithmetic they need is in ../../base/NAT.bend.
 
 import Base
 import ./LAWS.bend as Laws
 import ./MODEL.bend as M
-import ./NAT.bend as N
+import ../../base/DATE.bend as D
+import ../../base/NAT.bend as N
+import ../../base/BOOL.bend as B
 
 # Dates
 # -----
@@ -127,7 +129,7 @@ def not_after_carries_on_either_way(c1, c2, m1, d1, m2, d2, m3, d3, e1, e2, h12,
             {Bool.or(_, Bool.and(Nat.is_eq(m1, m3), Nat.is_le(d1, d3))) == True{} : Bool}
           {==}
         case False{}:
-          %N.Nat.is_eq_true(m2, m3, N.Bool.and_l(Nat.is_eq(m2, m3), Nat.is_le(d2, d3), h23)) :
+          %N.Nat.is_eq_true(m2, m3, B.Bool.and_l(Nat.is_eq(m2, m3), Nat.is_le(d2, d3), h23)) :
             {Bool.or(Nat.is_lt(m1, _), Bool.and(Nat.is_eq(m1, m3), Nat.is_le(d1, d3))) == True{} : Bool}
           %Equal.sym(Bool, Nat.is_lt(m1, m2), True{}, e1) :
             {Bool.or(_, Bool.and(Nat.is_eq(m1, m3), Nat.is_le(d1, d3))) == True{} : Bool}
@@ -135,20 +137,20 @@ def not_after_carries_on_either_way(c1, c2, m1, d1, m2, d2, m3, d3, e1, e2, h12,
     case False{}:
       match c2:
         case True{}:
-          %Equal.sym(Nat, m1, m2, N.Nat.is_eq_true(m1, m2, N.Bool.and_l(Nat.is_eq(m1, m2), Nat.is_le(d1, d2), h12))) :
+          %Equal.sym(Nat, m1, m2, N.Nat.is_eq_true(m1, m2, B.Bool.and_l(Nat.is_eq(m1, m2), Nat.is_le(d1, d2), h12))) :
             {Bool.or(Nat.is_lt(_, m3), Bool.and(Nat.is_eq(m1, m3), Nat.is_le(d1, d3))) == True{} : Bool}
           %Equal.sym(Bool, Nat.is_lt(m2, m3), True{}, e2) :
             {Bool.or(_, Bool.and(Nat.is_eq(m1, m3), Nat.is_le(d1, d3))) == True{} : Bool}
           {==}
         case False{}:
-          N.Bool.or_r(Nat.is_lt(m1, m3), Bool.and(Nat.is_eq(m1, m3), Nat.is_le(d1, d3)),
-            N.Bool.and_true(Nat.is_eq(m1, m3), Nat.is_le(d1, d3),
+          B.Bool.or_r(Nat.is_lt(m1, m3), Bool.and(Nat.is_eq(m1, m3), Nat.is_le(d1, d3)),
+            B.Bool.and_true(Nat.is_eq(m1, m3), Nat.is_le(d1, d3),
               the_same_month(m1, m2, m3,
-                N.Nat.is_eq_true(m1, m2, N.Bool.and_l(Nat.is_eq(m1, m2), Nat.is_le(d1, d2), h12)),
-                N.Nat.is_eq_true(m2, m3, N.Bool.and_l(Nat.is_eq(m2, m3), Nat.is_le(d2, d3), h23))),
+                N.Nat.is_eq_true(m1, m2, B.Bool.and_l(Nat.is_eq(m1, m2), Nat.is_le(d1, d2), h12)),
+                N.Nat.is_eq_true(m2, m3, B.Bool.and_l(Nat.is_eq(m2, m3), Nat.is_le(d2, d3), h23))),
               N.Nat.le_trans(d1, d2, d3,
-                N.Bool.and_r(Nat.is_eq(m1, m2), Nat.is_le(d1, d2), h12),
-                N.Bool.and_r(Nat.is_eq(m2, m3), Nat.is_le(d2, d3), h23))))
+                B.Bool.and_r(Nat.is_eq(m1, m2), Nat.is_le(d1, d2), h12),
+                B.Bool.and_r(Nat.is_eq(m2, m3), Nat.is_le(d2, d3), h23))))
 
 law not_after_carries_on:
   for +m1: Nat
@@ -181,12 +183,12 @@ law one_is_not_after_the_other_either_way:
 def one_is_not_after_the_other_either_way(c, q, m1, d1, m2, d2, ec, eq, h):
   match c:
     case True{}:
-      Empty.absurd({M.not_after(m2, d2, m1, d1) == True{} : Bool}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h)))
+      Empty.absurd({M.not_after(m2, d2, m1, d1) == True{} : Bool}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h)))
     case False{}:
       match q:
         case True{}:
-          N.Bool.or_r(Nat.is_lt(m2, m1), Bool.and(Nat.is_eq(m2, m1), Nat.is_le(d2, d1)),
-            N.Bool.and_true(Nat.is_eq(m2, m1), Nat.is_le(d2, d1),
+          B.Bool.or_r(Nat.is_lt(m2, m1), Bool.and(Nat.is_eq(m2, m1), Nat.is_le(d2, d1)),
+            B.Bool.and_true(Nat.is_eq(m2, m1), Nat.is_le(d2, d1),
               the_same_month(m2, m1, m1, Equal.sym(Nat, m1, m2, N.Nat.is_eq_true(m1, m2, eq)), {==}),
               N.Nat.lt_to_le(d2, d1, N.Nat.not_le_gives_lt(d2, d1, h))))
         case False{}:
@@ -196,16 +198,16 @@ def one_is_not_after_the_other_either_way(c, q, m1, d1, m2, d2, ec, eq, h):
           {==}
 
 law one_is_not_after_the_other:
-  for +a: M.Date
-  for +b: M.Date
+  for +a: D.Date
+  for +b: D.Date
   for h: {M.no_later(a, b) == False{} : Bool}
   {M.no_later(b, a) == True{} : Bool}
 
 def one_is_not_after_the_other(a, b, h):
   match a:
-    case M.Date{year_a, month_a, day_a}:
+    case D.Date{year_a, month_a, day_a}:
       match b:
-        case M.Date{year_b, month_b, day_b}:
+        case D.Date{year_b, month_b, day_b}:
           one_is_not_after_the_other_either_way(
             Nat.is_lt(M.months(year_a, month_a), M.months(year_b, month_b)),
             Nat.is_eq(M.months(year_a, month_a), M.months(year_b, month_b)),
@@ -213,29 +215,29 @@ def one_is_not_after_the_other(a, b, h):
 
 # A report within thirteen months of a day is within thirteen months of any later day.
 law within_carries_to_a_later_day:
-  for +r: M.Date
-  for +a: M.Date
-  for +b: M.Date
+  for +r: D.Date
+  for +a: D.Date
+  for +b: D.Date
   for h1: {M.within(r, a) == True{} : Bool}
   for h2: {M.no_later(a, b) == True{} : Bool}
   {M.within(r, b) == True{} : Bool}
 
 def within_carries_to_a_later_day(r, a, b, h1, h2):
   match r:
-    case M.Date{year_r, month_r, day_r}:
+    case D.Date{year_r, month_r, day_r}:
       match a:
-        case M.Date{year_a, month_a, day_a}:
+        case D.Date{year_a, month_a, day_a}:
           match b:
-            case M.Date{year_b, month_b, day_b}:
+            case D.Date{year_b, month_b, day_b}:
               not_after_carries_on(M.months(year_r, month_r), day_r, Nat.add(13n, M.months(year_a, month_a)), day_a, Nat.add(13n, M.months(year_b, month_b)), day_b, h1, h2)
 
 # So a report is within thirteen months of the later of two days exactly when it is within
 # thirteen months of one of them. p and q stand for the answers for the first and second.
 law within_the_later_when_the_second_is_later:
   for +p: Bool
-  for +r: M.Date
-  for +a: M.Date
-  for +b: M.Date
+  for +r: D.Date
+  for +a: D.Date
+  for +b: D.Date
   for e: {M.within(r, a) == p : Bool}
   for hab: {M.no_later(a, b) == True{} : Bool}
   {M.within(r, b) == Bool.or(p, M.within(r, b)) : Bool}
@@ -249,9 +251,9 @@ def within_the_later_when_the_second_is_later(p, r, a, b, e, hab):
 
 law within_the_later_when_the_first_is_later:
   for +q: Bool
-  for +r: M.Date
-  for +a: M.Date
-  for +b: M.Date
+  for +r: D.Date
+  for +a: D.Date
+  for +b: D.Date
   for e: {M.within(r, b) == q : Bool}
   for hba: {M.no_later(b, a) == True{} : Bool}
   {M.within(r, a) == Bool.or(M.within(r, a), q) : Bool}
@@ -261,16 +263,16 @@ def within_the_later_when_the_first_is_later(q, r, a, b, e, hba):
     case True{}:
       Equal.sym(Bool, Bool.or(M.within(r, a), True{}), M.within(r, a),
         Equal.trans(Bool, Bool.or(M.within(r, a), True{}), True{}, M.within(r, a),
-          N.Bool.or_true_r(M.within(r, a)),
+          B.Bool.or_true_r(M.within(r, a)),
           Equal.sym(Bool, M.within(r, a), True{}, within_carries_to_a_later_day(r, b, a, e, hba))))
     case False{}:
-      Equal.sym(Bool, Bool.or(M.within(r, a), False{}), M.within(r, a), N.Bool.or_false_r(M.within(r, a)))
+      Equal.sym(Bool, Bool.or(M.within(r, a), False{}), M.within(r, a), B.Bool.or_false_r(M.within(r, a)))
 
 law within_the_later_either_way:
   for +c: Bool
-  for +r: M.Date
-  for +a: M.Date
-  for +b: M.Date
+  for +r: D.Date
+  for +a: D.Date
+  for +b: D.Date
   for e: {M.no_later(a, b) == c : Bool}
   {M.within(r, M.the_later(c, a, b)) == Bool.or(M.within(r, a), M.within(r, b)) : Bool}
 
@@ -282,9 +284,9 @@ def within_the_later_either_way(c, r, a, b, e):
       within_the_later_when_the_first_is_later(M.within(r, b), r, a, b, {==}, one_is_not_after_the_other(a, b, e))
 
 law within_the_later:
-  for +r: M.Date
-  for +a: M.Date
-  for +b: M.Date
+  for +r: D.Date
+  for +a: D.Date
+  for +b: D.Date
   {M.within(r, M.later(a, b)) == Bool.or(M.within(r, a), M.within(r, b)) : Bool}
 
 def within_the_later(r, a, b):
@@ -293,15 +295,15 @@ def within_the_later(r, a, b):
 # A report is within thirteen months of the final payment exactly when it is within
 # thirteen months of the first day given or of one of the payments that follow.
 law within_the_limit_of_the_last:
-  for +reported: M.Date
+  for +reported: D.Date
   for +rest: +List<M.Payment>
-  for +first: M.Date
+  for +first: D.Date
   {M.within(reported, M.last_of(rest, first)) == Bool.or(M.within(reported, first), Laws.within_of_one(reported, rest)) : Bool}
 
 def within_the_limit_of_the_last(reported, rest, first):
   match rest:
     case Nil{}:
-      Equal.sym(Bool, Bool.or(M.within(reported, first), False{}), M.within(reported, first), N.Bool.or_false_r(M.within(reported, first)))
+      Equal.sym(Bool, Bool.or(M.within(reported, first), False{}), M.within(reported, first), B.Bool.or_false_r(M.within(reported, first)))
     case p <> more:
       Equal.trans(Bool,
         M.within(reported, M.later(first, M.last_of(more, M.made_on(p)))),
@@ -499,7 +501,7 @@ def Laws.one_payment_made_while_vulnerable_with_material_impact_lifts_the_except
     case Nil{}:
       {==}
     case b <> more:
-      N.Bool.or_r(M.lifts(b),
+      B.Bool.or_r(M.lifts(b),
         M.lifted(Laws.followed(more, M.Payment{made, pence, firm, M.Found{negligent, party, dishonest, dispute, unlawful, True{}, True{}, affected}} <> after)),
         Laws.one_payment_made_while_vulnerable_with_material_impact_lifts_the_exception(more, made, pence, firm, negligent, party, dishonest, dispute, unlawful, affected, after))
 
@@ -514,50 +516,50 @@ def Laws.a_payment_made_while_not_vulnerable_lifts_nothing(made, pence, firm, ne
   {==}
 
 def Laws.being_party_to_the_fraud_refuses_a_payment(lifted, timely, made, pence, firm, negligent, dishonest, dispute, unlawful, vulnerable, impact, affected):
-  N.Bool.not_or_r(Bool.and(negligent, Bool.not(Bool.or(lifted, vulnerable))),
+  B.Bool.not_or_r(Bool.and(negligent, Bool.not(Bool.or(lifted, vulnerable))),
     Bool.or(True{}, Bool.or(dishonest, Bool.or(dispute, Bool.or(unlawful, Bool.or(Bool.not(timely), M.before_the_start(made)))))),
     {==})
 
 def Laws.claiming_dishonestly_refuses_a_payment(lifted, timely, made, pence, firm, negligent, party, dispute, unlawful, vulnerable, impact, affected):
-  N.Bool.not_or_r(Bool.and(negligent, Bool.not(Bool.or(lifted, vulnerable))),
+  B.Bool.not_or_r(Bool.and(negligent, Bool.not(Bool.or(lifted, vulnerable))),
     Bool.or(party, Bool.or(True{}, Bool.or(dispute, Bool.or(unlawful, Bool.or(Bool.not(timely), M.before_the_start(made)))))),
-    N.Bool.or_r(party, Bool.or(True{}, Bool.or(dispute, Bool.or(unlawful, Bool.or(Bool.not(timely), M.before_the_start(made))))), {==}))
+    B.Bool.or_r(party, Bool.or(True{}, Bool.or(dispute, Bool.or(unlawful, Bool.or(Bool.not(timely), M.before_the_start(made))))), {==}))
 
 def Laws.a_private_civil_dispute_refuses_a_payment(lifted, timely, made, pence, firm, negligent, party, dishonest, unlawful, vulnerable, impact, affected):
-  N.Bool.not_or_r(Bool.and(negligent, Bool.not(Bool.or(lifted, vulnerable))),
+  B.Bool.not_or_r(Bool.and(negligent, Bool.not(Bool.or(lifted, vulnerable))),
     Bool.or(party, Bool.or(dishonest, Bool.or(True{}, Bool.or(unlawful, Bool.or(Bool.not(timely), M.before_the_start(made)))))),
-    N.Bool.or_r(party, Bool.or(dishonest, Bool.or(True{}, Bool.or(unlawful, Bool.or(Bool.not(timely), M.before_the_start(made))))),
-      N.Bool.or_r(dishonest, Bool.or(True{}, Bool.or(unlawful, Bool.or(Bool.not(timely), M.before_the_start(made)))), {==})))
+    B.Bool.or_r(party, Bool.or(dishonest, Bool.or(True{}, Bool.or(unlawful, Bool.or(Bool.not(timely), M.before_the_start(made))))),
+      B.Bool.or_r(dishonest, Bool.or(True{}, Bool.or(unlawful, Bool.or(Bool.not(timely), M.before_the_start(made)))), {==})))
 
 def Laws.an_unlawful_purpose_refuses_a_payment(lifted, timely, made, pence, firm, negligent, party, dishonest, dispute, vulnerable, impact, affected):
-  N.Bool.not_or_r(Bool.and(negligent, Bool.not(Bool.or(lifted, vulnerable))),
+  B.Bool.not_or_r(Bool.and(negligent, Bool.not(Bool.or(lifted, vulnerable))),
     Bool.or(party, Bool.or(dishonest, Bool.or(dispute, Bool.or(True{}, Bool.or(Bool.not(timely), M.before_the_start(made)))))),
-    N.Bool.or_r(party, Bool.or(dishonest, Bool.or(dispute, Bool.or(True{}, Bool.or(Bool.not(timely), M.before_the_start(made))))),
-      N.Bool.or_r(dishonest, Bool.or(dispute, Bool.or(True{}, Bool.or(Bool.not(timely), M.before_the_start(made)))),
-        N.Bool.or_r(dispute, Bool.or(True{}, Bool.or(Bool.not(timely), M.before_the_start(made))), {==}))))
+    B.Bool.or_r(party, Bool.or(dishonest, Bool.or(dispute, Bool.or(True{}, Bool.or(Bool.not(timely), M.before_the_start(made))))),
+      B.Bool.or_r(dishonest, Bool.or(dispute, Bool.or(True{}, Bool.or(Bool.not(timely), M.before_the_start(made)))),
+        B.Bool.or_r(dispute, Bool.or(True{}, Bool.or(Bool.not(timely), M.before_the_start(made))), {==}))))
 
 def Laws.no_payment_of_a_late_claim_is_reimbursable(lifted, payment):
   match payment:
     case M.Payment{made, pence, firm, found}:
       match found:
         case M.Found{negligent, party, dishonest, dispute, unlawful, vulnerable, impact, affected}:
-          N.Bool.not_or_r(Bool.and(negligent, Bool.not(Bool.or(lifted, vulnerable))),
+          B.Bool.not_or_r(Bool.and(negligent, Bool.not(Bool.or(lifted, vulnerable))),
             Bool.or(party, Bool.or(dishonest, Bool.or(dispute, Bool.or(unlawful, Bool.or(True{}, M.before_the_start(made)))))),
-            N.Bool.or_r(party, Bool.or(dishonest, Bool.or(dispute, Bool.or(unlawful, Bool.or(True{}, M.before_the_start(made))))),
-              N.Bool.or_r(dishonest, Bool.or(dispute, Bool.or(unlawful, Bool.or(True{}, M.before_the_start(made)))),
-                N.Bool.or_r(dispute, Bool.or(unlawful, Bool.or(True{}, M.before_the_start(made))),
-                  N.Bool.or_r(unlawful, Bool.or(True{}, M.before_the_start(made)), {==})))))
+            B.Bool.or_r(party, Bool.or(dishonest, Bool.or(dispute, Bool.or(unlawful, Bool.or(True{}, M.before_the_start(made))))),
+              B.Bool.or_r(dishonest, Bool.or(dispute, Bool.or(unlawful, Bool.or(True{}, M.before_the_start(made)))),
+                B.Bool.or_r(dispute, Bool.or(unlawful, Bool.or(True{}, M.before_the_start(made))),
+                  B.Bool.or_r(unlawful, Bool.or(True{}, M.before_the_start(made)), {==})))))
 
 def Laws.a_payment_before_the_start_is_not_reimbursable(lifted, timely, made, pence, firm, found, h):
   match found:
     case M.Found{negligent, party, dishonest, dispute, unlawful, vulnerable, impact, affected}:
-      N.Bool.not_or_r(Bool.and(negligent, Bool.not(Bool.or(lifted, vulnerable))),
+      B.Bool.not_or_r(Bool.and(negligent, Bool.not(Bool.or(lifted, vulnerable))),
         Bool.or(party, Bool.or(dishonest, Bool.or(dispute, Bool.or(unlawful, Bool.or(Bool.not(timely), M.before_the_start(made)))))),
-        N.Bool.or_r(party, Bool.or(dishonest, Bool.or(dispute, Bool.or(unlawful, Bool.or(Bool.not(timely), M.before_the_start(made))))),
-          N.Bool.or_r(dishonest, Bool.or(dispute, Bool.or(unlawful, Bool.or(Bool.not(timely), M.before_the_start(made)))),
-            N.Bool.or_r(dispute, Bool.or(unlawful, Bool.or(Bool.not(timely), M.before_the_start(made))),
-              N.Bool.or_r(unlawful, Bool.or(Bool.not(timely), M.before_the_start(made)),
-                N.Bool.or_r(Bool.not(timely), M.before_the_start(made), h))))))
+        B.Bool.or_r(party, Bool.or(dishonest, Bool.or(dispute, Bool.or(unlawful, Bool.or(Bool.not(timely), M.before_the_start(made))))),
+          B.Bool.or_r(dishonest, Bool.or(dispute, Bool.or(unlawful, Bool.or(Bool.not(timely), M.before_the_start(made)))),
+            B.Bool.or_r(dispute, Bool.or(unlawful, Bool.or(Bool.not(timely), M.before_the_start(made))),
+              B.Bool.or_r(unlawful, Bool.or(Bool.not(timely), M.before_the_start(made)),
+                B.Bool.or_r(Bool.not(timely), M.before_the_start(made), h))))))
 
 def Laws.each_ground_is_named_for_its_own_test(lifted, timely, made, pence, firm, negligent, party, dishonest, dispute, unlawful, vulnerable, impact, affected):
   match lifted:
@@ -691,7 +693,7 @@ def nothing_counts_when_late(lifted, payments):
           nothing_counts_when_late(lifted, rest)
 
 law a_late_claim_is_worth_nothing:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for h: {Laws.within_of_one(reported, payments) == False{} : Bool}
   {Laws.worth(M.lifted(payments), M.in_time(reported, payments), payments) == 0n : Nat}
@@ -823,7 +825,7 @@ def lifted_with_one_taken_out(rest, pick, p):
             Bool.or(M.lifts(Laws.taken_payment(more, q, r)), Bool.or(M.lifts(p), M.lifted(Laws.left_payments(more, q, r)))),
             Bool.or(M.lifts(p), Bool.or(M.lifts(Laws.taken_payment(more, q, r)), M.lifted(Laws.left_payments(more, q, r)))),
             Bool.or(M.lifts(p), Bool.or(M.lifts(r), M.lifted(more))),
-            N.Bool.or_swap(M.lifts(Laws.taken_payment(more, q, r)), M.lifts(p), M.lifted(Laws.left_payments(more, q, r))),
+            B.Bool.or_swap(M.lifts(Laws.taken_payment(more, q, r)), M.lifts(p), M.lifted(Laws.left_payments(more, q, r))),
             Equal.cong(Bool, Bool, y => Bool.or(M.lifts(p), y),
               Bool.or(M.lifts(Laws.taken_payment(more, q, r)), M.lifted(Laws.left_payments(more, q, r))), Bool.or(M.lifts(r), M.lifted(more)),
               lifted_with_one_taken_out(more, q, r)))
@@ -871,7 +873,7 @@ def barred_with_one_taken_out(rest, pick, p):
             Bool.or(M.bars(Laws.taken_payment(more, q, r)), Bool.or(M.bars(p), M.barred(Laws.left_payments(more, q, r)))),
             Bool.or(M.bars(p), Bool.or(M.bars(Laws.taken_payment(more, q, r)), M.barred(Laws.left_payments(more, q, r)))),
             Bool.or(M.bars(p), Bool.or(M.bars(r), M.barred(more))),
-            N.Bool.or_swap(M.bars(Laws.taken_payment(more, q, r)), M.bars(p), M.barred(Laws.left_payments(more, q, r))),
+            B.Bool.or_swap(M.bars(Laws.taken_payment(more, q, r)), M.bars(p), M.barred(Laws.left_payments(more, q, r))),
             Equal.cong(Bool, Bool, y => Bool.or(M.bars(p), y),
               Bool.or(M.bars(Laws.taken_payment(more, q, r)), M.barred(Laws.left_payments(more, q, r))), Bool.or(M.bars(r), M.barred(more)),
               barred_with_one_taken_out(more, q, r)))
@@ -901,7 +903,7 @@ def barred_however_listed(picks, payments):
 
 # Whether the report is within thirteen months of one of the payments.
 law within_with_one_taken_out:
-  for +reported: M.Date
+  for +reported: D.Date
   for +rest: +List<M.Payment>
   for +pick: Nat
   for +p: M.Payment
@@ -920,13 +922,13 @@ def within_with_one_taken_out(reported, rest, pick, p):
             Bool.or(M.within(reported, M.made_on(Laws.taken_payment(more, q, r))), Bool.or(M.within(reported, M.made_on(p)), Laws.within_of_one(reported, Laws.left_payments(more, q, r)))),
             Bool.or(M.within(reported, M.made_on(p)), Bool.or(M.within(reported, M.made_on(Laws.taken_payment(more, q, r))), Laws.within_of_one(reported, Laws.left_payments(more, q, r)))),
             Bool.or(M.within(reported, M.made_on(p)), Bool.or(M.within(reported, M.made_on(r)), Laws.within_of_one(reported, more))),
-            N.Bool.or_swap(M.within(reported, M.made_on(Laws.taken_payment(more, q, r))), M.within(reported, M.made_on(p)), Laws.within_of_one(reported, Laws.left_payments(more, q, r))),
+            B.Bool.or_swap(M.within(reported, M.made_on(Laws.taken_payment(more, q, r))), M.within(reported, M.made_on(p)), Laws.within_of_one(reported, Laws.left_payments(more, q, r))),
             Equal.cong(Bool, Bool, y => Bool.or(M.within(reported, M.made_on(p)), y),
               Bool.or(M.within(reported, M.made_on(Laws.taken_payment(more, q, r))), Laws.within_of_one(reported, Laws.left_payments(more, q, r))), Bool.or(M.within(reported, M.made_on(r)), Laws.within_of_one(reported, more)),
               within_with_one_taken_out(reported, more, q, r)))
 
 law within_however_listed:
-  for +reported: M.Date
+  for +reported: D.Date
   for +picks: +List<Nat>
   for +payments: +List<M.Payment>
   {Laws.within_of_one(reported, Laws.relisted(picks, payments)) == Laws.within_of_one(reported, payments) : Bool}
@@ -1225,7 +1227,7 @@ def Laws.one_payment_made_while_vulnerable_and_affected_bars_the_excess(before, 
     case Nil{}:
       {==}
     case b <> more:
-      N.Bool.or_r(M.bars(b),
+      B.Bool.or_r(M.bars(b),
         M.barred(Laws.followed(more, M.Payment{made, pence, firm, M.Found{negligent, party, dishonest, dispute, unlawful, True{}, impact, True{}}} <> after)),
         Laws.one_payment_made_while_vulnerable_and_affected_bars_the_excess(more, made, pence, firm, negligent, party, dishonest, dispute, unlawful, impact, after))
 
@@ -1378,14 +1380,14 @@ def Laws.with_neither_warning_the_excess_entered_is_allowed_in_full(barred, maxi
         case 0n:
           {==}
         case 1n+c:
-          Empty.absurd({0n == 1n+c : Nat}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h2)))
+          Empty.absurd({0n == 1n+c : Nat}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h2)))
     case False{}:
       N.Nat.min_when_le(chosen, maximum_excess, N.Nat.not_lt_gives_le(maximum_excess, chosen, h1))
 
 def Laws.an_excess_above_the_maximum_excess_is_cut_down_to_it(barred, maximum_excess, chosen, h):
   match barred:
     case True{}:
-      Empty.absurd({0n == maximum_excess : Nat}, N.Bool.false_is_not_true(h))
+      Empty.absurd({0n == maximum_excess : Nat}, B.Bool.false_is_not_true(h))
     case False{}:
       N.Nat.min_when_ge(chosen, maximum_excess, N.Nat.lt_to_le(maximum_excess, chosen, h))
 
@@ -1394,7 +1396,7 @@ def Laws.an_excess_where_it_is_barred_is_not_allowed_at_all(barred, maximum_exce
     case True{}:
       N.Nat.sub_zero(chosen)
     case False{}:
-      Empty.absurd({Nat.sub(chosen, Nat.min(chosen, maximum_excess)) == chosen : Nat}, N.Bool.false_is_not_true(h))
+      Empty.absurd({Nat.sub(chosen, Nat.min(chosen, maximum_excess)) == chosen : Nat}, B.Bool.false_is_not_true(h))
 
 def Laws.a_figure_and_its_shortfall_are_the_ruled_figure_and_the_overshoot(actual, ruled):
   %N.Nat.sub_add_min(ruled, actual) :
@@ -1413,7 +1415,7 @@ def Laws.a_figure_that_agrees_is_the_ruled_figure(actual, ruled, h):
 def Laws.a_figure_that_does_not_agree_is_over_or_short(actual, ruled, h):
   match actual ruled:
     case 0n 0n:
-      Empty.absurd({Nat.is_lt(0n, 0n) == True{} : Bool}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h)))
+      Empty.absurd({Nat.is_lt(0n, 0n) == True{} : Bool}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h)))
     case 0n 1n+r:
       {==}
     case 1n+a 0n:
@@ -1503,9 +1505,9 @@ def within_each_other_is_equal(a, b, h1, h2):
     case 0n 0n:
       {==}
     case 0n 1n+bp:
-      Empty.absurd({0n == 1n+bp : Nat}, N.Bool.false_is_not_true(h2))
+      Empty.absurd({0n == 1n+bp : Nat}, B.Bool.false_is_not_true(h2))
     case 1n+ap 0n:
-      Empty.absurd({1n+ap == 0n : Nat}, N.Bool.false_is_not_true(h1))
+      Empty.absurd({1n+ap == 0n : Nat}, B.Bool.false_is_not_true(h1))
     case 1n+ap 1n+bp:
       Equal.cong(Nat, Nat, x => 1n+x, ap, bp, within_each_other_is_equal(ap, bp, h1, h2))
 
@@ -1562,11 +1564,11 @@ law below_is_not_equal:
 def below_is_not_equal(a, b, h):
   match a b:
     case 0n 0n:
-      Empty.absurd({Nat.is_eq(0n, 0n) == False{} : Bool}, N.Bool.false_is_not_true(h))
+      Empty.absurd({Nat.is_eq(0n, 0n) == False{} : Bool}, B.Bool.false_is_not_true(h))
     case 0n 1n+bp:
       {==}
     case 1n+ap 0n:
-      Empty.absurd({Nat.is_eq(1n+ap, 0n) == False{} : Bool}, N.Bool.false_is_not_true(h))
+      Empty.absurd({Nat.is_eq(1n+ap, 0n) == False{} : Bool}, B.Bool.false_is_not_true(h))
     case 1n+ap 1n+bp:
       below_is_not_equal(ap, bp, h)
 
@@ -2134,7 +2136,7 @@ def Laws.on_a_claim_that_is_not_linked_the_warning_is_the_one_for_a_single_claim
 
 # What is paid on a linked claim is within what is left of the maximum.
 law a_linked_claim_is_within_what_is_left:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +paid_before: Nat
@@ -2216,7 +2218,7 @@ def Laws.however_many_claims_are_linked_they_stay_within_the_one_maximum(claims,
 
 # A first claim is itself within the maximum, the excess taken on it included.
 law a_first_claim_is_within_the_maximum:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
@@ -2441,7 +2443,7 @@ def Laws.with_what_comes_back_the_victim_never_has_more_than_the_reimbursable_pa
 # What a linked claim pays is within the reimbursable payments: with what is above the
 # maximum it makes them.
 law a_linked_claim_pays_no_more_than_the_reimbursable_payments:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +paid_before: Nat

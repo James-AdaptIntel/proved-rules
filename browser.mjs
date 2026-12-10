@@ -247,7 +247,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "4efd70c698849e97787dab92d2c586717aa761631bc48254950c3f31b7c06d67"
+    "module_sha256": "eeb1596f4b23b50a304db3c81aff679b7f494ca5ac3e33e620d1582a51414346"
   },
   app_scam_reimbursement: {
     "name": "app_scam_reimbursement",
@@ -922,7 +922,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "e9eca3a70fd5e86e38cd1f9ed641525099ef374f0af653ea89d671ad23505cc1"
+    "module_sha256": "0a8337c43e14b1a6a53774ce4c033b0f5d61043c9cf65f65a198679f4762dea4"
   },
   app_scam_scope: {
     "name": "app_scam_scope",
@@ -1303,7 +1303,7 @@ const RULES = {
       "module": "run_model.mjs",
       "export": "run"
     },
-    "module_sha256": "6aa8eb00a2f3387de9ac19876e0871cea2d49200793da82bbbc0d5d365d8716d"
+    "module_sha256": "1f01412473b3cb0c7f7e267397a26582b58544584426a121d7f3af980d9d19b1"
   },
   carers_allowance_earnings: {
     "name": "carers_allowance_earnings",
@@ -2434,7 +2434,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "04ba62436d0b1e0f9fd6af022d3d5d7505c47b33813af7e5fde9eea73fcfc2cd"
+    "module_sha256": "8f209c6f79c17c04ffe849717d273ce14e113a24504bc7c6a15cc8b5577dcb9e"
   },
   motor_finance_redress: {
     "name": "motor_finance_redress",
@@ -3933,7 +3933,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "0c16575a72d865d6f945b3233cb69ad359779efbd7fc71122795840f9fd999ee"
+    "module_sha256": "ed5f7d459421516ed7dd6af1197eb27504b5b96d11e7ff8704357179f1c0a363"
   },
 };
 

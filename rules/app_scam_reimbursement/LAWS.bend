@@ -12,12 +12,13 @@
 
 import Base
 import ./MODEL.bend as M
+import ../../base/DATE.bend as D
 
 # What the claims talk about
 # --------------------------
 
 # Was it made no more than thirteen months after at least one of these payments?
-def within_of_one(+reported: M.Date, payments: +List<M.Payment>) -> Bool:
+def within_of_one(+reported: D.Date, payments: +List<M.Payment>) -> Bool:
   match payments:
     case Nil{}:
       False{}
@@ -227,7 +228,7 @@ law in_the_thirteenth_month_the_day_of_the_month_decides:
   for +month: Nat
   for +day: Nat
   for h: {M.months(reported_year, reported_month) == Nat.add(13n, M.months(year, month)) : Nat}
-  {M.within(M.Date{reported_year, reported_month, reported_day}, M.Date{year, month, day}) == Nat.is_le(reported_day, day) : Bool}
+  {M.within(D.Date{reported_year, reported_month, reported_day}, D.Date{year, month, day}) == Nat.is_le(reported_day, day) : Bool}
 
 # A report made in any month before that one is within thirteen months, whatever the days ...
 law before_the_thirteenth_month_a_report_is_in_time:
@@ -238,7 +239,7 @@ law before_the_thirteenth_month_a_report_is_in_time:
   for +month: Nat
   for +day: Nat
   for h: {Nat.is_lt(M.months(reported_year, reported_month), Nat.add(13n, M.months(year, month))) == True{} : Bool}
-  {M.within(M.Date{reported_year, reported_month, reported_day}, M.Date{year, month, day}) == True{} : Bool}
+  {M.within(D.Date{reported_year, reported_month, reported_day}, D.Date{year, month, day}) == True{} : Bool}
 
 # ... and one made in any month after it is not.
 law after_the_thirteenth_month_a_report_is_late:
@@ -249,21 +250,21 @@ law after_the_thirteenth_month_a_report_is_late:
   for +month: Nat
   for +day: Nat
   for +h: {Nat.is_lt(Nat.add(13n, M.months(year, month)), M.months(reported_year, reported_month)) == True{} : Bool}
-  {M.within(M.Date{reported_year, reported_month, reported_day}, M.Date{year, month, day}) == False{} : Bool}
+  {M.within(D.Date{reported_year, reported_month, reported_day}, D.Date{year, month, day}) == False{} : Bool}
 
 # "the date of the final FPS APP scam payment of the claim": a claim is in time exactly
 # when it is reported within thirteen months of at least one of its payments, whichever
 # that is and wherever it is listed. So the latest payment sets the limit, an earlier one
 # never shortens it, and a claim more than thirteen months after every payment is late.
 law time_runs_from_the_final_payment:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   {M.in_time(reported, payments) == within_of_one(reported, payments) : Bool}
 
 # So a claim reported more than thirteen months after every one of its payments has no
 # reimbursable payment in it.
 law a_claim_reported_late_has_nothing_reimbursable:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for h: {within_of_one(reported, payments) == False{} : Bool}
   {M.value(reported, payments) == 0n : Nat}
@@ -277,38 +278,38 @@ law a_day_in_an_earlier_year_is_before_the_start:
   for +month: Nat
   for +day: Nat
   for h: {Nat.is_lt(year, 2024n) == True{} : Bool}
-  {M.before_the_start(M.Date{year, month, day}) == True{} : Bool}
+  {M.before_the_start(D.Date{year, month, day}) == True{} : Bool}
 
 # ... and so is a day in 2024 in any month before October ...
 law a_day_in_2024_before_october_is_before_the_start:
   for +month: Nat
   for +day: Nat
   for h: {Nat.is_lt(month, 10n) == True{} : Bool}
-  {M.before_the_start(M.Date{2024n, month, day}) == True{} : Bool}
+  {M.before_the_start(D.Date{2024n, month, day}) == True{} : Bool}
 
 # ... and so are the first six days of October 2024.
 law a_day_in_october_2024_before_the_7th_is_before_the_start:
   for +day: Nat
   for h: {Nat.is_lt(day, 7n) == True{} : Bool}
-  {M.before_the_start(M.Date{2024n, 10n, day}) == True{} : Bool}
+  {M.before_the_start(D.Date{2024n, 10n, day}) == True{} : Bool}
 
 # 7 October 2024 and every later day of that October are not before it ...
 law the_7th_of_october_2024_and_after_is_not_before_the_start:
   for +days_after_the_7th: Nat
-  {M.before_the_start(M.Date{2024n, 10n, Nat.add(7n, days_after_the_7th)}) == False{} : Bool}
+  {M.before_the_start(D.Date{2024n, 10n, Nat.add(7n, days_after_the_7th)}) == False{} : Bool}
 
 # ... nor is any day of November or December 2024 ...
 law a_day_later_in_2024_is_not_before_the_start:
   for +months_after_november: Nat
   for +day: Nat
-  {M.before_the_start(M.Date{2024n, Nat.add(11n, months_after_november), day}) == False{} : Bool}
+  {M.before_the_start(D.Date{2024n, Nat.add(11n, months_after_november), day}) == False{} : Bool}
 
 # ... nor any day of a later year.
 law a_day_in_a_later_year_is_not_before_the_start:
   for +years_after_2025: Nat
   for +month: Nat
   for +day: Nat
-  {M.before_the_start(M.Date{Nat.add(2025n, years_after_2025), month, day}) == False{} : Bool}
+  {M.before_the_start(D.Date{Nat.add(2025n, years_after_2025), month, day}) == False{} : Bool}
 
 # The figures on file, rules 3.4, 3.7 and 4.15(i)
 # ------------------------------------------------
@@ -320,20 +321,20 @@ law a_day_in_a_later_year_is_not_before_the_start:
 # of that October are covered ...
 law the_figures_on_file_cover_the_7th_of_october_2024_and_after:
   for +days_after_the_7th: Nat
-  {M.figures_cover(M.Date{2024n, 10n, Nat.add(7n, days_after_the_7th)}) == True{} : Bool}
+  {M.figures_cover(D.Date{2024n, 10n, Nat.add(7n, days_after_the_7th)}) == True{} : Bool}
 
 # ... and so is any day of November or December 2024 ...
 law the_figures_on_file_cover_any_day_of_november_or_december_2024:
   for +months_after_november: Nat
   for +day: Nat
-  {M.figures_cover(M.Date{2024n, Nat.add(11n, months_after_november), day}) == True{} : Bool}
+  {M.figures_cover(D.Date{2024n, Nat.add(11n, months_after_november), day}) == True{} : Bool}
 
 # ... and any day of a later year.
 law the_figures_on_file_cover_any_day_of_a_later_year:
   for +years_after_2025: Nat
   for +month: Nat
   for +day: Nat
-  {M.figures_cover(M.Date{Nat.add(2025n, years_after_2025), month, day}) == True{} : Bool}
+  {M.figures_cover(D.Date{Nat.add(2025n, years_after_2025), month, day}) == True{} : Bool}
 
 # No figure is on file for a claim reported in a year before 2024 ...
 law no_figures_are_on_file_for_a_claim_reported_in_an_earlier_year:
@@ -341,24 +342,24 @@ law no_figures_are_on_file_for_a_claim_reported_in_an_earlier_year:
   for +month: Nat
   for +day: Nat
   for +h: {Nat.is_lt(year, 2024n) == True{} : Bool}
-  {M.figures_cover(M.Date{year, month, day}) == False{} : Bool}
+  {M.figures_cover(D.Date{year, month, day}) == False{} : Bool}
 
 # ... nor in 2024 before October ...
 law no_figures_are_on_file_for_a_claim_reported_in_2024_before_october:
   for +month: Nat
   for +day: Nat
   for +h: {Nat.is_lt(month, 10n) == True{} : Bool}
-  {M.figures_cover(M.Date{2024n, month, day}) == False{} : Bool}
+  {M.figures_cover(D.Date{2024n, month, day}) == False{} : Bool}
 
 # ... nor in the first six days of October 2024.
 law no_figures_are_on_file_for_a_claim_reported_in_october_2024_before_the_7th:
   for +day: Nat
   for h: {Nat.is_lt(day, 7n) == True{} : Bool}
-  {M.figures_cover(M.Date{2024n, 10n, day}) == False{} : Bool}
+  {M.figures_cover(D.Date{2024n, 10n, day}) == False{} : Bool}
 
 # The first day the figures cover is 7 October 2024, and a pound is 100 pence.
 law the_figures_on_file_begin_on_the_7th_of_october_2024:
-  {M.figures_from() == M.Date{2024n, 10n, 7n} : M.Date}
+  {M.figures_from() == D.Date{2024n, 10n, 7n} : D.Date}
 
 law a_pound_is_a_hundred_pence:
   {M.pence_in_a_pound() == 100n : Nat}
@@ -366,44 +367,44 @@ law a_pound_is_a_hundred_pence:
 # Where the figures cover the day, the maximum on file is 85,000 pounds and the maximum
 # excess on file is 100 pounds.
 law the_maximum_on_file_is_85000_pounds:
-  for +reported: M.Date
+  for +reported: D.Date
   for +pound: Nat
   for h: {M.figures_cover(reported) == True{} : Bool}
   {M.maximum_on_file(reported, pound) == Nat.mul(85n, Nat.mul(1000n, pound)) : Nat}
 
 law the_maximum_excess_on_file_is_100_pounds:
-  for +reported: M.Date
+  for +reported: D.Date
   for +pound: Nat
   for h: {M.figures_cover(reported) == True{} : Bool}
   {M.maximum_excess_on_file(reported, pound) == Nat.mul(100n, pound) : Nat}
 
 # A figure given is used whatever is on file, and is never refused for want of one on file.
 law a_maximum_given_is_the_maximum_used:
-  for +reported: M.Date
+  for +reported: D.Date
   for +given: Nat
   for +pound: Nat
   {M.maximum_used(reported, M.Given{given}, pound) == given : Nat}
 
 law a_maximum_excess_given_is_the_maximum_excess_used:
-  for +reported: M.Date
+  for +reported: D.Date
   for +given: Nat
   for +pound: Nat
   {M.maximum_excess_used(reported, M.Given{given}, pound) == given : Nat}
 
 law a_figure_given_is_known_on_any_day:
-  for +reported: M.Date
+  for +reported: D.Date
   for +given: Nat
   {M.figure_known(reported, M.Given{given}) == True{} : Bool}
 
 # Leaving a figure out gives exactly the answer that giving the figure on file would give.
 law a_maximum_left_out_is_the_maximum_given_as_on_file:
-  for +reported: M.Date
+  for +reported: D.Date
   for +pound: Nat
   for h: {M.figures_cover(reported) == True{} : Bool}
   {M.maximum_used(reported, M.Omitted{}, pound) == M.maximum_used(reported, M.Given{Nat.mul(85n, Nat.mul(1000n, pound))}, pound) : Nat}
 
 law a_maximum_excess_left_out_is_the_maximum_excess_given_as_on_file:
-  for +reported: M.Date
+  for +reported: D.Date
   for +pound: Nat
   for h: {M.figures_cover(reported) == True{} : Bool}
   {M.maximum_excess_used(reported, M.Omitted{}, pound) == M.maximum_excess_used(reported, M.Given{Nat.mul(100n, pound)}, pound) : Nat}
@@ -411,7 +412,7 @@ law a_maximum_excess_left_out_is_the_maximum_excess_given_as_on_file:
 # So the victim is paid, and each receiving firm owes, the same whether the two figures are
 # left out or given as the ones on file.
 law with_the_figures_left_out_the_victim_is_paid_what_the_figures_on_file_give:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +chosen: Nat
   for +pound: Nat
@@ -420,7 +421,7 @@ law with_the_figures_left_out_the_victim_is_paid_what_the_figures_on_file_give:
     == M.to_victim(reported, payments, Nat.mul(85n, Nat.mul(1000n, pound)), Nat.mul(100n, pound), chosen) : Nat}
 
 law with_the_figures_left_out_each_firm_owes_what_the_figures_on_file_give:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +pound: Nat
   for +h: {M.figures_cover(reported) == True{} : Bool}
@@ -430,15 +431,15 @@ law with_the_figures_left_out_each_firm_owes_what_the_figures_on_file_give:
 # Past the covered period there is a refusal: a figure left out, with none on file for the
 # day, has no figure to use.
 law a_figure_left_out_is_refused_where_none_is_on_file:
-  for +reported: M.Date
+  for +reported: D.Date
   for h: {M.figures_cover(reported) == False{} : Bool}
   {M.figure_known(reported, M.Omitted{}) == False{} : Bool}
 
 law a_figure_left_out_is_refused_for_a_claim_reported_on_6_october_2024:
-  {M.figure_known(M.Date{2024n, 10n, 6n}, M.Omitted{}) == False{} : Bool}
+  {M.figure_known(D.Date{2024n, 10n, 6n}, M.Omitted{}) == False{} : Bool}
 
 law a_figure_left_out_is_used_for_a_claim_reported_on_7_october_2024:
-  {M.figure_known(M.Date{2024n, 10n, 7n}, M.Omitted{}) == True{} : Bool}
+  {M.figure_known(D.Date{2024n, 10n, 7n}, M.Omitted{}) == True{} : Bool}
 
 # Each payment, rules 3.6, 3.8 and 3.11
 # -------------------------------------
@@ -447,7 +448,7 @@ law a_figure_left_out_is_used_for_a_claim_reported_on_7_october_2024:
 # ground was found, is reimbursable, whatever was found about vulnerability.
 law with_no_ground_found_a_payment_is_reimbursable:
   for +lifted: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +pence: Nat
   for +firm: Nat
   for +vulnerable: Bool
@@ -460,7 +461,7 @@ law with_no_ground_found_a_payment_is_reimbursable:
 # from the claim and the victim was not vulnerable when the payment was authorised ...
 law gross_negligence_refuses_a_payment:
   for +timely: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +pence: Nat
   for +firm: Nat
   for +party: Bool
@@ -474,7 +475,7 @@ law gross_negligence_refuses_a_payment:
 # ... but not a payment authorised while the victim was vulnerable ...
 law but_not_a_payment_made_while_the_victim_was_vulnerable:
   for +lifted: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +pence: Nat
   for +firm: Nat
   for +negligent: Bool
@@ -485,7 +486,7 @@ law but_not_a_payment_made_while_the_victim_was_vulnerable:
 
 # ... nor any payment of a claim from which the exception has been lifted (rule 3.6).
 law nor_any_payment_once_the_exception_is_lifted:
-  for +made: M.Date
+  for +made: D.Date
   for +pence: Nat
   for +firm: Nat
   for +negligent: Bool
@@ -499,7 +500,7 @@ law nor_any_payment_once_the_exception_is_lifted:
 # impact, lifts the exception from the whole claim, wherever the payment is listed ...
 law one_payment_made_while_vulnerable_with_material_impact_lifts_the_exception:
   for +before: +List<M.Payment>
-  for +made: M.Date
+  for +made: D.Date
   for +pence: Nat
   for +firm: Nat
   for +negligent: Bool
@@ -513,7 +514,7 @@ law one_payment_made_while_vulnerable_with_material_impact_lifts_the_exception:
 
 # ... and a payment without both leaves the claim as it was.
 law a_payment_without_material_impact_lifts_nothing:
-  for +made: M.Date
+  for +made: D.Date
   for +pence: Nat
   for +firm: Nat
   for +negligent: Bool
@@ -527,7 +528,7 @@ law a_payment_without_material_impact_lifts_nothing:
   {M.lifted(M.Payment{made, pence, firm, M.Found{negligent, party, dishonest, dispute, unlawful, vulnerable, False{}, affected}} <> rest) == M.lifted(rest) : Bool}
 
 law a_payment_made_while_not_vulnerable_lifts_nothing:
-  for +made: M.Date
+  for +made: D.Date
   for +pence: Nat
   for +firm: Nat
   for +negligent: Bool
@@ -545,7 +546,7 @@ law a_payment_made_while_not_vulnerable_lifts_nothing:
 law being_party_to_the_fraud_refuses_a_payment:
   for +lifted: Bool
   for +timely: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +pence: Nat
   for +firm: Nat
   for +negligent: Bool
@@ -560,7 +561,7 @@ law being_party_to_the_fraud_refuses_a_payment:
 law claiming_dishonestly_refuses_a_payment:
   for +lifted: Bool
   for +timely: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +pence: Nat
   for +firm: Nat
   for +negligent: Bool
@@ -575,7 +576,7 @@ law claiming_dishonestly_refuses_a_payment:
 law a_private_civil_dispute_refuses_a_payment:
   for +lifted: Bool
   for +timely: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +pence: Nat
   for +firm: Nat
   for +negligent: Bool
@@ -590,7 +591,7 @@ law a_private_civil_dispute_refuses_a_payment:
 law an_unlawful_purpose_refuses_a_payment:
   for +lifted: Bool
   for +timely: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +pence: Nat
   for +firm: Nat
   for +negligent: Bool
@@ -612,7 +613,7 @@ law no_payment_of_a_late_claim_is_reimbursable:
 law a_payment_before_the_start_is_not_reimbursable:
   for +lifted: Bool
   for +timely: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +pence: Nat
   for +firm: Nat
   for +found: M.Found
@@ -623,7 +624,7 @@ law a_payment_before_the_start_is_not_reimbursable:
 law each_ground_is_named_for_its_own_test:
   for +lifted: Bool
   for +timely: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +pence: Nat
   for +firm: Nat
   for +negligent: Bool
@@ -644,7 +645,7 @@ law each_ground_is_named_for_its_own_test:
 law a_reimbursable_payment_counts_in_full:
   for +lifted: Bool
   for +timely: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +pence: Nat
   for +firm: Nat
   for +found: M.Found
@@ -655,7 +656,7 @@ law a_reimbursable_payment_counts_in_full:
 law a_payment_that_is_not_reimbursable_counts_for_nothing:
   for +lifted: Bool
   for +timely: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +pence: Nat
   for +firm: Nat
   for +found: M.Found
@@ -683,20 +684,20 @@ law the_firms_figures_add_up_to_the_reimbursable_payments:
 # whether the exception is lifted from it: the reimbursable payments of the claim are the
 # payments that are reimbursable given those two facts about it, added up ...
 law the_reimbursable_payments_of_a_claim:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   {M.value(reported, payments) == worth(M.lifted(payments), M.in_time(reported, payments), payments) : Nat}
 
 # ... and each firm's figure for the claim is the ones among them that were sent to it.
 law what_each_firm_was_sent_on_a_claim:
   for +firm: Nat
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   {entry(M.sent(reported, payments), firm) == sent_to(firm, M.lifted(payments), M.in_time(reported, payments), payments) : Nat}
 
 # Every penny claimed is either reimbursable or not.
 law every_penny_claimed_is_reimbursable_or_not:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   {Nat.add(M.value(reported, payments), M.not_reimbursable(reported, payments)) == M.claimed(payments) : Nat}
 
@@ -706,7 +707,7 @@ law every_penny_claimed_is_reimbursable_or_not:
 # List the payments of a claim in any order at all, and the claim is the same claim. It is
 # in time or not as before ...
 law however_the_payments_are_listed_the_claim_is_in_time_or_not_as_before:
-  for +reported: M.Date
+  for +reported: D.Date
   for +picks: +List<Nat>
   for +payments: +List<M.Payment>
   {M.in_time(reported, relisted(picks, payments)) == M.in_time(reported, payments) : Bool}
@@ -729,7 +730,7 @@ law however_the_payments_are_listed_the_excess_is_barred_or_not_as_before:
 # claim is worked out from this list and from whether the excess is barred, so every one
 # of them is as before.
 law however_the_payments_are_listed_each_firm_was_sent_the_same:
-  for +reported: M.Date
+  for +reported: D.Date
   for +picks: +List<Nat>
   for +payments: +List<M.Payment>
   {M.sent(reported, relisted(picks, payments)) == M.sent(reported, payments) : +List<Nat>}
@@ -741,7 +742,7 @@ law however_the_payments_are_listed_the_same_is_claimed:
   {M.claimed(relisted(picks, payments)) == M.claimed(payments) : Nat}
 
 law however_the_payments_are_listed_the_same_is_not_reimbursable:
-  for +reported: M.Date
+  for +reported: D.Date
   for +picks: +List<Nat>
   for +payments: +List<M.Payment>
   {M.not_reimbursable(reported, relisted(picks, payments)) == M.not_reimbursable(reported, payments) : Nat}
@@ -751,7 +752,7 @@ law however_the_payments_are_listed_the_same_is_not_reimbursable:
 
 # Never more than the maximum, whatever the facts (rule 3.7).
 law never_more_than_the_maximum:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
@@ -760,7 +761,7 @@ law never_more_than_the_maximum:
 
 # Never more than the reimbursable payments.
 law never_more_than_the_reimbursable_payments:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
@@ -769,7 +770,7 @@ law never_more_than_the_reimbursable_payments:
 
 # The excess taken is never more than the maximum excess, whatever the firm chose.
 law the_excess_is_never_more_than_the_maximum_excess:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
@@ -780,7 +781,7 @@ law the_excess_is_never_more_than_the_maximum_excess:
 # their ability to protect themselves, bars the excess, wherever the payment is listed ...
 law one_payment_made_while_vulnerable_and_affected_bars_the_excess:
   for +before: +List<M.Payment>
-  for +made: M.Date
+  for +made: D.Date
   for +pence: Nat
   for +firm: Nat
   for +negligent: Bool
@@ -794,7 +795,7 @@ law one_payment_made_while_vulnerable_and_affected_bars_the_excess:
 
 # ... and a payment without both leaves the claim as it was.
 law a_payment_where_vulnerability_did_not_affect_the_victim_bars_nothing:
-  for +made: M.Date
+  for +made: D.Date
   for +pence: Nat
   for +firm: Nat
   for +negligent: Bool
@@ -808,7 +809,7 @@ law a_payment_where_vulnerability_did_not_affect_the_victim_bars_nothing:
   {M.barred(M.Payment{made, pence, firm, M.Found{negligent, party, dishonest, dispute, unlawful, vulnerable, impact, False{}}} <> rest) == M.barred(rest) : Bool}
 
 law a_payment_made_while_not_vulnerable_bars_nothing:
-  for +made: M.Date
+  for +made: D.Date
   for +pence: Nat
   for +firm: Nat
   for +negligent: Bool
@@ -823,7 +824,7 @@ law a_payment_made_while_not_vulnerable_bars_nothing:
 
 # Where the excess is barred none is taken, whatever the firm chose ...
 law where_the_excess_is_barred_none_is_taken:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
@@ -833,7 +834,7 @@ law where_the_excess_is_barred_none_is_taken:
 
 # ... so the victim is paid the reimbursable payments up to the maximum.
 law where_the_excess_is_barred_the_reimbursable_payments_are_paid_up_to_the_maximum:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
@@ -845,7 +846,7 @@ law where_the_excess_is_barred_the_reimbursable_payments_are_paid_up_to_the_maxi
 # taken as the excess, or above the maximum. Nothing else comes off, and a claim smaller
 # than the excess leaves nought, not less than nought.
 law the_payment_the_excess_and_the_part_above_the_maximum_make_the_reimbursable_payments:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
@@ -857,7 +858,7 @@ law the_payment_the_excess_and_the_part_above_the_maximum_make_the_reimbursable_
 # The maximum first, then the excess: where an excess is open to the firm, reimbursable
 # payments at or above the maximum give the maximum less the excess, however far above.
 law at_or_above_the_maximum_the_excess_comes_off_the_maximum:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
@@ -868,7 +869,7 @@ law at_or_above_the_maximum_the_excess_comes_off_the_maximum:
 
 # Within the maximum and with no excess chosen, the whole of the reimbursable payments.
 law within_the_maximum_with_no_excess_the_whole_of_the_reimbursable_payments:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
@@ -890,7 +891,7 @@ law more_in_reimbursable_payments_never_gives_less:
 
 # A bigger excess never gives more.
 law a_bigger_excess_never_gives_more:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
@@ -902,7 +903,7 @@ law a_bigger_excess_never_gives_more:
 # A claim with nothing reimbursable in it requires nothing: no payment to the victim, no
 # excess, no contribution, and nothing counted as above the maximum.
 law with_nothing_reimbursable_nothing_is_paid:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
@@ -911,7 +912,7 @@ law with_nothing_reimbursable_nothing_is_paid:
   {M.to_victim(reported, payments, maximum, maximum_excess, chosen) == 0n : Nat}
 
 law with_nothing_reimbursable_no_excess_is_taken:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
@@ -920,7 +921,7 @@ law with_nothing_reimbursable_no_excess_is_taken:
   {M.excess_taken(reported, payments, maximum, maximum_excess, chosen) == 0n : Nat}
 
 law with_nothing_reimbursable_no_firm_owes_anything:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
@@ -928,7 +929,7 @@ law with_nothing_reimbursable_no_firm_owes_anything:
   {M.firms_owe_in_all(reported, payments, maximum, maximum_excess) == 0n : Nat}
 
 law with_nothing_reimbursable_nothing_is_above_the_maximum:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for h: {M.value(reported, payments) == 0n : Nat}
@@ -1135,7 +1136,7 @@ law where_the_excess_is_barred_what_is_shared_is_what_is_paid:
 # figures. Where the excess is barred it is the reimbursable payments up to the maximum
 # that are shared out ...
 law where_the_excess_is_barred_the_firms_share_the_payments_up_to_the_maximum:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
@@ -1145,7 +1146,7 @@ law where_the_excess_is_barred_the_firms_share_the_payments_up_to_the_maximum:
 
 # ... and on any other claim it is that less the maximum excess.
 law on_any_other_claim_the_firms_share_it_less_the_maximum_excess:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
@@ -1197,7 +1198,7 @@ law a_firm_sent_the_whole_claim_owes_half:
 # However many receiving firms there are, together they pay no more than half of what
 # the sending firm must pay the victim: the sending firm always bears at least half.
 law the_sending_firm_bears_at_least_half:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
@@ -1208,7 +1209,7 @@ law the_sending_firm_bears_at_least_half:
 # What the receiving firms owe and what is left with the sending firm add up to what the
 # sending firm must pay the victim.
 law what_the_firms_owe_and_what_the_sending_firm_bears_make_the_payment:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
@@ -1257,7 +1258,7 @@ law turning_two_firms_round_turns_their_contributions_round:
 # What is paid on a claim and the excess taken from it are, together, its reimbursable
 # payments up to the maximum. That is what a claim uses of the one maximum.
 law what_is_paid_and_the_excess_taken_are_the_payments_up_to_the_maximum:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
@@ -1269,7 +1270,7 @@ law what_is_paid_and_the_excess_taken_are_the_payments_up_to_the_maximum:
 # the maximum. The excess the firm entered is not among the things M.linked_to_victim is
 # given, so no new excess is taken, whatever was entered and whoever the victim is.
 law a_linked_claim_is_paid_up_to_what_is_left_of_the_maximum_with_no_new_excess:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +paid_before: Nat
@@ -1283,7 +1284,7 @@ law no_excess_is_allowed_on_a_linked_claim:
   {M.linked_excess_allowed(chosen) == 0n : Nat}
 
 law no_excess_is_taken_on_a_linked_claim:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +paid_before: Nat
@@ -1327,7 +1328,7 @@ law on_a_claim_that_is_not_linked_the_warning_is_the_one_for_a_single_claim:
 # "the maximum level of reimbursement will also apply across all linked claims": if the
 # earlier claims were within the maximum, then with this claim they still are ...
 law a_linked_claim_keeps_the_claims_within_the_one_maximum:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +paid_before: Nat
@@ -1342,7 +1343,7 @@ law a_linked_claim_keeps_the_claims_within_the_one_maximum:
 # excess, so this is not always what one claim holding all the payments would pay:
 # README.md shows where the two differ.
 law linked_claims_are_paid_as_their_payments_together_up_to_one_maximum:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +paid_before: Nat
@@ -1354,7 +1355,7 @@ law linked_claims_are_paid_as_their_payments_together_up_to_one_maximum:
 # Every penny of a linked claim's reimbursable payments is paid to the victim or is above
 # what is left of the maximum.
 law every_penny_of_a_linked_claim_is_paid_or_is_above_the_maximum:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +paid_before: Nat
@@ -1365,7 +1366,7 @@ law every_penny_of_a_linked_claim_is_paid_or_is_above_the_maximum:
 # What the receiving firms share on a linked claim is what the victim is paid on it:
 # nothing is deducted for an excess the sending firm had no choice about.
 law on_a_linked_claim_the_firms_share_what_is_paid:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +paid_before: Nat
@@ -1375,7 +1376,7 @@ law on_a_linked_claim_the_firms_share_what_is_paid:
 
 # On a linked claim too, the sending firm bears at least half ...
 law on_a_linked_claim_too_the_sending_firm_bears_at_least_half:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +paid_before: Nat
@@ -1385,7 +1386,7 @@ law on_a_linked_claim_too_the_sending_firm_bears_at_least_half:
 
 # ... and what the firms owe and what it bears make the payment.
 law on_a_linked_claim_what_the_firms_owe_and_what_the_sending_firm_bears_make_the_payment:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +paid_before: Nat
@@ -1425,7 +1426,7 @@ law an_earlier_excess_beyond_the_maximum_excess_is_flagged:
 # Any number of linked claims, one after another. Each is a day reported and a list of
 # payments.
 type Claim is Data:
-  Claim{reported: M.Date, payments: +List<M.Payment>}
+  Claim{reported: D.Date, payments: +List<M.Payment>}
 
 # What the victim has been paid across the linked claims once each of these further
 # claims has been added in turn, each working from the figures left by those before it.
@@ -1452,7 +1453,7 @@ law however_many_claims_are_linked_they_stay_within_the_one_maximum:
 # only excess across them is the one taken on the first claim, which is never more than
 # the maximum excess, and what is paid across them with that excess is within the maximum.
 law from_the_first_claim_on_linked_claims_stay_within_one_maximum:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
@@ -1567,7 +1568,7 @@ law and_the_remainder_goes_to_the_victim:
 # For a claim: with what comes back, the victim never has more than the reimbursable
 # payments, so long as no more than those was recovered.
 law with_what_comes_back_the_victim_never_has_more_than_the_reimbursable_payments:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +maximum_excess: Nat
@@ -1580,7 +1581,7 @@ law with_what_comes_back_the_victim_never_has_more_than_the_reimbursable_payment
 
 # The same for a claim linked to earlier claims.
 law on_a_linked_claim_too_with_what_comes_back_the_victim_never_has_more_than_the_reimbursable_payments:
-  for +reported: M.Date
+  for +reported: D.Date
   for +payments: +List<M.Payment>
   for +maximum: Nat
   for +paid_before: Nat
@@ -1675,12 +1676,12 @@ law with_nothing_said_of_what_was_paid_the_loss_is_not_asked_about:
 # maximum of 85,000 pounds is 1700n and the maximum excess of 100 pounds is 2n.
 
 # A payment about which no ground was found, by a victim who was not vulnerable ...
-def clean(made: M.Date, pence: Nat, firm: Nat) -> M.Payment:
+def clean(made: D.Date, pence: Nat, firm: Nat) -> M.Payment:
   M.Payment{made, pence, firm, M.Found{False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}}}
 
 # ... and one made while the victim was vulnerable, where that had a material impact on
 # their ability to protect themselves and affected it.
-def while_vulnerable(made: M.Date, pence: Nat, firm: Nat) -> M.Payment:
+def while_vulnerable(made: D.Date, pence: Nat, firm: Nat) -> M.Payment:
   M.Payment{made, pence, firm, M.Found{False{}, False{}, False{}, False{}, False{}, True{}, True{}, True{}}}
 
 # The regulator's own table (PS23/4, Table 5): a 1,000 pound scam paid on 3 February
@@ -1688,75 +1689,75 @@ def while_vulnerable(made: M.Date, pence: Nat, firm: Nat) -> M.Payment:
 # excess of 50 pounds, 950; with 100 pounds, 900. The receiving firm owes 450 pounds
 # whichever of the three the sending firm chose.
 law the_regulators_table_with_no_excess:
-  {M.to_victim(M.Date{2025n, 3n, 3n}, [clean(M.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 0n) == 20n : Nat}
+  {M.to_victim(D.Date{2025n, 3n, 3n}, [clean(D.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 0n) == 20n : Nat}
 
 law the_regulators_table_with_an_excess_of_50:
-  {M.to_victim(M.Date{2025n, 3n, 3n}, [clean(M.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 1n) == 19n : Nat}
+  {M.to_victim(D.Date{2025n, 3n, 3n}, [clean(D.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 1n) == 19n : Nat}
 
 law the_regulators_table_with_an_excess_of_100:
-  {M.to_victim(M.Date{2025n, 3n, 3n}, [clean(M.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 2n) == 18n : Nat}
+  {M.to_victim(D.Date{2025n, 3n, 3n}, [clean(D.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 2n) == 18n : Nat}
 
 law the_regulators_table_receiving_firm:
-  {M.firms_owe(M.Date{2025n, 3n, 3n}, [clean(M.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n) == [9n] : +List<Nat>}
+  {M.firms_owe(D.Date{2025n, 3n, 3n}, [clean(D.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n) == [9n] : +List<Nat>}
 
 # The same scam with a vulnerable victim: no excess whatever the firm entered, no
 # deduction, and the receiving firm owes 500 pounds.
 law the_same_scam_with_a_vulnerable_victim:
-  {M.to_victim(M.Date{2025n, 3n, 3n}, [while_vulnerable(M.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 2n) == 20n : Nat}
+  {M.to_victim(D.Date{2025n, 3n, 3n}, [while_vulnerable(D.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 2n) == 20n : Nat}
 
 law the_same_scam_with_a_vulnerable_victim_receiving_firm:
-  {M.firms_owe(M.Date{2025n, 3n, 3n}, [while_vulnerable(M.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n) == [10n] : +List<Nat>}
+  {M.firms_owe(D.Date{2025n, 3n, 3n}, [while_vulnerable(D.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n) == [10n] : +List<Nat>}
 
 # Two receiving firms. A vulnerable victim who sent 3,000 and 1,000 pounds: the firms owe
 # 1,500 and 500. Another victim who sent 550 pounds to each: 1,100 less 100 is shared, and
 # each firm owes 250.
 law two_firms_and_a_vulnerable_victim:
-  {M.firms_owe(M.Date{2025n, 3n, 3n}, [while_vulnerable(M.Date{2025n, 2n, 3n}, 60n, 0n), clean(M.Date{2025n, 2n, 4n}, 20n, 1n)], 1700n, 2n) == [30n, 10n] : +List<Nat>}
+  {M.firms_owe(D.Date{2025n, 3n, 3n}, [while_vulnerable(D.Date{2025n, 2n, 3n}, 60n, 0n), clean(D.Date{2025n, 2n, 4n}, 20n, 1n)], 1700n, 2n) == [30n, 10n] : +List<Nat>}
 
 law two_firms_and_another_victim:
-  {M.firms_owe(M.Date{2025n, 3n, 3n}, [clean(M.Date{2025n, 2n, 3n}, 11n, 0n), clean(M.Date{2025n, 2n, 4n}, 11n, 1n)], 1700n, 2n) == [5n, 5n] : +List<Nat>}
+  {M.firms_owe(D.Date{2025n, 3n, 3n}, [clean(D.Date{2025n, 2n, 3n}, 11n, 0n), clean(D.Date{2025n, 2n, 4n}, 11n, 1n)], 1700n, 2n) == [5n, 5n] : +List<Nat>}
 
 # Reimbursable payments of 85,050 pounds with an excess of 100 pounds: 84,900 pounds is
 # paid, not 84,950, and 50 pounds is above the maximum.
 law reimbursable_payments_just_above_the_maximum:
-  {M.to_victim(M.Date{2025n, 3n, 3n}, [clean(M.Date{2025n, 2n, 3n}, 1701n, 0n)], 1700n, 2n, 2n) == 1698n : Nat}
+  {M.to_victim(D.Date{2025n, 3n, 3n}, [clean(D.Date{2025n, 2n, 3n}, 1701n, 0n)], 1700n, 2n, 2n) == 1698n : Nat}
 
 law the_part_just_above_the_maximum:
-  {M.over_maximum(M.Date{2025n, 3n, 3n}, [clean(M.Date{2025n, 2n, 3n}, 1701n, 0n)], 1700n) == 1n : Nat}
+  {M.over_maximum(D.Date{2025n, 3n, 3n}, [clean(D.Date{2025n, 2n, 3n}, 1701n, 0n)], 1700n) == 1n : Nat}
 
 # A payment of 50 pounds with an excess of 100 pounds: nothing is paid, and the excess
 # taken is the 50 pounds. A vulnerable victim is paid the 50 pounds.
 law a_claim_smaller_than_the_excess:
-  {M.to_victim(M.Date{2025n, 3n, 3n}, [clean(M.Date{2025n, 2n, 3n}, 1n, 0n)], 1700n, 2n, 2n) == 0n : Nat}
+  {M.to_victim(D.Date{2025n, 3n, 3n}, [clean(D.Date{2025n, 2n, 3n}, 1n, 0n)], 1700n, 2n, 2n) == 0n : Nat}
 
 law the_excess_taken_from_a_claim_smaller_than_it:
-  {M.excess_taken(M.Date{2025n, 3n, 3n}, [clean(M.Date{2025n, 2n, 3n}, 1n, 0n)], 1700n, 2n, 2n) == 1n : Nat}
+  {M.excess_taken(D.Date{2025n, 3n, 3n}, [clean(D.Date{2025n, 2n, 3n}, 1n, 0n)], 1700n, 2n, 2n) == 1n : Nat}
 
 law a_claim_smaller_than_the_excess_for_a_vulnerable_victim:
-  {M.to_victim(M.Date{2025n, 3n, 3n}, [while_vulnerable(M.Date{2025n, 2n, 3n}, 1n, 0n)], 1700n, 2n, 2n) == 1n : Nat}
+  {M.to_victim(D.Date{2025n, 3n, 3n}, [while_vulnerable(D.Date{2025n, 2n, 3n}, 1n, 0n)], 1700n, 2n, 2n) == 1n : Nat}
 
 # A claim where only some payments are reimbursable. 550 pounds to each of two firms, and
 # 350 pounds to a third that is the subject of a private civil dispute. The third payment
 # is not reimbursable: 1,100 pounds is reimbursable, 350 is not, 1,000 is paid with the
 # maximum excess, the first two firms owe 250 pounds each and the third nothing.
 def a_part_reimbursable_claim() -> +List<M.Payment>:
-  [clean(M.Date{2025n, 2n, 3n}, 11n, 0n), clean(M.Date{2025n, 2n, 4n}, 11n, 1n),
-   M.Payment{M.Date{2025n, 2n, 5n}, 7n, 2n, M.Found{False{}, False{}, False{}, True{}, False{}, False{}, False{}, False{}}}]
+  [clean(D.Date{2025n, 2n, 3n}, 11n, 0n), clean(D.Date{2025n, 2n, 4n}, 11n, 1n),
+   M.Payment{D.Date{2025n, 2n, 5n}, 7n, 2n, M.Found{False{}, False{}, False{}, True{}, False{}, False{}, False{}, False{}}}]
 
 law only_the_reimbursable_payments_count:
-  {M.payments_reimbursable(M.Date{2025n, 3n, 3n}, a_part_reimbursable_claim()) == [True{}, True{}, False{}] : +List<Bool>}
+  {M.payments_reimbursable(D.Date{2025n, 3n, 3n}, a_part_reimbursable_claim()) == [True{}, True{}, False{}] : +List<Bool>}
 
 law only_the_reimbursable_payments_are_shared:
-  {M.sent(M.Date{2025n, 3n, 3n}, a_part_reimbursable_claim()) == [11n, 11n, 0n] : +List<Nat>}
+  {M.sent(D.Date{2025n, 3n, 3n}, a_part_reimbursable_claim()) == [11n, 11n, 0n] : +List<Nat>}
 
 law the_payment_that_is_not_reimbursable_is_set_apart:
-  {M.not_reimbursable(M.Date{2025n, 3n, 3n}, a_part_reimbursable_claim()) == 7n : Nat}
+  {M.not_reimbursable(D.Date{2025n, 3n, 3n}, a_part_reimbursable_claim()) == 7n : Nat}
 
 law a_part_reimbursable_claim_is_paid_on_its_reimbursable_payments:
-  {M.to_victim(M.Date{2025n, 3n, 3n}, a_part_reimbursable_claim(), 1700n, 2n, 2n) == 20n : Nat}
+  {M.to_victim(D.Date{2025n, 3n, 3n}, a_part_reimbursable_claim(), 1700n, 2n, 2n) == 20n : Nat}
 
 law a_firm_sent_only_a_payment_that_is_not_reimbursable_owes_nothing:
-  {M.firms_owe(M.Date{2025n, 3n, 3n}, a_part_reimbursable_claim(), 1700n, 2n) == [5n, 5n, 0n] : +List<Nat>}
+  {M.firms_owe(D.Date{2025n, 3n, 3n}, a_part_reimbursable_claim(), 1700n, 2n) == [5n, 5n, 0n] : +List<Nat>}
 
 # The time limit on real dates. A last payment on 30 January 2025: reported on 28 February
 # 2026 the claim is in time, and on 1 March 2026 it is late. A last payment on 31 December
@@ -1764,38 +1765,38 @@ law a_firm_sent_only_a_payment_that_is_not_reimbursable_owes_nothing:
 # shorten the limit: with payments on 10 January and 20 June 2025, a report on 20 July
 # 2026 is in time.
 law the_end_of_february_is_in_time_for_the_30th_of_january:
-  {M.in_time(M.Date{2026n, 2n, 28n}, [clean(M.Date{2025n, 1n, 30n}, 20n, 0n)]) == True{} : Bool}
+  {M.in_time(D.Date{2026n, 2n, 28n}, [clean(D.Date{2025n, 1n, 30n}, 20n, 0n)]) == True{} : Bool}
 
 law the_1st_of_march_is_late_for_the_30th_of_january:
-  {M.in_time(M.Date{2026n, 3n, 1n}, [clean(M.Date{2025n, 1n, 30n}, 20n, 0n)]) == False{} : Bool}
+  {M.in_time(D.Date{2026n, 3n, 1n}, [clean(D.Date{2025n, 1n, 30n}, 20n, 0n)]) == False{} : Bool}
 
 law the_31st_of_january_is_in_time_for_the_31st_of_december:
-  {M.in_time(M.Date{2026n, 1n, 31n}, [clean(M.Date{2024n, 12n, 31n}, 20n, 0n)]) == True{} : Bool}
+  {M.in_time(D.Date{2026n, 1n, 31n}, [clean(D.Date{2024n, 12n, 31n}, 20n, 0n)]) == True{} : Bool}
 
 law the_1st_of_february_is_late_for_the_31st_of_december:
-  {M.in_time(M.Date{2026n, 2n, 1n}, [clean(M.Date{2024n, 12n, 31n}, 20n, 0n)]) == False{} : Bool}
+  {M.in_time(D.Date{2026n, 2n, 1n}, [clean(D.Date{2024n, 12n, 31n}, 20n, 0n)]) == False{} : Bool}
 
 law the_later_payment_sets_the_limit:
-  {M.in_time(M.Date{2026n, 7n, 20n}, [clean(M.Date{2025n, 6n, 20n}, 20n, 0n), clean(M.Date{2025n, 1n, 10n}, 20n, 0n)]) == True{} : Bool}
+  {M.in_time(D.Date{2026n, 7n, 20n}, [clean(D.Date{2025n, 6n, 20n}, 20n, 0n), clean(D.Date{2025n, 1n, 10n}, 20n, 0n)]) == True{} : Bool}
 
 law the_day_after_the_limit_is_late:
-  {M.in_time(M.Date{2026n, 7n, 21n}, [clean(M.Date{2025n, 1n, 10n}, 20n, 0n), clean(M.Date{2025n, 6n, 20n}, 20n, 0n)]) == False{} : Bool}
+  {M.in_time(D.Date{2026n, 7n, 21n}, [clean(D.Date{2025n, 1n, 10n}, 20n, 0n), clean(D.Date{2025n, 6n, 20n}, 20n, 0n)]) == False{} : Bool}
 
 # A claim reported late: nothing is paid, no firm owes anything, and nothing is counted as
 # above the maximum however large the claim.
 law a_late_claim_is_paid_nothing:
-  {M.to_victim(M.Date{2026n, 3n, 4n}, [clean(M.Date{2025n, 2n, 3n}, 2000n, 0n)], 1700n, 2n, 0n) == 0n : Nat}
+  {M.to_victim(D.Date{2026n, 3n, 4n}, [clean(D.Date{2025n, 2n, 3n}, 2000n, 0n)], 1700n, 2n, 0n) == 0n : Nat}
 
 law a_late_claim_counts_nothing_as_above_the_maximum:
-  {M.over_maximum(M.Date{2026n, 3n, 4n}, [clean(M.Date{2025n, 2n, 3n}, 2000n, 0n)], 1700n) == 0n : Nat}
+  {M.over_maximum(D.Date{2026n, 3n, 4n}, [clean(D.Date{2025n, 2n, 3n}, 2000n, 0n)], 1700n) == 0n : Nat}
 
 # 7 October 2024. Of two payments of 500 pounds, one on 6 October 2024 and one on 7 October
 # 2024, only the second is reimbursable.
 law the_payment_on_the_6th_of_october_2024_is_not_reimbursable:
-  {M.payments_reimbursable(M.Date{2024n, 11n, 1n}, [clean(M.Date{2024n, 10n, 6n}, 10n, 0n), clean(M.Date{2024n, 10n, 7n}, 10n, 0n)]) == [False{}, True{}] : +List<Bool>}
+  {M.payments_reimbursable(D.Date{2024n, 11n, 1n}, [clean(D.Date{2024n, 10n, 6n}, 10n, 0n), clean(D.Date{2024n, 10n, 7n}, 10n, 0n)]) == [False{}, True{}] : +List<Bool>}
 
 law the_payment_on_the_7th_of_october_2024_is_paid:
-  {M.to_victim(M.Date{2024n, 11n, 1n}, [clean(M.Date{2024n, 10n, 6n}, 10n, 0n), clean(M.Date{2024n, 10n, 7n}, 10n, 0n)], 1700n, 2n, 0n) == 10n : Nat}
+  {M.to_victim(D.Date{2024n, 11n, 1n}, [clean(D.Date{2024n, 10n, 6n}, 10n, 0n), clean(D.Date{2024n, 10n, 7n}, 10n, 0n)], 1700n, 2n, 0n) == 10n : Nat}
 
 # The three vulnerability facts. Gross negligence is shown on both of two payments. The
 # victim was vulnerable when making the second only, and that had no material impact and
@@ -1803,48 +1804,48 @@ law the_payment_on_the_7th_of_october_2024_is_paid:
 # first payment is refused; the second is not refused, because the victim was vulnerable
 # when it was authorised (rule 3.11(1)); and the excess may still be taken.
 def negligent_throughout_and_vulnerable_at_the_second() -> +List<M.Payment>:
-  [M.Payment{M.Date{2025n, 2n, 3n}, 20n, 0n, M.Found{True{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}}},
-   M.Payment{M.Date{2025n, 2n, 4n}, 20n, 0n, M.Found{True{}, False{}, False{}, False{}, False{}, True{}, False{}, False{}}}]
+  [M.Payment{D.Date{2025n, 2n, 3n}, 20n, 0n, M.Found{True{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}}},
+   M.Payment{D.Date{2025n, 2n, 4n}, 20n, 0n, M.Found{True{}, False{}, False{}, False{}, False{}, True{}, False{}, False{}}}]
 
 law vulnerable_at_one_payment_saves_that_payment:
-  {M.payments_reimbursable(M.Date{2025n, 3n, 3n}, negligent_throughout_and_vulnerable_at_the_second()) == [False{}, True{}] : +List<Bool>}
+  {M.payments_reimbursable(D.Date{2025n, 3n, 3n}, negligent_throughout_and_vulnerable_at_the_second()) == [False{}, True{}] : +List<Bool>}
 
 law and_the_excess_may_still_be_taken:
-  {M.to_victim(M.Date{2025n, 3n, 3n}, negligent_throughout_and_vulnerable_at_the_second(), 1700n, 2n, 2n) == 18n : Nat}
+  {M.to_victim(D.Date{2025n, 3n, 3n}, negligent_throughout_and_vulnerable_at_the_second(), 1700n, 2n, 2n) == 18n : Nat}
 
 # Where it did have a material impact, the exception is lifted from the whole claim and
 # both payments are reimbursable (rule 3.6).
 law material_impact_at_one_payment_saves_them_all:
-  {M.payments_reimbursable(M.Date{2025n, 3n, 3n},
-      [M.Payment{M.Date{2025n, 2n, 3n}, 20n, 0n, M.Found{True{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}}},
-       M.Payment{M.Date{2025n, 2n, 4n}, 20n, 0n, M.Found{True{}, False{}, False{}, False{}, False{}, True{}, True{}, False{}}}])
+  {M.payments_reimbursable(D.Date{2025n, 3n, 3n},
+      [M.Payment{D.Date{2025n, 2n, 3n}, 20n, 0n, M.Found{True{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}}},
+       M.Payment{D.Date{2025n, 2n, 4n}, 20n, 0n, M.Found{True{}, False{}, False{}, False{}, False{}, True{}, True{}, False{}}}])
     == [True{}, True{}] : +List<Bool>}
 
 # The grounds are given by name. A payment made on 6 October 2024 that is the subject of a
 # private civil dispute, in a claim reported late, is refused on those three grounds and
 # no other.
 law the_grounds_for_one_payment_by_name:
-  {M.payment_grounds(M.Date{2026n, 3n, 4n}, [M.Payment{M.Date{2024n, 10n, 6n}, 20n, 0n, M.Found{False{}, False{}, False{}, True{}, False{}, False{}, False{}, False{}}}])
+  {M.payment_grounds(D.Date{2026n, 3n, 4n}, [M.Payment{D.Date{2024n, 10n, 6n}, 20n, 0n, M.Found{False{}, False{}, False{}, True{}, False{}, False{}, False{}, False{}}}])
     == [M.Grounds{False{}, False{}, False{}, True{}, False{}, True{}, True{}}] : +List<M.Grounds>}
 
 # Linked claims. A first claim of 84,000 pounds with the 100 pound excess: 83,900 paid
 # and 100 taken. A linked claim of 2,000 pounds a month later is paid the 1,000 pounds
 # left of the maximum, and the receiving firm owes half of that.
 law a_linked_claim_is_paid_what_is_left_of_the_maximum:
-  {M.linked_to_victim(M.Date{2025n, 4n, 3n}, [clean(M.Date{2025n, 3n, 10n}, 40n, 0n)], 1700n, 1678n, 2n) == 20n : Nat}
+  {M.linked_to_victim(D.Date{2025n, 4n, 3n}, [clean(D.Date{2025n, 3n, 10n}, 40n, 0n)], 1700n, 1678n, 2n) == 20n : Nat}
 
 law the_receiving_firm_of_a_linked_claim_owes_half_of_what_is_paid_on_it:
-  {M.linked_firms_owe(M.Date{2025n, 4n, 3n}, [clean(M.Date{2025n, 3n, 10n}, 40n, 0n)], 1700n, 1678n, 2n) == [10n] : +List<Nat>}
+  {M.linked_firms_owe(D.Date{2025n, 4n, 3n}, [clean(D.Date{2025n, 3n, 10n}, 40n, 0n)], 1700n, 1678n, 2n) == [10n] : +List<Nat>}
 
 # A first claim of 50 pounds from which 50 pounds was taken as the excess, nothing paid.
 # A linked claim of 1,000 pounds is paid in full: no new excess.
 law a_claim_linked_to_one_smaller_than_the_excess_is_paid_in_full:
-  {M.linked_to_victim(M.Date{2025n, 4n, 3n}, [clean(M.Date{2025n, 3n, 10n}, 20n, 0n)], 1700n, 0n, 1n) == 20n : Nat}
+  {M.linked_to_victim(D.Date{2025n, 4n, 3n}, [clean(D.Date{2025n, 3n, 10n}, 20n, 0n)], 1700n, 0n, 1n) == 20n : Nat}
 
 # A first claim of 50,000 pounds with the 100 pound excess, then two linked claims of
 # 20,000 pounds each: 49,900, then 20,000, then the 15,000 left. 84,900 in all.
 law three_linked_claims_are_paid_up_to_the_one_maximum:
-  {paid_after([Claim{M.Date{2025n, 4n, 3n}, [clean(M.Date{2025n, 3n, 10n}, 400n, 0n)]}, Claim{M.Date{2025n, 5n, 6n}, [clean(M.Date{2025n, 4n, 20n}, 400n, 1n)]}], 1700n, 998n, 2n) == 1698n : Nat}
+  {paid_after([Claim{D.Date{2025n, 4n, 3n}, [clean(D.Date{2025n, 3n, 10n}, 400n, 0n)]}, Claim{D.Date{2025n, 5n, 6n}, [clean(D.Date{2025n, 4n, 20n}, 400n, 1n)]}], 1700n, 998n, 2n) == 1698n : Nat}
 
 # Money recovered. What goes to the victim, to the sending firm and to the receiving firm.
 def returned(+paid: Bool, +recovered: Nat, +required: Nat, +contribution: Nat) -> +List<Nat>:
@@ -1880,19 +1881,19 @@ law recovered_before_the_victim_is_paid:
 # A vulnerable victim of the 1,000 pound scam is owed 1,000 and the receiving firm 500. The
 # firm has paid 900 pounds and claims 500: the claim does not agree, and the cap is 450.
 law having_paid_900_of_1000_a_claim_of_500_does_not_agree:
-  {M.claim_agrees(M.Given{18n}, M.to_victim(M.Date{2025n, 3n, 3n}, [while_vulnerable(M.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 0n), 10n, 10n) == False{} : Bool}
+  {M.claim_agrees(M.Given{18n}, M.to_victim(D.Date{2025n, 3n, 3n}, [while_vulnerable(D.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 0n), 10n, 10n) == False{} : Bool}
 
 law and_the_cap_on_that_claim_is_450:
-  {M.cap_when_short(M.Given{18n}, M.to_victim(M.Date{2025n, 3n, 3n}, [while_vulnerable(M.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 0n), 10n) == 9n : Nat}
+  {M.cap_when_short(M.Given{18n}, M.to_victim(D.Date{2025n, 3n, 3n}, [while_vulnerable(D.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 0n), 10n) == 9n : Nat}
 
 # That victim, paid 900 of the 1,000 owed: money recovered afterwards is not shared out;
 # 100 recovered is answered (all of it goes to the victim, as any money recovered before
 # payment does), and all 1,000 would pass what they lost.
 law having_paid_900_of_1000_rule_6_3_does_not_apply:
-  {M.rule_6_3_applies(M.Given{18n}, M.to_victim(M.Date{2025n, 3n, 3n}, [while_vulnerable(M.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 0n)) == False{} : Bool}
+  {M.rule_6_3_applies(M.Given{18n}, M.to_victim(D.Date{2025n, 3n, 3n}, [while_vulnerable(D.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 0n)) == False{} : Bool}
 
 law having_paid_900_of_1000_a_further_100_recovered_is_answered:
-  {M.within_the_loss(M.Given{18n}, M.to_victim(M.Date{2025n, 3n, 3n}, [while_vulnerable(M.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 0n), 2n, M.value(M.Date{2025n, 3n, 3n}, [while_vulnerable(M.Date{2025n, 2n, 3n}, 20n, 0n)])) == True{} : Bool}
+  {M.within_the_loss(M.Given{18n}, M.to_victim(D.Date{2025n, 3n, 3n}, [while_vulnerable(D.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 0n), 2n, M.value(D.Date{2025n, 3n, 3n}, [while_vulnerable(D.Date{2025n, 2n, 3n}, 20n, 0n)])) == True{} : Bool}
 
 law having_paid_900_of_1000_all_1000_recovered_is_not_answered:
-  {M.within_the_loss(M.Given{18n}, M.to_victim(M.Date{2025n, 3n, 3n}, [while_vulnerable(M.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 0n), 20n, M.value(M.Date{2025n, 3n, 3n}, [while_vulnerable(M.Date{2025n, 2n, 3n}, 20n, 0n)])) == False{} : Bool}
+  {M.within_the_loss(M.Given{18n}, M.to_victim(D.Date{2025n, 3n, 3n}, [while_vulnerable(D.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 0n), 20n, M.value(D.Date{2025n, 3n, 3n}, [while_vulnerable(D.Date{2025n, 2n, 3n}, 20n, 0n)])) == False{} : Bool}

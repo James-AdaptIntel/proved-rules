@@ -9,6 +9,7 @@
 
 import Base
 import ./MODEL.bend as M
+import ../../base/DATE.bend as D
 
 # What the claims talk about
 # --------------------------
@@ -340,38 +341,38 @@ law a_day_in_an_earlier_year_is_before_the_start:
   for +month: Nat
   for +day: Nat
   for h: {Nat.is_lt(year, 2024n) == True{} : Bool}
-  {M.before_the_start(M.Date{year, month, day}) == True{} : Bool}
+  {M.before_the_start(D.Date{year, month, day}) == True{} : Bool}
 
 # ... and so is a day in 2024 in any month before October ...
 law a_day_in_2024_before_october_is_before_the_start:
   for +month: Nat
   for +day: Nat
   for h: {Nat.is_lt(month, 10n) == True{} : Bool}
-  {M.before_the_start(M.Date{2024n, month, day}) == True{} : Bool}
+  {M.before_the_start(D.Date{2024n, month, day}) == True{} : Bool}
 
 # ... and so are the first six days of October 2024.
 law a_day_in_october_2024_before_the_7th_is_before_the_start:
   for +day: Nat
   for h: {Nat.is_lt(day, 7n) == True{} : Bool}
-  {M.before_the_start(M.Date{2024n, 10n, day}) == True{} : Bool}
+  {M.before_the_start(D.Date{2024n, 10n, day}) == True{} : Bool}
 
 # 7 October 2024 and every later day of that October are not before it ...
 law the_7th_of_october_2024_and_after_is_not_before_the_start:
   for +days_after_the_7th: Nat
-  {M.before_the_start(M.Date{2024n, 10n, Nat.add(7n, days_after_the_7th)}) == False{} : Bool}
+  {M.before_the_start(D.Date{2024n, 10n, Nat.add(7n, days_after_the_7th)}) == False{} : Bool}
 
 # ... nor is any day of November or December 2024 ...
 law a_day_later_in_2024_is_not_before_the_start:
   for +months_after_november: Nat
   for +day: Nat
-  {M.before_the_start(M.Date{2024n, Nat.add(11n, months_after_november), day}) == False{} : Bool}
+  {M.before_the_start(D.Date{2024n, Nat.add(11n, months_after_november), day}) == False{} : Bool}
 
 # ... nor any day of a later year.
 law a_day_in_a_later_year_is_not_before_the_start:
   for +years_after_2025: Nat
   for +month: Nat
   for +day: Nat
-  {M.before_the_start(M.Date{Nat.add(2025n, years_after_2025), month, day}) == False{} : Bool}
+  {M.before_the_start(D.Date{Nat.add(2025n, years_after_2025), month, day}) == False{} : Bool}
 
 # Each payment, rule 3.10, the definition in section 10, and rule 3.2
 # --------------------------------------------------------------------
@@ -379,7 +380,7 @@ law a_day_in_a_later_year_is_not_before_the_start:
 # A payment with every feature, made on or after 7 October 2024, by a Consumer, is in
 # scope, whatever app_scam_reimbursement found about it.
 law a_payment_with_every_feature_is_in_scope:
-  for +made: M.Date
+  for +made: D.Date
   for +grounds: M.Grounds
   for started: {M.before_the_start(made) == False{} : Bool}
   {M.in_scope(True{}, M.Payment{made, True{}, True{}, True{}, True{}, M.Sending{True{}, True{}, M.AnotherFirm{}}, M.Receiving{False{}, True{}, True{}, M.AnotherFirm{}}, grounds}) == True{} : Bool}
@@ -393,7 +394,7 @@ law no_payment_of_a_payer_who_is_not_a_consumer_is_in_scope:
 # ... nor is a payment made before 7 October 2024 (rule 3.2) ...
 law a_payment_made_before_the_start_is_not_in_scope:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -407,7 +408,7 @@ law a_payment_made_before_the_start_is_not_in_scope:
 # ... nor one not "executed through the Faster Payments Scheme" ...
 law a_payment_not_through_faster_payments_is_not_in_scope:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +in_uk: Bool
   for +authorised: Bool
   for +scam: Bool
@@ -419,7 +420,7 @@ law a_payment_not_through_faster_payments_is_not_in_scope:
 # ... nor one not "executed by that PSP in the UK" ...
 law a_payment_not_executed_in_the_uk_is_not_in_scope:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +authorised: Bool
   for +scam: Bool
@@ -431,7 +432,7 @@ law a_payment_not_executed_in_the_uk_is_not_in_scope:
 # ... nor one the payer did not authorise ...
 law a_payment_not_authorised_by_the_payer_is_not_in_scope:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +scam: Bool
@@ -443,7 +444,7 @@ law a_payment_not_authorised_by_the_payer_is_not_in_scope:
 # ... nor one that was not an APP scam ...
 law a_payment_that_was_not_an_app_scam_is_not_in_scope:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -456,7 +457,7 @@ law a_payment_that_was_not_an_app_scam_is_not_in_scope:
 # (rule 3.10(1)) ...
 law a_payment_from_an_account_the_payer_does_not_hold_is_not_in_scope:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -470,7 +471,7 @@ law a_payment_from_an_account_the_payer_does_not_hold_is_not_in_scope:
 # ... nor one from an account that is not a relevant account: not held in the UK ...
 law a_payment_from_an_account_not_held_in_the_uk_is_not_in_scope:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -484,7 +485,7 @@ law a_payment_from_an_account_not_held_in_the_uk_is_not_in_scope:
 # ... or provided by an excluded firm ...
 law a_payment_from_an_account_of_an_excluded_firm_is_not_in_scope:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -500,7 +501,7 @@ law a_payment_from_an_account_of_an_excluded_firm_is_not_in_scope:
 # ... nor one into an account the payer controls ...
 law a_payment_into_an_account_the_payer_controls_is_not_in_scope:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -515,7 +516,7 @@ law a_payment_into_an_account_the_payer_controls_is_not_in_scope:
 # ... nor one into an account that is not a relevant account: not held in the UK ...
 law a_payment_into_an_account_not_held_in_the_uk_is_not_in_scope:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -530,7 +531,7 @@ law a_payment_into_an_account_not_held_in_the_uk_is_not_in_scope:
 # ... not provided to a service user ...
 law a_payment_into_an_account_not_provided_to_a_service_user_is_not_in_scope:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -545,7 +546,7 @@ law a_payment_into_an_account_not_provided_to_a_service_user_is_not_in_scope:
 # ... or provided by an excluded firm.
 law a_payment_into_an_account_of_an_excluded_firm_is_not_in_scope:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -567,7 +568,7 @@ law a_payment_into_an_account_of_an_excluded_firm_is_not_in_scope:
 # payment was made before the start ...
 law code_i_is_given_exactly_for_a_payment_before_the_start:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -580,7 +581,7 @@ law code_i_is_given_exactly_for_a_payment_before_the_start:
 # ... (ii) "Payments made for unlawful purposes": exactly for the ground unlawful_purpose ...
 law code_ii_is_given_exactly_for_an_unlawful_purpose:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -599,7 +600,7 @@ law code_ii_is_given_exactly_for_an_unlawful_purpose:
 # exactly for a payment not through Faster Payments ...
 law code_iii_is_given_exactly_for_a_payment_not_through_faster_payments:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -613,7 +614,7 @@ law code_iii_is_given_exactly_for_a_payment_not_through_faster_payments:
 # or into an account not held in the UK ...
 law code_iv_is_given_exactly_for_a_payment_outside_the_uk:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -631,7 +632,7 @@ law code_iv_is_given_exactly_for_a_payment_outside_the_uk:
 # ... (v) "Civil disputes": exactly for the ground private_civil_dispute ...
 law code_v_is_given_exactly_for_a_private_civil_dispute:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -650,7 +651,7 @@ law code_v_is_given_exactly_for_a_private_civil_dispute:
 # is not a Consumer ...
 law code_vi_is_given_exactly_for_a_payer_who_is_not_a_consumer:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -668,7 +669,7 @@ law code_vi_is_given_exactly_for_a_payer_who_is_not_a_consumer:
 # controlled by the consumer" ...
 law code_vii_is_given_exactly_for_a_payment_that_is_not_an_app_scam:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -687,7 +688,7 @@ law code_vii_is_given_exactly_for_a_payment_that_is_not_an_app_scam:
 # consumer_standard_of_caution ...
 law code_viii_is_given_exactly_for_the_consumer_standard_of_caution:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -706,7 +707,7 @@ law code_viii_is_given_exactly_for_the_consumer_standard_of_caution:
 # reported_late ...
 law code_ix_is_given_exactly_for_a_late_report:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -725,7 +726,7 @@ law code_ix_is_given_exactly_for_a_late_report:
 # claiming_dishonestly.
 law code_x_is_given_exactly_for_party_to_the_fraud_or_claiming_dishonestly:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -816,7 +817,7 @@ def receiving_account_provided_by_an_excluded_firm(t: M.Tests) -> Bool:
 # payer_not_a_consumer: exactly when the payer is not a Consumer.
 law the_test_payer_not_a_consumer_is_its_fact:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -834,7 +835,7 @@ law the_test_payer_not_a_consumer_is_its_fact:
 # made_before_7_october_2024: exactly when the payment was made before 7 October 2024.
 law the_test_made_before_7_october_2024_is_its_fact:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -852,7 +853,7 @@ law the_test_made_before_7_october_2024_is_its_fact:
 # not_through_faster_payments: exactly when it did not go through Faster Payments.
 law the_test_not_through_faster_payments_is_its_fact:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -870,7 +871,7 @@ law the_test_not_through_faster_payments_is_its_fact:
 # not_executed_in_the_uk: exactly when it was not executed in the UK.
 law the_test_not_executed_in_the_uk_is_its_fact:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -888,7 +889,7 @@ law the_test_not_executed_in_the_uk_is_its_fact:
 # not_authorised_by_the_payer: exactly when the payer did not authorise it.
 law the_test_not_authorised_by_the_payer_is_its_fact:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -906,7 +907,7 @@ law the_test_not_authorised_by_the_payer_is_its_fact:
 # not_an_app_scam: exactly when it was not an APP scam.
 law the_test_not_an_app_scam_is_its_fact:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -924,7 +925,7 @@ law the_test_not_an_app_scam_is_its_fact:
 # sending_account_not_held_by_the_payer: exactly when the payer does not hold the account paid from.
 law the_test_sending_account_not_held_by_the_payer_is_its_fact:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -942,7 +943,7 @@ law the_test_sending_account_not_held_by_the_payer_is_its_fact:
 # sending_account_not_held_in_the_uk: exactly when the account paid from is not held in the UK.
 law the_test_sending_account_not_held_in_the_uk_is_its_fact:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -960,7 +961,7 @@ law the_test_sending_account_not_held_in_the_uk_is_its_fact:
 # sending_account_provided_by_an_excluded_firm: exactly when the account paid from is provided by an excluded firm.
 law the_test_sending_account_provided_by_an_excluded_firm_is_its_fact:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -978,7 +979,7 @@ law the_test_sending_account_provided_by_an_excluded_firm_is_its_fact:
 # receiving_account_controlled_by_the_payer: exactly when the payer controls the account paid into.
 law the_test_receiving_account_controlled_by_the_payer_is_its_fact:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -996,7 +997,7 @@ law the_test_receiving_account_controlled_by_the_payer_is_its_fact:
 # receiving_account_not_held_in_the_uk: exactly when the account paid into is not held in the UK.
 law the_test_receiving_account_not_held_in_the_uk_is_its_fact:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -1014,7 +1015,7 @@ law the_test_receiving_account_not_held_in_the_uk_is_its_fact:
 # receiving_account_not_provided_to_a_service_user: exactly when the account paid into is not provided to a service user.
 law the_test_receiving_account_not_provided_to_a_service_user_is_its_fact:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -1032,7 +1033,7 @@ law the_test_receiving_account_not_provided_to_a_service_user_is_its_fact:
 # receiving_account_provided_by_an_excluded_firm: exactly when the account paid into is provided by an excluded firm.
 law the_test_receiving_account_provided_by_an_excluded_firm_is_its_fact:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -1068,7 +1069,7 @@ law a_payment_outside_scope_is_never_reimbursable:
 law a_payment_refused_on_a_ground_is_not_reimbursable:
   for +consumer: Bool
   for +assessed: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -1087,7 +1088,7 @@ law a_payment_refused_on_a_ground_is_not_reimbursable:
 # ... but a payment in scope, once assessed with no ground found, is.
 law a_payment_in_scope_with_no_ground_is_reimbursable:
   for +consumer: Bool
-  for +made: M.Date
+  for +made: D.Date
   for +fps: Bool
   for +in_uk: Bool
   for +authorised: Bool
@@ -1284,7 +1285,7 @@ def bank() -> M.Sending:
 def fraudster() -> M.Receiving:
   M.Receiving{False{}, True{}, True{}, M.AnotherFirm{}}
 
-def scam(made: M.Date, receiving: M.Receiving, grounds: M.Grounds) -> M.Payment:
+def scam(made: D.Date, receiving: M.Receiving, grounds: M.Grounds) -> M.Payment:
   M.Payment{made, True{}, True{}, True{}, True{}, bank(), receiving, grounds}
 
 def late() -> M.Grounds:
@@ -1304,44 +1305,44 @@ def iv_only() -> M.Codes:
 # another firm, and on 4 March 2025 pays it on from there to the fraudster. The claim to
 # the first firm has nothing in scope ...
 law a_payment_to_the_payers_own_account_has_nothing_in_scope:
-  {M.outcome(True{}, False{}, scam(M.Date{2025n, 3n, 3n}, M.Receiving{True{}, True{}, True{}, M.AnotherFirm{}}, no_ground()) <> Nil{}) == M.NoPaymentInScope{} : M.Outcome}
+  {M.outcome(True{}, False{}, scam(D.Date{2025n, 3n, 3n}, M.Receiving{True{}, True{}, True{}, M.AnotherFirm{}}, no_ground()) <> Nil{}) == M.NoPaymentInScope{} : M.Outcome}
 
 # ... and is rejected with code (vii) ...
 law a_payment_to_the_payers_own_account_is_rejected_with_code_vii:
-  {M.claim_codes(True{}, False{}, scam(M.Date{2025n, 3n, 3n}, M.Receiving{True{}, True{}, True{}, M.AnotherFirm{}}, no_ground()) <> Nil{}) == vii_only() : M.Codes}
+  {M.claim_codes(True{}, False{}, scam(D.Date{2025n, 3n, 3n}, M.Receiving{True{}, True{}, True{}, M.AnotherFirm{}}, no_ground()) <> Nil{}) == vii_only() : M.Codes}
 
 # ... and the claim to the second firm goes on to be assessed.
 law the_payment_on_from_it_goes_on_to_be_assessed:
-  {M.outcome(True{}, False{}, scam(M.Date{2025n, 3n, 4n}, fraudster(), no_ground()) <> Nil{}) == M.InScope{} : M.Outcome}
+  {M.outcome(True{}, False{}, scam(D.Date{2025n, 3n, 4n}, fraudster(), no_ground()) <> Nil{}) == M.InScope{} : M.Outcome}
 
 # A Faster Payment into an account held in Jersey, which is not in the UK: nothing in
 # scope ...
 law a_payment_into_an_account_held_in_jersey_has_nothing_in_scope:
-  {M.outcome(True{}, False{}, scam(M.Date{2025n, 3n, 3n}, M.Receiving{False{}, False{}, True{}, M.AnotherFirm{}}, no_ground()) <> Nil{}) == M.NoPaymentInScope{} : M.Outcome}
+  {M.outcome(True{}, False{}, scam(D.Date{2025n, 3n, 3n}, M.Receiving{False{}, False{}, True{}, M.AnotherFirm{}}, no_ground()) <> Nil{}) == M.NoPaymentInScope{} : M.Outcome}
 
 # ... and code (iv).
 law a_payment_into_an_account_held_in_jersey_is_rejected_with_code_iv:
-  {M.claim_codes(True{}, False{}, scam(M.Date{2025n, 3n, 3n}, M.Receiving{False{}, False{}, True{}, M.AnotherFirm{}}, no_ground()) <> Nil{}) == iv_only() : M.Codes}
+  {M.claim_codes(True{}, False{}, scam(D.Date{2025n, 3n, 3n}, M.Receiving{False{}, False{}, True{}, M.AnotherFirm{}}, no_ground()) <> Nil{}) == iv_only() : M.Codes}
 
 # A Faster Payment into an account at a credit union: nothing in scope ...
 law a_payment_into_a_credit_union_account_has_nothing_in_scope:
-  {M.outcome(True{}, False{}, scam(M.Date{2025n, 3n, 3n}, M.Receiving{False{}, True{}, True{}, M.CreditUnion{}}, no_ground()) <> Nil{}) == M.NoPaymentInScope{} : M.Outcome}
+  {M.outcome(True{}, False{}, scam(D.Date{2025n, 3n, 3n}, M.Receiving{False{}, True{}, True{}, M.CreditUnion{}}, no_ground()) <> Nil{}) == M.NoPaymentInScope{} : M.Outcome}
 
 # ... and code (vii), as an account that is not a relevant account.
 law a_payment_into_a_credit_union_account_is_rejected_with_code_vii:
-  {M.claim_codes(True{}, False{}, scam(M.Date{2025n, 3n, 3n}, M.Receiving{False{}, True{}, True{}, M.CreditUnion{}}, no_ground()) <> Nil{}) == vii_only() : M.Codes}
+  {M.claim_codes(True{}, False{}, scam(D.Date{2025n, 3n, 3n}, M.Receiving{False{}, True{}, True{}, M.CreditUnion{}}, no_ground()) <> Nil{}) == vii_only() : M.Codes}
 
 # A payment on 6 October 2024 and one on 7 October 2024: the first is out, the second in.
 law of_payments_on_6_and_7_october_2024_only_the_second_is_in_scope:
-  {Bool.and(Bool.not(M.in_scope(True{}, scam(M.Date{2024n, 10n, 6n}, fraudster(), no_ground()))), M.in_scope(True{}, scam(M.Date{2024n, 10n, 7n}, fraudster(), no_ground()))) == True{} : Bool}
+  {Bool.and(Bool.not(M.in_scope(True{}, scam(D.Date{2024n, 10n, 6n}, fraudster(), no_ground()))), M.in_scope(True{}, scam(D.Date{2024n, 10n, 7n}, fraudster(), no_ground()))) == True{} : Bool}
 
 # A payment to the fraudster on 10 November 2024 and one to the payer's own account on
 # 1 December 2025. Only the first is passed on; reported on 1 February 2026, it is more
 # than 13 months after it, and app_scam_reimbursement finds it late. The claim is
 # rejected ...
 law a_claim_reported_late_with_a_payment_to_the_payers_own_account_is_rejected:
-  {M.outcome(True{}, True{}, scam(M.Date{2024n, 11n, 10n}, fraudster(), late()) <> scam(M.Date{2025n, 12n, 1n}, M.Receiving{True{}, True{}, True{}, M.AnotherFirm{}}, no_ground()) <> Nil{}) == M.Rejected{} : M.Outcome}
+  {M.outcome(True{}, True{}, scam(D.Date{2024n, 11n, 10n}, fraudster(), late()) <> scam(D.Date{2025n, 12n, 1n}, M.Receiving{True{}, True{}, True{}, M.AnotherFirm{}}, no_ground()) <> Nil{}) == M.Rejected{} : M.Outcome}
 
 # ... with codes (vii) and (ix).
 law a_claim_reported_late_with_a_payment_to_the_payers_own_account_is_rejected_with_codes_vii_and_ix:
-  {M.claim_codes(True{}, True{}, scam(M.Date{2024n, 11n, 10n}, fraudster(), late()) <> scam(M.Date{2025n, 12n, 1n}, M.Receiving{True{}, True{}, True{}, M.AnotherFirm{}}, no_ground()) <> Nil{}) == vii_and_ix() : M.Codes}
+  {M.claim_codes(True{}, True{}, scam(D.Date{2024n, 11n, 10n}, fraudster(), late()) <> scam(D.Date{2025n, 12n, 1n}, M.Receiving{True{}, True{}, True{}, M.AnotherFirm{}}, no_ground()) <> Nil{}) == vii_and_ix() : M.Codes}

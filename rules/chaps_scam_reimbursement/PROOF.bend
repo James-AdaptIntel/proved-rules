@@ -9,7 +9,9 @@ import ./MODEL.bend as M
 import ../app_scam_reimbursement/MODEL.bend as F
 import ../app_scam_reimbursement/LAWS.bend as FL
 import ../app_scam_reimbursement/PROOF.bend as FP
-import ../app_scam_reimbursement/NAT.bend as N
+import ../../base/NAT.bend as N
+import ../../base/DATE.bend as D
+import ../../base/BOOL.bend as B
 
 # The one difference
 # ------------------
@@ -53,15 +55,15 @@ def an_unmarked_payment_is_as_it_was_found(p, h):
         case F.Found{negligent, party, dishonest, dispute, unlawful, vulnerable, impact, affected}:
           match vulnerable:
             case True{}:
-              Empty.absurd({M.plain(F.Payment{made, pence, firm, F.Found{negligent, party, dishonest, dispute, unlawful, True{}, impact, affected}}) == F.Payment{made, pence, firm, F.Found{negligent, party, dishonest, dispute, unlawful, True{}, impact, affected}} : F.Payment}, N.Bool.false_is_not_true(h))
+              Empty.absurd({M.plain(F.Payment{made, pence, firm, F.Found{negligent, party, dishonest, dispute, unlawful, True{}, impact, affected}}) == F.Payment{made, pence, firm, F.Found{negligent, party, dishonest, dispute, unlawful, True{}, impact, affected}} : F.Payment}, B.Bool.false_is_not_true(h))
             case False{}:
               match impact:
                 case True{}:
-                  Empty.absurd({M.plain(F.Payment{made, pence, firm, F.Found{negligent, party, dishonest, dispute, unlawful, False{}, True{}, affected}}) == F.Payment{made, pence, firm, F.Found{negligent, party, dishonest, dispute, unlawful, False{}, True{}, affected}} : F.Payment}, N.Bool.false_is_not_true(h))
+                  Empty.absurd({M.plain(F.Payment{made, pence, firm, F.Found{negligent, party, dishonest, dispute, unlawful, False{}, True{}, affected}}) == F.Payment{made, pence, firm, F.Found{negligent, party, dishonest, dispute, unlawful, False{}, True{}, affected}} : F.Payment}, B.Bool.false_is_not_true(h))
                 case False{}:
                   match affected:
                     case True{}:
-                      Empty.absurd({M.plain(F.Payment{made, pence, firm, F.Found{negligent, party, dishonest, dispute, unlawful, False{}, False{}, True{}}}) == F.Payment{made, pence, firm, F.Found{negligent, party, dishonest, dispute, unlawful, False{}, False{}, True{}}} : F.Payment}, N.Bool.false_is_not_true(h))
+                      Empty.absurd({M.plain(F.Payment{made, pence, firm, F.Found{negligent, party, dishonest, dispute, unlawful, False{}, False{}, True{}}}) == F.Payment{made, pence, firm, F.Found{negligent, party, dishonest, dispute, unlawful, False{}, False{}, True{}}} : F.Payment}, B.Bool.false_is_not_true(h))
                     case False{}:
                       {==}
 
@@ -76,9 +78,9 @@ def with_none_vulnerable_the_payments_are_as_they_were_found(payments, h):
     case Nil{}:
       {==}
     case p <> rest:
-      %Equal.sym(F.Payment, M.plain(p), p, an_unmarked_payment_is_as_it_was_found(p, N.Bool.and_l(Laws.unmarked(p), Laws.none_vulnerable(rest), h))) :
+      %Equal.sym(F.Payment, M.plain(p), p, an_unmarked_payment_is_as_it_was_found(p, B.Bool.and_l(Laws.unmarked(p), Laws.none_vulnerable(rest), h))) :
         {_ <> M.all_plain(rest) == p <> rest : +List<F.Payment>}
-      %Equal.sym(+List<F.Payment>, M.all_plain(rest), rest, with_none_vulnerable_the_payments_are_as_they_were_found(rest, N.Bool.and_r(Laws.unmarked(p), Laws.none_vulnerable(rest), h))) :
+      %Equal.sym(+List<F.Payment>, M.all_plain(rest), rest, with_none_vulnerable_the_payments_are_as_they_were_found(rest, B.Bool.and_r(Laws.unmarked(p), Laws.none_vulnerable(rest), h))) :
         {p <> _ == p <> rest : +List<F.Payment>}
       {==}
 
@@ -447,7 +449,7 @@ def Laws.no_excess_is_taken_on_a_linked_claim(reported, payments, maximum, paid_
   {==}
 
 law a_linked_claim_is_within_what_is_left:
-  for +reported: F.Date
+  for +reported: D.Date
   for +payments: +List<F.Payment>
   for +maximum: Nat
   for +paid_before: Nat

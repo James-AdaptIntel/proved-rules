@@ -1,73 +1,8 @@
-# Arithmetic and Boolean lemmas the proofs need. Nothing here is about payments.
+# Arithmetic lemmas the proofs need, shared by every rule. Nothing here is about any one rule.
+# A lemma is added here only when two rules need it. The Boolean lemmas are in BOOL.bend.
 
 import Base
-
-# A Bool equation False == True is a contradiction.
-def Bool.disc(b: Bool) -> Type:
-  match b:
-    case False{}:
-      Unit
-    case True{}:
-      Empty
-
-def Bool.false_is_not_true(e: {False{} == True{} : Bool}) -> Empty:
-  %e : Bool.disc(_)
-  Unit{}
-
-law Bool.and_l:
-  for a: Bool
-  for b: Bool
-  for h: {Bool.and(a, b) == True{} : Bool}
-  {a == True{} : Bool}
-
-def Bool.and_l(a, b, h):
-  match a:
-    case False{}:
-      Empty.absurd({False{} == True{} : Bool}, Bool.false_is_not_true(h))
-    case True{}:
-      {==}
-
-law Bool.and_r:
-  for a: Bool
-  for b: Bool
-  for h: {Bool.and(a, b) == True{} : Bool}
-  {b == True{} : Bool}
-
-def Bool.and_r(a, b, h):
-  match a:
-    case False{}:
-      Empty.absurd({b == True{} : Bool}, Bool.false_is_not_true(h))
-    case True{}:
-      h
-
-law Bool.and_true:
-  for a: Bool
-  for b: Bool
-  for ha: {a == True{} : Bool}
-  for hb: {b == True{} : Bool}
-  {Bool.and(a, b) == True{} : Bool}
-
-def Bool.and_true(a, b, ha, hb):
-  match a:
-    case False{}:
-      Empty.absurd({False{} == True{} : Bool}, Bool.false_is_not_true(ha))
-    case True{}:
-      hb
-
-law Bool.not_true:
-  for a: Bool
-  for h: {Bool.not(a) == True{} : Bool}
-  {a == False{} : Bool}
-
-def Bool.not_true(a, h):
-  match a:
-    case False{}:
-      {==}
-    case True{}:
-      Empty.absurd({True{} == False{} : Bool}, Bool.false_is_not_true(h))
-
-# Addition
-# --------
+import ./BOOL.bend as B
 
 law Nat.add_zero_r:
   for +a: Nat
@@ -205,11 +140,11 @@ law Nat.lt_gives_not_le:
 def Nat.lt_gives_not_le(a, b, h):
   match a b:
     case 0n 0n:
-      Empty.absurd({Nat.is_le(0n, 0n) == False{} : Bool}, Bool.false_is_not_true(h))
+      Empty.absurd({Nat.is_le(0n, 0n) == False{} : Bool}, B.Bool.false_is_not_true(h))
     case 0n 1n+bp:
       {==}
     case 1n+ap 0n:
-      Empty.absurd({Nat.is_le(0n, 1n+ap) == False{} : Bool}, Bool.false_is_not_true(h))
+      Empty.absurd({Nat.is_le(0n, 1n+ap) == False{} : Bool}, B.Bool.false_is_not_true(h))
     case 1n+ap 1n+bp:
       Nat.lt_gives_not_le(ap, bp, h)
 
@@ -265,7 +200,7 @@ def Nat.le_succ(a, b, h):
     case 0n 1n+bp:
       {==}
     case 1n+ap 0n:
-      Empty.absurd({Nat.is_le(1n+ap, 1n) == True{} : Bool}, Bool.false_is_not_true(h))
+      Empty.absurd({Nat.is_le(1n+ap, 1n) == True{} : Bool}, B.Bool.false_is_not_true(h))
     case 1n+ap 1n+bp:
       Nat.le_succ(ap, bp, h)
 
@@ -282,7 +217,7 @@ def Nat.le_add_right(a, b, c, h):
     case 0n _:
       Nat.zero_le(Nat.add(b, c))
     case 1n+ap 0n:
-      Empty.absurd({Nat.is_le(1n+ap, c) == True{} : Bool}, Bool.false_is_not_true(h))
+      Empty.absurd({Nat.is_le(1n+ap, c) == True{} : Bool}, B.Bool.false_is_not_true(h))
     case 1n+ap 1n+bp:
       Nat.le_add_right(ap, bp, c, h)
 
@@ -315,7 +250,7 @@ def Nat.add_le_add(a, b, c, d, h1, h2):
     case 0n _:
       Nat.le_add_left(c, b, d, h2)
     case 1n+ap 0n:
-      Empty.absurd({Nat.is_le(1n+Nat.add(ap, c), d) == True{} : Bool}, Bool.false_is_not_true(h1))
+      Empty.absurd({Nat.is_le(1n+Nat.add(ap, c), d) == True{} : Bool}, B.Bool.false_is_not_true(h1))
     case 1n+ap 1n+bp:
       Nat.add_le_add(ap, bp, c, d, h1, h2)
 
@@ -456,7 +391,7 @@ def Nat.lt_to_le(a, b, h):
     case 0n 1n+bp:
       {==}
     case 1n+ap 0n:
-      Empty.absurd({Nat.is_le(1n+ap, 0n) == True{} : Bool}, Bool.false_is_not_true(h))
+      Empty.absurd({Nat.is_le(1n+ap, 0n) == True{} : Bool}, B.Bool.false_is_not_true(h))
     case 1n+ap 1n+bp:
       Nat.lt_to_le(ap, bp, h)
 
@@ -471,15 +406,15 @@ law Nat.lt_le_trans:
 def Nat.lt_le_trans(a, b, c, h1, h2):
   match a b c:
     case 0n 0n _:
-      Empty.absurd({Nat.is_lt(0n, c) == True{} : Bool}, Bool.false_is_not_true(h1))
+      Empty.absurd({Nat.is_lt(0n, c) == True{} : Bool}, B.Bool.false_is_not_true(h1))
     case 0n 1n+bp 0n:
-      Empty.absurd({Nat.is_lt(0n, 0n) == True{} : Bool}, Bool.false_is_not_true(h2))
+      Empty.absurd({Nat.is_lt(0n, 0n) == True{} : Bool}, B.Bool.false_is_not_true(h2))
     case 0n 1n+bp 1n+cp:
       {==}
     case 1n+ap 0n _:
-      Empty.absurd({Nat.is_lt(1n+ap, c) == True{} : Bool}, Bool.false_is_not_true(h1))
+      Empty.absurd({Nat.is_lt(1n+ap, c) == True{} : Bool}, B.Bool.false_is_not_true(h1))
     case 1n+ap 1n+bp 0n:
-      Empty.absurd({Nat.is_lt(1n+ap, 0n) == True{} : Bool}, Bool.false_is_not_true(h2))
+      Empty.absurd({Nat.is_lt(1n+ap, 0n) == True{} : Bool}, B.Bool.false_is_not_true(h2))
     case 1n+ap 1n+bp 1n+cp:
       Nat.lt_le_trans(ap, bp, cp, h1, h2)
 
@@ -576,9 +511,9 @@ def Nat.le_trans(a, b, c, h1, h2):
     case 0n _ _:
       Nat.zero_le(c)
     case 1n+ap 0n _:
-      Empty.absurd({Nat.is_le(1n+ap, c) == True{} : Bool}, Bool.false_is_not_true(h1))
+      Empty.absurd({Nat.is_le(1n+ap, c) == True{} : Bool}, B.Bool.false_is_not_true(h1))
     case 1n+ap 1n+bp 0n:
-      Empty.absurd({Nat.is_le(1n+ap, 0n) == True{} : Bool}, Bool.false_is_not_true(h2))
+      Empty.absurd({Nat.is_le(1n+ap, 0n) == True{} : Bool}, B.Bool.false_is_not_true(h2))
     case 1n+ap 1n+bp 1n+cp:
       Nat.le_trans(ap, bp, cp, h1, h2)
 
@@ -774,7 +709,7 @@ def Nat.min_when_le(a, b, h):
     case 0n _:
       {==}
     case 1n+ap 0n:
-      Empty.absurd({0n == 1n+ap : Nat}, Bool.false_is_not_true(h))
+      Empty.absurd({0n == 1n+ap : Nat}, B.Bool.false_is_not_true(h))
     case 1n+ap 1n+bp:
       Equal.cong(Nat, Nat, x => 1n+x, Nat.min(ap, bp), ap, Nat.min_when_le(ap, bp, h))
 
@@ -789,7 +724,7 @@ def Nat.min_when_ge(a, b, h):
     case 0n 0n:
       {==}
     case 0n 1n+bp:
-      Empty.absurd({0n == 1n+bp : Nat}, Bool.false_is_not_true(h))
+      Empty.absurd({0n == 1n+bp : Nat}, B.Bool.false_is_not_true(h))
     case 1n+ap 0n:
       {==}
     case 1n+ap 1n+bp:
@@ -807,7 +742,7 @@ def Nat.min_le_mono(a, b, m, h):
     case 0n _ _:
       Nat.zero_le(Nat.min(b, m))
     case 1n+ap 0n _:
-      Empty.absurd({Nat.is_le(Nat.min(1n+ap, m), 0n) == True{} : Bool}, Bool.false_is_not_true(h))
+      Empty.absurd({Nat.is_le(Nat.min(1n+ap, m), 0n) == True{} : Bool}, B.Bool.false_is_not_true(h))
     case 1n+ap 1n+bp 0n:
       {==}
     case 1n+ap 1n+bp 1n+mp:
@@ -903,7 +838,7 @@ def Nat.sub_le_mono(a, b, e, h):
     case 0n _ _:
       Nat.zero_le(Nat.sub(b, e))
     case 1n+ap 0n _:
-      Empty.absurd({Nat.is_le(Nat.sub(1n+ap, e), 0n) == True{} : Bool}, Bool.false_is_not_true(h))
+      Empty.absurd({Nat.is_le(Nat.sub(1n+ap, e), 0n) == True{} : Bool}, B.Bool.false_is_not_true(h))
     case 1n+ap 1n+bp 0n:
       h
     case 1n+ap 1n+bp 1n+ep:
@@ -924,39 +859,9 @@ def Nat.sub_le_anti(c, e, f, h):
     case 1n+cp 0n _:
       Nat.sub_le(1n+cp, f)
     case 1n+cp 1n+ep 0n:
-      Empty.absurd({Nat.is_le(1n+cp, Nat.sub(cp, ep)) == True{} : Bool}, Bool.false_is_not_true(h))
+      Empty.absurd({Nat.is_le(1n+cp, Nat.sub(cp, ep)) == True{} : Bool}, B.Bool.false_is_not_true(h))
     case 1n+cp 1n+ep 1n+fp:
       Nat.sub_le_anti(cp, ep, fp, h)
-
-# More about Bool
-# ---------------
-
-law Bool.or_r:
-  for a: Bool
-  for b: Bool
-  for h: {b == True{} : Bool}
-  {Bool.or(a, b) == True{} : Bool}
-
-def Bool.or_r(a, b, h):
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
-law Bool.not_or_r:
-  for a: Bool
-  for b: Bool
-  for h: {b == True{} : Bool}
-  {Bool.not(Bool.or(a, b)) == False{} : Bool}
-
-def Bool.not_or_r(a, b, h):
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      %Equal.sym(Bool, b, True{}, h) : {Bool.not(_) == False{} : Bool}
-      {==}
 
 # c * (2 * w) == w * (2 * c)
 law Nat.two_shuffle:
@@ -994,9 +899,9 @@ def Nat.is_eq_true(a, b, h):
     case 0n 0n:
       {==}
     case 0n 1n+bp:
-      Empty.absurd({0n == 1n+bp : Nat}, Bool.false_is_not_true(h))
+      Empty.absurd({0n == 1n+bp : Nat}, B.Bool.false_is_not_true(h))
     case 1n+ap 0n:
-      Empty.absurd({1n+ap == 0n : Nat}, Bool.false_is_not_true(h))
+      Empty.absurd({1n+ap == 0n : Nat}, B.Bool.false_is_not_true(h))
     case 1n+ap 1n+bp:
       Equal.cong(Nat, Nat, x => 1n+x, ap, bp, Nat.is_eq_true(ap, bp, h))
 
@@ -1061,7 +966,7 @@ law Nat.too_big:
   Empty
 
 def Nat.too_big(r, dp, m, t, e, h):
-  Bool.false_is_not_true(
+  B.Bool.false_is_not_true(
     Equal.trans(Bool, False{}, Nat.is_le(1n+Nat.add(dp, Nat.add(m, t)), dp), True{},
       Equal.sym(Bool, Nat.is_le(1n+Nat.add(dp, Nat.add(m, t)), dp), False{}, Nat.not_le_past(dp, Nat.add(m, t))),
       Nat.too_big.turned(r, dp, m, t, e, h)))
@@ -1143,57 +1048,6 @@ def Nat.not_le_succ(a):
     case 1n+p:
       Nat.not_le_succ(p)
 
-law Bool.or_false_r:
-  for a: Bool
-  {Bool.or(a, False{}) == a : Bool}
-
-def Bool.or_false_r(a):
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-law Bool.or_true_r:
-  for a: Bool
-  {Bool.or(a, True{}) == True{} : Bool}
-
-def Bool.or_true_r(a):
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-law Bool.or_swap:
-  for a: Bool
-  for b: Bool
-  for c: Bool
-  {Bool.or(a, Bool.or(b, c)) == Bool.or(b, Bool.or(a, c)) : Bool}
-
-def Bool.or_swap(a, b, c):
-  match a:
-    case True{}:
-      match b:
-        case True{}:
-          {==}
-        case False{}:
-          {==}
-    case False{}:
-      {==}
-
-law Bool.not_not:
-  for +x: Bool
-  for h: {Bool.not(x) == False{} : Bool}
-  {x == True{} : Bool}
-
-def Bool.not_not(x, h):
-  match x:
-    case True{}:
-      {==}
-    case False{}:
-      Equal.sym(Bool, True{}, False{}, h)
-
 law Nat.not_lt_gives_le:
   for +a: Nat
   for +b: Nat
@@ -1201,7 +1055,7 @@ law Nat.not_lt_gives_le:
   {Nat.is_le(b, a) == True{} : Bool}
 
 def Nat.not_lt_gives_le(a, b, h):
-  Bool.not_not(Nat.is_le(b, a),
+  B.Bool.not_not(Nat.is_le(b, a),
     Equal.trans(Bool, Bool.not(Nat.is_le(b, a)), Nat.is_lt(a, b), False{},
       Equal.sym(Bool, Nat.is_lt(a, b), Bool.not(Nat.is_le(b, a)), Nat.lt_is_not_le(a, b)), h))
 
@@ -1221,11 +1075,11 @@ law Nat.lt_gives_not_eq:
 def Nat.lt_gives_not_eq(a, b, h):
   match a b:
     case 0n 0n:
-      Empty.absurd({Nat.is_eq(0n, 0n) == False{} : Bool}, Bool.false_is_not_true(h))
+      Empty.absurd({Nat.is_eq(0n, 0n) == False{} : Bool}, B.Bool.false_is_not_true(h))
     case 0n 1n+bp:
       {==}
     case 1n+ap 0n:
-      Empty.absurd({Nat.is_eq(0n, 1n+ap) == False{} : Bool}, Bool.false_is_not_true(h))
+      Empty.absurd({Nat.is_eq(0n, 1n+ap) == False{} : Bool}, B.Bool.false_is_not_true(h))
     case 1n+ap 1n+bp:
       Nat.lt_gives_not_eq(ap, bp, h)
 
@@ -1239,11 +1093,11 @@ law Nat.le_not_eq_gives_lt:
 def Nat.le_not_eq_gives_lt(a, b, h1, h2):
   match a b:
     case 0n 0n:
-      Empty.absurd({Nat.is_lt(0n, 0n) == True{} : Bool}, Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h2)))
+      Empty.absurd({Nat.is_lt(0n, 0n) == True{} : Bool}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h2)))
     case 0n 1n+bp:
       {==}
     case 1n+ap 0n:
-      Empty.absurd({Nat.is_lt(1n+ap, 0n) == True{} : Bool}, Bool.false_is_not_true(h1))
+      Empty.absurd({Nat.is_lt(1n+ap, 0n) == True{} : Bool}, B.Bool.false_is_not_true(h1))
     case 1n+ap 1n+bp:
       Nat.le_not_eq_gives_lt(ap, bp, h1, h2)
 
@@ -1332,7 +1186,7 @@ def Nat.sub_sub_cancel(c, q, r, h):
         {Nat.sub(r, _) == Nat.sub(r, q) : Nat}
       {==}
     case 1n+cp 0n _:
-      Empty.absurd({Nat.sub(Nat.sub(r, 1n+cp), 0n) == Nat.sub(r, 0n) : Nat}, Bool.false_is_not_true(h))
+      Empty.absurd({Nat.sub(Nat.sub(r, 1n+cp), 0n) == Nat.sub(r, 0n) : Nat}, B.Bool.false_is_not_true(h))
     case 1n+cp 1n+qp 0n:
       {==}
     case 1n+cp 1n+qp 1n+rp:
@@ -1469,3 +1323,252 @@ def Nat.rest_after_half(a, c, h):
         Equal.trans(Bool, Nat.is_le(1n+Nat.div(a, 2n), c), Nat.is_lt(Nat.div(a, 2n), c), True{},
           Nat.lt_is_succ_le(Nat.div(a, 2n), c),
           h))))
+
+law Nat.max_zero_r:
+  for +a: Nat
+  {Nat.max(a, 0n) == a : Nat}
+
+def Nat.max_zero_r(a):
+  match a:
+    case 0n:
+      {==}
+    case 1n+p:
+      {==}
+
+law Nat.max_comm:
+  for +a: Nat
+  for +b: Nat
+  {Nat.max(a, b) == Nat.max(b, a) : Nat}
+
+def Nat.max_comm(a, b):
+  match a b:
+    case 0n 0n:
+      {==}
+    case 0n 1n+bp:
+      {==}
+    case 1n+ap 0n:
+      {==}
+    case 1n+ap 1n+bp:
+      Equal.cong(Nat, Nat, x => 1n+x, Nat.max(ap, bp), Nat.max(bp, ap), Nat.max_comm(ap, bp))
+
+law Nat.max_left_swap:
+  for +a: Nat
+  for +b: Nat
+  for +c: Nat
+  {Nat.max(a, Nat.max(b, c)) == Nat.max(b, Nat.max(a, c)) : Nat}
+
+def Nat.max_left_swap(a, b, c):
+  match a b c:
+    case 0n _ _:
+      {==}
+    case 1n+ap 0n _:
+      {==}
+    case 1n+ap 1n+bp 0n:
+      Equal.cong(Nat, Nat, x => 1n+x, Nat.max(ap, bp), Nat.max(bp, ap), Nat.max_comm(ap, bp))
+    case 1n+ap 1n+bp 1n+cp:
+      Equal.cong(Nat, Nat, x => 1n+x, Nat.max(ap, Nat.max(bp, cp)), Nat.max(bp, Nat.max(ap, cp)), Nat.max_left_swap(ap, bp, cp))
+
+# a <= max(a, b)
+law Nat.le_max_left:
+  for +a: Nat
+  for +b: Nat
+  {Nat.is_le(a, Nat.max(a, b)) == True{} : Bool}
+
+def Nat.le_max_left(a, b):
+  match a b:
+    case 0n 0n:
+      {==}
+    case 0n 1n+bp:
+      {==}
+    case 1n+ap 0n:
+      Nat.le_refl(ap)
+    case 1n+ap 1n+bp:
+      Nat.le_max_left(ap, bp)
+
+# x <= y gives x <= max(c, y)
+law Nat.le_max_right:
+  for +x: Nat
+  for +c: Nat
+  for +y: Nat
+  for h: {Nat.is_le(x, y) == True{} : Bool}
+  {Nat.is_le(x, Nat.max(c, y)) == True{} : Bool}
+
+def Nat.le_max_right(x, c, y, h):
+  match x c y:
+    case 0n 0n 0n:
+      {==}
+    case 0n 0n 1n+yp:
+      {==}
+    case 0n 1n+cp 0n:
+      {==}
+    case 0n 1n+cp 1n+yp:
+      {==}
+    case 1n+xp 0n _:
+      h
+    case 1n+xp 1n+cp 0n:
+      Empty.absurd({Nat.is_le(1n+xp, 1n+cp) == True{} : Bool}, B.Bool.false_is_not_true(h))
+    case 1n+xp 1n+cp 1n+yp:
+      Nat.le_max_right(xp, cp, yp, h)
+
+# x <= y gives max(c, x) <= max(c, y)
+law Nat.max_mono_right:
+  for +c: Nat
+  for +x: Nat
+  for +y: Nat
+  for h: {Nat.is_le(x, y) == True{} : Bool}
+  {Nat.is_le(Nat.max(c, x), Nat.max(c, y)) == True{} : Bool}
+
+def Nat.max_mono_right(c, x, y, h):
+  match c x y:
+    case 0n _ _:
+      h
+    case 1n+cp 0n 0n:
+      Nat.le_refl(cp)
+    case 1n+cp 0n 1n+yp:
+      Nat.le_max_left(cp, yp)
+    case 1n+cp 1n+xp 0n:
+      Empty.absurd({Nat.is_le(1n+Nat.max(cp, xp), 1n+cp) == True{} : Bool}, B.Bool.false_is_not_true(h))
+    case 1n+cp 1n+xp 1n+yp:
+      Nat.max_mono_right(cp, xp, yp, h)
+
+# x <= y gives max(x, c) <= max(y, c)
+law Nat.max_mono_left:
+  for +x: Nat
+  for +y: Nat
+  for +c: Nat
+  for h: {Nat.is_le(x, y) == True{} : Bool}
+  {Nat.is_le(Nat.max(x, c), Nat.max(y, c)) == True{} : Bool}
+
+def Nat.max_mono_left(x, y, c, h):
+  %Nat.max_comm(c, x) : {Nat.is_le(_, Nat.max(y, c)) == True{} : Bool}
+  %Nat.max_comm(c, y) : {Nat.is_le(Nat.max(c, x), _) == True{} : Bool}
+  Nat.max_mono_right(c, x, y, h)
+
+# x <= y gives max(x, y) == y
+law Nat.max_absorb:
+  for +x: Nat
+  for +y: Nat
+  for h: {Nat.is_le(x, y) == True{} : Bool}
+  {Nat.max(x, y) == y : Nat}
+
+def Nat.max_absorb(x, y, h):
+  match x y:
+    case 0n _:
+      {==}
+    case 1n+xp 0n:
+      Empty.absurd({Nat.max(1n+xp, 0n) == 0n : Nat}, B.Bool.false_is_not_true(h))
+    case 1n+xp 1n+yp:
+      Equal.cong(Nat, Nat, z => 1n+z, Nat.max(xp, yp), yp, Nat.max_absorb(xp, yp, h))
+
+# x <= y gives min(c, x) <= min(c, y)
+law Nat.min_mono_right:
+  for +c: Nat
+  for +x: Nat
+  for +y: Nat
+  for h: {Nat.is_le(x, y) == True{} : Bool}
+  {Nat.is_le(Nat.min(c, x), Nat.min(c, y)) == True{} : Bool}
+
+def Nat.min_mono_right(c, x, y, h):
+  match c x y:
+    case 0n _ _:
+      {==}
+    case 1n+cp 0n 0n:
+      {==}
+    case 1n+cp 0n 1n+yp:
+      {==}
+    case 1n+cp 1n+xp 0n:
+      Empty.absurd({Nat.is_le(1n+Nat.min(cp, xp), 0n) == True{} : Bool}, B.Bool.false_is_not_true(h))
+    case 1n+cp 1n+xp 1n+yp:
+      Nat.min_mono_right(cp, xp, yp, h)
+
+# x <= z and y <= z give max(x, y) <= z
+law Nat.max_within:
+  for +x: Nat
+  for +y: Nat
+  for +z: Nat
+  for hx: {Nat.is_le(x, z) == True{} : Bool}
+  for hy: {Nat.is_le(y, z) == True{} : Bool}
+  {Nat.is_le(Nat.max(x, y), z) == True{} : Bool}
+
+def Nat.max_within(x, y, z, hx, hy):
+  match x y z:
+    case 0n _ _:
+      hy
+    case 1n+xp 0n _:
+      hx
+    case 1n+xp 1n+yp 0n:
+      Empty.absurd({Nat.is_le(1n+Nat.max(xp, yp), 0n) == True{} : Bool}, B.Bool.false_is_not_true(hx))
+    case 1n+xp 1n+yp 1n+zp:
+      Nat.max_within(xp, yp, zp, hx, hy)
+
+# m <= k + m
+law Nat.le_add_left_self:
+  for +k: Nat
+  for +m: Nat
+  {Nat.is_le(m, Nat.add(k, m)) == True{} : Bool}
+
+def Nat.le_add_left_self(k, m):
+  match k:
+    case 0n:
+      Nat.le_refl(m)
+    case 1n+p:
+      Nat.le_succ(m, Nat.add(p, m), Nat.le_add_left_self(p, m))
+
+law Nat.le_both_ways:
+  for +a: Nat
+  for +b: Nat
+  for h1: {Nat.is_le(a, b) == True{} : Bool}
+  for h2: {Nat.is_le(b, a) == True{} : Bool}
+  {a == b : Nat}
+
+def Nat.le_both_ways(a, b, h1, h2):
+  match a:
+    case 0n:
+      match b:
+        case 0n:
+          {==}
+        case 1n+bp:
+          Empty.absurd({0n == 1n+bp : Nat}, B.Bool.false_is_not_true(h2))
+    case 1n+ap:
+      match b:
+        case 0n:
+          Empty.absurd({1n+ap == 0n : Nat}, B.Bool.false_is_not_true(h1))
+        case 1n+bp:
+          Equal.cong(Nat, Nat, x => 1n+x, ap, bp, Nat.le_both_ways(ap, bp, h1, h2))
+
+# Less-than and equality
+# ----------------------
+
+law Nat.lt_not_eq:
+  for a: Nat
+  for b: Nat
+  for h: {Nat.is_lt(a, b) == True{} : Bool}
+  {Nat.is_eq(a, b) == False{} : Bool}
+
+def Nat.lt_not_eq(a, b, h):
+  match a b:
+    case 0n 0n:
+      Empty.absurd({Nat.is_eq(0n, 0n) == False{} : Bool}, B.Bool.false_is_not_true(h))
+    case 0n 1n+y:
+      {==}
+    case 1n+x 0n:
+      {==}
+    case 1n+x 1n+y:
+      Nat.lt_not_eq(x, y, h)
+
+law Nat.lt_not_gt:
+  for a: Nat
+  for b: Nat
+  for h: {Nat.is_lt(a, b) == True{} : Bool}
+  {Nat.is_lt(b, a) == False{} : Bool}
+
+def Nat.lt_not_gt(a, b, h):
+  match a b:
+    case 0n 0n:
+      {==}
+    case 0n 1n+y:
+      {==}
+    case 1n+x 0n:
+      Empty.absurd({Nat.is_lt(0n, 1n+x) == False{} : Bool}, B.Bool.false_is_not_true(h))
+    case 1n+x 1n+y:
+      Nat.lt_not_gt(x, y, h)

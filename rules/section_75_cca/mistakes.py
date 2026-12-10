@@ -85,32 +85,32 @@ MUTANTS: list[tuple[str, str, str, str]] = [
     # The dates
     (
         "answering only from 21 May 1985",
-        "on_or_after(made, Date{1985n, 5n, 20n})",
-        "on_or_after(made, Date{1985n, 5n, 21n})",
+        "D.no_later(D.Date{1985n, 5n, 20n}, made)",
+        "D.no_later(D.Date{1985n, 5n, 21n}, made)",
         "the_rule_answers_from_20_may_1985",
     ),
     (
         "the charge card words dated from 11 June 2010",
-        "on_or_after(made, Date{2011n, 2n, 1n}), applied_early",
-        "on_or_after(made, Date{2010n, 6n, 11n}), applied_early",
+        "D.no_later(D.Date{2011n, 2n, 1n}, made), applied_early",
+        "D.no_later(D.Date{2010n, 6n, 11n}, made), applied_early",
         "without_early_application_the_charge_card_words_do_not_reach_an_earlier_agreement",
     ),
     (
         "section 75A dated from 1 February 2011",
-        "Date{2010n, 6n, 11n}",
-        "Date{2011n, 2n, 1n}",
+        "D.Date{2010n, 6n, 11n}",
+        "D.Date{2011n, 2n, 1n}",
         "section_75a_reaches_every_agreement_from_11_june_2010",
     ),
     (
         "early application only from 26 August 2010",
-        "Date{2010n, 4n, 30n}",
-        "Date{2010n, 8n, 26n}",
+        "D.Date{2010n, 4n, 30n}",
+        "D.Date{2010n, 8n, 26n}",
         "early_application_brings_in_an_agreement_of_30_april_2010",
     ),
     (
         "renovation agreements dated from 6 April 2016",
-        "Date{2016n, 3n, 21n}",
-        "Date{2016n, 4n, 6n}",
+        "D.Date{2016n, 3n, 21n}",
+        "D.Date{2016n, 4n, 6n}",
         "an_agreement_of_21_march_2016_can_be_a_renovation_agreement",
     ),
     # Sections 12 and 187

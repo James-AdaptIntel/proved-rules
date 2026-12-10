@@ -356,7 +356,7 @@ periods, against Python's exact fractions.
 |---|---|
 | `MODEL.bend` | The rules |
 | `LAWS.bend` | What is claimed |
-| `PROOF.bend`, `NAT.bend` | The proofs, and the arithmetic they use |
+| `PROOF.bend` | The proofs. The arithmetic they use is in `../../base/NAT.bend`, shared with the other rules |
 | `carers_allowance_earnings.mjs` (+ `.sha256`) | The model as JavaScript, built by `bend`, tied to its source by hash |
 | `run_model.mjs` | The input and output shape above |
 | `examples.json` | Hand-worked cases |

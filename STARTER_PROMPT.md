@@ -43,6 +43,15 @@ Work in this order, and stop after step 1 for me to read it.
 
 2. **The rule.** Write `MODEL.bend` as a function from the facts to an answer. Keep it
    small and close to the wording.
+   Do not write the number and Boolean lemmas, or date functions, again: import them from
+   `base/` (`import ../../base/NAT.bend as N`, `../../base/BOOL.bend as B`,
+   `../../base/DATE.bend as D`) and read what is there first. Add to `base/` only what a
+   second rule needs, with its claim, proof and a planted mistake, and run
+   `python3 check.py base` after any change to it. A change to `base/DATE.bend` also means
+   rebuilding every rule whose `MODEL.bend` imports it (find them with
+   `grep -l "base/DATE.bend" rules/*/MODEL.bend`) and running `python3 check.py` on each. List each base file your `MODEL.bend`
+   imports in the `shasum` line of `build.sh`, as `rules/chaps_scam_reimbursement/build.sh`
+   does.
 
 3. **The claims.** Write `LAWS.bend`: statements that must hold in every case. Cover the
    edges (exactly the limit, one over), order (the order of a list makes no difference),

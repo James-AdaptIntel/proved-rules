@@ -20,7 +20,7 @@ Each rule is one folder under `rules/`, named in lower case with underscores, ho
 | `README.md` | The source quoted, with a link. Every choice of reading. What is left out. The claims in plain words |
 | `MODEL.bend` | The rule: facts in, answer out |
 | `LAWS.bend` | Claims about the rule that must hold in every case |
-| `PROOF.bend` | A proof of each claim (helpers such as `NAT.bend` may sit beside it) |
+| `PROOF.bend` | A proof of each claim. It imports the number and Boolean lemmas from `base/`; its own helpers sit above the claim they serve |
 | `examples.json` | Cases worked out by hand from the wording, each with its expected answer |
 | `rule.json` | The rule described for programs and AI assistants: the question, the inputs and answer, status, sources and dates |
 | `run_model.mjs` | A small wrapper that passes JSON to the built module and returns its answer, and exports `run(facts)` |
@@ -125,6 +125,27 @@ to be true of every case:
 
 Write the numbers out in the claims. Do not borrow them from the rule, or a wrong number in
 the rule carries its own claim with it.
+
+**Use `base/`, and add to it only what two rules need.** The folder `base/` holds what
+rules share: `NAT.bend` and `BOOL.bend` (the number and Boolean lemmas the proofs lean on)
+and `DATE.bend` (the `Date` type, the order of dates, the calendar, the day of the week and
+business days counted forward with a list of bank holidays), with its own `LAWS.bend`,
+`PROOF.bend` and `mistakes.py`. Do not write a lemma or a date function again: import them,
+for example `import ../../base/NAT.bend as N`, `import ../../base/BOOL.bend as B` and
+`import ../../base/DATE.bend as D` in `MODEL.bend`, `LAWS.bend` and `PROOF.bend`. A lemma or
+a function goes into `base/` only when a second rule needs it (or, for the calendar, when
+it is plainly part of it), with a claim and a proof there, and a planted mistake for the
+model; `python3 check.py base` checks it like a rule. A lemma that only your rule needs
+stays in your rule's `PROOF.bend`. List each base file your `MODEL.bend` imports in
+`build.sh`'s `shasum` line, as `rules/chaps_scam_reimbursement/build.sh` does, so that a
+change to it shows up as a stale module.
+
+**A change to `base/DATE.bend` touches every rule that imports it.** Their built modules
+hold its text, so each one must be rebuilt (`rules/<name>/build.sh`) and checked with
+`python3 check.py rules/<name>`, not only `python3 check.py base`. Find them with
+`grep -l "base/DATE.bend" rules/*/MODEL.bend rules/*/build.sh`. Their `mistakes.py` plant text in
+`DATE.bend` too, so a rewording there can break them. A change to `NAT.bend` or `BOOL.bend`
+changes no module, but every proof leans on them: run `python3 check.py` for the lot.
 
 `PROOF.bend` proves each claim. Nothing in a rule may be marked `@unsafe`: Bend does not
 vouch for a definition marked that way. Run the checker after every change:

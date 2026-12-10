@@ -14,6 +14,7 @@
 
 import Base
 import ../app_scam_reimbursement/MODEL.bend as F
+import ../../base/DATE.bend as D
 
 # The one difference, rule 3.11(1)
 # --------------------------------
@@ -59,30 +60,30 @@ def all_plain(payments: +List<F.Payment>) -> +List<F.Payment>:
 # As there, the figures are written as pounds times `pound`, never as a closed number.
 
 # Do the figures on file cover a claim reported on this day? On or after 7 October 2024.
-def figures_cover(reported: F.Date) -> Bool:
+def figures_cover(reported: D.Date) -> Bool:
   match reported:
-    case F.Date{+year, +month, day}:
+    case D.Date{+year, +month, day}:
       Bool.or(Nat.is_lt(2024n, year), Bool.and(Nat.is_eq(2024n, year), Bool.or(Nat.is_lt(10n, month), Bool.and(Nat.is_eq(10n, month), Nat.is_le(7n, day)))))
 
 # The first day the figures on file cover, for the answer to say.
-def figures_from() -> F.Date:
-  F.Date{2024n, 10n, 7n}
+def figures_from() -> D.Date:
+  D.Date{2024n, 10n, 7n}
 
 # The Maximum Reimbursement Amount on file, £85,000, in pence.
-def maximum_on_file(reported: F.Date, pound: Nat) -> Nat:
+def maximum_on_file(reported: D.Date, pound: Nat) -> Nat:
   F.on_file_if(figures_cover(reported), Nat.mul(85n, Nat.mul(F.a_thousand(), pound)))
 
 # The Maximum Claim Excess on file, £100, in pence.
-def maximum_excess_on_file(reported: F.Date, pound: Nat) -> Nat:
+def maximum_excess_on_file(reported: D.Date, pound: Nat) -> Nat:
   F.on_file_if(figures_cover(reported), Nat.mul(100n, pound))
 
-def maximum_used(reported: F.Date, figure: F.Figure, pound: Nat) -> Nat:
+def maximum_used(reported: D.Date, figure: F.Figure, pound: Nat) -> Nat:
   F.used(figure, maximum_on_file(reported, pound))
 
-def maximum_excess_used(reported: F.Date, figure: F.Figure, pound: Nat) -> Nat:
+def maximum_excess_used(reported: D.Date, figure: F.Figure, pound: Nat) -> Nat:
   F.used(figure, maximum_excess_on_file(reported, pound))
 
-def figure_known(reported: F.Date, figure: F.Figure) -> Bool:
+def figure_known(reported: D.Date, figure: F.Figure) -> Bool:
   F.known(figure, figures_cover(reported))
 
 # The answer for a claim
@@ -97,51 +98,51 @@ def barred(payments: +List<F.Payment>) -> Bool:
   F.barred(payments)
 
 # Rules 3.8.1 and 3.11(6): was the claim reported within 13 months of its final payment?
-def in_time(reported: F.Date, payments: +List<F.Payment>) -> Bool:
+def in_time(reported: D.Date, payments: +List<F.Payment>) -> Bool:
   F.in_time(reported, payments)
 
 # For each receiving firm, the reimbursable payments sent to it.
-def sent(reported: F.Date, +payments: +List<F.Payment>) -> +List<Nat>:
+def sent(reported: D.Date, +payments: +List<F.Payment>) -> +List<Nat>:
   F.tally(F.lifted(payments), F.in_time(reported, payments), all_plain(payments))
 
 # Payment by payment: the grounds on which it is refused, and whether it is reimbursable.
-def payment_grounds(reported: F.Date, +payments: +List<F.Payment>) -> +List<F.Grounds>:
+def payment_grounds(reported: D.Date, +payments: +List<F.Payment>) -> +List<F.Grounds>:
   F.each_grounds(F.lifted(payments), F.in_time(reported, payments), all_plain(payments))
 
-def payments_reimbursable(reported: F.Date, +payments: +List<F.Payment>) -> +List<Bool>:
+def payments_reimbursable(reported: D.Date, +payments: +List<F.Payment>) -> +List<Bool>:
   F.each_reimbursable(F.lifted(payments), F.in_time(reported, payments), all_plain(payments))
 
 # All that is claimed, and the part of it that is not reimbursable.
 def claimed(payments: +List<F.Payment>) -> Nat:
   F.claimed(payments)
 
-def not_reimbursable(reported: F.Date, +payments: +List<F.Payment>) -> Nat:
+def not_reimbursable(reported: D.Date, +payments: +List<F.Payment>) -> Nat:
   F.refused(F.lifted(payments), F.in_time(reported, payments), all_plain(payments))
 
 # The reimbursable payments of the claim.
-def value(reported: F.Date, payments: +List<F.Payment>) -> Nat:
+def value(reported: D.Date, payments: +List<F.Payment>) -> Nat:
   F.total(sent(reported, payments))
 
 # Rule 4.15: "the full value of the CHAPS APP scam payments up to the Maximum
 # Reimbursement Amount, less any claim excess imposed".
-def to_victim(reported: F.Date, +payments: +List<F.Payment>, maximum: Nat, maximum_excess: Nat, chosen: Nat) -> Nat:
+def to_victim(reported: D.Date, +payments: +List<F.Payment>, maximum: Nat, maximum_excess: Nat, chosen: Nat) -> Nat:
   F.required(F.barred(payments), maximum, maximum_excess, chosen, sent(reported, payments))
 
-def excess_taken(reported: F.Date, +payments: +List<F.Payment>, maximum: Nat, maximum_excess: Nat, chosen: Nat) -> Nat:
+def excess_taken(reported: D.Date, +payments: +List<F.Payment>, maximum: Nat, maximum_excess: Nat, chosen: Nat) -> Nat:
   F.excess_off(F.barred(payments), maximum, maximum_excess, chosen, sent(reported, payments))
 
-def over_maximum(reported: F.Date, payments: +List<F.Payment>, maximum: Nat) -> Nat:
+def over_maximum(reported: D.Date, payments: +List<F.Payment>, maximum: Nat) -> Nat:
   F.above_maximum(maximum, value(reported, payments))
 
 # Rules 5.5 and 5.6: what each receiving firm owes the sending firm, firm 0 first.
-def firms_owe(reported: F.Date, +payments: +List<F.Payment>, maximum: Nat, maximum_excess: Nat) -> +List<Nat>:
+def firms_owe(reported: D.Date, +payments: +List<F.Payment>, maximum: Nat, maximum_excess: Nat) -> +List<Nat>:
   F.owed(F.barred(payments), maximum, maximum_excess, sent(reported, payments))
 
-def firms_owe_in_all(reported: F.Date, payments: +List<F.Payment>, maximum: Nat, maximum_excess: Nat) -> Nat:
+def firms_owe_in_all(reported: D.Date, payments: +List<F.Payment>, maximum: Nat, maximum_excess: Nat) -> Nat:
   F.total(firms_owe(reported, payments, maximum, maximum_excess))
 
 # What is left with the sending firm.
-def sending_firm_bears(reported: F.Date, +payments: +List<F.Payment>, maximum: Nat, maximum_excess: Nat, chosen: Nat) -> Nat:
+def sending_firm_bears(reported: D.Date, +payments: +List<F.Payment>, maximum: Nat, maximum_excess: Nat, chosen: Nat) -> Nat:
   F.borne(F.barred(payments), maximum, maximum_excess, chosen, sent(reported, payments))
 
 # A claim on a receiving firm where the victim was paid short, rule 5.1
@@ -176,26 +177,26 @@ def within_the_loss(paid: F.Figure, required: Nat, recovered: Nat, value: Nat) -
 # across all linked claims". The same words as the Faster Payments rule, and the same
 # working: no excess, what is left of the one maximum, and nothing deducted from what the
 # receiving firms share.
-def linked_to_victim(reported: F.Date, payments: +List<F.Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
+def linked_to_victim(reported: D.Date, payments: +List<F.Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
   F.required(True{}, F.maximum_left(maximum, paid_before, excess_before), 0n, 0n, sent(reported, payments))
 
-def linked_over_maximum(reported: F.Date, payments: +List<F.Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
+def linked_over_maximum(reported: D.Date, payments: +List<F.Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
   F.above_maximum(F.maximum_left(maximum, paid_before, excess_before), value(reported, payments))
 
-def linked_firms_owe(reported: F.Date, payments: +List<F.Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> +List<Nat>:
+def linked_firms_owe(reported: D.Date, payments: +List<F.Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> +List<Nat>:
   F.owed(True{}, F.maximum_left(maximum, paid_before, excess_before), 0n, sent(reported, payments))
 
-def linked_firms_owe_in_all(reported: F.Date, payments: +List<F.Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
+def linked_firms_owe_in_all(reported: D.Date, payments: +List<F.Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
   F.total(linked_firms_owe(reported, payments, maximum, paid_before, excess_before))
 
-def linked_sending_firm_bears(reported: F.Date, payments: +List<F.Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
+def linked_sending_firm_bears(reported: D.Date, payments: +List<F.Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
   F.borne(True{}, F.maximum_left(maximum, paid_before, excess_before), 0n, 0n, sent(reported, payments))
 
 # What the victim has been paid across the linked claims, this one included.
-def paid_across(reported: F.Date, payments: +List<F.Payment>, maximum: Nat, +paid_before: Nat, excess_before: Nat) -> Nat:
+def paid_across(reported: D.Date, payments: +List<F.Payment>, maximum: Nat, +paid_before: Nat, excess_before: Nat) -> Nat:
   Nat.add(paid_before, linked_to_victim(reported, payments, maximum, paid_before, excess_before))
 
-def linked_excess_taken(reported: F.Date, payments: +List<F.Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
+def linked_excess_taken(reported: D.Date, payments: +List<F.Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
   F.excess_off(True{}, F.maximum_left(maximum, paid_before, excess_before), 0n, 0n, sent(reported, payments))
 
 # Money recovered, section 6

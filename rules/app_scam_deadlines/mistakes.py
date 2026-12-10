@@ -15,18 +15,6 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "the_first_day_of_2000_was_a_saturday",
     ),
     (
-        "a leap year moving the day of the week on by one day",
-        "    case True{}:\n      2n\n    case False{}:\n      1n",
-        "    case True{}:\n      1n\n    case False{}:\n      1n",
-        "a_year_on_is_every_day_of_it_counted",
-    ),
-    (
-        "a year of 365 days moving the day of the week on by two days",
-        "    case True{}:\n      2n\n    case False{}:\n      1n",
-        "    case True{}:\n      2n\n    case False{}:\n      2n",
-        "a_year_on_is_every_day_of_it_counted",
-    ),
-    (
         "January given 30 days",
         "    case 0n:\n      31n\n    case 1n+a:",
         "    case 0n:\n      30n\n    case 1n+a:",
@@ -64,22 +52,10 @@ MUTANTS: list[tuple[str, str, str, str]] = [
     ),
     # Business days
     (
-        "Saturday a business day",
-        "Nat.is_le(5n, weekday)",
-        "Nat.is_le(6n, weekday)",
-        "a_saturday_is_never_a_business_day",
-    ),
-    (
         "Friday not a business day",
         "Nat.is_le(5n, weekday)",
         "Nat.is_le(4n, weekday)",
         "five_business_days_from_a_thursday",
-    ),
-    (
-        "bank holidays not looked at",
-        "Bool.not(Bool.or(weekend(weekday), listed(date, holidays)))",
-        "Bool.not(weekend(weekday))",
-        "a_listed_bank_holiday_is_never_a_business_day",
     ),
     (
         "a bank holiday matched on the day of the month alone",
@@ -90,20 +66,20 @@ MUTANTS: list[tuple[str, str, str, str]] = [
     # Stopping the clock
     (
         "the day of the request counted",
-        "Bool.and(no_later(requested, date), Bool.or(waiting, earlier(date, answered)))",
-        "Bool.and(earlier(requested, date), Bool.or(waiting, earlier(date, answered)))",
+        "Bool.and(D.no_later(requested, date), Bool.or(waiting, D.earlier(date, answered)))",
+        "Bool.and(D.earlier(requested, date), Bool.or(waiting, D.earlier(date, answered)))",
         "the_day_of_a_request_still_waiting_is_stopped",
     ),
     (
         "the day of the answer not counted",
-        "Bool.or(waiting, earlier(date, answered))",
-        "Bool.or(waiting, no_later(date, answered))",
+        "Bool.or(waiting, D.earlier(date, answered))",
+        "Bool.or(waiting, D.no_later(date, answered))",
         "the_day_of_the_answer_is_not_stopped",
     ),
     (
         "a request still waiting stops nothing",
-        "Bool.or(waiting, earlier(date, answered))",
-        "earlier(date, answered)",
+        "Bool.or(waiting, D.earlier(date, answered))",
+        "D.earlier(date, answered)",
         "the_day_of_a_request_still_waiting_is_stopped",
     ),
     (
@@ -120,21 +96,21 @@ MUTANTS: list[tuple[str, str, str, str]] = [
     ),
     (
         "a day counted though the clock is stopped",
-        "Bool.and(business(weekday, date, holidays), Bool.not(stopped(date, pauses)))",
-        "business(weekday, date, holidays)",
+        "Bool.and(D.business(weekday, date, holidays), Bool.not(stopped(date, pauses)))",
+        "D.business(weekday, date, holidays)",
         "a_day_on_which_the_clock_is_stopped_does_not_count",
     ),
     # Counting the days
     (
         "the day of the report counted",
-        "counts(next(weekday), tomorrow(date), holidays, pauses) <> flags(",
+        "counts(D.next(weekday), D.tomorrow(date), holidays, pauses) <> flags(",
         "counts(weekday, date, holidays, pauses) <> flags(",
         "each_day_of_the_count_is_its_own_day",
     ),
     (
         "the day of the week not moved on",
-        "flags(fewer, tomorrow(date), next(weekday), holidays, pauses)",
-        "flags(fewer, tomorrow(date), weekday, holidays, pauses)",
+        "flags(fewer, D.tomorrow(date), D.next(weekday), holidays, pauses)",
+        "flags(fewer, D.tomorrow(date), weekday, holidays, pauses)",
         "each_day_of_the_count_is_its_own_day",
     ),
     (
@@ -176,14 +152,14 @@ MUTANTS: list[tuple[str, str, str, str]] = [
     ),
     (
         "the 35th business day looked for in only 40 days",
-        "flags(366n, reported, weekday(reported), holidays, [])",
-        "flags(40n, reported, weekday(reported), holidays, [])",
+        "flags(366n, reported, D.weekday(reported), holidays, [])",
+        "flags(40n, reported, D.weekday(reported), holidays, [])",
         "thirty_five_business_days_across_easter_and_two_may_holidays",
     ),
     (
         "the fifth counted day looked for past the 35th business day",
-        "flags(close_days(reported, holidays), reported, weekday(reported), holidays, pauses)",
-        "flags(366n, reported, weekday(reported), holidays, pauses)",
+        "flags(close_days(reported, holidays), reported, D.weekday(reported), holidays, pauses)",
+        "flags(366n, reported, D.weekday(reported), holidays, pauses)",
         "the_fifth_counted_day_is_not_looked_for_past_the_35th_business_day",
     ),
     (
@@ -212,8 +188,8 @@ MUTANTS: list[tuple[str, str, str, str]] = [
     ),
     (
         "the last day of the time limit counted as late",
-        "no_later(done, ahead(days, start))",
-        "earlier(done, ahead(days, start))",
+        "D.no_later(done, D.ahead(days, start))",
+        "D.earlier(done, D.ahead(days, start))",
         "done_on_the_last_day_is_in_time",
     ),
     (
@@ -243,8 +219,8 @@ MUTANTS: list[tuple[str, str, str, str]] = [
     ),
     (
         "only the first bank holiday of the list looked at for the receiving firm",
-        "def contribution_days(+notified: Date, holidays: +List<Date>) -> Nat:\n  nth(flags(366n, notified, weekday(notified), holidays, []), 5n)",
-        "def first_only(holidays: +List<Date>) -> +List<Date>:\n  match holidays:\n    case Nil{}:\n      []\n    case holiday <> +rest:\n      [holiday]\n\ndef contribution_days(+notified: Date, holidays: +List<Date>) -> Nat:\n  nth(flags(366n, notified, weekday(notified), first_only(holidays), []), 5n)",
+        "def contribution_days(+notified: D.Date, holidays: +List<D.Date>) -> Nat:\n  D.nth(flags(366n, notified, D.weekday(notified), holidays, []), 5n)",
+        "def first_only(holidays: +List<D.Date>) -> +List<D.Date>:\n  match holidays:\n    case Nil{}:\n      []\n    case holiday <> +rest:\n      [holiday]\n\ndef contribution_days(+notified: D.Date, holidays: +List<D.Date>) -> Nat:\n  D.nth(flags(366n, notified, D.weekday(notified), first_only(holidays), []), 5n)",
         "another_bank_holiday_never_brings_the_contributions_day_forward",
     ),
     # The bank holidays on file
@@ -262,14 +238,14 @@ MUTANTS: list[tuple[str, str, str, str]] = [
     ),
     (
         "Christmas Day 2025 left out of every list on file",
-        "def holidays_on_file() -> +List<Date>:\n  put_together(england_and_wales(), put_together(scotland(), northern_ireland()))",
-        "def leave_out(same_day: Bool, first: Date, rest: +List<Date>) -> +List<Date>:\n  match same_day:\n    case True{}:\n      rest\n    case False{}:\n      first <> rest\n\ndef without(+day: Date, +list: +List<Date>) -> +List<Date>:\n  match list:\n    case Nil{}:\n      []\n    case +first <> rest:\n      leave_out(same(day, first), first, without(day, rest))\n\ndef holidays_on_file() -> +List<Date>:\n  without(Date{25n, 12n, 25n}, put_together(england_and_wales(), put_together(scotland(), northern_ireland())))",
+        "def holidays_on_file() -> +List<D.Date>:\n  put_together(england_and_wales(), put_together(scotland(), northern_ireland()))",
+        "def leave_out(same_day: Bool, first: D.Date, rest: +List<D.Date>) -> +List<D.Date>:\n  match same_day:\n    case True{}:\n      rest\n    case False{}:\n      first <> rest\n\ndef without(+day: D.Date, +list: +List<D.Date>) -> +List<D.Date>:\n  match list:\n    case Nil{}:\n      []\n    case +first <> rest:\n      leave_out(D.same(day, first), first, without(day, rest))\n\ndef holidays_on_file() -> +List<D.Date>:\n  without(D.Date{25n, 12n, 25n}, put_together(england_and_wales(), put_together(scotland(), northern_ireland())))",
         "every_england_and_wales_bank_holiday_is_on_the_list_on_file",
     ),
     (
         "St Andrew's Day 2025 listed a day early",
-        "Date{25n, 12n, 1n}",
-        "Date{25n, 11n, 30n}",
+        "D.Date{25n, 12n, 1n}",
+        "D.Date{25n, 11n, 30n}",
         "nothing_else_is_on_the_list_on_file",
     ),
     (
@@ -286,14 +262,14 @@ MUTANTS: list[tuple[str, str, str, str]] = [
     ),
     (
         "the end of the list checked a day after the day counted to",
-        "kept(covered_by_the_list(ahead(days, start)), days)",
-        "kept(covered_by_the_list(ahead(1n+days, start)), days)",
+        "kept(covered_by_the_list(D.ahead(days, start)), days)",
+        "kept(covered_by_the_list(D.ahead(1n+days, start)), days)",
         "past_the_end_of_the_list_there_is_no_answer",
     ),
     (
         "the end of the list checked a day after the day counted to, for the receiving firm",
         "within_the_list(contribution_days(notified, holidays_on_file()), notified)",
-        "kept(covered_by_the_list(ahead(1n+contribution_days(notified, holidays_on_file()), notified)), contribution_days(notified, holidays_on_file()))",
+        "kept(covered_by_the_list(D.ahead(1n+contribution_days(notified, holidays_on_file()), notified)), contribution_days(notified, holidays_on_file()))",
         "the_contributions_fifth_day_after_20_december_2029_is_answered",
     ),
     (

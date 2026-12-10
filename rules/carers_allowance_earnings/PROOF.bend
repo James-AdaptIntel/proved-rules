@@ -5,7 +5,8 @@
 import Base
 import ./LAWS.bend as Laws
 import ./MODEL.bend as M
-import ./NAT.bend as N
+import ../../base/NAT.bend as N
+import ../../base/BOOL.bend as B
 
 # One week's earnings
 # -------------------
@@ -445,9 +446,9 @@ law the_later_week_is_kept:
 def the_later_week_is_kept(later, week, h):
   match later week:
     case 0n 0n:
-      Empty.absurd({Nat.max(0n, 0n) == 0n : Nat}, N.Bool.false_is_not_true(h))
+      Empty.absurd({Nat.max(0n, 0n) == 0n : Nat}, B.Bool.false_is_not_true(h))
     case 0n 1n+w:
-      Empty.absurd({Nat.max(0n, 1n+w) == 0n : Nat}, N.Bool.false_is_not_true(h))
+      Empty.absurd({Nat.max(0n, 1n+w) == 0n : Nat}, B.Bool.false_is_not_true(h))
     case 1n+l 0n:
       {==}
     case 1n+l 1n+w:
@@ -503,9 +504,9 @@ def covered_gives_the_end(from_due, before_end, end, week, e, h):
     case True{} True{}:
       the_later_week_is_kept(end, week, e)
     case True{} False{}:
-      Empty.absurd({week == end : Nat}, N.Bool.false_is_not_true(h))
+      Empty.absurd({week == end : Nat}, B.Bool.false_is_not_true(h))
     case False{} _:
-      Empty.absurd({week == end : Nat}, N.Bool.false_is_not_true(h))
+      Empty.absurd({week == end : Nat}, B.Bool.false_is_not_true(h))
 
 def Laws.a_one_off_waits_for_the_salary_weeks_to_end(pence, bonus, limit, due, extra, week, h):
   %Equal.sym(Nat, Nat.max(1n, Nat.sub(Nat.add(due, 1n+extra), due)), 1n+extra, salary_weeks(due, extra)) :
@@ -655,9 +656,9 @@ def le_trans(a, b, c, h1, h2):
     case 0n _ _:
       N.Nat.zero_le(c)
     case 1n+x 0n _:
-      Empty.absurd({Nat.is_le(1n+x, c) == True{} : Bool}, N.Bool.false_is_not_true(h1))
+      Empty.absurd({Nat.is_le(1n+x, c) == True{} : Bool}, B.Bool.false_is_not_true(h1))
     case 1n+x 1n+y 0n:
-      Empty.absurd({Nat.is_le(1n+x, 0n) == True{} : Bool}, N.Bool.false_is_not_true(h2))
+      Empty.absurd({Nat.is_le(1n+x, 0n) == True{} : Bool}, B.Bool.false_is_not_true(h2))
     case 1n+x 1n+y 1n+z:
       le_trans(x, y, z, h1, h2)
 
@@ -673,7 +674,7 @@ def mul_le_left(a, b, c, h):
     case 0n _:
       N.Nat.zero_le(Nat.mul(b, c))
     case 1n+x 0n:
-      Empty.absurd({Nat.is_le(Nat.mul(1n+x, c), 0n) == True{} : Bool}, N.Bool.false_is_not_true(h))
+      Empty.absurd({Nat.is_le(Nat.mul(1n+x, c), 0n) == True{} : Bool}, B.Bool.false_is_not_true(h))
     case 1n+x 1n+y:
       Equal.trans(Bool, Nat.is_le(Nat.add(c, Nat.mul(x, c)), Nat.add(c, Nat.mul(y, c))), Nat.is_le(Nat.mul(x, c), Nat.mul(y, c)), True{},
         N.Nat.le_cancel_add(c, Nat.mul(x, c), Nat.mul(y, c)), mul_le_left(x, y, c, h))

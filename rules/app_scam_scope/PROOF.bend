@@ -5,7 +5,30 @@
 import Base
 import ./LAWS.bend as Laws
 import ./MODEL.bend as M
-import ./BOOL.bend as N
+import ../../base/DATE.bend as D
+import ../../base/BOOL.bend as B
+
+# Whatever is in scope or reimbursable, a payment that is reimbursable is in scope: i is
+# whether it is in scope, and Bool.and(a, Bool.and(i, g)) whether it is reimbursable.
+law or_absorbs_guarded:
+  for i: Bool
+  for s: Bool
+  for a: Bool
+  for g: Bool
+  for t: Bool
+  for ih: {Bool.or(s, t) == s : Bool}
+  {Bool.or(Bool.or(i, s), Bool.or(Bool.and(a, Bool.and(i, g)), t)) == Bool.or(i, s) : Bool}
+
+def or_absorbs_guarded(i, s, a, g, t, ih):
+  match i:
+    case True{}:
+      {==}
+    case False{}:
+      match a:
+        case True{}:
+          ih
+        case False{}:
+          ih
 
 # Money and the limits
 # --------------------
@@ -59,7 +82,7 @@ def Laws.fewer_than_ten_with_balance_sheet_within_2_million_is_a_consumer(indivi
         {Bool.or(Bool.and(_, Bool.or(M.not_over_2_million(turnover), M.not_over_2_million(balance_sheet))), Bool.and(charity, M.under_1_million(income))) == True{} : Bool}
       %Equal.sym(Bool, M.not_over_2_million(balance_sheet), True{}, within) :
         {Bool.or(Bool.or(M.not_over_2_million(turnover), _), Bool.and(charity, M.under_1_million(income))) == True{} : Bool}
-      %Equal.sym(Bool, Bool.or(M.not_over_2_million(turnover), True{}), True{}, N.Bool.or_true_r(M.not_over_2_million(turnover))) :
+      %Equal.sym(Bool, Bool.or(M.not_over_2_million(turnover), True{}), True{}, B.Bool.or_true_r(M.not_over_2_million(turnover))) :
         {Bool.or(_, Bool.and(charity, M.under_1_million(income))) == True{} : Bool}
       {==}
 
@@ -75,7 +98,7 @@ def Laws.an_enterprise_over_2_million_on_both_figures_is_not_a_consumer(persons,
     {Bool.or(Bool.and(Nat.is_lt(persons, 10n), Bool.or(_, M.not_over_2_million(balance_sheet))), False{}) == False{} : Bool}
   %Equal.sym(Bool, M.not_over_2_million(balance_sheet), False{}, also_over) :
     {Bool.or(Bool.and(Nat.is_lt(persons, 10n), _), False{}) == False{} : Bool}
-  %Equal.sym(Bool, Bool.and(Nat.is_lt(persons, 10n), False{}), False{}, N.Bool.and_false_r(Nat.is_lt(persons, 10n))) :
+  %Equal.sym(Bool, Bool.and(Nat.is_lt(persons, 10n), False{}), False{}, B.Bool.and_false_r(Nat.is_lt(persons, 10n))) :
     {Bool.or(_, False{}) == False{} : Bool}
   {==}
 
@@ -84,7 +107,7 @@ def Laws.a_charity_under_1_million_is_a_consumer(individual, enterprise, persons
     case True{}:
       {==}
     case False{}:
-      N.Bool.or_true_r(Bool.and(enterprise, M.microenterprise(persons, turnover, balance_sheet)))
+      B.Bool.or_true_r(Bool.and(enterprise, M.microenterprise(persons, turnover, balance_sheet)))
 
 def Laws.a_charity_of_1_million_or_more_is_not_a_consumer(persons, turnover, balance_sheet, more, left_over):
   {==}
@@ -101,7 +124,7 @@ def Laws.an_enterprise_over_2_million_on_both_figures_and_a_charity_of_1_million
     {Bool.or(Bool.and(Nat.is_lt(persons, 10n), Bool.or(_, M.not_over_2_million(balance_sheet))), False{}) == False{} : Bool}
   %Equal.sym(Bool, M.not_over_2_million(balance_sheet), False{}, also_over) :
     {Bool.or(Bool.and(Nat.is_lt(persons, 10n), _), False{}) == False{} : Bool}
-  %Equal.sym(Bool, Bool.and(Nat.is_lt(persons, 10n), False{}), False{}, N.Bool.and_false_r(Nat.is_lt(persons, 10n))) :
+  %Equal.sym(Bool, Bool.and(Nat.is_lt(persons, 10n), False{}), False{}, B.Bool.and_false_r(Nat.is_lt(persons, 10n))) :
     {Bool.or(_, False{}) == False{} : Bool}
   {==}
 
@@ -574,7 +597,7 @@ def Laws.code_i_is_given_exactly_for_a_payment_before_the_start(consumer, made, 
         case M.Receiving{controlled, r_uk, r_user, r_provider}:
           match grounds:
             case M.Grounds{caution, party, dishonest, dispute, unlawful, late}:
-              N.Bool.or_false_r(M.before_the_start(made))
+              B.Bool.or_false_r(M.before_the_start(made))
 
 def Laws.code_ii_is_given_exactly_for_an_unlawful_purpose(consumer, made, fps, in_uk, authorised, scam, sending, receiving, caution, party, dishonest, dispute, unlawful, late):
   match sending:
@@ -590,12 +613,12 @@ def Laws.code_iii_is_given_exactly_for_a_payment_not_through_faster_payments(con
         case M.Receiving{controlled, r_uk, r_user, r_provider}:
           match grounds:
             case M.Grounds{caution, party, dishonest, dispute, unlawful, late}:
-              N.Bool.or_false_r(Bool.not(fps))
+              B.Bool.or_false_r(Bool.not(fps))
 
 def Laws.code_iv_is_given_exactly_for_a_payment_outside_the_uk(consumer, made, fps, in_uk, authorised, scam, holder, s_uk, s_provider, controlled, r_uk, r_user, r_provider, grounds):
   match grounds:
     case M.Grounds{caution, party, dishonest, dispute, unlawful, late}:
-      N.Bool.or_false_r(Bool.or(Bool.not(in_uk), Bool.or(Bool.not(s_uk), Bool.not(r_uk))))
+      B.Bool.or_false_r(Bool.or(Bool.not(in_uk), Bool.or(Bool.not(s_uk), Bool.not(r_uk))))
 
 def Laws.code_v_is_given_exactly_for_a_private_civil_dispute(consumer, made, fps, in_uk, authorised, scam, sending, receiving, caution, party, dishonest, dispute, unlawful, late):
   match sending:
@@ -611,12 +634,12 @@ def Laws.code_vi_is_given_exactly_for_a_payer_who_is_not_a_consumer(consumer, ma
         case M.Receiving{controlled, r_uk, r_user, r_provider}:
           match grounds:
             case M.Grounds{caution, party, dishonest, dispute, unlawful, late}:
-              N.Bool.or_false_r(Bool.not(consumer))
+              B.Bool.or_false_r(Bool.not(consumer))
 
 def Laws.code_vii_is_given_exactly_for_a_payment_that_is_not_an_app_scam(consumer, made, fps, in_uk, authorised, scam, holder, s_uk, s_provider, controlled, r_uk, r_user, r_provider, grounds):
   match grounds:
     case M.Grounds{caution, party, dishonest, dispute, unlawful, late}:
-      N.Bool.or_false_r(Bool.or(Bool.not(authorised), Bool.or(Bool.not(scam), Bool.or(Bool.not(holder), Bool.or(M.excluded(s_provider), Bool.or(controlled, Bool.or(Bool.not(r_user), M.excluded(r_provider))))))))
+      B.Bool.or_false_r(Bool.or(Bool.not(authorised), Bool.or(Bool.not(scam), Bool.or(Bool.not(holder), Bool.or(M.excluded(s_provider), Bool.or(controlled, Bool.or(Bool.not(r_user), M.excluded(r_provider))))))))
 
 def Laws.code_viii_is_given_exactly_for_the_consumer_standard_of_caution(consumer, made, fps, in_uk, authorised, scam, sending, receiving, caution, party, dishonest, dispute, unlawful, late):
   match sending:
@@ -648,7 +671,7 @@ def Laws.no_payment_is_reimbursable_before_it_is_assessed(consumer, payment):
 def Laws.a_payment_outside_scope_is_never_reimbursable(consumer, assessed, payment, outside):
   %Equal.sym(Bool, M.in_scope(consumer, payment), False{}, outside) :
     {Bool.and(assessed, Bool.and(_, Bool.not(M.any_ground(M.grounds_of(payment))))) == False{} : Bool}
-  N.Bool.and_false_r(assessed)
+  B.Bool.and_false_r(assessed)
 
 def Laws.a_payment_refused_on_a_ground_is_not_reimbursable(consumer, assessed, made, fps, in_uk, authorised, scam, sending, receiving, caution, party, dishonest, dispute, unlawful, late, refused):
   match assessed:
@@ -657,7 +680,7 @@ def Laws.a_payment_refused_on_a_ground_is_not_reimbursable(consumer, assessed, m
     case True{}:
       %Equal.sym(Bool, Bool.or(caution, Bool.or(party, Bool.or(dishonest, Bool.or(dispute, Bool.or(unlawful, late))))), True{}, refused) :
         {Bool.and(M.in_scope(consumer, M.Payment{made, fps, in_uk, authorised, scam, sending, receiving, M.Grounds{caution, party, dishonest, dispute, unlawful, late}}), Bool.not(_)) == False{} : Bool}
-      N.Bool.and_false_r(M.in_scope(consumer, M.Payment{made, fps, in_uk, authorised, scam, sending, receiving, M.Grounds{caution, party, dishonest, dispute, unlawful, late}}))
+      B.Bool.and_false_r(M.in_scope(consumer, M.Payment{made, fps, in_uk, authorised, scam, sending, receiving, M.Grounds{caution, party, dishonest, dispute, unlawful, late}}))
 
 def Laws.a_payment_in_scope_with_no_ground_is_reimbursable(consumer, made, fps, in_uk, authorised, scam, sending, receiving, inside):
   %Equal.sym(Bool, M.in_scope(consumer, M.Payment{made, fps, in_uk, authorised, scam, sending, receiving, Laws.no_ground()}), True{}, inside) :
@@ -735,7 +758,7 @@ def in_scope_or_reimbursable_is_in_scope(consumer, assessed, payments):
     case Nil{}:
       {==}
     case p <> rest:
-      N.Bool.or_absorbs(M.in_scope(consumer, p), M.any_in_scope(consumer, rest), assessed,
+      or_absorbs_guarded(M.in_scope(consumer, p), M.any_in_scope(consumer, rest), assessed,
         Bool.not(M.any_ground(M.grounds_of(p))), M.any_reimbursable(consumer, assessed, rest),
         in_scope_or_reimbursable_is_in_scope(consumer, assessed, rest))
 
@@ -751,7 +774,7 @@ def some_reimbursable_means_some_in_scope(consumer, assessed, payments, h):
     Bool.or(M.any_in_scope(consumer, payments), M.any_reimbursable(consumer, assessed, payments)), True{},
     Equal.sym(Bool, Bool.or(M.any_in_scope(consumer, payments), M.any_reimbursable(consumer, assessed, payments)), M.any_in_scope(consumer, payments),
       in_scope_or_reimbursable_is_in_scope(consumer, assessed, payments)),
-    N.Bool.or_r(M.any_in_scope(consumer, payments), M.any_reimbursable(consumer, assessed, payments), h))
+    B.Bool.or_r(M.any_in_scope(consumer, payments), M.any_reimbursable(consumer, assessed, payments), h))
 
 def Laws.a_claim_with_no_payment_in_scope_is_rejected_as_such(consumer, assessed, payments, none):
   %Equal.sym(Bool, M.any_in_scope(consumer, payments), False{}, in_scope_as_the_model_asks(consumer, payments, False{}, none)) :
@@ -823,7 +846,7 @@ def in_scope_somewhere_at_a_place(consumer, before, payment, after, h):
     case q <> more:
       %Equal.sym(Bool, Laws.in_scope_somewhere(consumer, Laws.followed(more, payment <> after)), True{}, in_scope_somewhere_at_a_place(consumer, more, payment, after, h)) :
         {Bool.or(M.in_scope(consumer, q), _) == True{} : Bool}
-      N.Bool.or_true_r(M.in_scope(consumer, q))
+      B.Bool.or_true_r(M.in_scope(consumer, q))
 
 law reimbursable_somewhere_at_a_place:
   for +consumer: Bool
@@ -842,7 +865,7 @@ def reimbursable_somewhere_at_a_place(consumer, before, payment, after, h):
     case q <> more:
       %Equal.sym(Bool, Laws.reimbursable_somewhere(consumer, True{}, Laws.followed(more, payment <> after)), True{}, reimbursable_somewhere_at_a_place(consumer, more, payment, after, h)) :
         {Bool.or(M.reimbursable(consumer, True{}, q), _) == True{} : Bool}
-      N.Bool.or_true_r(M.reimbursable(consumer, True{}, q))
+      B.Bool.or_true_r(M.reimbursable(consumer, True{}, q))
 
 def Laws.a_claim_with_a_payment_in_scope_at_any_place_goes_on_to_be_assessed(consumer, before, payment, after, h):
   Laws.a_claim_with_a_payment_in_scope_goes_on_to_be_assessed(consumer, Laws.followed(before, payment <> after), in_scope_somewhere_at_a_place(consumer, before, payment, after, h))
@@ -867,25 +890,25 @@ def both_swap(a, b, c):
         case M.Codes{b1, b2, b3, b4, b5, b6, b7, b8, b9, b10}:
           match c:
             case M.Codes{c1, c2, c3, c4, c5, c6, c7, c8, c9, c10}:
-              %Equal.sym(Bool, Bool.or(a1, Bool.or(b1, c1)), Bool.or(b1, Bool.or(a1, c1)), N.Bool.or_swap(a1, b1, c1)) :
+              %Equal.sym(Bool, Bool.or(a1, Bool.or(b1, c1)), Bool.or(b1, Bool.or(a1, c1)), B.Bool.or_swap(a1, b1, c1)) :
                 {M.Codes{_, Bool.or(a2, Bool.or(b2, c2)), Bool.or(a3, Bool.or(b3, c3)), Bool.or(a4, Bool.or(b4, c4)), Bool.or(a5, Bool.or(b5, c5)), Bool.or(a6, Bool.or(b6, c6)), Bool.or(a7, Bool.or(b7, c7)), Bool.or(a8, Bool.or(b8, c8)), Bool.or(a9, Bool.or(b9, c9)), Bool.or(a10, Bool.or(b10, c10))} == M.Codes{Bool.or(b1, Bool.or(a1, c1)), Bool.or(b2, Bool.or(a2, c2)), Bool.or(b3, Bool.or(a3, c3)), Bool.or(b4, Bool.or(a4, c4)), Bool.or(b5, Bool.or(a5, c5)), Bool.or(b6, Bool.or(a6, c6)), Bool.or(b7, Bool.or(a7, c7)), Bool.or(b8, Bool.or(a8, c8)), Bool.or(b9, Bool.or(a9, c9)), Bool.or(b10, Bool.or(a10, c10))} : M.Codes}
-              %Equal.sym(Bool, Bool.or(a2, Bool.or(b2, c2)), Bool.or(b2, Bool.or(a2, c2)), N.Bool.or_swap(a2, b2, c2)) :
+              %Equal.sym(Bool, Bool.or(a2, Bool.or(b2, c2)), Bool.or(b2, Bool.or(a2, c2)), B.Bool.or_swap(a2, b2, c2)) :
                 {M.Codes{Bool.or(b1, Bool.or(a1, c1)), _, Bool.or(a3, Bool.or(b3, c3)), Bool.or(a4, Bool.or(b4, c4)), Bool.or(a5, Bool.or(b5, c5)), Bool.or(a6, Bool.or(b6, c6)), Bool.or(a7, Bool.or(b7, c7)), Bool.or(a8, Bool.or(b8, c8)), Bool.or(a9, Bool.or(b9, c9)), Bool.or(a10, Bool.or(b10, c10))} == M.Codes{Bool.or(b1, Bool.or(a1, c1)), Bool.or(b2, Bool.or(a2, c2)), Bool.or(b3, Bool.or(a3, c3)), Bool.or(b4, Bool.or(a4, c4)), Bool.or(b5, Bool.or(a5, c5)), Bool.or(b6, Bool.or(a6, c6)), Bool.or(b7, Bool.or(a7, c7)), Bool.or(b8, Bool.or(a8, c8)), Bool.or(b9, Bool.or(a9, c9)), Bool.or(b10, Bool.or(a10, c10))} : M.Codes}
-              %Equal.sym(Bool, Bool.or(a3, Bool.or(b3, c3)), Bool.or(b3, Bool.or(a3, c3)), N.Bool.or_swap(a3, b3, c3)) :
+              %Equal.sym(Bool, Bool.or(a3, Bool.or(b3, c3)), Bool.or(b3, Bool.or(a3, c3)), B.Bool.or_swap(a3, b3, c3)) :
                 {M.Codes{Bool.or(b1, Bool.or(a1, c1)), Bool.or(b2, Bool.or(a2, c2)), _, Bool.or(a4, Bool.or(b4, c4)), Bool.or(a5, Bool.or(b5, c5)), Bool.or(a6, Bool.or(b6, c6)), Bool.or(a7, Bool.or(b7, c7)), Bool.or(a8, Bool.or(b8, c8)), Bool.or(a9, Bool.or(b9, c9)), Bool.or(a10, Bool.or(b10, c10))} == M.Codes{Bool.or(b1, Bool.or(a1, c1)), Bool.or(b2, Bool.or(a2, c2)), Bool.or(b3, Bool.or(a3, c3)), Bool.or(b4, Bool.or(a4, c4)), Bool.or(b5, Bool.or(a5, c5)), Bool.or(b6, Bool.or(a6, c6)), Bool.or(b7, Bool.or(a7, c7)), Bool.or(b8, Bool.or(a8, c8)), Bool.or(b9, Bool.or(a9, c9)), Bool.or(b10, Bool.or(a10, c10))} : M.Codes}
-              %Equal.sym(Bool, Bool.or(a4, Bool.or(b4, c4)), Bool.or(b4, Bool.or(a4, c4)), N.Bool.or_swap(a4, b4, c4)) :
+              %Equal.sym(Bool, Bool.or(a4, Bool.or(b4, c4)), Bool.or(b4, Bool.or(a4, c4)), B.Bool.or_swap(a4, b4, c4)) :
                 {M.Codes{Bool.or(b1, Bool.or(a1, c1)), Bool.or(b2, Bool.or(a2, c2)), Bool.or(b3, Bool.or(a3, c3)), _, Bool.or(a5, Bool.or(b5, c5)), Bool.or(a6, Bool.or(b6, c6)), Bool.or(a7, Bool.or(b7, c7)), Bool.or(a8, Bool.or(b8, c8)), Bool.or(a9, Bool.or(b9, c9)), Bool.or(a10, Bool.or(b10, c10))} == M.Codes{Bool.or(b1, Bool.or(a1, c1)), Bool.or(b2, Bool.or(a2, c2)), Bool.or(b3, Bool.or(a3, c3)), Bool.or(b4, Bool.or(a4, c4)), Bool.or(b5, Bool.or(a5, c5)), Bool.or(b6, Bool.or(a6, c6)), Bool.or(b7, Bool.or(a7, c7)), Bool.or(b8, Bool.or(a8, c8)), Bool.or(b9, Bool.or(a9, c9)), Bool.or(b10, Bool.or(a10, c10))} : M.Codes}
-              %Equal.sym(Bool, Bool.or(a5, Bool.or(b5, c5)), Bool.or(b5, Bool.or(a5, c5)), N.Bool.or_swap(a5, b5, c5)) :
+              %Equal.sym(Bool, Bool.or(a5, Bool.or(b5, c5)), Bool.or(b5, Bool.or(a5, c5)), B.Bool.or_swap(a5, b5, c5)) :
                 {M.Codes{Bool.or(b1, Bool.or(a1, c1)), Bool.or(b2, Bool.or(a2, c2)), Bool.or(b3, Bool.or(a3, c3)), Bool.or(b4, Bool.or(a4, c4)), _, Bool.or(a6, Bool.or(b6, c6)), Bool.or(a7, Bool.or(b7, c7)), Bool.or(a8, Bool.or(b8, c8)), Bool.or(a9, Bool.or(b9, c9)), Bool.or(a10, Bool.or(b10, c10))} == M.Codes{Bool.or(b1, Bool.or(a1, c1)), Bool.or(b2, Bool.or(a2, c2)), Bool.or(b3, Bool.or(a3, c3)), Bool.or(b4, Bool.or(a4, c4)), Bool.or(b5, Bool.or(a5, c5)), Bool.or(b6, Bool.or(a6, c6)), Bool.or(b7, Bool.or(a7, c7)), Bool.or(b8, Bool.or(a8, c8)), Bool.or(b9, Bool.or(a9, c9)), Bool.or(b10, Bool.or(a10, c10))} : M.Codes}
-              %Equal.sym(Bool, Bool.or(a6, Bool.or(b6, c6)), Bool.or(b6, Bool.or(a6, c6)), N.Bool.or_swap(a6, b6, c6)) :
+              %Equal.sym(Bool, Bool.or(a6, Bool.or(b6, c6)), Bool.or(b6, Bool.or(a6, c6)), B.Bool.or_swap(a6, b6, c6)) :
                 {M.Codes{Bool.or(b1, Bool.or(a1, c1)), Bool.or(b2, Bool.or(a2, c2)), Bool.or(b3, Bool.or(a3, c3)), Bool.or(b4, Bool.or(a4, c4)), Bool.or(b5, Bool.or(a5, c5)), _, Bool.or(a7, Bool.or(b7, c7)), Bool.or(a8, Bool.or(b8, c8)), Bool.or(a9, Bool.or(b9, c9)), Bool.or(a10, Bool.or(b10, c10))} == M.Codes{Bool.or(b1, Bool.or(a1, c1)), Bool.or(b2, Bool.or(a2, c2)), Bool.or(b3, Bool.or(a3, c3)), Bool.or(b4, Bool.or(a4, c4)), Bool.or(b5, Bool.or(a5, c5)), Bool.or(b6, Bool.or(a6, c6)), Bool.or(b7, Bool.or(a7, c7)), Bool.or(b8, Bool.or(a8, c8)), Bool.or(b9, Bool.or(a9, c9)), Bool.or(b10, Bool.or(a10, c10))} : M.Codes}
-              %Equal.sym(Bool, Bool.or(a7, Bool.or(b7, c7)), Bool.or(b7, Bool.or(a7, c7)), N.Bool.or_swap(a7, b7, c7)) :
+              %Equal.sym(Bool, Bool.or(a7, Bool.or(b7, c7)), Bool.or(b7, Bool.or(a7, c7)), B.Bool.or_swap(a7, b7, c7)) :
                 {M.Codes{Bool.or(b1, Bool.or(a1, c1)), Bool.or(b2, Bool.or(a2, c2)), Bool.or(b3, Bool.or(a3, c3)), Bool.or(b4, Bool.or(a4, c4)), Bool.or(b5, Bool.or(a5, c5)), Bool.or(b6, Bool.or(a6, c6)), _, Bool.or(a8, Bool.or(b8, c8)), Bool.or(a9, Bool.or(b9, c9)), Bool.or(a10, Bool.or(b10, c10))} == M.Codes{Bool.or(b1, Bool.or(a1, c1)), Bool.or(b2, Bool.or(a2, c2)), Bool.or(b3, Bool.or(a3, c3)), Bool.or(b4, Bool.or(a4, c4)), Bool.or(b5, Bool.or(a5, c5)), Bool.or(b6, Bool.or(a6, c6)), Bool.or(b7, Bool.or(a7, c7)), Bool.or(b8, Bool.or(a8, c8)), Bool.or(b9, Bool.or(a9, c9)), Bool.or(b10, Bool.or(a10, c10))} : M.Codes}
-              %Equal.sym(Bool, Bool.or(a8, Bool.or(b8, c8)), Bool.or(b8, Bool.or(a8, c8)), N.Bool.or_swap(a8, b8, c8)) :
+              %Equal.sym(Bool, Bool.or(a8, Bool.or(b8, c8)), Bool.or(b8, Bool.or(a8, c8)), B.Bool.or_swap(a8, b8, c8)) :
                 {M.Codes{Bool.or(b1, Bool.or(a1, c1)), Bool.or(b2, Bool.or(a2, c2)), Bool.or(b3, Bool.or(a3, c3)), Bool.or(b4, Bool.or(a4, c4)), Bool.or(b5, Bool.or(a5, c5)), Bool.or(b6, Bool.or(a6, c6)), Bool.or(b7, Bool.or(a7, c7)), _, Bool.or(a9, Bool.or(b9, c9)), Bool.or(a10, Bool.or(b10, c10))} == M.Codes{Bool.or(b1, Bool.or(a1, c1)), Bool.or(b2, Bool.or(a2, c2)), Bool.or(b3, Bool.or(a3, c3)), Bool.or(b4, Bool.or(a4, c4)), Bool.or(b5, Bool.or(a5, c5)), Bool.or(b6, Bool.or(a6, c6)), Bool.or(b7, Bool.or(a7, c7)), Bool.or(b8, Bool.or(a8, c8)), Bool.or(b9, Bool.or(a9, c9)), Bool.or(b10, Bool.or(a10, c10))} : M.Codes}
-              %Equal.sym(Bool, Bool.or(a9, Bool.or(b9, c9)), Bool.or(b9, Bool.or(a9, c9)), N.Bool.or_swap(a9, b9, c9)) :
+              %Equal.sym(Bool, Bool.or(a9, Bool.or(b9, c9)), Bool.or(b9, Bool.or(a9, c9)), B.Bool.or_swap(a9, b9, c9)) :
                 {M.Codes{Bool.or(b1, Bool.or(a1, c1)), Bool.or(b2, Bool.or(a2, c2)), Bool.or(b3, Bool.or(a3, c3)), Bool.or(b4, Bool.or(a4, c4)), Bool.or(b5, Bool.or(a5, c5)), Bool.or(b6, Bool.or(a6, c6)), Bool.or(b7, Bool.or(a7, c7)), Bool.or(b8, Bool.or(a8, c8)), _, Bool.or(a10, Bool.or(b10, c10))} == M.Codes{Bool.or(b1, Bool.or(a1, c1)), Bool.or(b2, Bool.or(a2, c2)), Bool.or(b3, Bool.or(a3, c3)), Bool.or(b4, Bool.or(a4, c4)), Bool.or(b5, Bool.or(a5, c5)), Bool.or(b6, Bool.or(a6, c6)), Bool.or(b7, Bool.or(a7, c7)), Bool.or(b8, Bool.or(a8, c8)), Bool.or(b9, Bool.or(a9, c9)), Bool.or(b10, Bool.or(a10, c10))} : M.Codes}
-              %Equal.sym(Bool, Bool.or(a10, Bool.or(b10, c10)), Bool.or(b10, Bool.or(a10, c10)), N.Bool.or_swap(a10, b10, c10)) :
+              %Equal.sym(Bool, Bool.or(a10, Bool.or(b10, c10)), Bool.or(b10, Bool.or(a10, c10)), B.Bool.or_swap(a10, b10, c10)) :
                 {M.Codes{Bool.or(b1, Bool.or(a1, c1)), Bool.or(b2, Bool.or(a2, c2)), Bool.or(b3, Bool.or(a3, c3)), Bool.or(b4, Bool.or(a4, c4)), Bool.or(b5, Bool.or(a5, c5)), Bool.or(b6, Bool.or(a6, c6)), Bool.or(b7, Bool.or(a7, c7)), Bool.or(b8, Bool.or(a8, c8)), Bool.or(b9, Bool.or(a9, c9)), _} == M.Codes{Bool.or(b1, Bool.or(a1, c1)), Bool.or(b2, Bool.or(a2, c2)), Bool.or(b3, Bool.or(a3, c3)), Bool.or(b4, Bool.or(a4, c4)), Bool.or(b5, Bool.or(a5, c5)), Bool.or(b6, Bool.or(a6, c6)), Bool.or(b7, Bool.or(a7, c7)), Bool.or(b8, Bool.or(a8, c8)), Bool.or(b9, Bool.or(a9, c9)), Bool.or(b10, Bool.or(a10, c10))} : M.Codes}
               {==}
 
@@ -977,7 +1000,7 @@ def in_scope_with_one_taken_out(consumer, rest, pick, p):
             Bool.or(M.in_scope(consumer, Laws.taken_payment(more, q, r)), Bool.or(M.in_scope(consumer, p), M.any_in_scope(consumer, Laws.left_payments(more, q, r)))),
             Bool.or(M.in_scope(consumer, p), Bool.or(M.in_scope(consumer, Laws.taken_payment(more, q, r)), M.any_in_scope(consumer, Laws.left_payments(more, q, r)))),
             Bool.or(M.in_scope(consumer, p), Bool.or(M.in_scope(consumer, r), M.any_in_scope(consumer, more))),
-            N.Bool.or_swap(M.in_scope(consumer, Laws.taken_payment(more, q, r)), M.in_scope(consumer, p), M.any_in_scope(consumer, Laws.left_payments(more, q, r))),
+            B.Bool.or_swap(M.in_scope(consumer, Laws.taken_payment(more, q, r)), M.in_scope(consumer, p), M.any_in_scope(consumer, Laws.left_payments(more, q, r))),
             Equal.cong(Bool, Bool, y => Bool.or(M.in_scope(consumer, p), y),
               Bool.or(M.in_scope(consumer, Laws.taken_payment(more, q, r)), M.any_in_scope(consumer, Laws.left_payments(more, q, r))), Bool.or(M.in_scope(consumer, r), M.any_in_scope(consumer, more)),
               in_scope_with_one_taken_out(consumer, more, q, r)))
@@ -1027,7 +1050,7 @@ def reimbursable_with_one_taken_out(consumer, assessed, rest, pick, p):
             Bool.or(M.reimbursable(consumer, assessed, Laws.taken_payment(more, q, r)), Bool.or(M.reimbursable(consumer, assessed, p), M.any_reimbursable(consumer, assessed, Laws.left_payments(more, q, r)))),
             Bool.or(M.reimbursable(consumer, assessed, p), Bool.or(M.reimbursable(consumer, assessed, Laws.taken_payment(more, q, r)), M.any_reimbursable(consumer, assessed, Laws.left_payments(more, q, r)))),
             Bool.or(M.reimbursable(consumer, assessed, p), Bool.or(M.reimbursable(consumer, assessed, r), M.any_reimbursable(consumer, assessed, more))),
-            N.Bool.or_swap(M.reimbursable(consumer, assessed, Laws.taken_payment(more, q, r)), M.reimbursable(consumer, assessed, p), M.any_reimbursable(consumer, assessed, Laws.left_payments(more, q, r))),
+            B.Bool.or_swap(M.reimbursable(consumer, assessed, Laws.taken_payment(more, q, r)), M.reimbursable(consumer, assessed, p), M.any_reimbursable(consumer, assessed, Laws.left_payments(more, q, r))),
             Equal.cong(Bool, Bool, y => Bool.or(M.reimbursable(consumer, assessed, p), y),
               Bool.or(M.reimbursable(consumer, assessed, Laws.taken_payment(more, q, r)), M.any_reimbursable(consumer, assessed, Laws.left_payments(more, q, r))), Bool.or(M.reimbursable(consumer, assessed, r), M.any_reimbursable(consumer, assessed, more)),
               reimbursable_with_one_taken_out(consumer, assessed, more, q, r)))

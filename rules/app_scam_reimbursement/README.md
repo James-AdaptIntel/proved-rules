@@ -904,7 +904,7 @@ linked claims worked through one after another, and checks the refusals.
 |---|---|
 | `MODEL.bend` | The rules |
 | `LAWS.bend` | What is claimed |
-| `PROOF.bend`, `NAT.bend` | The proofs, and the arithmetic they use |
+| `PROOF.bend` | The proofs. The arithmetic they use is in `../../base/NAT.bend`, shared with the other rules, and the `Date` type in `../../base/DATE.bend` |
 | `app_scam_reimbursement.mjs` (+ `.sha256`) | The model as JavaScript, built by `bend`, tied to its source by hash |
 | `run_model.mjs` | The input and output shape above |
 | `rule.json` | What the rule answers, its sources, the figures on file and what it leaves out, for programs to read |

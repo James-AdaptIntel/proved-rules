@@ -15,18 +15,16 @@
 # as app_scam_reimbursement returned them: this rule does not work them out again.
 
 import Base
+import ../../base/DATE.bend as D
 
 # Dates
 # -----
 
-type Date is Data:
-  Date{year: Nat, month: Nat, day: Nat}
-
 # Rule 3.2: "The implementation date is 7 October 2024." Was this day before it? An
 # earlier year, or 2024 and an earlier month, or October 2024 and a day before the 7th.
-def before_the_start(made: Date) -> Bool:
+def before_the_start(made: D.Date) -> Bool:
   match made:
-    case Date{+year, +month, day}:
+    case D.Date{+year, +month, day}:
       Bool.or(Nat.is_lt(year, 2024n), Bool.and(Nat.is_eq(year, 2024n), Bool.or(Nat.is_lt(month, 10n), Bool.and(Nat.is_eq(month, 10n), Nat.is_lt(day, 7n)))))
 
 # The payer, SD20's definition of a consumer
@@ -130,7 +128,7 @@ type Grounds is Data:
 # (rule 3.10(5)), with a civil dispute, the payer's part in the fraud and a dishonest claim
 # left to the grounds (reading 11).
 type Payment is Data:
-  Payment{made: Date, fps: Bool, in_uk: Bool, authorised: Bool, scam: Bool, sending: Sending, receiving: Receiving, grounds: Grounds}
+  Payment{made: D.Date, fps: Bool, in_uk: Bool, authorised: Bool, scam: Bool, sending: Sending, receiving: Receiving, grounds: Grounds}
 
 # Which tests of scope a payment fails, each by name; true means failed. The names are the
 # ones the answer uses.

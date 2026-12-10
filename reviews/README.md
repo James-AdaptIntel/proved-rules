@@ -7,6 +7,7 @@ Each rule keeps its outside reviews, and what was done with each finding, in its
 - [`app_scam_reimbursement`](../rules/app_scam_reimbursement/reviews/)
 - [`chaps_scam_reimbursement`](../rules/chaps_scam_reimbursement/reviews/)
 - [`app_scam_deadlines`](../rules/app_scam_deadlines/reviews/)
+- [`base/`](shared-base/), the files every rule shares
 
 This folder holds the two reviews of what the rules share, one review that went through
 all five rules at once, one of the copyright rule's wrapper and `rule.json`
@@ -774,3 +775,74 @@ Three smaller suggestions were about how the library is used.
   imports, which would need their own hashes in the page's import map. The head of
   `browser.mjs` and the front page already say that in a browser the module run is not
   checked against its recorded hash.
+
+## A review of the shared base
+
+When the number and Boolean lemmas and the date model were moved into `base/` (one copy for
+every rule, instead of one per rule), the change was read by a second model from a different
+maker (Google Gemini 4 Neon, `google/gemini-4-neon`, through OpenRouter, on 10 December
+2026). It cost $0.84. It was asked whether any claim changed its meaning, whether the merged
+lemma files lost or duplicated anything, whether the date model is right and the claims pin it
+down, whether the checking code treats `base/` as strongly as a rule, what can break later,
+and what to delete. [`shared-base/prompt.md`](shared-base/prompt.md) is what was asked and
+[`shared-base/review.md`](shared-base/review.md) is the reply, as received. Its line numbers
+are those of the files as they stood when they were sent.
+
+It found no change of meaning in any rule's claims. Every finding was checked by reading the
+code or by running it before anything was changed. There were 13: ten led to a change, and
+three needed none.
+
+**What was done with each finding**
+
+1. **A: did any claim change its meaning?** No, and a read of the diff agrees. No change.
+2. **B, `Nat.le_add_left_self`.** Safe, as the reviewer says: the two forms have different
+   arguments and the one call site was updated. No change.
+3. **B and F1, duplicate lemmas.** Right. `Bool.or_left_swap` stated `Bool.or_swap`, and
+   `Nat.min_le_left` and `Nat.min_le_right` stated `Nat.min_le_l` and `Nat.min_le_r`. They are
+   removed, and the three uses in the copyright rule now name the kept ones. A search of every
+   lemma in `NAT.bend` and `BOOL.bend` for the same statement under another name found no
+   others.
+4. **B and F2, `Bool.or_absorbs_guarded` is used by one rule.** Right. It is back in
+   `rules/app_scam_scope/PROOF.bend`.
+5. **C1, nothing in `base/LAWS.bend` named `same`, `weekend`, `listed`, `business`, `nth` or
+   `after`.** Right: the claims about them lived in the deadlines rule. The general ones moved
+   to `base/LAWS.bend` with their proofs and planted mistakes (a Saturday and a Sunday are
+   never business days, a listed day is not, any other day is; a date is the same as itself and
+   not as one that differs in a part; what `listed`, `after` and `nth` give in each case), with
+   short claims for the helpers under the calendar. Every function in `base/DATE.bend` is now
+   named by a claim there. The deadlines rule keeps its worked cases.
+6. **C2, the leap year rule pinned at nine points.** Right. A new claim states it for every
+   year, written out from the divisors 4, 100 and 400, and not from the model. A mistake that
+   makes every 200th year a leap year is caught by it and by no other claim.
+7. **C3, other months in a leap year.** Right. A new claim says every month but February is as
+   long in a leap year as in another. A mistake swapping April and May in a leap year, which
+   still makes 366 days, is caught by it and by nothing else.
+8. **D1, the lemma files were not rechecked by the Lean kernel.** Right: `--verdict` was only
+   given to `PROOF.bend`, so a lemma no proof uses was never rechecked. With the verdict on,
+   `check.py base` now runs `bend BOOL.bend --verdict` and `bend NAT.bend --verdict` too, as
+   its own step, with a test.
+9. **D2, `copy()` took `base/` from the library root and `homes()` from beside the rule.**
+   Right, and harmless inside the library. Both now read it from beside the rule's `rules/`,
+   with a test.
+10. **D3, isolation and the hashes.** Sound, as the reviewer found. No change.
+11. **E, a change to `base/DATE.bend` leaves rule modules stale, and can break their planted
+    mistakes.** Right, and CI would have caught it. `CONTRIBUTING.md` and `STARTER_PROMPT.md`
+    now say to rebuild and check every rule that imports it, and how to find them. The second
+    point is a note: a rewording of `DATE.bend` can break a rule's `mistakes.py`; it is caught
+    by `check.py` and said in the same place.
+12. **F3, leftover headings.** Right. They are removed or renamed where something still sits
+    under them.
+13. **F4, the deadlines proofs kept their own copy of the calendar proofs.** Right. The claims
+    and proofs of the calendar and of business days now exist once, in `base/`. The deadlines
+    rule imports `base/PROOF.bend` for the one order lemma it leans on, and the planted-mistake
+    check follows a claim of the rule into the proofs it uses there, so that a mistake is
+    still tried on one claim at a time.
+
+**One thing the reviewer could not have seen, left for later.** `base/DATE.bend` is used with
+two year conventions: years from 2000 (the deadlines rule and the scam rules, `25n` for
+2025) and full years (the section 75 rule, `2025n`). The order, leap years, month lengths
+and next day give the same answers for both, because 2000 is a multiple of 400. The day of
+the week is right only for years from 2000. This is said at the head of `DATE.bend` and under
+`weekday`. It is left for a later change, because settling it means changing what the models
+pass in, and with it the `run_model.mjs` files.
+

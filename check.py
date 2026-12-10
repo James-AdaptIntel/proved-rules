@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Check every rule under rules/ (or the ones you name) with one command.
+"""Check every rule under rules/ (or the ones you name), and base/, with one command.
 
-    python3 check.py                          check every rule
+    python3 check.py                          check every rule, base/, and the library
     python3 check.py rules/cdpa_duration      check one rule (or just: cdpa_duration)
+    python3 check.py base                     check base/, the files every rule shares: its
+                                              lemmas and date model, their proofs (and the Lean
+                                              kernel's verdict on them) and their planted
+                                              mistakes. It has no front page row or built module
     python3 check.py --no-verdict             skip the Lean kernel recheck (no Lean needed)
     python3 check.py RULE --no-library        check one rule without the library-wide steps
     python3 check.py --library-only           only the library-wide steps (CI runs these and
@@ -33,6 +37,11 @@ INSTALL = {
     "node": "brew install node",
     "pytest": "python3 -m pip install pytest",
 }
+# base/ holds what rules share (the number and Boolean lemmas, and dates). It is checked like
+# a rule, but its model is DATE.bend, and it has no built module, rule description, worked
+# examples or front page row.
+BASE = ROOT / "base"
+BASE_REQUIRED = ["DATE.bend", "NAT.bend", "BOOL.bend", "LAWS.bend", "PROOF.bend", "mistakes.py"]
 REQUIRED = ["README.md", "rule.json", "MODEL.bend", "LAWS.bend", "PROOF.bend", "examples.json",
             "run_model.mjs", "mistakes.py", "test_model.py", "build.sh", "challenges.json"]
 OUTCOMES = ("changed", "held", "open")
@@ -90,7 +99,14 @@ def proofs_hold(command: list[str], cwd: Path) -> tuple[bool, str]:
     return ok, out
 
 
+def is_base(folder: Path) -> bool:
+    return folder.resolve() == (ROOT / "base").resolve()
+
+
 def files_present(rule: Path) -> tuple[bool, str]:
+    if is_base(rule):
+        missing = [name for name in BASE_REQUIRED if not (rule / name).is_file()]
+        return not missing, "missing: " + ", ".join(missing)
     wanted = REQUIRED + [f"{rule.name}.mjs", f"{rule.name}.mjs.sha256"]
     missing = [name for name in wanted if not (rule / name).is_file()]
     if not list((rule / "reviews").glob("**/*.md")):
@@ -234,8 +250,9 @@ def module_is_current(rule: Path) -> tuple[bool, str]:
     # records that rule's model too.
     for name, digest in recorded.items():
         path = (rule / name).resolve()
-        if not path.is_relative_to((ROOT / "rules").resolve()) or not path.is_file():
-            return False, f"{module}.sha256 names {name}, which is not a file under rules/"
+        shared = path.is_relative_to((ROOT / "rules").resolve()) or path.is_relative_to((ROOT / "base").resolve())
+        if not shared or not path.is_file():
+            return False, f"{module}.sha256 names {name}, which is not a file under rules/ or base/"
         if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             return False, f"{name} does not match {module}.sha256: run rules/{rule.name}/build.sh"
     with tempfile.TemporaryDirectory() as scratch:
@@ -304,7 +321,42 @@ def library_steps() -> list[tuple[str, object]]:
              lambda: run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"], ROOT))]
 
 
+def lemmas_hold(base: Path, verdict: bool = False) -> tuple[bool, str]:
+    # Each lemma file is checked on its own, so that a lemma no proof uses is checked too, and
+    # with the verdict on, rechecked by the Lean kernel on its own for the same reason.
+    for name in ("BOOL.bend", "NAT.bend"):
+        ok, out = proofs_hold(["bend", name, *(["--verdict"] if verdict else [])], base)
+        if not ok:
+            return False, f"{name}: {out}"
+    return True, ""
+
+
+def base_steps(base: Path, verdict: bool) -> list[tuple[str, object]]:
+    """The steps for base/: a rule's, less what a rule has and base/ has not (a built module,
+    a description, worked examples, a challenge record and a front page row). Its lemmas are
+    checked on their own as well as through the proofs that use them."""
+    py = sys.executable
+    return [
+        ("required files", lambda: files_present(base)),
+        ("nothing is marked @unsafe", lambda: no_unsafe(base)),
+        ("model checks (bend DATE.bend --check-only)",
+         lambda: run(["bend", "DATE.bend", "--check-only"], base)),
+        ("lemmas have proofs (bend NAT.bend, bend BOOL.bend)",
+         lambda: lemmas_hold(base)),
+        ("lemmas rechecked by the Lean kernel (--verdict)",
+         (lambda: lemmas_hold(base, verdict=True)) if verdict else None),
+        ("claims have proofs (bend PROOF.bend)",
+         lambda: proofs_hold(["bend", "PROOF.bend"], base)),
+        ("proofs rechecked by the Lean kernel (--verdict)",
+         (lambda: proofs_hold(["bend", "PROOF.bend", "--verdict"], base)) if verdict else None),
+        ("planted mistakes are all caught",
+         lambda: run([py, str(ROOT / "mutation_check.py"), str(base)], ROOT)),
+    ]
+
+
 def steps(rule: Path, verdict: bool) -> list[tuple[str, object]]:
+    if is_base(rule):
+        return base_steps(rule, verdict)
     py = sys.executable
     return [
         ("required files", lambda: files_present(rule)),
@@ -381,10 +433,11 @@ def main() -> int:
         folders = []
     else:
         if args.rules:
-            folders = [Path(r) if (Path(r) / "MODEL.bend").is_file() else ROOT / "rules" / Path(r).name
+            folders = [Path(r) if (Path(r) / "MODEL.bend").is_file() else
+                       BASE if Path(r).name == "base" else ROOT / "rules" / Path(r).name
                        for r in args.rules]
         else:
-            folders = sorted(p for p in (ROOT / "rules").iterdir() if p.is_dir())
+            folders = sorted(p for p in (ROOT / "rules").iterdir() if p.is_dir()) + [BASE]
         folders = [f.resolve() for f in folders]
         bad = [f for f in folders if not f.is_dir()]
         if bad or not folders:
