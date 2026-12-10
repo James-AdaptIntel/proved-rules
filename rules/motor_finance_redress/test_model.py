@@ -326,14 +326,15 @@ def _scheduled(facts: dict, adjusted: int, fifth: int, redress_day: date, eight:
     differences, interest = total("b")
     cheap_differences, cheap_interest = total("e")
 
-    # 5.4.21R: the total paid, where it is given or the actual payments add up to it. With a
-    # contract schedule for an agreement still running, "to_term" adds the payments to come.
+    # 5.4.21R: the total paid. A total given is used as it is. Under option 1 without one,
+    # the actual payments are added up, and for an agreement still running "to_term" adds
+    # those still due after the redress date.
     paid = facts.get("total_payments_made_pence")
     if paid is None and option == 1:
         paid = sum(line["a"] for line in lines if line["actual"])
-    if paid is not None and contract is not None and full is None and readings["running_total"] == "to_term":
-        paid += sum(row["due_pence"] for row, day in zip(contract, due)
-                    if day > redress_day and not (option == 1 and "paid_pence" in row))
+        if full is None and readings["running_total"] == "to_term":
+            paid += sum(row["due_pence"] for row, day in zip(contract, due)
+                        if day > redress_day and "paid_pence" not in row)
     return {
         "option": option, "lines": lines, "settlement": settlement, "regular": regular,
         "differentials": differences, "interest": interest,
@@ -367,9 +368,11 @@ def _by_hand(facts: dict) -> dict:
         "apr_adjustment_pence": None, "hybrid_formula_pence": None, "caps": None,
         "redress_pence": None, "no_figure_because": None, "readings": readings,
     }
-    if "payment_schedule" in facts or "early_settlement" in facts:
-        answer.update(payment_option=_option(facts),
-                      schedule_readings={**SCHEDULE_READINGS, **facts.get("schedule_readings", {})})
+    scheduled = "payment_schedule" in facts or "early_settlement" in facts
+    if scheduled:
+        answer["payment_option"] = _option(facts)
+    if scheduled or "schedule_readings" in facts:
+        answer["schedule_readings"] = {**SCHEDULE_READINGS, **facts.get("schedule_readings", {})}
 
     # (a) The scheme, by the day the agreement was entered into.
     if CONRED_6_FIRST <= agreed < CONRED_5_FIRST:
@@ -464,7 +467,7 @@ def _by_hand(facts: dict) -> dict:
     else:
         multiplier = 830 if scheme == 5 else 790
     adjusted = max(apr * multiplier, 1000 * dca["lowest_rate_basis_points"] if dca else 0)
-    if "payment_schedule" in facts or "early_settlement" in facts:
+    if scheduled:
         schedule = _scheduled(facts, adjusted, fifth, redress_day, eight)
         regular = schedule["regular"] or (None, None)
         return _hybrid(answer, repaid, schedule["adjustment"], schedule["cheap_cap"],
@@ -906,8 +909,10 @@ def _random_scheduled_agreement(rng: random.Random) -> dict:
                 entries[-1]["paid_pence"] = rng.randrange(1_000, credit + 1)
         if entries:
             facts["early_settlement"] = entries
-        if _option(facts) != 1 and rng.random() < 0.3:
-            facts["total_payments_made_pence"] = rng.randrange(0, 2 * credit)
+        if rng.random() < 0.3:
+            # Never less than the actual payments given, which the runner refuses.
+            made = sum(each.get("paid_pence", 0) for each in [*rows, *entries])
+            facts["total_payments_made_pence"] = made + rng.randrange(0, 2 * credit)
     for key, values in (("contract_rate", ("equivalent", "twelfth")),
                         ("part_settlement", ("same_sum", "instalment_only")),
                         ("negative_differential", ("netted", "nil")),
@@ -1049,11 +1054,12 @@ def test_the_runner_refuses_schedules_it_cannot_answer() -> None:
         {"schedule_readings": {"rework": "pro_rata"}},
         {"schedule_readings": {"other": "netted"}},
     )]
-    spoilt.append({**_valid(), "schedule_readings": {"negative_differential": "nil"}})
     spoilt.append({**good, "working": "yes"})
-    answers = _answers([good, *spoilt])
-    assert answers[0] == {"answer": _by_hand(good)}
-    for facts, entry in zip(spoilt, answers[1:], strict=True):
+    # A schedule setting with no schedule changes nothing and is echoed.
+    idle = {**_valid(), "schedule_readings": {"negative_differential": "nil"}}
+    answers = _answers([good, idle, *spoilt])
+    assert answers[:2] == [{"answer": _by_hand(good)}, {"answer": _by_hand(idle)}]
+    for facts, entry in zip(spoilt, answers[2:], strict=True):
         assert set(entry) == {"refused"}, facts
         assert isinstance(entry["refused"], str) and entry["refused"], facts
 
