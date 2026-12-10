@@ -2845,7 +2845,7 @@ const RULES = {
               "description": "Cap 3 for an agreement with a payment_schedule still running on redress_date. to_term: the scheduled payments to the end of the term are counted too. paid_so_far: only what has been paid."
             }
           },
-          "description": "Choices the rules leave open for payment schedules and early settlement. Only with payment_schedule or early_settlement. Leave one out for its first value."
+          "description": "Choices the rules leave open for payment schedules and early settlement. They change something only with payment_schedule or early_settlement. Leave one out for its first value."
         }
       }
     },
@@ -3196,7 +3196,7 @@ const RULES = {
               "description": "The value used."
             }
           },
-          "description": "Every schedule setting with the value used. Only with payment_schedule or early_settlement."
+          "description": "Every schedule setting with the value used. Only with payment_schedule, early_settlement or schedule_readings."
         },
         "working": {
           "type": "object",
