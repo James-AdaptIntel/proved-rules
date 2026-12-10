@@ -17,7 +17,8 @@ Financial Services, CA Auto Finance and Mercedes-Benz Financial Services) say th
 too far. Consumer Voice says they pay too little, by "at least £4.6 billion". The rule takes
 each point the Tribunal could decide as a **switch**. Set it, and the answer is what the
 rules give on that outcome. What each switch can do to the answer is proved for every
-agreement, not tested on a few.
+agreement given without a payment schedule or settlement, not tested on a few; with one,
+less is proved.
 
 **Most of the scheme is suspended.** On 1 July 2026 the Tribunal directed, with effect
 from 29 June, that the rules outside a retained list "shall be suspended until further order
@@ -42,18 +43,24 @@ them.
 **This is not advice about any agreement.** No lawyer or other specialist has checked the
 reading. Several facts are taken as the lender has decided them (see
 [What to enter](#what-to-enter)), and several steps of the scheme are left out (see
-[What is left out](#what-is-left-out)). **Two readings matter more than the rest.** The rules
-say nothing about rounding, so the rounding here is a choice (reading 2). And the rule works
-out the payment schedule with the FCA's amortisation formula (option 3) only. The rules
-require the actual payments (option 1) or the contract's payments (option 2) wherever the
-lender has them, so for a PCP with a balloon payment, or an agreement settled early, this
-rule's figure can differ from the scheme's (reading 1).
+[What is left out](#what-is-left-out)).
+
+**What you give decides how the payments are built.** With the actual payments and an early
+settlement, the rule uses them (option 1). With the contract's payments, it uses those
+(option 2). With neither, it uses the FCA's amortisation formula (option 3). Where the lender
+holds more than that, the formula's figure is not the scheme's: a PCP with a balloon payment,
+or an agreement settled early, can come out quite differently (reading 1). Options 1 and 2
+also meet questions the rules do not settle, such as what stays fixed when a balloon
+agreement is worked at a lower rate, what a part settlement is worth there, and whether a
+missed payment nets off. The choices made here can move the redress by hundreds of pounds
+(readings 16 to 22). The rules say nothing about rounding either, so that is a choice too
+(reading 2).
 
 ## The hearing, and what each switch does
 
 Every switch is in the `readings` fact. Leave a switch out and the rules as made apply.
 
-| Switch | Values (the first is the rules as made) | The challenge it stands for | What it does, proved for every agreement |
+| Switch | Values (the first is the rules as made) | The challenge it stands for | What it does, proved for every agreement with no payment schedule or settlement |
 |---|---|---|---|
 | `scheme_1` | `in_force`, `quashed` | Volkswagen ground 1, CA Auto Finance stage 1, Mercedes-Benz ground 1: the FCA "has no power to make rules in respect of agreements and/or failures prior to 1 April 2014" | Quashed: no scheme figure for any CONRED 6 agreement; every other answer unchanged |
 | `liability_rules` | `in_force`, `quashed` | Volkswagen grounds 2 and 3, CA Auto Finance stages 2 and 3, Mercedes-Benz ground 3 (whether loss or damage was shown at all, as section 404(1)(b) of the Act requires): which arrangements count, and the presumptions of unfairness and of loss | Quashed: no scheme figure for any scheme case |
@@ -84,7 +91,18 @@ worked examples show it moving from commission repayment to the hybrid remedy. T
 shows how far the threshold reaches, not where *Johnson* falls.
 
 Switches can be combined. Each claim about a switch compares two answers that differ in that
-switch alone.
+switch alone. The switches reach schedules and settlements too: the lower APR sets every
+lower-rate payment and settlement figure, and the interest rate every interest sum. The
+choices about schedules are not switches: no challenge argues them. They are settings of
+their own, in `schedule_readings` (below).
+
+With a schedule or settlement, less is proved about the switches. What is decided (the
+scheme, whether it is a scheme case, the findings, the remedy and C) is the same as without
+one. So each of the three quashing switches takes away the figure for the same agreements,
+`every_case` still gives C, which no hybrid figure exceeds, and `55_and_26` finds the same
+arrangements. `eight_percent` never lowers D or cap 2 where no difference is below nothing,
+which under option 1 is always so for D. No claim says that `55_and_26`, `by_year` or
+`eight_percent` moves a scheduled redress one way only.
 
 ## Sources
 
@@ -125,6 +143,12 @@ rules at the links.
   on the scheme (October 2026, last updated 19 October 2026).
 - The FCA's page on [settlement offers](https://www.fca.org.uk/firms/information-firms-motor-finance-complaints/settlement-offers)
   during the suspension (3 November 2026, updated 12 November 2026).
+- The Consumer Credit (Early Settlement) Regulations 2004 (SI 2004/1483),
+  [as made](https://www.legislation.gov.uk/uksi/2004/1483/made) and
+  [as amended](https://www.legislation.gov.uk/uksi/2004/1483), with regulations
+  [100](https://www.legislation.gov.uk/uksi/2010/1010/regulation/100/made) and
+  [101](https://www.legislation.gov.uk/uksi/2010/1010/regulation/101/made) of SI 2010/1010,
+  which say which version applies to an agreement.
 
 ## The rule in ten steps
 
@@ -158,16 +182,19 @@ rules at the links.
    interest from the day the agreement was entered into to the redress date.
 8. **Hybrid**: £0 if the APR was no more than the 5th percentile for the year (CONRED
    5.4.6R). Otherwise half of C and the total APR adjustment (D) together.
-   - **D**: every monthly payment is worked out again at the APR "multiplied by 0.83" (0.79
-     under CONRED 6). With a discretionary arrangement, relevant or not, the lowest rate
-     the broker could choose is used instead where it is higher (reading 14). D is the differences in payment, plus
-     interest on each one.
+   - **D**: the payments are the actual ones, the contract's or the formula's (reading 1),
+     and each is worked out again at the APR "multiplied by 0.83" (0.79 under CONRED 6). With
+     a discretionary arrangement, relevant or not, the lowest rate the broker could choose is
+     used instead where it is higher (reading 14). An early settlement takes the place of
+     the payments after it, at both rates (reading 17). D is the differences, plus interest
+     on each one.
 9. **Caps.** The hybrid figure is cut to "the lowest amount calculated under any of these
    caps":
    - 90% of C;
    - the payments' excess over payments at the 5th percentile APR, with interest;
    - where the total of all payments made is known, that total less the credit, with interest.
      For an agreement still running, the payments still to come count too (reading 15).
+     Under option 1 the rule adds the actual payments up if no total is given (reading 21).
 10. **Interest** is simple. It is split by calendar year, at that year's rate, over 365 days, or
     366 days in a leap year: "if the calendar year is a leap year, the denominator is 366".
 
@@ -176,7 +203,7 @@ rules at the links.
 | Fact | What it is |
 |---|---|
 | `agreement_date` | The day the consumer entered into the agreement. |
-| `first_payment_date` | The day of the first monthly payment. |
+| `first_payment_date` | The day of the first monthly payment: with a `payment_schedule`, its first row's date. |
 | `term_months` | The number of monthly payments, 1 to 120. |
 | `total_amount_of_credit_pence` | The amount borrowed, in pence. |
 | `total_charge_for_credit_pence` | The total charge for credit, in pence. |
@@ -189,15 +216,34 @@ rules at the links.
 | `adequately_disclosed` | The arrangements the lender shows were adequately disclosed (CONRED 5.3.10R), each named once. |
 | `unfairness_rebuttal_shown` | Whether the lender shows on evidence that the presumption of unfairness is rebutted for every arrangement not adequately disclosed (CONRED 5.3.14R and 5.3.15R). Where a condition for rebuttal applies to some failures and not others, false (reading 13). |
 | `loss_rebuttal_shown` | Whether the lender shows on evidence that the consumer could not have had a lower APR elsewhere (CONRED 5.3.22R). |
-| `total_payments_made_pence` | Only if the lender can identify it: the total of "all actual payments made by the consumer under the motor finance agreement" (CONRED 5.4.21R). For an agreement still running on the redress date, give the payments made and those still due under the schedule, or leave it out, which gives no cap 3. The payments made so far alone can bring the redress to £0 (reading 15). |
+| `total_payments_made_pence` | Only if the lender can identify it: the total of "all actual payments made by the consumer under the motor finance agreement" (CONRED 5.4.21R). For an agreement still running on the redress date, give the payments made and those still due under the schedule, or leave it out, which gives no cap 3. The payments made so far alone can bring the redress to £0 (reading 15). Under option 1, leave it out and the rule adds up the actual payments (reading 21). |
 | `redress_date` | The day the redress communication is sent. Not later than 31 December 2028, the last year with an interest rate. |
 | `readings` | The switches, as above. |
+| `payment_schedule` | The contract's payments, if you have them all: a row for each in date order, with `due_date` and `due_pence`. Give the whole contract, balloon included: `term_months` rows, or one more for a balloon payable a month after the last instalment (with `rework` `given`, any number up to 121). Put in `fixed_pence` the part of a payment that does not move with the interest rate, such as a balloon or a fee. What is left must be the same instalment on every row that has one; the last may differ by up to £1. |
+| `paid_date`, `paid_pence` | In the same rows, for option 1: what was actually paid towards each instalment, and when, on every row due up to the full settlement, or up to the redress date. A missed payment is `paid_pence` 0. Count what was paid towards the loan or the cost of credit, whoever paid it; leave out deposits and charges the consumer did not owe (FCA further information, paragraphs 7.17 and 7.27). Where a payment is missing from the records, or the sum paid to settle is, the rule uses option 2 and does not read the rest. |
+| `early_settlement` | Each early settlement in date order, a full one last: `date`, `kind` (`full` or `part`) and `paid_pence`, the sum actually paid. The date is the settlement date with regulations 5 and 6 of the Early Settlement Regulations already applied. A part settlement is one the lender records and applies as one (reading 18). Where there is a sign of early settlement but no date to work from, leave it out (reading 22). |
+| `schedule_readings` | The settings below. |
+| `show_working` | `true` to have the answer's `working` show each payment with its differences and interest, the settlement figures and what limited the redress. It changes no figure. |
+
+| Setting in `schedule_readings` | Values (the first is the default) | Reading |
+|---|---|---|
+| `rework` | `reamortise`, `given` | 16 |
+| `contract_rate` | `equivalent`, `twelfth` | 16 |
+| `part_period` | `compound` | 17 |
+| `part_settlement` | `same_sum`, `instalment_only` | 18 |
+| `settlement_history` | `market_adjusted` | 18 |
+| `negative_differential` | `netted`, `nil` | 20 |
+| `running_total` | `to_term`, `paid_so_far` | 21 |
+
+With `rework` `given`, each row also carries `market_adjusted_pence` and
+`fifth_percentile_pence`, the lender's own figures for that payment.
 
 Dates are written YYYY-MM-DD. [`rule.json`](rule.json) describes every fact and every part
 of the answer. The rule takes as decided whatever the lender has to decide on evidence:
 which arrangements there were, whether an exception is shown, whether each arrangement was
-adequately disclosed, whether unfairness is rebutted, and whether loss is rebutted. It also
-takes as decided the conditions of a scheme case it does not check: the agreement was a
+adequately disclosed, whether unfairness is rebutted, and whether loss is rebutted; and, for
+a schedule, whether the records are complete and reliable and which payment answers which
+instalment. It also takes as decided the conditions of a scheme case it does not check: the agreement was a
 regulated agreement and the borrower a consumer as the scheme defines them, the agreement
 was not cancelled, the consumer lived in the UK, no offer was accepted, no court or
 ombudsman decided the merits, and the claim was not time-barred. And it takes the case as
@@ -207,7 +253,7 @@ for insufficient evidence (5.2.29R, 5.3.7R).
 
 ## What is proved
 
-`bend PROOF.bend` checks 228 claims, written in [`LAWS.bend`](LAWS.bend). 135 hold
+`bend PROOF.bend` checks 273 claims, written in [`LAWS.bend`](LAWS.bend). 180 hold
 for every agreement, every figure or every date. 93 are single cases: each figure of the
 rules' tables written out (the 5th percentiles, the credit limits, the interest rates, the
 multipliers and Table 11), facts of the calendar, the payment worked on small numbers, the
@@ -267,7 +313,7 @@ The general ones, in plain words:
   redress is the least of H, cap 1, cap 2 and, where the payments made are given, cap 3: it
   is no more than any of them and is one of them. So it is never more than C.
 - H is half of C and D together, half a penny rounding up. Cap 1 is 90% of C, half a penny
-  rounding up. D and cap 2 are each the term times the monthly shortfall, with interest on
+  rounding up. On the formula's payments run to term, D and cap 2 are each the term times the monthly shortfall, with interest on
   each month's shortfall from its payment date. D's shortfall is the payment at the APR less
   the payment at the market adjusted rate; cap 2's is the payment at the APR less the
   payment at the 5th percentile. Cap 3 is the payments made less the credit, never below
@@ -290,10 +336,40 @@ The general ones, in plain words:
   and a whole year is 366 days in a leap year and 365 otherwise. That the walk through the
   calendar counts every span this way is tested, not proved (below).
 
+### Payment schedules and early settlement
+
+These hold for any list of payments.
+
+- **D and cap 2** are the differences and their interest added up exactly, nothing rounded
+  away on the way, then rounded half up once and never below nothing. The order of the
+  payments makes no difference. Paying more, or less being due at the lower rate, never
+  lowers them, and where the lower rate changes no payment they are nothing.
+- With no schedule and no settlement, the answer worked line by line is the whole of the
+  formula's answer. Lines that carry the formula's payments give the formula's D and cap 2.
+- A schedule never changes the scheme, whether the agreement is a scheme case, the findings,
+  the remedy or C. Where there is no hybrid figure without a schedule, a schedule changes
+  nothing in the answer.
+- The option used is the one reading 1 describes, option 1 also needing the sum paid to
+  settle. Each payment gives the line the readings say, and under option 1 no market adjusted
+  payment is more than the payment made. A part settlement is a line of its own, and putting
+  it among the instalments loses no payment and counts none twice.
+- **A reworked instalment**, with a balloon or fees held, is the exact figure rounded once.
+  With no balloon or fees it is the formula's own instalment at that rate.
+- **A settlement figure** is regulation 4(1)'s sum rounded half up once, given the monthly
+  rate and the part-month factors. Repaying more never leaves more owed. A full settlement
+  takes in the instalments due by that day and none due later, each side at its own rate,
+  and is the last line.
+- The rows of the working add up to D and to cap 2. Under option 1 with no total given, cap 3
+  counts the payments made, the sums paid to settle and, for an agreement still running and
+  unless `running_total` says otherwise, the instalments to come. A total given is used as it
+  is, and with neither there is no cap 3. The limit the working names is a figure the redress
+  equals.
+
 ### The switches, on the whole answer
 
 Each of these compares the whole answer for the same agreement under two readings that
-differ in one switch alone.
+differ in one switch alone, with no payment schedule or settlement. What holds with one is
+said [above](#the-hearing-and-what-each-switch-does).
 
 - `scheme_1` quashed: no figure for any CONRED 6 agreement, and the same answer as before
   for every other agreement.
@@ -337,9 +413,18 @@ them written out.
 - The two divisors above, and that the runner's highest rate, an APR of 100% over 12, is
   within the rate divisor; the claim that the payment never reaches its 34-bit limit holds
   for any rate up to the divisor, and that comparison is too large for the checker.
+- The monthly rate equivalent to an APR, and the factor for part of a month. Each is found
+  by a search in whole numbers; the claim about a settlement figure takes them as given, and
+  the factors as more than nothing.
+- That the instalments and days around a date are counted right, and that a settlement
+  figure is no more than the instalments left to pay.
+- Over a schedule, that `55_and_26`, `by_year` or `eight_percent` moves the redress only the
+  way the table says. Where some differences are below nothing and netted off, 8% can lower
+  D or cap 2.
 - That the runner turns the facts into the model's terms and the answer back into JSON as
-  it should. The tests run every worked example, 2,000 made-up agreements and the largest
-  figures the runner takes through it, against a second working in Python.
+  it should, and refuses what it should. The tests run every worked example, 2,000 made-up
+  agreements, 2,100 more with schedules, settlements or the working asked for, and the
+  largest figures the runner takes through it, against a second working in Python.
 
 ## What writing it down brought out
 
@@ -371,26 +456,59 @@ them written out.
   £1.20 over 120 months (reading 2). Counting the first day or the last can move a day of
   interest into the next year's rate, a few pence on a typical agreement (reading 3). Two
   lenders following the same rules can differ by these amounts and both be right.
+- **How a lump sum is recorded changes the figure a long way.** On £15,000
+  at 9.9%, £1,000 paid early in month 6 and the rest settled in month 12 gives a total APR
+  adjustment of £278.09 if it is a part settlement paid at both rates, and £1,537.12 if the
+  lower side holds only its instalment, or if the £1,000 is entered as an overpaid
+  instalment: before interest, £205.78 against £1,132.48. The redress is £962.59 or
+  £1,163.63, where cap 2 stops it (readings 18 and 19).
+- **Paying late can raise the redress.** A £251.12 payment made a month late, with the same
+  money paid in all, raises the redress on a settled agreement from £717.78 to £832.47,
+  counted in the month it was paid. Six
+  months' arrears cleared at once on a 3.9% agreement give a total APR adjustment of
+  £1,888.35, against a total charge for credit of £801.92; cap 2 then brings the redress to
+  £207.13 (reading 19).
+- **The formula can give more than the contract, or less.** £10,000 over 48 months at 9.9%
+  gets £800.79 by the formula and £780.34 from its contract's payments. A £20,000 PCP with an
+  £8,000 final payment gets £1,601.26 by the formula and £1,706.68 from its contract. Part of
+  the gap is the monthly rate: the formula divides the APR by 12, which is more than the rate
+  the APR stands for, so its payments are larger (£253.15 against £251.12).
+- **Settling very early leaves little to pay.** Settled 18 days after it was made, the
+  agreement above gets £43.67, though half of C and D is £554.17: cap 2 is the cost over the
+  5th percentile payments, and there was hardly any cost.
+- **The Regulations' printed balances need their rounded monthly rate, and one line of them
+  is wrong.** With the rate to six decimal places, £3,984.00, £3,893.17 and £8,225.12 come
+  out to the penny. Unrounded, they are 1p, 1p and 15p out; with the APR divided by 12, £40
+  to £1,020 out. In the second example one working line prints £24,363.72 where the sum is
+  £24,666.93, which the next line uses.
 
 ## Readings taken, and the other readings
 
-1. **The payment schedule is worked out with the formula (option 3) only.** The rules give
-   three ways to build the schedule:
-   - option 1 uses the actual payments, where all are known and there was early settlement;
-   - option 2 uses the contractual schedule, where that is possible;
-   - option 3 uses the amortisation formula, assuming the agreement "ran for the agreed term".
+1. **The payments are built the first way the facts allow** (CONRED 5.4.10R(2) to (4)). The
+   FCA says firms "are required to apply Options 1, 2 and 3 in order".
+   - Option 1, the actual payments: every date and amount is given up to the settlement, or
+     the redress date, and there was a full or part early settlement. Late or missed payments
+     alone do not set it off. PS26/3: "firms must only use the actual payment schedule in
+     circumstances where the consumer settles, or partially settles, early".
+   - Option 2, the contract's payments: the schedule is given. The further information says
+     "Contractual payment schedule data should only be used where the contractual schedule is
+     available in full".
+   - Option 3, the amortisation formula, otherwise, assuming the agreement "ran for the agreed
+     term". It works the monthly rate out as the APR divided by 12, ignores fees and deposits,
+     and assumes equal monthly payments made in full. So a balloon payment, as under personal
+     contract purchase, is not in it. An early settlement can be: regulation 4's figure takes
+     the place of the formula's later payments (5.4.10R(6)).
 
-   This rule uses option 3 for every agreement. For an agreement where option 1 or 2 applies,
-   its figures are not the scheme's. The schedule a lender holds would give other figures,
-   because option 3 works the monthly rate out as the APR divided by 12, ignores fees
-   and deposits, and assumes equal monthly payments made in full. So a final balloon
-   payment, as under personal contract purchase, missed payments and early settlement are
-   not in it.
+   Where the lender holds the payments and they are not given, the figure is not the scheme's.
+   *For a specialist: no. When an overpayment counts as a part settlement is in reading 18.*
 2. **Rounding.** The rules give no rounding, so this rule takes these choices:
    - each monthly payment is rounded to the nearest penny, half a penny up;
    - each interest sum is kept exact and rounded once, to the nearest penny, half up;
    - the hybrid figure, half of C and D together, rounds half a penny up;
-   - 90% of C rounds to the nearest penny, half up.
+   - 90% of C rounds to the nearest penny, half up;
+   - under options 1 and 2 the instalment worked again is rounded to the penny, each
+     settlement figure is rounded to the penny once (reading 17), and the differences of each
+     kind, below nothing and above, are netted before their interest is rounded.
 
    Another reading keeps the payments exact and rounds only the final figure. Rounding
    moves each payment by at most half a penny, so each month's difference by less than a
@@ -407,11 +525,13 @@ them written out.
    this rule works it out to the redress date given.
 4. **Payment days.** Each payment falls on the same day of the month as the first, or on the
    last day of a month that has no such day. The rules do not say; option 3 needs a day for
-   each payment so that interest can run from it.
+   each payment so that interest can run from it. Options 1 and 2 take the dates given.
 5. **Payments after the redress date.** Option 3 takes the agreement to have "ran for the
    agreed term". So every payment of the term is counted, even one due after the redress
    date, which earns no interest. Another reading counts only payments due by the redress
-   date, and gives less for an agreement still running.
+   date, and gives less for an agreement still running. Option 2 does the same with the
+   contract's payments: for agreements still running, PS26/3 says to "assume they run to term
+   for the purposes of the APR adjustment".
 6. **The redress date.** It is the day the redress communication is sent, as CONRED 5.4.4R(2)
    and 5.4.13R(3) say for the provisional decision and the determination. The 8% interest
    due if payment is late (CONRED 5.4.39R) is left out.
@@ -467,11 +587,95 @@ them written out.
     examples, an agreement of 15 January 2024 for 60 months gets £1,092.01 with the whole
     term's payments and £0 with the 40 made by the redress date. Another reading counts only
     the payments made so far; a third leaves cap 3 out until the agreement ends.
+16. **A contract worked at the lower rate keeps its dates, its balloon and its fixed fees**
+    (`rework`, `contract_rate`). CONRED 5.4.11R(2) says to put the lower APR in place of the
+    APR and does not say what stays. Here the dates and the amounts in `fixed_pence` stay,
+    and the instalment changes so that the payments are worth the credit at the lower rate.
+    The balloon is a figure about the car, not the rate: Technical Annex 1's glossary calls it
+    "The balloon payment amount or the guaranteed minimum future value, set at the start of
+    the agreement". The monthly rate is the one equivalent to the APR, to six decimal places,
+    because an APR is a compound yearly rate. Under option 1 it is still the contract that is
+    worked again, never the actual payments, as in PS26/3's example. Other readings:
+    - change every payment, balloon included, by one factor (enter the figures with `rework`
+      `given`: the worked PCP then gets £1,727.87 in place of £1,706.68);
+    - divide the APR by 12, as for option 3 (`contract_rate` `twelfth`: £736.91 in place of
+      £780.34 on the worked 48-month agreement, and £1,591.82 on the PCP).
+
+    A rounded APR does not repay a contract's own payments exactly, so a few pence a month of
+    that difference falls into D. The rule works out level instalments only; for stepped or
+    uneven ones, give the lender's figures. *For a specialist: yes.*
+17. **A settlement figure is regulation 4(1)'s balance** (`part_period`): the credit grown to
+    the settlement date, less each earlier payment grown from its own date, at "the periodic
+    rate equivalent of the APR/100". That rate is used even for option 3, whose instalments
+    divide the APR by 12. It is rounded to six decimal places, as the Regulations' examples
+    write it. A payment due on or before the settlement date counts as made before it. A part
+    of a month is its days over the days from one payment date to the next (at the start, from
+    the agreement to the first payment), compounded, as the first example takes 28 of 30.
+    The factors for a part of a month, the one that carries the balance on to the settlement
+    date and the one that carries a part settlement back to the start of its month, are held
+    to nine decimal places: cut down, not rounded to the nearest. Where the loan, and what is
+    owed on it, are no more than £100,000, that can move a settlement figure by 1p at most,
+    always down, and only where the exact sum lies less than 0.011p above half way between two
+    pence. One worked example is such a case: £4,364.66, where the exact sum would give
+    £4,364.67. The other reading holds the factors to more places, or rounds them to the
+    nearest. The version of the Regulations turns on when the agreement was made (SI
+    2010/1010, regulations 100 and 101), but a full settlement is worked the same way under
+    each, so the rule does not ask. *For a specialist: no, unless a lender's own system
+    divides the APR by 12 for settlements.*
+18. **A part settlement is paid at both rates** (`part_settlement`, `settlement_history`). The
+    lower-rate side pays the same sum on the same day, and what is left to settle is worked
+    from the lower-rate payments as adopted. The consumer chose the sum and would have paid it
+    at either rate, and 5.1.1R(8) counts "any payment to fully or partially discharge the
+    consumer’s indebtedness" early as an early settlement payment. Against this, the further
+    information says of an overpayment under option 1 that "the full amount will be considered
+    as actual payment for that instalment". Read that way for a lump sum, the lower side holds
+    only its instalment (`instalment_only`) and the whole sum is a difference. This rule
+    keeps that for an ordinary overpaid instalment: a sum counts as a part settlement only
+    where the lender records and applies it as one. A part settlement is answered under
+    option 1 only. *For a specialist: yes. It is the largest choice here.*
+19. **Under option 1 the floor is applied payment by payment.** Where what was paid is less
+    than the lower-rate payment, the lender is to "adopt the actual payment made under the
+    motor finance agreement as the market adjusted payment" (5.4.12R(2)), so that month's
+    difference is nothing. A payment made later to clear arrears then counts against that
+    later month alone. The further information says so: "For later periods, redress arises
+    only when the actual payments (including an added payment to clear previous arrears or
+    missed payments) exceed market-adjusted payments." A lender that enters a late payment
+    against the month it was owed for gets less. The lender says which instalment each
+    payment answers. The settlement actually paid is compared with the lower-rate settlement
+    figure the same way. *For a specialist: no, though it can pay more than the loss.*
+20. **In cap 2 a difference below nothing stays** (`negative_differential`). 5.4.12R(2) writes
+    its floor for the APR adjustment under option 1, and 5.4.20R says nothing, so here a
+    payment below the 5th percentile payment takes its shortfall, and the interest on it, from
+    the rest. The cap as a whole is never below nothing. The same setting covers options 2 and
+    3, where a difference falls below nothing only if the contract asks less than the payment
+    worked at the lower rate. The other
+    reading counts each such difference as nothing (`nil`), which gives a higher cap and so
+    the same redress or more. *For a specialist: yes.*
+21. **Cap 3 for option 1 is what was actually paid, with what is still due.** A total of
+    payments given is used as it is (reading 15). Under option 1 with none given, the rule
+    adds up the actual payments, the settlement included, and, for an agreement still running
+    on the redress date, those still due after it, following paragraph 7.12
+    (`running_total` `to_term`; `paid_so_far` leaves them out). Under options 2 and 3 with no
+    total there is no cap 3. Money from selling the car after the agreement ended "may still
+    count" (paragraph 7.15): put it in the total. The rules do not say whether a car handed
+    back has a value to count. *For a specialist: yes, on cars handed back.*
+22. **Some endings are not worked.** Voluntary termination is outside the Early Settlement
+    Regulations (regulation 2(3)), so there is no figure to put in place of the later
+    payments; after a repossession or a lender's termination the balance may never be paid.
+    The rule refuses all three and does not guess. Where something suggests an early
+    settlement but the date is not known, leave it out and the agreement runs to term
+    (5.4.33R(8)). *For a specialist: yes.*
 
 ## What is left out
 
-- Options 1 and 2 for the payment schedule, and early settlement (CONRED 5.4.10R(2), (3)
-  and (6)). So balloon payments, missed payments and fees are not modelled (reading 1).
+- Voluntary termination, repossession and termination by the lender, which the rule refuses
+  (reading 22).
+- A part early settlement under option 2 or 3, which the rule refuses (reading 18).
+- Working a contract's payments again after a part settlement has changed them, and stepped
+  or uneven instalments: give the lender's own figures with `rework` `given`.
+- Which actual payment answers which instalment, what counts as a part settlement, whether
+  the records are complete, and the settlement date under regulations 5 and 6 of the Early
+  Settlement Regulations: the lender decides these.
 - Working the interest out again to the day the redress is paid (CONRED 5.4.38R(1)).
 - More than one agreement for one vehicle (5.4.23R).
 - Set-off against arrears (5.4.24R to 5.4.26R).
@@ -543,9 +747,28 @@ month, so D is £384. Half of £800 and £384 together is £592. That is below t
   the others up to 68,719,476,735);
 - an APR above 100%;
 - a lowest rate above the rate charged or the APR;
-- a reading not in the list.
+- a reading or a schedule setting not in the list;
+- schedule rows out of date order, a first row that is not on `first_payment_date`, or a
+  number of rows that does not fit the term;
+- instalments that are not level, without `rework` `given`;
+- the lender's own figures without `rework` `given`, or `rework` `given` without them;
+- `fixed_pence` above its row's payment, or worth more than the credit in all;
+- a `paid_pence` above 0 without its `paid_date`, or a `paid_date` without `paid_pence`, or
+  dated before the agreement or after the redress date;
+- a settlement before the agreement, after the redress date or not before the last payment
+  falls due, and a payment after a full settlement;
+- settlements out of date order, a full one that is not the last, or a part settlement
+  without `paid_pence`;
+- instalment dates either side of a settlement more than 92 days apart, and a settlement
+  figure too large to work out to the penny;
+- a part settlement under option 2 or 3, voluntary termination, repossession and termination
+  by the lender;
+- a total of payments less than the actual payments given.
 
 These refusals are the runner's own checks, not proved claims.
+
+With `payment_schedule` or `early_settlement` the answer also says which option it used
+(`payment_option`) and echoes the settings; with `show_working: true` it adds `working`.
 
 ```bash
 bend PROOF.bend
@@ -569,15 +792,19 @@ for a ten-year term, so the rule is slower than the others: about 1 ms an agreem
 one-year term, 3 ms for four or five years and 12 ms for ten, on one core of an M2 Mac
 mini. [`benchmark.mjs`](../../benchmark.mjs) at the top of the library works out 20,000 made-up
 agreements, with terms of one to five years, at about 600 a second. At that rate a book
-of 300,000 agreements takes about 8 minutes on one core.
+of 300,000 agreements takes about 8 minutes on one core. A payment schedule adds work:
+about 400 agreements a second with the contract's payments, 90 with a full settlement as
+well, and 110 with the actual payments and the sum paid to settle, so 300,000 take about 12,
+54 and 44 minutes.
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 77 cases. The sources give no worked figure of
-redress: the instruments set out the method, and PS26/3's one numbered example is a payment
-differential under the actual payments option, which this rule leaves out. So every
-figure in the cases was worked out by a second program, written in Python from the rule
-text and the contract rather than from the model. That program is in
+[`examples.json`](examples.json) has 114 cases. The sources give no worked figure of
+redress: the instruments set out the method. PS26/3's one numbered example is a payment
+differential under option 1, and the Schedule to the Early Settlement Regulations works
+settlement figures; both are here. So every figure of redress in the cases was worked out by
+a second program, written in Python from the rule text and the contract rather than from the
+model. That program is in
 [`test_model.py`](test_model.py). It is checked against the textbook amortisation
 formula in exact fractions and against interest summed day by day. Each case's working
 names the rules it applies.
@@ -603,6 +830,14 @@ where a rebuttal must apply to each. Two show one arrangement disclosed and anot
 the credit (reading 11). Two show an agreement still running on the redress date: with the
 payments to the end of the term, and with only those made so far (reading 15).
 
+Thirty-six cases work the payment schedules and early settlement: PS26/3's £100, £80 and £50;
+the Regulations' first example; one agreement by the formula, from its contract and from its
+actual payments, with and without settlement; a PCP with a balloon; late and caught-up
+payments; a part settlement recorded three ways; cap 2 read both ways; agreements still
+running or settled early; settlement before the first payment and across 29 February; a
+settlement figure all but half way between two pence; and the other remedies and switches on a
+schedule. One more shows the working in full.
+
 A few of the cases:
 
 | Case | Remedy | Redress |
@@ -620,6 +855,12 @@ A few of the cases:
 | The first case with the APR adjustment for 2018 by year | Hybrid | £834.46 |
 | The first case with interest at 8% | Hybrid | £989.18 |
 | The first case with the redress rules quashed | None | No figure |
+| A tie, £10,000 over 48 months, by the formula | Hybrid | £800.79 |
+| The same from its contract's payments | Hybrid | £780.34 |
+| The same settled after 24 months | Hybrid | £717.78 |
+| A £20,000 PCP with an £8,000 balloon, from its contract | Hybrid | £1,706.68 |
+| A £1,000 part settlement paid at both rates | Hybrid | £962.59 |
+| The same entered as an overpaid instalment | Hybrid | £1,163.63 |
 
 The *Johnson* cases use the judgment's figures for the credit, the charge for credit and
 the commission (paragraphs 292 and 323). The judgment gives no term or APR: 60 months and
@@ -634,7 +875,7 @@ python3 mutation_check.py rules/motor_finance_redress
 
 Run from the top of the library. The mistakes are listed in [`mistakes.py`](mistakes.py).
 
-Puts 77 deliberate mistakes into copies of the model. They include some that are easy to
+Puts 118 deliberate mistakes into copies of the model. They include some that are easy to
 make in building a calculator for the scheme:
 - the 90% cap applied to a commission repayment case;
 - a leap year counted as 365 days;
@@ -645,20 +886,27 @@ make in building a calculator for the scheme:
 - D or cap 2 worked out from the wrong pair of payments, and cap 3 without the credit taken
   off;
 - interest counted on the last day of a span instead of the first;
-- the interest, or the monthly payment, rounded down in place of half up.
+- the interest, or the monthly payment, rounded down in place of half up;
+- on a schedule, each payment's interest rounded on its own, a balloon worked again as if it
+  were an instalment, a late payment carrying interest from the day it fell due,
+  instalments due after a settlement left in, or instalments still to come added to cap 3
+  after a full settlement.
 
 The others move each date of the schemes by a day, each threshold by a little, each figure
 of the tables by one step, and the rounding of each figure the wrong way. They also break
 the interest, the payment and the remedy in the ways a hand-written calculator might.
 
-All 77 are refused by the proofs **and** change at least one worked example.
+All 118 are refused by the proofs **and** change at least one worked example.
 Refused means a proof as written no longer checks against the changed model, at a place
 the checker names. Each mistake also names the claim it is said to make false, and the
 check shows that this claim's proof, checked on its own with only the proofs it rests on,
 is refused. That shows the proof written for the claim no longer checks. That the claim is
 false, and not only that its proof stopped fitting, is still a person's reading: each
 mistake was read against its claim with a case in mind where the claim fails. The outside
-review found two whose claim stayed true; they now name a claim they make false. This
+review, made before the schedule work, found two whose claim stayed true; they now name a
+claim they make false. The 41 mistakes added for schedules and settlements were each also run
+on a case where the claim holds of the model and fails of the mistaken one; they have had no
+outside review. This
 tests the claims and examples against the model, not the reading of the rules.
 
 Some proved settings have no planted mistake: 34 bits, 48 steps and the digit base. Within
@@ -673,6 +921,9 @@ Counting every fourth year as a leap year is not among them. The rule counts day
 rules rather than from the model, and compares the two:
 - on the worked examples;
 - on 2,000 made-up agreements, each under a random choice of switches;
+- on 1,500 made-up agreements with schedules and settlements;
+- with the working asked for, the whole of it, on 400 more of those and 200 by the formula;
+- on the balances the Early Settlement Regulations print;
 - on the largest figures the runner takes;
 - at the credit limit and the 5th percentile of every year of both schemes, and a penny
   or one hundredth of a percent either side.
@@ -703,5 +954,6 @@ refuses what it should.
 [`challenges.json`](challenges.json) records every attempt to find fault with the rule and
 what came of it. Two are open: errors the FCA has found in the data behind its tables, and
 the actual payments option. The outside
-reviews are in [`reviews/`](reviews/). To make a challenge, see
+reviews, made before the payment schedules were added, are in [`reviews/`](reviews/). To make
+a challenge, see
 [`CHALLENGE_PROMPT.md`](../../CHALLENGE_PROMPT.md).
