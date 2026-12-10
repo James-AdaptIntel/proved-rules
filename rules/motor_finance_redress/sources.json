@@ -120,6 +120,34 @@
       "read_on": "2026-12-09",
       "hash_of": "file",
       "sha256": "43794b4b8af2a78eb0a8b907871c3cc33c2d5f806c07f21f0a2bf4972a4d3ab5"
+    },
+    {
+      "file": "uksi-2004-1483-made.xml",
+      "url": "https://www.legislation.gov.uk/uksi/2004/1483/made/data.xml",
+      "hash_of": "text",
+      "read_on": "2026-12-09",
+      "sha256": "2262b32b58b3d2e80ff394929801769a6bc044b772ba19f123fe7de72aa56823"
+    },
+    {
+      "file": "uksi-2004-1483.xml",
+      "url": "https://www.legislation.gov.uk/uksi/2004/1483/data.xml",
+      "hash_of": "text",
+      "read_on": "2026-12-09",
+      "sha256": "7c7ac90820af92c3fd9c8baea37a98cb5e18052bb2c46980fb070cdea8a22a68"
+    },
+    {
+      "file": "uksi-2010-1010-regulation-100.xml",
+      "url": "https://www.legislation.gov.uk/uksi/2010/1010/regulation/100/made/data.xml",
+      "hash_of": "text",
+      "read_on": "2026-12-09",
+      "sha256": "e64a76616da255bd6ef6608ff8122eb03fef1ca8795a3bdd90b5aba2ae7bceb2"
+    },
+    {
+      "file": "uksi-2010-1010-regulation-101.xml",
+      "url": "https://www.legislation.gov.uk/uksi/2010/1010/regulation/101/made/data.xml",
+      "hash_of": "text",
+      "read_on": "2026-12-09",
+      "sha256": "ede241784b069c16ac0bc0ce95892a349e52c0ec3fd95042ab2911b5a9e13e5d"
     }
   ]
 }

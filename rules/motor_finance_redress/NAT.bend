@@ -1469,3 +1469,114 @@ def Nat.rest_after_half(a, c, h):
         Equal.trans(Bool, Nat.is_le(1n+Nat.div(a, 2n), c), Nat.is_lt(Nat.div(a, 2n), c), True{},
           Nat.lt_is_succ_le(Nat.div(a, 2n), c),
           h))))
+
+# Two sums of the same terms are the same, however they are bracketed and ordered
+# -------------------------------------------------------------------------------
+# `Ac.same(terms, a, b, {==})`: a and b name the terms by their place in the list; the
+# checker sorts the places and compares them.
+
+type Sum is Data:
+  At{i: Nat}
+  Plus{a: Sum, b: Sum}
+
+def Ac.at(env: +List<Nat>, i: Nat) -> Nat:
+  match env:
+    case Nil{}:
+      0n
+    case x <> rest:
+      match i:
+        case 0n:
+          x
+        case 1n+p:
+          Ac.at(rest, p)
+
+def Ac.eval(+env: +List<Nat>, e: Sum) -> Nat:
+  match e:
+    case At{i}:
+      Ac.at(env, i)
+    case Plus{a, b}:
+      Nat.add(Ac.eval(env, a), Ac.eval(env, b))
+
+def Ac.flat(e: Sum, tail: +List<Nat>) -> +List<Nat>:
+  match e:
+    case At{i}:
+      i <> tail
+    case Plus{a, b}:
+      Ac.flat(a, Ac.flat(b, tail))
+
+def Ac.total(+env: +List<Nat>, l: +List<Nat>) -> Nat:
+  match l:
+    case Nil{}:
+      0n
+    case i <> rest:
+      Nat.add(Ac.at(env, i), Ac.total(env, rest))
+
+def Ac.pick(b: Bool, x: +List<Nat>, y: +List<Nat>) -> +List<Nat>:
+  match b:
+    case True{}:
+      x
+    case False{}:
+      y
+
+def Ac.insert(+i: Nat, l: +List<Nat>) -> +List<Nat>:
+  match l:
+    case Nil{}:
+      i <> Nil{}
+    case +j <> +rest:
+      Ac.pick(Nat.is_le(i, j), i <> j <> rest, j <> Ac.insert(i, rest))
+
+def Ac.sort(l: +List<Nat>) -> +List<Nat>:
+  match l:
+    case Nil{}:
+      Nil{}
+    case i <> rest:
+      Ac.insert(i, Ac.sort(rest))
+
+def Ac.pick_total(+env: +List<Nat>, b: Bool, +i: Nat, +j: Nat, +rest: +List<Nat>, +h: {Ac.total(env, Ac.insert(i, rest)) == Nat.add(Ac.at(env, i), Ac.total(env, rest)) : Nat}) -> {Ac.total(env, Ac.pick(b, i <> j <> rest, j <> Ac.insert(i, rest))) == Nat.add(Ac.at(env, i), Nat.add(Ac.at(env, j), Ac.total(env, rest))) : Nat}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      %Equal.sym(Nat, Ac.total(env, Ac.insert(i, rest)), Nat.add(Ac.at(env, i), Ac.total(env, rest)), h) : {Nat.add(Ac.at(env, j), _) == Nat.add(Ac.at(env, i), Nat.add(Ac.at(env, j), Ac.total(env, rest))) : Nat}
+      Nat.add_swap(Ac.at(env, j), Ac.at(env, i), Ac.total(env, rest))
+
+def Ac.insert_total(+env: +List<Nat>, +i: Nat, +l: +List<Nat>) -> {Ac.total(env, Ac.insert(i, l)) == Nat.add(Ac.at(env, i), Ac.total(env, l)) : Nat}:
+  match l:
+    case Nil{}:
+      {==}
+    case +j <> +rest:
+      Ac.pick_total(env, Nat.is_le(i, j), i, j, rest, Ac.insert_total(env, i, rest))
+
+def Ac.sort_total(+env: +List<Nat>, +l: +List<Nat>) -> {Ac.total(env, Ac.sort(l)) == Ac.total(env, l) : Nat}:
+  match l:
+    case Nil{}:
+      {==}
+    case +i <> +rest:
+      Equal.trans(Nat, Ac.total(env, Ac.insert(i, Ac.sort(rest))), Nat.add(Ac.at(env, i), Ac.total(env, Ac.sort(rest))), Nat.add(Ac.at(env, i), Ac.total(env, rest)),
+        Ac.insert_total(env, i, Ac.sort(rest)),
+        Equal.cong(Nat, Nat, z => Nat.add(Ac.at(env, i), z), Ac.total(env, Ac.sort(rest)), Ac.total(env, rest), Ac.sort_total(env, rest)))
+
+def Ac.flat_total(+env: +List<Nat>, +e: Sum, +tail: +List<Nat>) -> {Nat.add(Ac.eval(env, e), Ac.total(env, tail)) == Ac.total(env, Ac.flat(e, tail)) : Nat}:
+  match e:
+    case At{i}:
+      {==}
+    case Plus{+a, +b}:
+      Equal.trans(Nat, Nat.add(Nat.add(Ac.eval(env, a), Ac.eval(env, b)), Ac.total(env, tail)), Nat.add(Ac.eval(env, a), Nat.add(Ac.eval(env, b), Ac.total(env, tail))), Ac.total(env, Ac.flat(a, Ac.flat(b, tail))),
+        Nat.add_assoc(Ac.eval(env, a), Ac.eval(env, b), Ac.total(env, tail)),
+        Equal.trans(Nat, Nat.add(Ac.eval(env, a), Nat.add(Ac.eval(env, b), Ac.total(env, tail))), Nat.add(Ac.eval(env, a), Ac.total(env, Ac.flat(b, tail))), Ac.total(env, Ac.flat(a, Ac.flat(b, tail))),
+          Equal.cong(Nat, Nat, z => Nat.add(Ac.eval(env, a), z), Nat.add(Ac.eval(env, b), Ac.total(env, tail)), Ac.total(env, Ac.flat(b, tail)), Ac.flat_total(env, b, tail)),
+          Ac.flat_total(env, a, Ac.flat(b, tail))))
+
+def Ac.sorted(+env: +List<Nat>, +e: Sum) -> {Ac.eval(env, e) == Ac.total(env, Ac.sort(Ac.flat(e, Nil{}))) : Nat}:
+  Equal.trans(Nat, Ac.eval(env, e), Ac.total(env, Ac.flat(e, Nil{})), Ac.total(env, Ac.sort(Ac.flat(e, Nil{}))),
+    Equal.trans(Nat, Ac.eval(env, e), Nat.add(Ac.eval(env, e), 0n), Ac.total(env, Ac.flat(e, Nil{})),
+      Equal.sym(Nat, Nat.add(Ac.eval(env, e), 0n), Ac.eval(env, e), Nat.add_zero_r(Ac.eval(env, e))),
+      Ac.flat_total(env, e, Nil{})),
+    Equal.sym(Nat, Ac.total(env, Ac.sort(Ac.flat(e, Nil{}))), Ac.total(env, Ac.flat(e, Nil{})), Ac.sort_total(env, Ac.flat(e, Nil{}))))
+
+def Ac.same(+env: +List<Nat>, +a: Sum, +b: Sum, h: {Ac.sort(Ac.flat(a, Nil{})) == Ac.sort(Ac.flat(b, Nil{})) : +List<Nat>}) -> {Ac.eval(env, a) == Ac.eval(env, b) : Nat}:
+  Equal.trans(Nat, Ac.eval(env, a), Ac.total(env, Ac.sort(Ac.flat(a, Nil{}))), Ac.eval(env, b),
+    Ac.sorted(env, a),
+    Equal.trans(Nat, Ac.total(env, Ac.sort(Ac.flat(a, Nil{}))), Ac.total(env, Ac.sort(Ac.flat(b, Nil{}))), Ac.eval(env, b),
+      Equal.cong(+List<Nat>, Nat, z => Ac.total(env, z), Ac.sort(Ac.flat(a, Nil{})), Ac.sort(Ac.flat(b, Nil{})), h),
+      Equal.sym(Nat, Ac.eval(env, b), Ac.total(env, Ac.sort(Ac.flat(b, Nil{}))), Ac.sorted(env, b))))
