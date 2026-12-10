@@ -18,7 +18,7 @@ Under the rules as made, the total redress is **£9,566,422.97**, owed on 4,857 
 | Commission repayment in every case with an unfair relationship causing loss | £14,940,130.62 | +£5,373,707.65 | +56.17% | 4,902 |
 | The APR adjustment by year from the FCA's Table 11 (2017 to 2020 only), not a flat 17% or 21% | £3,048,986.37 | -£6,517,436.60 | -68.13% | 4,244 |
 | Compensatory interest at 8% a year, not the scheme's table | £12,641,035.04 | +£3,074,612.07 | +32.14% | 4,857 |
-| A contract worked again at the APR divided by 12, not the monthly rate equivalent to it (reading 16) | £25,010.94 | not compared: 8,100 agreements refused (see Coverage) | | |
+| A contract worked again at the APR divided by 12, not the monthly rate equivalent to it (reading 16) | £9,187,512.94 | -£378,910.03 | -3.96% | 4,428 |
 | In cap 2, a payment difference below nothing counts as nothing, not netted (reading 20) | £9,571,192.15 | +£4,769.18 | +0.05% | 13 |
 | A part settlement not paid at the lower rate, so the whole sum is a difference (reading 18) | £9,573,934.99 | +£7,512.02 | +0.08% | 26 |
 | Cap 3 under option 1 counts only what has been paid, not the payments still to come (reading 21). It reaches only an option 1 agreement still running on the redress date | £9,566,422.97 | £0.00 | 0.00% | 0 |
@@ -37,7 +37,7 @@ The same, by scheme and by product: the total, and in brackets the change from t
 | Commission repayment in every case | £8,072,608.51 (+£2,829,295.14) | £6,867,522.11 (+£2,544,412.51) | £9,573,726.52 (+£3,445,862.98) | £5,366,404.10 (+£1,927,844.67) |
 | The APR adjustment by year | £2,604,785.83 (-£2,638,527.54) | £444,200.54 (-£3,878,909.06) | £1,998,746.45 (-£4,129,117.09) | £1,050,239.92 (-£2,388,319.51) |
 | Interest at 8% | £6,415,973.89 (+£1,172,660.52) | £6,225,061.15 (+£1,901,951.55) | £8,088,644.51 (+£1,960,780.97) | £4,552,390.53 (+£1,113,831.10) |
-| The APR divided by 12 for a contract (contract_rate twelfth) | not compared |  |  |  |
+| The APR divided by 12 for a contract (contract_rate twelfth) | £5,032,673.68 (-£210,639.69) | £4,154,839.26 (-£168,270.34) | £5,888,246.88 (-£239,616.66) | £3,299,266.06 (-£139,293.37) |
 | A difference below nothing counted as nothing in cap 2 (negative_differential nil) | £5,244,598.33 (+£1,284.96) | £4,326,593.82 (+£3,484.22) | £6,130,450.79 (+£2,587.25) | £3,440,741.36 (+£2,181.93) |
 | A part settlement not paid at the lower rate (part_settlement instalment_only) | £5,249,111.56 (+£5,798.19) | £4,324,823.43 (+£1,713.83) | £6,132,814.95 (+£4,951.41) | £3,441,120.04 (+£2,560.61) |
 | Cap 3 from the payments made so far (running_total paid_so_far) | £5,243,313.37 (£0.00) | £4,323,109.60 (£0.00) | £6,127,863.54 (£0.00) | £3,438,559.43 (£0.00) |
@@ -48,13 +48,13 @@ Agreements answered with no figure, counted above as £0: CONRED 6 quashed, 3,80
 
 ## What the open choices do
 
-Of the schedule settings that could be run, a part settlement not paid at the lower rate (part_settlement instalment_only) raises the total by £7,512.02 (0.08%), over 26 agreements; a difference below nothing counted as nothing in cap 2 (negative_differential nil) raises the total by £4,769.18 (0.05%), over 13 agreements; and cap 3 from the payments made so far (running_total paid_so_far) moves no agreement in this book. Taking payment data away, the formula in place of the schedule (option 3) lowers the total by £151,475.07 (1.58%), over 4,361 agreements; and the contract in place of the payments actually made (option 2 for option 1) lowers the total by £4,051.56 (0.04%), over 68 agreements. The APR divided by 12 for a contract (contract_rate twelfth) cannot be compared: the rule refused 8,100 agreements under contract_rate_twelfth that it answers under the rules as made.
+Of the schedule settings that could be run, the APR divided by 12 for a contract (contract_rate twelfth) lowers the total by £378,910.03 (3.96%), over 4,428 agreements; a part settlement not paid at the lower rate (part_settlement instalment_only) raises the total by £7,512.02 (0.08%), over 26 agreements; a difference below nothing counted as nothing in cap 2 (negative_differential nil) raises the total by £4,769.18 (0.05%), over 13 agreements; and cap 3 from the payments made so far (running_total paid_so_far) moves no agreement in this book. Taking payment data away, the formula in place of the schedule (option 3) lowers the total by £151,475.07 (1.58%), over 4,361 agreements; and the contract in place of the payments actually made (option 2 for option 1) lowers the total by £4,051.56 (0.04%), over 68 agreements.
 
 ## Coverage
 
 Under the rules as made, 9,500 of the 10,000 agreements were answered and 500 refused: 422 voluntary terminations and 78 repossessions. Every refusal is a termination the book plants on purpose. The rule refuses a voluntary termination or a repossession because the Early Settlement Regulations give no settlement figure for it (reading 22). Errors: 0. Every other scenario refused the same agreements, except:
 
-- `contract_rate_twelfth` refused 8,100 more agreements: 8,100 refused with "payment_schedule does not fit total_amount_of_credit_pence and apr_basis_points". The rule tests a schedule against its APR at the monthly rate contract_rate names. The book's schedules are priced at the rate equivalent to the APR, as an APR is worked out, so under twelfth only those at a low APR fit.
+- none.
 
 These figures belong to this book. A real book can hold missing records, fees, other endings and other contracts that this one does not.
 
@@ -92,9 +92,10 @@ These open choices are not settings of the rule, so the book cannot measure them
 
 ## The rule version, and running it again
 
-- Rule: `motor_finance_redress`, at commit `06ac1f1bf43f8d7cbabdeb8549ba39c83012a66e`.
-- Module SHA-256: `8313a4a23a3845a16daf073d0bfc10a2505d38eb3f8fb20c3f462c81b5d7dfb5`.
+- Rule: `motor_finance_redress`, at commit `6948077e808d56b9024cc939e9ced55d4a6797f4`.
+- Module SHA-256: `70315cd3ebfd025abfde7ce74c6fc820abc431e0ef3ba90c2c7f43efb7e32d3e`.
 - Book: seed 2026, 10,000 agreements.
 - Generated 2026-12-10 with Node v26.15.0.
 - To run it again: `node studies/motor_finance_book/run.mjs --size 10000 --seed 2026`.
-- Time: 14 runs took 924.1 seconds in all, one after another on one core. The rules as made took 113.4 seconds, 88 agreements a second, so 300,000 agreements like these would take about 56.7 minutes on one core.
+- Time: 14 runs took 31.5 seconds in all, one after another, each split across 32 cores at once. The rules as made took 2.9 seconds, 3,480 agreements a second, so 300,000 agreements like these would take about 1.4 minutes on 32 cores.
+- Machine: AMD EPYC-Milan Processor, 32 cores (32 used), 123 GiB of memory, linux x64.
