@@ -9,9 +9,10 @@ They follow the Faster Payments rules almost word for word.
 
 This folder does not write the arithmetic out a second time. It uses the model of
 [`app_scam_reimbursement`](../app_scam_reimbursement/), the Faster Payments rule in this
-library, and adds the one place where the CHAPS wording gives a different answer. It then
-proves how the two rules stand beside each other: where they agree, where they part, and
-which way.
+library, and adds the one place where the CHAPS wording differs. The two answers also
+differ on a sum claimed while the victim has been paid short, where only Faster Payments
+has a requirement that gives a cap (reading 7). It then proves how the two rules stand
+beside each other: where they agree, where they part, and which way.
 
 **This is not advice about anyone's claim.** Whether a payment was a scam, whether the
 victim was vulnerable, whether that had a material impact and whether they were grossly
@@ -58,7 +59,7 @@ Payments rule in this library was written from. We have not compared version 2.5
 ## The two texts side by side
 
 The clause numbers are the same in both. In each row the working is the Faster Payments
-model's, used here unchanged, except the row marked as the difference.
+model's, used here unchanged, except where the last column says otherwise.
 
 | Step | FPS rule | CHAPS rule | The working |
 |---|---|---|---|
@@ -71,8 +72,10 @@ model's, used here unchanged, except the row marked as the difference.
 | The excess, and when none may be taken | 4.15(i), 4.15(iii) | 4.15(i), 4.15(iii) | The same; the CHAPS figure is written into the rules |
 | Linked claims: no new excess, one maximum | 4.4, 4.15(ii) | 4.4, 4.15(ii) | The same |
 | What each receiving firm owes | 5.5, 5.6 | 5.5, 5.6(a)(i) | The same |
+| A sum claimed while the victim is paid short | 5.1; SR1 5.12 | 5.1 | In both it does not agree; only Faster Payments gives a cap (reading 7) |
 | Money recovered before the victim is paid | 6.2 | 6.2 | The same |
 | Money recovered after the victim is paid | 6.3 | 6.3 | Answered here only once all that was paid has been recovered |
+| Money recovered while the victim is paid short | 6.2, 6.3 | 6.2, 6.3 | The same (reading 8) |
 
 ### The one difference
 
@@ -128,8 +131,8 @@ Three of the findings are about vulnerability, and under the CHAPS wording they 
 
 ## What is proved
 
-`bend PROOF.bend` checks 66 claims, written in [`LAWS.bend`](LAWS.bend). 51 hold for every
-claim, whatever its payments, dates, findings and figures; 15 are particular claims worked
+`bend PROOF.bend` checks 79 claims, written in [`LAWS.bend`](LAWS.bend). 62 hold for every
+claim, whatever its payments, dates, findings and figures; 17 are particular claims worked
 through. The general ones, in plain words:
 
 ### The difference, and only the difference
@@ -171,6 +174,13 @@ These are the Faster Payments rule's statements, proved again for this rule's an
   deducted for an excess; the sending firm still bears at least half; and what the firms
   owe and what it bears make the payment.
 
+### A claim on a receiving firm
+
+- While the victim has been paid less than the rules require, no claim on a receiving
+  firm agrees, whatever its size (rule 5.1; reading 7).
+- With the victim paid what the rules require or more, or with nothing said of what was
+  paid, a claim agrees exactly when it is the contribution.
+
 ### The figures on file
 
 The figures are written as pounds times the pence in a pound, and each claim is stated for
@@ -198,6 +208,11 @@ any number of pence in a pound, so none depends on the figure 100 being right in
   contribution, and the victim the rest, and the three make up all that was recovered.
 - In that case the Faster Payments rule's working, which shares recovered money half and
   half until each firm has its money back, gives the same three figures.
+- While the victim has been paid less than the rules require, rule 6.3 does not apply.
+  Paid that or more, or with nothing said of what was paid, it does.
+- With a victim paid in part, money going back to them is answered exactly while it and
+  what was paid are no more than the reimbursable payments. Paid in full or more, or with
+  nothing said, what was paid changes nothing about it.
 
 Proved means each claim follows from the model for every case it covers. It does not
 show that the model reads the CHAPS rules correctly; that is what the readings below and a
@@ -273,6 +288,41 @@ Both are small points of drafting and neither changes a figure on the reading ta
    figure would come as a new version of Annex A, which says from when and is read then;
    claims linked to each other (rule 4.4) that are reported either side of a change would
    need reading then, and are not covered.
+7. **No contribution is due while the victim has been paid less than the rules require,
+   and no figure is given.** Under rule 5.1, once the sending firm has "paid the CHAPS
+   Reimbursable Amount" the contribution "shall become payable". So where
+   `paid_to_victim_pence` is less than what is required, no entry of
+   `claimed_from_receiving_firms` agrees: each says `not_yet_payable` and why. A firm that
+   paid the victim £900 of a required £1,000 and claimed £500 is shown as not agreeing.
+   On such a claim the two rules part: the Faster Payments rule also gives a cap, from the
+   requirement the regulator placed on Faster Payments (its readings 28 and 29), which
+   neither Annex A nor Specific Direction 21 repeats. *Other reading:* the regulator's
+   consolidated policy statement (PS25/5, among the Faster Payments rule's sources) says
+   in paragraph 1.4 that it applies to CHAPS too, and in paragraph 3.22 repeats the
+   Faster Payments figure, which would cap that claim at £450. It is set aside because
+   paragraph 3.22 rests on paragraph 5.12 of Specific Requirement 1, which is a
+   requirement on Faster Payments, and neither Annex A nor Specific Direction 21 gives the
+   figure.
+
+8. **While the victim is short, nothing recovered is shared between the firms.** Rule 6.2
+   applies "If the Sending PSP has not paid the Reimbursable Amount to the Victim" and
+   rule 6.3 "If the Sending PSP has paid the Reimbursable Amount to the Victim". A firm
+   that paid £900 of a required £1,000 has not paid it. The working is the Faster Payments
+   rule's (its reading 30): where `paid_to_victim_pence` is less than what is required,
+   money entered as recovered after the victim was paid is refused, and money entered as
+   `before_the_victim_was_paid` goes to the victim while it and what was paid are no more
+   than the reimbursable payments, and is refused past that. Rule 6.2 sends the money back
+   "to reimburse" the victim, which we read as making those payments good and no more. The
+   sum is asked only of a victim paid short, for the reason the Faster Payments page gives. If
+   the figure for what was paid already counts money passed on from this recovery, leave
+   it out. *Other readings:* work from what was paid, so that no party has back more than
+   it paid out (rule 6.3: "No party should receive back more funds than they paid out").
+   With the excess barred, £900 paid and all £1,000 recovered, the victim would get the
+   £100 still owing and, if the receiving firm had paid its £500 contribution, it would
+   have £500 back and the sending firm £400. Or take rule 6.2 word for word and send all
+   £1,000 to a victim who has already had £900. The first is set aside because rule 6.3
+   does not apply until the victim is paid and the rule is not told what the receiving firm
+   paid; the second because the victim would end with £900 more than they lost.
 
 ## What is left out
 
@@ -361,8 +411,10 @@ wrong kind, an amount above the largest the rule takes, more than 1,000 payments
 that is not a day of the calendar, a payment dated after the report, a
 vulnerability finding without `vulnerable_when_made`, more money recovered than the
 reimbursable payments of the claim, money recovered after the victim was paid that is less
-than the required reimbursement or on a claim with more than one receiving firm, or a
-claim too large to work out to the penny. These refusals are the runner's own checks, not
+than the required reimbursement or on a claim with more than one receiving firm, money
+recovered after the victim was paid while `paid_to_victim_pence` is less than required,
+money that with what was already paid would give the victim more than the reimbursable
+payments, or a claim too large to work out to the penny. These refusals are the runner's own checks, not
 proved claims.
 
 ## Run it
@@ -389,8 +441,8 @@ Faster Payments folder, run `./build.sh`.
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 30 cases with the working written out by hand. We
-found no worked example with figures in the CHAPS sources listed above, so all 30 are
+[`examples.json`](examples.json) has 35 cases with the working written out by hand. We
+found no worked example with figures in the CHAPS sources listed above, so all 35 are
 invented claims, each citing the clauses it turns on. They leave the two figures out unless
 a case gives its own. A few, at £85,000 and £100:
 
@@ -423,11 +475,11 @@ python3 mutation_check.py rules/chaps_scam_reimbursement
 
 Run from the top of the library. The mistakes are listed in [`mistakes.py`](mistakes.py).
 
-Puts 27 deliberate mistakes into copies of this rule's layer (vulnerability at a payment
+Puts 31 deliberate mistakes into copies of this rule's layer (vulnerability at a payment
 left to save it, the exception looked for after the findings are set aside, an excess
 taken where it is barred, a linked claim given the whole maximum again, the victim given
 all that is recovered, the figures on file beginning a day late, the Maximum Reimbursement
-Amount read as £84,000, the Maximum Claim Excess read as £50, and so on). All 27 are refused by the proofs **and** change at
+Amount read as £84,000, the Maximum Claim Excess read as £50, and so on). All 31 are refused by the proofs **and** change at
 least one worked example. Refused means a proof as written no longer checks against the
 changed model, at a place the checker names. Each mistake also names the claim it is said to make false, and the check shows that
 this claim's proof, checked on its own with only the proofs it rests on, is refused. That
@@ -438,8 +490,9 @@ This tests the claims and examples against the model, not the reading of the rul
 
 The proofs are about the functions in [`MODEL.bend`](MODEL.bend) and in the Faster
 Payments model beneath it. [`run_model.mjs`](run_model.mjs) is outside them. It uses the
-Faster Payments rule's wrapper, with this rule's model and its own sharing of money
-recovered after the victim was paid. It checks
+Faster Payments rule's wrapper, with this rule's model, its own sharing of money
+recovered after the victim was paid and its own answer on a claim made while the victim
+was paid short. It checks
 what you enter, refuses what the rule cannot answer, and for each figure calls the model's
 function for a single claim or its function for a linked claim, by whether earlier claims
 are given. No part of the rule is decided there, but that choice of function is tested,
@@ -447,9 +500,10 @@ not proved: the worked examples and the made-up claims below include linked clai
 claims that are not.
 
 [`test_model.py`](test_model.py) checks the built module against plain arithmetic written
-out again in Python on 4,000 made-up claims, on 2,000 more with money recovered after the
-victim was paid, and on 300 chains of linked claims; runs 2,000 claims through this rule
-and the Faster Payments rule and checks that they agree and differ exactly where the
+out again in Python on 4,000 made-up claims, on 2,000 more with the victim paid short, on
+2,000 more with the victim paid short and money recovered, on 2,000 more with money
+recovered after the victim was paid, and on 300 chains of linked claims; runs 2,000 claims
+through this rule and the Faster Payments rule and checks that they agree and differ exactly where the
 claims above say; and checks the refusals.
 
 ## Files
@@ -470,6 +524,6 @@ claims above say; and checks the refusals.
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 25 challenges: 22 changed, 2 held, 1 open. To make one, see
+what came of it: 33 challenges: 31 changed, 2 held. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.

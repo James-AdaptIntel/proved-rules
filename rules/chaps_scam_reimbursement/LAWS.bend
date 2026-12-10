@@ -495,6 +495,35 @@ law on_a_linked_claim_what_the_firms_owe_and_what_the_sending_firm_bears_make_th
   {Nat.add(M.linked_sending_firm_bears(reported, payments, maximum, paid_before, excess_before), M.linked_firms_owe_in_all(reported, payments, maximum, paid_before, excess_before))
     == M.linked_to_victim(reported, payments, maximum, paid_before, excess_before) : Nat}
 
+# A claim on a receiving firm where the victim was paid short, rule 5.1
+# --------------------------------------------------------------------
+
+# While the victim has been paid less than the rules require, no sum claimed from a
+# receiving firm agrees, not even the contribution on full payment.
+law no_claim_on_a_receiving_firm_agrees_while_the_victim_is_paid_short:
+  for +paid: Nat
+  for +required: Nat
+  for +claimed: Nat
+  for +owes: Nat
+  for h: {Nat.is_lt(paid, required) == True{} : Bool}
+  {M.claim_agrees(F.Given{paid}, required, claimed, owes) == False{} : Bool}
+
+# Paid what the rules require, or more, a claim agrees exactly when it is the contribution ...
+law with_the_victim_paid_in_full_a_claim_is_set_beside_the_contribution:
+  for +paid: Nat
+  for +required: Nat
+  for +claimed: Nat
+  for +owes: Nat
+  for h: {Nat.is_lt(paid, required) == False{} : Bool}
+  {M.claim_agrees(F.Given{paid}, required, claimed, owes) == F.agrees(claimed, owes) : Bool}
+
+# ... and so it does when nothing is said about what the victim was paid.
+law with_nothing_said_of_what_was_paid_a_claim_is_set_beside_the_contribution:
+  for +required: Nat
+  for +claimed: Nat
+  for +owes: Nat
+  {M.claim_agrees(F.Omitted{}, required, claimed, owes) == F.agrees(claimed, owes) : Bool}
+
 # Money recovered, rule 6.3
 # -------------------------
 
@@ -534,6 +563,75 @@ law then_the_victim_gets_back_what_the_faster_payments_working_gives:
   for h1: {Nat.is_le(contribution, required) == True{} : Bool}
   for h2: {M.all_paid_is_recovered(recovered, required) == True{} : Bool}
   {F.returned_to_victim(True{}, recovered, required, contribution) == M.back_to_victim(recovered, required) : Nat}
+
+# Money recovered where the victim was paid short, rules 6.2 and 6.3
+# ------------------------------------------------------------------
+
+# While the victim has been paid less than the rules require, rule 6.3 does not apply:
+# nothing recovered is shared between the firms.
+law rule_6_3_does_not_apply_while_the_victim_is_paid_short:
+  for +paid: Nat
+  for +required: Nat
+  for h: {Nat.is_lt(paid, required) == True{} : Bool}
+  {M.rule_6_3_applies(F.Given{paid}, required) == False{} : Bool}
+
+# Paid what the rules require, or more, it does ...
+law with_the_victim_paid_in_full_rule_6_3_applies:
+  for +paid: Nat
+  for +required: Nat
+  for h: {Nat.is_lt(paid, required) == False{} : Bool}
+  {M.rule_6_3_applies(F.Given{paid}, required) == True{} : Bool}
+
+# ... and so it does when nothing is said about what the victim was paid.
+law with_nothing_said_of_what_was_paid_rule_6_3_applies:
+  for +required: Nat
+  {M.rule_6_3_applies(F.Omitted{}, required) == True{} : Bool}
+
+# Where money coming back under rule 6.2 is answered for a victim paid in part, what they
+# were paid and what comes back are together no more than the reimbursable payments ...
+law money_back_to_a_victim_paid_in_part_never_passes_what_they_lost:
+  for +paid: Nat
+  for +required: Nat
+  for +recovered: Nat
+  for +value: Nat
+  for h1: {Nat.is_lt(paid, required) == True{} : Bool}
+  for h2: {M.within_the_loss(F.Given{paid}, required, recovered, value) == True{} : Bool}
+  {Nat.is_le(Nat.add(paid, recovered), value) == True{} : Bool}
+
+# ... and where the two would pass them, it is not answered.
+law past_what_a_victim_paid_in_part_lost_nothing_is_answered:
+  for +paid: Nat
+  for +required: Nat
+  for +recovered: Nat
+  for +value: Nat
+  for h1: {Nat.is_lt(paid, required) == True{} : Bool}
+  for h2: {Nat.is_lt(value, Nat.add(paid, recovered)) == True{} : Bool}
+  {M.within_the_loss(F.Given{paid}, required, recovered, value) == False{} : Bool}
+
+# ... while up to what they lost it is answered.
+law up_to_what_a_victim_paid_in_part_lost_money_back_is_answered:
+  for +paid: Nat
+  for +required: Nat
+  for +recovered: Nat
+  for +value: Nat
+  for h1: {Nat.is_lt(paid, required) == True{} : Bool}
+  for h2: {Nat.is_le(Nat.add(paid, recovered), value) == True{} : Bool}
+  {M.within_the_loss(F.Given{paid}, required, recovered, value) == True{} : Bool}
+
+# Paid in full or more, or with nothing said, what was paid changes nothing here.
+law with_the_victim_paid_in_full_the_loss_is_not_asked_about:
+  for +paid: Nat
+  for +required: Nat
+  for +recovered: Nat
+  for +value: Nat
+  for h: {Nat.is_lt(paid, required) == False{} : Bool}
+  {M.within_the_loss(F.Given{paid}, required, recovered, value) == True{} : Bool}
+
+law with_nothing_said_of_what_was_paid_the_loss_is_not_asked_about:
+  for +required: Nat
+  for +recovered: Nat
+  for +value: Nat
+  {M.within_the_loss(F.Omitted{}, required, recovered, value) == True{} : Bool}
 
 # Worked cases
 # ------------
@@ -599,3 +697,12 @@ law recovered_money_goes_back_to_the_two_firms_first:
 
 law and_the_rest_to_the_victim:
   {M.back_to_victim(1800n, 1698n) == 102n : Nat}
+
+# A vulnerable victim sent 1,000 pounds by CHAPS is owed 1,000. The firm has paid 900
+# pounds: a claim of 500, set beside a contribution of 500, does not agree.
+law having_paid_900_of_1000_a_claim_of_500_does_not_agree:
+  {M.claim_agrees(F.Given{18n}, M.to_victim(F.Date{2025n, 4n, 3n}, [careless_while_vulnerable(F.Date{2025n, 3n, 10n}, 20n, 0n, True{})], 1700n, 2n, 0n), 10n, 10n) == False{} : Bool}
+
+# That victim, paid 900 of the 1,000 owed: money recovered afterwards is not shared out.
+law having_paid_900_of_1000_rule_6_3_does_not_apply:
+  {M.rule_6_3_applies(F.Given{18n}, M.to_victim(F.Date{2025n, 4n, 3n}, [careless_while_vulnerable(F.Date{2025n, 3n, 10n}, 20n, 0n, True{})], 1700n, 2n, 0n)) == False{} : Bool}

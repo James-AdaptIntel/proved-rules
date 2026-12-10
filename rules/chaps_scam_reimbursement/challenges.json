@@ -234,8 +234,8 @@
       "from": "A third outside review of the payment scam rules, passed on by James on 9 December 2026",
       "using": "Not recorded",
       "challenge": "Where the firm paid the victim less than the rules require, what it claimed from each receiving firm is still compared with the contribution on full payment, so a claim of that full contribution is shown as agreeing, though rule 5.1 makes nothing payable until the victim is paid in full",
-      "outcome": "open",
-      "done": "Confirmed: the comparison is the same code as the Faster Payments rule's. rule.json now says so in the description of the comparison. The fix is to be made once, for both rules, in the wrapper they now share, with the Faster Payments rule's reading of how a shortfall is shared among several receiving firms.",
+      "outcome": "changed",
+      "done": "Confirmed: the comparison was the same code as the Faster Payments rule's. Where paid_to_victim_pence is less than required, no entry of claimed_from_receiving_firms now agrees: it says not_yet_payable and why, since rule 5.1 makes nothing payable until the victim has been paid. The CHAPS rules have no counterpart of the Faster Payments requirement that shares 50% of what was paid, so no figure is given for a victim paid in part (reading 7). 4 claims, 2 worked examples and 2 planted mistakes were added, among the mistakes one that puts the old comparison back.",
       "record": "reviews/README.md"
     },
     {
@@ -246,6 +246,86 @@
       "challenge": "The Maximum Reimbursement Amount and the Maximum Claim Excess were required inputs, though Annex A writes both figures in, and figures_on_file in rule.json was never used, so a caller who passed a wrong cap got a correctly computed wrong answer from a rule that already held the published figures",
       "outcome": "changed",
       "done": "Confirmed. The two figures are now optional, as under the Faster Payments rule, and the rule holds the figures written into Annex A (£85,000 and £100) for a claim reported on or after 7 October 2024, its effective date. Left out for an earlier claim, the claim is refused; a figure given is used in place of the one on file; every answer carries figures_used. The CHAPS model has its own period and figures, quoted from Annex A, and shares the choice between a figure given and one left out with the Faster Payments model. The new reading (6) says why the day of the report decides and what the other reading would change; 7 planted mistakes and 8 worked examples were added. A change to Annex A across linked claims is not covered, and is said to be left out.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 26,
+      "date": "2026-12-10",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "owes_pence and agrees cite rule 5.1 without saying that it also needs the claim data listed in clause 5.3 before a contribution is payable",
+      "outcome": "changed",
+      "done": "Right. owes_pence now says the contribution is not payable until the victim has been paid what the rules require, and not_covered says that the data condition is not checked.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 27,
+      "date": "2026-12-10",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "The page's account of the wrapper leaves out its own answer on a claim made while the victim is paid short",
+      "outcome": "changed",
+      "done": "Right. The page now says it.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 28,
+      "date": "2026-12-10",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "No worked example has a linked claim and a victim paid short",
+      "outcome": "changed",
+      "done": "A worked example of one was added. A victim paid nothing, and a firm sent nothing reimbursable, get the same entry as any other short payment under this rule, so no separate cases were added for them.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 29,
+      "date": "2026-12-10",
+      "from": "The authors, checking money recovered after answering challenge 24",
+      "using": "No outside reviewer",
+      "challenge": "A £1,000 claim with the excess barred, £900 paid to the victim and all £1,000 recovered afterwards was answered as for payment in full: nothing to the victim and £500 to each firm, though the victim was £100 short and rule 6.3 applies only where the sending firm has paid the Reimbursable Amount",
+      "outcome": "changed",
+      "done": "Confirmed by running it. Where paid_to_victim_pence is less than required, money entered as recovered after the victim was paid is now refused, and money entered as recovered before (rule 6.2) goes to the victim only while it and what was paid are no more than the reimbursable payments. Past that it is refused too: the same case entered that way gave a victim who had £900 a further £1,000. Reading 8 says why and gives the other readings' figures. 9 claims, 2 worked examples and 2 planted mistakes were added.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 30,
+      "date": "2026-12-10",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "The description of recovered_funds.when says the sending firm had not yet paid the victim, so a caller who has paid in part may not see that before_the_victim_was_paid is the one to use",
+      "outcome": "changed",
+      "done": "Right. The description now says the victim had not been paid what the rules require, which takes in money that came back after a part payment.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 31,
+      "date": "2026-12-10",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "The refusal of money entered as recovered after a victim paid short does not tell the caller how to enter it",
+      "outcome": "changed",
+      "done": "Right. The message now says: enter it as before_the_victim_was_paid (rule 6.2).",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 32,
+      "date": "2026-12-10",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "within_the_loss adds the money recovered to what was paid even where the victim was paid in full, so a claim with the largest figure that can be entered as paid is now refused though it was answered before",
+      "outcome": "changed",
+      "done": "Confirmed by running it. The sum is now worked only while the victim is short, and a test sends the largest figure.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 33,
+      "date": "2026-12-10",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "No test shows that the two new refusals are RangeErrors, or that more recovered than the claim's payments is still refused first on a claim paid short",
+      "outcome": "changed",
+      "done": "Right. A test was added for both.",
       "record": "reviews/README.md"
     }
   ]

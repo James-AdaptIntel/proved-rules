@@ -519,6 +519,45 @@ def Laws.then_the_victim_gets_back_what_the_faster_payments_working_gives(recove
     {Nat.sub(Nat.sub(recovered, _), Nat.sub(required, contribution)) == Nat.sub(recovered, required) : Nat}
   N.Nat.sub_sub_cancel(contribution, required, recovered, h1)
 
+# A claim on a receiving firm where the victim was paid short
+# ----------------------------------------------------------
+
+def Laws.no_claim_on_a_receiving_firm_agrees_while_the_victim_is_paid_short(paid, required, claimed, owes, h):
+  FL.no_claim_on_a_receiving_firm_agrees_while_the_victim_is_paid_short(paid, required, claimed, owes, h)
+
+def Laws.with_the_victim_paid_in_full_a_claim_is_set_beside_the_contribution(paid, required, claimed, owes, h):
+  FL.with_the_victim_paid_in_full_a_claim_is_set_beside_the_contribution(paid, required, claimed, owes, h)
+
+def Laws.with_nothing_said_of_what_was_paid_a_claim_is_set_beside_the_contribution(required, claimed, owes):
+  FL.with_nothing_said_of_what_was_paid_a_claim_is_set_beside_the_contribution(required, claimed, owes)
+
+# Money recovered where the victim was paid short
+# -----------------------------------------------
+
+def Laws.rule_6_3_does_not_apply_while_the_victim_is_paid_short(paid, required, h):
+  FL.rule_6_3_does_not_apply_while_the_victim_is_paid_short(paid, required, h)
+
+def Laws.with_the_victim_paid_in_full_rule_6_3_applies(paid, required, h):
+  FL.with_the_victim_paid_in_full_rule_6_3_applies(paid, required, h)
+
+def Laws.with_nothing_said_of_what_was_paid_rule_6_3_applies(required):
+  FL.with_nothing_said_of_what_was_paid_rule_6_3_applies(required)
+
+def Laws.money_back_to_a_victim_paid_in_part_never_passes_what_they_lost(paid, required, recovered, value, h1, h2):
+  FL.money_back_to_a_victim_paid_in_part_never_passes_what_they_lost(paid, required, recovered, value, h1, h2)
+
+def Laws.past_what_a_victim_paid_in_part_lost_nothing_is_answered(paid, required, recovered, value, h1, h2):
+  FL.past_what_a_victim_paid_in_part_lost_nothing_is_answered(paid, required, recovered, value, h1, h2)
+
+def Laws.up_to_what_a_victim_paid_in_part_lost_money_back_is_answered(paid, required, recovered, value, h1, h2):
+  FL.up_to_what_a_victim_paid_in_part_lost_money_back_is_answered(paid, required, recovered, value, h1, h2)
+
+def Laws.with_the_victim_paid_in_full_the_loss_is_not_asked_about(paid, required, recovered, value, h):
+  FL.with_the_victim_paid_in_full_the_loss_is_not_asked_about(paid, required, recovered, value, h)
+
+def Laws.with_nothing_said_of_what_was_paid_the_loss_is_not_asked_about(required, recovered, value):
+  FL.with_nothing_said_of_what_was_paid_the_loss_is_not_asked_about(required, recovered, value)
+
 # Worked cases
 # ------------
 
@@ -553,4 +592,10 @@ def Laws.recovered_money_goes_back_to_the_two_firms_first():
   {==}
 
 def Laws.and_the_rest_to_the_victim():
+  {==}
+
+def Laws.having_paid_900_of_1000_a_claim_of_500_does_not_agree():
+  {==}
+
+def Laws.having_paid_900_of_1000_rule_6_3_does_not_apply():
   {==}

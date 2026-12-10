@@ -168,3 +168,71 @@ The quotation check finds every passage word for word.
 
 The rule now has 66 claims (51 that hold in every case and 15 about a single case), 30
 worked examples and 27 planted mistakes.
+
+## A claim where the victim was paid short
+
+An outside review of 10 December 2026, passed on by James, put one case under the Faster
+Payments rule, which this rule shared: a sending firm required to pay £1,000 had paid
+£900 and claimed £500 from the receiving firm, and the answer showed the claim as
+agreeing ([challenge 24](../challenges.json)).
+
+**The check against the sources.** Rule 5.1 of Annex A makes the contribution payable
+only once the sending firm has paid the victim. Annex A and the Specific Direction give
+no figure for a victim paid in part. The Faster Payments rule sets such a claim beside a
+cap from the requirement on Faster Payments; this rule does not carry that figure across
+(reading 7). The quotation check finds every passage word for word.
+
+**What was done.**
+
+1. No claim on a receiving firm agrees while the victim has been paid less than required.
+   The entry says `not_yet_payable` and why, with no figure.
+2. Four claims were added (three that hold in every case and one about the case put),
+   with two worked examples and two planted mistakes, among them one that puts the old
+   comparison back.
+
+**The change read by a second model.** Google Gemini 4 Neon read the change to the two
+payment scam rules on 10 December 2026. The prompts, the replies and the cost are with
+the [Faster Payments rule](../../app_scam_reimbursement/reviews/). For this rule it
+found that rule 5.1 also needs the claim data of clause 5.3, that the page's account of
+the wrapper was out of date, and that no worked example had a linked claim paid short.
+All three were right and are changed ([challenges 26 to 28](../challenges.json)).
+
+The rule now has 70 claims (54 that hold in every case and 16 about a single case), 33
+worked examples and 29 planted mistakes.
+
+## Money recovered where the victim was paid short
+
+Found on 10 December 2026, after the comparison of claims had been put right: with
+`paid_to_victim_pence` at £900 of a required £1,000, all £1,000 recovered afterwards was
+still shared as for payment in full, nothing to the victim and £500 to each firm
+([challenge 29](../challenges.json)).
+
+**The check against the sources.** Rule 6.2 applies while the sending firm has not paid the
+Reimbursable Amount to the victim and rule 6.3 once it has; rule 5.1 makes the
+contribution payable only then. So a victim paid £900 of £1,000 has not been paid, and
+nothing in rule 6.3 shares money with the firms. Rule 6.2 sends the money to the victim,
+and says nothing of a part already paid. Every passage quoted is in the sources, word for
+word, by the library's quotation check.
+
+**What was done.**
+
+1. Money entered as recovered after the victim was paid is refused while the figure given
+   for what was paid is less than required.
+2. Money entered as recovered before goes to the victim while it and what was paid are no
+   more than the reimbursable payments, and is refused past that (reading 8).
+3. Nine claims were added (eight that hold in every case and one about the case put),
+   with two worked examples and two planted mistakes.
+4. A planted mistake cannot show that dropping a refusal is caught by a worked example,
+   since the examples are all claims that are answered. That is held by the claims and by
+   the tests, which send claims the rule must refuse.
+
+The rule now has 79 claims (62 that hold in every case and 17 about a single case), 35
+worked examples and 31 planted mistakes.
+
+**The change read by a second model.** Google Gemini 4 Neon read the change to the two
+rules together, against the sources and as a code audit. The prompts and replies are with
+the Faster Payments rule, in
+[`recovered-short-sources/`](../../app_scam_reimbursement/reviews/recovered-short-sources/)
+and [`recovered-short-code/`](../../app_scam_reimbursement/reviews/recovered-short-code/).
+All four findings apply to this rule too, and all led to a change
+([challenges 30 to 33](../challenges.json)).

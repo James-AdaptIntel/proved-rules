@@ -259,6 +259,55 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "Nat.is_le(actual, ruled)",
         "a_figure_that_agrees_is_the_ruled_figure",
     ),
+    # A claim on a receiving firm where the victim was paid short
+    (
+        "a claim for the full contribution agrees though the victim was paid short",
+        "Bool.and(Bool.not(paid_short(paid, required)), agrees(claimed, owes))",
+        "agrees(claimed, owes)",
+        "no_claim_on_a_receiving_firm_agrees_while_the_victim_is_paid_short",
+    ),
+    (
+        "a victim paid exactly what was required counted as paid short",
+        "Nat.is_lt(used(paid, required), required)",
+        "Nat.is_le(used(paid, required), required)",
+        "with_the_victim_paid_in_full_a_claim_is_set_beside_the_contribution",
+    ),
+    (
+        "the cap on a short payment left at the contribution on full payment",
+        "Nat.min(Nat.div(Nat.min(used(paid, required), required), 2n), owes)",
+        "owes",
+        "while_the_victim_is_short_the_cap_is_half_of_what_was_paid_or_the_contribution_if_lower",
+    ),
+    (
+        "the cap on a short payment forgetting the deduction of rule 5.6",
+        "Nat.min(Nat.div(Nat.min(used(paid, required), required), 2n), owes)",
+        "Nat.div(Nat.min(used(paid, required), required), 2n)",
+        "the_cap_is_never_more_than_the_contribution_on_full_payment",
+    ),
+    (
+        "the cap on a short payment all of what was paid, not half",
+        "Nat.min(Nat.div(Nat.min(used(paid, required), required), 2n), owes)",
+        "Nat.min(Nat.min(used(paid, required), required), owes)",
+        "the_cap_is_never_more_than_half_of_what_was_paid",
+    ),
+    (
+        "a shortfall shared among several receiving firms treated as settled",
+        "Nat.is_eq(cap_on(Nat.sub(paid, Nat.sub(value, sent)), owes), cap_on(paid, owes))",
+        "True{}",
+        "where_the_sharing_would_change_the_cap_none_is_settled",
+    ),
+    (
+        "the other firms' payments taken to be what was sent to this one",
+        "cap_on(Nat.sub(paid, Nat.sub(value, sent)), owes)",
+        "cap_on(Nat.sub(paid, sent), owes)",
+        "a_firm_sent_all_the_reimbursable_payments_has_a_settled_cap",
+    ),
+    (
+        "the cap of a firm that owes nothing treated as not settled",
+        "Nat.is_eq(cap_on(Nat.sub(paid, Nat.sub(value, sent)), owes), cap_on(paid, owes))",
+        "Bool.and(Nat.is_lt(0n, owes), Nat.is_eq(cap_on(Nat.sub(paid, Nat.sub(value, sent)), owes), cap_on(paid, owes)))",
+        "a_firm_that_owes_nothing_on_full_payment_has_a_settled_cap",
+    ),
     # The receiving firms' contributions
     (
         "the receiving firms share with no deduction",
@@ -472,5 +521,36 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         'used(figure, maximum_excess_on_file(reported, pound))',
         'used(figure, maximum_on_file(reported, pound))',
         'a_maximum_excess_left_out_is_the_maximum_excess_given_as_on_file',
+    ),
+    # Money recovered where the victim was paid short
+    (
+        "rule 6.3 applied only while the victim is paid short",
+        "def rule_6_3_applies(paid: Figure, required: Nat) -> Bool:\n  Bool.not(paid_short(paid, required))",
+        "def rule_6_3_applies(paid: Figure, required: Nat) -> Bool:\n  paid_short(paid, required)",
+        "rule_6_3_does_not_apply_while_the_victim_is_paid_short",
+    ),
+    (
+        "rule 6.3 never applied",
+        "def rule_6_3_applies(paid: Figure, required: Nat) -> Bool:\n  Bool.not(paid_short(paid, required))",
+        "def rule_6_3_applies(paid: Figure, required: Nat) -> Bool:\n  False{}",
+        "with_the_victim_paid_in_full_rule_6_3_applies",
+    ),
+    (
+        "a victim made exactly whole counted as past what they lost",
+        "Nat.is_le(Nat.add(so_far, recovered), value)",
+        "Nat.is_lt(Nat.add(so_far, recovered), value)",
+        "up_to_what_a_victim_paid_in_part_lost_money_back_is_answered",
+    ),
+    (
+        "what the victim has been paid counted twice against what they lost",
+        "Nat.is_le(Nat.add(so_far, recovered), value)",
+        "Nat.is_le(Nat.add(Nat.add(so_far, so_far), recovered), value)",
+        "up_to_what_a_victim_paid_in_part_lost_money_back_is_answered",
+    ),
+    (
+        "the loss asked about only where the victim was paid in full",
+        "within_if_short(paid_short(paid, required),",
+        "within_if_short(Bool.not(paid_short(paid, required)),",
+        "past_what_a_victim_paid_in_part_lost_nothing_is_answered",
     ),
 ]

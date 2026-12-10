@@ -18,6 +18,9 @@
 // out. A firm testing its own figures may add what it used:
 //   paid_to_victim_pence, and
 //   claimed_from_receiving_firms_pence: [{receiving_firm, claimed_pence}, ...]
+// A sum claimed is set beside the contribution on full payment, unless paid_to_victim_pence
+// shows the victim was paid less than the rules require. Then no claim agrees, and each
+// line carries a status and its reason.
 // A claim linked to earlier claims for the same scam (rule 4.4) adds
 //   earlier_linked_claims: {required_reimbursement_pence, excess_taken_pence}
 // and money recovered from the payments (section 6) is given as
@@ -28,9 +31,10 @@
 // checks what it is given, gives each receiving firm a number in the
 // order the firms first appear, and lays the module's answers out, and does no working.
 //
-// The CHAPS rule's wrapper is this one with its own model and its own way of sharing money
-// recovered after the victim was paid: it calls claimRunner() and commandLine() below, so
-// a change to the checks or the answer is made once, for both rules.
+// The CHAPS rule's wrapper is this one with its own model, its own way of sharing money
+// recovered after the victim was paid and its own answer on a claim made while the victim
+// was paid short: it calls claimRunner() and commandLine() below, so a change to the checks
+// or the answer is made once, for both rules.
 import fasterPayments from './app_scam_reimbursement.mjs';
 
 export const refuse = text => {
@@ -124,11 +128,13 @@ const ALWAYS_ANSWERED_PENCE = 56294995342131;
 
 // The wrapper for one model. `recovery(model, paid, recovered, required, owedInAll)` gives
 // where money recovered goes, once the checks every rule shares have passed; `paid` is
-// whether it came back after the victim and the contribution were paid.
-export function claimRunner(model, recovery) {
+// whether it came back after the victim and the contribution were paid. `short(model,
+// line)` gives what is said of a sum claimed from a receiving firm while the victim has
+// been paid less than the rules require.
+export function claimRunner(model, recovery, short) {
   const assess = input => {
     try {
-      return worked(model, recovery, input);
+      return worked(model, recovery, short, input);
     } catch (error) {
       // The module throws a string when a number outgrows the whole numbers it can hold exactly.
       if (typeof error === 'string') {
@@ -150,7 +156,29 @@ const fasterPaymentsRecovery = (model, paid, recovered, required, owedInAll) => 
   to_receiving_firm_pence: model['returned_to_receiving'](paid, recovered, owedInAll),
 });
 
-export const assess = claimRunner(fasterPayments, fasterPaymentsRecovery);
+// What every line says first when the victim has been paid less than the rules require.
+export const NOT_YET_PAYABLE = 'The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1).';
+
+// The Faster Payments rules on a claim made then: the cap of SR1 paragraph 5.12 where it is
+// settled, and no figure where it is not. The module says which.
+const fasterPaymentsShort = (model, { paid, required, claimed, owes, sent, value }) => {
+  if (!model['cap_settled'](paid, required, sent, value, owes)) {
+    return {
+      status: 'not_settled',
+      reason: `${NOT_YET_PAYABLE} What this claim is capped at is not settled: Specific Requirement 1, paragraph 5.12 takes what was paid that is attributable to each receiving firm's payments, and does not say how a shortfall is shared among receiving firms.`,
+    };
+  }
+  const cap = model['cap_when_short'](paid, required, owes);
+  return {
+    status: 'not_yet_payable',
+    reason: `${NOT_YET_PAYABLE} The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.`,
+    cap_pence: cap,
+    more_pence: model['more_than'](claimed, cap),
+    less_pence: model['less_than'](claimed, cap),
+  };
+};
+
+export const assess = claimRunner(fasterPayments, fasterPaymentsRecovery, fasterPaymentsShort);
 
 // Every rule's wrapper exports `run(facts)`: the same call for every rule, returning an object.
 export const run = assess;
@@ -163,7 +191,7 @@ export function expand(example) {
   return { ...rest, payments: rest.payments.map(p => ({ ...defaults, ...p })) };
 }
 
-function worked(model, recovery, input) {
+function worked(model, recovery, short, input) {
   only(input, CLAIM, 'a claim');
   const reported = date(input.reported_on, 'reported_on');
   const maximumFigure = figure(input.maximum_reimbursement_pence, 'maximum_reimbursement_pence');
@@ -286,6 +314,19 @@ function worked(model, recovery, input) {
     if (when !== BEFORE && when !== AFTER) refuse(`recovered_funds.when must be ${BEFORE} or ${AFTER}`);
     // Money recovered from payments that are not reimbursable is outside these rules.
     if (recovered > value) refuse('recovered_funds.amount_pence is more than the reimbursable payments of the claim');
+    // Rules 6.2 and 6.3 turn on whether the victim has been paid what the rules require
+    // (README.md, reading 30; the CHAPS page, reading 8). The module says what is answered.
+    const soFar = figure(input.paid_to_victim_pence, 'paid_to_victim_pence');
+    if (when === AFTER && !model['rule_6_3_applies'](soFar, required)) {
+      refuse('money recovered after the victim was paid is not worked out while paid_to_victim_pence is less than '
+        + 'the rules require: rule 6.3 shares it only once the sending firm has paid the reimbursable amount. If the victim has had only part, '
+        + 'enter it as before_the_victim_was_paid (rule 6.2)');
+    }
+    if (when === BEFORE && !model['within_the_loss'](soFar, required, recovered, value)) {
+      refuse('recovered_funds.amount_pence and paid_to_victim_pence together are more than the reimbursable payments '
+        + 'of the claim: rule 6.2 sends what is recovered to the victim, and the rules do not say who has the part '
+        + 'beyond those payments. If paid_to_victim_pence already counts the money recovered, leave it out');
+    }
     // Rule 6.3 is written for one receiving firm. How the money is shared when a claim has
     // several is not settled by the texts this rule reads, so it is not answered.
     if (when === AFTER && firms.length !== 1) {
@@ -316,10 +357,19 @@ function worked(model, recovery, input) {
     if (named.length !== firms.length || firms.some(name => named.filter(n => n === name).length !== 1)) {
       refuse('claimed_from_receiving_firms_pence must name each receiving firm of the claim once');
     }
-    answer.claimed_from_receiving_firms = firms.map((name, i) => ({
-      receiving_firm: name,
-      ...beside(claims[named.indexOf(name)].claimed_pence, owed[i]),
-    }));
+    // What the victim was paid, as the module takes it: given, or left out.
+    const paid = figure(input.paid_to_victim_pence, 'paid_to_victim_pence');
+    const paidShort = model['paid_short'](paid, required);
+    answer.claimed_from_receiving_firms = firms.map((name, i) => {
+      const claimed = claims[named.indexOf(name)].claimed_pence;
+      return {
+        receiving_firm: name,
+        agrees: model['claim_agrees'](paid, required, claimed, owed[i]),
+        ...(paidShort
+          ? short(model, { paid, required, claimed, owes: owed[i], sent: sent[i], value })
+          : { more_pence: model['more_than'](claimed, owed[i]), less_pence: model['less_than'](claimed, owed[i]) }),
+      };
+    });
   }
   return answer;
 }

@@ -414,3 +414,106 @@ what it would change.
 
 The rule now has 178 claims (131 that hold in every case and 47 about a single case), 80
 worked examples and 76 planted mistakes.
+
+## A claim where the victim was paid short
+
+An outside review of 10 December 2026, passed on by James, put one case: a sending firm
+required to pay £1,000 had paid £900 and claimed £500 from the one receiving firm, and
+the answer showed the claim as agreeing. It is true, and the third review had found the
+same ([challenge 62](../challenges.json)).
+
+**The check against the sources.** Rule 5.1 makes the contribution payable only once the
+sending firm has paid the victim, and SR1 paragraph 5.13 lets it be claimed only after
+that. SR1 paragraph 5.12 takes 50% of the lower of what was paid and what was required,
+which for one receiving firm gives a figure: £450 on the case put. Paragraph 5.15 taken
+word for word would take a further £50 off; reading 28 sets that out. For several
+receiving firms paragraph 5.12 does not say how a part payment is attributed among them
+(reading 29). Every passage quoted is in the sources, word for word, by the library's
+quotation check.
+
+**What was done.**
+
+1. No claim on a receiving firm agrees while the victim has been paid less than required.
+   The entry says `not_yet_payable` or `not_settled`, and why.
+2. Where one receiving firm was sent all the reimbursable payments, and wherever every
+   way of sharing what was paid gives the same figure, the entry gives `cap_pence` and
+   how far the claim is over or short of it. Where the way of sharing would change it, no
+   figure is given.
+3. Fifteen claims were added (thirteen that hold in every case and two about the case
+   put), with eleven worked examples and eight planted mistakes, among them one that puts
+   the old comparison back.
+4. [Challenge 64](../challenges.json) records the part answered. Challenge 62 stays open
+   for the figure where there are several receiving firms.
+
+**The change read by a second model.** Google Gemini 4 Neon (`google/gemini-4-neon`,
+through OpenRouter, 10 December 2026) read the change to this rule and to the CHAPS rule
+twice. Neither reading found an answer or a figure wrong.
+
+| Folder | What was reviewed | Cost |
+|---|---|---|
+| [`short-paid-sources/`](short-paid-sources/) | The change against the rules, Specific Requirement 1, the Specific Direction and the policy statement | $0.86 |
+| [`short-paid-code/`](short-paid-code/) | The models, claims, wrappers, planted mistakes, tests and examples | $0.89 |
+
+1. A claim of nothing on a firm that owes nothing is marked as not agreeing while the
+   victim is short. Kept: no entry agrees then, and `rule.json` says so (challenge 65).
+2. Money recovered after payment is shared as though payment had been in full. Right,
+   and older than this change; changed afterwards, as the next section says (challenge 66).
+3. Rule 5.1 also needs the claim data of clause 5.3. Right: the wording and
+   `not_covered` say so now (challenge 67).
+4. The test did not show that a `not_settled` entry has two sharings that differ. Right:
+   it does now (challenge 68).
+5. No claim covers the cap when nothing is said of what was paid. Kept: the wrapper never
+   asks for it then (challenge 69).
+6. No worked example had three receiving firms paid short. Right: one was added
+   (challenge 70).
+
+The rule now has 193 claims (144 that hold in every case and 49 about a single case), 92
+worked examples and 84 planted mistakes.
+
+## Money recovered where the victim was paid short
+
+Found on 10 December 2026, after the comparison of claims had been put right: with
+`paid_to_victim_pence` at £900 of a required £1,000, all £1,000 recovered afterwards was
+still shared as for payment in full, nothing to the victim and £500 to each firm
+([challenge 66](../challenges.json)).
+
+**The check against the sources.** Rule 6.2 applies while the sending firm has not paid the
+Reimbursable Amount to the victim and rule 6.3 once it has; rule 5.1 makes the
+contribution payable only then. So a victim paid £900 of £1,000 has not been paid, and
+nothing in rule 6.3 shares money with the firms. Rule 6.2 sends the money to the victim,
+and says nothing of a part already paid. Every passage quoted is in the sources, word for
+word, by the library's quotation check.
+
+**What was done.**
+
+1. Money entered as recovered after the victim was paid is refused while the figure given
+   for what was paid is less than required.
+2. Money entered as recovered before goes to the victim while it and what was paid are no
+   more than the reimbursable payments, and is refused past that (reading 30).
+3. Twelve claims were added (nine that hold in every case and three about the case put),
+   with four worked examples and five planted mistakes.
+4. A planted mistake cannot show that dropping a refusal is caught by a worked example,
+   since the examples are all claims that are answered. That is held by the claims and by
+   the tests, which send claims the rule must refuse.
+
+The rule now has 205 claims (153 that hold in every case and 52 about a single case), 96
+worked examples and 89 planted mistakes.
+
+**The change read by a second model.** Google Gemini 4 Neon (`google/gemini-4-neon`,
+through OpenRouter, 10 December 2026) read the change to this rule and to the CHAPS rule
+twice. Neither reading found a reading or a worked figure wrong. The code audit found one
+claim that was refused and should have been answered.
+
+| Folder | What was reviewed | Cost |
+|---|---|---|
+| [`recovered-short-sources/`](recovered-short-sources/) | The change against both sets of rules, Specific Requirement 1, the Specific Direction and part of the policy statement | $0.77 |
+| [`recovered-short-code/`](recovered-short-code/) | The models, claims, wrappers, planted mistakes, tests and examples | $0.71 |
+
+1. The description of `when` did not say that it takes in money that came back after a
+   part payment. Right: it does now (challenge 71).
+2. The refusal did not say how to enter such money. Right: it does now (challenge 72).
+3. What was paid was added to what was recovered even for a victim paid in full, so the
+   largest figure that can be entered was refused. Right: the sum is now worked only while
+   the victim is short (challenge 73).
+4. No test showed that the new refusals are `RangeError`s, or their order. Right: one was
+   added (challenge 74).

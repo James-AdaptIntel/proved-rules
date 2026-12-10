@@ -107,6 +107,32 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "F.excess_off(False{}, F.maximum_left(maximum, paid_before, excess_before), 2n, 2n, sent(reported, payments))",
         "no_excess_is_taken_on_a_linked_claim",
     ),
+    # A claim on a receiving firm where the victim was paid short
+    (
+        "a claim for the full contribution agrees though the victim was paid short",
+        "F.claim_agrees(paid, required, claimed, owes)",
+        "F.agrees(claimed, owes)",
+        "no_claim_on_a_receiving_firm_agrees_while_the_victim_is_paid_short",
+    ),
+    (
+        "what the victim was paid left out of the comparison",
+        "F.claim_agrees(paid, required, claimed, owes)",
+        "F.claim_agrees(F.Omitted{}, required, claimed, owes)",
+        "no_claim_on_a_receiving_firm_agrees_while_the_victim_is_paid_short",
+    ),
+    # Money recovered where the victim was paid short
+    (
+        "rule 6.3 applied only while the victim is paid short",
+        "F.rule_6_3_applies(paid, required)",
+        "F.paid_short(paid, required)",
+        "rule_6_3_does_not_apply_while_the_victim_is_paid_short",
+    ),
+    (
+        "money coming back to a victim paid in part treated as a sharing",
+        "F.within_the_loss(paid, required, recovered, value)",
+        "F.rule_6_3_applies(paid, required)",
+        "up_to_what_a_victim_paid_in_part_lost_money_back_is_answered",
+    ),
     # Money recovered
     (
         "less than what was paid treated as all of it",

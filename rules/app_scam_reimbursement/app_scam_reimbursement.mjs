@@ -677,6 +677,52 @@ function $agrees(_actual_0, _ruled_0) {
   return $Nat_is_eq(_actual_0, _ruled_0);
 }
 
+function $paid_short(_paid_0, _required_0) {
+  const _x_0 = $$used(_paid_0, _required_0);
+  return (_x_0 < _required_0);
+}
+
+function $claim_agrees(_paid_0, _required_0, _claimed_0, _owes_0) {
+  return $Bool_and($$Bool_not($$paid_short(_paid_0, _required_0)), $$agrees(_claimed_0, _owes_0));
+}
+
+function $cap_when_short(_paid_0, _required_0, _owes_0) {
+  const _x_0 = $$used(_paid_0, _required_0);
+  const _x_1 = $$Nat_div((_x_0 < _required_0 ? _x_0 : _required_0), 2);
+  return (_x_1 < _owes_0 ? _x_1 : _owes_0);
+}
+
+function $cap_on(_share_0, _owes_0) {
+  const _x_0 = $$Nat_div(_share_0, 2);
+  return (_x_0 < _owes_0 ? _x_0 : _owes_0);
+}
+
+function $settled_from(_paid_0, _sent_0, _value_0, _owes_0) {
+  const _x_0 = (_value_0 < _sent_0 ? 0 : _value_0 - _sent_0);
+  return $Nat_is_eq($$cap_on((_paid_0 < _x_0 ? 0 : _paid_0 - _x_0), _owes_0), $$cap_on(_paid_0, _owes_0));
+}
+
+function $cap_settled(_paid_0, _required_0, _sent_0, _value_0, _owes_0) {
+  const _x_0 = $$used(_paid_0, _required_0);
+  return $settled_from((_x_0 < _value_0 ? _x_0 : _value_0), _sent_0, _value_0, _owes_0);
+}
+
+function $rule_6_3_applies(_paid_0, _required_0) {
+  return $Bool_not($$paid_short(_paid_0, _required_0));
+}
+
+function $within_if_short(_short_0, _so_far_0, _recovered_0, _value_0) {
+  if (_short_0) {
+    return $Nat_is_le(nat_chk(_so_far_0 + _recovered_0), _value_0);
+  } else {
+    return true;
+  }
+}
+
+function $within_the_loss(_paid_0, _required_0, _recovered_0, _value_0) {
+  return $within_if_short($$paid_short(_paid_0, _required_0), $$used(_paid_0, _required_0), _recovered_0, _value_0);
+}
+
 function $maximum_left(_maximum_0, _paid_before_0, _excess_before_0) {
   const _x_0 = nat_chk(_paid_before_0 + _excess_before_0);
   return (_maximum_0 < _x_0 ? 0 : _maximum_0 - _x_0);
@@ -870,6 +916,10 @@ const $$refused = $refused;
 const $$sent = $sent;
 const $$value = $value;
 const $$firms_owe = $firms_owe;
+const $$used = $used;
+const $$paid_short = $paid_short;
+const $$agrees = $agrees;
+const $$cap_on = $cap_on;
 const $$maximum_left = $maximum_left;
 const $$linked_firms_owe = $linked_firms_owe;
 const $$linked_to_victim = $linked_to_victim;
@@ -946,6 +996,15 @@ const $$returned_to_sending = $returned_to_sending;export default {
   "more_than": run_lib((a0,a1) => run_loop($more_than(nat_in(a0),nat_in(a1))), 2),
   "less_than": run_lib((a0,a1) => run_loop($less_than(nat_in(a0),nat_in(a1))), 2),
   "agrees": run_lib((a0,a1) => run_loop($agrees(nat_in(a0),nat_in(a1))), 2),
+  "paid_short": run_lib((a0,a1) => run_loop($paid_short(a0,nat_in(a1))), 2),
+  "claim_agrees": run_lib((a0,a1,a2,a3) => run_loop($claim_agrees(a0,nat_in(a1),nat_in(a2),nat_in(a3))), 4),
+  "cap_when_short": run_lib((a0,a1,a2) => run_loop($cap_when_short(a0,nat_in(a1),nat_in(a2))), 3),
+  "cap_on": run_lib((a0,a1) => run_loop($cap_on(nat_in(a0),nat_in(a1))), 2),
+  "settled_from": run_lib((a0,a1,a2,a3) => run_loop($settled_from(nat_in(a0),nat_in(a1),nat_in(a2),nat_in(a3))), 4),
+  "cap_settled": run_lib((a0,a1,a2,a3,a4) => run_loop($cap_settled(a0,nat_in(a1),nat_in(a2),nat_in(a3),nat_in(a4))), 5),
+  "rule_6_3_applies": run_lib((a0,a1) => run_loop($rule_6_3_applies(a0,nat_in(a1))), 2),
+  "within_if_short": run_lib((a0,a1,a2,a3) => run_loop($within_if_short(a0,nat_in(a1),nat_in(a2),nat_in(a3))), 4),
+  "within_the_loss": run_lib((a0,a1,a2,a3) => run_loop($within_the_loss(a0,nat_in(a1),nat_in(a2),nat_in(a3))), 4),
   "maximum_left": run_lib((a0,a1,a2) => run_loop($maximum_left(nat_in(a0),nat_in(a1),nat_in(a2))), 3),
   "linked_to_victim": run_lib((a0,a1,a2,a3,a4) => run_loop($linked_to_victim(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
   "linked_over_maximum": run_lib((a0,a1,a2,a3,a4) => run_loop($linked_over_maximum(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),

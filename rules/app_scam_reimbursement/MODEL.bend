@@ -506,6 +506,68 @@ def less_than(actual: Nat, ruled: Nat) -> Nat:
 def agrees(actual: Nat, ruled: Nat) -> Bool:
   Nat.is_eq(actual, ruled)
 
+# A claim on a receiving firm where the victim was paid short, rule 5.1 and SR1 5.12
+# ----------------------------------------------------------------------------------
+
+# Rule 5.1: the contribution is not payable until the sending firm has "paid the
+# Reimbursable Amount" (and given the data of clause 5.3, which this rule is not told).
+# What it paid the victim may be given or left out; left out, the victim is taken to have
+# been paid what the rules require.
+
+# Was the victim paid less than the rules require?
+def paid_short(paid: Figure, +required: Nat) -> Bool:
+  Nat.is_lt(used(paid, required), required)
+
+# Does a sum claimed from a receiving firm agree with the rules? Only where the victim was
+# not paid short and the sum is the contribution.
+def claim_agrees(paid: Figure, required: Nat, claimed: Nat, owes: Nat) -> Bool:
+  Bool.and(Bool.not(paid_short(paid, required)), agrees(claimed, owes))
+
+# SR1 paragraph 5.12: "50% of the lower of" what was paid and what was required. Never
+# more than the contribution on full payment, which carries the deduction of rule 5.6
+# (README, reading 28). A fraction of a penny is dropped.
+def cap_when_short(paid: Figure, +required: Nat, owes: Nat) -> Nat:
+  Nat.min(Nat.div(Nat.min(used(paid, required), required), 2n), owes)
+
+# Paragraph 5.12 takes what was paid that is "attributable to" the payments made to that
+# receiving firm, and does not say how a part payment is shared among several. However it
+# is shared, this firm's payments are attributed at least what the other firms' payments
+# cannot take up. Where that least already gives the figure the whole payment would, every
+# way of sharing gives it and the cap is settled; otherwise none is given (README, reading
+# 29). sent is what was sent to this firm, value all that is reimbursable and owes its
+# contribution on full payment.
+def cap_on(share: Nat, owes: Nat) -> Nat:
+  Nat.min(Nat.div(share, 2n), owes)
+
+def settled_from(+paid: Nat, sent: Nat, value: Nat, +owes: Nat) -> Bool:
+  Nat.is_eq(cap_on(Nat.sub(paid, Nat.sub(value, sent)), owes), cap_on(paid, owes))
+
+def cap_settled(paid: Figure, required: Nat, sent: Nat, +value: Nat, owes: Nat) -> Bool:
+  settled_from(Nat.min(used(paid, required), value), sent, value, owes)
+
+# Money recovered where the victim was paid short, rules 6.2 and 6.3
+# ------------------------------------------------------------------
+
+# Rule 6.3 shares money recovered between the firms "If the Sending PSP has paid the
+# Reimbursable Amount to the Victim". A firm that paid less has not (README, reading 30).
+def rule_6_3_applies(paid: Figure, required: Nat) -> Bool:
+  Bool.not(paid_short(paid, required))
+
+# Rule 6.2 sends all of it to the victim. Where part has already been paid, does that leave
+# the victim with no more than the reimbursable payments of the claim? Beyond that the
+# rules do not say who has the rest.
+# The sum is worked only on the short side. Paid in full or more, what was paid may be any
+# figure that can be entered, and adding to the largest would pass what can be counted.
+def within_if_short(short: Bool, +so_far: Nat, recovered: Nat, value: Nat) -> Bool:
+  match short:
+    case True{}:
+      Nat.is_le(Nat.add(so_far, recovered), value)
+    case False{}:
+      True{}
+
+def within_the_loss(+paid: Figure, +required: Nat, recovered: Nat, value: Nat) -> Bool:
+  within_if_short(paid_short(paid, required), used(paid, required), recovered, value)
+
 # Linked claims, rule 4.4
 # -----------------------
 
