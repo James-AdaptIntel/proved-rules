@@ -375,9 +375,9 @@ them written out.
   within the rate divisor; the claim that the payment never reaches its 34-bit limit holds
   for any rate up to the divisor, and that comparison is too large for the checker.
 - That the runner turns the facts into the model's terms and the answer back into JSON as
-  it should. The tests run every worked example, 2,000 made-up agreements, 1,900 more with
-  schedules and settlements, and the largest figures the runner takes through it, against a
-  second working in Python.
+  it should. The tests run every worked example, 2,000 made-up agreements, 2,100 more with
+  schedules, settlements or the working asked for, and the largest figures the runner takes
+  through it, against a second working in Python.
 
 ## What writing it down brought out
 
@@ -749,7 +749,7 @@ of 300,000 agreements takes about 8 minutes on one core.
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 112 cases. The sources give no worked figure of
+[`examples.json`](examples.json) has 114 cases. The sources give no worked figure of
 redress: the instruments set out the method. PS26/3's one numbered example is a payment
 differential under option 1, and the Schedule to the Early Settlement Regulations works
 settlement figures; both are here. So every figure of redress in the cases was worked out by
@@ -780,12 +780,13 @@ where a rebuttal must apply to each. Two show one arrangement disclosed and anot
 the credit (reading 11). Two show an agreement still running on the redress date: with the
 payments to the end of the term, and with only those made so far (reading 15).
 
-Thirty-five cases work the payment schedules and early settlement: PS26/3's £100, £80 and £50;
+Thirty-six cases work the payment schedules and early settlement: PS26/3's £100, £80 and £50;
 the Regulations' first example; one agreement by the formula, from its contract and from its
 actual payments, with and without settlement; a PCP with a balloon; late and caught-up
 payments; a part settlement recorded three ways; cap 2 read both ways; agreements still
-running; settlement before the first payment and across 29 February; a settlement figure all
-but half way between two pence; and the other remedies and switches on a schedule.
+running or settled early; settlement before the first payment and across 29 February; a
+settlement figure all but half way between two pence; and the other remedies and switches on a
+schedule. One more shows the working in full.
 
 A few of the cases:
 
@@ -863,8 +864,8 @@ Counting every fourth year as a leap year is not among them. The rule counts day
 rules rather than from the model, and compares the two:
 - on the worked examples;
 - on 2,000 made-up agreements, each under a random choice of switches;
-- on 1,500 made-up agreements with schedules and settlements, and line by line on 400 more
-  with the working asked for;
+- on 1,500 made-up agreements with schedules and settlements;
+- with the working asked for, the whole of it, on 400 more of those and 200 by the formula;
 - on the balances the Early Settlement Regulations print;
 - on the largest figures the runner takes;
 - at the credit limit and the 5th percentile of every year of both schemes, and a penny

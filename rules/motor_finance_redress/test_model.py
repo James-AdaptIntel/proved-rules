@@ -303,7 +303,8 @@ def _scheduled(facts: dict, adjusted: int, fifth: int, redress_day: date, eight:
             when = date.fromisoformat(contract[i].get("paid_date", contract[i]["due_date"]))
         if option == 1:
             b = min(a, b)  # 5.4.12R(2): never a differential below nothing under option 1
-        lines.append({"kind": "instalment", "date": when, "a": a, "b": b, "e": e, "actual": actually})
+        lines.append({"kind": "instalment", "order": (i, 1), "date": when, "a": a, "b": b, "e": e,
+                      "actual": actually})
         for column, pence in (("a", a), ("b", b), ("e", e)):
             history[column].append((Decimal(i + 1), pence))
 
@@ -313,7 +314,9 @@ def _scheduled(facts: dict, adjusted: int, fifth: int, redress_day: date, eight:
             raise ValueError("a payment after the full settlement")
         sum_paid = each["paid_pence"]
         held = sum_paid if readings["part_settlement"] == "same_sum" else 0
-        lines.append({"kind": "part_settlement", "date": day, "a": sum_paid, "b": held, "e": held, "actual": True})
+        # Listed before the first instalment due after it.
+        lines.append({"kind": "part_settlement", "order": (sum(1 for d in due if d <= day), 0), "date": day,
+                      "a": sum_paid, "b": held, "e": held, "actual": True})
         when = _periods(agreed, due, day)
         for column, pence in (("a", sum_paid), ("b", held), ("e", held)):
             history[column].append((when, pence))
@@ -327,7 +330,8 @@ def _scheduled(facts: dict, adjusted: int, fifth: int, redress_day: date, eight:
         if option == 1:
             owed["a"] = full["paid_pence"]
             owed["b"] = min(owed["a"], owed["b"])
-        lines.append({"kind": "settlement", "date": full_day, **owed, "actual": option == 1})
+        lines.append({"kind": "settlement", "order": (len(due) + 1, 0), "date": full_day, **owed,
+                      "actual": option == 1})
         settlement = {"date": full_day, "periods": when, "payments_before": sum(1 for d in due if d <= full_day), **owed}
 
     # 5.4.12R to 5.4.14R and 5.4.20R: the differentials, each with its interest, the net of
@@ -362,8 +366,86 @@ def _scheduled(facts: dict, adjusted: int, fifth: int, redress_day: date, eight:
     }
 
 
+COLUMNS = ["date", "paid_pence", "market_adjusted_pence", "differential_pence", "interest_pence",
+           "fifth_percentile_pence", "cap_differential_pence", "cap_interest_pence"]
+LIMITS = (
+    ("adjusted_commission_plus_interest", "adjusted_commission_plus_interest_pence"),
+    ("adjusted_realised_cost_of_credit", "adjusted_realised_cost_of_credit_pence"),
+    ("total_realised_cost_of_credit", "total_realised_cost_of_credit_pence"),
+)
+
+
+def _working(facts: dict, answer: dict, hybrid: dict | None) -> dict:
+    """What "show_working" adds, from the contract's list of its fields. ``hybrid`` is the
+    schedule behind a hybrid figure, or None where no such figure is worked."""
+    commission = facts["commission_pence"]
+    repaid = answer["commission_repayment_pence"]
+    shown = {
+        "columns": COLUMNS, "rows": [], "differentials_pence": None, "interest_pence": None,
+        "cap_differentials_pence": None, "cap_interest_pence": None,
+        "market_adjusted_apr_ten_millionths": None, "fifth_percentile_apr_basis_points": None,
+        "settlement": None, "total_payments_counted_pence": None,
+        "commission_interest_pence": None if repaid is None else repaid - commission,
+        "redress_limited_by": None, "facts_not_used": [],
+    }
+    option = answer["payment_option"]
+    if option == 2 and any("paid_pence" in row for row in facts["payment_schedule"]):
+        shown["facts_not_used"].append("actual_payments")
+    if option != 1 and any("paid_pence" in each for each in facts.get("early_settlement", [])):
+        shown["facts_not_used"].append("settlement_payment")
+    if hybrid is None:
+        return shown
+
+    worked, redress_day, eight = hybrid["worked"], hybrid["redress_day"], hybrid["eight"]
+    nil = {**SCHEDULE_READINGS, **facts.get("schedule_readings", {})}["negative_differential"] == "nil"
+    units, rounded = {"b": 0, "e": 0}, {"b": 0, "e": 0}
+    for line in sorted(worked["lines"], key=lambda each: each["order"]):
+        cells = {}
+        for column in ("b", "e"):
+            gap = line["a"] - line[column]
+            gap = max(gap, 0) if nil else gap
+            # A row's interest is the rounded running total after it less that before it.
+            units[column] += _interest_units(gap, line["date"], redress_day, eight)
+            cells[column] = (gap, _rounded(units[column]) - rounded[column])
+            rounded[column] = _rounded(units[column])
+        shown["rows"].append([line["date"].isoformat(), line["a"], line["b"], *cells["b"],
+                              line["e"], *cells["e"]])
+    shown.update(
+        differentials_pence=worked["differentials"], interest_pence=worked["interest"],
+        cap_differentials_pence=worked["cap_differentials"], cap_interest_pence=worked["cap_interest"],
+        market_adjusted_apr_ten_millionths=hybrid["adjusted"],
+        fifth_percentile_apr_basis_points=hybrid["fifth"],
+        total_payments_counted_pence=worked["paid"],
+    )
+    settlement = worked["settlement"]
+    if settlement is not None:
+        rates = [int(_monthly_rate(x) * 1_000_000) for x in
+                 (1000 * facts["apr_basis_points"], hybrid["adjusted"], 1000 * hybrid["fifth"])]
+        shown["settlement"] = {
+            "date": settlement["date"].isoformat(), "instalments_before": settlement["payments_before"],
+            "paid_pence": settlement["a"], "market_adjusted_pence": settlement["b"],
+            "fifth_percentile_pence": settlement["e"], "monthly_rates_millionths": rates,
+        }
+    if answer["redress_pence"] == answer["hybrid_formula_pence"]:
+        shown["redress_limited_by"] = "hybrid_formula"
+    else:
+        shown["redress_limited_by"] = next(
+            name for name, cap in LIMITS if answer["caps"][cap] == answer["redress_pence"])
+    return shown
+
+
 def _by_hand(facts: dict) -> dict:
     """The whole answer for one agreement, worked out again in Python."""
+    facts = dict(facts)
+    show = facts.pop("show_working", False)
+    answer, hybrid = _answer(facts, show)
+    if show:
+        answer["working"] = _working(facts, answer, hybrid)
+    return answer
+
+
+def _answer(facts: dict, show: bool) -> tuple[dict, dict | None]:
+    """The answer, and the schedule behind a hybrid figure where one is worked."""
     readings = {**AS_MADE, **facts.get("readings", {})}
     agreed = date.fromisoformat(facts["agreement_date"])
     first = date.fromisoformat(facts["first_payment_date"])
@@ -386,7 +468,7 @@ def _by_hand(facts: dict) -> dict:
         "redress_pence": None, "no_figure_because": None, "readings": readings,
     }
     scheduled = "payment_schedule" in facts or "early_settlement" in facts
-    if scheduled:
+    if scheduled or show:
         answer["payment_option"] = _option(facts)
     if scheduled or "schedule_readings" in facts:
         answer["schedule_readings"] = {**SCHEDULE_READINGS, **facts.get("schedule_readings", {})}
@@ -398,21 +480,21 @@ def _by_hand(facts: dict) -> dict:
         scheme = 5
     else:
         answer.update(not_a_scheme_case_because="outside_both_schemes", redress_pence=0)
-        return answer
+        return answer, None
     answer["scheme"] = f"CONRED {scheme}"
     # (b) CONRED 6 quashed.
     if scheme == 6 and readings["scheme_1"] == "quashed":
         answer["no_figure_because"] = "scheme_1_quashed"
-        return answer
+        return answer, None
     # (c) Commission payable, and the credit limit.
     # A CONRED 6 agreement made before 6 April 2008 with credit over GBP 25,000 was not
     # regulated (the Note to the table in CONRED 6.1.18R), whatever the vehicle.
     if scheme == 6 and agreed < date(2008, 4, 6) and credit > 2_500_000:
         answer.update(not_a_scheme_case_because="not_a_regulated_agreement", redress_pence=0)
-        return answer
+        return answer, None
     if commission == 0:
         answer.update(not_a_scheme_case_because="no_commission", redress_pence=0)
-        return answer
+        return answer, None
     if not facts.get("adapted_vehicle", False):
         limit = None
         if scheme == 5:
@@ -421,12 +503,12 @@ def _by_hand(facts: dict) -> dict:
             limit = CAP6[agreed.year]
         if limit is not None and credit > limit * 100:
             answer.update(not_a_scheme_case_because="credit_above_the_limit", redress_pence=0)
-            return answer
+            return answer, None
     answer["scheme_case"] = True
     # (d) The liability rules quashed.
     if readings["liability_rules"] == "quashed":
         answer["no_figure_because"] = "liability_rules_quashed"
-        return answer
+        return answer, None
 
     # (e) Relevant arrangements, unfairness and loss.
     if readings["high_commission"] == "55_and_26":
@@ -453,11 +535,11 @@ def _by_hand(facts: dict) -> dict:
                   unfair_relationship=unfair, loss=loss)
     if not loss:
         answer["redress_pence"] = 0
-        return answer
+        return answer, None
     # (f) The redress rules quashed.
     if readings["redress_rules"] == "quashed":
         answer["no_figure_because"] = "redress_rules_quashed"
-        return answer
+        return answer, None
 
     # (g) Commission repayment.
     repaid = commission + _rounded(_interest_units(commission, agreed, redress_day, eight))
@@ -468,27 +550,29 @@ def _by_hand(facts: dict) -> dict:
     if repayment or readings["commission_repayment_remedy"] == "every_case":
         answer.update(remedy="commission_repayment", commission_repayment_pence=repaid,
                       redress_pence=repaid)
-        return answer
+        return answer, None
 
     # (h) The hybrid remedy.
     answer.update(remedy="hybrid", commission_repayment_pence=repaid)
     fifth = (P5_5 if scheme == 5 else P5_6)[agreed.year]
     if apr <= fifth:
         answer.update(minimal_cost_of_credit=True, redress_pence=0)
-        return answer
+        return answer, None
     if readings["apr_adjustment"] == "by_year":
         if agreed.year not in TABLE_11:
             answer["no_figure_because"] = "no_table_11_figure_for_the_year"
-            return answer
+            return answer, None
         multiplier = TABLE_11[agreed.year]
     else:
         multiplier = 830 if scheme == 5 else 790
     adjusted = max(apr * multiplier, 1000 * dca["lowest_rate_basis_points"] if dca else 0)
-    if scheduled:
+    if scheduled or show:
         schedule = _scheduled(facts, adjusted, fifth, redress_day, eight)
         regular = schedule["regular"] or (None, None)
+        behind = {"worked": schedule, "adjusted": adjusted, "fifth": fifth,
+                  "redress_day": redress_day, "eight": eight}
         return _hybrid(answer, repaid, schedule["adjustment"], schedule["cheap_cap"],
-                       schedule["paid"], credit, agreed, redress_day, eight, regular)
+                       schedule["paid"], credit, agreed, redress_day, eight, regular), behind
     days = [_payment_day(first, k) for k in range(months)]
 
     def with_interest(each: int) -> int:
@@ -501,7 +585,7 @@ def _by_hand(facts: dict) -> dict:
     adjustment = with_interest(at_apr - at_market)
     cheap_cap = with_interest(at_apr - _payment(credit, 1000 * fifth, months))
     return _hybrid(answer, repaid, adjustment, cheap_cap, facts.get("total_payments_made_pence"),
-                   credit, agreed, redress_day, eight, (at_apr, at_market))
+                   credit, agreed, redress_day, eight, (at_apr, at_market)), None
 
 
 def _hybrid(answer: dict, repaid: int, adjustment: int, cheap_cap: int, paid: int | None,
@@ -984,65 +1068,16 @@ def test_scheduled_answers_match_the_second_working_on_random_agreements() -> No
         assert entry == {"answer": _by_hand(facts)}, facts
 
 
-def _lines_worked(facts: dict, answer: dict) -> dict:
-    """The second working behind a hybrid answer, as _by_hand calls it."""
-    scheme5 = date.fromisoformat(facts["agreement_date"]) >= CONRED_5_FIRST
-    year = int(facts["agreement_date"][:4])
-    switches = {**AS_MADE, **facts.get("readings", {})}
-    multiplier = TABLE_11[year] if switches["apr_adjustment"] == "by_year" else (830 if scheme5 else 790)
-    dca = facts.get("discretionary_commission")
-    adjusted = max(facts["apr_basis_points"] * multiplier, 1000 * dca["lowest_rate_basis_points"] if dca else 0)
-    fifth = (P5_5 if scheme5 else P5_6)[year]
-    worked = _scheduled(facts, adjusted, fifth, date.fromisoformat(facts["redress_date"]),
-                        switches["compensatory_interest"] == "eight_percent")
-    return {**worked, "adjusted": adjusted, "fifth": fifth}
-
-
-def test_the_working_shows_the_second_working_s_lines() -> None:
-    """With "show_working" asked for, each payment, its differences, the totals and the
-    settlement figures are the ones the Python working has; the rows' interest adds up."""
+def test_the_working_matches_the_second_working() -> None:
+    """With "show_working" asked for, the whole answer, working and all, is the Python
+    working's: on 400 made-up agreements with schedules and settlements, and 200 by the
+    formula."""
     rng = random.Random(238)
     agreements = [_random_scheduled_agreement(rng) for _ in range(400)]
-    answers = _answers([{**facts, "show_working": True} for facts in agreements])
-    for facts, entry in zip(agreements, answers, strict=True):
-        answer = dict(entry["answer"])
-        working = answer.pop("working")
-        assert answer == _by_hand(facts), facts
-        if answer["remedy"] != "hybrid" or answer["minimal_cost_of_credit"] or answer["caps"] is None:
-            assert working["rows"] == [], facts
-            continue
-        worked = _lines_worked(facts, answer)
-        nil = answer.get("schedule_readings", {}).get("negative_differential") == "nil"
-
-        def gap(a: int, other: int) -> int:
-            return max(a - other, 0) if nil else a - other
-
-        columns = {name: i for i, name in enumerate(working["columns"])}
-        shown = sorted((row[columns["date"]], row[columns["paid_pence"]], row[columns["market_adjusted_pence"]],
-                        row[columns["differential_pence"]], row[columns["fifth_percentile_pence"]],
-                        row[columns["cap_differential_pence"]]) for row in working["rows"])
-        expected = sorted((line["date"].isoformat(), line["a"], line["b"], gap(line["a"], line["b"]), line["e"],
-                           gap(line["a"], line["e"])) for line in worked["lines"])
-        assert shown == expected, facts
-        assert sum(row[columns["interest_pence"]] for row in working["rows"]) == worked["interest"], facts
-        assert sum(row[columns["cap_interest_pence"]] for row in working["rows"]) == worked["cap_interest"], facts
-        assert (working["differentials_pence"], working["interest_pence"], working["cap_differentials_pence"],
-                working["cap_interest_pence"]) == (worked["differentials"], worked["interest"],
-                                                   worked["cap_differentials"], worked["cap_interest"]), facts
-        assert working["total_payments_counted_pence"] == worked["paid"], facts
-        assert working["market_adjusted_apr_ten_millionths"] == worked["adjusted"], facts
-        assert working["fifth_percentile_apr_basis_points"] == worked["fifth"], facts
-        settlement = worked["settlement"]
-        if settlement is None:
-            assert working["settlement"] is None, facts
-        else:
-            rates = [int(_monthly_rate(x) * 1_000_000) for x in
-                     (1000 * facts["apr_basis_points"], worked["adjusted"], 1000 * worked["fifth"])]
-            assert working["settlement"] == {
-                "date": settlement["date"].isoformat(), "instalments_before": settlement["payments_before"],
-                "paid_pence": settlement["a"], "market_adjusted_pence": settlement["b"],
-                "fifth_percentile_pence": settlement["e"], "monthly_rates_millionths": rates,
-            }, facts
+    agreements += [_random_agreement(rng) for _ in range(200)]
+    asked = [{**facts, "show_working": True} for facts in agreements]
+    for facts, entry in zip(asked, _answers(asked), strict=True):
+        assert entry == {"answer": _by_hand(facts)}, facts
 
 
 def test_the_module_gives_the_balances_the_regulations_print() -> None:
