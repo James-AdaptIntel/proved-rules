@@ -2942,9 +2942,25 @@ def months_in(+unit: Nat, amounts: +List<Nat>, +parts: +List<M.Part>, +k: Nat, l
     case h <> rest:
       months_in(unit, rest, parts, 1n+k, parts_in(unit, parts, 1n+k, month_in(led, q, d, h)), q, d)
 
-# The account of p pence, a month carrying a balance on by q/d.
-def account(+unit: Nat, +p: Nat, amounts: +List<Nat>, +parts: +List<M.Part>, +q: Nat, +d: Nat) -> Ledger:
-  months_in(unit, amounts, parts, 0n, parts_in(unit, parts, 0n, Ledger{p, 0n, 1n}), q, d)
+def nothing_paid(n: Nat) -> +List<Nat>:
+  match n:
+    case 0n:
+      Nil{}
+    case 1n+j:
+      0n <> nothing_paid(j)
+
+# The first instalment a step of fq/fd on, and each later one a month of q/d after it.
+def first_then_months(+unit: Nat, amounts: +List<Nat>, +parts: +List<M.Part>, +k: Nat, led: Ledger, +fq: Nat, +fd: Nat, +q: Nat, +d: Nat) -> Ledger:
+  match amounts:
+    case Nil{}:
+      led
+    case h <> rest:
+      months_in(unit, rest, parts, 1n+k, months_in(unit, h <> Nil{}, parts, k, led, fq, fd), q, d)
+
+# The account of p pence: `empty` months with no instalment, a step of fq/fd to the first one,
+# and a month of q/d to each one after it.
+def account(+unit: Nat, +p: Nat, +empty: Nat, +fq: Nat, +fd: Nat, amounts: +List<Nat>, +parts: +List<M.Part>, +q: Nat, +d: Nat) -> Ledger:
+  first_then_months(unit, amounts, parts, empty, months_in(unit, nothing_paid(empty), parts, 0n, parts_in(unit, parts, 0n, Ledger{p, 0n, 1n}), q, d), fq, fd, q, d)
 
 # What is owed, carried on by f parts in `unit` for the part month, rounded half up once and
 # never below nothing.
@@ -2976,6 +2992,9 @@ law the_balance_is_the_regulations_formula_rounded_half_up_once:
   for +p: Nat
   for +q: Nat
   for +d: Nat
+  for +empty: Nat
+  for +fq: Nat
+  for +fd: Nat
   for +amounts: +List<Nat>
   for +parts: +List<M.Part>
   for +f: Nat
@@ -2983,9 +3002,10 @@ law the_balance_is_the_regulations_formula_rounded_half_up_once:
   for +bits: Nat
   for +bp: Nat
   for +some_months: {Nat.is_le(1n, d) == True{} : Bool}
+  for +some_first: {Nat.is_le(1n, fd) == True{} : Bool}
   for +some_unit: {Nat.is_le(1n, unit) == True{} : Bool}
   for +positive: {factors_positive(parts) == True{} : Bool}
-  {M.owed_in(p, q, d, amounts, parts, f, unit, bits, 1n+(1n+bp)) == unless_over(Nat.is_le(M.pow2(bits), balance(unit, account(unit, p, amounts, parts, q, d), f)), balance(unit, account(unit, p, amounts, parts, q, d), f)) : M.Opt}
+  {M.owed_in(p, q, d, empty, fq, fd, amounts, parts, f, unit, bits, 1n+(1n+bp)) == unless_over(Nat.is_le(M.pow2(bits), balance(unit, account(unit, p, empty, fq, fd, amounts, parts, q, d), f)), balance(unit, account(unit, p, empty, fq, fd, amounts, parts, q, d), f)) : M.Opt}
 
 # An instalment or part sum, and the same with more paid.
 type Raised is Data:
@@ -3036,11 +3056,14 @@ law repaying_more_never_leaves_more_owed:
   for +p: Nat
   for +q: Nat
   for +d: Nat
+  for +empty: Nat
+  for +fq: Nat
+  for +fd: Nat
   for +instalments: +List<Raised>
   for +parts: +List<RaisedPart>
   for +f: Nat
   for +unit: Nat
-  {Nat.is_le(balance(unit, account(unit, p, higher_sums(instalments), higher_parts(parts), q, d), f), balance(unit, account(unit, p, lower_sums(instalments), lower_parts(parts), q, d), f)) == True{} : Bool}
+  {Nat.is_le(balance(unit, account(unit, p, empty, fq, fd, higher_sums(instalments), higher_parts(parts), q, d), f), balance(unit, account(unit, p, empty, fq, fd, lower_sums(instalments), lower_parts(parts), q, d), f)) == True{} : Bool}
 
 def all_of_them(amounts: +List<Nat>) -> Nat:
   match amounts:
@@ -3049,16 +3072,19 @@ def all_of_them(amounts: +List<Nat>) -> Nat:
     case h <> rest:
       Nat.add(h, all_of_them(rest))
 
-# With no interest (a month carries a balance on by d/d), what is owed on a payment date (a
-# factor of one whole unit) is the credit less what has been repaid.
+# With no interest (a month carries a balance on by d/d, and the first step by fd/fd), what is
+# owed on a payment date (a factor of one whole unit) is the credit less what has been repaid.
 law with_no_interest_the_balance_is_the_credit_less_what_was_repaid:
   for +p: Nat
   for +d: Nat
+  for +empty: Nat
+  for +fd: Nat
   for +amounts: +List<Nat>
   for +unit: Nat
   for +some_months: {Nat.is_le(1n, d) == True{} : Bool}
+  for +some_first: {Nat.is_le(1n, fd) == True{} : Bool}
   for +some_unit: {Nat.is_le(1n, unit) == True{} : Bool}
-  {balance(unit, account(unit, p, amounts, Nil{}, d, d), unit) == Nat.sub(p, all_of_them(amounts)) : Nat}
+  {balance(unit, account(unit, p, empty, fd, fd, amounts, Nil{}, d, d), unit) == Nat.sub(p, all_of_them(amounts)) : Nat}
 
 # Working the contract again, 5.4.11R(2)
 # --------------------------------------
@@ -3080,8 +3106,8 @@ def how_many(rows: +List<M.Row>) -> Nat:
     case row <> rest:
       1n+how_many(rest)
 
-# With no balloon the level instalment found for a schedule is option 3's annuity, rounded
-# half up; one too large to hold is refused, not cut down.
+# With no balloon and a first period of one month, the level instalment found for a schedule is
+# option 3's annuity, rounded half up; one too large to hold is refused, not cut down.
 law with_no_balloon_the_reworked_instalment_is_the_annuity:
   for +steps: Nat
   for +kp: Nat
@@ -3091,10 +3117,11 @@ law with_no_balloon_the_reworked_instalment_is_the_annuity:
   for +p: Nat
   for +x: Nat
   for +dp: Nat
+  for +unit: Nat
   for +row: M.Row
   for +rows: +List<M.Row>
   for +plain: {no_balloon(row <> rows) == True{} : Bool}
-  {M.level_at(M.Cfg{steps, kp, dd, 1n+(1n+bp), bits}, p, x, 1n+dp, row <> rows) == unless_over(Nat.is_le(M.pow2(bits), annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+how_many(rows))), annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+how_many(rows))) : M.Opt}
+  {M.level_at(M.Cfg{steps, kp, dd, 1n+(1n+bp), bits}, p, x, 1n+dp, unit, M.Lead{1n, 0n}, row <> rows) == unless_over(Nat.is_le(M.pow2(bits), annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+how_many(rows))), annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+how_many(rows))) : M.Opt}
 
 # So it is the very figure the formula's own instalment function gives.
 law with_no_balloon_the_reworked_instalment_is_the_formulas_instalment:
@@ -3106,11 +3133,12 @@ law with_no_balloon_the_reworked_instalment_is_the_formulas_instalment:
   for +p: Nat
   for +x: Nat
   for +dp: Nat
+  for +unit: Nat
   for +row: M.Row
   for +rows: +List<M.Row>
   for +plain: {no_balloon(row <> rows) == True{} : Bool}
   for +fits: {Nat.is_le(M.pow2(bits), annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+how_many(rows))) == False{} : Bool}
-  {M.level_at(M.Cfg{steps, kp, dd, 1n+(1n+bp), bits}, p, x, 1n+dp, row <> rows) == M.Has{M.payment(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, p, x, 1n+how_many(rows))} : M.Opt}
+  {M.level_at(M.Cfg{steps, kp, dd, 1n+(1n+bp), bits}, p, x, 1n+dp, unit, M.Lead{1n, 0n}, row <> rows) == M.Has{M.payment(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, p, x, 1n+how_many(rows))} : M.Opt}
 
 law reworking_the_formulas_rows_gives_level_lines:
   for +n: Nat
@@ -3544,9 +3572,34 @@ def exact_rework(fits: Bool, +bits: Nat, +figure: Nat) -> M.Opt:
     case True{}:
       unless_over(Nat.is_le(M.pow2(bits), figure), figure)
 
-# At a rate of x over d a month, whatever the fixed parts (a balloon, fees), the reworked
-# instalment is that exact figure rounded once. None where the fixed parts are worth more
-# than the credit, or the figure would be 2 to the `bits` or more.
+# `n` months with no instalment in them.
+def blank_worth(n: Nat, w: Worth, +q: Nat, +d: Nat) -> Worth:
+  match n:
+    case 0n:
+      w
+    case 1n+j:
+      blank_worth(j, worth_step(w, q, d, False{}, 0n), q, d)
+
+# The first instalment a step of fq/fd on, and each later one a month of q/d after it.
+def first_worth(rows: +List<M.Row>, w: Worth, +fq: Nat, +fd: Nat, +q: Nat, +d: Nat) -> Worth:
+  match rows:
+    case Nil{}:
+      w
+    case row <> rest:
+      worth(rest, worth(row <> Nil{}, w, fq, fd), q, d)
+
+# What the rows are worth where the first period is `empty` months and then a step of fq/fd.
+def dated_worth(rows: +List<M.Row>, +empty: Nat, +fq: Nat, +fd: Nat, +q: Nat, +d: Nat) -> Worth:
+  first_worth(rows, blank_worth(empty, Worth{1n, 1n, 0n, 0n}, q, d), fq, fd, q, d)
+
+# The worth of the rows at x over d a month, over the first period given, with the days left
+# over held in parts of `unit`.
+def worth_over(+lead: M.Lead, +rows: +List<M.Row>, +x: Nat, +d: Nat, +unit: Nat, +bits: Nat, +b: Nat) -> Worth:
+  dated_worth(rows, M.empty_of(lead), M.first_q(M.whole_only(lead), x, d, M.over_of(lead), unit, bits, b), M.first_d(M.whole_only(lead), d, unit), Nat.add(d, x), d)
+
+# At a rate of x over d a month, whatever the fixed parts (a balloon, fees) and the first
+# period, the reworked instalment is that exact figure rounded once. None where the fixed parts
+# are worth more than the credit, or the figure would be 2 to the `bits` or more.
 law the_reworked_instalment_is_the_exact_figure_with_the_fixed_parts_held:
   for +steps: Nat
   for +kp: Nat
@@ -3556,24 +3609,27 @@ law the_reworked_instalment_is_the_exact_figure_with_the_fixed_parts_held:
   for +p: Nat
   for +x: Nat
   for +d: Nat
+  for +unit: Nat
+  for +lead: M.Lead
   for +rows: +List<M.Row>
-  for +some_turn: {Nat.is_le(1n, ones_of(worth(rows, Worth{1n, 1n, 0n, 0n}, Nat.add(d, x), d))) == True{} : Bool}
-  {M.level_at(M.Cfg{steps, kp, dd, 1n+(1n+bp), bits}, p, x, d, rows) == exact_rework(held_fits(worth(rows, Worth{1n, 1n, 0n, 0n}, Nat.add(d, x), d), p), bits, reworked_figure(worth(rows, Worth{1n, 1n, 0n, 0n}, Nat.add(d, x), d), p)) : M.Opt}
+  for +some_turn: {Nat.is_le(1n, ones_of(worth_over(lead, rows, x, d, unit, bits, 1n+(1n+bp)))) == True{} : Bool}
+  {M.level_at(M.Cfg{steps, kp, dd, 1n+(1n+bp), bits}, p, x, d, unit, lead, rows) == exact_rework(held_fits(worth_over(lead, rows, x, d, unit, bits, 1n+(1n+bp)), p), bits, reworked_figure(worth_over(lead, rows, x, d, unit, bits, 1n+(1n+bp)), p)) : M.Opt}
 
-def worked_again_at(twelfth: Bool, +cf: M.Cfg, +p: Nat, +x: Nat, rows: +List<M.Row>) -> M.Opt:
+def worked_again_at(twelfth: Bool, +cf: M.Cfg, +p: Nat, +x: Nat, +lead: M.Lead, +rows: +List<M.Row>) -> M.Opt:
   match twelfth:
     case True{}:
-      M.level_at(cf, p, x, M.twelfth_of(cf), rows)
+      M.level_at(cf, p, x, M.twelfth_of(cf), M.unit_of(cf), lead, rows)
     case False{}:
-      M.level_at(cf, p, M.monthly(cf, x), M.month_of(cf), rows)
+      M.level_at(cf, p, M.monthly(cf, x), M.month_of(cf), M.unit_of(cf), lead, rows)
 
 law the_contract_is_worked_again_at_the_rate_asked_for:
   for +twelfth: Bool
   for +cf: M.Cfg
   for +p: Nat
   for +x: Nat
+  for +lead: M.Lead
   for +rows: +List<M.Row>
-  {M.level_rework(twelfth, cf, p, x, rows) == worked_again_at(twelfth, cf, p, x, rows) : M.Opt}
+  {M.level_rework(twelfth, cf, p, x, lead, rows) == worked_again_at(twelfth, cf, p, x, lead, rows) : M.Opt}
 
 # The first of the two reworked instalments is at the market adjusted APR (xb) and the second,
 # for cap 2, at the 5th percentile (xe).
@@ -3583,8 +3639,9 @@ law the_contract_is_worked_again_at_both_lower_rates:
   for +credit: Nat
   for +xb: Nat
   for +xe: Nat
+  for +lead: M.Lead
   for +rows: +List<M.Row>
-  {M.prep_even(True{}, cf, twelfth, credit, xb, xe, rows) == M.prep_levels(M.level_rework(twelfth, cf, credit, xb, rows), M.level_rework(twelfth, cf, credit, xe, rows), rows, M.first_turning(rows)) : M.Prep}
+  {M.prep_even(True{}, cf, twelfth, credit, xb, xe, lead, rows) == M.prep_levels(M.level_rework(twelfth, cf, credit, xb, lead, rows), M.level_rework(twelfth, cf, credit, xe, lead, rows), rows, M.first_turning(rows)) : M.Prep}
 
 def part_by_the_reading(alone: Bool, date: M.Date, +sum: Nat) -> M.Line:
   match alone:
@@ -3682,7 +3739,7 @@ law a_settlement_is_worked_from_what_fell_due_by_it_at_each_sides_rate:
   for +xa: Nat
   for +xb: Nat
   for +low: Nat
-  {M.full_if(True{}, cf, sp, actual, given, alone, settles, agree, rows, credit, date, paid, rb, re, xa, xb, low) == M.full_sides(M.apr_side(actual, cf, settles, agree, rows, credit, M.monthly(cf, xa), M.paid_column(M.schedule_lines(actual, given, M.up_to(date, rows), rb, re)), M.spot_days(sp, date), M.spot_length(sp)), M.balance_on(cf, alone, settles, agree, rows, credit, M.monthly(cf, xb), M.adjusted_column(M.schedule_lines(actual, given, M.up_to(date, rows), rb, re)), M.spot_days(sp, date), M.spot_length(sp)), M.balance_on(cf, alone, settles, agree, rows, credit, M.monthly(cf, Nat.mul(low, 1000n)), M.low_column(M.schedule_lines(actual, given, M.up_to(date, rows), rb, re)), M.spot_days(sp, date), M.spot_length(sp)), actual, date, paid, M.merged(actual, given, alone, M.up_to(date, rows), settles, rb, re), M.spot_before(sp), M.monthly(cf, xa), M.monthly(cf, xb), M.monthly(cf, Nat.mul(low, 1000n))) : M.Made}
+  {M.full_if(True{}, cf, sp, actual, given, alone, settles, agree, rows, credit, date, paid, rb, re, xa, xb, low) == M.full_sides(M.apr_side(actual, cf, settles, agree, rows, credit, M.monthly(cf, xa), M.paid_column(M.schedule_lines(actual, given, M.up_to(date, rows), rb, re)), sp, date), M.balance_on(cf, alone, settles, agree, rows, credit, M.monthly(cf, xb), M.adjusted_column(M.schedule_lines(actual, given, M.up_to(date, rows), rb, re)), sp, date), M.balance_on(cf, alone, settles, agree, rows, credit, M.monthly(cf, Nat.mul(low, 1000n)), M.low_column(M.schedule_lines(actual, given, M.up_to(date, rows), rb, re)), sp, date), actual, date, paid, M.merged(actual, given, alone, M.up_to(date, rows), settles, rb, re), M.spot_before(sp), M.monthly(cf, xa), M.monthly(cf, xb), M.monthly(cf, Nat.mul(low, 1000n))) : M.Made}
 
 def amount(paid: M.Opt) -> Nat:
   match paid:
@@ -3719,6 +3776,237 @@ law the_settlement_line_is_the_one_the_rules_say:
   for +adjusted_rate: Nat
   for +low_rate: Nat
   {M.full_sides(M.Has{a}, M.Has{b}, M.Has{e}, actual, date, paid, body, before, rate, adjusted_rate, low_rate) == made_with(settlement_by_the_rules(actual, date, paid, a, b, e), body, before, rate, adjusted_rate, low_rate) : M.Made}
+
+# The first period, from the agreement to the first payment
+# --------------------------------------------------------
+
+law the_first_period_runs_from_the_agreement_to_the_first_row:
+  for +agree: M.Date
+  for +due: M.Date
+  for +pence: Nat
+  for +fixed: Nat
+  for +paid: M.Paid
+  for +given_b: Nat
+  for +given_e: Nat
+  for +rows: +List<M.Row>
+  {M.lead_rows(agree, M.Row{due, pence, fixed, paid, given_b, given_e} <> rows) == M.lead_of(agree, due) : M.Lead}
+
+def lead_is(lead: M.Lead, months: Nat, over: Nat) -> Bool:
+  match lead:
+    case M.Lead{m, o}:
+      Bool.and(Nat.is_eq(m, months), Nat.is_eq(o, over))
+
+# 31, 45 and 61 days.
+law a_first_period_of_a_month_has_no_days_over:
+  {lead_is(M.lead_of(M.Date{2018n, 5n, 14n}, M.Date{2018n, 6n, 14n}), 1n, 0n) == True{} : Bool}
+
+law a_first_period_of_45_days_is_a_month_and_14_days:
+  {lead_is(M.lead_of(M.Date{2018n, 5n, 14n}, M.Date{2018n, 6n, 28n}), 1n, 14n) == True{} : Bool}
+
+law a_first_period_of_61_days_is_two_months:
+  {lead_is(M.lead_of(M.Date{2018n, 5n, 14n}, M.Date{2018n, 7n, 14n}), 2n, 0n) == True{} : Bool}
+
+# Under a month, into the next year; and from 31 January, where a month on is the last day of
+# February and what is left runs from there.
+law a_first_period_under_a_month_is_all_days:
+  {lead_is(M.lead_of(M.Date{2018n, 12n, 20n}, M.Date{2019n, 1n, 10n}), 0n, 21n) == True{} : Bool}
+
+law a_month_from_the_31st_of_january_ends_february:
+  {lead_is(M.lead_of(M.Date{2018n, 1n, 31n}, M.Date{2018n, 3n, 2n}), 1n, 2n) == True{} : Bool}
+
+# Whole months are counted across a new year.
+law a_first_period_over_a_new_year_counts_its_months:
+  {lead_is(M.lead_of(M.Date{2018n, 12n, 20n}, M.Date{2019n, 2n, 4n}), 1n, 15n) == True{} : Bool}
+
+# How the first period is run: the months with nothing in them, and the step that reaches the
+# first instalment, over its divisor.
+type Opening is Data:
+  Opening{empty: Nat, q: Nat, d: Nat}
+
+def opening_of(+lead: M.Lead, +x: Nat, +d: Nat, +unit: Nat, +bits: Nat, +b: Nat) -> Opening:
+  Opening{M.empty_of(lead), M.first_q(M.whole_only(lead), x, d, M.over_of(lead), unit, bits, b), M.first_d(M.whole_only(lead), d, unit)}
+
+# n + 1 whole months: n with nothing in them, then a month like any other.
+law a_first_period_of_whole_months_ends_in_a_month_like_the_rest:
+  for +n: Nat
+  for +x: Nat
+  for +d: Nat
+  for +unit: Nat
+  for +bits: Nat
+  for +b: Nat
+  {opening_of(M.Lead{1n+n, 0n}, x, d, unit, bits, b) == Opening{n, Nat.add(d, x), d} : Opening}
+
+# With days left over, every whole month has nothing in it and the days reach the instalment.
+law a_first_period_with_days_over_ends_in_those_days:
+  for +n: Nat
+  for +days: Nat
+  for +x: Nat
+  for +d: Nat
+  for +unit: Nat
+  for +bits: Nat
+  for +b: Nat
+  {opening_of(M.Lead{n, 1n+days}, x, d, unit, bits, b) == Opening{n, M.day_factor(x, d, 1n+days, unit, bits, b), unit} : Opening}
+
+# A first payment on the day of the agreement: nothing is gone before it, and its step is the
+# one for no days.
+law a_first_payment_on_the_day_of_the_agreement_is_run_as_no_days:
+  for +x: Nat
+  for +d: Nat
+  for +unit: Nat
+  for +bits: Nat
+  for +b: Nat
+  {opening_of(M.Lead{0n, 0n}, x, d, unit, bits, b) == Opening{0n, M.day_factor(x, d, 0n, unit, bits, b), unit} : Opening}
+
+# The binomial series of (1 + x/d)^(12 days/365), over the common divisor k! 365^k d^k: the
+# size of the last term, the divisor, and the terms added and taken away.
+type Sum is Data:
+  Sum{last: Nat, den: Nat, up: Nat, down: Nat}
+
+def term_step(s: Sum, +x: Nat, +d: Nat, +a: Nat, +m: Nat, +off: Bool) -> Sum:
+  match s:
+    case Sum{last, den, up, down}:
+      +next = Nat.mul(Nat.mul(last, x), a)
+      Sum{next, Nat.mul(Nat.mul(den, d), m), Nat.add(Nat.mul(Nat.mul(up, d), m), one_if(Bool.not(off), next)), Nat.add(Nat.mul(Nat.mul(down, d), m), one_if(off, next))}
+
+# Term k = j + 1 is the one before it times x/d times (p - 365j) over 365k, with p = 12 x days.
+def terms(fuel: Nat, +j: Nat, +off: Bool, s: Sum, +x: Nat, +d: Nat, +p: Nat) -> Sum:
+  match fuel:
+    case 0n:
+      s
+    case 1n+f:
+      terms(f, 1n+j, Bool.not(off), term_step(s, x, d, Nat.sub(Nat.mul(j, 365n), p), Nat.mul(1n+j, 365n), off), x, d, p)
+
+# One, the first power, and `more` terms after it.
+def series_of(+more: Nat, +x: Nat, +d: Nat, +days: Nat) -> Sum:
+  terms(more, 1n, True{}, term_step(Sum{1n, 1n, 1n, 0n}, x, d, Nat.mul(12n, days), 365n, False{}), x, d, Nat.mul(12n, days))
+
+# What the terms come to in parts of `unit`, cut down.
+def cut_to(s: Sum, +unit: Nat) -> Nat:
+  match s:
+    case Sum{last, +den, up, down}:
+      Nat.div(Nat.sub(Nat.mul(up, Nat.mul(2n, unit)), Nat.mul(down, Nat.mul(2n, unit))), Nat.add(den, den))
+
+law the_days_left_over_grow_a_sum_by_twelve_terms_of_the_binomial_series:
+  for +x: Nat
+  for +d: Nat
+  for +days: Nat
+  for +unit: Nat
+  for +bits: Nat
+  for +bp: Nat
+  for +some: {Nat.is_le(1n, d) == True{} : Bool}
+  for +fits: {Nat.is_le(M.pow2(bits), cut_to(series_of(11n, x, d, days), unit)) == False{} : Bool}
+  {M.day_factor(x, d, days, unit, bits, 1n+(1n+bp)) == cut_to(series_of(11n, x, d, days), unit) : Nat}
+
+# And no days is no time at all.
+law no_days_grow_nothing:
+  for +x: Nat
+  for +d: Nat
+  for +unit: Nat
+  for +bits: Nat
+  for +bp: Nat
+  for +some: {Nat.is_le(1n, d) == True{} : Bool}
+  for +fits: {Nat.is_le(M.pow2(bits), unit) == False{} : Bool}
+  {M.day_factor(x, d, 0n, unit, bits, 1n+(1n+bp)) == unit : Nat}
+
+# A settlement day from the first instalment on: after the empty months and the instalments
+# due, and so many days of the way to the next.
+law from_the_first_instalment_a_day_falls_after_those_due:
+  for +due: Nat
+  for +from: M.Date
+  for +to: M.Date
+  for +agree: M.Date
+  for +date: M.Date
+  for +lead: M.Lead
+  for +i: Nat
+  for +cf: M.Cfg
+  {M.place_of(M.Spot{1n+due, from, to}, agree, date, lead, i, cf) == M.Place{Nat.add(M.empty_of(lead), 1n+due), M.part_factor(i, M.days(from, date), M.days(from, to))} : M.Place}
+
+# Before it, in one of the first period's whole months: that month's days.
+law before_it_a_day_in_a_whole_month_counts_that_months_days:
+  for +from: M.Date
+  for +to: M.Date
+  for +agree: M.Date
+  for +date: M.Date
+  for +lead: M.Lead
+  for +i: Nat
+  for +cf: M.Cfg
+  for +w: Nat
+  for +over: Nat
+  for +gone: {M.lead_of(agree, date) == M.Lead{w, over} : M.Lead}
+  for +within: {Nat.is_lt(w, M.months_of(lead)) == True{} : Bool}
+  {M.place_of(M.Spot{0n, from, to}, agree, date, lead, i, cf) == M.Place{w, M.part_factor(i, over, M.days(M.add_months(agree, w), M.add_months(agree, 1n+w)))} : M.Place}
+
+# Before it, in the days left after the whole months: days of a year of 365, as the instalment
+# at the end of them is.
+law before_it_a_day_after_the_whole_months_counts_in_days_of_365:
+  for +from: M.Date
+  for +to: M.Date
+  for +agree: M.Date
+  for +date: M.Date
+  for +lead: M.Lead
+  for +i: Nat
+  for +cf: M.Cfg
+  for +w: Nat
+  for +over: Nat
+  for +gone: {M.lead_of(agree, date) == M.Lead{w, over} : M.Lead}
+  for +past: {Nat.is_lt(w, M.months_of(lead)) == False{} : Bool}
+  {M.place_of(M.Spot{0n, from, to}, agree, date, lead, i, cf) == M.Place{w, M.day_factor(i, M.month_of(cf), over, M.unit_of(cf), M.bits_of(cf), M.base_of(cf))} : M.Place}
+
+law a_part_settlement_counts_where_its_day_falls:
+  for +date: M.Date
+  for +paid: M.Opt
+  for +rest: +List<M.Settle>
+  for +agree: M.Date
+  for +rows: +List<M.Row>
+  for +i: Nat
+  for +cf: M.Cfg
+  {M.parts_of(M.Settle{date, False{}, paid} <> rest, agree, rows, i, cf) == M.part_at(M.place_of(M.spot(rows, date, agree, 0n), agree, date, M.lead_rows(agree, rows), i, cf), M.value_of(paid)) <> M.parts_of(rest, agree, rows, i, cf) : +List<M.Part>}
+
+law a_balance_is_worked_from_where_its_day_falls_in_the_first_period:
+  for +cf: M.Cfg
+  for +alone: Bool
+  for +settles: +List<M.Settle>
+  for +agree: M.Date
+  for +rows: +List<M.Row>
+  for +credit: Nat
+  for +i: Nat
+  for +column: +List<Nat>
+  for +sp: M.Spot
+  for +date: M.Date
+  {M.balance_on(cf, alone, settles, agree, rows, credit, i, column, sp, date) == M.balance_with(M.place_of(sp, agree, date, M.lead_rows(agree, rows), i, cf), M.lead_rows(agree, rows), credit, i, column, M.counted_parts(alone, settles, agree, rows, i, cf), M.month_of(cf), M.unit_of(cf), M.bits_of(cf), M.base_of(cf)) : M.Opt}
+
+# The balance runs the first period as the contract is worked again: its empty months (no more
+# than have gone by), its step to the first instalment, then a month to each one.
+law a_balance_runs_the_first_period_as_the_contract_does:
+  for +gone: Nat
+  for +factor: Nat
+  for +lead: M.Lead
+  for +credit: Nat
+  for +i: Nat
+  for +column: +List<Nat>
+  for +parts: +List<M.Part>
+  for +month: Nat
+  for +unit: Nat
+  for +bits: Nat
+  for +b: Nat
+  {M.balance_with(M.Place{gone, factor}, lead, credit, i, column, parts, month, unit, bits, b) == M.owed_in(credit, Nat.add(month, i), month, Nat.min(gone, M.empty_of(lead)), M.first_q(M.whole_only(lead), i, month, M.over_of(lead), unit, bits, b), M.first_d(M.whole_only(lead), month, unit), column, parts, factor, unit, bits, b) : M.Opt}
+
+# The 92 days a settlement period may have are between instalments: before the first one the
+# time is counted from the agreement.
+law before_the_first_instalment_the_92_days_do_not_apply:
+  for +from: M.Date
+  for +to: M.Date
+  {M.period_ok(M.Spot{0n, from, to}) == True{} : Bool}
+
+law the_contract_is_worked_again_over_its_own_first_period:
+  for +cf: M.Cfg
+  for +twelfth: Bool
+  for +credit: Nat
+  for +xb: Nat
+  for +xe: Nat
+  for +agree: M.Date
+  for +rows: +List<M.Row>
+  {M.prep_rows(False{}, cf, twelfth, credit, xb, xe, agree, rows) == M.prep_even(Bool.and(M.has_turning(rows), M.level_ok(M.first_turning(rows), rows)), cf, twelfth, credit, xb, xe, M.lead_rows(agree, rows), rows) : M.Prep}
 
 # Cap 3's total, and the figure named as limiting the redress
 # ----------------------------------------------------------

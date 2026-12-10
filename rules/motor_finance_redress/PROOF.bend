@@ -5669,13 +5669,95 @@ def opening(+p: Nat) -> Laws.Ledger:
 def open_books(+p: Nat, +b: Nat) -> M.Books:
   M.Books{M.muladd(1n <> Nil{}, p, Nil{}, 0n, b), Nil{}, 1n <> Nil{}}
 
-def Laws.the_balance_is_the_regulations_formula_rounded_half_up_once(p, q, d, amounts, parts, f, unit, bits, bp, some_months, some_unit, positive):
+law empty_booked:
+  for +n: Nat
+  for +unit: Nat
+  for +parts: +List<M.Part>
+  for +k: Nat
+  for +bk: M.Books
+  for +q: Nat
+  for +d: Nat
+  for +bp: Nat
+  {ledger_of(M.book_empty(n, parts, k, bk, q, d, unit, 1n+(1n+bp)), 1n+(1n+bp)) == Laws.months_in(unit, Laws.nothing_paid(n), parts, k, ledger_of(bk, 1n+(1n+bp)), q, d) : Laws.Ledger}
+
+def empty_booked(n, unit, parts, k, bk, q, d, bp):
+  match n:
+    case 0n:
+      {==}
+    case 1n+j:
+      +b = Nat.add(2n, bp)
+      +monthed = M.book_month(bk, q, d, 0n, b)
+      +next = M.book_parts(parts, 1n+k, monthed, unit, b)
+      +want = Laws.parts_in(unit, parts, 1n+k, Laws.month_in(ledger_of(bk, b), q, d, 0n))
+      Equal.trans(Laws.Ledger, ledger_of(M.book_empty(j, parts, 1n+k, next, q, d, unit, b), b), Laws.months_in(unit, Laws.nothing_paid(j), parts, 1n+k, ledger_of(next, b), q, d), Laws.months_in(unit, Laws.nothing_paid(j), parts, 1n+k, want, q, d),
+        empty_booked(j, unit, parts, 1n+k, next, q, d, bp),
+        Equal.cong(Laws.Ledger, Laws.Ledger, z => Laws.months_in(unit, Laws.nothing_paid(j), parts, 1n+k, z, q, d), ledger_of(next, b), want,
+          Equal.trans(Laws.Ledger, ledger_of(next, b), Laws.parts_in(unit, parts, 1n+k, ledger_of(monthed, b)), want,
+            parts_booked(unit, parts, 1n+k, monthed, bp),
+            Equal.cong(Laws.Ledger, Laws.Ledger, z => Laws.parts_in(unit, parts, 1n+k, z), ledger_of(monthed, b), Laws.month_in(ledger_of(bk, b), q, d, 0n), month_booked(bk, q, d, 0n, bp)))))
+
+law first_booked:
+  for +unit: Nat
+  for +amounts: +List<Nat>
+  for +parts: +List<M.Part>
+  for +k: Nat
+  for +bk: M.Books
+  for +fq: Nat
+  for +fd: Nat
+  for +q: Nat
+  for +d: Nat
+  for +bp: Nat
+  {ledger_of(M.books_first(amounts, parts, k, bk, fq, fd, q, d, unit, 1n+(1n+bp)), 1n+(1n+bp)) == Laws.first_then_months(unit, amounts, parts, k, ledger_of(bk, 1n+(1n+bp)), fq, fd, q, d) : Laws.Ledger}
+
+def first_booked(unit, amounts, parts, k, bk, fq, fd, q, d, bp):
+  match amounts:
+    case Nil{}:
+      {==}
+    case +h <> +rest:
+      +b = Nat.add(2n, bp)
+      +monthed = M.book_month(bk, fq, fd, h, b)
+      +next = M.book_parts(parts, 1n+k, monthed, unit, b)
+      +want = Laws.parts_in(unit, parts, 1n+k, Laws.month_in(ledger_of(bk, b), fq, fd, h))
+      Equal.trans(Laws.Ledger, ledger_of(M.books(rest, parts, 1n+k, next, q, d, unit, b), b), Laws.months_in(unit, rest, parts, 1n+k, ledger_of(next, b), q, d), Laws.months_in(unit, rest, parts, 1n+k, want, q, d),
+        months_booked(unit, rest, parts, 1n+k, next, q, d, bp),
+        Equal.cong(Laws.Ledger, Laws.Ledger, z => Laws.months_in(unit, rest, parts, 1n+k, z, q, d), ledger_of(next, b), want,
+          Equal.trans(Laws.Ledger, ledger_of(next, b), Laws.parts_in(unit, parts, 1n+k, ledger_of(monthed, b)), want,
+            parts_booked(unit, parts, 1n+k, monthed, bp),
+            Equal.cong(Laws.Ledger, Laws.Ledger, z => Laws.parts_in(unit, parts, 1n+k, z), ledger_of(monthed, b), Laws.month_in(ledger_of(bk, b), fq, fd, h), month_booked(bk, fq, fd, h, bp)))))
+
+law first_den:
+  for +unit: Nat
+  for +amounts: +List<Nat>
+  for +parts: +List<M.Part>
+  for +k: Nat
+  for +led: Laws.Ledger
+  for +fq: Nat
+  for +fd: Nat
+  for +q: Nat
+  for +d: Nat
+  for +hf: {Nat.is_le(1n, fd) == True{} : Bool}
+  for +hq: {Nat.is_le(1n, d) == True{} : Bool}
+  for +hp: {Laws.factors_positive(parts) == True{} : Bool}
+  for +hd: {Nat.is_le(1n, Laws.val_den(led)) == True{} : Bool}
+  {Nat.is_le(1n, Laws.val_den(Laws.first_then_months(unit, amounts, parts, k, led, fq, fd, q, d))) == True{} : Bool}
+
+def first_den(unit, amounts, parts, k, led, fq, fd, q, d, hf, hq, hp, hd):
+  match amounts:
+    case Nil{}:
+      hd
+    case +h <> +rest:
+      months_den(unit, rest, parts, 1n+k, Laws.months_in(unit, h <> Nil{}, parts, k, led, fq, fd), q, d, hq, hp,
+        months_den(unit, h <> Nil{}, parts, k, led, fq, fd, hf, hp, hd))
+
+def Laws.the_balance_is_the_regulations_formula_rounded_half_up_once(p, q, d, empty, fq, fd, amounts, parts, f, unit, bits, bp, some_months, some_first, some_unit, positive):
   +b = Nat.add(2n, bp)
   +open = open_books(p, b)
   +first = M.book_parts(parts, 0n, open, unit, b)
-  +bk = M.books(amounts, parts, 0n, first, q, d, unit, b)
+  +waited = M.book_empty(empty, parts, 0n, first, q, d, unit, b)
+  +bk = M.books_first(amounts, parts, empty, waited, fq, fd, q, d, unit, b)
   +start = opening(p)
-  +want = Laws.account(unit, p, amounts, parts, q, d)
+  +blank = Laws.months_in(unit, Laws.nothing_paid(empty), parts, 0n, Laws.parts_in(unit, parts, 0n, start), q, d)
+  +want = Laws.account(unit, p, empty, fq, fd, amounts, parts, q, d)
   +eopen = ledger_same(Laws.val(M.muladd(1n <> Nil{}, p, Nil{}, 0n, b), b), 0n, Laws.val(1n <> Nil{}, b), p, 0n, 1n,
     eq_trans3(Nat, Laws.val(M.muladd(1n <> Nil{}, p, Nil{}, 0n, b), b), Nat.mul(Laws.val(1n <> Nil{}, b), p), Nat.mul(1n, p), p,
       times_val(1n <> Nil{}, p, bp),
@@ -5686,12 +5768,16 @@ def Laws.the_balance_is_the_regulations_formula_rounded_half_up_once(p, q, d, am
   +efirst = Equal.trans(Laws.Ledger, ledger_of(first, b), Laws.parts_in(unit, parts, 0n, ledger_of(open, b)), Laws.parts_in(unit, parts, 0n, start),
     parts_booked(unit, parts, 0n, open, bp),
     Equal.cong(Laws.Ledger, Laws.Ledger, z => Laws.parts_in(unit, parts, 0n, z), ledger_of(open, b), start, eopen))
-  +ebk = Equal.trans(Laws.Ledger, ledger_of(bk, b), Laws.months_in(unit, amounts, parts, 0n, ledger_of(first, b), q, d), want,
-    months_booked(unit, amounts, parts, 0n, first, q, d, bp),
-    Equal.cong(Laws.Ledger, Laws.Ledger, z => Laws.months_in(unit, amounts, parts, 0n, z, q, d), ledger_of(first, b), Laws.parts_in(unit, parts, 0n, start), efirst))
+  +ewaited = Equal.trans(Laws.Ledger, ledger_of(waited, b), Laws.months_in(unit, Laws.nothing_paid(empty), parts, 0n, ledger_of(first, b), q, d), blank,
+    empty_booked(empty, unit, parts, 0n, first, q, d, bp),
+    Equal.cong(Laws.Ledger, Laws.Ledger, z => Laws.months_in(unit, Laws.nothing_paid(empty), parts, 0n, z, q, d), ledger_of(first, b), Laws.parts_in(unit, parts, 0n, start), efirst))
+  +ebk = Equal.trans(Laws.Ledger, ledger_of(bk, b), Laws.first_then_months(unit, amounts, parts, empty, ledger_of(waited, b), fq, fd, q, d), want,
+    first_booked(unit, amounts, parts, empty, waited, fq, fd, q, d, bp),
+    Equal.cong(Laws.Ledger, Laws.Ledger, z => Laws.first_then_months(unit, amounts, parts, empty, z, fq, fd, q, d), ledger_of(waited, b), blank, ewaited))
   +hpos = Equal.trans(Bool, Nat.is_le(1n, Laws.val_den(ledger_of(bk, b))), Nat.is_le(1n, Laws.val_den(want)), True{},
     Equal.cong(Laws.Ledger, Bool, z => Nat.is_le(1n, Laws.val_den(z)), ledger_of(bk, b), want, ebk),
-    months_den(unit, amounts, parts, 0n, Laws.parts_in(unit, parts, 0n, start), q, d, some_months, positive, parts_den(unit, parts, 0n, start, positive, {==})))
+    first_den(unit, amounts, parts, empty, blank, fq, fd, q, d, some_first, some_months, positive,
+      months_den(unit, Laws.nothing_paid(empty), parts, 0n, Laws.parts_in(unit, parts, 0n, start), q, d, some_months, positive, parts_den(unit, parts, 0n, start, positive, {==}))))
   Equal.trans(M.Opt, M.owed_close(bk, f, unit, bits, b), Laws.unless_over(Nat.is_le(M.pow2(bits), Laws.balance(unit, ledger_of(bk, b), f)), Laws.balance(unit, ledger_of(bk, b), f)), Laws.unless_over(Nat.is_le(M.pow2(bits), Laws.balance(unit, want, f)), Laws.balance(unit, want, f)),
     close_val(unit, bits, bk, f, bp, some_unit, hpos),
     Equal.cong(Laws.Ledger, M.Opt, z => Laws.unless_over(Nat.is_le(M.pow2(bits), Laws.balance(unit, z, f)), Laws.balance(unit, z, f)), ledger_of(bk, b), want, ebk))
@@ -6029,21 +6115,146 @@ def two_balance(unit, t, f, h):
 def two_open(+p: Nat) -> Two:
   Two{p, 0n, 0n, 1n}
 
-def Laws.repaying_more_never_leaves_more_owed(p, q, d, instalments, parts, f, unit):
+def raised_blank(n: Nat) -> +List<Laws.Raised>:
+  match n:
+    case 0n:
+      Nil{}
+    case 1n+j:
+      Laws.Raised{0n, 0n} <> raised_blank(j)
+
+law blank_lo:
+  for +n: Nat
+  {Laws.lower_sums(raised_blank(n)) == Laws.nothing_paid(n) : +List<Nat>}
+
+def blank_lo(n):
+  match n:
+    case 0n:
+      {==}
+    case 1n+j:
+      Equal.cong(+List<Nat>, +List<Nat>, z => 0n <> z, Laws.lower_sums(raised_blank(j)), Laws.nothing_paid(j), blank_lo(j))
+
+law blank_hi:
+  for +n: Nat
+  {Laws.higher_sums(raised_blank(n)) == Laws.nothing_paid(n) : +List<Nat>}
+
+def blank_hi(n):
+  match n:
+    case 0n:
+      {==}
+    case 1n+j:
+      Equal.cong(+List<Nat>, +List<Nat>, z => 0n <> z, Laws.higher_sums(raised_blank(j)), Laws.nothing_paid(j), blank_hi(j))
+
+def two_first(+unit: Nat, xs: +List<Laws.Raised>, +parts: +List<Laws.RaisedPart>, +k: Nat, t: Two, +fq: Nat, +fd: Nat, +q: Nat, +m: Nat) -> Two:
+  match xs:
+    case Nil{}:
+      t
+    case x <> rest:
+      two_months(unit, rest, parts, 1n+k, two_months(unit, x <> Nil{}, parts, k, t, fq, fd), q, m)
+
+def one_raised(h: Nat, extra: Nat) -> +List<Laws.Raised>:
+  Laws.Raised{h, extra} <> Nil{}
+
+law first_lo:
+  for +unit: Nat
+  for +xs: +List<Laws.Raised>
+  for +parts: +List<Laws.RaisedPart>
+  for +k: Nat
+  for +t: Two
+  for +fq: Nat
+  for +fd: Nat
+  for +q: Nat
+  for +m: Nat
+  {Laws.first_then_months(unit, Laws.lower_sums(xs), Laws.lower_parts(parts), k, lo(t), fq, fd, q, m) == lo(two_first(unit, xs, parts, k, t, fq, fd, q, m)) : Laws.Ledger}
+
+def first_lo(unit, xs, parts, k, t, fq, fd, q, m):
+  match xs:
+    case Nil{}:
+      {==}
+    case x <> +rest:
+      match x:
+        case Laws.Raised{+h, +extra}:
+          +one = one_raised(h, extra)
+          +next = two_months(unit, one, parts, k, t, fq, fd)
+          +got = Laws.months_in(unit, h <> Nil{}, Laws.lower_parts(parts), k, lo(t), fq, fd)
+          Equal.trans(Laws.Ledger, Laws.months_in(unit, Laws.lower_sums(rest), Laws.lower_parts(parts), 1n+k, got, q, m), Laws.months_in(unit, Laws.lower_sums(rest), Laws.lower_parts(parts), 1n+k, lo(next), q, m), lo(two_months(unit, rest, parts, 1n+k, next, q, m)),
+            Equal.cong(Laws.Ledger, Laws.Ledger, z => Laws.months_in(unit, Laws.lower_sums(rest), Laws.lower_parts(parts), 1n+k, z, q, m), got, lo(next), months_lo(unit, one, parts, k, t, fq, fd)),
+            months_lo(unit, rest, parts, 1n+k, next, q, m))
+
+law first_hi:
+  for +unit: Nat
+  for +xs: +List<Laws.Raised>
+  for +parts: +List<Laws.RaisedPart>
+  for +k: Nat
+  for +t: Two
+  for +fq: Nat
+  for +fd: Nat
+  for +q: Nat
+  for +m: Nat
+  {Laws.first_then_months(unit, Laws.higher_sums(xs), Laws.higher_parts(parts), k, hi(t), fq, fd, q, m) == hi(two_first(unit, xs, parts, k, t, fq, fd, q, m)) : Laws.Ledger}
+
+def first_hi(unit, xs, parts, k, t, fq, fd, q, m):
+  match xs:
+    case Nil{}:
+      {==}
+    case x <> +rest:
+      match x:
+        case Laws.Raised{+h, +extra}:
+          +one = one_raised(h, extra)
+          +next = two_months(unit, one, parts, k, t, fq, fd)
+          +got = Laws.months_in(unit, Nat.add(h, extra) <> Nil{}, Laws.higher_parts(parts), k, hi(t), fq, fd)
+          Equal.trans(Laws.Ledger, Laws.months_in(unit, Laws.higher_sums(rest), Laws.higher_parts(parts), 1n+k, got, q, m), Laws.months_in(unit, Laws.higher_sums(rest), Laws.higher_parts(parts), 1n+k, hi(next), q, m), hi(two_months(unit, rest, parts, 1n+k, next, q, m)),
+            Equal.cong(Laws.Ledger, Laws.Ledger, z => Laws.months_in(unit, Laws.higher_sums(rest), Laws.higher_parts(parts), 1n+k, z, q, m), got, hi(next), months_hi(unit, one, parts, k, t, fq, fd)),
+            months_hi(unit, rest, parts, 1n+k, next, q, m))
+
+law first_behind:
+  for +unit: Nat
+  for +xs: +List<Laws.Raised>
+  for +parts: +List<Laws.RaisedPart>
+  for +k: Nat
+  for +t: Two
+  for +fq: Nat
+  for +fd: Nat
+  for +q: Nat
+  for +m: Nat
+  for +hb: {behind(t) == True{} : Bool}
+  {behind(two_first(unit, xs, parts, k, t, fq, fd, q, m)) == True{} : Bool}
+
+def first_behind(unit, xs, parts, k, t, fq, fd, q, m, hb):
+  match xs:
+    case Nil{}:
+      hb
+    case +x <> +rest:
+      months_behind(unit, rest, parts, 1n+k, two_months(unit, x <> Nil{}, parts, k, t, fq, fd), q, m,
+        months_behind(unit, x <> Nil{}, parts, k, t, fq, fd, hb))
+
+def Laws.repaying_more_never_leaves_more_owed(p, q, d, empty, fq, fd, instalments, parts, f, unit):
   +t0 = two_open(p)
   +t1 = two_parts(unit, parts, 0n, t0)
-  +t2 = two_months(unit, instalments, parts, 0n, t1, q, d)
-  +low = Laws.account(unit, p, Laws.lower_sums(instalments), Laws.lower_parts(parts), q, d)
-  +high = Laws.account(unit, p, Laws.higher_sums(instalments), Laws.higher_parts(parts), q, d)
-  +elo = Equal.trans(Laws.Ledger, low, Laws.months_in(unit, Laws.lower_sums(instalments), Laws.lower_parts(parts), 0n, lo(t1), q, d), lo(t2),
-    Equal.cong(Laws.Ledger, Laws.Ledger, z => Laws.months_in(unit, Laws.lower_sums(instalments), Laws.lower_parts(parts), 0n, z, q, d), Laws.parts_in(unit, Laws.lower_parts(parts), 0n, lo(t0)), lo(t1), parts_lo(unit, parts, 0n, t0)),
-    months_lo(unit, instalments, parts, 0n, t1, q, d))
-  +ehi = Equal.trans(Laws.Ledger, high, Laws.months_in(unit, Laws.higher_sums(instalments), Laws.higher_parts(parts), 0n, hi(t1), q, d), hi(t2),
-    Equal.cong(Laws.Ledger, Laws.Ledger, z => Laws.months_in(unit, Laws.higher_sums(instalments), Laws.higher_parts(parts), 0n, z, q, d), Laws.parts_in(unit, Laws.higher_parts(parts), 0n, hi(t0)), hi(t1), parts_hi(unit, parts, 0n, t0)),
-    months_hi(unit, instalments, parts, 0n, t1, q, d))
-  %Equal.sym(Laws.Ledger, high, hi(t2), ehi) : {Nat.is_le(Laws.balance(unit, _, f), Laws.balance(unit, low, f)) == True{} : Bool}
-  %Equal.sym(Laws.Ledger, low, lo(t2), elo) : {Nat.is_le(Laws.balance(unit, hi(t2), f), Laws.balance(unit, _, f)) == True{} : Bool}
-  two_balance(unit, t2, f, months_behind(unit, instalments, parts, 0n, t1, q, d, parts_behind(unit, parts, 0n, t0, {==})))
+  +blank = raised_blank(empty)
+  +t2 = two_months(unit, blank, parts, 0n, t1, q, d)
+  +t3 = two_first(unit, instalments, parts, empty, t2, fq, fd, q, d)
+  +low = Laws.account(unit, p, empty, fq, fd, Laws.lower_sums(instalments), Laws.lower_parts(parts), q, d)
+  +high = Laws.account(unit, p, empty, fq, fd, Laws.higher_sums(instalments), Laws.higher_parts(parts), q, d)
+  +blo = Laws.months_in(unit, Laws.nothing_paid(empty), Laws.lower_parts(parts), 0n, Laws.parts_in(unit, Laws.lower_parts(parts), 0n, lo(t0)), q, d)
+  +bhi = Laws.months_in(unit, Laws.nothing_paid(empty), Laws.higher_parts(parts), 0n, Laws.parts_in(unit, Laws.higher_parts(parts), 0n, hi(t0)), q, d)
+  +eblo = eq_trans3(Laws.Ledger, blo, Laws.months_in(unit, Laws.nothing_paid(empty), Laws.lower_parts(parts), 0n, lo(t1), q, d), Laws.months_in(unit, Laws.lower_sums(blank), Laws.lower_parts(parts), 0n, lo(t1), q, d), lo(t2),
+    Equal.cong(Laws.Ledger, Laws.Ledger, z => Laws.months_in(unit, Laws.nothing_paid(empty), Laws.lower_parts(parts), 0n, z, q, d), Laws.parts_in(unit, Laws.lower_parts(parts), 0n, lo(t0)), lo(t1), parts_lo(unit, parts, 0n, t0)),
+    Equal.cong(+List<Nat>, Laws.Ledger, z => Laws.months_in(unit, z, Laws.lower_parts(parts), 0n, lo(t1), q, d), Laws.nothing_paid(empty), Laws.lower_sums(blank), Equal.sym(+List<Nat>, Laws.lower_sums(blank), Laws.nothing_paid(empty), blank_lo(empty))),
+    months_lo(unit, blank, parts, 0n, t1, q, d))
+  +ebhi = eq_trans3(Laws.Ledger, bhi, Laws.months_in(unit, Laws.nothing_paid(empty), Laws.higher_parts(parts), 0n, hi(t1), q, d), Laws.months_in(unit, Laws.higher_sums(blank), Laws.higher_parts(parts), 0n, hi(t1), q, d), hi(t2),
+    Equal.cong(Laws.Ledger, Laws.Ledger, z => Laws.months_in(unit, Laws.nothing_paid(empty), Laws.higher_parts(parts), 0n, z, q, d), Laws.parts_in(unit, Laws.higher_parts(parts), 0n, hi(t0)), hi(t1), parts_hi(unit, parts, 0n, t0)),
+    Equal.cong(+List<Nat>, Laws.Ledger, z => Laws.months_in(unit, z, Laws.higher_parts(parts), 0n, hi(t1), q, d), Laws.nothing_paid(empty), Laws.higher_sums(blank), Equal.sym(+List<Nat>, Laws.higher_sums(blank), Laws.nothing_paid(empty), blank_hi(empty))),
+    months_hi(unit, blank, parts, 0n, t1, q, d))
+  +elo = Equal.trans(Laws.Ledger, low, Laws.first_then_months(unit, Laws.lower_sums(instalments), Laws.lower_parts(parts), empty, lo(t2), fq, fd, q, d), lo(t3),
+    Equal.cong(Laws.Ledger, Laws.Ledger, z => Laws.first_then_months(unit, Laws.lower_sums(instalments), Laws.lower_parts(parts), empty, z, fq, fd, q, d), blo, lo(t2), eblo),
+    first_lo(unit, instalments, parts, empty, t2, fq, fd, q, d))
+  +ehi = Equal.trans(Laws.Ledger, high, Laws.first_then_months(unit, Laws.higher_sums(instalments), Laws.higher_parts(parts), empty, hi(t2), fq, fd, q, d), hi(t3),
+    Equal.cong(Laws.Ledger, Laws.Ledger, z => Laws.first_then_months(unit, Laws.higher_sums(instalments), Laws.higher_parts(parts), empty, z, fq, fd, q, d), bhi, hi(t2), ebhi),
+    first_hi(unit, instalments, parts, empty, t2, fq, fd, q, d))
+  +behind2 = months_behind(unit, blank, parts, 0n, t1, q, d, parts_behind(unit, parts, 0n, t0, {==}))
+  %Equal.sym(Laws.Ledger, high, hi(t3), ehi) : {Nat.is_le(Laws.balance(unit, _, f), Laws.balance(unit, low, f)) == True{} : Bool}
+  %Equal.sym(Laws.Ledger, low, lo(t3), elo) : {Nat.is_le(Laws.balance(unit, hi(t3), f), Laws.balance(unit, _, f)) == True{} : Bool}
+  two_balance(unit, t3, f, first_behind(unit, instalments, parts, empty, t2, fq, fd, q, d, behind2))
 
 # No interest
 # -----------
@@ -6166,19 +6377,72 @@ def flat_balance(p, t, d, bil, hb, hd):
   %Equal.sym(Nat, Nat.mul(Nat.mul(t, d), Nat.mul(2n, bil)), Nat.mul(t, Nat.add(w, w)), flat_side(t, d, bil)) : {Nat.div(Nat.sub(Nat.add(Nat.mul(p, Nat.add(w, w)), w), _), Nat.add(w, w)) == Nat.sub(p, t) : Nat}
   flat_close(p, t, w, mul_pos(d, bil, hd, hb))
 
-def Laws.with_no_interest_the_balance_is_the_credit_less_what_was_repaid(p, d, amounts, unit, some_months, some_unit):
-  +total = Laws.all_of_them(amounts)
-  +dn = flat_den(amounts, 1n, d)
+law all_blank:
+  for +n: Nat
+  {Laws.all_of_them(Laws.nothing_paid(n)) == 0n : Nat}
+
+def all_blank(n):
+  match n:
+    case 0n:
+      {==}
+    case 1n+j:
+      all_blank(j)
+
+# With no interest, from a ledger of nothing repaid over a divisor dn: the first step over fd,
+# then each month over d.
+law flat_first:
+  for +unit: Nat
+  for +amounts: +List<Nat>
+  for +k: Nat
+  for +p: Nat
+  for +dn: Nat
+  for +fd: Nat
+  for +d: Nat
+  for +bil: Nat
+  for +hn: {Nat.is_le(1n, dn) == True{} : Bool}
+  for +hf: {Nat.is_le(1n, fd) == True{} : Bool}
+  for +hd: {Nat.is_le(1n, d) == True{} : Bool}
+  for +hb: {Nat.is_le(1n, bil) == True{} : Bool}
+  {Laws.balance(bil, Laws.first_then_months(unit, amounts, Nil{}, k, Laws.Ledger{Nat.mul(p, dn), Nat.mul(0n, dn), dn}, fd, fd, d, d), bil) == Nat.sub(p, Laws.all_of_them(amounts)) : Nat}
+
+def flat_first(unit, amounts, k, p, dn, fd, d, bil, hn, hf, hd, hb):
+  match amounts:
+    case Nil{}:
+      flat_balance(p, 0n, dn, bil, hb, hn)
+    case +h <> +rest:
+      +one = Nat.mul(dn, fd)
+      +start = flat_ledger(p, 0n, dn)
+      +after = Laws.months_in(unit, h <> Nil{}, Nil{}, k, start, fd, fd)
+      +s = Nat.add(h, 0n)
+      +stepped = flat_ledger(p, s, one)
+      +e1 = flat(unit, h <> Nil{}, k, p, 0n, dn, fd)
+      +last = flat_den(rest, one, d)
+      +total = Laws.all_of_them(h <> rest)
+      +es = Equal.cong(Nat, Nat, z => Nat.add(z, Laws.all_of_them(rest)), s, h, N.Nat.add_zero_r(h))
+      +done = flat_ledger(p, total, last)
+      +e2 = Equal.trans(Laws.Ledger, Laws.months_in(unit, rest, Nil{}, 1n+k, stepped, d, d), Laws.Ledger{Nat.mul(p, last), Nat.mul(Nat.add(s, Laws.all_of_them(rest)), last), last}, done,
+        flat(unit, rest, 1n+k, p, s, one, d),
+        Equal.cong(Nat, Laws.Ledger, z => Laws.Ledger{Nat.mul(p, last), Nat.mul(z, last), last}, Nat.add(s, Laws.all_of_them(rest)), total, es))
+      +e3 = Equal.trans(Laws.Ledger, Laws.months_in(unit, rest, Nil{}, 1n+k, after, d, d), Laws.months_in(unit, rest, Nil{}, 1n+k, stepped, d, d), done,
+        Equal.cong(Laws.Ledger, Laws.Ledger, z => Laws.months_in(unit, rest, Nil{}, 1n+k, z, d, d), after, stepped, e1),
+        e2)
+      %Equal.sym(Laws.Ledger, Laws.months_in(unit, rest, Nil{}, 1n+k, after, d, d), done, e3) : {Laws.balance(bil, _, bil) == Nat.sub(p, total) : Nat}
+      flat_balance(p, total, last, bil, hb, flat_positive(rest, one, d, hd, mul_pos(dn, fd, hn, hf)))
+
+def Laws.with_no_interest_the_balance_is_the_credit_less_what_was_repaid(p, d, empty, fd, amounts, unit, some_months, some_first, some_unit):
+  +blank = Laws.nothing_paid(empty)
+  +dn = flat_den(blank, 1n, d)
   +start = opening_flat(p)
   +ep = Equal.sym(Nat, Nat.mul(p, 1n), p,
     Equal.trans(Nat, Nat.mul(p, 1n), Nat.mul(1n, p), p, N.Nat.mul_comm(p, 1n), N.Nat.add_zero_r(p)))
-  +acc = Laws.account(unit, p, amounts, Nil{}, d, d)
-  +flatted = flat_ledger(p, total, dn)
-  +el = Equal.trans(Laws.Ledger, acc, Laws.months_in(unit, amounts, Nil{}, 0n, start, d, d), flatted,
-    Equal.cong(Nat, Laws.Ledger, z => Laws.months_in(unit, amounts, Nil{}, 0n, Laws.Ledger{z, 0n, 1n}, d, d), p, Nat.mul(p, 1n), ep),
-    flat(unit, amounts, 0n, p, 0n, 1n, d))
-  %Equal.sym(Laws.Ledger, acc, flatted, el) : {Laws.balance(unit, _, unit) == Nat.sub(p, total) : Nat}
-  flat_balance(p, total, dn, unit, some_unit, flat_positive(amounts, 1n, d, some_months, {==}))
+  +from = Laws.months_in(unit, blank, Nil{}, 0n, Laws.Ledger{p, 0n, 1n}, d, d)
+  +flatted = flat_ledger(p, 0n, dn)
+  +el = eq_trans3(Laws.Ledger, from, Laws.months_in(unit, blank, Nil{}, 0n, start, d, d), Laws.Ledger{Nat.mul(p, dn), Nat.mul(Laws.all_of_them(blank), dn), dn}, flatted,
+    Equal.cong(Nat, Laws.Ledger, z => Laws.months_in(unit, blank, Nil{}, 0n, Laws.Ledger{z, 0n, 1n}, d, d), p, Nat.mul(p, 1n), ep),
+    flat(unit, blank, 0n, p, 0n, 1n, d),
+    Equal.cong(Nat, Laws.Ledger, z => Laws.Ledger{Nat.mul(p, dn), Nat.mul(z, dn), dn}, Laws.all_of_them(blank), 0n, all_blank(empty)))
+  %Equal.sym(Laws.Ledger, from, flatted, el) : {Laws.balance(unit, Laws.first_then_months(unit, amounts, Nil{}, empty, _, fd, fd, d, d), unit) == Nat.sub(p, Laws.all_of_them(amounts)) : Nat}
+  flat_first(unit, amounts, empty, p, dn, fd, d, unit, flat_positive(blank, 1n, d, some_months, {==}), some_first, some_months, some_unit)
 
 # Working the contract again
 # --------------------------
@@ -6387,12 +6651,12 @@ def bank_all(rows, p, dp, x, bits, bp, kk, power, dpow, ones, held, hp, hd, ho, 
               %Equal.sym(Bool, turns, True{}, hturn) : {M.level_from(M.bank(rest, M.bank_step(M.Bank{power, dpow, ones, held}, q, d, _, 0n, b), q, d, b), bits, p, b) == Laws.unless_over(Nat.is_le(M.pow2(bits), Laws.annuity(p, q, d, 2n+Nat.add(kk, Laws.how_many(rest)))), Laws.annuity(p, q, d, 2n+Nat.add(kk, Laws.how_many(rest)))) : M.Opt}
               bank_all(rest, p, dp, x, bits, bp, 1n+kk, power2, next, ones2, held2, ep, ed, eo, eh, muladd_small(ones, q, next, 0n, bp), muladd_small(held, q, inner, 0n, bp), restp)
 
-def Laws.with_no_balloon_the_reworked_instalment_is_the_annuity(steps, kp, dd, bp, bits, p, x, dp, row, rows, plain):
+def Laws.with_no_balloon_the_reworked_instalment_is_the_annuity(steps, kp, dd, bp, bits, p, x, dp, unit, row, rows, plain):
   match row:
     case M.Row{due, pence, fixed, paid, gb, ge}:
       match fixed:
         case 1n+f:
-          Empty.absurd({M.level_at(M.Cfg{steps, kp, dd, 1n+(1n+bp), bits}, p, x, 1n+dp, M.Row{due, pence, 1n+f, paid, gb, ge} <> rows) == Laws.unless_over(Nat.is_le(M.pow2(bits), Laws.annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+Laws.how_many(rows))), Laws.annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+Laws.how_many(rows))) : M.Opt}, N.Bool.false_is_not_true(N.Bool.and_l(Bool.and(False{}, Nat.is_lt(0n, pence)), Laws.no_balloon(rows), plain)))
+          Empty.absurd({M.level_at(M.Cfg{steps, kp, dd, 1n+(1n+bp), bits}, p, x, 1n+dp, unit, M.Lead{1n, 0n}, M.Row{due, pence, 1n+f, paid, gb, ge} <> rows) == Laws.unless_over(Nat.is_le(M.pow2(bits), Laws.annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+Laws.how_many(rows))), Laws.annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+Laws.how_many(rows))) : M.Opt}, N.Bool.false_is_not_true(N.Bool.and_l(Bool.and(False{}, Nat.is_lt(0n, pence)), Laws.no_balloon(rows), plain)))
         case 0n:
           +b = Nat.add(2n, bp)
           +q = Nat.add(1n+dp, x)
@@ -6423,12 +6687,12 @@ def Laws.with_no_balloon_the_reworked_instalment_is_the_annuity(steps, kp, dd, b
           %Equal.sym(Bool, turns, True{}, hturn) : {M.level_from(M.bank(rows, M.bank_step(M.Bank{one, one, Nil{}, Nil{}}, q, d, _, 0n, b), q, d, b), bits, p, b) == Laws.unless_over(Nat.is_le(M.pow2(bits), Laws.annuity(p, q, d, 1n+Laws.how_many(rows))), Laws.annuity(p, q, d, 1n+Laws.how_many(rows))) : M.Opt}
           bank_all(rows, p, dp, x, bits, bp, 0n, power1, next, ones1, held1, ep, ed, eo, eh, muladd_small(Nil{}, q, next, 0n, bp), muladd_small(Nil{}, q, inner, 0n, bp), restp)
 
-def Laws.with_no_balloon_the_reworked_instalment_is_the_formulas_instalment(steps, kp, dd, bp, bits, p, x, dp, row, rows, plain, fits):
+def Laws.with_no_balloon_the_reworked_instalment_is_the_formulas_instalment(steps, kp, dd, bp, bits, p, x, dp, unit, row, rows, plain, fits):
   +nn = Laws.how_many(rows)
   +ans = Laws.annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+nn)
-  +left = M.level_at(M.Cfg{steps, kp, dd, 1n+(1n+bp), bits}, p, x, 1n+dp, row <> rows)
+  +left = M.level_at(M.Cfg{steps, kp, dd, 1n+(1n+bp), bits}, p, x, 1n+dp, unit, M.Lead{1n, 0n}, row <> rows)
   +got = Equal.trans(M.Opt, left, Laws.unless_over(Nat.is_le(M.pow2(bits), ans), ans), M.Has{ans},
-    Laws.with_no_balloon_the_reworked_instalment_is_the_annuity(steps, kp, dd, bp, bits, p, x, dp, row, rows, plain),
+    Laws.with_no_balloon_the_reworked_instalment_is_the_annuity(steps, kp, dd, bp, bits, p, x, dp, unit, row, rows, plain),
     Equal.cong(Bool, M.Opt, z => Laws.unless_over(z, ans), Nat.is_le(M.pow2(bits), ans), False{}, fits))
   +under = Equal.trans(Bool, Nat.is_le(1n+ans, 1n+Laws.wk(bits)), Nat.is_lt(ans, 1n+Laws.wk(bits)), True{},
     N.Nat.lt_is_succ_le(ans, 1n+Laws.wk(bits)),
@@ -6897,18 +7161,17 @@ law over_worked:
   for +history: +List<M.Line>
   for +body: +List<M.Line>
   for +before: Nat
-  for +e: Nat
-  for +len: Nat
+  for +at: M.Spot
   for +ia: Nat
   for +ib: Nat
   for +ie: Nat
   for +h: {Laws.none_over(body) == True{} : Bool}
-  {Laws.none_over(Laws.lines_of(M.full_worked(cf, True{}, alone, settles, agree, rows, credit, date, paid, history, body, before, e, len, ia, ib, ie))) == True{} : Bool}
+  {Laws.none_over(Laws.lines_of(M.full_worked(cf, True{}, alone, settles, agree, rows, credit, date, paid, history, body, before, at, ia, ib, ie))) == True{} : Bool}
 
-def over_worked(cf, alone, settles, agree, rows, credit, date, paid, history, body, before, e, len, ia, ib, ie, h):
-  over_sides(M.apr_side(True{}, cf, settles, agree, rows, credit, ia, M.paid_column(history), e, len),
-    M.balance_on(cf, alone, settles, agree, rows, credit, ib, M.adjusted_column(history), e, len),
-    M.balance_on(cf, alone, settles, agree, rows, credit, ie, M.low_column(history), e, len),
+def over_worked(cf, alone, settles, agree, rows, credit, date, paid, history, body, before, at, ia, ib, ie, h):
+  over_sides(M.apr_side(True{}, cf, settles, agree, rows, credit, ia, M.paid_column(history), at, date),
+    M.balance_on(cf, alone, settles, agree, rows, credit, ib, M.adjusted_column(history), at, date),
+    M.balance_on(cf, alone, settles, agree, rows, credit, ie, M.low_column(history), at, date),
     date, paid, body, before, ia, ib, ie, h)
 
 law over_if:
@@ -6938,7 +7201,7 @@ def over_if(ok, cf, sp, given, alone, settles, agree, rows, credit, date, paid, 
       over_worked(cf, alone, settles, agree, rows, credit, date, paid,
         M.schedule_lines(True{}, given, M.up_to(date, rows), rb, re),
         M.merged(True{}, given, alone, M.up_to(date, rows), settles, rb, re),
-        M.spot_before(sp), M.spot_days(sp, date), M.spot_length(sp), M.monthly(cf, xa), M.monthly(cf, xb), M.monthly(cf, Nat.mul(low, 1000n)),
+        M.spot_before(sp), sp, M.monthly(cf, xa), M.monthly(cf, xb), M.monthly(cf, Nat.mul(low, 1000n)),
         over_merged(given, alone, M.up_to(date, rows), settles, rb, re))
 
 def Laws.under_option_one_no_adjusted_payment_is_more_than_was_paid(cf, full, given, alone, settles, agree, rows, credit, rb, re, xa, xb, low):
@@ -7263,17 +7526,16 @@ law last_worked:
   for +history: +List<M.Line>
   for +body: +List<M.Line>
   for +before: Nat
-  for +e: Nat
-  for +len: Nat
+  for +at: M.Spot
   for +ia: Nat
   for +ib: Nat
   for +ie: Nat
-  {Laws.last_day(Laws.lines_of(M.full_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, history, body, before, e, len, ia, ib, ie)), date) == date : M.Date}
+  {Laws.last_day(Laws.lines_of(M.full_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, history, body, before, at, ia, ib, ie)), date) == date : M.Date}
 
-def last_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, history, body, before, e, len, ia, ib, ie):
-  last_sides(M.apr_side(actual, cf, settles, agree, rows, credit, ia, M.paid_column(history), e, len),
-    M.balance_on(cf, alone, settles, agree, rows, credit, ib, M.adjusted_column(history), e, len),
-    M.balance_on(cf, alone, settles, agree, rows, credit, ie, M.low_column(history), e, len),
+def last_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, history, body, before, at, ia, ib, ie):
+  last_sides(M.apr_side(actual, cf, settles, agree, rows, credit, ia, M.paid_column(history), at, date),
+    M.balance_on(cf, alone, settles, agree, rows, credit, ib, M.adjusted_column(history), at, date),
+    M.balance_on(cf, alone, settles, agree, rows, credit, ie, M.low_column(history), at, date),
     actual, date, paid, body, before, ia, ib, ie)
 
 law last_if:
@@ -7304,7 +7566,7 @@ def last_if(ok, cf, sp, actual, given, alone, settles, agree, rows, credit, date
       last_worked(cf, actual, alone, settles, agree, rows, credit, date, paid,
         M.schedule_lines(actual, given, M.up_to(date, rows), rb, re),
         M.merged(actual, given, alone, M.up_to(date, rows), settles, rb, re),
-        M.spot_before(sp), M.spot_days(sp, date), M.spot_length(sp), M.monthly(cf, xa), M.monthly(cf, xb), M.monthly(cf, Nat.mul(low, 1000n)))
+        M.spot_before(sp), sp, M.monthly(cf, xa), M.monthly(cf, xb), M.monthly(cf, Nat.mul(low, 1000n)))
 
 def Laws.a_full_settlement_is_the_last_line(cf, day, paid, actual, given, alone, settles, agree, rows, credit, rb, re, xa, xb, low):
   +sp = M.spot(rows, day, agree, 0n)
@@ -7374,18 +7636,17 @@ law prior_worked:
   for +history: +List<M.Line>
   for +body: +List<M.Line>
   for +before: Nat
-  for +e: Nat
-  for +len: Nat
+  for +at: M.Spot
   for +ia: Nat
   for +ib: Nat
   for +ie: Nat
-  for +worked: {Laws.no_lines(Laws.lines_of(M.full_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, history, body, before, e, len, ia, ib, ie))) == False{} : Bool}
-  {Laws.all_but_last(Laws.lines_of(M.full_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, history, body, before, e, len, ia, ib, ie))) == body : +List<M.Line>}
+  for +worked: {Laws.no_lines(Laws.lines_of(M.full_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, history, body, before, at, ia, ib, ie))) == False{} : Bool}
+  {Laws.all_but_last(Laws.lines_of(M.full_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, history, body, before, at, ia, ib, ie))) == body : +List<M.Line>}
 
-def prior_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, history, body, before, e, len, ia, ib, ie, worked):
-  prior_sides(M.apr_side(actual, cf, settles, agree, rows, credit, ia, M.paid_column(history), e, len),
-    M.balance_on(cf, alone, settles, agree, rows, credit, ib, M.adjusted_column(history), e, len),
-    M.balance_on(cf, alone, settles, agree, rows, credit, ie, M.low_column(history), e, len),
+def prior_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, history, body, before, at, ia, ib, ie, worked):
+  prior_sides(M.apr_side(actual, cf, settles, agree, rows, credit, ia, M.paid_column(history), at, date),
+    M.balance_on(cf, alone, settles, agree, rows, credit, ib, M.adjusted_column(history), at, date),
+    M.balance_on(cf, alone, settles, agree, rows, credit, ie, M.low_column(history), at, date),
     actual, date, paid, body, before, ia, ib, ie, worked)
 
 law prior_if:
@@ -7417,7 +7678,7 @@ def prior_if(ok, cf, sp, actual, given, alone, settles, agree, rows, credit, dat
       prior_worked(cf, actual, alone, settles, agree, rows, credit, date, paid,
         M.schedule_lines(actual, given, M.up_to(date, rows), rb, re),
         M.merged(actual, given, alone, M.up_to(date, rows), settles, rb, re),
-        M.spot_before(sp), M.spot_days(sp, date), M.spot_length(sp), M.monthly(cf, xa), M.monthly(cf, xb), M.monthly(cf, Nat.mul(low, 1000n)), worked)
+        M.spot_before(sp), sp, M.monthly(cf, xa), M.monthly(cf, xb), M.monthly(cf, Nat.mul(low, 1000n)), worked)
 
 def Laws.before_a_full_settlement_come_only_the_instalments_due_by_it(cf, day, paid, actual, given, alone, settles, agree, rows, credit, rb, re, xa, xb, low, worked):
   +sp = M.spot(rows, day, agree, 0n)
@@ -7800,19 +8061,224 @@ def rework_all(rows, q, d, p, bits, bp, power, dpow, ones, held, wp, wd, wo, wh,
             Nat.mul(wp, q), wnext, Nat.add(Nat.mul(wo, q), Laws.one_if(turns, wnext)), Nat.add(Nat.mul(wh, q), Nat.mul(wnext, fixed)),
             hpower, hnext, hones, hheld, muladd_small(ones, q, ladd, 0n, bp), muladd_small(held, q, fix, 0n, bp), some)
 
-def Laws.the_reworked_instalment_is_the_exact_figure_with_the_fixed_parts_held(steps, kp, dd, bp, bits, p, x, d, rows, some_turn):
-  +b = Nat.add(2n, bp)
-  +one = unit_list()
-  rework_all(rows, Nat.add(d, x), d, p, bits, bp, one, one, Nil{}, Nil{}, 1n, 1n, 0n, 0n, val_one(b), val_one(b), {==}, {==}, {==}, {==}, some_turn)
+# A bank's four figures as numbers.
+def worth_in(bk: M.Bank, +b: Nat) -> Laws.Worth:
+  match bk:
+    case M.Bank{power, dpow, ones, held}:
+      Laws.Worth{Laws.val(power, b), Laws.val(dpow, b), Laws.val(ones, b), Laws.val(held, b)}
 
-def Laws.the_contract_is_worked_again_at_the_rate_asked_for(twelfth, cf, p, x, rows):
+def bank_small(bk: M.Bank, +bp: Nat) -> Bool:
+  match bk:
+    case M.Bank{power, dpow, ones, held}:
+      Bool.and(Laws.small(ones, 1n+bp), Laws.small(held, 1n+bp))
+
+law worth_same:
+  for +a: Nat
+  for +b: Nat
+  for +c: Nat
+  for +d: Nat
+  for +a2: Nat
+  for +b2: Nat
+  for +c2: Nat
+  for +d2: Nat
+  for +ea: {a == a2 : Nat}
+  for +eb: {b == b2 : Nat}
+  for +ec: {c == c2 : Nat}
+  for +ed: {d == d2 : Nat}
+  {Laws.Worth{a, b, c, d} == Laws.Worth{a2, b2, c2, d2} : Laws.Worth}
+
+def worth_same(a, b, c, d, a2, b2, c2, d2, ea, eb, ec, ed):
+  %ea : {Laws.Worth{a, b, c, d} == Laws.Worth{_, b2, c2, d2} : Laws.Worth}
+  %eb : {Laws.Worth{a, b, c, d} == Laws.Worth{a, _, c2, d2} : Laws.Worth}
+  %ec : {Laws.Worth{a, b, c, d} == Laws.Worth{a, b, _, d2} : Laws.Worth}
+  %ed : {Laws.Worth{a, b, c, d} == Laws.Worth{a, b, c, _} : Laws.Worth}
+  {==}
+
+law stepped_worth:
+  for +bk: M.Bank
+  for +q: Nat
+  for +d: Nat
+  for +turns: Bool
+  for +fixed: Nat
+  for +bp: Nat
+  {worth_in(M.bank_step(bk, q, d, turns, fixed, 1n+(1n+bp)), 1n+(1n+bp)) == Laws.worth_step(worth_in(bk, 1n+(1n+bp)), q, d, turns, fixed) : Laws.Worth}
+
+def stepped_worth(bk, q, d, turns, fixed, bp):
+  match bk:
+    case M.Bank{+power, +dpow, +ones, +held}:
+      +b = Nat.add(2n, bp)
+      +next = M.muladd(dpow, d, Nil{}, 0n, b)
+      +wnext = Nat.mul(Laws.val(dpow, b), d)
+      +hnext = times_val(dpow, d, bp)
+      +ladd = M.list_if(turns, next)
+      +hadd = Equal.trans(Nat, Laws.val(ladd, b), Laws.one_if(turns, Laws.val(next, b)), Laws.one_if(turns, wnext),
+        list_if_val(turns, next, bp),
+        Equal.cong(Nat, Nat, z => Laws.one_if(turns, z), Laws.val(next, b), wnext, hnext))
+      +fix = M.muladd(next, fixed, Nil{}, 0n, b)
+      +hfix = Equal.trans(Nat, Laws.val(fix, b), Nat.mul(Laws.val(next, b), fixed), Nat.mul(wnext, fixed),
+        times_val(next, fixed, bp),
+        Equal.cong(Nat, Nat, z => Nat.mul(z, fixed), Laws.val(next, b), wnext, hnext))
+      +newones = M.muladd(ones, q, ladd, 0n, b)
+      +newheld = M.muladd(held, q, fix, 0n, b)
+      worth_same(Laws.val(M.muladd(power, q, Nil{}, 0n, b), b), Laws.val(next, b), Laws.val(newones, b), Laws.val(newheld, b),
+        Nat.mul(Laws.val(power, b), q), wnext, Nat.add(Nat.mul(Laws.val(ones, b), q), Laws.one_if(turns, wnext)), Nat.add(Nat.mul(Laws.val(held, b), q), Nat.mul(wnext, fixed)),
+        times_val(power, q, bp),
+        hnext,
+        Equal.trans(Nat, Laws.val(newones, b), Nat.add(Nat.mul(Laws.val(ones, b), q), Laws.val(ladd, b)), Nat.add(Nat.mul(Laws.val(ones, b), q), Laws.one_if(turns, wnext)),
+          plus_val(ones, q, ladd, bp),
+          Equal.cong(Nat, Nat, z => Nat.add(Nat.mul(Laws.val(ones, b), q), z), Laws.val(ladd, b), Laws.one_if(turns, wnext), hadd)),
+        Equal.trans(Nat, Laws.val(newheld, b), Nat.add(Nat.mul(Laws.val(held, b), q), Laws.val(fix, b)), Nat.add(Nat.mul(Laws.val(held, b), q), Nat.mul(wnext, fixed)),
+          plus_val(held, q, fix, bp),
+          Equal.cong(Nat, Nat, z => Nat.add(Nat.mul(Laws.val(held, b), q), z), Laws.val(fix, b), Nat.mul(wnext, fixed), hfix)))
+
+law stepped_small:
+  for +bk: M.Bank
+  for +q: Nat
+  for +d: Nat
+  for +turns: Bool
+  for +fixed: Nat
+  for +bp: Nat
+  {bank_small(M.bank_step(bk, q, d, turns, fixed, 1n+(1n+bp)), bp) == True{} : Bool}
+
+def stepped_small(bk, q, d, turns, fixed, bp):
+  match bk:
+    case M.Bank{+power, +dpow, +ones, +held}:
+      +b = Nat.add(2n, bp)
+      +next = M.muladd(dpow, d, Nil{}, 0n, b)
+      +ladd = M.list_if(turns, next)
+      +fix = M.muladd(next, fixed, Nil{}, 0n, b)
+      N.Bool.and_true(Laws.small(M.muladd(ones, q, ladd, 0n, b), 1n+bp), Laws.small(M.muladd(held, q, fix, 0n, b), 1n+bp),
+        muladd_small(ones, q, ladd, 0n, bp), muladd_small(held, q, fix, 0n, bp))
+
+law emptied_worth:
+  for +n: Nat
+  for +bk: M.Bank
+  for +q: Nat
+  for +d: Nat
+  for +bp: Nat
+  {worth_in(M.bank_empty(n, bk, q, d, 1n+(1n+bp)), 1n+(1n+bp)) == Laws.blank_worth(n, worth_in(bk, 1n+(1n+bp)), q, d) : Laws.Worth}
+
+def emptied_worth(n, bk, q, d, bp):
+  match n:
+    case 0n:
+      {==}
+    case 1n+j:
+      +b = Nat.add(2n, bp)
+      +next = M.bank_step(bk, q, d, False{}, 0n, b)
+      Equal.trans(Laws.Worth, worth_in(M.bank_empty(j, next, q, d, b), b), Laws.blank_worth(j, worth_in(next, b), q, d), Laws.blank_worth(j, Laws.worth_step(worth_in(bk, b), q, d, False{}, 0n), q, d),
+        emptied_worth(j, next, q, d, bp),
+        Equal.cong(Laws.Worth, Laws.Worth, z => Laws.blank_worth(j, z, q, d), worth_in(next, b), Laws.worth_step(worth_in(bk, b), q, d, False{}, 0n), stepped_worth(bk, q, d, False{}, 0n, bp)))
+
+law emptied_small:
+  for +n: Nat
+  for +bk: M.Bank
+  for +q: Nat
+  for +d: Nat
+  for +bp: Nat
+  for +h: {bank_small(bk, bp) == True{} : Bool}
+  {bank_small(M.bank_empty(n, bk, q, d, 1n+(1n+bp)), bp) == True{} : Bool}
+
+def emptied_small(n, bk, q, d, bp, h):
+  match n:
+    case 0n:
+      h
+    case 1n+j:
+      emptied_small(j, M.bank_step(bk, q, d, False{}, 0n, 1n+(1n+bp)), q, d, bp, stepped_small(bk, q, d, False{}, 0n, bp))
+
+# The rework from any bank whose figures are w.
+law rework_from:
+  for +rows: +List<M.Row>
+  for +bk: M.Bank
+  for +w: Laws.Worth
+  for +q: Nat
+  for +d: Nat
+  for +p: Nat
+  for +bits: Nat
+  for +bp: Nat
+  for +same: {worth_in(bk, 1n+(1n+bp)) == w : Laws.Worth}
+  for +sm: {bank_small(bk, bp) == True{} : Bool}
+  for +some: {Nat.is_le(1n, Laws.ones_of(Laws.worth(rows, w, q, d))) == True{} : Bool}
+  {M.level_from(M.bank(rows, bk, q, d, 1n+(1n+bp)), bits, p, 1n+(1n+bp)) == Laws.exact_rework(Laws.held_fits(Laws.worth(rows, w, q, d), p), bits, Laws.reworked_figure(Laws.worth(rows, w, q, d), p)) : M.Opt}
+
+def rework_from(rows, bk, w, q, d, p, bits, bp, same, sm, some):
+  match bk:
+    case M.Bank{+power, +dpow, +ones, +held}:
+      +b = Nat.add(2n, bp)
+      +mine = worth_in(M.Bank{power, dpow, ones, held}, b)
+      +some2 = Equal.trans(Bool, Nat.is_le(1n, Laws.ones_of(Laws.worth(rows, mine, q, d))), Nat.is_le(1n, Laws.ones_of(Laws.worth(rows, w, q, d))), True{},
+        Equal.cong(Laws.Worth, Bool, z => Nat.is_le(1n, Laws.ones_of(Laws.worth(rows, z, q, d))), mine, w, same),
+        some)
+      %same : {M.level_from(M.bank(rows, M.Bank{power, dpow, ones, held}, q, d, b), bits, p, b) == Laws.exact_rework(Laws.held_fits(Laws.worth(rows, _, q, d), p), bits, Laws.reworked_figure(Laws.worth(rows, _, q, d), p)) : M.Opt}
+      rework_all(rows, q, d, p, bits, bp, power, dpow, ones, held, Laws.val(power, b), Laws.val(dpow, b), Laws.val(ones, b), Laws.val(held, b), {==}, {==}, {==}, {==},
+        N.Bool.and_l(Laws.small(ones, 1n+bp), Laws.small(held, 1n+bp), sm),
+        N.Bool.and_r(Laws.small(ones, 1n+bp), Laws.small(held, 1n+bp), sm),
+        some2)
+
+def nothing_worth() -> Laws.Worth:
+  Laws.Worth{1n, 1n, 0n, 0n}
+
+def unit_bank() -> M.Bank:
+  M.Bank{1n <> Nil{}, 1n <> Nil{}, Nil{}, Nil{}}
+
+law emptied_open:
+  for +n: Nat
+  for +q: Nat
+  for +d: Nat
+  for +bp: Nat
+  {worth_in(M.bank_empty(n, unit_bank(), q, d, 1n+(1n+bp)), 1n+(1n+bp)) == Laws.blank_worth(n, Laws.Worth{1n, 1n, 0n, 0n}, q, d) : Laws.Worth}
+
+def emptied_open(n, q, d, bp):
+  +b = Nat.add(2n, bp)
+  +start = nothing_worth()
+  +eopen = worth_same(Laws.val(1n <> Nil{}, b), Laws.val(1n <> Nil{}, b), 0n, 0n, 1n, 1n, 0n, 0n, val_one(b), val_one(b), {==}, {==})
+  Equal.trans(Laws.Worth, worth_in(M.bank_empty(n, unit_bank(), q, d, b), b), Laws.blank_worth(n, worth_in(unit_bank(), b), q, d), Laws.blank_worth(n, start, q, d),
+    emptied_worth(n, unit_bank(), q, d, bp),
+    Equal.cong(Laws.Worth, Laws.Worth, z => Laws.blank_worth(n, z, q, d), worth_in(unit_bank(), b), start, eopen))
+
+# The same over a first period: empty months, then a step of fq/fd to the first row.
+law rework_first:
+  for +rows: +List<M.Row>
+  for +empty: Nat
+  for +fq: Nat
+  for +fd: Nat
+  for +q: Nat
+  for +d: Nat
+  for +p: Nat
+  for +bits: Nat
+  for +bp: Nat
+  for +some: {Nat.is_le(1n, Laws.ones_of(Laws.dated_worth(rows, empty, fq, fd, q, d))) == True{} : Bool}
+  {M.level_from(M.bank_first(rows, M.bank_empty(empty, M.Bank{1n <> Nil{}, 1n <> Nil{}, Nil{}, Nil{}}, q, d, 1n+(1n+bp)), fq, fd, q, d, 1n+(1n+bp)), bits, p, 1n+(1n+bp)) == Laws.exact_rework(Laws.held_fits(Laws.dated_worth(rows, empty, fq, fd, q, d), p), bits, Laws.reworked_figure(Laws.dated_worth(rows, empty, fq, fd, q, d), p)) : M.Opt}
+
+def rework_first(rows, empty, fq, fd, q, d, p, bits, bp, some):
+  match rows:
+    case Nil{}:
+      rework_from(Nil{}, M.bank_empty(empty, unit_bank(), q, d, 1n+(1n+bp)), Laws.blank_worth(empty, Laws.Worth{1n, 1n, 0n, 0n}, q, d), q, d, p, bits, bp, emptied_open(empty, q, d, bp), emptied_small(empty, unit_bank(), q, d, bp, {==}), some)
+    case row <> +rest:
+      match row:
+        case M.Row{due, pence, +fixed, paid, gb, ge}:
+          +b = Nat.add(2n, bp)
+          +turns = Nat.is_lt(fixed, pence)
+          +bk = M.bank_empty(empty, unit_bank(), q, d, b)
+          +blank = Laws.blank_worth(empty, Laws.Worth{1n, 1n, 0n, 0n}, q, d)
+          +bk1 = M.bank_step(bk, fq, fd, turns, fixed, b)
+          +w1 = Laws.worth_step(blank, fq, fd, turns, fixed)
+          +e1 = Equal.trans(Laws.Worth, worth_in(bk1, b), Laws.worth_step(worth_in(bk, b), fq, fd, turns, fixed), w1,
+            stepped_worth(bk, fq, fd, turns, fixed, bp),
+            Equal.cong(Laws.Worth, Laws.Worth, z => Laws.worth_step(z, fq, fd, turns, fixed), worth_in(bk, b), blank, emptied_open(empty, q, d, bp)))
+          rework_from(rest, bk1, w1, q, d, p, bits, bp, e1, stepped_small(bk, fq, fd, turns, fixed, bp), some)
+
+def Laws.the_reworked_instalment_is_the_exact_figure_with_the_fixed_parts_held(steps, kp, dd, bp, bits, p, x, d, unit, lead, rows, some_turn):
+  +b = Nat.add(2n, bp)
+  rework_first(rows, M.empty_of(lead), M.first_q(M.whole_only(lead), x, d, M.over_of(lead), unit, bits, b), M.first_d(M.whole_only(lead), d, unit), Nat.add(d, x), d, p, bits, bp, some_turn)
+
+def Laws.the_contract_is_worked_again_at_the_rate_asked_for(twelfth, cf, p, x, lead, rows):
   match twelfth:
     case True{}:
       {==}
     case False{}:
       {==}
 
-def Laws.the_contract_is_worked_again_at_both_lower_rates(cf, twelfth, credit, xb, xe, rows):
+def Laws.the_contract_is_worked_again_at_both_lower_rates(cf, twelfth, credit, xb, xe, lead, rows):
   {==}
 
 def Laws.a_part_settlement_is_a_line_of_its_own(alone, date, sum):
@@ -8321,3 +8787,476 @@ def named_one(f1, f2, f3, h, cap1, cap2, cap3, figure, e1, e2, e3, ef):
 def Laws.the_limit_named_is_a_figure_the_redress_equals(a, b, d, h, cap1, cap2, cap3):
   +figure = M.lessen(Nat.min(h, Nat.min(cap1, cap2)), cap3)
   named_one(Nat.is_eq(h, figure), Nat.is_eq(cap1, figure), Nat.is_eq(cap2, figure), h, cap1, cap2, cap3, figure, {==}, {==}, {==}, {==})
+
+# The first period, from the agreement to the first payment
+# --------------------------------------------------------
+
+def Laws.the_first_period_runs_from_the_agreement_to_the_first_row(agree, due, pence, fixed, paid, given_b, given_e, rows):
+  {==}
+
+def Laws.a_first_period_of_a_month_has_no_days_over():
+  {==}
+
+def Laws.a_first_period_of_45_days_is_a_month_and_14_days():
+  {==}
+
+def Laws.a_first_period_of_61_days_is_two_months():
+  {==}
+
+def Laws.a_first_period_under_a_month_is_all_days():
+  {==}
+
+def Laws.a_month_from_the_31st_of_january_ends_february():
+  {==}
+
+def Laws.a_first_period_over_a_new_year_counts_its_months():
+  {==}
+
+def Laws.a_first_payment_on_the_day_of_the_agreement_is_run_as_no_days(x, d, unit, bits, b):
+  {==}
+
+def Laws.a_first_period_of_whole_months_ends_in_a_month_like_the_rest(n, x, d, unit, bits, b):
+  match n:
+    case 0n:
+      {==}
+    case 1n+m:
+      {==}
+
+def Laws.a_first_period_with_days_over_ends_in_those_days(n, days, x, d, unit, bits, b):
+  match n:
+    case 0n:
+      {==}
+    case 1n+m:
+      {==}
+
+# The series' four figures as numbers.
+def sum_in(st: M.Series, +b: Nat) -> Laws.Sum:
+  match st:
+    case M.Series{last, den, up, down}:
+      Laws.Sum{Laws.val(last, b), Laws.val(den, b), Laws.val(up, b), Laws.val(down, b)}
+
+def den_small(st: M.Series, +bp: Nat) -> Bool:
+  match st:
+    case M.Series{last, den, up, down}:
+      Laws.small(den, 1n+bp)
+
+def sum_den(s: Laws.Sum) -> Nat:
+  match s:
+    case Laws.Sum{last, den, up, down}:
+      den
+
+law sum_same:
+  for +a: Nat
+  for +b: Nat
+  for +c: Nat
+  for +d: Nat
+  for +a2: Nat
+  for +b2: Nat
+  for +c2: Nat
+  for +d2: Nat
+  for +ea: {a == a2 : Nat}
+  for +eb: {b == b2 : Nat}
+  for +ec: {c == c2 : Nat}
+  for +ed: {d == d2 : Nat}
+  {Laws.Sum{a, b, c, d} == Laws.Sum{a2, b2, c2, d2} : Laws.Sum}
+
+def sum_same(a, b, c, d, a2, b2, c2, d2, ea, eb, ec, ed):
+  %ea : {Laws.Sum{a, b, c, d} == Laws.Sum{_, b2, c2, d2} : Laws.Sum}
+  %eb : {Laws.Sum{a, b, c, d} == Laws.Sum{a, _, c2, d2} : Laws.Sum}
+  %ec : {Laws.Sum{a, b, c, d} == Laws.Sum{a, b, _, d2} : Laws.Sum}
+  %ed : {Laws.Sum{a, b, c, d} == Laws.Sum{a, b, c, _} : Laws.Sum}
+  {==}
+
+# x times d times m, in digits and as numbers.
+law twice_times:
+  for +l: +List<Nat>
+  for +x: Nat
+  for +y: Nat
+  for +bp: Nat
+  {Laws.val(M.muladd(M.muladd(l, x, Nil{}, 0n, 1n+(1n+bp)), y, Nil{}, 0n, 1n+(1n+bp)), 1n+(1n+bp)) == Nat.mul(Nat.mul(Laws.val(l, 1n+(1n+bp)), x), y) : Nat}
+
+def twice_times(l, x, y, bp):
+  +b = Nat.add(2n, bp)
+  +one = M.muladd(l, x, Nil{}, 0n, b)
+  Equal.trans(Nat, Laws.val(M.muladd(one, y, Nil{}, 0n, b), b), Nat.mul(Laws.val(one, b), y), Nat.mul(Nat.mul(Laws.val(l, b), x), y),
+    times_val(one, y, bp),
+    Equal.cong(Nat, Nat, z => Nat.mul(z, y), Laws.val(one, b), Nat.mul(Laws.val(l, b), x), times_val(l, x, bp)))
+
+# The same with a term added, if there is one this turn.
+law term_added:
+  for +l: +List<Nat>
+  for +d: Nat
+  for +m: Nat
+  for +on: Bool
+  for +next: +List<Nat>
+  for +n: Nat
+  for +bp: Nat
+  for +h: {Laws.val(next, 1n+(1n+bp)) == n : Nat}
+  {Laws.val(M.muladd(M.muladd(l, d, Nil{}, 0n, 1n+(1n+bp)), m, M.list_if(on, next), 0n, 1n+(1n+bp)), 1n+(1n+bp)) == Nat.add(Nat.mul(Nat.mul(Laws.val(l, 1n+(1n+bp)), d), m), Laws.one_if(on, n)) : Nat}
+
+def term_added(l, d, m, on, next, n, bp, h):
+  +b = Nat.add(2n, bp)
+  +one = M.muladd(l, d, Nil{}, 0n, b)
+  +add = M.list_if(on, next)
+  +hadd = Equal.trans(Nat, Laws.val(add, b), Laws.one_if(on, Laws.val(next, b)), Laws.one_if(on, n),
+    list_if_val(on, next, bp),
+    Equal.cong(Nat, Nat, z => Laws.one_if(on, z), Laws.val(next, b), n, h))
+  Equal.trans(Nat, Laws.val(M.muladd(one, m, add, 0n, b), b), Nat.add(Nat.mul(Laws.val(one, b), m), Laws.val(add, b)), Nat.add(Nat.mul(Nat.mul(Laws.val(l, b), d), m), Laws.one_if(on, n)),
+    plus_val(one, m, add, bp),
+    add_cong(Nat.mul(Laws.val(one, b), m), Nat.mul(Nat.mul(Laws.val(l, b), d), m), Laws.val(add, b), Laws.one_if(on, n),
+      Equal.cong(Nat, Nat, z => Nat.mul(z, m), Laws.val(one, b), Nat.mul(Laws.val(l, b), d), times_val(l, d, bp)),
+      hadd))
+
+law series_step_val:
+  for +st: M.Series
+  for +x: Nat
+  for +d: Nat
+  for +a: Nat
+  for +m: Nat
+  for +off: Bool
+  for +bp: Nat
+  {sum_in(M.series_step(st, x, d, a, m, off, 1n+(1n+bp)), 1n+(1n+bp)) == Laws.term_step(sum_in(st, 1n+(1n+bp)), x, d, a, m, off) : Laws.Sum}
+
+def series_step_val(st, x, d, a, m, off, bp):
+  match st:
+    case M.Series{+last, +den, +up, +down}:
+      +b = Nat.add(2n, bp)
+      +next = M.muladd(M.muladd(last, x, Nil{}, 0n, b), a, Nil{}, 0n, b)
+      +n = Nat.mul(Nat.mul(Laws.val(last, b), x), a)
+      +hn = twice_times(last, x, a, bp)
+      sum_same(Laws.val(next, b), Laws.val(M.muladd(M.muladd(den, d, Nil{}, 0n, b), m, Nil{}, 0n, b), b),
+        Laws.val(M.muladd(M.muladd(up, d, Nil{}, 0n, b), m, M.list_if(Bool.not(off), next), 0n, b), b),
+        Laws.val(M.muladd(M.muladd(down, d, Nil{}, 0n, b), m, M.list_if(off, next), 0n, b), b),
+        n, Nat.mul(Nat.mul(Laws.val(den, b), d), m),
+        Nat.add(Nat.mul(Nat.mul(Laws.val(up, b), d), m), Laws.one_if(Bool.not(off), n)),
+        Nat.add(Nat.mul(Nat.mul(Laws.val(down, b), d), m), Laws.one_if(off, n)),
+        hn,
+        twice_times(den, d, m, bp),
+        term_added(up, d, m, Bool.not(off), next, n, bp, hn),
+        term_added(down, d, m, off, next, n, bp, hn))
+
+law series_step_small:
+  for +st: M.Series
+  for +x: Nat
+  for +d: Nat
+  for +a: Nat
+  for +m: Nat
+  for +off: Bool
+  for +bp: Nat
+  {den_small(M.series_step(st, x, d, a, m, off, 1n+(1n+bp)), bp) == True{} : Bool}
+
+def series_step_small(st, x, d, a, m, off, bp):
+  match st:
+    case M.Series{last, +den, up, down}:
+      muladd_small(M.muladd(den, d, Nil{}, 0n, 1n+(1n+bp)), m, Nil{}, 0n, bp)
+
+law series_val:
+  for +fuel: Nat
+  for +j: Nat
+  for +off: Bool
+  for +st: M.Series
+  for +x: Nat
+  for +d: Nat
+  for +p: Nat
+  for +bp: Nat
+  {sum_in(M.series(fuel, j, off, st, x, d, p, 1n+(1n+bp)), 1n+(1n+bp)) == Laws.terms(fuel, j, off, sum_in(st, 1n+(1n+bp)), x, d, p) : Laws.Sum}
+
+def series_val(fuel, j, off, st, x, d, p, bp):
+  match fuel:
+    case 0n:
+      {==}
+    case 1n+f:
+      +b = Nat.add(2n, bp)
+      +a = Nat.sub(Nat.mul(j, 365n), p)
+      +m = Nat.mul(1n+j, 365n)
+      +next = M.series_step(st, x, d, a, m, off, b)
+      +want = Laws.term_step(sum_in(st, b), x, d, a, m, off)
+      Equal.trans(Laws.Sum, sum_in(M.series(f, 1n+j, Bool.not(off), next, x, d, p, b), b), Laws.terms(f, 1n+j, Bool.not(off), sum_in(next, b), x, d, p), Laws.terms(f, 1n+j, Bool.not(off), want, x, d, p),
+        series_val(f, 1n+j, Bool.not(off), next, x, d, p, bp),
+        Equal.cong(Laws.Sum, Laws.Sum, z => Laws.terms(f, 1n+j, Bool.not(off), z, x, d, p), sum_in(next, b), want, series_step_val(st, x, d, a, m, off, bp)))
+
+law series_small:
+  for +fuel: Nat
+  for +j: Nat
+  for +off: Bool
+  for +st: M.Series
+  for +x: Nat
+  for +d: Nat
+  for +p: Nat
+  for +bp: Nat
+  for +h: {den_small(st, bp) == True{} : Bool}
+  {den_small(M.series(fuel, j, off, st, x, d, p, 1n+(1n+bp)), bp) == True{} : Bool}
+
+def series_small(fuel, j, off, st, x, d, p, bp, h):
+  match fuel:
+    case 0n:
+      h
+    case 1n+f:
+      +a = Nat.sub(Nat.mul(j, 365n), p)
+      +m = Nat.mul(1n+j, 365n)
+      series_small(f, 1n+j, Bool.not(off), M.series_step(st, x, d, a, m, off, 1n+(1n+bp)), x, d, p, bp, series_step_small(st, x, d, a, m, off, bp))
+
+law term_step_den:
+  for +s: Laws.Sum
+  for +x: Nat
+  for +d: Nat
+  for +a: Nat
+  for +m: Nat
+  for +off: Bool
+  for +hd: {Nat.is_le(1n, d) == True{} : Bool}
+  for +hm: {Nat.is_le(1n, m) == True{} : Bool}
+  for +hs: {Nat.is_le(1n, sum_den(s)) == True{} : Bool}
+  {Nat.is_le(1n, sum_den(Laws.term_step(s, x, d, a, m, off))) == True{} : Bool}
+
+def term_step_den(s, x, d, a, m, off, hd, hm, hs):
+  match s:
+    case Laws.Sum{last, +den, up, down}:
+      mul_pos(Nat.mul(den, d), m, mul_pos(den, d, hs, hd), hm)
+
+law terms_den:
+  for +fuel: Nat
+  for +j: Nat
+  for +off: Bool
+  for +s: Laws.Sum
+  for +x: Nat
+  for +d: Nat
+  for +p: Nat
+  for +hd: {Nat.is_le(1n, d) == True{} : Bool}
+  for +hs: {Nat.is_le(1n, sum_den(s)) == True{} : Bool}
+  {Nat.is_le(1n, sum_den(Laws.terms(fuel, j, off, s, x, d, p))) == True{} : Bool}
+
+def terms_den(fuel, j, off, s, x, d, p, hd, hs):
+  match fuel:
+    case 0n:
+      hs
+    case 1n+f:
+      +a = Nat.sub(Nat.mul(j, 365n), p)
+      +m = Nat.mul(1n+j, 365n)
+      terms_den(f, 1n+j, Bool.not(off), Laws.term_step(s, x, d, a, m, off), x, d, p, hd,
+        term_step_den(s, x, d, a, m, off, hd, mul_pos(1n+j, 365n, N.Nat.zero_le(j), {==}), hs))
+
+# The close of a series whose figures are s.
+law series_closed:
+  for +st: M.Series
+  for +s: Laws.Sum
+  for +unit: Nat
+  for +bits: Nat
+  for +bp: Nat
+  for +same: {sum_in(st, 1n+(1n+bp)) == s : Laws.Sum}
+  for +sm: {den_small(st, bp) == True{} : Bool}
+  for +hs: {Nat.is_le(1n, sum_den(s)) == True{} : Bool}
+  {M.series_close(st, unit, bits, 1n+(1n+bp)) == Laws.unless_over(Nat.is_le(M.pow2(bits), Laws.cut_to(s, unit)), Laws.cut_to(s, unit)) : M.Opt}
+
+def series_closed(st, s, unit, bits, bp, same, sm, hs):
+  match st:
+    case M.Series{+last, +den, +up, +down}:
+      +b = Nat.add(2n, bp)
+      +mine = sum_in(M.Series{last, den, up, down}, b)
+      +vd = Laws.val(den, b)
+      +hd = Equal.trans(Bool, Nat.is_le(1n, sum_den(mine)), Nat.is_le(1n, sum_den(s)), True{},
+        Equal.cong(Laws.Sum, Bool, z => Nat.is_le(1n, sum_den(z)), mine, s, same),
+        hs)
+      +fl = M.muladd(down, Nat.mul(2n, unit), Nil{}, 0n, b)
+      +nl = M.muladd(up, Nat.mul(2n, unit), Nil{}, 0n, b)
+      +upd = Nat.sub(vd, 1n)
+      +eu = succ_of(vd, hd)
+      +q = Laws.cut_to(mine, unit)
+      +top = Nat.mul(Laws.val(up, b), Nat.mul(2n, unit))
+      +off = Nat.mul(Laws.val(down, b), Nat.mul(2n, unit))
+      +hq = eq_trans3(Nat, Nat.div(Nat.sub(Laws.val(nl, b), Laws.val(fl, b)), 1n+(1n+Nat.mul(upd, 2n))), Nat.div(Nat.sub(top, Laws.val(fl, b)), 1n+(1n+Nat.mul(upd, 2n))), Nat.div(Nat.sub(top, off), 1n+(1n+Nat.mul(upd, 2n))), q,
+        Equal.cong(Nat, Nat, z => Nat.div(Nat.sub(z, Laws.val(fl, b)), 1n+(1n+Nat.mul(upd, 2n))), Laws.val(nl, b), top, times_val(up, Nat.mul(2n, unit), bp)),
+        Equal.cong(Nat, Nat, z => Nat.div(Nat.sub(top, z), 1n+(1n+Nat.mul(upd, 2n))), Laws.val(fl, b), off, times_val(down, Nat.mul(2n, unit), bp)),
+        Equal.cong(Nat, Nat, z => Nat.div(Nat.sub(top, off), z), 1n+(1n+Nat.mul(upd, 2n)), Nat.add(vd, vd), twice_of(vd, upd, eu)))
+      %same : {M.series_close(M.Series{last, den, up, down}, unit, bits, b) == Laws.unless_over(Nat.is_le(M.pow2(bits), Laws.cut_to(_, unit)), Laws.cut_to(_, unit)) : M.Opt}
+      bounded_val(den, fl, nl, bits, bp, upd, q, sm, muladd_small(up, Nat.mul(2n, unit), Nil{}, 0n, bp), eu, hq)
+
+def one_series_sum() -> Laws.Sum:
+  Laws.Sum{1n, 1n, 1n, 0n}
+
+law one_series_val:
+  for +bp: Nat
+  {sum_in(M.series_one(), 1n+(1n+bp)) == one_series_sum() : Laws.Sum}
+
+def one_series_val(bp):
+  +b = Nat.add(2n, bp)
+  sum_same(Laws.val(1n <> Nil{}, b), Laws.val(1n <> Nil{}, b), Laws.val(1n <> Nil{}, b), 0n, 1n, 1n, 1n, 0n, val_one(b), val_one(b), val_one(b), {==})
+
+def Laws.the_days_left_over_grow_a_sum_by_twelve_terms_of_the_binomial_series(x, d, days, unit, bits, bp, some, fits):
+  +b = Nat.add(2n, bp)
+  +p = Nat.mul(12n, days)
+  +first = M.series_step(M.series_one(), x, d, p, 365n, False{}, b)
+  +wfirst = Laws.term_step(one_series_sum(), x, d, p, 365n, False{})
+  +efirst = Equal.trans(Laws.Sum, sum_in(first, b), Laws.term_step(sum_in(M.series_one(), b), x, d, p, 365n, False{}), wfirst,
+    series_step_val(M.series_one(), x, d, p, 365n, False{}, bp),
+    Equal.cong(Laws.Sum, Laws.Sum, z => Laws.term_step(z, x, d, p, 365n, False{}), sum_in(M.series_one(), b), one_series_sum(), one_series_val(bp)))
+  +st = M.series(11n, 1n, True{}, first, x, d, p, b)
+  +s = Laws.series_of(11n, x, d, days)
+  +same = Equal.trans(Laws.Sum, sum_in(st, b), Laws.terms(11n, 1n, True{}, sum_in(first, b), x, d, p), s,
+    series_val(11n, 1n, True{}, first, x, d, p, bp),
+    Equal.cong(Laws.Sum, Laws.Sum, z => Laws.terms(11n, 1n, True{}, z, x, d, p), sum_in(first, b), wfirst, efirst))
+  +sm = series_small(11n, 1n, True{}, first, x, d, p, bp, series_step_small(M.series_one(), x, d, p, 365n, False{}, bp))
+  +hs = terms_den(11n, 1n, True{}, wfirst, x, d, p, some, term_step_den(one_series_sum(), x, d, p, 365n, False{}, some, {==}, {==}))
+  +q = Laws.cut_to(s, unit)
+  +closed = Equal.trans(M.Opt, M.series_close(st, unit, bits, b), Laws.unless_over(Nat.is_le(M.pow2(bits), q), q), M.Has{q},
+    series_closed(st, s, unit, bits, bp, same, sm, hs),
+    Equal.cong(Bool, M.Opt, z => Laws.unless_over(z, q), Nat.is_le(M.pow2(bits), q), False{}, fits))
+  Equal.cong(M.Opt, Nat, z => M.value_of(z), M.series_close(st, unit, bits, b), M.Has{q}, closed)
+
+# With no days, every term after the first is nothing.
+def nothing_more(+den: Nat) -> Laws.Sum:
+  Laws.Sum{0n, den, den, 0n}
+
+def later_den(fuel: Nat, +j: Nat, den: Nat, +d: Nat) -> Nat:
+  match fuel:
+    case 0n:
+      den
+    case 1n+f:
+      later_den(f, 1n+j, Nat.mul(Nat.mul(den, d), Nat.mul(1n+j, 365n)), d)
+
+law nothing_step:
+  for +off: Bool
+  for +den: Nat
+  for +x: Nat
+  for +d: Nat
+  for +a: Nat
+  for +m: Nat
+  {Laws.term_step(nothing_more(den), x, d, a, m, off) == nothing_more(Nat.mul(Nat.mul(den, d), m)) : Laws.Sum}
+
+def nothing_step(off, den, x, d, a, m):
+  match off:
+    case True{}:
+      sum_same(0n, Nat.mul(Nat.mul(den, d), m), Nat.add(Nat.mul(Nat.mul(den, d), m), 0n), 0n, 0n, Nat.mul(Nat.mul(den, d), m), Nat.mul(Nat.mul(den, d), m), 0n, {==}, {==}, N.Nat.add_zero_r(Nat.mul(Nat.mul(den, d), m)), {==})
+    case False{}:
+      sum_same(0n, Nat.mul(Nat.mul(den, d), m), Nat.add(Nat.mul(Nat.mul(den, d), m), 0n), 0n, 0n, Nat.mul(Nat.mul(den, d), m), Nat.mul(Nat.mul(den, d), m), 0n, {==}, {==}, N.Nat.add_zero_r(Nat.mul(Nat.mul(den, d), m)), {==})
+
+law nothing_terms:
+  for +fuel: Nat
+  for +j: Nat
+  for +off: Bool
+  for +den: Nat
+  for +x: Nat
+  for +d: Nat
+  for +p: Nat
+  {Laws.terms(fuel, j, off, nothing_more(den), x, d, p) == nothing_more(later_den(fuel, j, den, d)) : Laws.Sum}
+
+def nothing_terms(fuel, j, off, den, x, d, p):
+  match fuel:
+    case 0n:
+      {==}
+    case 1n+f:
+      +a = Nat.sub(Nat.mul(j, 365n), p)
+      +m = Nat.mul(1n+j, 365n)
+      +next = Nat.mul(Nat.mul(den, d), m)
+      Equal.trans(Laws.Sum, Laws.terms(f, 1n+j, Bool.not(off), Laws.term_step(nothing_more(den), x, d, a, m, off), x, d, p), Laws.terms(f, 1n+j, Bool.not(off), nothing_more(next), x, d, p), nothing_more(later_den(f, 1n+j, next, d)),
+        Equal.cong(Laws.Sum, Laws.Sum, z => Laws.terms(f, 1n+j, Bool.not(off), z, x, d, p), Laws.term_step(nothing_more(den), x, d, a, m, off), nothing_more(next), nothing_step(off, den, x, d, a, m)),
+        nothing_terms(f, 1n+j, Bool.not(off), next, x, d, p))
+
+# Twice the divisor times the unit is the unit times twice the divisor.
+law unit_back:
+  for +den: Nat
+  for +unit: Nat
+  {Nat.mul(unit, Nat.add(den, den)) == Nat.mul(den, Nat.mul(2n, unit)) : Nat}
+
+def unit_back(den, unit):
+  +both = Nat.add(Nat.mul(unit, den), Nat.mul(unit, den))
+  +two = Nat.mul(2n, unit)
+  +e2 = Equal.cong(Nat, Nat, z => Nat.add(unit, z), Nat.add(unit, 0n), unit, N.Nat.add_zero_r(unit))
+  +right = eq_trans3(Nat, Nat.mul(den, two), Nat.mul(den, Nat.add(unit, unit)), Nat.mul(Nat.add(unit, unit), den), both,
+    Equal.cong(Nat, Nat, z => Nat.mul(den, z), two, Nat.add(unit, unit), e2),
+    N.Nat.mul_comm(den, Nat.add(unit, unit)),
+    N.Nat.mul_add_r(unit, unit, den))
+  Equal.trans(Nat, Nat.mul(unit, Nat.add(den, den)), both, Nat.mul(den, two),
+    N.Nat.mul_add_l(unit, den, den),
+    Equal.sym(Nat, Nat.mul(den, two), both, right))
+
+law nothing_cut:
+  for +den: Nat
+  for +unit: Nat
+  for +h: {Nat.is_le(1n, den) == True{} : Bool}
+  {Laws.cut_to(nothing_more(den), unit) == unit : Nat}
+
+def nothing_cut(den, unit, h):
+  +w = Nat.add(den, den)
+  +hw = N.Nat.le_add_left(1n, den, den, h)
+  +dp = Nat.sub(w, 1n)
+  +ew = succ_of(w, hw)
+  +top = Nat.mul(den, Nat.mul(2n, unit))
+  +n = Nat.sub(top, 0n)
+  +e1 = Equal.trans(Nat, Nat.add(Nat.mul(unit, 1n+dp), 0n), Nat.mul(unit, 1n+dp), n,
+    N.Nat.add_zero_r(Nat.mul(unit, 1n+dp)),
+    eq_trans3(Nat, Nat.mul(unit, 1n+dp), Nat.mul(unit, w), top, n,
+      Equal.cong(Nat, Nat, z => Nat.mul(unit, z), 1n+dp, w, Equal.sym(Nat, w, 1n+dp, ew)),
+      unit_back(den, unit),
+      Equal.sym(Nat, n, top, N.Nat.sub_zero(top))))
+  +q = N.Nat.div_is(n, unit, 0n, dp, e1, N.Nat.zero_le(dp))
+  Equal.trans(Nat, Nat.div(n, w), Nat.div(n, 1n+dp), unit,
+    Equal.cong(Nat, Nat, z => Nat.div(n, z), w, 1n+dp, ew),
+    Equal.sym(Nat, unit, Nat.div(n, 1n+dp), q))
+
+law no_days_series:
+  for +x: Nat
+  for +d: Nat
+  for +unit: Nat
+  for +some: {Nat.is_le(1n, d) == True{} : Bool}
+  {Laws.cut_to(Laws.series_of(11n, x, d, 0n), unit) == unit : Nat}
+
+def no_days_series(x, d, unit, some):
+  +next = Nat.mul(Nat.mul(1n, x), 0n)
+  +den = Nat.mul(Nat.mul(1n, d), 365n)
+  +first = Laws.term_step(one_series_sum(), x, d, 0n, 365n, False{})
+  +efirst = sum_same(next, den, Nat.add(den, next), 0n, 0n, den, den, 0n,
+    N.Nat.mul_zero_r(Nat.mul(1n, x)),
+    {==},
+    Equal.trans(Nat, Nat.add(den, next), Nat.add(den, 0n), den,
+      Equal.cong(Nat, Nat, z => Nat.add(den, z), next, 0n, N.Nat.mul_zero_r(Nat.mul(1n, x))),
+      N.Nat.add_zero_r(den)),
+    {==})
+  +last = later_den(11n, 1n, den, d)
+  +es = Equal.trans(Laws.Sum, Laws.terms(11n, 1n, True{}, first, x, d, 0n), Laws.terms(11n, 1n, True{}, nothing_more(den), x, d, 0n), nothing_more(last),
+    Equal.cong(Laws.Sum, Laws.Sum, z => Laws.terms(11n, 1n, True{}, z, x, d, 0n), first, nothing_more(den), efirst),
+    nothing_terms(11n, 1n, True{}, den, x, d, 0n))
+  +hlast = Equal.trans(Bool, Nat.is_le(1n, last), Nat.is_le(1n, sum_den(Laws.terms(11n, 1n, True{}, first, x, d, 0n))), True{},
+    Equal.cong(Laws.Sum, Bool, z => Nat.is_le(1n, sum_den(z)), nothing_more(last), Laws.terms(11n, 1n, True{}, first, x, d, 0n), Equal.sym(Laws.Sum, Laws.terms(11n, 1n, True{}, first, x, d, 0n), nothing_more(last), es)),
+    terms_den(11n, 1n, True{}, first, x, d, 0n, some, term_step_den(one_series_sum(), x, d, 0n, 365n, False{}, some, {==}, {==})))
+  Equal.trans(Nat, Laws.cut_to(Laws.series_of(11n, x, d, 0n), unit), Laws.cut_to(nothing_more(last), unit), unit,
+    Equal.cong(Laws.Sum, Nat, z => Laws.cut_to(z, unit), Laws.terms(11n, 1n, True{}, first, x, d, 0n), nothing_more(last), es),
+    nothing_cut(last, unit, hlast))
+
+def Laws.no_days_grow_nothing(x, d, unit, bits, bp, some, fits):
+  +b = Nat.add(2n, bp)
+  +q = Laws.cut_to(Laws.series_of(11n, x, d, 0n), unit)
+  +eq = no_days_series(x, d, unit, some)
+  +under = Equal.trans(Bool, Nat.is_le(M.pow2(bits), q), Nat.is_le(M.pow2(bits), unit), False{},
+    Equal.cong(Nat, Bool, z => Nat.is_le(M.pow2(bits), z), q, unit, eq),
+    fits)
+  Equal.trans(Nat, M.day_factor(x, d, 0n, unit, bits, b), q, unit,
+    Laws.the_days_left_over_grow_a_sum_by_twelve_terms_of_the_binomial_series(x, d, 0n, unit, bits, bp, some, under),
+    eq)
+
+def Laws.from_the_first_instalment_a_day_falls_after_those_due(due, from, to, agree, date, lead, i, cf):
+  {==}
+
+def Laws.before_it_a_day_in_a_whole_month_counts_that_months_days(from, to, agree, date, lead, i, cf, w, over, gone, within):
+  %Equal.sym(M.Lead, M.lead_of(agree, date), M.Lead{w, over}, gone) : {M.early_place(_, agree, M.months_of(lead), i, cf) == M.Place{w, M.part_factor(i, over, M.days(M.add_months(agree, w), M.add_months(agree, 1n+w)))} : M.Place}
+  %Equal.sym(Bool, Nat.is_lt(w, M.months_of(lead)), True{}, within) : {M.Place{w, M.early_factor(_, agree, w, over, i, cf)} == M.Place{w, M.part_factor(i, over, M.days(M.add_months(agree, w), M.add_months(agree, 1n+w)))} : M.Place}
+  {==}
+
+def Laws.before_it_a_day_after_the_whole_months_counts_in_days_of_365(from, to, agree, date, lead, i, cf, w, over, gone, past):
+  %Equal.sym(M.Lead, M.lead_of(agree, date), M.Lead{w, over}, gone) : {M.early_place(_, agree, M.months_of(lead), i, cf) == M.Place{w, M.day_factor(i, M.month_of(cf), over, M.unit_of(cf), M.bits_of(cf), M.base_of(cf))} : M.Place}
+  %Equal.sym(Bool, Nat.is_lt(w, M.months_of(lead)), False{}, past) : {M.Place{w, M.early_factor(_, agree, w, over, i, cf)} == M.Place{w, M.day_factor(i, M.month_of(cf), over, M.unit_of(cf), M.bits_of(cf), M.base_of(cf))} : M.Place}
+  {==}
+
+def Laws.a_part_settlement_counts_where_its_day_falls(date, paid, rest, agree, rows, i, cf):
+  {==}
+
+def Laws.a_balance_is_worked_from_where_its_day_falls_in_the_first_period(cf, alone, settles, agree, rows, credit, i, column, sp, date):
+  {==}
+
+def Laws.a_balance_runs_the_first_period_as_the_contract_does(gone, factor, lead, credit, i, column, parts, month, unit, bits, b):
+  {==}
+
+def Laws.before_the_first_instalment_the_92_days_do_not_apply(from, to):
+  {==}
+
+def Laws.the_contract_is_worked_again_over_its_own_first_period(cf, twelfth, credit, xb, xe, agree, rows):
+  {==}

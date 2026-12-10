@@ -2546,7 +2546,7 @@ const RULES = {
         },
         "first_payment_date": {
           "type": "string",
-          "description": "The day of the first monthly payment. Not before agreement_date. Each later payment falls on the same day of the month, or on the last day of a month without that day (a reading). Written YYYY-MM-DD, a real day from 1900 to 2199. With a payment_schedule it must be one month after agreement_date (reading 17)."
+          "description": "The day of the first monthly payment. Not before agreement_date. Each later payment falls on the same day of the month, or on the last day of a month without that day (a reading). Written YYYY-MM-DD, a real day from 1900 to 2199. It need not be a month after the agreement: the time to it is counted as whole months and then the days left over, a day being a 365th of a year (reading 17)."
         },
         "term_months": {
           "type": "integer",
@@ -3384,7 +3384,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "39795b3564d0e3aafe4cfc91749a67e9b7f8924541dc9b46fea8e18e8523f299"
+    "module_sha256": "8313a4a23a3845a16daf073d0bfc10a2505d38eb3f8fb20c3f462c81b5d7dfb5"
   },
   section_75_cca: {
     "name": "section_75_cca",

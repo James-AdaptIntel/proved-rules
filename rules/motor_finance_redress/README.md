@@ -203,7 +203,7 @@ rules at the links.
 | Fact | What it is |
 |---|---|
 | `agreement_date` | The day the consumer entered into the agreement. |
-| `first_payment_date` | The day of the first monthly payment: with a `payment_schedule`, its first row's date. |
+| `first_payment_date` | The day of the first monthly payment: with a `payment_schedule`, its first row's date. It need not be a month after the agreement (reading 17). |
 | `term_months` | The number of monthly payments, 1 to 120. |
 | `total_amount_of_credit_pence` | The amount borrowed, in pence. |
 | `total_charge_for_credit_pence` | The total charge for credit, in pence. |
@@ -253,11 +253,12 @@ for insufficient evidence (5.2.29R, 5.3.7R).
 
 ## What is proved
 
-`bend PROOF.bend` checks 273 claims, written in [`LAWS.bend`](LAWS.bend). 180 hold
-for every agreement, every figure or every date. 93 are single cases: each figure of the
+`bend PROOF.bend` checks 293 claims, written in [`LAWS.bend`](LAWS.bend). 194 hold
+for every agreement, every figure or every date. 99 are single cases: each figure of the
 rules' tables written out (the 5th percentiles, the credit limits, the interest rates, the
 multipliers and Table 11), facts of the calendar, the payment worked on small numbers, the
-days of interest on particular spans, and the rule's own settings for the payment.
+days of interest on particular spans, the first period between particular dates, and the
+rule's own settings for the payment.
 The general ones, in plain words:
 
 ### Which scheme, and a scheme case
@@ -359,6 +360,11 @@ These hold for any list of payments.
   rate and the part-month factors. Repaying more never leaves more owed. A full settlement
   takes in the instalments due by that day and none due later, each side at its own rate,
   and is the last line.
+- **The first period** runs from the agreement to the first row's date, the same in a
+  reworked instalment and in a settlement figure: whole months with nothing paid, then either
+  a month like the rest or the days left over. Those days grow a sum by twelve terms of the
+  binomial series of (1 + the monthly rate)^(12 × days ÷ 365), and no days grow it by
+  nothing. A day before the first payment counts only the months that have gone by.
 - The rows of the working add up to D and to cap 2. Under option 1 with no total given, cap 3
   counts the payments made, the sums paid to settle and, for an agreement still running and
   unless `running_total` says otherwise, the instalments to come. A total given is used as it
@@ -416,6 +422,8 @@ them written out.
 - The monthly rate equivalent to an APR, and the factor for part of a month. Each is found
   by a search in whole numbers; the claim about a settlement figure takes them as given, and
   the factors as more than nothing.
+- That the days left over in a first period are never more than 30. There the series is that
+  of the power wanted and twelve terms are far more than nine places need.
 - That the instalments and days around a date are counted right, and that a settlement
   figure is no more than the instalments left to pay.
 - Over a schedule, that `55_and_26`, `by_year` or `eight_percent` moves the redress only the
@@ -602,24 +610,52 @@ them written out.
     - divide the APR by 12, as for option 3 (`contract_rate` `twelfth`: £736.91 in place of
       £780.34 on the worked 48-month agreement, and £1,591.82 on the PCP).
 
-    A rounded APR does not repay a contract's own payments exactly, so a few pence a month of
-    that difference falls into D. The rule works out level instalments only; for stepped or
-    uneven ones, give the lender's figures. *For a specialist: yes.*
+    The first period is kept too, counted as reading 17 says. A rounded APR does not repay a
+    contract's own payments exactly, so a few pence a month of that difference falls into D.
+    The rule works out level instalments only; for stepped or uneven ones, give the lender's
+    figures. *For a specialist: yes.*
 17. **A settlement figure is regulation 4(1)'s balance** (`part_period`): the credit grown to
     the settlement date, less each earlier payment grown from its own date, at "the periodic
     rate equivalent of the APR/100". That rate is used even for option 3, whose instalments
     divide the APR by 12. It is rounded to six decimal places, as the Regulations' examples
     write it. A payment due on or before the settlement date counts as made before it. A part
-    of a month is its days over the days from one payment date to the next (at the start, from
-    the agreement to the first payment), compounded, as the first example takes 28 of 30.
+    of a month is its days over the days from one payment date to the next, compounded, as
+    the first example takes 28 of 30.
 
-    The time from the agreement to the first payment always counts as one whole month, in
-    this sum and in the instalment worked again (reading 16). A contract's own payments count
-    a longer first period by its days, so its extra interest would go into D as loss: on
-    £10,000 over 48 months at 9.9%, a first payment 45 days out would raise the redress from
-    £780.34 to £808.75, and 61 days out to £842.40. So with a schedule the rule refuses a
-    first payment that is not one calendar month after the agreement, until it counts that
-    period by its days. Without a schedule the formula (option 3) answers as before.
+    **The first period, from the agreement to the first payment, is counted as whole months
+    and then the days left over**, each day a 365th of a year, as the rule counts it when it
+    checks a schedule against the APR. The instalment worked again (reading 16) counts it the
+    same way. A month is from a day to the same day of the next month, or to the last day of
+    a month without it. So from 14 May a first payment on 28 June is a month and 14 days; one
+    on 14 July is two months, with nothing paid at the end of the first; one on 14 May, paid
+    in advance, is no time at all. A settlement before the first payment takes the time that
+    has gone by: in one of the whole months, its days over that month's days; in the days
+    left over, days of 365.
+
+    On £10,000 over 48 months at 9.9%, entered into on 14 May 2018, each contract's
+    instalment fitted to the APR over its own first period:
+
+    | First payment | Days | Instalment | D | Redress |
+    |---|---|---|---|---|
+    | 28 May | 14 | £250.06 | £451.11 | £774.59 |
+    | 14 June | 31 | £251.12 | £462.61 | £780.34 |
+    | 28 June | 45 | £252.03 | £473.52 | £785.79 |
+    | 14 July | 61 | £253.11 | £486.22 | £792.14 |
+
+    **Only the difference between the two rates over the extra days is loss.** The contract
+    charges for the longer wait at 9.9%, and worked again it is still charged, at 8.217%. So D
+    is £462.61, £473.52 and £486.22 at 31, 45 and 61 days. Other readings:
+    - count every first period as one month. The payments worked again then carry nothing for
+      the extra days, so all of the contract's interest for them goes into D: £519.43 in place
+      of £473.52 at 45 days and £586.74 in place of £486.22 at 61, and the redress £808.75 in
+      place of £785.79 and £842.40 in place of £792.14;
+    - count the days left over against the days of their month, 14 of 30: £785.48 in place of
+      £785.79 at 45 days.
+
+    With no schedule, the formula's instalments (option 3) are a month apart whatever the
+    first period, as 5.4.10R(4) has them. Its settlement figure is still regulation 4's, so it
+    counts the real first period: on the same loan by the formula, settled on 20 May 2020, a
+    first payment 45 days out gets £720.59, and £715.18 if that period is read as one month.
 
     The factors for a part of a month, the one that carries the balance on to the settlement
     date and the one that carries a part settlement back to the start of its month, are held
@@ -795,9 +831,6 @@ month, so D is £384. Half of £800 and £384 together is £592. That is below t
 - a schedule whose payments, fees and balloon included, are not worth the credit at the
   stated APR to within 0.1 percentage points, with the monthly rate read as `contract_rate`
   says. A fee paid at signing goes in the first row. A larger misfit would go straight into D;
-- a schedule whose first payment is not one calendar month after `agreement_date` (reading
-  17). The rule counts that period as a whole month, so a longer one would put the
-  contract's extra interest into D;
 - instalments that are not level, without `rework` `given`;
 - the lender's own figures without `rework` `given`, or `rework` `given` without them;
 - `fixed_pence` above its row's payment, or worth more than the credit in all;
@@ -807,8 +840,9 @@ month, so D is £384. Half of £800 and £384 together is £592. That is below t
   falls due, and a payment after a full settlement;
 - settlements out of date order, a full one that is not the last, or a part settlement
   without `paid_pence`;
-- instalment dates either side of a settlement more than 92 days apart, and a settlement
-  figure too large to work out to the penny;
+- instalment dates either side of a settlement more than 92 days apart (a settlement before
+  the first payment has no such limit), and a settlement figure too large to work out to the
+  penny;
 - a part settlement under option 2 or 3, voluntary termination, repossession and termination
   by the lender;
 - a total of payments less than the actual payments given.
@@ -878,13 +912,14 @@ where a rebuttal must apply to each. Two show one arrangement disclosed and anot
 the credit (reading 11). Two show an agreement still running on the redress date: with the
 payments to the end of the term, and with only those made so far (reading 15).
 
-Thirty-six cases work the payment schedules and early settlement: PS26/3's £100, £80 and £50;
+Forty-five cases work the payment schedules and early settlement: PS26/3's £100, £80 and £50;
 the Regulations' first example; one agreement by the formula, from its contract and from its
 actual payments, with and without settlement; a PCP with a balloon; late and caught-up
 payments; a part settlement recorded three ways; cap 2 read both ways; agreements still
-running or settled early; settlement before the first payment and across 29 February; a
-settlement figure all but half way between two pence; and the other remedies and switches on a
-schedule. One more shows the working in full.
+running or settled early; settlement before the first payment and across 29 February; first
+payments on the day of the agreement, 45 days and two months out, with settlements and part
+settlements around them; a settlement figure all but half way between two pence; and the other
+remedies and switches on a schedule. One more shows the working in full.
 
 A few of the cases:
 
@@ -923,7 +958,7 @@ python3 mutation_check.py rules/motor_finance_redress
 
 Run from the top of the library. The mistakes are listed in [`mistakes.py`](mistakes.py).
 
-Puts 118 deliberate mistakes into copies of the model. They include some that are easy to
+Puts 137 deliberate mistakes into copies of the model. They include some that are easy to
 make in building a calculator for the scheme:
 - the 90% cap applied to a commission repayment case;
 - a leap year counted as 365 days;
@@ -938,13 +973,15 @@ make in building a calculator for the scheme:
 - on a schedule, each payment's interest rounded on its own, a balloon worked again as if it
   were an instalment, a late payment carrying interest from the day it fell due,
   instalments due after a settlement left in, or instalments still to come added to cap 3
-  after a full settlement.
+  after a full settlement;
+- a long first payment period counted as one month, its odd days costing nothing, or months
+  not yet gone by charged in an early settlement.
 
 The others move each date of the schemes by a day, each threshold by a little, each figure
 of the tables by one step, and the rounding of each figure the wrong way. They also break
 the interest, the payment and the remedy in the ways a hand-written calculator might.
 
-All 118 are refused by the proofs **and** change at least one worked example.
+All 137 are refused by the proofs **and** change at least one worked example.
 Refused means a proof as written no longer checks against the changed model, at a place
 the checker names. Each mistake also names the claim it is said to make false, and the
 check shows that this claim's proof, checked on its own with only the proofs it rests on,
@@ -953,9 +990,10 @@ false, and not only that its proof stopped fitting, is still a person's reading:
 mistake was read against its claim with a case in mind where the claim fails. The outside
 review, made before the schedule work, found two whose claim stayed true; they now name a
 claim they make false. The 41 mistakes added for schedules and settlements were each also run
-on a case where the claim holds of the model and fails of the mistaken one; they have had no
-outside review. This
-tests the claims and examples against the model, not the reading of the rules.
+on a case where the claim holds of the model and fails of the mistaken one. The 19 added for
+the first period were each read against their claim with such a case in mind. Neither set has
+had an outside review. This tests the claims and examples against the model, not the reading
+of the rules.
 
 Some proved settings have no planted mistake: 34 bits, 48 steps and the digit base. Within
 the runner's limits the payment is proved never to reach the 34-bit limit, so a mistake
@@ -970,7 +1008,8 @@ rules rather than from the model. It checks the arithmetic independently, but it
 same readings, so a wrong reading would pass both. The two are compared:
 - on the worked examples;
 - on 2,000 made-up agreements, each under a random choice of switches;
-- on 1,500 made-up agreements with schedules and settlements;
+- on 1,500 made-up agreements with schedules and settlements, their first periods from
+  nothing to five months;
 - with the working asked for, the whole of it, on 400 more of those and 200 by the formula;
 - on the balances the Early Settlement Regulations print;
 - on the largest figures the runner takes;
