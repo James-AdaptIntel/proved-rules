@@ -3014,7 +3014,39 @@ def or_t_3(+a: Bool, +b: Bool, +c: Bool, h: {c == True{} : Bool}) -> {Bool.or(a,
           %Equal.sym(Bool, c, True{}, h) : {Bool.or(False{}, Bool.or(False{}, _)) == True{} : Bool}
           {==}
 
-def an_assess_nothing(+cf: M.Cfg, +scope: M.Scheme, +agree: M.Date, +first: M.Date, +n: Nat, +credit: Nat, +tcc: Nat, +comm: Nat, +apr: Nat, +dca: M.Dca, +tied: Bool, +exc: Bool, +adapted: Bool, +d_dca: Bool, +d_high: Bool, +d_tied: Bool, +unfair_rebut: Bool, +rebut: Bool, +paid: M.Opt, +redr: M.Date, +s1q: Bool, +liabq: Bool, +redq: Bool, +high55: Bool, +every: Bool, +by_year: Bool, +eight: Bool, h: {Bool.or(M.not_regulated(scope, agree, credit), Bool.or(Nat.is_eq(comm, 0n), Bool.not(M.credit_ok(adapted, M.cap_of(scope, agree), credit)))) == True{} : Bool}, hs: {Bool.and(Nat.is_eq(M.scheme_tag(scope), 6n), s1q) == False{} : Bool}) -> {Laws.not_a_case(M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight)) == True{} : Bool}:
+law an_assess_nothing:
+  for +cf: M.Cfg
+  for +scope: M.Scheme
+  for +agree: M.Date
+  for +first: M.Date
+  for +n: Nat
+  for +credit: Nat
+  for +tcc: Nat
+  for +comm: Nat
+  for +apr: Nat
+  for +dca: M.Dca
+  for +tied: Bool
+  for +exc: Bool
+  for +adapted: Bool
+  for +d_dca: Bool
+  for +d_high: Bool
+  for +d_tied: Bool
+  for +unfair_rebut: Bool
+  for +rebut: Bool
+  for +paid: M.Opt
+  for +redr: M.Date
+  for +s1q: Bool
+  for +liabq: Bool
+  for +redq: Bool
+  for +high55: Bool
+  for +every: Bool
+  for +by_year: Bool
+  for +eight: Bool
+  for h: {Bool.or(M.not_regulated(scope, agree, credit), Bool.or(Nat.is_eq(comm, 0n), Bool.not(M.credit_ok(adapted, M.cap_of(scope, agree), credit)))) == True{} : Bool}
+  for hs: {Bool.and(Nat.is_eq(M.scheme_tag(scope), 6n), s1q) == False{} : Bool}
+  {Laws.not_a_case(M.assess_with(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight)) == True{} : Bool}
+
+def an_assess_nothing(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight, h, hs):
   core_nothing(scope, M.nc_of(scope, M.not_regulated(scope, agree, credit), Nat.is_eq(comm, 0n), Bool.not(M.credit_ok(adapted, M.cap_of(scope, agree), credit))), s1q, liabq, redq, M.info_of(M.high(high55, comm, tcc, credit), M.very_high(comm, tcc, credit), M.relevant(M.excluded(scope, comm, apr), M.high(high55, comm, tcc, credit), dca, tied, exc), d_dca, d_high, d_tied, unfair_rebut, rebut), M.repayment(every, M.undisclosed(M.relevant(M.excluded(scope, comm, apr), M.high(high55, comm, tcc, credit), dca, tied, exc), d_dca, d_high, d_tied), M.very_high(comm, tcc, credit)), M.crr_amount(cf, comm, M.between(M.table(eight), agree, redr)), M.hybrid(cf, M.minimal(scope, M.year_of(agree), apr), M.mult(scope, by_year, M.year_of(agree)), scope, M.year_of(agree), dca, apr, credit, n, M.crr_amount(cf, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(cf, paid, credit, M.between(M.table(eight), agree, redr))),
     nc_of_not_none(scope, M.not_regulated(scope, agree, credit), Nat.is_eq(comm, 0n), Bool.not(M.credit_ok(adapted, M.cap_of(scope, agree), credit)), h), hs)
 
@@ -4822,11 +4854,12 @@ law level_d:
   for +part_alone: Bool
   for +floor_nil: Bool
   for +so_far: Bool
+  for +fee: Nat
   for +show: Bool
   for +m: Nat
   {M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), M.table(eight), redr, floor_nil, M.against_adjusted(M.merged(False{}, True{}, part_alone, M.formula_rows(n, 0n, first, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)), Nil{}, 0n, 0n)), M.nothing())) == M.shortfall(M.Cfg{steps, kp, dd, bb, bits}, n, Nat.sub(M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n)), M.over_payments(n, M.table(eight), first, redr)) : Nat}
 
-def level_d(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, show, m):
+def level_d(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, fee, show, m):
   Equal.trans(Nat, M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), M.table(eight), redr, floor_nil, M.against_adjusted(M.merged(False{}, True{}, part_alone, M.formula_rows(n, 0n, first, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)), Nil{}, 0n, 0n)), M.nothing())), M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), M.table(eight), redr, floor_nil, M.against_adjusted(Laws.level_lines(n, 0n, first, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n))), M.nothing())), M.shortfall(M.Cfg{steps, kp, dd, bb, bits}, n, Nat.sub(M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n)), M.over_payments(n, M.table(eight), first, redr)),
     Equal.cong(+List<M.Line>, Nat, z => M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), M.table(eight), redr, floor_nil, M.against_adjusted(z), M.nothing())), M.merged(False{}, True{}, part_alone, M.formula_rows(n, 0n, first, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)), Nil{}, 0n, 0n), Laws.level_lines(n, 0n, first, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)), Laws.the_formulas_rows_build_level_lines(n, part_alone, first, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n))),
     Laws.level_lines_give_the_formulas_shortfall(steps, kp, dd, bb, bits, M.table(eight), redr, floor_nil, n, first, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)))
@@ -4867,11 +4900,12 @@ law level_c:
   for +part_alone: Bool
   for +floor_nil: Bool
   for +so_far: Bool
+  for +fee: Nat
   for +show: Bool
   for +m: Nat
   {M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), M.table(eight), redr, floor_nil, M.against_low(M.merged(False{}, True{}, part_alone, M.formula_rows(n, 0n, first, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)), Nil{}, 0n, 0n)), M.nothing())) == M.shortfall(M.Cfg{steps, kp, dd, bb, bits}, n, Nat.sub(M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)), M.over_payments(n, M.table(eight), first, redr)) : Nat}
 
-def level_c(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, show, m):
+def level_c(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, fee, show, m):
   Equal.trans(Nat, M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), M.table(eight), redr, floor_nil, M.against_low(M.merged(False{}, True{}, part_alone, M.formula_rows(n, 0n, first, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)), Nil{}, 0n, 0n)), M.nothing())), M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), M.table(eight), redr, floor_nil, M.against_low(Laws.level_lines(n, 0n, first, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n))), M.nothing())), M.shortfall(M.Cfg{steps, kp, dd, bb, bits}, n, Nat.sub(M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)), M.over_payments(n, M.table(eight), first, redr)),
     Equal.cong(+List<M.Line>, Nat, z => M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), M.table(eight), redr, floor_nil, M.against_low(z), M.nothing())), M.merged(False{}, True{}, part_alone, M.formula_rows(n, 0n, first, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)), Nil{}, 0n, 0n), Laws.level_lines(n, 0n, first, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)), Laws.the_formulas_rows_build_level_lines(n, part_alone, first, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n))),
     Laws.level_lines_give_the_formulas_second_cap(steps, kp, dd, bb, bits, M.table(eight), redr, floor_nil, n, first, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)))
@@ -4912,16 +4946,17 @@ law worked_level:
   for +part_alone: Bool
   for +floor_nil: Bool
   for +so_far: Bool
+  for +fee: Nat
   for +show: Bool
   for +m: Nat
-  {got_hy(M.work_out(M.Cfg{steps, kp, dd, bb, bits}, M.Facts{agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, by_year, eight}, 3n, Nil{}, Nil{}, M.Setting{given, twelfth, part_alone, floor_nil, so_far}, show, M.figures(M.Cfg{steps, kp, dd, bb, bits}, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n), n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr))), M.Has{M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr))})) == M.figures(M.Cfg{steps, kp, dd, bb, bits}, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n), n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr))) : M.Hy}
+  {got_hy(M.work_out(M.Cfg{steps, kp, dd, bb, bits}, M.Facts{agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, by_year, eight}, 3n, Nil{}, Nil{}, M.Setting{given, twelfth, part_alone, floor_nil, so_far, fee}, show, M.figures(M.Cfg{steps, kp, dd, bb, bits}, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n), n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr))), M.Has{M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr))})) == M.figures(M.Cfg{steps, kp, dd, bb, bits}, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n), n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr))) : M.Hy}
 
-def worked_level(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, show, m):
+def worked_level(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, fee, show, m):
   match paid:
     case M.Nope{}:
-      figures_same(M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), M.table(eight), redr, floor_nil, M.against_adjusted(M.merged(False{}, True{}, part_alone, M.formula_rows(n, 0n, first, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)), Nil{}, 0n, 0n)), M.nothing())), M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), M.table(eight), redr, floor_nil, M.against_low(M.merged(False{}, True{}, part_alone, M.formula_rows(n, 0n, first, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)), Nil{}, 0n, 0n)), M.nothing())), M.shortfall(M.Cfg{steps, kp, dd, bb, bits}, n, Nat.sub(M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n)), M.over_payments(n, M.table(eight), first, redr)), M.shortfall(M.Cfg{steps, kp, dd, bb, bits}, n, Nat.sub(M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)), M.over_payments(n, M.table(eight), first, redr)), M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, M.Nope{}, credit, M.between(M.table(eight), agree, redr)), level_d(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, M.Nope{}, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, show, m), level_c(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, M.Nope{}, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, show, m))
+      figures_same(M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), M.table(eight), redr, floor_nil, M.against_adjusted(M.merged(False{}, True{}, part_alone, M.formula_rows(n, 0n, first, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)), Nil{}, 0n, 0n)), M.nothing())), M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), M.table(eight), redr, floor_nil, M.against_low(M.merged(False{}, True{}, part_alone, M.formula_rows(n, 0n, first, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)), Nil{}, 0n, 0n)), M.nothing())), M.shortfall(M.Cfg{steps, kp, dd, bb, bits}, n, Nat.sub(M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n)), M.over_payments(n, M.table(eight), first, redr)), M.shortfall(M.Cfg{steps, kp, dd, bb, bits}, n, Nat.sub(M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)), M.over_payments(n, M.table(eight), first, redr)), M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, M.Nope{}, credit, M.between(M.table(eight), agree, redr)), level_d(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, M.Nope{}, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, fee, show, m), level_c(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, M.Nope{}, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, fee, show, m))
     case M.Has{+t}:
-      figures_same(M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), M.table(eight), redr, floor_nil, M.against_adjusted(M.merged(False{}, True{}, part_alone, M.formula_rows(n, 0n, first, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)), Nil{}, 0n, 0n)), M.nothing())), M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), M.table(eight), redr, floor_nil, M.against_low(M.merged(False{}, True{}, part_alone, M.formula_rows(n, 0n, first, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)), Nil{}, 0n, 0n)), M.nothing())), M.shortfall(M.Cfg{steps, kp, dd, bb, bits}, n, Nat.sub(M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n)), M.over_payments(n, M.table(eight), first, redr)), M.shortfall(M.Cfg{steps, kp, dd, bb, bits}, n, Nat.sub(M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)), M.over_payments(n, M.table(eight), first, redr)), M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, M.Has{t}, credit, M.between(M.table(eight), agree, redr)), level_d(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, M.Has{t}, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, show, m), level_c(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, M.Has{t}, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, show, m))
+      figures_same(M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), M.table(eight), redr, floor_nil, M.against_adjusted(M.merged(False{}, True{}, part_alone, M.formula_rows(n, 0n, first, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)), Nil{}, 0n, 0n)), M.nothing())), M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), M.table(eight), redr, floor_nil, M.against_low(M.merged(False{}, True{}, part_alone, M.formula_rows(n, 0n, first, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)), Nil{}, 0n, 0n)), M.nothing())), M.shortfall(M.Cfg{steps, kp, dd, bb, bits}, n, Nat.sub(M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n)), M.over_payments(n, M.table(eight), first, redr)), M.shortfall(M.Cfg{steps, kp, dd, bb, bits}, n, Nat.sub(M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n)), M.over_payments(n, M.table(eight), first, redr)), M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, M.Has{t}, credit, M.between(M.table(eight), agree, redr)), level_d(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, M.Has{t}, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, fee, show, m), level_c(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, M.Has{t}, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, fee, show, m))
 
 law fix_hy:
   for +steps: Nat
@@ -4959,13 +4994,14 @@ law fix_hy:
   for +part_alone: Bool
   for +floor_nil: Bool
   for +so_far: Bool
+  for +fee: Nat
   for +show: Bool
   for +info: M.Info
   for +minimal: Bool
   for +mo: M.Opt
-  {M.apply_if(Bool.and(M.is_fig(M.hybrid(M.Cfg{steps, kp, dd, bb, bits}, minimal, mo, M.scheme(agree), M.year_of(agree), dca, apr, credit, n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr)))), True{}), M.Ans{M.scheme(agree), True{}, M.NcNone{}, info, M.Hybrid{}, M.Has{M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr))}, M.hybrid(M.Cfg{steps, kp, dd, bb, bits}, minimal, mo, M.scheme(agree), M.year_of(agree), dca, apr, credit, n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr))), M.hy_result(M.hybrid(M.Cfg{steps, kp, dd, bb, bits}, minimal, mo, M.scheme(agree), M.year_of(agree), dca, apr, credit, n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr))))}, got_hy(M.got_if(Bool.and(M.is_fig(M.hybrid(M.Cfg{steps, kp, dd, bb, bits}, minimal, mo, M.scheme(agree), M.year_of(agree), dca, apr, credit, n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr)))), True{}), M.Cfg{steps, kp, dd, bb, bits}, M.Facts{agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, by_year, eight}, 3n, Nil{}, Nil{}, M.Setting{given, twelfth, part_alone, floor_nil, so_far}, show, M.hybrid(M.Cfg{steps, kp, dd, bb, bits}, minimal, mo, M.scheme(agree), M.year_of(agree), dca, apr, credit, n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr))), M.Has{M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr))}))) == M.Ans{M.scheme(agree), True{}, M.NcNone{}, info, M.Hybrid{}, M.Has{M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr))}, M.hybrid(M.Cfg{steps, kp, dd, bb, bits}, minimal, mo, M.scheme(agree), M.year_of(agree), dca, apr, credit, n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr))), M.hy_result(M.hybrid(M.Cfg{steps, kp, dd, bb, bits}, minimal, mo, M.scheme(agree), M.year_of(agree), dca, apr, credit, n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr))))} : M.Ans}
+  {M.apply_if(Bool.and(M.is_fig(M.hybrid(M.Cfg{steps, kp, dd, bb, bits}, minimal, mo, M.scheme(agree), M.year_of(agree), dca, apr, credit, n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr)))), True{}), M.Ans{M.scheme(agree), True{}, M.NcNone{}, info, M.Hybrid{}, M.Has{M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr))}, M.hybrid(M.Cfg{steps, kp, dd, bb, bits}, minimal, mo, M.scheme(agree), M.year_of(agree), dca, apr, credit, n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr))), M.hy_result(M.hybrid(M.Cfg{steps, kp, dd, bb, bits}, minimal, mo, M.scheme(agree), M.year_of(agree), dca, apr, credit, n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr))))}, got_hy(M.got_if(Bool.and(M.is_fig(M.hybrid(M.Cfg{steps, kp, dd, bb, bits}, minimal, mo, M.scheme(agree), M.year_of(agree), dca, apr, credit, n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr)))), True{}), M.Cfg{steps, kp, dd, bb, bits}, M.Facts{agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, by_year, eight}, 3n, Nil{}, Nil{}, M.Setting{given, twelfth, part_alone, floor_nil, so_far, fee}, show, M.hybrid(M.Cfg{steps, kp, dd, bb, bits}, minimal, mo, M.scheme(agree), M.year_of(agree), dca, apr, credit, n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr))), M.Has{M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr))}))) == M.Ans{M.scheme(agree), True{}, M.NcNone{}, info, M.Hybrid{}, M.Has{M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr))}, M.hybrid(M.Cfg{steps, kp, dd, bb, bits}, minimal, mo, M.scheme(agree), M.year_of(agree), dca, apr, credit, n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr))), M.hy_result(M.hybrid(M.Cfg{steps, kp, dd, bb, bits}, minimal, mo, M.scheme(agree), M.year_of(agree), dca, apr, credit, n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr))))} : M.Ans}
 
-def fix_hy(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, show, info, minimal, mo):
+def fix_hy(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, fee, show, info, minimal, mo):
   match minimal:
     case True{}:
       {==}
@@ -4974,7 +5010,7 @@ def fix_hy(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca
         case M.Nope{}:
           {==}
         case M.Has{+m}:
-          Equal.cong(M.Hy, M.Ans, z => M.Ans{M.scheme(agree), True{}, M.NcNone{}, info, M.Hybrid{}, M.Has{M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr))}, z, M.hy_result(z)}, got_hy(M.work_out(M.Cfg{steps, kp, dd, bb, bits}, M.Facts{agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, by_year, eight}, 3n, Nil{}, Nil{}, M.Setting{given, twelfth, part_alone, floor_nil, so_far}, show, M.figures(M.Cfg{steps, kp, dd, bb, bits}, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n), n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr))), M.Has{M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr))})), M.figures(M.Cfg{steps, kp, dd, bb, bits}, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n), n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr))), worked_level(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, show, m))
+          Equal.cong(M.Hy, M.Ans, z => M.Ans{M.scheme(agree), True{}, M.NcNone{}, info, M.Hybrid{}, M.Has{M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr))}, z, M.hy_result(z)}, got_hy(M.work_out(M.Cfg{steps, kp, dd, bb, bits}, M.Facts{agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, by_year, eight}, 3n, Nil{}, Nil{}, M.Setting{given, twelfth, part_alone, floor_nil, so_far, fee}, show, M.figures(M.Cfg{steps, kp, dd, bb, bits}, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n), n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr))), M.Has{M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr))})), M.figures(M.Cfg{steps, kp, dd, bb, bits}, M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(apr, 1000n), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, M.adjusted(dca, apr, m), n), M.payment(M.Cfg{steps, kp, dd, bb, bits}, credit, Nat.mul(M.p5(M.scheme(agree), M.year_of(agree)), 1000n), n), n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr))), worked_level(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, fee, show, m))
 
 # Down the decision tree: where the answer carries no figures nothing is worked, and where it
 # does they come back unchanged (hy_kept).
@@ -5150,16 +5186,17 @@ law at_info:
   for +part_alone: Bool
   for +floor_nil: Bool
   for +so_far: Bool
+  for +fee: Nat
   for +show: Bool
   for +nc: M.Nc
   for +info: M.Info
-  {Laws.ans_of(M.over_schedule(M.assess_info(M.Cfg{steps, kp, dd, bb, bits}, M.scheme(agree), agree, first, n, credit, tcc, comm, apr, dca, paid, redr, s1q, liabq, redq, every, by_year, eight, nc, info), M.Cfg{steps, kp, dd, bb, bits}, M.Facts{agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, by_year, eight}, 3n, False{}, Nil{}, Nil{}, M.Setting{given, twelfth, part_alone, floor_nil, so_far}, show)) == M.assess_info(M.Cfg{steps, kp, dd, bb, bits}, M.scheme(agree), agree, first, n, credit, tcc, comm, apr, dca, paid, redr, s1q, liabq, redq, every, by_year, eight, nc, info) : M.Ans}
+  {Laws.ans_of(M.over_schedule(M.assess_info(M.Cfg{steps, kp, dd, bb, bits}, M.scheme(agree), agree, first, n, credit, tcc, comm, apr, dca, paid, redr, s1q, liabq, redq, every, by_year, eight, nc, info), M.Cfg{steps, kp, dd, bb, bits}, M.Facts{agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, by_year, eight}, 3n, False{}, Nil{}, Nil{}, M.Setting{given, twelfth, part_alone, floor_nil, so_far, fee}, show)) == M.assess_info(M.Cfg{steps, kp, dd, bb, bits}, M.scheme(agree), agree, first, n, credit, tcc, comm, apr, dca, paid, redr, s1q, liabq, redq, every, by_year, eight, nc, info) : M.Ans}
 
-def at_info(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, show, nc, info):
+def at_info(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, fee, show, nc, info):
   match info:
     case M.Info{+high, +very, +rel, +und, +unfair, +loss}:
-      tree(M.scheme(agree), nc, s1q, liabq, redq, M.Info{high, very, rel, und, unfair, loss}, M.crr_flag(M.scheme(agree), M.year_of(agree), apr, every, und, very), M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.hybrid(M.Cfg{steps, kp, dd, bb, bits}, M.minimal(M.scheme(agree), M.year_of(agree), apr), M.mult(M.scheme(agree), by_year, M.year_of(agree)), M.scheme(agree), M.year_of(agree), dca, apr, credit, n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr))), M.Cfg{steps, kp, dd, bb, bits}, M.Facts{agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, by_year, eight}, M.Setting{given, twelfth, part_alone, floor_nil, so_far}, show,
-        fix_hy(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, show, M.Info{high, very, rel, und, unfair, loss}, M.minimal(M.scheme(agree), M.year_of(agree), apr), M.mult(M.scheme(agree), by_year, M.year_of(agree))))
+      tree(M.scheme(agree), nc, s1q, liabq, redq, M.Info{high, very, rel, und, unfair, loss}, M.crr_flag(M.scheme(agree), M.year_of(agree), apr, every, und, very), M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.hybrid(M.Cfg{steps, kp, dd, bb, bits}, M.minimal(M.scheme(agree), M.year_of(agree), apr), M.mult(M.scheme(agree), by_year, M.year_of(agree)), M.scheme(agree), M.year_of(agree), dca, apr, credit, n, M.crr_amount(M.Cfg{steps, kp, dd, bb, bits}, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(M.Cfg{steps, kp, dd, bb, bits}, paid, credit, M.between(M.table(eight), agree, redr))), M.Cfg{steps, kp, dd, bb, bits}, M.Facts{agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr}, M.Readings{s1q, liabq, redq, high55, every, by_year, eight}, M.Setting{given, twelfth, part_alone, floor_nil, so_far, fee}, show,
+        fix_hy(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, fee, show, M.Info{high, very, rel, und, unfair, loss}, M.minimal(M.scheme(agree), M.year_of(agree), apr), M.mult(M.scheme(agree), by_year, M.year_of(agree))))
 
 def Laws.with_no_schedule_the_answer_line_by_line_is_the_formulas(cf, facts, rd, st, show):
   match cf:
@@ -5169,8 +5206,8 @@ def Laws.with_no_schedule_the_answer_line_by_line_is_the_formulas(cf, facts, rd,
           match rd:
             case M.Readings{+s1q, +liabq, +redq, +high55, +every, +by_year, +eight}:
               match st:
-                case M.Setting{+given, +twelfth, +part_alone, +floor_nil, +so_far}:
-                  at_info(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, show,
+                case M.Setting{+given, +twelfth, +part_alone, +floor_nil, +so_far, +fee}:
+                  at_info(steps, kp, dd, bb, bits, agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redr, s1q, liabq, redq, high55, every, by_year, eight, given, twelfth, part_alone, floor_nil, so_far, fee, show,
                     M.nc_of(M.scheme(agree), M.not_regulated(M.scheme(agree), agree, credit), Nat.is_eq(comm, 0n), Bool.not(M.credit_ok(adapted, M.cap_of(M.scheme(agree), agree), credit))),
                     M.info_of(M.high(high55, comm, tcc, credit), M.very_high(comm, tcc, credit), M.relevant(M.excluded(M.scheme(agree), comm, apr), M.high(high55, comm, tcc, credit), dca, tied, exc), d_dca, d_high, d_tied, unfair_rebut, rebut))
 
@@ -7051,7 +7088,7 @@ def over_before(d, alone, settles):
       {==}
     case settle <> +rest:
       match settle:
-        case M.Settle{+date, +full, +paid}:
+        case M.Settle{+date, +full, +paid, +paid_on}:
           over_part(Bool.and(Bool.not(full), M.earlier(date, d)), alone, date, M.value_of(paid), M.parts_before(d, alone, rest), over_before(d, alone, rest))
 
 law over_all:
@@ -7065,7 +7102,7 @@ def over_all(alone, settles):
       {==}
     case settle <> +rest:
       match settle:
-        case M.Settle{+date, +full, +paid}:
+        case M.Settle{+date, +full, +paid, +paid_on}:
           over_part(Bool.not(full), alone, date, M.value_of(paid), M.all_parts(alone, rest), over_all(alone, rest))
 
 law over_actual:
@@ -7125,15 +7162,16 @@ law over_sides:
   for +e: M.Opt
   for +date: M.Date
   for +paid: M.Opt
+  for +day: M.Date
   for +body: +List<M.Line>
   for +before: Nat
   for +ia: Nat
   for +ib: Nat
   for +ie: Nat
   for +h: {Laws.none_over(body) == True{} : Bool}
-  {Laws.none_over(Laws.lines_of(M.full_sides(a, b, e, True{}, date, paid, body, before, ia, ib, ie))) == True{} : Bool}
+  {Laws.none_over(Laws.lines_of(M.full_sides(a, b, e, True{}, date, paid, day, body, before, ia, ib, ie))) == True{} : Bool}
 
-def over_sides(a, b, e, date, paid, body, before, ia, ib, ie, h):
+def over_sides(a, b, e, date, paid, day, body, before, ia, ib, ie, h):
   match a:
     case M.Nope{}:
       {==}
@@ -7158,6 +7196,7 @@ law over_worked:
   for +credit: Nat
   for +date: M.Date
   for +paid: M.Opt
+  for +paid_on: M.Date
   for +history: +List<M.Line>
   for +body: +List<M.Line>
   for +before: Nat
@@ -7166,13 +7205,13 @@ law over_worked:
   for +ib: Nat
   for +ie: Nat
   for +h: {Laws.none_over(body) == True{} : Bool}
-  {Laws.none_over(Laws.lines_of(M.full_worked(cf, True{}, alone, settles, agree, rows, credit, date, paid, history, body, before, at, ia, ib, ie))) == True{} : Bool}
+  {Laws.none_over(Laws.lines_of(M.full_worked(cf, True{}, alone, settles, agree, rows, credit, date, paid, paid_on, history, body, before, at, ia, ib, ie))) == True{} : Bool}
 
-def over_worked(cf, alone, settles, agree, rows, credit, date, paid, history, body, before, at, ia, ib, ie, h):
+def over_worked(cf, alone, settles, agree, rows, credit, date, paid, paid_on, history, body, before, at, ia, ib, ie, h):
   over_sides(M.apr_side(True{}, cf, settles, agree, rows, credit, ia, M.paid_column(history), at, date),
     M.balance_on(cf, alone, settles, agree, rows, credit, ib, M.adjusted_column(history), at, date),
     M.balance_on(cf, alone, settles, agree, rows, credit, ie, M.low_column(history), at, date),
-    date, paid, body, before, ia, ib, ie, h)
+    paid_on, paid, date, body, before, ia, ib, ie, h)
 
 law over_if:
   for +ok: Bool
@@ -7186,19 +7225,20 @@ law over_if:
   for +credit: Nat
   for +date: M.Date
   for +paid: M.Opt
+  for +paid_on: M.Date
   for +rb: Nat
   for +re: Nat
   for +xa: Nat
   for +xb: Nat
   for +low: Nat
-  {Laws.none_over(Laws.lines_of(M.full_if(ok, cf, sp, True{}, given, alone, settles, agree, rows, credit, date, paid, rb, re, xa, xb, low))) == True{} : Bool}
+  {Laws.none_over(Laws.lines_of(M.full_if(ok, cf, sp, True{}, given, alone, settles, agree, rows, credit, date, paid, paid_on, rb, re, xa, xb, low))) == True{} : Bool}
 
-def over_if(ok, cf, sp, given, alone, settles, agree, rows, credit, date, paid, rb, re, xa, xb, low):
+def over_if(ok, cf, sp, given, alone, settles, agree, rows, credit, date, paid, paid_on, rb, re, xa, xb, low):
   match ok:
     case False{}:
       {==}
     case True{}:
-      over_worked(cf, alone, settles, agree, rows, credit, date, paid,
+      over_worked(cf, alone, settles, agree, rows, credit, date, paid, paid_on,
         M.schedule_lines(True{}, given, M.up_to(date, rows), rb, re),
         M.merged(True{}, given, alone, M.up_to(date, rows), settles, rb, re),
         M.spot_before(sp), sp, M.monthly(cf, xa), M.monthly(cf, xb), M.monthly(cf, Nat.mul(low, 1000n)),
@@ -7208,9 +7248,9 @@ def Laws.under_option_one_no_adjusted_payment_is_more_than_was_paid(cf, full, gi
   match full:
     case M.NoFull{}:
       over_merged(given, alone, rows, settles, rb, re)
-    case M.Full{+date, +paid}:
+    case M.Full{+date, +paid, +paid_on}:
       +sp = M.spot(rows, date, agree, 0n)
-      over_if(Bool.and(M.period_ok(sp), Bool.or(alone, M.parts_ok(settles, agree, rows))), cf, sp, given, alone, settles, agree, rows, credit, date, paid, rb, re, xa, xb, low)
+      over_if(Bool.and(M.period_ok(sp), Bool.or(alone, M.parts_ok(settles, agree, rows))), cf, sp, given, alone, settles, agree, rows, credit, date, paid, paid_on, rb, re, xa, xb, low)
 
 law below_over:
   for +nil: Bool
@@ -7272,7 +7312,7 @@ def sums_known(settles):
       {==}
     case settle <> +rest:
       match settle:
-        case M.Settle{date, full, paid}:
+        case M.Settle{date, full, paid, paid_on}:
           match paid:
             case M.Nope{}:
               {==}
@@ -7290,11 +7330,12 @@ law day_same:
   for +full: Bool
   for +date: M.Date
   for +paid: M.Opt
+  for +paid_on: M.Date
   for +rest: +List<M.Settle>
   for +redr: M.Date
-  {pick_day(full, date, Laws.settled_day(rest, redr)) == Laws.settled_day(M.Settle{date, full, paid} <> rest, redr) : M.Date}
+  {pick_day(full, date, Laws.settled_day(rest, redr)) == Laws.settled_day(M.Settle{date, full, paid, paid_on} <> rest, redr) : M.Date}
 
-def day_same(full, date, paid, rest, redr):
+def day_same(full, date, paid, paid_on, rest, redr):
   match full:
     case True{}:
       {==}
@@ -7305,13 +7346,14 @@ law day_pick:
   for +full: Bool
   for +date: M.Date
   for +paid: M.Opt
+  for +paid_on: M.Date
   for +rest: M.Full
   for +redr: M.Date
   for +other: M.Date
   for +h: {M.cut_off(rest, redr) == other : M.Date}
-  {M.cut_off(M.full_pick(full, date, paid, rest), redr) == pick_day(full, date, other) : M.Date}
+  {M.cut_off(M.full_pick(full, date, paid, paid_on, rest), redr) == pick_day(full, date, other) : M.Date}
 
-def day_pick(full, date, paid, rest, redr, other, h):
+def day_pick(full, date, paid, paid_on, rest, redr, other, h):
   match full:
     case True{}:
       {==}
@@ -7329,10 +7371,10 @@ def day_known(settles, redr):
       {==}
     case settle <> +rest:
       match settle:
-        case M.Settle{+date, +full, +paid}:
-          Equal.trans(M.Date, M.cut_off(M.full_pick(full, date, paid, M.full_of(rest)), redr), pick_day(full, date, Laws.settled_day(rest, redr)), Laws.settled_day(M.Settle{date, full, paid} <> rest, redr),
-            day_pick(full, date, paid, M.full_of(rest), redr, Laws.settled_day(rest, redr), day_known(rest, redr)),
-            day_same(full, date, paid, rest, redr))
+        case M.Settle{+date, +full, +paid, +paid_on}:
+          Equal.trans(M.Date, M.cut_off(M.full_pick(full, date, paid, paid_on, M.full_of(rest)), redr), pick_day(full, date, Laws.settled_day(rest, redr)), Laws.settled_day(M.Settle{date, full, paid, paid_on} <> rest, redr),
+            day_pick(full, date, paid, paid_on, M.full_of(rest), redr, Laws.settled_day(rest, redr), day_known(rest, redr)),
+            day_same(full, date, paid, paid_on, rest, redr))
 
 law paid_shown:
   for +paid: M.Paid
@@ -7467,6 +7509,7 @@ law last_line:
   for +actual: Bool
   for +date: M.Date
   for +paid: M.Opt
+  for +day: M.Date
   for +a: Nat
   for +b: Nat
   for +e: Nat
@@ -7475,9 +7518,9 @@ law last_line:
   for +ia: Nat
   for +ib: Nat
   for +ie: Nat
-  {Laws.last_day(Laws.lines_of(M.full_made(M.full_line(actual, date, paid, a, b, e), body, before, ia, ib, ie)), date) == date : M.Date}
+  {Laws.last_day(Laws.lines_of(M.full_made(M.full_line(actual, date, paid, a, b, e), day, body, before, ia, ib, ie)), date) == date : M.Date}
 
-def last_line(actual, date, paid, a, b, e, body, before, ia, ib, ie):
+def last_line(actual, date, paid, day, a, b, e, body, before, ia, ib, ie):
   match actual:
     case True{}:
       last_join(body, date, M.value_of(paid), Nat.min(b, M.value_of(paid)), e, date)
@@ -7491,14 +7534,15 @@ law last_sides:
   for +actual: Bool
   for +date: M.Date
   for +paid: M.Opt
+  for +day: M.Date
   for +body: +List<M.Line>
   for +before: Nat
   for +ia: Nat
   for +ib: Nat
   for +ie: Nat
-  {Laws.last_day(Laws.lines_of(M.full_sides(a, b, e, actual, date, paid, body, before, ia, ib, ie)), date) == date : M.Date}
+  {Laws.last_day(Laws.lines_of(M.full_sides(a, b, e, actual, date, paid, day, body, before, ia, ib, ie)), date) == date : M.Date}
 
-def last_sides(a, b, e, actual, date, paid, body, before, ia, ib, ie):
+def last_sides(a, b, e, actual, date, paid, day, body, before, ia, ib, ie):
   match a:
     case M.Nope{}:
       {==}
@@ -7511,7 +7555,7 @@ def last_sides(a, b, e, actual, date, paid, body, before, ia, ib, ie):
             case M.Nope{}:
               {==}
             case M.Has{+ev}:
-              last_line(actual, date, paid, av, bv, ev, body, before, ia, ib, ie)
+              last_line(actual, date, paid, day, av, bv, ev, body, before, ia, ib, ie)
 
 law last_worked:
   for +cf: M.Cfg
@@ -7523,6 +7567,7 @@ law last_worked:
   for +credit: Nat
   for +date: M.Date
   for +paid: M.Opt
+  for +paid_on: M.Date
   for +history: +List<M.Line>
   for +body: +List<M.Line>
   for +before: Nat
@@ -7530,13 +7575,13 @@ law last_worked:
   for +ia: Nat
   for +ib: Nat
   for +ie: Nat
-  {Laws.last_day(Laws.lines_of(M.full_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, history, body, before, at, ia, ib, ie)), date) == date : M.Date}
+  {Laws.last_day(Laws.lines_of(M.full_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, paid_on, history, body, before, at, ia, ib, ie)), paid_on) == paid_on : M.Date}
 
-def last_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, history, body, before, at, ia, ib, ie):
+def last_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, paid_on, history, body, before, at, ia, ib, ie):
   last_sides(M.apr_side(actual, cf, settles, agree, rows, credit, ia, M.paid_column(history), at, date),
     M.balance_on(cf, alone, settles, agree, rows, credit, ib, M.adjusted_column(history), at, date),
     M.balance_on(cf, alone, settles, agree, rows, credit, ie, M.low_column(history), at, date),
-    actual, date, paid, body, before, ia, ib, ie)
+    actual, paid_on, paid, date, body, before, ia, ib, ie)
 
 law last_if:
   for +ok: Bool
@@ -7551,31 +7596,33 @@ law last_if:
   for +credit: Nat
   for +date: M.Date
   for +paid: M.Opt
+  for +paid_on: M.Date
   for +rb: Nat
   for +re: Nat
   for +xa: Nat
   for +xb: Nat
   for +low: Nat
-  {Laws.last_day(Laws.lines_of(M.full_if(ok, cf, sp, actual, given, alone, settles, agree, rows, credit, date, paid, rb, re, xa, xb, low)), date) == date : M.Date}
+  {Laws.last_day(Laws.lines_of(M.full_if(ok, cf, sp, actual, given, alone, settles, agree, rows, credit, date, paid, paid_on, rb, re, xa, xb, low)), paid_on) == paid_on : M.Date}
 
-def last_if(ok, cf, sp, actual, given, alone, settles, agree, rows, credit, date, paid, rb, re, xa, xb, low):
+def last_if(ok, cf, sp, actual, given, alone, settles, agree, rows, credit, date, paid, paid_on, rb, re, xa, xb, low):
   match ok:
     case False{}:
       {==}
     case True{}:
-      last_worked(cf, actual, alone, settles, agree, rows, credit, date, paid,
+      last_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, paid_on,
         M.schedule_lines(actual, given, M.up_to(date, rows), rb, re),
         M.merged(actual, given, alone, M.up_to(date, rows), settles, rb, re),
         M.spot_before(sp), sp, M.monthly(cf, xa), M.monthly(cf, xb), M.monthly(cf, Nat.mul(low, 1000n)))
 
-def Laws.a_full_settlement_is_the_last_line(cf, day, paid, actual, given, alone, settles, agree, rows, credit, rb, re, xa, xb, low):
+def Laws.a_full_settlement_is_the_last_line(cf, day, paid, on, actual, given, alone, settles, agree, rows, credit, rb, re, xa, xb, low):
   +sp = M.spot(rows, day, agree, 0n)
-  last_if(Bool.and(M.period_ok(sp), Bool.or(alone, M.parts_ok(settles, agree, rows))), cf, sp, actual, given, alone, settles, agree, rows, credit, day, paid, rb, re, xa, xb, low)
+  last_if(Bool.and(M.period_ok(sp), Bool.or(alone, M.parts_ok(settles, agree, rows))), cf, sp, actual, given, alone, settles, agree, rows, credit, day, paid, on, rb, re, xa, xb, low)
 
 law prior_line:
   for +actual: Bool
   for +date: M.Date
   for +paid: M.Opt
+  for +day: M.Date
   for +a: Nat
   for +b: Nat
   for +e: Nat
@@ -7584,9 +7631,9 @@ law prior_line:
   for +ia: Nat
   for +ib: Nat
   for +ie: Nat
-  {Laws.all_but_last(Laws.lines_of(M.full_made(M.full_line(actual, date, paid, a, b, e), body, before, ia, ib, ie))) == body : +List<M.Line>}
+  {Laws.all_but_last(Laws.lines_of(M.full_made(M.full_line(actual, date, paid, a, b, e), day, body, before, ia, ib, ie))) == body : +List<M.Line>}
 
-def prior_line(actual, date, paid, a, b, e, body, before, ia, ib, ie):
+def prior_line(actual, date, paid, day, a, b, e, body, before, ia, ib, ie):
   match actual:
     case True{}:
       but_last_join(body, M.Line{date, M.value_of(paid), Nat.min(b, M.value_of(paid)), e})
@@ -7600,15 +7647,16 @@ law prior_sides:
   for +actual: Bool
   for +date: M.Date
   for +paid: M.Opt
+  for +day: M.Date
   for +body: +List<M.Line>
   for +before: Nat
   for +ia: Nat
   for +ib: Nat
   for +ie: Nat
-  for +worked: {Laws.no_lines(Laws.lines_of(M.full_sides(a, b, e, actual, date, paid, body, before, ia, ib, ie))) == False{} : Bool}
-  {Laws.all_but_last(Laws.lines_of(M.full_sides(a, b, e, actual, date, paid, body, before, ia, ib, ie))) == body : +List<M.Line>}
+  for +worked: {Laws.no_lines(Laws.lines_of(M.full_sides(a, b, e, actual, date, paid, day, body, before, ia, ib, ie))) == False{} : Bool}
+  {Laws.all_but_last(Laws.lines_of(M.full_sides(a, b, e, actual, date, paid, day, body, before, ia, ib, ie))) == body : +List<M.Line>}
 
-def prior_sides(a, b, e, actual, date, paid, body, before, ia, ib, ie, worked):
+def prior_sides(a, b, e, actual, date, paid, day, body, before, ia, ib, ie, worked):
   match a:
     case M.Nope{}:
       Empty.absurd({Nil{} == body : +List<M.Line>}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, worked)))
@@ -7621,7 +7669,7 @@ def prior_sides(a, b, e, actual, date, paid, body, before, ia, ib, ie, worked):
             case M.Nope{}:
               Empty.absurd({Nil{} == body : +List<M.Line>}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, worked)))
             case M.Has{+ev}:
-              prior_line(actual, date, paid, av, bv, ev, body, before, ia, ib, ie)
+              prior_line(actual, date, paid, day, av, bv, ev, body, before, ia, ib, ie)
 
 law prior_worked:
   for +cf: M.Cfg
@@ -7633,6 +7681,7 @@ law prior_worked:
   for +credit: Nat
   for +date: M.Date
   for +paid: M.Opt
+  for +paid_on: M.Date
   for +history: +List<M.Line>
   for +body: +List<M.Line>
   for +before: Nat
@@ -7640,14 +7689,14 @@ law prior_worked:
   for +ia: Nat
   for +ib: Nat
   for +ie: Nat
-  for +worked: {Laws.no_lines(Laws.lines_of(M.full_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, history, body, before, at, ia, ib, ie))) == False{} : Bool}
-  {Laws.all_but_last(Laws.lines_of(M.full_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, history, body, before, at, ia, ib, ie))) == body : +List<M.Line>}
+  for +worked: {Laws.no_lines(Laws.lines_of(M.full_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, paid_on, history, body, before, at, ia, ib, ie))) == False{} : Bool}
+  {Laws.all_but_last(Laws.lines_of(M.full_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, paid_on, history, body, before, at, ia, ib, ie))) == body : +List<M.Line>}
 
-def prior_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, history, body, before, at, ia, ib, ie, worked):
+def prior_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, paid_on, history, body, before, at, ia, ib, ie, worked):
   prior_sides(M.apr_side(actual, cf, settles, agree, rows, credit, ia, M.paid_column(history), at, date),
     M.balance_on(cf, alone, settles, agree, rows, credit, ib, M.adjusted_column(history), at, date),
     M.balance_on(cf, alone, settles, agree, rows, credit, ie, M.low_column(history), at, date),
-    actual, date, paid, body, before, ia, ib, ie, worked)
+    actual, paid_on, paid, date, body, before, ia, ib, ie, worked)
 
 law prior_if:
   for +ok: Bool
@@ -7662,27 +7711,28 @@ law prior_if:
   for +credit: Nat
   for +date: M.Date
   for +paid: M.Opt
+  for +paid_on: M.Date
   for +rb: Nat
   for +re: Nat
   for +xa: Nat
   for +xb: Nat
   for +low: Nat
-  for +worked: {Laws.no_lines(Laws.lines_of(M.full_if(ok, cf, sp, actual, given, alone, settles, agree, rows, credit, date, paid, rb, re, xa, xb, low))) == False{} : Bool}
-  {Laws.all_but_last(Laws.lines_of(M.full_if(ok, cf, sp, actual, given, alone, settles, agree, rows, credit, date, paid, rb, re, xa, xb, low))) == M.merged(actual, given, alone, M.up_to(date, rows), settles, rb, re) : +List<M.Line>}
+  for +worked: {Laws.no_lines(Laws.lines_of(M.full_if(ok, cf, sp, actual, given, alone, settles, agree, rows, credit, date, paid, paid_on, rb, re, xa, xb, low))) == False{} : Bool}
+  {Laws.all_but_last(Laws.lines_of(M.full_if(ok, cf, sp, actual, given, alone, settles, agree, rows, credit, date, paid, paid_on, rb, re, xa, xb, low))) == M.merged(actual, given, alone, M.up_to(date, rows), settles, rb, re) : +List<M.Line>}
 
-def prior_if(ok, cf, sp, actual, given, alone, settles, agree, rows, credit, date, paid, rb, re, xa, xb, low, worked):
+def prior_if(ok, cf, sp, actual, given, alone, settles, agree, rows, credit, date, paid, paid_on, rb, re, xa, xb, low, worked):
   match ok:
     case False{}:
       Empty.absurd({Nil{} == M.merged(actual, given, alone, M.up_to(date, rows), settles, rb, re) : +List<M.Line>}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, worked)))
     case True{}:
-      prior_worked(cf, actual, alone, settles, agree, rows, credit, date, paid,
+      prior_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, paid_on,
         M.schedule_lines(actual, given, M.up_to(date, rows), rb, re),
         M.merged(actual, given, alone, M.up_to(date, rows), settles, rb, re),
         M.spot_before(sp), sp, M.monthly(cf, xa), M.monthly(cf, xb), M.monthly(cf, Nat.mul(low, 1000n)), worked)
 
-def Laws.before_a_full_settlement_come_only_the_instalments_due_by_it(cf, day, paid, actual, given, alone, settles, agree, rows, credit, rb, re, xa, xb, low, worked):
+def Laws.before_a_full_settlement_come_only_the_instalments_due_by_it(cf, day, paid, on, actual, given, alone, settles, agree, rows, credit, rb, re, xa, xb, low, worked):
   +sp = M.spot(rows, day, agree, 0n)
-  prior_if(Bool.and(M.period_ok(sp), Bool.or(alone, M.parts_ok(settles, agree, rows))), cf, sp, actual, given, alone, settles, agree, rows, credit, day, paid, rb, re, xa, xb, low, worked)
+  prior_if(Bool.and(M.period_ok(sp), Bool.or(alone, M.parts_ok(settles, agree, rows))), cf, sp, actual, given, alone, settles, agree, rows, credit, day, paid, on, rb, re, xa, xb, low, worked)
 
 # The readings on a schedule
 # --------------------------
@@ -8365,7 +8415,7 @@ def all_parts_paid(alone, settles):
       {==}
     case settle <> +rest:
       match settle:
-        case M.Settle{+date, full, +paid}:
+        case M.Settle{+date, full, +paid, paid_on}:
           match full:
             case True{}:
               all_parts_paid(alone, rest)
@@ -8380,13 +8430,14 @@ law split_one:
   for +alone: Bool
   for +date: M.Date
   for +paid: M.Opt
+  for +paid_on: M.Date
   for +before: +List<M.Line>
   for +after: +List<M.Settle>
   for +others: Nat
   for +ih: {Nat.add(Laws.paid_in_lines(before), Laws.part_sums(after)) == others : Nat}
-  {Nat.add(Laws.paid_in_lines(M.keep_line(Bool.and(Bool.not(full), early), M.part_line(alone, date, M.value_of(paid)), before)), Laws.part_sums(M.keep_settle(Bool.not(early), M.Settle{date, full, paid}, after))) == Nat.add(Laws.part_sum(full, paid), others) : Nat}
+  {Nat.add(Laws.paid_in_lines(M.keep_line(Bool.and(Bool.not(full), early), M.part_line(alone, date, M.value_of(paid)), before)), Laws.part_sums(M.keep_settle(Bool.not(early), M.Settle{date, full, paid, paid_on}, after))) == Nat.add(Laws.part_sum(full, paid), others) : Nat}
 
-def split_one(early, full, alone, date, paid, before, after, others, ih):
+def split_one(early, full, alone, date, paid, paid_on, before, after, others, ih):
   match early:
     case True{}:
       match full:
@@ -8424,8 +8475,8 @@ def parts_split(d, alone, settles):
       {==}
     case settle <> +rest:
       match settle:
-        case M.Settle{+date, +full, +paid}:
-          split_one(M.earlier(date, d), full, alone, date, paid, M.parts_before(d, alone, rest), M.settles_from(d, rest), Laws.part_sums(rest), parts_split(d, alone, rest))
+        case M.Settle{+date, +full, +paid, +paid_on}:
+          split_one(M.earlier(date, d), full, alone, date, paid, paid_on, M.parts_before(d, alone, rest), M.settles_from(d, rest), Laws.part_sums(rest), parts_split(d, alone, rest))
 
 def line_paid(line: M.Line) -> Nat:
   match line:
@@ -8526,10 +8577,10 @@ def due_all(day, rows):
 def Laws.no_instalment_due_by_the_settlement_is_left_out(day, rows):
   due_all(day, rows)
 
-def Laws.a_settlement_is_worked_from_what_fell_due_by_it_at_each_sides_rate(cf, sp, actual, given, alone, settles, agree, rows, credit, date, paid, rb, re, xa, xb, low):
+def Laws.a_settlement_is_worked_from_what_fell_due_by_it_at_each_sides_rate(cf, sp, actual, given, alone, settles, agree, rows, credit, date, paid, paid_on, rb, re, xa, xb, low):
   {==}
 
-def Laws.the_settlement_line_is_the_one_the_rules_say(actual, date, paid, a, b, e, body, before, rate, adjusted_rate, low_rate):
+def Laws.the_settlement_line_is_the_one_the_rules_say(actual, date, paid, day, a, b, e, body, before, rate, adjusted_rate, low_rate):
   match actual:
     case False{}:
       {==}
@@ -8570,7 +8621,7 @@ def sums_same(settles):
       {==}
     case settle <> +rest:
       match settle:
-        case M.Settle{date, full, paid}:
+        case M.Settle{date, full, paid, paid_on}:
           match paid:
             case M.Nope{}:
               sums_same(rest)
@@ -8587,7 +8638,7 @@ def full_same(settles):
       {==}
     case settle <> +rest:
       match settle:
-        case M.Settle{date, full, paid}:
+        case M.Settle{date, full, paid, paid_on}:
           match full:
             case True{}:
               {==}
@@ -9246,7 +9297,7 @@ def Laws.before_it_a_day_after_the_whole_months_counts_in_days_of_365(from, to, 
   %Equal.sym(Bool, Nat.is_lt(w, M.months_of(lead)), False{}, past) : {M.Place{w, M.early_factor(_, agree, w, over, i, cf)} == M.Place{w, M.day_factor(i, M.month_of(cf), over, M.unit_of(cf), M.bits_of(cf), M.base_of(cf))} : M.Place}
   {==}
 
-def Laws.a_part_settlement_counts_where_its_day_falls(date, paid, rest, agree, rows, i, cf):
+def Laws.a_part_settlement_counts_where_its_day_falls(date, paid, paid_on, rest, agree, rows, i, cf):
   {==}
 
 def Laws.a_balance_is_worked_from_where_its_day_falls_in_the_first_period(cf, alone, settles, agree, rows, credit, i, column, sp, date):
@@ -9259,4 +9310,256 @@ def Laws.before_the_first_instalment_the_92_days_do_not_apply(from, to):
   {==}
 
 def Laws.the_contract_is_worked_again_over_its_own_first_period(cf, twelfth, credit, xb, xe, agree, rows):
+  {==}
+
+# Where compensatory interest starts
+# ---------------------------------
+
+def Laws.interest_starts_at_the_agreement_and_at_each_instalment(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, paid, redr, s1q, liabq, redq, by_year, eight, nc, info, crr):
+  {==}
+
+def Laws.each_instalments_interest_starts_on_its_due_day(j, tbl, first, r):
+  {==}
+
+# A fee paid at signing
+# ---------------------
+
+def Laws.a_fee_at_signing_comes_off_the_credit_worked_again(cf, given, twelfth, part_alone, floor_nil, so_far, fee, n, first, credit, xb, xe, agree, rows, a, b):
+  {==}
+
+def Laws.a_fee_at_signing_comes_off_a_settlement_balance(cf, given, twelfth, part_alone, floor_nil, so_far, fee, show, actual, agree, redr, credit, c, g_ac, tbl, paid, xa, xb, low, settles, own, rows, rb, re):
+  {==}
+
+def Laws.the_totals_over_a_schedule_count_a_fee_at_signing(lines, settled, cf, given, twelfth, part_alone, floor_nil, so_far, fee, show, actual, agree, redr, credit, c, g_ac, tbl, paid, xa, xb, low, settles, rows, monthly, other):
+  {==}
+
+def Laws.a_fee_at_signing_is_added_to_the_payments_added_up(fee, total):
+  {==}
+
+def Laws.a_fee_at_signing_is_not_added_to_a_total_given(actual, total, fee, counted):
+  match actual:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+# The day a settlement was paid
+# -----------------------------
+
+def Laws.a_full_settlement_keeps_its_day_and_the_day_it_was_paid(date, paid, paid_on, rest):
+  {==}
+
+# The two searches, the day counts and what counts as level
+# --------------------------------------------------------
+
+def Laws.a_months_rate_is_tried_against_the_twelfth_power_half_up(i, x, m, tm, b):
+  {==}
+
+# One step of the search keeps what it holds passing the test, or nothing.
+law step_passes:
+  for +fits: Bool
+  for +i: Nat
+  for +up: Nat
+  for +x: Nat
+  for +m: Nat
+  for +tm: Nat
+  for +b: Nat
+  for +h: {Bool.or(Nat.is_eq(i, 0n), M.rate_fits(i, x, m, tm, b)) == True{} : Bool}
+  for +e: {M.rate_fits(up, x, m, tm, b) == fits : Bool}
+  {Bool.or(Nat.is_eq(M.pick(fits, i, up), 0n), M.rate_fits(M.pick(fits, i, up), x, m, tm, b)) == True{} : Bool}
+
+def step_passes(fits, i, up, x, m, tm, b, h, e):
+  match fits:
+    case False{}:
+      h
+    case True{}:
+      N.Bool.or_r(Nat.is_eq(up, 0n), M.rate_fits(up, x, m, tm, b), e)
+
+law search_passes:
+  for +k: Nat
+  for +i: Nat
+  for +x: Nat
+  for +m: Nat
+  for +tm: Nat
+  for +b: Nat
+  for +h: {Bool.or(Nat.is_eq(i, 0n), M.rate_fits(i, x, m, tm, b)) == True{} : Bool}
+  {Bool.or(Nat.is_eq(M.rate_search(k, i, x, m, tm, b), 0n), M.rate_fits(M.rate_search(k, i, x, m, tm, b), x, m, tm, b)) == True{} : Bool}
+
+def search_passes(k, i, x, m, tm, b, h):
+  match k:
+    case 0n:
+      h
+    case 1n+j:
+      +up = Nat.add(i, M.pow2(j))
+      search_passes(j, M.pick(M.rate_fits(up, x, m, tm, b), i, up), x, m, tm, b, step_passes(M.rate_fits(up, x, m, tm, b), i, up, x, m, tm, b, h, {==}))
+
+def Laws.the_rate_the_search_finds_passes_its_test(k, x, m, tm, b):
+  search_passes(k, 0n, x, m, tm, b, {==})
+
+# Two steps of a power of two are one of the next.
+law twice_on:
+  for +i: Nat
+  for +p: Nat
+  {Nat.add(Nat.add(i, p), p) == Nat.add(i, Nat.mul(2n, p)) : Nat}
+
+def twice_on(i, p):
+  Equal.trans(Nat, Nat.add(Nat.add(i, p), p), Nat.add(i, Nat.add(p, p)), Nat.add(i, Nat.add(p, Nat.add(p, 0n))),
+    N.Nat.add_assoc(i, p, p),
+    Equal.cong(Nat, Nat, z => Nat.add(i, Nat.add(p, z)), p, Nat.add(p, 0n), Equal.sym(Nat, Nat.add(p, 0n), p, N.Nat.add_zero_r(p))))
+
+# One step keeps the rate a step beyond what it holds failing the test.
+law step_stops:
+  for +fits: Bool
+  for +i: Nat
+  for +p: Nat
+  for +x: Nat
+  for +m: Nat
+  for +tm: Nat
+  for +b: Nat
+  for +h: {M.rate_fits(Nat.add(i, Nat.mul(2n, p)), x, m, tm, b) == False{} : Bool}
+  for +e: {M.rate_fits(Nat.add(i, p), x, m, tm, b) == fits : Bool}
+  {M.rate_fits(Nat.add(M.pick(fits, i, Nat.add(i, p)), p), x, m, tm, b) == False{} : Bool}
+
+def step_stops(fits, i, p, x, m, tm, b, h, e):
+  match fits:
+    case False{}:
+      e
+    case True{}:
+      Equal.trans(Bool, M.rate_fits(Nat.add(Nat.add(i, p), p), x, m, tm, b), M.rate_fits(Nat.add(i, Nat.mul(2n, p)), x, m, tm, b), False{},
+        Equal.cong(Nat, Bool, z => M.rate_fits(z, x, m, tm, b), Nat.add(Nat.add(i, p), p), Nat.add(i, Nat.mul(2n, p)), twice_on(i, p)),
+        h)
+
+law search_stops:
+  for +k: Nat
+  for +i: Nat
+  for +x: Nat
+  for +m: Nat
+  for +tm: Nat
+  for +b: Nat
+  for +h: {M.rate_fits(Nat.add(i, M.pow2(k)), x, m, tm, b) == False{} : Bool}
+  {M.rate_fits(Nat.add(M.rate_search(k, i, x, m, tm, b), 1n), x, m, tm, b) == False{} : Bool}
+
+def search_stops(k, i, x, m, tm, b, h):
+  match k:
+    case 0n:
+      h
+    case 1n+j:
+      +p = M.pow2(j)
+      +up = Nat.add(i, p)
+      search_stops(j, M.pick(M.rate_fits(up, x, m, tm, b), i, up), x, m, tm, b, step_stops(M.rate_fits(up, x, m, tm, b), i, p, x, m, tm, b, h, {==}))
+
+def Laws.and_the_next_rate_fails_it(k, x, m, tm, b, h):
+  search_stops(k, 0n, x, m, tm, b, h)
+
+def Laws.a_months_rate_is_searched_for_to_17_bits():
+  {==}
+
+law step_stops_part:
+  for +fits: Bool
+  for +i: Nat
+  for +p: Nat
+  for +one: Nat
+  for +e: Nat
+  for +len: Nat
+  for +right: +List<Nat>
+  for +m: Nat
+  for +b: Nat
+  for +h: {M.factor_fits(Nat.add(one, Nat.add(i, Nat.mul(2n, p))), e, len, right, m, b) == False{} : Bool}
+  for +q: {M.factor_fits(Nat.add(one, Nat.add(i, p)), e, len, right, m, b) == fits : Bool}
+  {M.factor_fits(Nat.add(one, Nat.add(M.pick(fits, i, Nat.add(i, p)), p)), e, len, right, m, b) == False{} : Bool}
+
+def step_stops_part(fits, i, p, one, e, len, right, m, b, h, q):
+  match fits:
+    case False{}:
+      q
+    case True{}:
+      Equal.trans(Bool, M.factor_fits(Nat.add(one, Nat.add(Nat.add(i, p), p)), e, len, right, m, b), M.factor_fits(Nat.add(one, Nat.add(i, Nat.mul(2n, p))), e, len, right, m, b), False{},
+        Equal.cong(Nat, Bool, z => M.factor_fits(Nat.add(one, z), e, len, right, m, b), Nat.add(Nat.add(i, p), p), Nat.add(i, Nat.mul(2n, p)), twice_on(i, p)),
+        h)
+
+# The factor the search holds is `one` and a part; the one after it fails.
+law part_search_stops:
+  for +k: Nat
+  for +i: Nat
+  for +one: Nat
+  for +e: Nat
+  for +len: Nat
+  for +right: +List<Nat>
+  for +m: Nat
+  for +b: Nat
+  for +h: {M.factor_fits(Nat.add(one, Nat.add(i, M.pow2(k))), e, len, right, m, b) == False{} : Bool}
+  {M.factor_fits(Nat.add(M.factor_search(k, i, one, e, len, right, m, b), 1n), e, len, right, m, b) == False{} : Bool}
+
+def part_search_stops(k, i, one, e, len, right, m, b, h):
+  match k:
+    case 0n:
+      Equal.trans(Bool, M.factor_fits(Nat.add(Nat.add(one, i), 1n), e, len, right, m, b), M.factor_fits(Nat.add(one, Nat.add(i, 1n)), e, len, right, m, b), False{},
+        Equal.cong(Nat, Bool, z => M.factor_fits(z, e, len, right, m, b), Nat.add(Nat.add(one, i), 1n), Nat.add(one, Nat.add(i, 1n)), N.Nat.add_assoc(one, i, 1n)),
+        h)
+    case 1n+j:
+      +p = M.pow2(j)
+      +up = Nat.add(i, p)
+      part_search_stops(j, M.pick(M.factor_fits(Nat.add(one, up), e, len, right, m, b), i, up), one, e, len, right, m, b, step_stops_part(M.factor_fits(Nat.add(one, up), e, len, right, m, b), i, p, one, e, len, right, m, b, h, {==}))
+
+def Laws.and_the_next_factor_fails_it(k, one, e, len, right, m, b, h):
+  part_search_stops(k, 0n, one, e, len, right, m, b, h)
+
+# One step of the factor's search keeps what it holds passing the test.
+law step_passes_part:
+  for +fits: Bool
+  for +i: Nat
+  for +up: Nat
+  for +one: Nat
+  for +e: Nat
+  for +len: Nat
+  for +right: +List<Nat>
+  for +m: Nat
+  for +b: Nat
+  for +h: {M.factor_fits(Nat.add(one, i), e, len, right, m, b) == True{} : Bool}
+  for +q: {M.factor_fits(Nat.add(one, up), e, len, right, m, b) == fits : Bool}
+  {M.factor_fits(Nat.add(one, M.pick(fits, i, up)), e, len, right, m, b) == True{} : Bool}
+
+def step_passes_part(fits, i, up, one, e, len, right, m, b, h, q):
+  match fits:
+    case False{}:
+      h
+    case True{}:
+      q
+
+law part_search_passes:
+  for +k: Nat
+  for +i: Nat
+  for +one: Nat
+  for +e: Nat
+  for +len: Nat
+  for +right: +List<Nat>
+  for +m: Nat
+  for +b: Nat
+  for +h: {M.factor_fits(Nat.add(one, i), e, len, right, m, b) == True{} : Bool}
+  {M.factor_fits(M.factor_search(k, i, one, e, len, right, m, b), e, len, right, m, b) == True{} : Bool}
+
+def part_search_passes(k, i, one, e, len, right, m, b, h):
+  match k:
+    case 0n:
+      h
+    case 1n+j:
+      +up = Nat.add(i, M.pow2(j))
+      part_search_passes(j, M.pick(M.factor_fits(Nat.add(one, up), e, len, right, m, b), i, up), one, e, len, right, m, b, step_passes_part(M.factor_fits(Nat.add(one, up), e, len, right, m, b), i, up, one, e, len, right, m, b, h, {==}))
+
+def Laws.the_factor_the_search_finds_passes_its_test(k, one, e, len, right, m, b, h):
+  part_search_passes(k, 0n, one, e, len, right, m, b, h)
+
+def Laws.the_part_factor_is_searched_for_to_26_bits():
+  {==}
+
+def Laws.the_days_of_a_leap_year_are_366():
+  {==}
+
+def Laws.the_days_of_an_ordinary_year_are_365():
+  {==}
+
+def Laws.instalments_a_pound_apart_are_level():
+  {==}
+
+def Laws.and_a_penny_more_apart_are_not():
   {==}

@@ -13,7 +13,8 @@
 //    readings: {...},
 //    payment_schedule: [{due_date, due_pence, fixed_pence, paid_date, paid_pence,
 //                        market_adjusted_pence, fifth_percentile_pence}, ...],
-//    early_settlement: [{date, kind, paid_pence}, ...], show_working, schedule_readings: {...}}
+//    fee_paid_at_signing_pence, early_settlement: [{date, kind, paid_pence, paid_date}, ...],
+//    show_working, schedule_readings: {...}}
 // The first eight are required. The answer is described in rule.json. Every figure and
 // every yes or no in it comes from the module. This file checks what it is given, turns
 // dates into the module's Date and lists into its lists, fills in defaults, and lays the
@@ -76,7 +77,7 @@ const REQUIRED = ['agreement_date', 'first_payment_date', 'term_months', 'total_
   'total_charge_for_credit_pence', 'commission_pence', 'apr_basis_points', 'redress_date'];
 const FACTS = [...REQUIRED, 'discretionary_commission', 'tied', 'captive_or_white_label_exception_shown',
   'adapted_vehicle', 'adequately_disclosed', 'unfairness_rebuttal_shown', 'loss_rebuttal_shown', 'total_payments_made_pence', 'readings',
-  'payment_schedule', 'early_settlement', 'show_working', 'schedule_readings'];
+  'payment_schedule', 'fee_paid_at_signing_pence', 'early_settlement', 'show_working', 'schedule_readings'];
 
 // Each reading: its values, the one that is the rules as made first.
 const READINGS = {
@@ -144,7 +145,7 @@ const payment = (value, name, least) => {
 const optionalPayment = (value, name, least) => (value === undefined ? undefined : payment(value, name, least));
 
 const ROW = ['due_date', 'due_pence', 'fixed_pence', 'paid_date', 'paid_pence', 'market_adjusted_pence', 'fifth_percentile_pence'];
-const SETTLEMENT = ['date', 'kind', 'paid_pence'];
+const SETTLEMENT = ['date', 'kind', 'paid_pence', 'paid_date'];
 const KINDS = ['full', 'part', 'voluntary_termination', 'repossession', 'lender_termination'];
 
 const scheduleRows = value => entries(value, 'payment_schedule', MOST_ROWS, ROW).map((row, i) => {
@@ -175,6 +176,8 @@ const settlementEntries = value => entries(value, 'early_settlement', MOST_SETTL
     text: entry.date,
     kind: entry.kind,
     paid: optionalPayment(entry.paid_pence, `${at}.paid_pence`, 1),
+    paidOn: entry.paid_date === undefined ? undefined : date(entry.paid_date, `${at}.paid_date`),
+    paidText: entry.paid_date,
   };
 });
 
@@ -194,38 +197,51 @@ const monthsToFirst = (agreed, first, firstText) => {
   return months + days * 12 / 365;
 };
 
+// The two ways a contract's APR gives a month's rate: the monthly equivalent, and the APR
+// divided by 12.
+const equivalentMonth = rate => Math.pow(1 + rate, 1 / 12) - 1;
+const twelfthMonth = rate => rate / 12;
+
 // The contract's payments, fees and balloon with them, must be worth the credit at the APR
 // stated. The rule works the contract again at a lower rate and counts every difference
 // from these payments, so a payment, a credit or an APR that is wrong would go straight
-// into D. The monthly rate is read as contract_rate says. This test of the input is in
+// into D. A fee paid at signing is worth its whole amount. With contract_rate "twelfth" the
+// payments may have been priced either way, at the monthly rate equivalent to the APR or at
+// a twelfth of it, since the setting is about how the contract is worked again. Where there
+// are part settlements, the instalments may be the original ones, or the ones as reduced by
+// them, worth the credit together with the sums repaid. This test of the input is in
 // ordinary floating point; no figure of an answer comes from it.
-const checkFit = (rows, settings, { agreed, first, firstText, credit, apr }) => {
+const checkFit = (rows, settings, { agreed, first, firstText, credit, apr, fee }, settlements) => {
   const twelfth = settings.contract_rate === 'twelfth';
-  const monthly = rate => (twelfth ? rate / 12 : Math.pow(1 + rate, 1 / 12) - 1);
+  const months = twelfth ? [twelfthMonth, equivalentMonth] : [equivalentMonth];
   const lead = monthsToFirst(agreed, first, firstText);
-  const worth = rate => {
-    const v = 1 / (1 + monthly(rate));
+  const parts = settlements.filter(entry => entry.kind === 'part' && entry.paid !== undefined)
+    .map(entry => ({ pence: entry.paid, after: monthsToFirst(agreed, entry.on, entry.text) }));
+  const worth = (rate, month, repaid) => {
+    const v = 1 / (1 + month(rate));
     let factor = Math.pow(v, lead);
-    let total = 0;
+    let total = fee;
     for (const row of rows) {
       total += row.pence * factor;
       factor *= v;
     }
+    for (const part of repaid) total += part.pence * Math.pow(v, part.after);
     return total;
   };
   const stated = apr / 10000;
   // Payments are worth less the higher the rate.
-  if (worth(stated - APR_LEEWAY) >= credit && worth(stated + APR_LEEWAY) <= credit) return;
+  const fits = (month, repaid) => worth(stated - APR_LEEWAY, month, repaid) >= credit && worth(stated + APR_LEEWAY, month, repaid) <= credit;
+  if (months.some(month => fits(month, []) || (parts.length > 0 && fits(month, parts)))) return;
   let low = -0.99;
   let high = 10;
   for (let step = 0; step < 100; step++) {
     const middle = (low + high) / 2;
-    if (worth(middle) > credit) low = middle; else high = middle;
+    if (worth(middle, months[0], []) > credit) low = middle; else high = middle;
   }
   const given = low > 9.99 ? 'more than 999%' : `${(low * 100).toFixed(2)}%`;
   refuse(`payment_schedule does not fit total_amount_of_credit_pence and apr_basis_points: these payments give an APR of ${given}, `
     + `not the ${(apr / 100).toFixed(2)}% stated, and may differ from it by 0.1 percentage points at most. `
-    + 'Check the amounts, the credit and the APR, and give every fee in due_pence of the row it is paid with (one paid at signing in the first row)'
+    + 'Check the amounts, the credit and the APR, give every fee paid with an instalment in due_pence of that row, and give one paid at signing as fee_paid_at_signing_pence'
     + (twelfth ? '' : '; if the contract divides the APR by 12, set schedule_readings.contract_rate "twelfth"'));
 };
 
@@ -241,6 +257,12 @@ const checkSchedule = (rows, settlements, settings, given, first, contract) => {
     if (i > 0 && entry.text < settlements[i - 1].text) refuse('early_settlement must be in date order');
     if (entry.kind === 'full' && i !== settlements.length - 1) refuse('only the last early_settlement may be full');
     if (entry.kind === 'part' && entry.paid === undefined) refuse(`${entry.at}.paid_pence must be given for a part settlement`);
+    if (entry.paidText !== undefined) {
+      if (entry.kind !== 'full') refuse(`${entry.at}.paid_date is used only for a full settlement: date a part settlement the day it was paid`);
+      if (entry.paid === undefined) refuse(`${entry.at}.paid_date is given without paid_pence`);
+      if (entry.paidText < given.agreement_date) refuse(`${entry.at}.paid_date is before agreement_date`);
+      if (entry.paidText > given.redress_date) refuse(`${entry.at}.paid_date is after redress_date`);
+    }
   });
   if (rows) {
     if (rows[0].dueText !== given.first_payment_date) refuse('the first payment_schedule row must fall due on first_payment_date');
@@ -262,12 +284,12 @@ const checkSchedule = (rows, settlements, settings, given, first, contract) => {
       if (full && row.paidText !== undefined && row.paidText > full.text) refuse(`${row.at}.paid_date is after the full settlement`);
       if (full && row.paid !== undefined && row.dueText > full.text) refuse(`${row.at}.paid_pence is given for a payment falling due after the full settlement`);
     });
-    checkFit(rows, settings, contract);
+    checkFit(rows, settings, contract, settlements);
   }
   if (settlements.length) {
     // Without a schedule the payments fall due a month apart from the first, as option 3 has them.
     const last = rows ? rows[rows.length - 1].dueText : iso(model['add_months'](first, given.term_months - 1));
-    for (const entry of settlements) if (entry.text >= last) refuse(`${entry.at}.date is not before the last payment falls due`);
+    for (const entry of settlements) if (entry.text >= last) refuse(`${entry.at}.date is not before the last payment falls due, so nothing is left to repay early: leave this settlement out, and give the money paid as the payments it paid`);
   }
 };
 
@@ -282,12 +304,16 @@ const rowFor = row => ({
   given_e: row.low ?? 0,
 });
 
-const settleFor = entry => ({ $: 'Settle', date: entry.on, full: entry.kind === 'full', paid: entry.paid === undefined ? none : some(entry.paid) });
+// A settlement paid on another day than its own carries that day.
+const settleFor = entry => ({
+  $: 'Settle', date: entry.on, full: entry.kind === 'full', paid: entry.paid === undefined ? none : some(entry.paid),
+  paid_on: entry.paidOn ?? entry.on,
+});
 
-const settingFor = settings => ({
+const settingFor = (settings, fee) => ({
   $: 'Setting', given: settings.rework === 'given', twelfth: settings.contract_rate === 'twelfth',
   part_alone: settings.part_settlement === 'instalment_only', floor_nil: settings.negative_differential === 'nil',
-  so_far: settings.running_total === 'paid_so_far',
+  so_far: settings.running_total === 'paid_so_far', fee,
 });
 
 const WHY = {
@@ -311,7 +337,7 @@ const REFUSALS = {
   BadFixed: 'the contract cannot be worked again at another rate: what does not depend on the rate is worth more than the credit, or the instalment would be too large',
   BadPeriod: 'the instalment dates either side of a settlement are more than 92 days apart',
   BadBalance: 'a settlement figure is too large for this rule to work out to the penny',
-  BadTotal: 'total_payments_made_pence is less than the actual payments given',
+  BadTotal: 'total_payments_made_pence is less than the actual payments given, with any fee paid at signing',
 };
 const LIMITED_BY = [null, 'hybrid_formula', 'adjusted_commission_plus_interest', 'adjusted_realised_cost_of_credit', 'total_realised_cost_of_credit'];
 const COLUMNS = ['date', 'paid_pence', 'market_adjusted_pence', 'differential_pence', 'interest_pence', 'fifth_percentile_pence', 'cap_differential_pence', 'cap_interest_pence'];
@@ -333,7 +359,7 @@ const ask = call => {
   }
 };
 
-const working = out => {
+const working = (out, feeLeft) => {
   const work = out.work.$ === 'Work' ? out.work : null;
   const settled = work && work.settled.$ === 'Settled' ? work.settled : null;
   return {
@@ -357,7 +383,7 @@ const working = out => {
     total_payments_counted_pence: work ? figure(work.counted) : null,
     commission_interest_pence: figure(out.comm_interest),
     redress_limited_by: LIMITED_BY[Number(out.limit)],
-    facts_not_used: ['actual_payments', 'settlement_payment'].filter((name, i) => [out.actual_unused, out.settlement_unused][i]),
+    facts_not_used: ['actual_payments', 'settlement_payment', 'fee_paid_at_signing'].filter((name, i) => [out.actual_unused, out.settlement_unused, feeLeft][i]),
   };
 };
 
@@ -383,6 +409,8 @@ export function assess(input) {
   const commission = pence(given.commission_pence, 'commission_pence', LARGEST_AMOUNT);
   const apr = given.apr_basis_points;
   if (!Number.isInteger(apr) || apr < 0 || apr > 10000) refuse('apr_basis_points must be a whole number from 0 to 10000 (100%)');
+  // The charge for credit is what the APR is worked from, so a credit with no charge has none.
+  if (charge === 0 && apr > 0) refuse('total_charge_for_credit_pence is 0 but apr_basis_points is above 0: a credit with no charge has an APR of 0');
 
   let dca = { $: 'NoDca' };
   if (given.discretionary_commission !== undefined) {
@@ -408,10 +436,14 @@ export function assess(input) {
   const settings = readings(given.schedule_readings, SCHEDULE_READINGS, 'schedule_readings');
   const show = flag('show_working');
   const rows = given.payment_schedule === undefined ? null : scheduleRows(given.payment_schedule);
+  const fee = given.fee_paid_at_signing_pence === undefined ? 0 : pence(given.fee_paid_at_signing_pence, 'fee_paid_at_signing_pence', LARGEST_CREDIT);
+  if (fee >= credit) refuse('fee_paid_at_signing_pence must be less than total_amount_of_credit_pence');
+  // Option 3's formula takes the amount borrowed, so with no schedule a fee is not used.
+  const feeUsed = rows === null ? 0 : fee;
   const settlements = given.early_settlement === undefined ? [] : settlementEntries(given.early_settlement);
   checkSchedule(rows, settlements, settings, {
     agreement_date: given.agreement_date, first_payment_date: given.first_payment_date, redress_date: given.redress_date, term_months: n,
-  }, first, { agreed: agree, first, firstText: given.first_payment_date, credit, apr });
+  }, first, { agreed: agree, first, firstText: given.first_payment_date, credit, apr, fee });
   // Whether the answer is worked payment by payment, and whether it says which settings it used.
   const stepped = rows !== null || settlements.length > 0 || show;
   const echoed = rows !== null || settlements.length > 0 || given.schedule_readings !== undefined;
@@ -430,7 +462,7 @@ export function assess(input) {
   };
 
   const out = stepped
-    ? ask(() => model['scheduled'](facts, rd, toList((rows ?? []).map(rowFor)), toList(settlements.map(settleFor)), settingFor(settings), show))
+    ? ask(() => model['scheduled'](facts, rd, toList((rows ?? []).map(rowFor)), toList(settlements.map(settleFor)), settingFor(settings, feeUsed), show))
     : null;
   if (out && out.bad.$ !== 'BadNone') refuse(REFUSALS[out.bad.$]);
   const ans = out ? out.ans : ask(() => model['assess'](facts, rd));
@@ -467,7 +499,7 @@ export function assess(input) {
   };
   if (out) answer.payment_option = Number(out.option);
   if (echoed) answer.schedule_readings = settings;
-  if (show) answer.working = working(out);
+  if (show) answer.working = working(out, fee > feeUsed);
   return answer;
 }
 

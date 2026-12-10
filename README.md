@@ -59,7 +59,7 @@ guidance, developer ticket, hand-coded logic, stale deployment. Here, the loop i
   where it can be disputed, with what the other reading would give where it can.
 - **Machine-proved and rechecked.** Every claim is proved in Bend 2, rechecked by a small
   kernel itself proved correct in Lean, and stress-tested against deliberate planted
-  mistakes: 434 across the library, all refused. See [How it is checked](#how-it-is-checked).
+  mistakes: 462 across the library, all refused. See [How it is checked](#how-it-is-checked).
 - **Hash-pinned.** Each built JavaScript module is tied by SHA-256 to the model it was
   built from, `index.mjs` refuses a module that does not match, and every answer carries
   the rule's status, caution, sources and review date.
@@ -107,7 +107,7 @@ what this library is for.
 | [The time limits for reimbursing a push payment scam](rules/app_scam_deadlines/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4), rules 3.3, 4.5 to 4.9 and 5.7, and Specific Requirement 1 | 68 claims proved (31 for every case, 37 single cases), 29 worked examples, 45 planted mistakes all refused | [31 challenges: 26 changed, 4 held, 1 open](rules/app_scam_deadlines/challenges.json) | Proved |
 | [Is a push payment scam claim covered at all?](rules/app_scam_scope/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4), rules 3.2 and 3.10 and section 10, Specific Direction 20, and the regulator's Compliance Data Reporting Standard, metric 2.3 | 106 claims proved (91 for every case, 15 single cases), 35 worked examples, 46 planted mistakes all refused | [52 challenges: 51 changed, 1 held](rules/app_scam_scope/challenges.json) | Proved |
 | [Is the lender liable too? Purchases on a credit card or a loan](rules/section_75_cca/) | Money and consumer rights | Sections 75 and 75A of the Consumer Credit Act 1974 | 124 claims proved (94 for every case, 30 single cases), 44 worked examples, 50 planted mistakes all refused | [48 challenges: 42 changed, 3 held, 3 open](rules/section_75_cca/challenges.json) | Proved |
-| [Motor finance commission redress, with the Upper Tribunal's choices as switches](rules/motor_finance_redress/) | Money and consumer rights | The FCA Handbook, CONRED 5 and CONRED 6 (instruments FCA 2026/19 and FCA 2026/20), most of it suspended by the Upper Tribunal | 293 claims proved (194 for every case, 99 single cases), 123 worked examples, 137 planted mistakes all refused | [59 challenges: 53 changed, 5 held, 1 open](rules/motor_finance_redress/challenges.json) | Proved |
+| [Motor finance commission redress, with the Upper Tribunal's choices as switches](rules/motor_finance_redress/) | Money and consumer rights | The FCA Handbook, CONRED 5 and CONRED 6 (instruments FCA 2026/19 and FCA 2026/20), most of it suspended by the Upper Tribunal | 312 claims proved (207 for every case, 105 single cases), 132 worked examples, 152 planted mistakes all refused | [83 challenges: 72 changed, 8 held, 3 open](rules/motor_finance_redress/challenges.json) | Proved |
 
 **Challenged** counts every attempt to find fault with the rule, and what came of it:
 "changed" means something was put right as a result, "held" means the rule stood, and
@@ -329,7 +329,7 @@ before it is merged.
    rule: 69 years for 70, a month taken as four weeks, averaging without the conditions
    the regulation sets, an excess taken before the maximum. Every one must be refused by
    the proofs, must break the proof of the claim it names when that proof is checked on
-   its own, and must change at least one worked example. All 447 are. That the named claim
+   its own, and must change at least one worked example. All 462 are. That the named claim
    is false, and not only that its proof no longer checks, is a person's reading.
 5. **An outside review.** A second model, from a different maker, read each rule against
    its source and looked for where the two part. Its findings, including the ones that were
