@@ -904,7 +904,8 @@ is refused. That shows the proof written for the claim no longer checks. That th
 false, and not only that its proof stopped fitting, is still a person's reading: each
 mistake was read against its claim with a case in mind where the claim fails. The outside
 review, made before the schedule work, found two whose claim stayed true; they now name a
-claim they make false. The 41 mistakes added for schedules and settlements have had no
+claim they make false. The 41 mistakes added for schedules and settlements were each also run
+on a case where the claim holds of the model and fails of the mistaken one; they have had no
 outside review. This
 tests the claims and examples against the model, not the reading of the rules.
 
