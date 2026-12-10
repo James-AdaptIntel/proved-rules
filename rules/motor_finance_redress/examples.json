@@ -2895,6 +2895,90 @@
         "redress_pence": 68435,
         "no_figure_because": null
       }
+    },
+    {
+      "name": "An agreement still running on the redress date, with the payments to the end of the term",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.4.10R(4), 5.4.21R and 5.4.22R; FCA, Further information for firms on the Motor Finance Compensation Scheme (October 2026), paragraph 7.12",
+      "working": "Entered into 15 January 2024 for 60 months at 9.9%, with an undisclosed tie: the hybrid remedy. The formula's payment is £317.97, and 60 of them come to £19,078.20, the credit and the £4,078.20 charge for credit. The agreement runs until January 2029, so the total entered is the payments made and those still due (reading 15). Cap 3 is then the £4,078.20 with interest, £4,789.30, above the hybrid figure of £1,092.01, which is the redress.",
+      "agreement_date": "2024-01-15",
+      "first_payment_date": "2024-02-15",
+      "term_months": 60,
+      "total_amount_of_credit_pence": 1500000,
+      "total_charge_for_credit_pence": 407820,
+      "commission_pence": 120000,
+      "tied": true,
+      "total_payments_made_pence": 1907820,
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": false,
+        "very_high_commission": false,
+        "relevant_arrangements": [
+          "tied"
+        ],
+        "undisclosed_arrangements": [
+          "tied"
+        ],
+        "unfair_relationship": true,
+        "loss": true,
+        "remedy": "hybrid",
+        "commission_repayment_pence": 140924,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": 31797,
+        "market_adjusted_payment_pence": 30571,
+        "apr_adjustment_pence": 77478,
+        "hybrid_formula_pence": 109201,
+        "caps": {
+          "adjusted_commission_plus_interest_pence": 126832,
+          "adjusted_realised_cost_of_credit_pence": 267950,
+          "total_realised_cost_of_credit_pence": 478930
+        },
+        "redress_pence": 109201,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "The same agreement with only the payments made so far: £0",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.4.21R and 5.4.22R; FCA, Further information for firms on the Motor Finance Compensation Scheme (October 2026), paragraph 7.12",
+      "working": "As the last case, with the 40 payments made by 1 June 2027 entered instead, £12,718.80. That is less than the £15,000 credit, so cap 3 is £0 (reading 11) and so is the redress. Reading 15 takes the whole term's payments for an agreement still running; this case shows what the payments made so far would give.",
+      "agreement_date": "2024-01-15",
+      "first_payment_date": "2024-02-15",
+      "term_months": 60,
+      "total_amount_of_credit_pence": 1500000,
+      "total_charge_for_credit_pence": 407820,
+      "commission_pence": 120000,
+      "tied": true,
+      "total_payments_made_pence": 1271880,
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": false,
+        "very_high_commission": false,
+        "relevant_arrangements": [
+          "tied"
+        ],
+        "undisclosed_arrangements": [
+          "tied"
+        ],
+        "unfair_relationship": true,
+        "loss": true,
+        "remedy": "hybrid",
+        "commission_repayment_pence": 140924,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": 31797,
+        "market_adjusted_payment_pence": 30571,
+        "apr_adjustment_pence": 77478,
+        "hybrid_formula_pence": 109201,
+        "caps": {
+          "adjusted_commission_plus_interest_pence": 126832,
+          "adjusted_realised_cost_of_credit_pence": 267950,
+          "total_realised_cost_of_credit_pence": 0
+        },
+        "redress_pence": 0,
+        "no_figure_because": null
+      }
     }
   ]
 }
