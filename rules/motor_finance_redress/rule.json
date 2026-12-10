@@ -4,7 +4,7 @@
   "question": "For one motor finance agreement under the FCA's motor finance commission redress schemes (CONRED 5 for agreements from 1 April 2014 to 1 November 2024, CONRED 6 from 6 April 2007 to 31 March 2014): is it a scheme case on the facts the rule checks, which commission arrangements count, is an unfair relationship causing loss presumed, which remedy applies, and how much redress is due on a given day? It answers under the rules as made and under switchable readings for the four challenges the Upper Tribunal hears from 16 February to 3 March 2027.",
   "status": "proved",
   "reviewed_by": null,
-  "caution": "No lawyer or other specialist has checked this reading. Most of the schemes are suspended. The Upper Tribunal's list of retained rules keeps the definitions and which agreements are scheme cases (CONRED 5.1), which arrangements are relevant arrangements (5.2.18G to 5.2.25R), and parts of the rest of CONRED 5.2, and the same in CONRED 6. It has suspended the rest since 29 June 2026, until it decides the challenges, including the presumptions of unfairness and loss and every rule that works out redress: the figures are what the rules as made would give. The payment schedule is worked out with the FCA's amortisation formula only (option 3), though the rules require the actual or the contractual payments (options 1 and 2) wherever a lender holds them, so the figure can differ from the scheme's for a balloon payment or early settlement; and the rules give no rounding, so the rounding is a choice set out in the README. Four of the switches are illustrations of what the grounds point to, not outcomes the Tribunal could order in those words. The lender's own determinations (arrangements, exceptions, disclosure, the rebuttals of unfairness and of loss) are taken as given. It is not advice about any agreement.",
+  "caution": "No lawyer or other specialist has checked this reading. Most of the schemes are suspended. The Upper Tribunal's list of retained rules keeps the definitions and which agreements are scheme cases (CONRED 5.1), which arrangements are relevant arrangements (5.2.18G to 5.2.25R), and parts of the rest of CONRED 5.2, and the same in CONRED 6. It has suspended the rest since 29 June 2026, until it decides the challenges, including the presumptions of unfairness and loss and every rule that works out redress: the figures are what the rules as made would give. With payment_schedule or early_settlement the actual or contractual payments and early settlement are used (options 1 and 2), on readings that no specialist has checked and that can move the figure a long way; without them the payments are worked out with the FCA's formula (option 3), which is not the scheme's figure where a lender holds the payments. The rules give no rounding, so the rounding is a choice set out in the README. Four of the switches are illustrations of what the grounds point to, not outcomes the Tribunal could order in those words. The lender's own determinations (arrangements, exceptions, disclosure, the rebuttals of unfairness and of loss) are taken as given. It is not advice about any agreement.",
   "applies_in": "United Kingdom. Regulated motor finance agreements with commission arrangements entered into from 6 April 2007 to 1 November 2024 (FCA Handbook CONRED 5 and 6, in force 31 March 2026; most of both suspended by the Upper Tribunal from 29 June 2026, see caution).",
   "sources": [
     {
@@ -70,12 +70,18 @@
     {
       "title": "FCA, Motor finance scheme: settlement offers (3 November 2026, updated 12 November 2026)",
       "url": "https://www.fca.org.uk/firms/information-firms-motor-finance-complaints/settlement-offers"
+    },
+    {
+      "title": "Consumer Credit (Early Settlement) Regulations 2004 (SI 2004/1483), regulation 4",
+      "url": "https://www.legislation.gov.uk/uksi/2004/1483"
     }
   ],
   "checked_on": "2026-12-09",
   "review_by": "2027-03-31",
   "not_covered": [
-    "Options 1 and 2 for the payment schedule (the actual or the contractual payments) and early settlement (CONRED 5.4.10R(2), (3) and (6)): the schedule is always worked out with the amortisation formula, as equal monthly payments made in full, so balloon payments, missed payments and fees are not in it.",
+    "Voluntary termination, repossession and termination by the lender (refused), and a part early settlement under option 2 or 3 (refused).",
+    "Working a contract's payments again after a part early settlement has changed them, and instalments that are not level apart from a balloon or fee: give the lender's own figures with rework given.",
+    "Which actual payment answers which instalment, what counts as a part settlement, and the settlement date under regulations 5 and 6: the lender decides these.",
     "Working the compensatory interest out again to the day the redress is paid, once the consumer accepts (CONRED 5.4.38R(1)): the interest runs to redress_date.",
     "More than one agreement for one vehicle (CONRED 5.4.23R).",
     "Set-off against arrears (CONRED 5.4.24R to 5.4.26R), the figures to use where data is missing (5.4.27R to 5.4.33R), a successor lender's share (5.4.44R) and late payment interest (5.4.39R).",
@@ -117,7 +123,7 @@
       },
       "term_months": {
         "type": "integer",
-        "description": "The number of monthly payments in the agreed term, 1 to 120. The schedule is worked out with the amortisation formula, taking the agreement to have run for this term (option 3, CONRED 5.4.10R(4))",
+        "description": "The number of monthly payments in the agreed term, 1 to 120. Without payment_schedule the schedule is worked out with the amortisation formula, taking the agreement to have run for this term (option 3, CONRED 5.4.10R(4)).",
         "minimum": 1,
         "maximum": 120
       },
@@ -203,7 +209,7 @@
       },
       "total_payments_made_pence": {
         "type": "integer",
-        "description": "Only if the lender can identify it: the total of all actual payments made by the consumer under the motor finance agreement (CONRED 5.4.21R). For an agreement still running on the redress date, the payments made and those still due under the schedule, or leave it out, which gives no cap 3. The payments made so far alone can bring the redress to 0 (reading 15).",
+        "description": "Only if the lender can identify it: the total of all actual payments made by the consumer under the motor finance agreement (CONRED 5.4.21R). For an agreement still running on the redress date, the payments made and those still due under the schedule, or leave it out, which gives no cap 3. The payments made so far alone can bring the redress to 0 (reading 15). Under option 1 it may be left out, and the rule adds up the actual payments given (see running_total).",
         "minimum": 0,
         "maximum": 68719476735
       },
@@ -273,6 +279,162 @@
           }
         },
         "description": "The switches for the challenges heard by the Upper Tribunal from 16 February to 3 March 2027. Leave a switch out for the rules as made."
+      },
+      "payment_schedule": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 121,
+        "description": "The payments contractually agreed, one row for each instalment in due date order, the first on first_payment_date. Give the whole contract, balloon included: term_months rows, or one more for a balloon payable a month after the last instalment (with rework given, any number from 1 to 121). With it the rule uses option 1 or option 2 (CONRED 5.4.10R(2) and (3)); without it, option 3.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "due_date",
+            "due_pence"
+          ],
+          "properties": {
+            "due_date": {
+              "type": "string",
+              "description": "The day the payment falls due. Written YYYY-MM-DD, a real day from 1900 to 2199."
+            },
+            "due_pence": {
+              "type": "integer",
+              "description": "The amount contractually due that day.",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "fixed_pence": {
+              "type": "integer",
+              "description": "The part of due_pence that does not depend on the interest rate, such as a balloon payment or a fee. The rest is the instalment, which must be the same on every row that has one (the last may differ by up to 100 pence). Default 0. Not with rework given.",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "paid_date": {
+              "type": "string",
+              "description": "The day the consumer actually paid this instalment. Required where paid_pence is above 0. Written YYYY-MM-DD, a real day from 1900 to 2199."
+            },
+            "paid_pence": {
+              "type": "integer",
+              "description": "What the consumer actually paid towards this instalment; 0 for a missed one. Give it on every row due up to the full settlement, or up to redress_date, for option 1.",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "market_adjusted_pence": {
+              "type": "integer",
+              "description": "Only with rework given: this payment at the market adjusted APR, as the lender works it out.",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "fifth_percentile_pence": {
+              "type": "integer",
+              "description": "Only with rework given: this payment at the 5th percentile APR, as the lender works it out.",
+              "minimum": 0,
+              "maximum": 2147483647
+            }
+          }
+        }
+      },
+      "early_settlement": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 24,
+        "description": "Early settlements, in date order, a full one last. A part settlement counts only where the lender records and applies it as one, and is answered under option 1 only. voluntary_termination, repossession and lender_termination are refused: regulation 4 of the 2004 Regulations gives no figure to use.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "date",
+            "kind"
+          ],
+          "properties": {
+            "date": {
+              "type": "string",
+              "description": "The settlement date, with regulations 5 and 6 already applied. Not before agreement_date, not after redress_date, and before the last payment falls due. Written YYYY-MM-DD, a real day from 1900 to 2199."
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "full",
+                "part",
+                "voluntary_termination",
+                "repossession",
+                "lender_termination"
+              ],
+              "description": "full or part; the other three are refused."
+            },
+            "paid_pence": {
+              "type": "integer",
+              "description": "What the consumer actually paid. Required for a part settlement, and for option 1.",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        }
+      },
+      "show_working": {
+        "type": "boolean",
+        "description": "Ask for the working: each payment with its market adjusted and 5th percentile payment, differential and interest, and the settlement figures. Default false. It changes no figure."
+      },
+      "schedule_readings": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "rework": {
+            "type": "string",
+            "enum": [
+              "reamortise",
+              "given"
+            ],
+            "description": "How the contract is worked again at another rate. reamortise: the dates, the balloon and fixed_pence are held and the instalment changed so that the payments are worth the credit. given: the lender's own figures on each row."
+          },
+          "contract_rate": {
+            "type": "string",
+            "enum": [
+              "equivalent",
+              "twelfth"
+            ],
+            "description": "The monthly rate used to work a contract again. equivalent: the monthly rate equivalent to the APR, to the nearest millionth. twelfth: APR divided by 12, as the rules say for option 3."
+          },
+          "part_settlement": {
+            "type": "string",
+            "enum": [
+              "same_sum",
+              "instalment_only"
+            ],
+            "description": "A part settlement at the lower rate. same_sum: the same sum is paid on the same day. instalment_only: it is not, so the whole sum is a differential."
+          },
+          "settlement_history": {
+            "type": "string",
+            "enum": [
+              "market_adjusted"
+            ],
+            "description": "What the lower-rate settlement figure is worked from: the lower-rate payments as adopted."
+          },
+          "part_period": {
+            "type": "string",
+            "enum": [
+              "compound"
+            ],
+            "description": "A part of a month is compounded: (1 + r) to the power of days over days in that month."
+          },
+          "negative_differential": {
+            "type": "string",
+            "enum": [
+              "netted",
+              "nil"
+            ],
+            "description": "A differential below nothing in cap 2, and under options 2 and 3. netted: it stays, with its interest, and the total is never below nothing. nil: it counts as nothing. The nil floor of CONRED 5.4.12R(2) under option 1 always applies."
+          },
+          "running_total": {
+            "type": "string",
+            "enum": [
+              "to_term",
+              "paid_so_far"
+            ],
+            "description": "Cap 3 for an agreement with a payment_schedule still running on redress_date. to_term: the scheduled payments to the end of the term are counted too. paid_so_far: only what has been paid."
+          }
+        },
+        "description": "Choices the rules leave open for payment schedules and early settlement. Only with payment_schedule or early_settlement. Leave one out for its first value."
       }
     }
   },
@@ -400,14 +562,14 @@
           "integer",
           "null"
         ],
-        "description": "A: the monthly payment by the amortisation formula at the APR, in a hybrid case worked out in full."
+        "description": "A: the monthly payment in a hybrid case worked out in full. Option 3: by the amortisation formula at the APR. Options 1 and 2: the contract instalment, without fixed_pence; null with rework given."
       },
       "market_adjusted_payment_pence": {
         "type": [
           "integer",
           "null"
         ],
-        "description": "B: the monthly payment at the market adjusted APR."
+        "description": "B: the monthly payment at the market adjusted APR. Options 1 and 2: the contract instalment worked again; null with rework given."
       },
       "apr_adjustment_pence": {
         "type": [
@@ -545,6 +707,253 @@
           }
         },
         "description": "Every switch with the value used."
+      },
+      "payment_option": {
+        "type": "integer",
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "description": "Which of the options of CONRED 5.4.10R the facts call for: 1 the actual payments, 2 the contract's payments, 3 the formula. Only with payment_schedule, early_settlement or show_working."
+      },
+      "schedule_readings": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rework",
+          "contract_rate",
+          "part_settlement",
+          "settlement_history",
+          "part_period",
+          "negative_differential",
+          "running_total"
+        ],
+        "properties": {
+          "rework": {
+            "type": "string",
+            "enum": [
+              "reamortise",
+              "given"
+            ],
+            "description": "The value used."
+          },
+          "contract_rate": {
+            "type": "string",
+            "enum": [
+              "equivalent",
+              "twelfth"
+            ],
+            "description": "The value used."
+          },
+          "part_settlement": {
+            "type": "string",
+            "enum": [
+              "same_sum",
+              "instalment_only"
+            ],
+            "description": "The value used."
+          },
+          "settlement_history": {
+            "type": "string",
+            "enum": [
+              "market_adjusted"
+            ],
+            "description": "The value used."
+          },
+          "part_period": {
+            "type": "string",
+            "enum": [
+              "compound"
+            ],
+            "description": "The value used."
+          },
+          "negative_differential": {
+            "type": "string",
+            "enum": [
+              "netted",
+              "nil"
+            ],
+            "description": "The value used."
+          },
+          "running_total": {
+            "type": "string",
+            "enum": [
+              "to_term",
+              "paid_so_far"
+            ],
+            "description": "The value used."
+          }
+        },
+        "description": "Every schedule setting with the value used. Only with payment_schedule or early_settlement."
+      },
+      "working": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "columns",
+          "rows",
+          "differentials_pence",
+          "interest_pence",
+          "cap_differentials_pence",
+          "cap_interest_pence",
+          "market_adjusted_apr_ten_millionths",
+          "fifth_percentile_apr_basis_points",
+          "settlement",
+          "total_payments_counted_pence",
+          "commission_interest_pence",
+          "redress_limited_by",
+          "facts_not_used"
+        ],
+        "properties": {
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The names of the entries of each row, in order: date, paid_pence, market_adjusted_pence, differential_pence, interest_pence, fifth_percentile_pence, cap_differential_pence, cap_interest_pence."
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              }
+            },
+            "description": "One row for each payment or settlement, in instalment order. A row's interest is the rounded running total after it less that before it, so the rows add up to the totals. Empty where no hybrid figure is worked out."
+          },
+          "differentials_pence": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The differentials added up."
+          },
+          "interest_pence": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The interest on them. D is the two together, or 0 if that is below 0."
+          },
+          "cap_differentials_pence": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The differentials against the 5th percentile payments."
+          },
+          "cap_interest_pence": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The interest on them. Cap 2 is the two together, or 0 if that is below 0."
+          },
+          "market_adjusted_apr_ten_millionths": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The market adjusted APR in ten-millionths: 821700 is 8.217%."
+          },
+          "fifth_percentile_apr_basis_points": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The 5th percentile APR used, in hundredths of a percent."
+          },
+          "settlement": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "date",
+              "instalments_before",
+              "paid_pence",
+              "market_adjusted_pence",
+              "fifth_percentile_pence",
+              "monthly_rates_millionths"
+            ],
+            "properties": {
+              "date": {
+                "type": "string",
+                "description": "The full settlement date."
+              },
+              "instalments_before": {
+                "type": "integer",
+                "description": "Instalments due on or before it."
+              },
+              "paid_pence": {
+                "type": "integer",
+                "description": "The settlement payment: actual under option 1, else worked by regulation 4 at the APR."
+              },
+              "market_adjusted_pence": {
+                "type": "integer",
+                "description": "The settlement payment at the market adjusted APR."
+              },
+              "fifth_percentile_pence": {
+                "type": "integer",
+                "description": "The settlement payment at the 5th percentile APR."
+              },
+              "monthly_rates_millionths": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "description": "The monthly rates used by regulation 4, in millionths: at the APR, the market adjusted APR and the 5th percentile."
+              }
+            },
+            "description": "The full early settlement, or null."
+          },
+          "total_payments_counted_pence": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The total of payments cap 3 was worked from, or null for no cap 3."
+          },
+          "commission_interest_pence": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The compensatory interest in C, or null where there is no remedy."
+          },
+          "redress_limited_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "hybrid_formula",
+              "adjusted_commission_plus_interest",
+              "adjusted_realised_cost_of_credit",
+              "total_realised_cost_of_credit",
+              null
+            ],
+            "description": "Which figure the hybrid redress equals: the formula or a cap."
+          },
+          "facts_not_used": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "actual_payments",
+                "settlement_payment"
+              ]
+            },
+            "description": "Facts given that the option used does not read."
+          }
+        },
+        "description": "The working, only when show_working is true."
       }
     }
   }
