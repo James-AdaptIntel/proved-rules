@@ -102,26 +102,25 @@ and Northern Ireland together, and a weekday left off it is counted as a busines
 
 ## What is proved
 
-`bend PROOF.bend` checks 79 claims, written in [`LAWS.bend`](LAWS.bend). 39 hold for every
+`bend PROOF.bend` checks 68 claims, written in [`LAWS.bend`](LAWS.bend). 31 hold for every
 date, every list of bank holidays and every set of requests. 31 are particular dates
-worked through, and 9 are fixed facts (Monday follows Sunday; nought is not a day found; a
-year has 365 days and a leap year 366; what is on the list on file and its last day, in
-five claims). The general ones, in plain words:
+worked through, and 6 are fixed facts (nought is not a day found; what is on the list on
+file and its last day, in five claims). The general ones, in plain words:
 
-### The calendar
+### The calendar and business days
 
-- The day after any day of the calendar is itself a day of the calendar, and falls on the
-  next day of the week.
-- Any number of days on from a date falls on the day of the week that many days on.
-- The model does not count through a whole year a day at a time: it moves the day of the
-  week on by one for a year of 365 days and by two for a leap year. That gives the same
-  day as counting on through every day of the year.
-
-### Business days
-
-- A Saturday is never a business day, and nor is a Sunday, whatever list is given.
-- A day on the list of bank holidays is never a business day.
-- A day that is neither a Saturday, a Sunday nor on the list is a business day.
+The claims about the calendar itself, and about what a business day is, are not stated
+here. The model takes its dates from [`base/DATE.bend`](../../base/DATE.bend), shared with
+the other rules that count days, and the claims about it are in
+[`base/LAWS.bend`](../../base/LAWS.bend), proved in [`base/PROOF.bend`](../../base/PROOF.bend)
+and checked with `python3 check.py base`. In plain words, they say that the day after any
+day of the calendar is a day of the calendar and falls on the next day of the week; that
+any number of days on falls on the day of the week that many days on; that the model's
+way of moving the day of the week on by one for a year of 365 days and two for a leap year
+gives the same day as counting on through every day of the year; that a Saturday is never
+a business day, and nor is a Sunday, whatever list is given; that a day on the list of bank
+holidays is never a business day; and that a day that is neither is. This rule's proofs
+use them.
 
 ### Stopping the clock
 
@@ -391,8 +390,8 @@ claims.
 ## Run it
 
 Needs [Bend](https://bend-lang.com) 2.0.40, Node, and for `--verdict`, Lean 4. The proofs
-use the arithmetic file of [`../app_scam_reimbursement`](../app_scam_reimbursement/),
-which must sit beside this folder. The model itself stands alone.
+use the lemmas and the calendar in [`../../base/`](../../base/), which must sit beside
+`rules/`. The model needs `../../base/DATE.bend`.
 
 ```bash
 bend PROOF.bend
@@ -445,9 +444,8 @@ python3 mutation_check.py rules/app_scam_deadlines
 
 Run from the top of the library. The mistakes are listed in [`mistakes.py`](mistakes.py).
 
-Puts 49 deliberate mistakes into copies of the model (February given 28 days every year,
-every fourth year a leap year, a leap year moving the day of the week on by one day,
-Saturday a business day, bank holidays not looked at, the
+Puts 45 deliberate mistakes into copies of the model (February given 28 days every year,
+every fourth year a leap year, the
 day of the request counted, the day of the answer not counted, only the first request
 stopping the clock, two requests open at once cancelling each other, the clock stopped on
 every day once any request is made, only the first bank holiday of the list looked at, four
@@ -455,7 +453,7 @@ business days for five, 34 for 35, the fifth counted day looked for past the 35t
 business day, the later of the two limits taken, the last day of a time limit counted as
 late, Scotland's or Northern Ireland's bank holidays left out of the list on file, Christmas
 Day 2025 dropped from it, a date moved by a day, the list taken to cover 2030, the end of
-the list checked a day too late, and so on). All 49 are refused by the proofs **and** change at least one worked
+the list checked a day too late, and so on). All 45 are refused by the proofs **and** change at least one worked
 example. Refused means a proof as written no longer checks against the changed model, at
 a place the checker names. Each mistake also names the claim it is said to make false, and the check shows that
 this claim's proof, checked on its own with only the proofs it rests on, is refused. That

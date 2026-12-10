@@ -172,26 +172,26 @@ function io_eff(k, run) {
 // Program
 // =======
 
-function $next(_weekday_0) {
+function $______base_DATE_next(_weekday_0) {
   return TAB_0[Math.min(_weekday_0, 6)];
 }
 
-function $shift(_days_0, _weekday_0) {
+function $______base_DATE_shift(_days_0, _weekday_0) {
   if (_days_0 == 0) {
     return _weekday_0;
   } else {
     const _fewer_0 = (_days_0 - 1);
-    return $next($$shift(_fewer_0, _weekday_0));
+    return $______base_DATE_next($$______base_DATE_shift(_fewer_0, _weekday_0));
   }
 }
 
-function $leap(_year_0) {
+function $______base_DATE_leap(_year_0) {
   const _x_0 = $$Nat_is_eq($$Nat_mod(_year_0, (400 )), 0);
   const _x_1 = $$Bool_and($$Nat_is_eq($$Nat_mod(_year_0, 4), 0), $$Bool_not($$Nat_is_eq($$Nat_mod(_year_0, 100), 0)));
   return (_x_0 || _x_1);
 }
 
-function $february(_leap_0) {
+function $______base_DATE_february(_leap_0) {
   if (_leap_0) {
     return 29;
   } else {
@@ -199,7 +199,7 @@ function $february(_leap_0) {
   }
 }
 
-function $from_zero(_month_0) {
+function $______base_DATE_from_zero(_month_0) {
   if (_month_0 == 0) {
     return 0;
   } else {
@@ -208,11 +208,11 @@ function $from_zero(_month_0) {
   }
 }
 
-function $month_length(_month_0, _leap_0) {
+function $______base_DATE_month_length(_month_0, _leap_0) {
   if (_month_0 == 0) {
     return 31;
   } else if (_month_0 == 1) {
-    return $february(_leap_0);
+    return $______base_DATE_february(_leap_0);
   } else if (_month_0 == 2) {
     return 31;
   } else if (_month_0 == 3) {
@@ -236,18 +236,18 @@ function $month_length(_month_0, _leap_0) {
   }
 }
 
-function $before(_month_0, _leap_0) {
+function $______base_DATE_days_before_month(_month_0, _leap_0) {
   if (_month_0 == 0) {
     return 0;
   } else {
     const _earlier_0 = (_month_0 - 1);
-    const _x_0 = $$month_length(_earlier_0, _leap_0);
-    const _x_1 = $$before(_earlier_0, _leap_0);
+    const _x_0 = $$______base_DATE_month_length(_earlier_0, _leap_0);
+    const _x_1 = $$______base_DATE_days_before_month(_earlier_0, _leap_0);
     return nat_chk(_x_0 + _x_1);
   }
 }
 
-function $year_shift(_leap_0) {
+function $______base_DATE_year_shift(_leap_0) {
   if (_leap_0) {
     return 2;
   } else {
@@ -255,24 +255,24 @@ function $year_shift(_leap_0) {
   }
 }
 
-function $eve(_years_0) {
+function $______base_DATE_eve(_years_0) {
   if (_years_0 == 0) {
     return 4;
   } else {
     const _fewer_0 = (_years_0 - 1);
-    return $shift($$year_shift($$leap(_fewer_0)), $$eve(_fewer_0));
+    return $______base_DATE_shift($$______base_DATE_year_shift($$______base_DATE_leap(_fewer_0)), $$______base_DATE_eve(_fewer_0));
   }
 }
 
-function $weekday(_date_0) {
+function $______base_DATE_weekday(_date_0) {
   const _year_0 = _date_0["year"];
   const _month_0 = _date_0["month"];
   const _day_0 = _date_0["day"];
-  const _x_0 = $$before($$from_zero(_month_0), $$leap(_year_0));
-  return $shift(nat_chk(_day_0 + _x_0), $$eve(_year_0));
+  const _x_0 = $$______base_DATE_days_before_month($$______base_DATE_from_zero(_month_0), $$______base_DATE_leap(_year_0));
+  return $______base_DATE_shift(nat_chk(_day_0 + _x_0), $$______base_DATE_eve(_year_0));
 }
 
-function $roll(_more_days_0, _more_months_0, _year_0, _month_0, _day_0) {
+function $______base_DATE_roll(_more_days_0, _more_months_0, _year_0, _month_0, _day_0) {
   if (_more_days_0) {
     return {$: "Date", "year": _year_0, "month": _month_0, "day": nat_chk(_day_0 + 1)};
   } else {
@@ -284,15 +284,15 @@ function $roll(_more_days_0, _more_months_0, _year_0, _month_0, _day_0) {
   }
 }
 
-function $tomorrow(_date_0) {
+function $______base_DATE_tomorrow(_date_0) {
   const _year_0 = _date_0["year"];
   const _month_0 = _date_0["month"];
   const _day_0 = _date_0["day"];
-  const _x_0 = $$month_length($$from_zero(_month_0), $$leap(_year_0));
-  return $roll((_day_0 < _x_0), (_month_0 < 12), _year_0, _month_0, _day_0);
+  const _x_0 = $$______base_DATE_month_length($$______base_DATE_from_zero(_month_0), $$______base_DATE_leap(_year_0));
+  return $______base_DATE_roll((_day_0 < _x_0), (_month_0 < 12), _year_0, _month_0, _day_0);
 }
 
-function $ahead($0, $1) {
+function $______base_DATE_ahead($0, $1) {
   for (;;) {
     {
       const _days_0 = $0;
@@ -302,14 +302,14 @@ function $ahead($0, $1) {
       } else {
         const _fewer_0 = (_days_0 - 1);
         $0 = _fewer_0;
-        $1 = $$tomorrow(_date_0);
+        $1 = $$______base_DATE_tomorrow(_date_0);
         continue;
       }
     }
   }
 }
 
-function $same(_a_0, _b_0) {
+function $______base_DATE_same(_a_0, _b_0) {
   const _year_a_0 = _a_0["year"];
   const _month_a_0 = _a_0["month"];
   const _day_a_0 = _a_0["day"];
@@ -319,7 +319,7 @@ function $same(_a_0, _b_0) {
   return $Bool_and($$Nat_is_eq(_year_a_0, _year_b_0), $$Bool_and($$Nat_is_eq(_month_a_0, _month_b_0), $$Nat_is_eq(_day_a_0, _day_b_0)));
 }
 
-function $earlier(_a_0, _b_0) {
+function $______base_DATE_earlier(_a_0, _b_0) {
   const _year_a_0 = _a_0["year"];
   const _month_a_0 = _a_0["month"];
   const _day_a_0 = _a_0["day"];
@@ -333,38 +333,79 @@ function $earlier(_a_0, _b_0) {
   return (_x_2 || _x_3);
 }
 
-function $no_later(_a_0, _b_0) {
-  return $Bool_not($$earlier(_b_0, _a_0));
+function $______base_DATE_no_later(_a_0, _b_0) {
+  return $Bool_not($$______base_DATE_earlier(_b_0, _a_0));
 }
 
-function $weekend(_weekday_0) {
+function $______base_DATE_real(_date_0) {
+  const _year_0 = _date_0["year"];
+  const _month_0 = _date_0["month"];
+  const _day_0 = _date_0["day"];
+  return $Bool_and($$Nat_is_le(1, _month_0), $$Bool_and($$Nat_is_le(_month_0, 12), $$Bool_and($$Nat_is_le(1, _day_0), $$Nat_is_le(_day_0, $$______base_DATE_month_length($$______base_DATE_from_zero(_month_0), $$______base_DATE_leap(_year_0))))));
+}
+
+function $______base_DATE_weekend(_weekday_0) {
   return $Nat_is_le(5, _weekday_0);
 }
 
-function $listed(_date_0, _holidays_0) {
+function $______base_DATE_listed(_date_0, _holidays_0) {
   if (_holidays_0.$ === "Nil") {
     return false;
   } else {
     const _holiday_0 = _holidays_0["head"];
     const _rest_0 = _holidays_0["tail"];
-    const _x_0 = $$same(_date_0, _holiday_0);
-    const _x_1 = $$listed(_date_0, _rest_0);
+    const _x_0 = $$______base_DATE_same(_date_0, _holiday_0);
+    const _x_1 = $$______base_DATE_listed(_date_0, _rest_0);
     return (_x_0 || _x_1);
   }
 }
 
-function $business(_weekday_0, _date_0, _holidays_0) {
-  const _x_0 = $$weekend(_weekday_0);
-  const _x_1 = $$listed(_date_0, _holidays_0);
+function $______base_DATE_business(_weekday_0, _date_0, _holidays_0) {
+  const _x_0 = $$______base_DATE_weekend(_weekday_0);
+  const _x_1 = $$______base_DATE_listed(_date_0, _holidays_0);
   return $Bool_not((_x_0 || _x_1));
+}
+
+function $______base_DATE_after(_found_0) {
+  if (_found_0 == 0) {
+    return 0;
+  } else {
+    return nat_chk(_found_0 + 1);
+  }
+}
+
+function $______base_DATE_nth(_flags_0, _wanted_0) {
+  if (_flags_0.$ === "Nil") {
+    return 0;
+  } else {
+    const _t_0 = _flags_0["head"];
+    if (!_t_0) {
+      const _rest_0 = _flags_0["tail"];
+      return $______base_DATE_after($$______base_DATE_nth(_rest_0, _wanted_0));
+    } else {
+      const _rest_1 = _flags_0["tail"];
+      if (_wanted_0 == 0) {
+        return 0;
+      } else if (_wanted_0 == 1) {
+        return 1;
+      } else {
+        const _others_0 = (_wanted_0 - 2);
+        return $______base_DATE_after($$______base_DATE_nth(_rest_1, nat_chk(_others_0 + 1)));
+      }
+    }
+  }
+}
+
+function $ahead(_days_0, _date_0) {
+  return $______base_DATE_ahead(_days_0, _date_0);
 }
 
 function $stopped_by(_date_0, _pause_0) {
   const _requested_0 = _pause_0["requested"];
   const _waiting_0 = _pause_0["waiting"];
   const _answered_0 = _pause_0["answered"];
-  const _x_0 = $$earlier(_date_0, _answered_0);
-  return $Bool_and($$no_later(_requested_0, _date_0), (_waiting_0 || _x_0));
+  const _x_0 = $$______base_DATE_earlier(_date_0, _answered_0);
+  return $Bool_and($$______base_DATE_no_later(_requested_0, _date_0), (_waiting_0 || _x_0));
 }
 
 function $stopped(_date_0, _pauses_0) {
@@ -380,7 +421,7 @@ function $stopped(_date_0, _pauses_0) {
 }
 
 function $counts(_weekday_0, _date_0, _holidays_0, _pauses_0) {
-  return $Bool_and($$business(_weekday_0, _date_0, _holidays_0), $$Bool_not($$stopped(_date_0, _pauses_0)));
+  return $Bool_and($$______base_DATE_business(_weekday_0, _date_0, _holidays_0), $$Bool_not($$stopped(_date_0, _pauses_0)));
 }
 
 function $flags(_days_0, _date_0, _weekday_0, _holidays_0, _pauses_0) {
@@ -388,46 +429,16 @@ function $flags(_days_0, _date_0, _weekday_0, _holidays_0, _pauses_0) {
     return {$: "Nil"};
   } else {
     const _fewer_0 = (_days_0 - 1);
-    return {$: "Con", "head": $$counts($$next(_weekday_0), $$tomorrow(_date_0), _holidays_0, _pauses_0), "tail": $$flags(_fewer_0, $$tomorrow(_date_0), $$next(_weekday_0), _holidays_0, _pauses_0)};
-  }
-}
-
-function $after(_found_0) {
-  if (_found_0 == 0) {
-    return 0;
-  } else {
-    return nat_chk(_found_0 + 1);
-  }
-}
-
-function $nth(_flags_0, _wanted_0) {
-  if (_flags_0.$ === "Nil") {
-    return 0;
-  } else {
-    const _t_0 = _flags_0["head"];
-    if (!_t_0) {
-      const _rest_0 = _flags_0["tail"];
-      return $after($$nth(_rest_0, _wanted_0));
-    } else {
-      const _rest_1 = _flags_0["tail"];
-      if (_wanted_0 == 0) {
-        return 0;
-      } else if (_wanted_0 == 1) {
-        return 1;
-      } else {
-        const _others_0 = (_wanted_0 - 2);
-        return $after($$nth(_rest_1, nat_chk(_others_0 + 1)));
-      }
-    }
+    return {$: "Con", "head": $$counts($$______base_DATE_next(_weekday_0), $$______base_DATE_tomorrow(_date_0), _holidays_0, _pauses_0), "tail": $$flags(_fewer_0, $$______base_DATE_tomorrow(_date_0), $$______base_DATE_next(_weekday_0), _holidays_0, _pauses_0)};
   }
 }
 
 function $close_days(_reported_0, _holidays_0) {
-  return $nth($$flags((366 ), _reported_0, $$weekday(_reported_0), _holidays_0, {$: "Nil"}), 35);
+  return $______base_DATE_nth($$flags((366 ), _reported_0, $$______base_DATE_weekday(_reported_0), _holidays_0, {$: "Nil"}), 35);
 }
 
 function $pay_days(_reported_0, _holidays_0, _pauses_0) {
-  return $nth($$flags($$close_days(_reported_0, _holidays_0), _reported_0, $$weekday(_reported_0), _holidays_0, _pauses_0), 5);
+  return $______base_DATE_nth($$flags($$close_days(_reported_0, _holidays_0), _reported_0, $$______base_DATE_weekday(_reported_0), _holidays_0, _pauses_0), 5);
 }
 
 function $either(_pay_0, _close_0) {
@@ -443,7 +454,7 @@ function $limit_days(_reported_0, _holidays_0, _pauses_0) {
 }
 
 function $contribution_days(_notified_0, _holidays_0) {
-  return $nth($$flags((366 ), _notified_0, $$weekday(_notified_0), _holidays_0, {$: "Nil"}), 5);
+  return $______base_DATE_nth($$flags((366 ), _notified_0, $$______base_DATE_weekday(_notified_0), _holidays_0, {$: "Nil"}), 5);
 }
 
 function $found(_days_0) {
@@ -451,7 +462,7 @@ function $found(_days_0) {
 }
 
 function $in_time(_done_0, _days_0, _start_0) {
-  return $no_later(_done_0, $$ahead(_days_0, _start_0));
+  return $______base_DATE_no_later(_done_0, $$______base_DATE_ahead(_days_0, _start_0));
 }
 
 function $england_and_wales() {
@@ -502,7 +513,7 @@ function $kept(_covered_0, _days_0) {
 }
 
 function $within_the_list(_days_0, _start_0) {
-  return $kept($$covered_by_the_list($$ahead(_days_0, _start_0)), _days_0);
+  return $kept($$covered_by_the_list($$______base_DATE_ahead(_days_0, _start_0)), _days_0);
 }
 
 function $close_days_on_file(_reported_0) {
@@ -562,34 +573,35 @@ function $Cmp_is_le(_c_0) {
   }
 }
 
-const $$shift = $shift;
+const $$______base_DATE_shift = $______base_DATE_shift;
 const $$Nat_mod = $Nat_mod;
 const $$Nat_is_eq = $Nat_is_eq;
 const $$Bool_not = $Bool_not;
 const $$Bool_and = $Bool_and;
-const $$month_length = $month_length;
-const $$before = $before;
-const $$leap = $leap;
-const $$year_shift = $year_shift;
-const $$eve = $eve;
-const $$from_zero = $from_zero;
-const $$tomorrow = $tomorrow;
-const $$earlier = $earlier;
-const $$same = $same;
-const $$listed = $listed;
-const $$weekend = $weekend;
-const $$no_later = $no_later;
+const $$______base_DATE_month_length = $______base_DATE_month_length;
+const $$______base_DATE_days_before_month = $______base_DATE_days_before_month;
+const $$______base_DATE_leap = $______base_DATE_leap;
+const $$______base_DATE_year_shift = $______base_DATE_year_shift;
+const $$______base_DATE_eve = $______base_DATE_eve;
+const $$______base_DATE_from_zero = $______base_DATE_from_zero;
+const $$______base_DATE_tomorrow = $______base_DATE_tomorrow;
+const $$______base_DATE_earlier = $______base_DATE_earlier;
+const $$Nat_is_le = $Nat_is_le;
+const $$______base_DATE_same = $______base_DATE_same;
+const $$______base_DATE_listed = $______base_DATE_listed;
+const $$______base_DATE_weekend = $______base_DATE_weekend;
+const $$______base_DATE_nth = $______base_DATE_nth;
+const $$______base_DATE_no_later = $______base_DATE_no_later;
 const $$stopped_by = $stopped_by;
 const $$stopped = $stopped;
-const $$business = $business;
-const $$next = $next;
+const $$______base_DATE_business = $______base_DATE_business;
+const $$______base_DATE_next = $______base_DATE_next;
 const $$counts = $counts;
 const $$flags = $flags;
-const $$nth = $nth;
-const $$weekday = $weekday;
+const $$______base_DATE_weekday = $______base_DATE_weekday;
 const $$close_days = $close_days;
 const $$pay_days = $pay_days;
-const $$ahead = $ahead;
+const $$______base_DATE_ahead = $______base_DATE_ahead;
 const $$put_together = $put_together;
 const $$england_and_wales = $england_and_wales;
 const $$scotland = $scotland;
@@ -599,31 +611,33 @@ const $$covered_by_the_list = $covered_by_the_list;
 const $$holidays_on_file = $holidays_on_file;
 const $$contribution_days = $contribution_days;
 const TAB_0 = [1, 2, 3, 4, 5, 6, 0];export default {
-  "next": run_lib((a0) => run_loop($next(nat_in(a0))), 1),
-  "shift": run_lib((a0,a1) => run_loop($shift(nat_in(a0),nat_in(a1))), 2),
-  "leap": run_lib((a0) => run_loop($leap(nat_in(a0))), 1),
-  "february": run_lib((a0) => run_loop($february(a0)), 1),
-  "from_zero": run_lib((a0) => run_loop($from_zero(nat_in(a0))), 1),
-  "month_length": run_lib((a0,a1) => run_loop($month_length(nat_in(a0),a1)), 2),
-  "before": run_lib((a0,a1) => run_loop($before(nat_in(a0),a1)), 2),
-  "year_shift": run_lib((a0) => run_loop($year_shift(a0)), 1),
-  "eve": run_lib((a0) => run_loop($eve(nat_in(a0))), 1),
-  "weekday": run_lib((a0) => run_loop($weekday(a0)), 1),
-  "roll": run_lib((a0,a1,a2,a3,a4) => run_loop($roll(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
-  "tomorrow": run_lib((a0) => run_loop($tomorrow(a0)), 1),
+  "../../base/DATE:next": run_lib((a0) => run_loop($______base_DATE_next(nat_in(a0))), 1),
+  "../../base/DATE:shift": run_lib((a0,a1) => run_loop($______base_DATE_shift(nat_in(a0),nat_in(a1))), 2),
+  "../../base/DATE:leap": run_lib((a0) => run_loop($______base_DATE_leap(nat_in(a0))), 1),
+  "../../base/DATE:february": run_lib((a0) => run_loop($______base_DATE_february(a0)), 1),
+  "../../base/DATE:from_zero": run_lib((a0) => run_loop($______base_DATE_from_zero(nat_in(a0))), 1),
+  "../../base/DATE:month_length": run_lib((a0,a1) => run_loop($______base_DATE_month_length(nat_in(a0),a1)), 2),
+  "../../base/DATE:days_before_month": run_lib((a0,a1) => run_loop($______base_DATE_days_before_month(nat_in(a0),a1)), 2),
+  "../../base/DATE:year_shift": run_lib((a0) => run_loop($______base_DATE_year_shift(a0)), 1),
+  "../../base/DATE:eve": run_lib((a0) => run_loop($______base_DATE_eve(nat_in(a0))), 1),
+  "../../base/DATE:weekday": run_lib((a0) => run_loop($______base_DATE_weekday(a0)), 1),
+  "../../base/DATE:roll": run_lib((a0,a1,a2,a3,a4) => run_loop($______base_DATE_roll(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
+  "../../base/DATE:tomorrow": run_lib((a0) => run_loop($______base_DATE_tomorrow(a0)), 1),
+  "../../base/DATE:ahead": run_lib((a0,a1) => run_loop($______base_DATE_ahead(nat_in(a0),a1)), 2),
+  "../../base/DATE:same": run_lib((a0,a1) => run_loop($______base_DATE_same(a0,a1)), 2),
+  "../../base/DATE:earlier": run_lib((a0,a1) => run_loop($______base_DATE_earlier(a0,a1)), 2),
+  "../../base/DATE:no_later": run_lib((a0,a1) => run_loop($______base_DATE_no_later(a0,a1)), 2),
+  "../../base/DATE:real": run_lib((a0) => run_loop($______base_DATE_real(a0)), 1),
+  "../../base/DATE:weekend": run_lib((a0) => run_loop($______base_DATE_weekend(nat_in(a0))), 1),
+  "../../base/DATE:listed": run_lib((a0,a1) => run_loop($______base_DATE_listed(a0,a1)), 2),
+  "../../base/DATE:business": run_lib((a0,a1,a2) => run_loop($______base_DATE_business(nat_in(a0),a1,a2)), 3),
+  "../../base/DATE:after": run_lib((a0) => run_loop($______base_DATE_after(nat_in(a0))), 1),
+  "../../base/DATE:nth": run_lib((a0,a1) => run_loop($______base_DATE_nth(a0,nat_in(a1))), 2),
   "ahead": run_lib((a0,a1) => run_loop($ahead(nat_in(a0),a1)), 2),
-  "same": run_lib((a0,a1) => run_loop($same(a0,a1)), 2),
-  "earlier": run_lib((a0,a1) => run_loop($earlier(a0,a1)), 2),
-  "no_later": run_lib((a0,a1) => run_loop($no_later(a0,a1)), 2),
-  "weekend": run_lib((a0) => run_loop($weekend(nat_in(a0))), 1),
-  "listed": run_lib((a0,a1) => run_loop($listed(a0,a1)), 2),
-  "business": run_lib((a0,a1,a2) => run_loop($business(nat_in(a0),a1,a2)), 3),
   "stopped_by": run_lib((a0,a1) => run_loop($stopped_by(a0,a1)), 2),
   "stopped": run_lib((a0,a1) => run_loop($stopped(a0,a1)), 2),
   "counts": run_lib((a0,a1,a2,a3) => run_loop($counts(nat_in(a0),a1,a2,a3)), 4),
   "flags": run_lib((a0,a1,a2,a3,a4) => run_loop($flags(nat_in(a0),a1,nat_in(a2),a3,a4)), 5),
-  "after": run_lib((a0) => run_loop($after(nat_in(a0))), 1),
-  "nth": run_lib((a0,a1) => run_loop($nth(a0,nat_in(a1))), 2),
   "close_days": run_lib((a0,a1) => run_loop($close_days(a0,a1)), 2),
   "pay_days": run_lib((a0,a1,a2) => run_loop($pay_days(a0,a1,a2)), 3),
   "either": run_lib((a0,a1) => run_loop($either(nat_in(a0),nat_in(a1))), 2),

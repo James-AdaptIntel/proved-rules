@@ -24,11 +24,12 @@ jobs:
         with:
           persist-credentials: false
 
-      # Every folder under rules/, then "library". A new rule is picked up without editing this file.
+      # Every folder under rules/, then "base" (the files every rule shares) and "library". A new
+      # rule is picked up without editing this file.
       - name: List the rules
         id: list
         run: |
-          targets="$(python3 -c 'import json, pathlib; print(json.dumps(sorted(p.name for p in pathlib.Path("rules").iterdir() if p.is_dir()) + ["library"]))')"
+          targets="$(python3 -c 'import json, pathlib; print(json.dumps(sorted(p.name for p in pathlib.Path("rules").iterdir() if p.is_dir()) + ["base", "library"]))')"
           echo "targets=$targets" >> "$GITHUB_OUTPUT"
           echo "$targets"
 
@@ -84,6 +85,8 @@ jobs:
           python -m pip install --quiet --require-hashes -r requirements-ci.txt
           if [ "$TARGET" = "library" ]; then
             python check.py --library-only
+          elif [ "$TARGET" = "base" ]; then
+            python check.py base --no-library
           else
             python check.py "rules/$TARGET" --no-library
           fi
@@ -95,7 +98,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Every rule and the library passed
+      - name: Every rule, base and the library passed
         env:
           RESULT: ${{ needs.check.result }}
         run: |

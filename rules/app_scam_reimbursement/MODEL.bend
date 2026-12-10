@@ -15,12 +15,10 @@
 # rule does not judge a claim, it works out what follows from the firm's findings.
 
 import Base
+import ../../base/DATE.bend as D
 
 # Dates
 # -----
-
-type Date is Data:
-  Date{year: Nat, month: Nat, day: Nat}
 
 # The months from the year 0 to a month: a count that grows by one each month, across the
 # years. LAWS.bend proves it runs as the calendar does.
@@ -32,39 +30,39 @@ def months(year: Nat, month: Nat) -> Nat:
 def not_after(+month_a: Nat, day_a: Nat, +month_b: Nat, day_b: Nat) -> Bool:
   Bool.or(Nat.is_lt(month_a, month_b), Bool.and(Nat.is_eq(month_a, month_b), Nat.is_le(day_a, day_b)))
 
-def no_later(a: Date, b: Date) -> Bool:
+def no_later(a: D.Date, b: D.Date) -> Bool:
   match a:
-    case Date{year_a, month_a, day_a}:
+    case D.Date{year_a, month_a, day_a}:
       match b:
-        case Date{year_b, month_b, day_b}:
+        case D.Date{year_b, month_b, day_b}:
           not_after(months(year_a, month_a), day_a, months(year_b, month_b), day_b)
 
 # Rule 3.11(6): "no more than 13 months after". Is a report made on `reported` not after
 # the day with the same number thirteen months after `made`? In the thirteenth month the
 # day of the month decides, so thirteen months after 30 January ends with February.
-def within(reported: Date, made: Date) -> Bool:
+def within(reported: D.Date, made: D.Date) -> Bool:
   match reported:
-    case Date{reported_year, reported_month, reported_day}:
+    case D.Date{reported_year, reported_month, reported_day}:
       match made:
-        case Date{year, month, day}:
+        case D.Date{year, month, day}:
           not_after(months(reported_year, reported_month), reported_day, Nat.add(13n, months(year, month)), day)
 
 # The later of two days. not_later says whether the first is not after the second.
-def the_later(not_later: Bool, a: Date, b: Date) -> Date:
+def the_later(not_later: Bool, a: D.Date, b: D.Date) -> D.Date:
   match not_later:
     case True{}:
       b
     case False{}:
       a
 
-def later(+a: Date, +b: Date) -> Date:
+def later(+a: D.Date, +b: D.Date) -> D.Date:
   the_later(no_later(a, b), a, b)
 
 # Rule 3.2: "The implementation date is 7 October 2024." Was this day before it? An
 # earlier year, or 2024 and an earlier month, or October 2024 and a day before the 7th.
-def before_the_start(made: Date) -> Bool:
+def before_the_start(made: D.Date) -> Bool:
   match made:
-    case Date{+year, +month, day}:
+    case D.Date{+year, +month, day}:
       Bool.or(Nat.is_lt(year, 2024n), Bool.and(Nat.is_eq(year, 2024n), Bool.or(Nat.is_lt(month, 10n), Bool.and(Nat.is_eq(month, 10n), Nat.is_lt(day, 7n)))))
 
 # The figures on file
@@ -86,14 +84,14 @@ def before_the_start(made: Date) -> Bool:
 
 # Do the figures on file cover a claim reported on this day? On or after 7 October 2024: a
 # later year, or 2024 and a later month, or October 2024 and the 7th or a later day.
-def figures_cover(reported: Date) -> Bool:
+def figures_cover(reported: D.Date) -> Bool:
   match reported:
-    case Date{+year, +month, day}:
+    case D.Date{+year, +month, day}:
       Bool.or(Nat.is_lt(2024n, year), Bool.and(Nat.is_eq(2024n, year), Bool.or(Nat.is_lt(10n, month), Bool.and(Nat.is_eq(10n, month), Nat.is_le(7n, day)))))
 
 # The first day the figures on file cover, for the answer to say.
-def figures_from() -> Date:
-  Date{2024n, 10n, 7n}
+def figures_from() -> D.Date:
+  D.Date{2024n, 10n, 7n}
 
 def pence_in_a_pound() -> Nat:
   100n
@@ -110,11 +108,11 @@ def on_file_if(covered: Bool, figure: Nat) -> Nat:
       0n
 
 # The maximum level of reimbursement on file, £85,000, in pence.
-def maximum_on_file(reported: Date, pound: Nat) -> Nat:
+def maximum_on_file(reported: D.Date, pound: Nat) -> Nat:
   on_file_if(figures_cover(reported), Nat.mul(85n, Nat.mul(a_thousand(), pound)))
 
 # The maximum claim excess on file, £100, in pence.
-def maximum_excess_on_file(reported: Date, pound: Nat) -> Nat:
+def maximum_excess_on_file(reported: D.Date, pound: Nat) -> Nat:
   on_file_if(figures_cover(reported), Nat.mul(100n, pound))
 
 # A figure the caller gave, or left out.
@@ -139,13 +137,13 @@ def known(figure: Figure, covered: Bool) -> Bool:
     case Omitted{}:
       covered
 
-def maximum_used(reported: Date, figure: Figure, pound: Nat) -> Nat:
+def maximum_used(reported: D.Date, figure: Figure, pound: Nat) -> Nat:
   used(figure, maximum_on_file(reported, pound))
 
-def maximum_excess_used(reported: Date, figure: Figure, pound: Nat) -> Nat:
+def maximum_excess_used(reported: D.Date, figure: Figure, pound: Nat) -> Nat:
   used(figure, maximum_excess_on_file(reported, pound))
 
-def figure_known(reported: Date, figure: Figure) -> Bool:
+def figure_known(reported: D.Date, figure: Figure) -> Bool:
   known(figure, figures_cover(reported))
 
 # The payments and what the sending firm found, rules 3.6, 3.11 and 4.15(iii)
@@ -165,9 +163,9 @@ type Found is Data:
 # One payment of the claim: the day it was made, its amount, the receiving firm it went to
 # (firms are numbered from 0) and what was found about it.
 type Payment is Data:
-  Payment{made: Date, pence: Nat, firm: Nat, found: Found}
+  Payment{made: D.Date, pence: Nat, firm: Nat, found: Found}
 
-def made_on(payment: Payment) -> Date:
+def made_on(payment: Payment) -> D.Date:
   match payment:
     case Payment{made, pence, firm, found}:
       made
@@ -218,7 +216,7 @@ def barred(payments: +List<Payment>) -> Bool:
       Bool.or(bars(p), barred(rest))
 
 # The day of the final payment: the latest of `first` and the days of the rest.
-def last_of(rest: +List<Payment>, first: Date) -> Date:
+def last_of(rest: +List<Payment>, first: D.Date) -> D.Date:
   match rest:
     case Nil{}:
       first
@@ -227,7 +225,7 @@ def last_of(rest: +List<Payment>, first: Date) -> Date:
 
 # Rule 3.11(6): "reported no more than 13 months after the date of the final FPS APP scam
 # payment of the claim". A claim with no payment in it is not a claim (rule 3.4).
-def in_time(reported: Date, payments: +List<Payment>) -> Bool:
+def in_time(reported: D.Date, payments: +List<Payment>) -> Bool:
   match payments:
     case Nil{}:
       False{}
@@ -407,7 +405,7 @@ def borne(+barred: Bool, +maximum: Nat, +maximum_excess: Nat, chosen: Nat, +sent
 # ----------------------
 
 # For each receiving firm, the reimbursable payments sent to it.
-def sent(reported: Date, +payments: +List<Payment>) -> +List<Nat>:
+def sent(reported: D.Date, +payments: +List<Payment>) -> +List<Nat>:
   tally(lifted(payments), in_time(reported, payments), payments)
 
 # Payment by payment: the grounds on which it is refused, and whether it is reimbursable.
@@ -418,7 +416,7 @@ def each_grounds(+lifted: Bool, +timely: Bool, payments: +List<Payment>) -> +Lis
     case p <> rest:
       grounds(lifted, timely, p) <> each_grounds(lifted, timely, rest)
 
-def payment_grounds(reported: Date, +payments: +List<Payment>) -> +List<Grounds>:
+def payment_grounds(reported: D.Date, +payments: +List<Payment>) -> +List<Grounds>:
   each_grounds(lifted(payments), in_time(reported, payments), payments)
 
 def each_reimbursable(+lifted: Bool, +timely: Bool, payments: +List<Payment>) -> +List<Bool>:
@@ -428,7 +426,7 @@ def each_reimbursable(+lifted: Bool, +timely: Bool, payments: +List<Payment>) ->
     case p <> rest:
       reimbursable(lifted, timely, p) <> each_reimbursable(lifted, timely, rest)
 
-def payments_reimbursable(reported: Date, +payments: +List<Payment>) -> +List<Bool>:
+def payments_reimbursable(reported: D.Date, +payments: +List<Payment>) -> +List<Bool>:
   each_reimbursable(lifted(payments), in_time(reported, payments), payments)
 
 # Everything claimed, reimbursable or not.
@@ -454,29 +452,29 @@ def refused(+lifted: Bool, +timely: Bool, payments: +List<Payment>) -> Nat:
     case p <> rest:
       Nat.add(uncounted(lifted, timely, p), refused(lifted, timely, rest))
 
-def not_reimbursable(reported: Date, +payments: +List<Payment>) -> Nat:
+def not_reimbursable(reported: D.Date, +payments: +List<Payment>) -> Nat:
   refused(lifted(payments), in_time(reported, payments), payments)
 
 # The reimbursable payments of the claim, added up.
-def value(reported: Date, payments: +List<Payment>) -> Nat:
+def value(reported: D.Date, payments: +List<Payment>) -> Nat:
   total(sent(reported, payments))
 
-def to_victim(reported: Date, +payments: +List<Payment>, maximum: Nat, maximum_excess: Nat, chosen: Nat) -> Nat:
+def to_victim(reported: D.Date, +payments: +List<Payment>, maximum: Nat, maximum_excess: Nat, chosen: Nat) -> Nat:
   required(barred(payments), maximum, maximum_excess, chosen, sent(reported, payments))
 
-def excess_taken(reported: Date, +payments: +List<Payment>, maximum: Nat, maximum_excess: Nat, chosen: Nat) -> Nat:
+def excess_taken(reported: D.Date, +payments: +List<Payment>, maximum: Nat, maximum_excess: Nat, chosen: Nat) -> Nat:
   excess_off(barred(payments), maximum, maximum_excess, chosen, sent(reported, payments))
 
-def over_maximum(reported: Date, payments: +List<Payment>, maximum: Nat) -> Nat:
+def over_maximum(reported: D.Date, payments: +List<Payment>, maximum: Nat) -> Nat:
   above_maximum(maximum, value(reported, payments))
 
-def firms_owe(reported: Date, +payments: +List<Payment>, maximum: Nat, maximum_excess: Nat) -> +List<Nat>:
+def firms_owe(reported: D.Date, +payments: +List<Payment>, maximum: Nat, maximum_excess: Nat) -> +List<Nat>:
   owed(barred(payments), maximum, maximum_excess, sent(reported, payments))
 
-def firms_owe_in_all(reported: Date, payments: +List<Payment>, maximum: Nat, maximum_excess: Nat) -> Nat:
+def firms_owe_in_all(reported: D.Date, payments: +List<Payment>, maximum: Nat, maximum_excess: Nat) -> Nat:
   total(firms_owe(reported, payments, maximum, maximum_excess))
 
-def sending_firm_bears(reported: Date, +payments: +List<Payment>, maximum: Nat, maximum_excess: Nat, chosen: Nat) -> Nat:
+def sending_firm_bears(reported: D.Date, +payments: +List<Payment>, maximum: Nat, maximum_excess: Nat, chosen: Nat) -> Nat:
   borne(barred(payments), maximum, maximum_excess, chosen, sent(reported, payments))
 
 # Where the firm's own figures break the rules
@@ -586,25 +584,25 @@ def maximum_left(maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
 # What the sending firm must pay the victim on a linked claim: its reimbursable payments,
 # up to what is left of the maximum. The excess the firm entered is not among the things
 # this is given: no new excess is taken.
-def linked_to_victim(reported: Date, payments: +List<Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
+def linked_to_victim(reported: D.Date, payments: +List<Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
   required(True{}, maximum_left(maximum, paid_before, excess_before), 0n, 0n, sent(reported, payments))
 
-def linked_over_maximum(reported: Date, payments: +List<Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
+def linked_over_maximum(reported: D.Date, payments: +List<Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
   above_maximum(maximum_left(maximum, paid_before, excess_before), value(reported, payments))
 
 # What each receiving firm owes on a linked claim. The sending firm has no choice about
 # the excess, so nothing is deducted for it: what is shared is what is paid.
-def linked_firms_owe(reported: Date, payments: +List<Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> +List<Nat>:
+def linked_firms_owe(reported: D.Date, payments: +List<Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> +List<Nat>:
   owed(True{}, maximum_left(maximum, paid_before, excess_before), 0n, sent(reported, payments))
 
-def linked_firms_owe_in_all(reported: Date, payments: +List<Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
+def linked_firms_owe_in_all(reported: D.Date, payments: +List<Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
   total(linked_firms_owe(reported, payments, maximum, paid_before, excess_before))
 
-def linked_sending_firm_bears(reported: Date, payments: +List<Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
+def linked_sending_firm_bears(reported: D.Date, payments: +List<Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
   borne(True{}, maximum_left(maximum, paid_before, excess_before), 0n, 0n, sent(reported, payments))
 
 # What the victim has been paid across the linked claims, this one included.
-def paid_across(reported: Date, payments: +List<Payment>, maximum: Nat, +paid_before: Nat, excess_before: Nat) -> Nat:
+def paid_across(reported: D.Date, payments: +List<Payment>, maximum: Nat, +paid_before: Nat, excess_before: Nat) -> Nat:
   Nat.add(paid_before, linked_to_victim(reported, payments, maximum, paid_before, excess_before))
 
 # An excess was entered on a claim that is linked to an earlier one.
@@ -630,7 +628,7 @@ def linked_excess_refused(+chosen: Nat) -> Nat:
   excess_refused(True{}, 0n, chosen)
 
 # The excess taken on a linked claim.
-def linked_excess_taken(reported: Date, payments: +List<Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
+def linked_excess_taken(reported: D.Date, payments: +List<Payment>, maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
   excess_off(True{}, maximum_left(maximum, paid_before, excess_before), 0n, 0n, sent(reported, payments))
 
 # The figures given for the earlier linked claims are themselves beyond the one maximum,

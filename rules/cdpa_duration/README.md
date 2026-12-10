@@ -327,7 +327,7 @@ reading: a mistake of interpretation written into both the model and the laws pa
 |---|---|---|
 | `MODEL.bend` | The rule. Start here. | 268 |
 | `LAWS.bend` | The 18 laws as 34 open claims: 28 hold for every case and 6 are about a single case. The human's file: proofs never change a claim. | 513 |
-| `PROOF.bend`, `NAT.bend` | The proofs and the arithmetic they need. No `@unsafe`. | 1603 |
+| `PROOF.bend` | The proofs. The arithmetic and Boolean lemmas they need are in `../../base/NAT.bend` and `../../base/BOOL.bend`, shared with the other rules. No `@unsafe`. | 1254 |
 | `cdpa_duration.mjs`, `.sha256`, `build.sh` | The JavaScript module built from `MODEL.bend`, its pinned hashes, and the rebuild command. | |
 | `run_model.mjs`, `examples.json`, `test_model.py` | Runner, worked examples, and the test that runs them. | |
 | `mistakes.py` | The planted mistakes, which the library's `mutation_check.py` runs. | 70 |

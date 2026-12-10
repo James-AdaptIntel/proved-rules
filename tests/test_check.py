@@ -27,6 +27,13 @@ RULE_NAMES = sorted(
     folder.name for folder in (ROOT / "rules").iterdir()
     if (folder / "mistakes.py").is_file()
 )
+# The same, and base/, whose mistakes are planted in DATE.bend.
+TARGET_NAMES = [*RULE_NAMES, "base"]
+
+
+def folder_of(name: str) -> Path:
+    """A rule's folder, or base/, the files the rules share, which sits beside rules/."""
+    return ROOT / "base" if name == "base" else ROOT / "rules" / name
 
 
 def sha(data: bytes) -> str:
@@ -194,6 +201,33 @@ def test_module_is_current_refuses_a_file_outside_rules(lib):
     assert "not a file under rules/" in message
 
 
+def test_module_is_current_accepts_a_line_for_a_file_of_base(lib):
+    # A rule that imports base/DATE.bend records its hash, as chaps records its neighbour's.
+    (lib.root / "base").mkdir()
+    (lib.root / "base" / "DATE.bend").write_bytes(b"the dates")
+    lib.right_record((sha(b"the dates"), "../../base/DATE.bend"))
+    ok, message = check.module_is_current(lib.rule)
+    assert ok, message
+
+
+def test_module_is_current_checks_a_line_for_a_file_of_base_that_is_stale(lib):
+    (lib.root / "base").mkdir()
+    (lib.root / "base" / "DATE.bend").write_bytes(b"the dates, changed")
+    lib.right_record((sha(b"the dates"), "../../base/DATE.bend"))
+    ok, message = check.module_is_current(lib.rule)
+    assert not ok
+    assert "../../base/DATE.bend does not match" in message
+
+
+def test_module_is_current_refuses_a_file_beside_base_and_not_in_it(lib):
+    (lib.root / "base").mkdir()
+    (lib.root / "baseline.bend").write_bytes(b"not in base")
+    lib.right_record((sha(b"not in base"), "../../baseline.bend"))
+    ok, message = check.module_is_current(lib.rule)
+    assert not ok
+    assert "not a file under rules/ or base/" in message
+
+
 def test_module_is_current_refuses_a_line_that_is_not_a_hash_and_a_name(lib):
     # One space where shasum writes two: the line must not be passed over in silence.
     make_neighbour(lib)
@@ -219,6 +253,127 @@ def test_module_is_current_fails_when_the_rebuild_differs(lib):
     ok, message = check.module_is_current(lib.rule)
     assert not ok
     assert "is not what MODEL.bend builds" in message
+
+
+# ---- base/, the files every rule shares --------------------------------------------------
+
+
+def make_base(tmp_path, monkeypatch, skip=()):
+    base = tmp_path / "base"
+    base.mkdir()
+    for name in check.BASE_REQUIRED:
+        if name not in skip:
+            (base / name).write_text("x")
+    monkeypatch.setattr(check, "ROOT", tmp_path)
+    return base
+
+
+def test_base_is_the_folder_beside_rules(tmp_path, monkeypatch):
+    base = make_base(tmp_path, monkeypatch)
+    (tmp_path / "rules" / "made_up").mkdir(parents=True)
+    assert check.is_base(base)
+    assert not check.is_base(tmp_path / "rules" / "made_up")
+    assert not check.is_base(tmp_path / "rules" / "base")
+
+
+def test_base_needs_its_model_lemmas_claims_proofs_and_mistakes(tmp_path, monkeypatch):
+    base = make_base(tmp_path, monkeypatch)
+    ok, message = check.files_present(base)
+    assert ok, message
+    for name in check.BASE_REQUIRED:
+        (base / name).rename(base / "elsewhere")
+        ok, message = check.files_present(base)
+        (base / "elsewhere").rename(base / name)
+        assert not ok
+        assert name in message
+
+
+def test_base_is_not_asked_for_what_only_a_rule_has(tmp_path, monkeypatch):
+    # No built module, rule description, worked examples, front page row or challenge record.
+    base = make_base(tmp_path, monkeypatch)
+    labels = [label for label, _ in check.steps(base, verdict=True)]
+    assert labels[0] == "required files"
+    assert any("planted mistakes" in label for label in labels)
+    assert any("DATE.bend" in label for label in labels)
+    for label in labels:
+        assert not label.startswith(("rule description", "built module", "worked examples",
+                                     "challenge record", "front page counts")), label
+
+
+def test_base_skips_the_kernel_recheck_when_asked(tmp_path, monkeypatch):
+    base = make_base(tmp_path, monkeypatch)
+    steps = dict(check.steps(base, verdict=False))
+    assert steps["proofs rechecked by the Lean kernel (--verdict)"] is None
+
+
+def test_a_rule_is_still_given_every_step(tmp_path, monkeypatch):
+    make_base(tmp_path, monkeypatch)
+    rule = tmp_path / "rules" / "made_up"
+    rule.mkdir(parents=True)
+    labels = [label for label, _ in check.steps(rule, verdict=True)]
+    for wanted in ("required files", "rule description (rule.json)", "worked examples (pytest)",
+                   "challenge record", "front page counts"):
+        assert any(label.startswith(wanted) for label in labels), wanted
+
+
+def test_base_is_checked_for_unsafe_like_a_rule(tmp_path, monkeypatch):
+    base = make_base(tmp_path, monkeypatch)
+    (base / "DATE.bend").write_text("@unsafe def f() -> Nat:\n  1n\n")
+    ok, message = check.no_unsafe(base)
+    assert not ok
+    assert "DATE.bend:1" in message
+
+
+def test_the_lemmas_of_base_are_each_checked_on_their_own(tmp_path, monkeypatch):
+    base = make_base(tmp_path, monkeypatch)
+    seen = []
+
+    def fake(command, cwd):
+        seen.append(command)
+        return (command[1] != "NAT.bend"), "SOME PROOFS FAIL" if command[1] == "NAT.bend" else "ALL PROOFS CHECK"
+
+    monkeypatch.setattr(check, "proofs_hold", fake)
+    ok, message = check.lemmas_hold(base)
+    assert not ok
+    assert message.startswith("NAT.bend:")
+    assert [command[1] for command in seen] == ["BOOL.bend", "NAT.bend"]
+
+
+def test_the_lemmas_of_base_are_rechecked_by_the_kernel_only_when_the_verdict_is_on(tmp_path, monkeypatch):
+    base = make_base(tmp_path, monkeypatch)
+    seen = []
+    monkeypatch.setattr(check, "proofs_hold", lambda command, cwd: (seen.append(command) or (True, "")))
+    assert check.lemmas_hold(base, verdict=True)[0]
+    assert seen == [["bend", "BOOL.bend", "--verdict"], ["bend", "NAT.bend", "--verdict"]]
+    seen.clear()
+    assert check.lemmas_hold(base)[0]
+    assert seen == [["bend", "BOOL.bend"], ["bend", "NAT.bend"]]
+    steps = dict(check.steps(base, verdict=True))
+    assert steps["lemmas rechecked by the Lean kernel (--verdict)"] is not None
+    steps = dict(check.steps(base, verdict=False))
+    assert steps["lemmas rechecked by the Lean kernel (--verdict)"] is None
+
+
+def test_the_real_base_has_every_file_and_none_marked_unsafe():
+    ok, message = check.files_present(ROOT / "base")
+    assert ok, message
+    ok, message = check.no_unsafe(ROOT / "base")
+    assert ok, message
+
+
+def test_check_py_takes_base_by_name(tmp_path):
+    # Asked for by name, base is a target and the library-wide steps can be left out; a name
+    # that is no folder is still refused.
+    done = subprocess.run([sys.executable, str(ROOT / "check.py"), "no_such_rule", "--no-library"],
+                          capture_output=True, text=True, timeout=120, cwd=ROOT)
+    assert done.returncode == 2
+    assert "No such rule folder" in done.stdout
+
+
+def test_the_ci_list_of_targets_has_base_before_the_library():
+    workflow = (ROOT / ".github" / "workflows" / "check.yml").read_text()
+    assert '["base", "library"]' in workflow
+    assert 'python check.py base --no-library' in workflow
 
 
 # ---- challenge_record and tally ----------------------------------------------------------
@@ -625,47 +780,48 @@ def test_mutation_check_refuses_to_pass_with_nothing_planted(capsys):
 
 
 def test_every_rule_keeps_only_its_list_and_no_runner_of_its_own():
-    for rule in RULE_NAMES:
-        assert not (ROOT / "rules" / rule / "mutation_check.py").exists(), rule
+    for rule in TARGET_NAMES:
+        assert not (folder_of(rule) / "mutation_check.py").exists(), rule
 
 
-@pytest.mark.parametrize("rule", RULE_NAMES)
+@pytest.mark.parametrize("rule", TARGET_NAMES)
 def test_each_planted_mistake_names_a_claim_and_fits_the_model(rule):
-    # Each mistake has a name, text found once in MODEL.bend, its replacement, and a claim of
-    # LAWS.bend whose proof the check then shows to be refused. Names are not repeated.
-    folder = ROOT / "rules" / rule
-    model = (folder / "MODEL.bend").read_text()
+    # Each mistake has a name, text found once in MODEL.bend (for a rule, MODEL.bend or the
+    # shared base/DATE.bend; for base, DATE.bend), its replacement, and a claim of LAWS.bend
+    # whose proof the check then shows to be refused. Names are not repeated.
+    folder = folder_of(rule)
+    models = [path.read_text() for path in mutation_check.homes(folder)]
     claims = mutation_check.claims(folder)
     mutants = mutation_check.load(folder).MUTANTS
     assert mutants
     for mutant in mutants:
         assert len(mutant) == 4, mutant[0]
         name, old, new, claim = mutant
-        assert model.count(old) == 1, name
+        assert sum(model.count(old) for model in models) == 1, name
         assert old != new, name
         assert claim in claims, name
     names = [mutant[0] for mutant in mutants]
     assert len(names) == len(set(names))
 
 
-@pytest.mark.parametrize("rule", RULE_NAMES)
+@pytest.mark.parametrize("rule", TARGET_NAMES)
 def test_no_planted_mistake_holds_a_large_number(rule):
     # bend writes a number out one step at a time. A planted mistake that put 10000n into a
     # model took it to the edge of its call stack: refused on most runs, and on a few an
     # overflow with no verdict. Numbers in what is planted are kept well below that: a year
     # is allowed, a sum in pence of 3000 or more is not.
-    for mutant in mutation_check.load(ROOT / "rules" / rule).MUTANTS:
+    for mutant in mutation_check.load(folder_of(rule)).MUTANTS:
         name, planted = mutant[0], mutant[2]
         numbers = [int(digits) for digits in re.findall(r"(\d+)n\b", planted)]
         assert all(number < 3000 for number in numbers), name
 
 
-@pytest.mark.parametrize("rule", RULE_NAMES)
+@pytest.mark.parametrize("rule", TARGET_NAMES)
 def test_no_model_claim_or_proof_holds_a_number_above_5000(rule):
     # The same edge, from the other side: the largest number written in any rule is 5000 (one
     # claim of the CHAPS rule), and the proofs check with it. A larger one should be a choice
     # somebody makes knowing this, not something that slips in.
-    for path in sorted((ROOT / "rules" / rule).rglob("*.bend")):
+    for path in sorted(folder_of(rule).rglob("*.bend")):
         numbers = [int(digits) for digits in re.findall(r"\b(\d+)n\b", path.read_text())]
         assert all(number <= 5000 for number in numbers), path.name
 
@@ -849,7 +1005,7 @@ def test_a_mistake_without_a_claim_is_not_planted(tmp_path):
         mutation_check.plant(tmp_path, ("one for two", "1n", "2n"))
     with pytest.raises(RuntimeError, match="no claim called b"):
         mutation_check.plant(tmp_path, ("one for two", "1n", "2n", "b"))
-    with pytest.raises(RuntimeError, match="not in MODEL.bend once"):
+    with pytest.raises(RuntimeError, match="is not in MODEL.bend .*once"):
         mutation_check.plant(tmp_path, ("three for two", "3n", "2n", "a"))
 
 
@@ -880,6 +1036,156 @@ def test_neighbours_are_the_rules_a_rule_imports():
     chaps = ROOT / "rules" / "chaps_scam_reimbursement"
     assert mutation_check.neighbours(chaps) == {"app_scam_reimbursement"}
     assert mutation_check.neighbours(ROOT / "rules" / "cdpa_duration") == set()
+
+
+def test_copy_takes_base_from_beside_the_rules_it_is_given(tmp_path):
+    rule = tmp_path / "src" / "rules" / "made_up"
+    rule.mkdir(parents=True)
+    (tmp_path / "src" / "base").mkdir()
+    (tmp_path / "src" / "base" / "ONLY_HERE.bend").write_text("x")
+    copied = mutation_check.copy(rule, tmp_path / "out")
+    assert (tmp_path / "out" / "base" / "ONLY_HERE.bend").is_file()
+    assert not (tmp_path / "out" / "base" / "DATE.bend").exists()
+    assert copied == tmp_path / "out" / "rules" / "made_up"
+
+
+def test_neighbours_leave_base_out_and_copy_brings_it_beside_rules(tmp_path):
+    # A rule names base/ by ../../base/, which is not a neighbouring rule; its copy has base/
+    # beside rules/ so that the import still reaches it. A copy of base/ is a copy of base/.
+    for name in ("app_scam_deadlines", "section_75_cca"):
+        assert mutation_check.neighbours(ROOT / "rules" / name) == set()
+    copied = mutation_check.copy(ROOT / "rules" / "section_75_cca", tmp_path)
+    assert copied == tmp_path / "rules" / "section_75_cca"
+    assert (tmp_path / "base" / "DATE.bend").is_file()
+    assert (tmp_path / "base" / "NAT.bend").is_file()
+    other = tmp_path / "other"
+    other.mkdir()
+    base = mutation_check.copy(ROOT / "base", other)
+    assert base == other / "base"
+    assert (base / "PROOF.bend").is_file()
+    assert not (other / "rules").exists()
+
+
+def test_a_chain_of_imports_is_copied_with_base(tmp_path):
+    # chaps imports app_scam_reimbursement, and both import base/.
+    chaps = ROOT / "rules" / "chaps_scam_reimbursement"
+    copied = mutation_check.copy(chaps, tmp_path)
+    assert (copied.parent / "app_scam_reimbursement" / "MODEL.bend").is_file()
+    assert (tmp_path / "base" / "DATE.bend").is_file()
+
+
+def test_the_model_of_base_is_date_bend_and_a_rules_is_model_bend(tmp_path):
+    base = tmp_path / "base"
+    rule = tmp_path / "rules" / "made_up"
+    base.mkdir()
+    rule.mkdir(parents=True)
+    assert mutation_check.is_base(base)
+    assert not mutation_check.is_base(rule)
+    assert mutation_check.model_file(base) == base / "DATE.bend"
+    assert mutation_check.model_file(rule) == rule / "MODEL.bend"
+    assert mutation_check.homes(base) == [base / "DATE.bend"]
+    assert mutation_check.homes(rule) == [rule / "MODEL.bend"]
+    (base / "DATE.bend").write_text("x")
+    # A rule that does not import base/DATE.bend (the motor finance rule has its own dates) is
+    # not planted in it, even when a line there reads the same.
+    (rule / "MODEL.bend").write_text("def f() -> Nat:\n  1n\n")
+    assert mutation_check.homes(rule) == [rule / "MODEL.bend"]
+    (rule / "MODEL.bend").write_text("import ../../base/DATE.bend as D\n")
+    assert mutation_check.homes(rule) == [rule / "MODEL.bend", base / "DATE.bend"]
+
+
+def a_rule_and_base(tmp_path):
+    base = tmp_path / "base"
+    rule = tmp_path / "rules" / "made_up"
+    base.mkdir()
+    rule.mkdir(parents=True)
+    (base / "DATE.bend").write_text("def g() -> Nat:\n  7n\n")
+    (rule / "MODEL.bend").write_text("import ../../base/DATE.bend as D\n\ndef f() -> Nat:\n  1n\n")
+    (rule / "LAWS.bend").write_text("law a:\n  {1n == 1n : Nat}\n")
+    return rule, base
+
+
+def test_a_mistake_is_planted_in_the_base_text_it_names(tmp_path, monkeypatch):
+    rule, base = a_rule_and_base(tmp_path)
+    monkeypatch.setattr(mutation_check, "run", lambda command, cwd: done(0, "ALL PROOFS CHECK\n"))
+    mutation_check.plant(rule, ("seven for eight", "7n", "8n", "a"))
+    assert "8n" in (base / "DATE.bend").read_text()
+    assert "1n" in (rule / "MODEL.bend").read_text()
+
+
+def test_a_mistake_is_planted_in_the_model_when_the_text_is_there(tmp_path, monkeypatch):
+    rule, base = a_rule_and_base(tmp_path)
+    monkeypatch.setattr(mutation_check, "run", lambda command, cwd: done(0, "ALL PROOFS CHECK\n"))
+    mutation_check.plant(rule, ("one for two", "1n", "2n", "a"))
+    assert "2n" in (rule / "MODEL.bend").read_text()
+    assert "7n" in (base / "DATE.bend").read_text()
+
+
+def test_a_mistake_in_both_the_model_and_base_is_not_planted(tmp_path):
+    rule, base = a_rule_and_base(tmp_path)
+    (base / "DATE.bend").write_text("def g() -> Nat:\n  1n\n")
+    with pytest.raises(RuntimeError, match="once"):
+        mutation_check.plant(rule, ("one for two", "1n", "2n", "a"))
+
+
+def test_a_mistake_in_base_is_planted_in_date_bend_and_checked_there(tmp_path, monkeypatch):
+    base = tmp_path / "base"
+    base.mkdir()
+    (base / "DATE.bend").write_text("def g() -> Nat:\n  7n\n")
+    (base / "LAWS.bend").write_text("law a:\n  {7n == 7n : Nat}\n")
+    seen = []
+
+    def fake(command, cwd):
+        seen.append((command, cwd))
+        return done(0, "ALL PROOFS CHECK\n")
+
+    monkeypatch.setattr(mutation_check, "run", fake)
+    mutation_check.plant(base, ("seven for eight", "7n", "8n", "a"))
+    assert "8n" in (base / "DATE.bend").read_text()
+    assert seen == [(["bend", "DATE.bend", "--check-only"], base)]
+
+
+BASE_PROOFS = """import Base
+
+def helper(x):
+  {==}
+
+def Laws.base_a(x):
+  helper(x)
+
+def Laws.base_b(x):
+  {==}
+"""
+
+RULE_PROOFS = """import Base
+import ../../base/LAWS.bend as BL
+import ../../base/PROOF.bend as DP
+
+def Laws.c(x):
+  BL.base_a(x)
+
+def Laws.d(x):
+  {==}
+"""
+
+
+def test_a_proof_resting_on_a_claim_of_base_rests_on_the_proofs_it_uses_there():
+    assert mutation_check.base_claims_used(RULE_PROOFS, {"Laws.c"}) == ["base_a"]
+    assert mutation_check.base_claims_used(RULE_PROOFS, {"Laws.d"}) == []
+    assert mutation_check.uses(RULE_PROOFS, "c", BASE_PROOFS) == {"Laws.c", "Laws.base_a", "helper"}
+    assert mutation_check.uses(RULE_PROOFS, "d", BASE_PROOFS) == {"Laws.d"}
+    assert mutation_check.uses(RULE_PROOFS, "c") == {"Laws.c"}
+
+
+def test_keep_only_takes_the_proofs_not_wanted_out_and_leaves_helpers_alone():
+    kept = mutation_check.keep_only(BASE_PROOFS, {"Laws.base_a", "helper"})
+    assert "def Laws.base_a" in kept and "def helper" in kept
+    assert "def Laws.base_b" not in kept
+
+
+def test_a_folder_with_no_worked_examples_has_none_to_change(tmp_path):
+    # base/ has no examples.json: it is held to the proofs and the claim alone.
+    assert mutation_check.wrong_examples(tmp_path, lambda answer: answer) is None
 
 
 def test_expected_answers_come_from_expect_or_from_the_answer_keys():

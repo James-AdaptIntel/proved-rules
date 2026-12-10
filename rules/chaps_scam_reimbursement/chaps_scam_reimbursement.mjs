@@ -172,6 +172,230 @@ function io_eff(k, run) {
 // Program
 // =======
 
+function $______base_DATE_next(_weekday_0) {
+  return TAB_0[Math.min(_weekday_0, 6)];
+}
+
+function $______base_DATE_shift(_days_0, _weekday_0) {
+  if (_days_0 == 0) {
+    return _weekday_0;
+  } else {
+    const _fewer_0 = (_days_0 - 1);
+    return $______base_DATE_next($$______base_DATE_shift(_fewer_0, _weekday_0));
+  }
+}
+
+function $______base_DATE_leap(_year_0) {
+  const _x_0 = $$Nat_is_eq($$Nat_mod(_year_0, (400 )), 0);
+  const _x_1 = $$Bool_and($$Nat_is_eq($$Nat_mod(_year_0, 4), 0), $$Bool_not($$Nat_is_eq($$Nat_mod(_year_0, 100), 0)));
+  return (_x_0 || _x_1);
+}
+
+function $______base_DATE_february(_leap_0) {
+  if (_leap_0) {
+    return 29;
+  } else {
+    return 28;
+  }
+}
+
+function $______base_DATE_from_zero(_month_0) {
+  if (_month_0 == 0) {
+    return 0;
+  } else {
+    const _earlier_0 = (_month_0 - 1);
+    return _earlier_0;
+  }
+}
+
+function $______base_DATE_month_length(_month_0, _leap_0) {
+  if (_month_0 == 0) {
+    return 31;
+  } else if (_month_0 == 1) {
+    return $______base_DATE_february(_leap_0);
+  } else if (_month_0 == 2) {
+    return 31;
+  } else if (_month_0 == 3) {
+    return 30;
+  } else if (_month_0 == 4) {
+    return 31;
+  } else if (_month_0 == 5) {
+    return 30;
+  } else if (_month_0 == 6) {
+    return 31;
+  } else if (_month_0 == 7) {
+    return 31;
+  } else if (_month_0 == 8) {
+    return 30;
+  } else if (_month_0 == 9) {
+    return 31;
+  } else if (_month_0 == 10) {
+    return 30;
+  } else {
+    return 31;
+  }
+}
+
+function $______base_DATE_days_before_month(_month_0, _leap_0) {
+  if (_month_0 == 0) {
+    return 0;
+  } else {
+    const _earlier_0 = (_month_0 - 1);
+    const _x_0 = $$______base_DATE_month_length(_earlier_0, _leap_0);
+    const _x_1 = $$______base_DATE_days_before_month(_earlier_0, _leap_0);
+    return nat_chk(_x_0 + _x_1);
+  }
+}
+
+function $______base_DATE_year_shift(_leap_0) {
+  if (_leap_0) {
+    return 2;
+  } else {
+    return 1;
+  }
+}
+
+function $______base_DATE_eve(_years_0) {
+  if (_years_0 == 0) {
+    return 4;
+  } else {
+    const _fewer_0 = (_years_0 - 1);
+    return $______base_DATE_shift($$______base_DATE_year_shift($$______base_DATE_leap(_fewer_0)), $$______base_DATE_eve(_fewer_0));
+  }
+}
+
+function $______base_DATE_weekday(_date_0) {
+  const _year_0 = _date_0["year"];
+  const _month_0 = _date_0["month"];
+  const _day_0 = _date_0["day"];
+  const _x_0 = $$______base_DATE_days_before_month($$______base_DATE_from_zero(_month_0), $$______base_DATE_leap(_year_0));
+  return $______base_DATE_shift(nat_chk(_day_0 + _x_0), $$______base_DATE_eve(_year_0));
+}
+
+function $______base_DATE_roll(_more_days_0, _more_months_0, _year_0, _month_0, _day_0) {
+  if (_more_days_0) {
+    return {$: "Date", "year": _year_0, "month": _month_0, "day": nat_chk(_day_0 + 1)};
+  } else {
+    if (_more_months_0) {
+      return {$: "Date", "year": _year_0, "month": nat_chk(_month_0 + 1), "day": 1};
+    } else {
+      return {$: "Date", "year": nat_chk(_year_0 + 1), "month": 1, "day": 1};
+    }
+  }
+}
+
+function $______base_DATE_tomorrow(_date_0) {
+  const _year_0 = _date_0["year"];
+  const _month_0 = _date_0["month"];
+  const _day_0 = _date_0["day"];
+  const _x_0 = $$______base_DATE_month_length($$______base_DATE_from_zero(_month_0), $$______base_DATE_leap(_year_0));
+  return $______base_DATE_roll((_day_0 < _x_0), (_month_0 < 12), _year_0, _month_0, _day_0);
+}
+
+function $______base_DATE_ahead($0, $1) {
+  for (;;) {
+    {
+      const _days_0 = $0;
+      const _date_0 = $1;
+      if (_days_0 == 0) {
+        return _date_0;
+      } else {
+        const _fewer_0 = (_days_0 - 1);
+        $0 = _fewer_0;
+        $1 = $$______base_DATE_tomorrow(_date_0);
+        continue;
+      }
+    }
+  }
+}
+
+function $______base_DATE_same(_a_0, _b_0) {
+  const _year_a_0 = _a_0["year"];
+  const _month_a_0 = _a_0["month"];
+  const _day_a_0 = _a_0["day"];
+  const _year_b_0 = _b_0["year"];
+  const _month_b_0 = _b_0["month"];
+  const _day_b_0 = _b_0["day"];
+  return $Bool_and($$Nat_is_eq(_year_a_0, _year_b_0), $$Bool_and($$Nat_is_eq(_month_a_0, _month_b_0), $$Nat_is_eq(_day_a_0, _day_b_0)));
+}
+
+function $______base_DATE_earlier(_a_0, _b_0) {
+  const _year_a_0 = _a_0["year"];
+  const _month_a_0 = _a_0["month"];
+  const _day_a_0 = _a_0["day"];
+  const _year_b_0 = _b_0["year"];
+  const _month_b_0 = _b_0["month"];
+  const _day_b_0 = _b_0["day"];
+  const _x_0 = (_month_a_0 < _month_b_0);
+  const _x_1 = $$Bool_and($$Nat_is_eq(_month_a_0, _month_b_0), (_day_a_0 < _day_b_0));
+  const _x_2 = (_year_a_0 < _year_b_0);
+  const _x_3 = $$Bool_and($$Nat_is_eq(_year_a_0, _year_b_0), (_x_0 || _x_1));
+  return (_x_2 || _x_3);
+}
+
+function $______base_DATE_no_later(_a_0, _b_0) {
+  return $Bool_not($$______base_DATE_earlier(_b_0, _a_0));
+}
+
+function $______base_DATE_real(_date_0) {
+  const _year_0 = _date_0["year"];
+  const _month_0 = _date_0["month"];
+  const _day_0 = _date_0["day"];
+  return $Bool_and($$Nat_is_le(1, _month_0), $$Bool_and($$Nat_is_le(_month_0, 12), $$Bool_and($$Nat_is_le(1, _day_0), $$Nat_is_le(_day_0, $$______base_DATE_month_length($$______base_DATE_from_zero(_month_0), $$______base_DATE_leap(_year_0))))));
+}
+
+function $______base_DATE_weekend(_weekday_0) {
+  return $Nat_is_le(5, _weekday_0);
+}
+
+function $______base_DATE_listed(_date_0, _holidays_0) {
+  if (_holidays_0.$ === "Nil") {
+    return false;
+  } else {
+    const _holiday_0 = _holidays_0["head"];
+    const _rest_0 = _holidays_0["tail"];
+    const _x_0 = $$______base_DATE_same(_date_0, _holiday_0);
+    const _x_1 = $$______base_DATE_listed(_date_0, _rest_0);
+    return (_x_0 || _x_1);
+  }
+}
+
+function $______base_DATE_business(_weekday_0, _date_0, _holidays_0) {
+  const _x_0 = $$______base_DATE_weekend(_weekday_0);
+  const _x_1 = $$______base_DATE_listed(_date_0, _holidays_0);
+  return $Bool_not((_x_0 || _x_1));
+}
+
+function $______base_DATE_after(_found_0) {
+  if (_found_0 == 0) {
+    return 0;
+  } else {
+    return nat_chk(_found_0 + 1);
+  }
+}
+
+function $______base_DATE_nth(_flags_0, _wanted_0) {
+  if (_flags_0.$ === "Nil") {
+    return 0;
+  } else {
+    const _t_0 = _flags_0["head"];
+    if (!_t_0) {
+      const _rest_0 = _flags_0["tail"];
+      return $______base_DATE_after($$______base_DATE_nth(_rest_0, _wanted_0));
+    } else {
+      const _rest_1 = _flags_0["tail"];
+      if (_wanted_0 == 0) {
+        return 0;
+      } else if (_wanted_0 == 1) {
+        return 1;
+      } else {
+        const _others_0 = (_wanted_0 - 2);
+        return $______base_DATE_after($$______base_DATE_nth(_rest_1, nat_chk(_others_0 + 1)));
+      }
+    }
+  }
+}
+
 function $___app_scam_reimbursement_MODEL_months(_year_0, _month_0) {
   const _x_0 = nat_chk(_year_0 * 12);
   return nat_chk(_x_0 + _month_0);
@@ -991,20 +1215,20 @@ function $back_to_victim(_recovered_0, _required_0) {
   return (_recovered_0 < _required_0 ? 0 : _recovered_0 - _required_0);
 }
 
+function $Nat_is_eq(_a_0, _b_0) {
+  return $Cmp_is_eq(cmp_new(_a_0, _b_0));
+}
+
+function $Nat_mod(_a_0, _b_0) {
+  return $Pair_snd(nat_divmod(_a_0, _b_0));
+}
+
 function $Bool_and(_a_0, _b_0) {
   if (!_a_0) {
     return false;
   } else {
     return _b_0;
   }
-}
-
-function $Nat_is_eq(_a_0, _b_0) {
-  return $Cmp_is_eq(cmp_new(_a_0, _b_0));
-}
-
-function $Nat_is_le(_a_0, _b_0) {
-  return $Cmp_is_le(cmp_new(_a_0, _b_0));
 }
 
 function $Bool_not(_b_0) {
@@ -1015,8 +1239,8 @@ function $Bool_not(_b_0) {
   }
 }
 
-function $Nat_mod(_a_0, _b_0) {
-  return $Pair_snd(nat_divmod(_a_0, _b_0));
+function $Nat_is_le(_a_0, _b_0) {
+  return $Cmp_is_le(cmp_new(_a_0, _b_0));
 }
 
 function $Nat_div(_a_0, _b_0) {
@@ -1031,6 +1255,11 @@ function $Cmp_is_eq(_c_0) {
   }
 }
 
+function $Pair_snd(_p_0) {
+  const _b_0 = _p_0["snd"];
+  return _b_0;
+}
+
 function $Cmp_is_le(_c_0) {
   if (_c_0.$ === "GT") {
     return false;
@@ -1039,19 +1268,29 @@ function $Cmp_is_le(_c_0) {
   }
 }
 
-function $Pair_snd(_p_0) {
-  const _b_0 = _p_0["snd"];
-  return _b_0;
-}
-
 function $Pair_fst(_p_0) {
   const _a_0 = _p_0["fst"];
   return _a_0;
 }
 
+const $$______base_DATE_shift = $______base_DATE_shift;
+const $$Nat_mod = $Nat_mod;
 const $$Nat_is_eq = $Nat_is_eq;
-const $$Nat_is_le = $Nat_is_le;
+const $$Bool_not = $Bool_not;
 const $$Bool_and = $Bool_and;
+const $$______base_DATE_month_length = $______base_DATE_month_length;
+const $$______base_DATE_days_before_month = $______base_DATE_days_before_month;
+const $$______base_DATE_leap = $______base_DATE_leap;
+const $$______base_DATE_year_shift = $______base_DATE_year_shift;
+const $$______base_DATE_eve = $______base_DATE_eve;
+const $$______base_DATE_from_zero = $______base_DATE_from_zero;
+const $$______base_DATE_tomorrow = $______base_DATE_tomorrow;
+const $$______base_DATE_earlier = $______base_DATE_earlier;
+const $$Nat_is_le = $Nat_is_le;
+const $$______base_DATE_same = $______base_DATE_same;
+const $$______base_DATE_listed = $______base_DATE_listed;
+const $$______base_DATE_weekend = $______base_DATE_weekend;
+const $$______base_DATE_nth = $______base_DATE_nth;
 const $$___app_scam_reimbursement_MODEL_months = $___app_scam_reimbursement_MODEL_months;
 const $$___app_scam_reimbursement_MODEL_no_later = $___app_scam_reimbursement_MODEL_no_later;
 const $$___app_scam_reimbursement_MODEL_figures_cover = $___app_scam_reimbursement_MODEL_figures_cover;
@@ -1064,7 +1303,6 @@ const $$___app_scam_reimbursement_MODEL_bars = $___app_scam_reimbursement_MODEL_
 const $$___app_scam_reimbursement_MODEL_barred = $___app_scam_reimbursement_MODEL_barred;
 const $$___app_scam_reimbursement_MODEL_made_on = $___app_scam_reimbursement_MODEL_made_on;
 const $$___app_scam_reimbursement_MODEL_last_of = $___app_scam_reimbursement_MODEL_last_of;
-const $$Bool_not = $Bool_not;
 const $$___app_scam_reimbursement_MODEL_before_the_start = $___app_scam_reimbursement_MODEL_before_the_start;
 const $$___app_scam_reimbursement_MODEL_grounds = $___app_scam_reimbursement_MODEL_grounds;
 const $$___app_scam_reimbursement_MODEL_reimbursable = $___app_scam_reimbursement_MODEL_reimbursable;
@@ -1077,7 +1315,6 @@ const $$___app_scam_reimbursement_MODEL_capped = $___app_scam_reimbursement_MODE
 const $$___app_scam_reimbursement_MODEL_excess_allowed = $___app_scam_reimbursement_MODEL_excess_allowed;
 const $$Nat_div = $Nat_div;
 const $$___app_scam_reimbursement_MODEL_left_over = $___app_scam_reimbursement_MODEL_left_over;
-const $$Nat_mod = $Nat_mod;
 const $$___app_scam_reimbursement_MODEL_times_over = $___app_scam_reimbursement_MODEL_times_over;
 const $$___app_scam_reimbursement_MODEL_contribution = $___app_scam_reimbursement_MODEL_contribution;
 const $$___app_scam_reimbursement_MODEL_contributions = $___app_scam_reimbursement_MODEL_contributions;
@@ -1112,7 +1349,30 @@ const $$sent = $sent;
 const $$value = $value;
 const $$firms_owe = $firms_owe;
 const $$linked_firms_owe = $linked_firms_owe;
-const $$linked_to_victim = $linked_to_victim;export default {
+const $$linked_to_victim = $linked_to_victim;
+const TAB_0 = [1, 2, 3, 4, 5, 6, 0];export default {
+  "../../base/DATE:next": run_lib((a0) => run_loop($______base_DATE_next(nat_in(a0))), 1),
+  "../../base/DATE:shift": run_lib((a0,a1) => run_loop($______base_DATE_shift(nat_in(a0),nat_in(a1))), 2),
+  "../../base/DATE:leap": run_lib((a0) => run_loop($______base_DATE_leap(nat_in(a0))), 1),
+  "../../base/DATE:february": run_lib((a0) => run_loop($______base_DATE_february(a0)), 1),
+  "../../base/DATE:from_zero": run_lib((a0) => run_loop($______base_DATE_from_zero(nat_in(a0))), 1),
+  "../../base/DATE:month_length": run_lib((a0,a1) => run_loop($______base_DATE_month_length(nat_in(a0),a1)), 2),
+  "../../base/DATE:days_before_month": run_lib((a0,a1) => run_loop($______base_DATE_days_before_month(nat_in(a0),a1)), 2),
+  "../../base/DATE:year_shift": run_lib((a0) => run_loop($______base_DATE_year_shift(a0)), 1),
+  "../../base/DATE:eve": run_lib((a0) => run_loop($______base_DATE_eve(nat_in(a0))), 1),
+  "../../base/DATE:weekday": run_lib((a0) => run_loop($______base_DATE_weekday(a0)), 1),
+  "../../base/DATE:roll": run_lib((a0,a1,a2,a3,a4) => run_loop($______base_DATE_roll(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
+  "../../base/DATE:tomorrow": run_lib((a0) => run_loop($______base_DATE_tomorrow(a0)), 1),
+  "../../base/DATE:ahead": run_lib((a0,a1) => run_loop($______base_DATE_ahead(nat_in(a0),a1)), 2),
+  "../../base/DATE:same": run_lib((a0,a1) => run_loop($______base_DATE_same(a0,a1)), 2),
+  "../../base/DATE:earlier": run_lib((a0,a1) => run_loop($______base_DATE_earlier(a0,a1)), 2),
+  "../../base/DATE:no_later": run_lib((a0,a1) => run_loop($______base_DATE_no_later(a0,a1)), 2),
+  "../../base/DATE:real": run_lib((a0) => run_loop($______base_DATE_real(a0)), 1),
+  "../../base/DATE:weekend": run_lib((a0) => run_loop($______base_DATE_weekend(nat_in(a0))), 1),
+  "../../base/DATE:listed": run_lib((a0,a1) => run_loop($______base_DATE_listed(a0,a1)), 2),
+  "../../base/DATE:business": run_lib((a0,a1,a2) => run_loop($______base_DATE_business(nat_in(a0),a1,a2)), 3),
+  "../../base/DATE:after": run_lib((a0) => run_loop($______base_DATE_after(nat_in(a0))), 1),
+  "../../base/DATE:nth": run_lib((a0,a1) => run_loop($______base_DATE_nth(a0,nat_in(a1))), 2),
   "../app_scam_reimbursement/MODEL:months": run_lib((a0,a1) => run_loop($___app_scam_reimbursement_MODEL_months(nat_in(a0),nat_in(a1))), 2),
   "../app_scam_reimbursement/MODEL:not_after": run_lib((a0,a1,a2,a3) => run_loop($___app_scam_reimbursement_MODEL_not_after(nat_in(a0),nat_in(a1),nat_in(a2),nat_in(a3))), 4),
   "../app_scam_reimbursement/MODEL:no_later": run_lib((a0,a1) => run_loop($___app_scam_reimbursement_MODEL_no_later(a0,a1)), 2),

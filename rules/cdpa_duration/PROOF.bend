@@ -5,7 +5,8 @@
 import Base
 import ./LAWS.bend as Laws
 import ./MODEL.bend as M
-import ./NAT.bend as N
+import ../../base/NAT.bend as N
+import ../../base/BOOL.bend as B
 
 # Comparing lives and terms
 # -------------------------
@@ -70,7 +71,7 @@ def Life.later_mono_left(x, y, c, h):
     case M.Died{xv} M.Living{} _:
       Life.anything_no_later_than_living(M.Life.later(M.Died{xv}, c))
     case M.Living{} M.Died{yv} _:
-      Empty.absurd({M.Life.no_later(M.Living{}, M.Life.later(M.Died{yv}, c)) == True{} : Bool}, N.Bool.false_is_not_true(h))
+      Empty.absurd({M.Life.no_later(M.Living{}, M.Life.later(M.Died{yv}, c)) == True{} : Bool}, B.Bool.false_is_not_true(h))
     case M.Died{xv} M.Died{yv} M.Living{}:
       {==}
     case M.Died{xv} M.Died{yv} M.Died{cv}:
@@ -90,7 +91,7 @@ def Life.later_mono_right(c, x, y, h):
     case M.Died{cv} _ M.Living{}:
       Life.anything_no_later_than_living(M.Life.later(M.Died{cv}, x))
     case M.Died{cv} M.Living{} M.Died{yv}:
-      Empty.absurd({M.Life.no_later(M.Living{}, M.Died{Nat.max(cv, yv)}) == True{} : Bool}, N.Bool.false_is_not_true(h))
+      Empty.absurd({M.Life.no_later(M.Living{}, M.Died{Nat.max(cv, yv)}) == True{} : Bool}, B.Bool.false_is_not_true(h))
     case M.Died{cv} M.Died{xv} M.Died{yv}:
       N.Nat.max_mono_right(cv, xv, yv, h)
 
@@ -174,7 +175,7 @@ def Term.after_death_mono(x, y, h):
     case M.Died{xv} M.Living{}:
       {==}
     case M.Living{} M.Died{yv}:
-      Empty.absurd({M.Term.no_longer(M.NotYetFixed{}, M.Term.after_death(M.Died{yv})) == True{} : Bool}, N.Bool.false_is_not_true(h))
+      Empty.absurd({M.Term.no_longer(M.NotYetFixed{}, M.Term.after_death(M.Died{yv})) == True{} : Bool}, B.Bool.false_is_not_true(h))
     case M.Died{xv} M.Died{yv}:
       h
 
@@ -219,7 +220,7 @@ def Term.limit_at_home_mono(home, abroad, first_x, first_y, x, y, eh, h):
     case True{}:
       h
     case False{}:
-      Empty.absurd({M.Term.no_longer(M.Term.shorter(abroad, first_x, x), M.Term.shorter(abroad, first_y, y)) == True{} : Bool}, N.Bool.false_is_not_true(eh))
+      Empty.absurd({M.Term.no_longer(M.Term.shorter(abroad, first_x, x), M.Term.shorter(abroad, first_y, y)) == True{} : Bool}, B.Bool.false_is_not_true(eh))
 
 def Laws.later_death_never_shortens(cg, made, available, uk_origin, origin_term, prefix, known_from, uk, earlier, later, rest, h, hh):
   match cg:
@@ -268,11 +269,11 @@ def Term.limit_dates_no_earlier(home, abroad, x, y, first_x, first_y, h):
     case False{} Some{+a} M.EndOfYear{xv} M.NotYetFixed{}:
       match first_y:
         case True{}:
-          N.Nat.min_le_left(a, xv)
+          N.Nat.min_le_l(a, xv)
         case False{}:
           {==}
     case False{} Some{+a} M.NotYetFixed{} M.EndOfYear{yv}:
-      Empty.absurd({Laws.no_earlier_where_both_are_dates(M.Term.under_floor(first_x, a), M.EndOfYear{Nat.min(a, yv)}) == True{} : Bool}, N.Bool.false_is_not_true(h))
+      Empty.absurd({Laws.no_earlier_where_both_are_dates(M.Term.under_floor(first_x, a), M.EndOfYear{Nat.min(a, yv)}) == True{} : Bool}, B.Bool.false_is_not_true(h))
     case False{} Some{+a} M.NotYetFixed{} M.NotYetFixed{}:
       match first_x first_y:
         case True{} True{}:
@@ -300,17 +301,17 @@ def Term.limit_new_date_is_home(home, abroad, x, y, first_x, first_y, h):
     case True{} _ M.NotYetFixed{} M.NotYetFixed{}:
       {==}
     case True{} _ M.NotYetFixed{} M.EndOfYear{yv}:
-      Empty.absurd({Laws.is_the_home_date(abroad, yv) == True{} : Bool}, N.Bool.false_is_not_true(h))
+      Empty.absurd({Laws.is_the_home_date(abroad, yv) == True{} : Bool}, B.Bool.false_is_not_true(h))
     case False{} None{} M.EndOfYear{xv} _:
       {==}
     case False{} None{} M.NotYetFixed{} M.NotYetFixed{}:
       {==}
     case False{} None{} M.NotYetFixed{} M.EndOfYear{yv}:
-      Empty.absurd({False{} == True{} : Bool}, N.Bool.false_is_not_true(h))
+      Empty.absurd({False{} == True{} : Bool}, B.Bool.false_is_not_true(h))
     case False{} Some{+a} M.EndOfYear{xv} _:
       {==}
     case False{} Some{+a} M.NotYetFixed{} M.EndOfYear{yv}:
-      Empty.absurd({Laws.a_new_date_is_the_home_date(Some{a}, M.Term.under_floor(first_x, a), M.EndOfYear{Nat.min(a, yv)}) == True{} : Bool}, N.Bool.false_is_not_true(h))
+      Empty.absurd({Laws.a_new_date_is_the_home_date(Some{a}, M.Term.under_floor(first_x, a), M.EndOfYear{Nat.min(a, yv)}) == True{} : Bool}, B.Bool.false_is_not_true(h))
     case False{} Some{+a} M.NotYetFixed{} M.NotYetFixed{}:
       match first_x first_y:
         case True{} _:
@@ -405,7 +406,7 @@ law Authors.known_swap:
 def Authors.known_swap(prefix, a, b, rest, end):
   match prefix:
     case Nil{}:
-      N.Bool.or_left_swap(M.Author.known_in_time(M.Author.known_from(a), end),
+      B.Bool.or_swap(M.Author.known_in_time(M.Author.known_from(a), end),
         M.Author.known_in_time(M.Author.known_from(b), end), M.Authors.any_known_in_time(rest, end))
     case h <> prefix2:
       Equal.cong(Bool, Bool, x => Bool.or(M.Author.known_in_time(M.Author.known_from(h), end), x),
@@ -424,7 +425,7 @@ law Authors.uk_swap:
 def Authors.uk_swap(prefix, a, b, rest):
   match prefix:
     case Nil{}:
-      N.Bool.or_left_swap(M.Author.uk(a), M.Author.uk(b), M.Authors.any_uk(rest))
+      B.Bool.or_swap(M.Author.uk(a), M.Author.uk(b), M.Authors.any_uk(rest))
     case h <> prefix2:
       Equal.cong(Bool, Bool, x => Bool.or(M.Author.uk(h), x),
         M.Authors.any_uk(List.append(&2, M.Author, prefix2, a <> b <> rest)),
@@ -536,7 +537,7 @@ law Authors.reaches_swap:
 def Authors.reaches_swap(prefix, a, b, rest, year):
   match prefix:
     case Nil{}:
-      N.Bool.or_left_swap(M.Author.death_reaches(a, year), M.Author.death_reaches(b, year), M.Authors.any_death_reaches(rest, year))
+      B.Bool.or_swap(M.Author.death_reaches(a, year), M.Author.death_reaches(b, year), M.Authors.any_death_reaches(rest, year))
     case h <> prefix2:
       Equal.cong(Bool, Bool, x => Bool.or(M.Author.death_reaches(h, year), x),
         M.Authors.any_death_reaches(List.append(&2, M.Author, prefix2, a <> b <> rest), year),
@@ -604,7 +605,7 @@ def Life.no_later_than_later_right(x, c, y, h):
     case _ M.Died{cv} M.Living{}:
       Life.anything_no_later_than_living(x)
     case M.Living{} M.Died{cv} M.Died{yv}:
-      Empty.absurd({M.Life.no_later(M.Living{}, M.Died{Nat.max(cv, yv)}) == True{} : Bool}, N.Bool.false_is_not_true(h))
+      Empty.absurd({M.Life.no_later(M.Living{}, M.Died{Nat.max(cv, yv)}) == True{} : Bool}, B.Bool.false_is_not_true(h))
     case M.Died{xv} M.Died{cv} M.Died{yv}:
       N.Nat.le_max_right(xv, cv, yv, h)
 
@@ -644,9 +645,9 @@ law Life.later_within:
 def Life.later_within(x, y, by, hx, hy):
   match x y:
     case M.Living{} _:
-      Empty.absurd({M.Life.no_later(M.Living{}, M.Died{by}) == True{} : Bool}, N.Bool.false_is_not_true(hx))
+      Empty.absurd({M.Life.no_later(M.Living{}, M.Died{by}) == True{} : Bool}, B.Bool.false_is_not_true(hx))
     case M.Died{xv} M.Living{}:
-      Empty.absurd({M.Life.no_later(M.Living{}, M.Died{by}) == True{} : Bool}, N.Bool.false_is_not_true(hy))
+      Empty.absurd({M.Life.no_later(M.Living{}, M.Died{by}) == True{} : Bool}, B.Bool.false_is_not_true(hy))
     case M.Died{xv} M.Died{yv}:
       N.Nat.max_within(xv, yv, by, hx, hy)
 
@@ -665,7 +666,7 @@ def Authors.counted_within(a, by, h):
         case Some{year} M.Died{died}:
           h
         case Some{year} M.Living{}:
-          Empty.absurd({M.Life.no_later(M.Living{}, M.Died{by}) == True{} : Bool}, N.Bool.false_is_not_true(h))
+          Empty.absurd({M.Life.no_later(M.Living{}, M.Died{by}) == True{} : Bool}, B.Bool.false_is_not_true(h))
 
 # The two halves of "all of them" arrive as Booleans with their defining equations.
 law Authors.within_step:
@@ -686,9 +687,9 @@ def Authors.within_step(first, others, a, rest, by, ef, eo, h, ih):
       Life.later_within(M.Author.counted_life(a), M.Authors.last_death(rest), by,
         Authors.counted_within(a, by, ef), ih(eo))
     case True{} False{}:
-      Empty.absurd({M.Life.no_later(M.Authors.last_death(a <> rest), M.Died{by}) == True{} : Bool}, N.Bool.false_is_not_true(h))
+      Empty.absurd({M.Life.no_later(M.Authors.last_death(a <> rest), M.Died{by}) == True{} : Bool}, B.Bool.false_is_not_true(h))
     case False{} _:
-      Empty.absurd({M.Life.no_later(M.Authors.last_death(a <> rest), M.Died{by}) == True{} : Bool}, N.Bool.false_is_not_true(h))
+      Empty.absurd({M.Life.no_later(M.Authors.last_death(a <> rest), M.Died{by}) == True{} : Bool}, B.Bool.false_is_not_true(h))
 
 law Authors.last_death_within:
   for +authors: +List<M.Author>
@@ -719,7 +720,7 @@ def Life.only_living_follows_living(y, h):
     case M.Living{}:
       {==}
     case M.Died{yv}:
-      Empty.absurd({M.Died{yv} == M.Living{} : M.Life}, N.Bool.false_is_not_true(h))
+      Empty.absurd({M.Died{yv} == M.Living{} : M.Life}, B.Bool.false_is_not_true(h))
 
 def Laws.living_known_author_leaves_it_open(made, available, origin_term, prefix, known_from, uk, rest, h):
   +xs = List.append(&2, M.Author, prefix, M.Author{Some{known_from}, M.Living{}, uk} <> rest)
@@ -780,9 +781,9 @@ law Authors.added_known:
 def Authors.added_known(x, y, h):
   match y:
     case True{}:
-      N.Bool.or_true_r(x)
+      B.Bool.or_true_r(x)
     case False{}:
-      Empty.absurd({Bool.or(x, False{}) == False{} : Bool}, N.Bool.false_is_not_true(h))
+      Empty.absurd({Bool.or(x, False{}) == False{} : Bool}, B.Bool.false_is_not_true(h))
 
 # The added death moves no year the term here cannot end before. Any home date it carries
 # is carried already: by the year made, or by the death recorded no earlier.
@@ -800,11 +801,11 @@ def Author.covered_reaches(a, died, x, hx, hc):
     case M.Author{known_from, life, uk}:
       match known_from life:
         case None{} _:
-          Empty.absurd({False{} == True{} : Bool}, N.Bool.false_is_not_true(hc))
+          Empty.absurd({False{} == True{} : Bool}, B.Bool.false_is_not_true(hc))
         case Some{known} M.Died{later}:
           N.Nat.le_trans(x, M.seventy_years_from(died), M.seventy_years_from(later), hx, hc)
         case Some{known} M.Living{}:
-          Empty.absurd({False{} == True{} : Bool}, N.Bool.false_is_not_true(hc))
+          Empty.absurd({False{} == True{} : Bool}, B.Bool.false_is_not_true(hc))
 
 law Authors.covered_step:
   for +first: Bool
@@ -829,9 +830,9 @@ def Authors.covered_step(first, others, a, rest, died, x, ef, eo, hx, h, ih):
     case False{} True{}:
       %Equal.sym(Bool, M.Authors.any_death_reaches(rest, x), True{}, ih(hx, eo)) :
         {Bool.or(M.Author.death_reaches(a, x), _) == True{} : Bool}
-      N.Bool.or_true_r(M.Author.death_reaches(a, x))
+      B.Bool.or_true_r(M.Author.death_reaches(a, x))
     case False{} False{}:
-      Empty.absurd({M.Authors.any_death_reaches(a <> rest, x) == True{} : Bool}, N.Bool.false_is_not_true(h))
+      Empty.absurd({M.Authors.any_death_reaches(a <> rest, x) == True{} : Bool}, B.Bool.false_is_not_true(h))
 
 law Authors.covered_reaches:
   for +authors: +List<M.Author>
@@ -844,7 +845,7 @@ law Authors.covered_reaches:
 def Authors.covered_reaches(authors, died, x, hx, hc):
   match authors:
     case Nil{}:
-      Empty.absurd({False{} == True{} : Bool}, N.Bool.false_is_not_true(hc))
+      Empty.absurd({False{} == True{} : Bool}, B.Bool.false_is_not_true(hc))
     case a <> rest:
       Authors.covered_step(Laws.known_author_died_in_or_after(a, died), Laws.some_known_author_died_in_or_after(rest, died), a, rest, died, x,
         {==}, {==}, hx, hc, h2 => e => Authors.covered_reaches(rest, died, x, h2, e))
@@ -866,7 +867,7 @@ law Authors.added_reach:
 def Authors.added_reach(known_from, by_made, by_death, died, made, authors, x, em, ed, hf, hn):
   match known_from by_made by_death:
     case None{} _ _:
-      Empty.absurd({Bool.or(Nat.is_le(x, M.seventy_years_from(made)), M.Authors.any_death_reaches(authors, x)) == True{} : Bool}, N.Bool.false_is_not_true(hn))
+      Empty.absurd({Bool.or(Nat.is_le(x, M.seventy_years_from(made)), M.Authors.any_death_reaches(authors, x)) == True{} : Bool}, B.Bool.false_is_not_true(hn))
     case Some{known} True{} _:
       %Equal.sym(Bool, Nat.is_le(x, M.seventy_years_from(made)), True{},
         N.Nat.le_trans(x, M.seventy_years_from(died), M.seventy_years_from(made), hn, em)) :
@@ -875,25 +876,9 @@ def Authors.added_reach(known_from, by_made, by_death, died, made, authors, x, e
     case Some{known} False{} True{}:
       %Equal.sym(Bool, M.Authors.any_death_reaches(authors, x), True{}, Authors.covered_reaches(authors, died, x, hn, ed)) :
         {Bool.or(Nat.is_le(x, M.seventy_years_from(made)), _) == True{} : Bool}
-      N.Bool.or_true_r(Nat.is_le(x, M.seventy_years_from(made)))
+      B.Bool.or_true_r(Nat.is_le(x, M.seventy_years_from(made)))
     case Some{known} False{} False{}:
-      Empty.absurd({Bool.or(Nat.is_le(x, M.seventy_years_from(made)), M.Authors.any_death_reaches(authors, x)) == True{} : Bool}, N.Bool.false_is_not_true(hf))
-
-# A third thing that is true whenever the middle one is adds nothing to an "or".
-law Bool.or_absorbs:
-  for +a: Bool
-  for +n: Bool
-  for +r: Bool
-  for imp: {n == True{} : Bool} -> {Bool.or(a, r) == True{} : Bool}
-  {Bool.or(a, Bool.or(n, r)) == Bool.or(a, r) : Bool}
-
-def Bool.or_absorbs(a, n, r, imp):
-  match n:
-    case False{}:
-      {==}
-    case True{}:
-      Equal.trans(Bool, Bool.or(a, True{}), True{}, Bool.or(a, r), N.Bool.or_true_r(a),
-        Equal.sym(Bool, Bool.or(a, r), True{}, imp({==})))
+      Empty.absurd({Bool.or(Nat.is_le(x, M.seventy_years_from(made)), M.Authors.any_death_reaches(authors, x)) == True{} : Bool}, B.Bool.false_is_not_true(hf))
 
 law Term.added_death_moves_no_floor:
   for +origin_term: +Maybe<Nat>
@@ -910,7 +895,7 @@ def Term.added_death_moves_no_floor(origin_term, made, known_from, died, authors
     case None{}:
       {==}
     case Some{+x}:
-      Bool.or_absorbs(Nat.is_le(x, M.seventy_years_from(made)),
+      B.Bool.or_absorbs(Nat.is_le(x, M.seventy_years_from(made)),
         M.Author.death_reaches(M.Author{known_from, M.Died{died}, False{}}, x),
         M.Authors.any_death_reaches(authors, x),
         hn => Authors.added_reach(known_from, Nat.is_le(died, made), Laws.some_known_author_died_in_or_after(authors, died),
@@ -944,7 +929,7 @@ def limit_at_home_cong(home, abroad, first_x, first_y, x, y, eh, e):
     case True{}:
       e
     case False{}:
-      Empty.absurd({M.Term.shorter(abroad, first_x, x) == M.Term.shorter(abroad, first_y, y) : M.Term}, N.Bool.false_is_not_true(eh))
+      Empty.absurd({M.Term.shorter(abroad, first_x, x) == M.Term.shorter(abroad, first_y, y) : M.Term}, B.Bool.false_is_not_true(eh))
 
 def Laws.earlier_death_adds_nothing_without_the_foreign_limit(cg, made, available, uk_origin, origin_term, known_from, died, authors, hk, hd, hh):
   match cg:
@@ -1043,12 +1028,12 @@ def Anonymous.pick_capped(in_time, made, first, e):
     case True{}:
       e
     case False{}:
-      N.Nat.le_add_left(70n, made)
+      N.Nat.le_add_left_self(70n, made)
 
 def Laws.anonymous_never_beyond_140_years(made, available):
   match available:
     case None{}:
-      N.Nat.le_add_left(70n, made)
+      N.Nat.le_add_left_self(70n, made)
     case Some{+first}:
       Anonymous.pick_capped(Nat.is_le(first, M.seventy_years_from(made)), made, first, {==})
 
@@ -1091,7 +1076,7 @@ def Term.limit_no_longer(home, abroad, first, here):
             case M.NotYetFixed{}:
               Term.under_floor_no_longer_than_open(first, a)
             case M.EndOfYear{y}:
-              N.Nat.min_le_right(a, y)
+              N.Nat.min_le_r(a, y)
 
 def Laws.foreign_work_gets_the_shorter_term(made, available, home_end, here_end, authors, h, hd):
   %Equal.sym(Bool, M.Authors.any_uk(authors), False{}, h) :
@@ -1164,7 +1149,7 @@ def Laws.living_author_recorded_death_lets_the_home_date_apply(made, available, 
       Equal.sym(Bool, Laws.a_recorded_death_is_within_70_years_before(authors, home_end), M.Authors.any_death_reaches(authors, home_end), Authors.reach_same(authors, home_end)),
       hr)) :
     {M.Term.under_floor(Bool.or(Nat.is_le(home_end, M.seventy_years_from(made)), _), home_end) == M.EndOfYear{home_end} : M.Term}
-  %Equal.sym(Bool, Bool.or(Nat.is_le(home_end, M.seventy_years_from(made)), True{}), True{}, N.Bool.or_true_r(Nat.is_le(home_end, M.seventy_years_from(made)))) :
+  %Equal.sym(Bool, Bool.or(Nat.is_le(home_end, M.seventy_years_from(made)), True{}), True{}, B.Bool.or_true_r(Nat.is_le(home_end, M.seventy_years_from(made)))) :
     {M.Term.under_floor(_, home_end) == M.EndOfYear{home_end} : M.Term}
   {==}
 

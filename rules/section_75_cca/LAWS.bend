@@ -8,6 +8,7 @@
 
 import Base
 import ./MODEL.bend as M
+import ../../base/DATE.bend as D
 
 # Dates and sums are compared in the ordinary order
 # --------------------------------------------------
@@ -20,7 +21,7 @@ law a_date_in_an_earlier_year_is_before:
   for mb: Nat
   for db: Nat
   for h: {Nat.is_lt(ya, yb) == True{} : Bool}
-  {M.before(M.Date{ya, ma, da}, M.Date{yb, mb, db}) == True{} : Bool}
+  {D.earlier(D.Date{ya, ma, da}, D.Date{yb, mb, db}) == True{} : Bool}
 
 law a_date_in_a_later_year_is_not_before:
   for +ya: Nat
@@ -30,7 +31,7 @@ law a_date_in_a_later_year_is_not_before:
   for mb: Nat
   for db: Nat
   for +h: {Nat.is_lt(yb, ya) == True{} : Bool}
-  {M.before(M.Date{ya, ma, da}, M.Date{yb, mb, db}) == False{} : Bool}
+  {D.earlier(D.Date{ya, ma, da}, D.Date{yb, mb, db}) == False{} : Bool}
 
 law an_earlier_month_of_the_same_year_is_before:
   for +y: Nat
@@ -39,7 +40,7 @@ law an_earlier_month_of_the_same_year_is_before:
   for mb: Nat
   for db: Nat
   for h: {Nat.is_lt(ma, mb) == True{} : Bool}
-  {M.before(M.Date{y, ma, da}, M.Date{y, mb, db}) == True{} : Bool}
+  {D.earlier(D.Date{y, ma, da}, D.Date{y, mb, db}) == True{} : Bool}
 
 law a_later_month_of_the_same_year_is_not_before:
   for +y: Nat
@@ -48,7 +49,7 @@ law a_later_month_of_the_same_year_is_not_before:
   for +mb: Nat
   for db: Nat
   for +h: {Nat.is_lt(mb, ma) == True{} : Bool}
-  {M.before(M.Date{y, ma, da}, M.Date{y, mb, db}) == False{} : Bool}
+  {D.earlier(D.Date{y, ma, da}, D.Date{y, mb, db}) == False{} : Bool}
 
 law an_earlier_day_of_the_same_month_is_before:
   for +y: Nat
@@ -56,7 +57,7 @@ law an_earlier_day_of_the_same_month_is_before:
   for da: Nat
   for db: Nat
   for h: {Nat.is_lt(da, db) == True{} : Bool}
-  {M.before(M.Date{y, m, da}, M.Date{y, m, db}) == True{} : Bool}
+  {D.earlier(D.Date{y, m, da}, D.Date{y, m, db}) == True{} : Bool}
 
 law a_later_day_of_the_same_month_is_not_before:
   for +y: Nat
@@ -64,13 +65,13 @@ law a_later_day_of_the_same_month_is_not_before:
   for +da: Nat
   for +db: Nat
   for h: {Nat.is_lt(db, da) == True{} : Bool}
-  {M.before(M.Date{y, m, da}, M.Date{y, m, db}) == False{} : Bool}
+  {D.earlier(D.Date{y, m, da}, D.Date{y, m, db}) == False{} : Bool}
 
 law a_date_is_not_before_itself:
   for +y: Nat
   for +m: Nat
   for +d: Nat
-  {M.before(M.Date{y, m, d}, M.Date{y, m, d}) == False{} : Bool}
+  {D.earlier(D.Date{y, m, d}, D.Date{y, m, d}) == False{} : Bool}
 
 law more_thousands_is_more:
   for ta: Nat
@@ -136,25 +137,25 @@ law a_sum_is_not_more_than_itself:
 # -----------------------------------------------------------------------------------
 
 law nothing_is_applied_early_unless_a_condition_was_met:
-  for made: M.Date
+  for made: D.Date
   {M.applied_early(made, False{}) == False{} : Bool}
 
 law no_agreement_before_30_april_2010_is_applied_early:
-  for +made: M.Date
+  for +made: D.Date
   for early: Bool
-  for h: {M.before(made, M.Date{2010n, 4n, 30n}) == True{} : Bool}
+  for h: {D.earlier(made, D.Date{2010n, 4n, 30n}) == True{} : Bool}
   {M.applied_early(made, early) == False{} : Bool}
 
 law no_agreement_from_1_february_2011_is_applied_early:
-  for +made: M.Date
+  for +made: D.Date
   for early: Bool
-  for h: {M.before(made, M.Date{2011n, 2n, 1n}) == False{} : Bool}
+  for h: {D.earlier(made, D.Date{2011n, 2n, 1n}) == False{} : Bool}
   {M.applied_early(made, early) == False{} : Bool}
 
 law every_agreement_between_those_days_can_be_applied_early:
-  for +made: M.Date
-  for h1: {M.before(made, M.Date{2010n, 4n, 30n}) == False{} : Bool}
-  for h2: {M.before(made, M.Date{2011n, 2n, 1n}) == True{} : Bool}
+  for +made: D.Date
+  for h1: {D.earlier(made, D.Date{2010n, 4n, 30n}) == False{} : Bool}
+  for h2: {D.earlier(made, D.Date{2011n, 2n, 1n}) == True{} : Bool}
   {M.applied_early(made, True{}) == True{} : Bool}
 
 # Which agreements are answered, and from when each provision applies
@@ -162,76 +163,76 @@ law every_agreement_between_those_days_can_be_applied_early:
 
 # The rule answers agreements made on or after 20 May 1985, and not the day before.
 law the_rule_answers_from_20_may_1985:
-  {M.answerable(M.Date{1985n, 5n, 20n}) == True{} : Bool}
+  {M.answerable(D.Date{1985n, 5n, 20n}) == True{} : Bool}
 
 law the_rule_does_not_answer_19_may_1985:
-  {M.answerable(M.Date{1985n, 5n, 19n}) == False{} : Bool}
+  {M.answerable(D.Date{1985n, 5n, 19n}) == False{} : Bool}
 
 # So every agreement from that day on is answered, and none before it.
 law every_agreement_from_20_may_1985_is_answered:
-  for +made: M.Date
-  for h: {M.before(made, M.Date{1985n, 5n, 20n}) == False{} : Bool}
+  for +made: D.Date
+  for h: {D.earlier(made, D.Date{1985n, 5n, 20n}) == False{} : Bool}
   {M.answerable(made) == True{} : Bool}
 
 law no_earlier_agreement_is_answered:
-  for +made: M.Date
-  for h: {M.before(made, M.Date{1985n, 5n, 20n}) == True{} : Bool}
+  for +made: D.Date
+  for h: {D.earlier(made, D.Date{1985n, 5n, 20n}) == True{} : Bool}
   {M.answerable(made) == False{} : Bool}
 
 # Every agreement made on or after 1 February 2011 is under section 75(3)(c) ...
 law the_charge_card_words_reach_every_agreement_from_1_february_2011:
-  for +made: M.Date
+  for +made: D.Date
   for early: Bool
-  for h: {M.before(made, M.Date{2011n, 2n, 1n}) == False{} : Bool}
+  for h: {D.earlier(made, D.Date{2011n, 2n, 1n}) == False{} : Bool}
   {M.charge_card_words_apply(made, early) == True{} : Bool}
 
 # ... and an earlier one is not, unless the 2010 Regulations were applied to it early ...
 law without_early_application_the_charge_card_words_do_not_reach_an_earlier_agreement:
-  for +made: M.Date
-  for h: {M.before(made, M.Date{2011n, 2n, 1n}) == True{} : Bool}
+  for +made: D.Date
+  for h: {D.earlier(made, D.Date{2011n, 2n, 1n}) == True{} : Bool}
   {M.charge_card_words_apply(made, False{}) == False{} : Bool}
 
 # ... which regulations 101 and 101A allow, from 30 April 2010 at the earliest ...
 law early_application_brings_in_an_agreement_of_30_april_2010:
-  {M.charge_card_words_apply(M.Date{2010n, 4n, 30n}, True{}) == True{} : Bool}
+  {M.charge_card_words_apply(D.Date{2010n, 4n, 30n}, True{}) == True{} : Bool}
 
 # ... and not before it.
 law early_application_does_not_reach_29_april_2010:
-  {M.charge_card_words_apply(M.Date{2010n, 4n, 29n}, True{}) == False{} : Bool}
+  {M.charge_card_words_apply(D.Date{2010n, 4n, 29n}, True{}) == False{} : Bool}
 
 # No agreement made before 30 April 2010 can have had them applied early, whatever is said.
 law before_30_april_2010_no_early_application_brings_in_the_charge_card_words:
-  for +made: M.Date
+  for +made: D.Date
   for early: Bool
-  for h1: {M.before(made, M.Date{2010n, 4n, 30n}) == True{} : Bool}
-  for h2: {M.before(made, M.Date{2011n, 2n, 1n}) == True{} : Bool}
+  for h1: {D.earlier(made, D.Date{2010n, 4n, 30n}) == True{} : Bool}
+  for h2: {D.earlier(made, D.Date{2011n, 2n, 1n}) == True{} : Bool}
   {M.charge_card_words_apply(made, early) == False{} : Bool}
 
 # Section 75A reaches every agreement made on or after 11 June 2010 ...
 law section_75a_reaches_every_agreement_from_11_june_2010:
-  for +made: M.Date
+  for +made: D.Date
   for early: Bool
-  for h: {M.before(made, M.Date{2010n, 6n, 11n}) == False{} : Bool}
+  for h: {D.earlier(made, D.Date{2010n, 6n, 11n}) == False{} : Bool}
   {M.section_75a_applies_to(made, early) == True{} : Bool}
 
 # ... an earlier one only if the Regulations were applied to it early.
 law without_early_application_section_75a_does_not_reach_an_earlier_agreement:
-  for +made: M.Date
-  for h: {M.before(made, M.Date{2010n, 6n, 11n}) == True{} : Bool}
+  for +made: D.Date
+  for h: {D.earlier(made, D.Date{2010n, 6n, 11n}) == True{} : Bool}
   {M.section_75a_applies_to(made, False{}) == False{} : Bool}
 
 law section_75a_does_not_reach_10_june_2010_by_date_alone:
-  {M.section_75a_applies_to(M.Date{2010n, 6n, 10n}, False{}) == False{} : Bool}
+  {M.section_75a_applies_to(D.Date{2010n, 6n, 10n}, False{}) == False{} : Bool}
 
 law section_75a_reaches_10_june_2010_when_applied_early:
-  {M.section_75a_applies_to(M.Date{2010n, 6n, 10n}, True{}) == True{} : Bool}
+  {M.section_75a_applies_to(D.Date{2010n, 6n, 10n}, True{}) == True{} : Bool}
 
 # Nor does early application bring section 75A to an agreement made before 30 April 2010.
 law before_30_april_2010_no_early_application_brings_in_section_75a:
-  for +made: M.Date
+  for +made: D.Date
   for early: Bool
-  for h1: {M.before(made, M.Date{2010n, 4n, 30n}) == True{} : Bool}
-  for h2: {M.before(made, M.Date{2010n, 6n, 11n}) == True{} : Bool}
+  for h1: {D.earlier(made, D.Date{2010n, 4n, 30n}) == True{} : Bool}
+  for h2: {D.earlier(made, D.Date{2010n, 6n, 11n}) == True{} : Bool}
   {M.section_75a_applies_to(made, early) == False{} : Bool}
 
 # Section 12
@@ -365,7 +366,7 @@ law where_secured_on_land_any_length_of_period_shuts_it_out:
 
 # Section 75(1) with section 12: the agreement must be a regulated one ...
 law an_agreement_that_is_not_regulated_is_not_reached:
-  for made: M.Date
+  for made: D.Date
   for non_commercial: Bool
   for secured: Bool
   for early: Bool
@@ -376,7 +377,7 @@ law an_agreement_that_is_not_regulated_is_not_reached:
 
 # ... within section 12(b) or (c) ...
 law an_agreement_outside_section_12_b_and_c_is_not_reached:
-  for +made: M.Date
+  for +made: D.Date
   for regulated: Bool
   for non_commercial: Bool
   for secured: Bool
@@ -389,7 +390,7 @@ law an_agreement_outside_section_12_b_and_c_is_not_reached:
 
 # ... and section 75(3)(a) shuts out a non-commercial agreement.
 law a_non_commercial_agreement_is_not_reached:
-  for made: M.Date
+  for made: D.Date
   for regulated: Bool
   for secured: Bool
   for early: Bool
@@ -400,7 +401,7 @@ law a_non_commercial_agreement_is_not_reached:
 
 # Section 75(3)(c), where those words reach the agreement.
 law an_agreement_repaid_in_one_payment_each_period_is_not_reached:
-  for +made: M.Date
+  for +made: D.Date
   for regulated: Bool
   for non_commercial: Bool
   for +secured: Bool
@@ -433,7 +434,7 @@ law a_transaction_the_credit_did_not_finance_is_not_reached:
 
 # With all of that met, a misrepresentation is reached ...
 law a_misrepresentation_is_reached_when_every_condition_is_met:
-  for +made: M.Date
+  for +made: D.Date
   for +secured: Bool
   for early: Bool
   for +chain: M.Chain
@@ -446,7 +447,7 @@ law a_misrepresentation_is_reached_when_every_condition_is_met:
 
 # ... and so is a breach of contract.
 law a_breach_of_contract_is_reached_when_every_condition_is_met:
-  for +made: M.Date
+  for +made: D.Date
   for +secured: Bool
   for early: Bool
   for +chain: M.Chain
@@ -637,7 +638,7 @@ law with_the_supplier_not_pursued_no_condition_is_met:
 
 # Section 75A(5): a regulated agreement ...
 law section_75a_needs_a_regulated_agreement:
-  for made: M.Date
+  for made: D.Date
   for non_commercial: Bool
   for secured: Bool
   for early: Bool
@@ -648,7 +649,7 @@ law section_75a_needs_a_regulated_agreement:
 
 # ... made late enough for the section to reach it ...
 law section_75a_does_not_reach_an_agreement_made_too_early:
-  for +made: M.Date
+  for +made: D.Date
   for regulated: Bool
   for non_commercial: Bool
   for secured: Bool
@@ -709,7 +710,7 @@ law unrestricted_credit_is_credit_for_a_supplier:
 
 # Section 75A(8).
 law section_75a_does_not_apply_to_an_agreement_secured_on_land:
-  for made: M.Date
+  for made: D.Date
   for regulated: Bool
   for non_commercial: Bool
   for early: Bool
@@ -736,7 +737,7 @@ law section_75a_does_not_apply_to_a_cash_value_of_30000_pounds_or_less:
 # Section 75A(6)(b): credit of more than £60,260 that is not a residential renovation
 # agreement.
 law section_75a_does_not_apply_to_credit_over_60260_pounds_unless_a_renovation:
-  for +made: M.Date
+  for +made: D.Date
   for regulated: Bool
   for non_commercial: Bool
   for +secured: Bool
@@ -757,43 +758,43 @@ law section_75a_does_not_apply_to_credit_over_60260_pounds_unless_a_renovation:
 # Section 189: a residential renovation agreement is one entered into on or after 21 March
 # 2016, with no security at all, for that purpose.
 law no_agreement_before_21_march_2016_is_a_renovation_agreement:
-  for +made: M.Date
+  for +made: D.Date
   for secured: Bool
   for works: M.Works
-  for h: {M.before(made, M.Date{2016n, 3n, 21n}) == True{} : Bool}
+  for h: {D.earlier(made, D.Date{2016n, 3n, 21n}) == True{} : Bool}
   {M.renovation_agreement(made, secured, works) == False{} : Bool}
 
 law an_agreement_of_21_march_2016_can_be_a_renovation_agreement:
-  {M.renovation_agreement(M.Date{2016n, 3n, 21n}, False{}, M.Works{True{}, False{}}) == True{} : Bool}
+  {M.renovation_agreement(D.Date{2016n, 3n, 21n}, False{}, M.Works{True{}, False{}}) == True{} : Bool}
 
 law every_unsecured_renovation_agreement_from_21_march_2016_is_one:
-  for +made: M.Date
-  for h: {M.before(made, M.Date{2016n, 3n, 21n}) == False{} : Bool}
+  for +made: D.Date
+  for h: {D.earlier(made, D.Date{2016n, 3n, 21n}) == False{} : Bool}
   {M.renovation_agreement(made, False{}, M.Works{True{}, False{}}) == True{} : Bool}
 
 # So a renovation loan of more than £60,260 is not shut out by its size: one of £70,000
 # made in 2018, for work worth £70,000, with an insolvent supplier.
 law a_renovation_loan_over_60260_pounds_may_be_pursued:
-  {M.available_a(M.Agreement{M.Date{2018n, 6n, 1n}, True{}, False{}, False{}, False{}},
+  {M.available_a(M.Agreement{D.Date{2018n, 6n, 1n}, True{}, False{}, False{}, False{}},
     M.Chain{M.PaysSupplier{}, M.NoArrangements{}, False{}, False{}, False{}},
     M.Claim{False{}, True{}, True{}, False{}},
     M.Exclusively{True{}, False{}, M.Sum{70n, 0n, 0n}, M.Sum{70n, 0n, 0n}, M.Works{True{}, False{}}, False{},
       M.Pursuit{False{}, False{}, True{}, False{}, False{}, False{}}}) == True{} : Bool}
 
 law an_agreement_secured_on_land_is_not_a_renovation_agreement:
-  for made: M.Date
+  for made: D.Date
   for works: M.Works
   {M.renovation_agreement(made, True{}, works) == False{} : Bool}
 
 # A guarantee, an indemnity, a pledge or other security is enough to stop it being one.
 law an_agreement_with_any_other_security_is_not_a_renovation_agreement:
-  for made: M.Date
+  for made: D.Date
   for secured: Bool
   for for_renovation: Bool
   {M.renovation_agreement(made, secured, M.Works{for_renovation, True{}}) == False{} : Bool}
 
 law an_agreement_for_another_purpose_is_not_a_renovation_agreement:
-  for made: M.Date
+  for made: D.Date
   for secured: Bool
   for other_security: Bool
   {M.renovation_agreement(made, secured, M.Works{False{}, other_security}) == False{} : Bool}
@@ -850,7 +851,7 @@ law section_75a_needs_a_condition_of_subsection_2:
 # With all of it met, the claim may be pursued against the creditor: credit within £60,260,
 # or more for a residential renovation agreement.
 law section_75a_applies_when_every_condition_is_met:
-  for +made: M.Date
+  for +made: D.Date
   for non_commercial: Bool
   for early: Bool
   for +chain: M.Chain
@@ -872,7 +873,7 @@ law section_75a_applies_when_every_condition_is_met:
 
 # Section 75A has no exception for a non-commercial agreement ...
 law a_non_commercial_agreement_makes_no_difference_to_section_75a:
-  for made: M.Date
+  for made: D.Date
   for regulated: Bool
   for secured: Bool
   for early: Bool
@@ -896,28 +897,28 @@ law going_over_the_credit_limit_makes_no_difference_to_section_75a:
 # The edges of section 75A's figures: £30,000 exactly is "or less"; £60,260 exactly does
 # not exceed £60,260.
 law a_cash_value_of_exactly_30000_pounds_is_outside_section_75a:
-  {M.available_a(M.Agreement{M.Date{2018n, 6n, 1n}, True{}, False{}, False{}, False{}},
+  {M.available_a(M.Agreement{D.Date{2018n, 6n, 1n}, True{}, False{}, False{}, False{}},
     M.Chain{M.PaysSupplier{}, M.NoArrangements{}, False{}, False{}, False{}},
     M.Claim{False{}, True{}, True{}, False{}},
     M.Exclusively{True{}, False{}, M.Sum{30n, 0n, 0n}, M.Sum{20n, 0n, 0n}, M.Works{False{}, False{}}, False{},
       M.Pursuit{False{}, False{}, True{}, False{}, False{}, False{}}}) == False{} : Bool}
 
 law a_cash_value_of_30000_pounds_and_a_penny_is_over_the_floor:
-  {M.available_a(M.Agreement{M.Date{2018n, 6n, 1n}, True{}, False{}, False{}, False{}},
+  {M.available_a(M.Agreement{D.Date{2018n, 6n, 1n}, True{}, False{}, False{}, False{}},
     M.Chain{M.PaysSupplier{}, M.NoArrangements{}, False{}, False{}, False{}},
     M.Claim{False{}, True{}, True{}, False{}},
     M.Exclusively{True{}, False{}, M.Sum{30n, 0n, 1n}, M.Sum{20n, 0n, 0n}, M.Works{False{}, False{}}, False{},
       M.Pursuit{False{}, False{}, True{}, False{}, False{}, False{}}}) == True{} : Bool}
 
 law credit_of_exactly_60260_pounds_does_not_exceed_it:
-  {M.available_a(M.Agreement{M.Date{2018n, 6n, 1n}, True{}, False{}, False{}, False{}},
+  {M.available_a(M.Agreement{D.Date{2018n, 6n, 1n}, True{}, False{}, False{}, False{}},
     M.Chain{M.PaysSupplier{}, M.NoArrangements{}, False{}, False{}, False{}},
     M.Claim{False{}, True{}, True{}, False{}},
     M.Exclusively{True{}, False{}, M.Sum{70n, 0n, 0n}, M.Sum{60n, 260n, 0n}, M.Works{False{}, False{}}, False{},
       M.Pursuit{False{}, False{}, True{}, False{}, False{}, False{}}}) == True{} : Bool}
 
 law credit_of_60260_pounds_and_a_penny_exceeds_it:
-  {M.available_a(M.Agreement{M.Date{2018n, 6n, 1n}, True{}, False{}, False{}, False{}},
+  {M.available_a(M.Agreement{D.Date{2018n, 6n, 1n}, True{}, False{}, False{}, False{}},
     M.Chain{M.PaysSupplier{}, M.NoArrangements{}, False{}, False{}, False{}},
     M.Claim{False{}, True{}, True{}, False{}},
     M.Exclusively{True{}, False{}, M.Sum{70n, 0n, 0n}, M.Sum{60n, 260n, 1n}, M.Works{False{}, False{}}, False{},
@@ -980,7 +981,7 @@ law where_the_credit_financed_nothing_there_is_no_route:
 
 # ... nor under an agreement that is not regulated.
 law under_an_agreement_that_is_not_regulated_there_is_no_route:
-  for +made: M.Date
+  for +made: D.Date
   for non_commercial: Bool
   for secured: Bool
   for early: Bool
@@ -995,7 +996,7 @@ law under_an_agreement_that_is_not_regulated_there_is_no_route:
 # ----------------------------------------
 
 law section_75_gives_each_reason_for_its_own_fact:
-  for made: M.Date
+  for made: D.Date
   for regulated: Bool
   for non_commercial: Bool
   for secured: Bool
@@ -1012,7 +1013,7 @@ law section_75_gives_each_reason_for_its_own_fact:
       Bool.not(Bool.or(misrepresentation, breach)), Bool.not(financed)} : M.Grounds}
 
 law section_75a_gives_each_reason_for_its_own_fact:
-  for +made: M.Date
+  for +made: D.Date
   for regulated: Bool
   for non_commercial: Bool
   for +secured: Bool
@@ -1039,7 +1040,7 @@ law section_75a_gives_each_reason_for_its_own_fact:
       business, Bool.not(breach), Bool.not(financed), Bool.not(M.condition_met(pursuit))} : M.GroundsA}
 
 law an_unlinked_agreement_is_given_only_the_general_reasons:
-  for made: M.Date
+  for made: D.Date
   for regulated: Bool
   for non_commercial: Bool
   for secured: Bool

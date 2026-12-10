@@ -16,24 +16,13 @@
 # works out what follows from them. A card scheme's chargeback is not decided here.
 
 import Base
+import ../../base/DATE.bend as D
 
 # Dates and sums of money
 # -----------------------
 
-# A date, with the year written in full: 20 May 1985 is Date{1985n, 5n, 20n}.
-type Date is Data:
-  Date{year: Nat, month: Nat, day: Nat}
-
-# Is a strictly before b?
-def before(a: Date, b: Date) -> Bool:
-  match a:
-    case Date{+year_a, +month_a, day_a}:
-      match b:
-        case Date{+year_b, +month_b, day_b}:
-          Bool.or(Nat.is_lt(year_a, year_b), Bool.and(Nat.is_eq(year_a, year_b), Bool.or(Nat.is_lt(month_a, month_b), Bool.and(Nat.is_eq(month_a, month_b), Nat.is_lt(day_a, day_b)))))
-
-def on_or_after(a: Date, b: Date) -> Bool:
-  Bool.not(before(a, b))
+# Dates are in base/DATE.bend, with the year written in full: 20 May 1985 is
+# D.Date{1985n, 5n, 20n}. A day is on or after another when the other is no later than it.
 
 # A sum of money as whole thousands of pounds, the pounds left over (under a thousand) and
 # the pence left over (under a hundred). The wrapper splits the sum it is given in pence,
@@ -58,28 +47,28 @@ def more(a: Sum, b: Sum) -> Bool:
 # agreements made on or after 1 July 1977 (Schedule 3, paragraph 15). Those made between
 # are left out, because a purchase on one before 20 May 1985 had a lower upper limit and
 # the rule does not ask when the purchase was made.
-def answerable(made: Date) -> Bool:
-  on_or_after(made, Date{1985n, 5n, 20n})
+def answerable(made: D.Date) -> Bool:
+  D.no_later(D.Date{1985n, 5n, 20n}, made)
 
 # Regulations 101 and 101A of the 2010 Regulations: they could apply to an agreement made
 # before 1 February 2011 where one of the conditions was met, for 101 on or after 30 April
 # 2010 and for 101A on or after 26 August 2010. `early` says one was.
-def applied_early(+made: Date, early: Bool) -> Bool:
-  Bool.and(early, Bool.and(on_or_after(made, Date{2010n, 4n, 30n}), before(made, Date{2011n, 2n, 1n})))
+def applied_early(+made: D.Date, early: Bool) -> Bool:
+  Bool.and(early, Bool.and(D.no_later(D.Date{2010n, 4n, 30n}, made), D.earlier(made, D.Date{2011n, 2n, 1n})))
 
 # Section 75(3)(c) was put in by the 2010 Regulations, which "apply only to a regulated
 # consumer credit agreement entered into on or after 1st February 2011" (regulation
 # 100(1)), subject to regulations 101 and 101A.
-def charge_card_words_apply(+made: Date, early: Bool) -> Bool:
-  Bool.or(on_or_after(made, Date{2011n, 2n, 1n}), applied_early(made, early))
+def charge_card_words_apply(+made: D.Date, early: Bool) -> Bool:
+  Bool.or(D.no_later(D.Date{2011n, 2n, 1n}, made), applied_early(made, early))
 
 # Section 75A was put in by regulation 25 of the same Regulations, which regulation
 # 100(3)(a) and (4)(a) also apply, from 1 February 2011, to agreements entered into "on or
 # after 11th June 2010 and before 1st February 2011".
 # Regulations 100(3) and (4) apply it "from 1st February 2011" to an agreement made from
 # 11 June 2010 to 31 January 2011, which makes no difference to a claim pursued now.
-def section_75a_applies_to(+made: Date, early: Bool) -> Bool:
-  Bool.or(on_or_after(made, Date{2010n, 6n, 11n}), applied_early(made, early))
+def section_75a_applies_to(+made: D.Date, early: Bool) -> Bool:
+  Bool.or(D.no_later(D.Date{2010n, 6n, 11n}, made), applied_early(made, early))
 
 # The agreement
 # -------------
@@ -88,7 +77,7 @@ def section_75a_applies_to(+made: Date, early: Bool) -> Bool:
 # non_commercial: "not made by the creditor or owner in the course of a business carried on
 # by him" (section 189). secured: it is secured on land. early: see above.
 type Agreement is Data:
-  Agreement{made: Date, regulated: Bool, non_commercial: Bool, secured: Bool, early: Bool}
+  Agreement{made: D.Date, regulated: Bool, non_commercial: Bool, secured: Bool, early: Bool}
 
 # What the credit is for, section 11. CreditorSells: "to finance a transaction between the
 # debtor and the creditor". PaysSupplier: "to finance a transaction between the debtor and
@@ -303,10 +292,10 @@ type Linked is Data:
 # Section 189, "residential renovation agreement": "entered into on or after 21st March
 # 2016", "which is unsecured", and for the renovation of residential property. Unsecured is
 # with no security at all, on land or otherwise.
-def renovation_agreement(made: Date, secured: Bool, works: Works) -> Bool:
+def renovation_agreement(made: D.Date, secured: Bool, works: Works) -> Bool:
   match works:
     case Works{for_renovation, other_security}:
-      Bool.and(for_renovation, Bool.and(Bool.not(Bool.or(secured, other_security)), on_or_after(made, Date{2016n, 3n, 21n})))
+      Bool.and(for_renovation, Bool.and(Bool.not(Bool.or(secured, other_security)), D.no_later(D.Date{2016n, 3n, 21n}, made)))
 
 # Credit for a transaction with someone other than the creditor.
 def for_a_supplier(use: Use) -> Bool:

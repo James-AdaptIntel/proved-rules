@@ -1,103 +1,21 @@
 # Proofs of LAWS.bend over MODEL.bend. `bend PROOF.bend` checks them; `bend PROOF.bend
 # --verdict` rechecks them with the Lean-proven kernel. Helper lemmas sit above the claims
-# they serve. The Boolean and order lemmas are in ../app_scam_reimbursement/NAT.bend. Where
+# they serve. The Boolean and order lemmas are in ../../base/NAT.bend and ../../base/BOOL.bend. Where
 # a proof needs a fact more than once, which the claim as stated does not allow, it is
 # proved first as held.<name>, with the same statement and reusable parameters.
 
 import Base
 import ./LAWS.bend as Laws
 import ./MODEL.bend as M
-import ../app_scam_reimbursement/NAT.bend as N
+import ../../base/DATE.bend as D
+import ../../base/NAT.bend as N
+import ../../base/BOOL.bend as B
 
 # Small facts
 # -----------
 
-law Bool.and_false_r:
-  for a: Bool
-  {Bool.and(a, False{}) == False{} : Bool}
-
-def Bool.and_false_r(a):
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 # Numbers compared
 # ----------------
-
-law Nat.eq_refl:
-  for n: Nat
-  {Nat.is_eq(n, n) == True{} : Bool}
-
-def Nat.eq_refl(n):
-  match n:
-    case 0n:
-      {==}
-    case 1n+m:
-      Nat.eq_refl(m)
-
-law Nat.not_lt_itself:
-  for n: Nat
-  {Nat.is_lt(n, n) == False{} : Bool}
-
-def Nat.not_lt_itself(n):
-  match n:
-    case 0n:
-      {==}
-    case 1n+m:
-      Nat.not_lt_itself(m)
-
-law Nat.lt_not_eq:
-  for a: Nat
-  for b: Nat
-  for h: {Nat.is_lt(a, b) == True{} : Bool}
-  {Nat.is_eq(a, b) == False{} : Bool}
-
-def Nat.lt_not_eq(a, b, h):
-  match a b:
-    case 0n 0n:
-      Empty.absurd({Nat.is_eq(0n, 0n) == False{} : Bool}, N.Bool.false_is_not_true(h))
-    case 0n 1n+y:
-      {==}
-    case 1n+x 0n:
-      {==}
-    case 1n+x 1n+y:
-      Nat.lt_not_eq(x, y, h)
-
-law Nat.gt_not_eq:
-  for a: Nat
-  for b: Nat
-  for h: {Nat.is_lt(b, a) == True{} : Bool}
-  {Nat.is_eq(a, b) == False{} : Bool}
-
-def Nat.gt_not_eq(a, b, h):
-  match a b:
-    case 0n 0n:
-      Empty.absurd({Nat.is_eq(0n, 0n) == False{} : Bool}, N.Bool.false_is_not_true(h))
-    case 0n 1n+y:
-      {==}
-    case 1n+x 0n:
-      {==}
-    case 1n+x 1n+y:
-      Nat.gt_not_eq(x, y, h)
-
-law Nat.lt_not_gt:
-  for a: Nat
-  for b: Nat
-  for h: {Nat.is_lt(a, b) == True{} : Bool}
-  {Nat.is_lt(b, a) == False{} : Bool}
-
-def Nat.lt_not_gt(a, b, h):
-  match a b:
-    case 0n 0n:
-      {==}
-    case 0n 1n+y:
-      {==}
-    case 1n+x 0n:
-      Empty.absurd({Nat.is_lt(0n, 1n+x) == False{} : Bool}, N.Bool.false_is_not_true(h))
-    case 1n+x 1n+y:
-      Nat.lt_not_gt(x, y, h)
 
 # Dates and sums
 # --------------
@@ -107,45 +25,45 @@ def Laws.a_date_in_an_earlier_year_is_before(ya, ma, da, yb, mb, db, h):
   {==}
 
 def Laws.a_date_in_a_later_year_is_not_before(ya, ma, da, yb, mb, db, h):
-  %Equal.sym(Bool, Nat.is_lt(ya, yb), False{}, Nat.lt_not_gt(yb, ya, h)) : {Bool.or(_, Bool.and(Nat.is_eq(ya, yb), Bool.or(Nat.is_lt(ma, mb), Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_eq(ya, yb), False{}, Nat.gt_not_eq(ya, yb, h)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(ma, mb), Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(ya, yb), False{}, N.Nat.lt_not_gt(yb, ya, h)) : {Bool.or(_, Bool.and(Nat.is_eq(ya, yb), Bool.or(Nat.is_lt(ma, mb), Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(ya, yb), False{}, N.Nat.lt_gives_not_eq(yb, ya, h)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(ma, mb), Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == False{} : Bool}
   {==}
 
 def Laws.an_earlier_month_of_the_same_year_is_before(y, ma, da, mb, db, h):
-  %Equal.sym(Bool, Nat.is_lt(y, y), False{}, Nat.not_lt_itself(y)) : {Bool.or(_, Bool.and(Nat.is_eq(y, y), Bool.or(Nat.is_lt(ma, mb), Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == True{} : Bool}
-  %Equal.sym(Bool, Nat.is_eq(y, y), True{}, Nat.eq_refl(y)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(ma, mb), Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(y, y), False{}, N.Nat.lt_irrefl(y)) : {Bool.or(_, Bool.and(Nat.is_eq(y, y), Bool.or(Nat.is_lt(ma, mb), Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(y, y), True{}, N.Nat.is_eq_refl(y)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(ma, mb), Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == True{} : Bool}
   %Equal.sym(Bool, Nat.is_lt(ma, mb), True{}, h) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == True{} : Bool}
   {==}
 
 def Laws.a_later_month_of_the_same_year_is_not_before(y, ma, da, mb, db, h):
-  %Equal.sym(Bool, Nat.is_lt(y, y), False{}, Nat.not_lt_itself(y)) : {Bool.or(_, Bool.and(Nat.is_eq(y, y), Bool.or(Nat.is_lt(ma, mb), Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_eq(y, y), True{}, Nat.eq_refl(y)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(ma, mb), Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_lt(ma, mb), False{}, Nat.lt_not_gt(mb, ma, h)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_eq(ma, mb), False{}, Nat.gt_not_eq(ma, mb, h)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(da, db))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(y, y), False{}, N.Nat.lt_irrefl(y)) : {Bool.or(_, Bool.and(Nat.is_eq(y, y), Bool.or(Nat.is_lt(ma, mb), Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(y, y), True{}, N.Nat.is_eq_refl(y)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(ma, mb), Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(ma, mb), False{}, N.Nat.lt_not_gt(mb, ma, h)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(ma, mb), Nat.is_lt(da, db))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(ma, mb), False{}, N.Nat.lt_gives_not_eq(mb, ma, h)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(da, db))))) == False{} : Bool}
   {==}
 
 def Laws.an_earlier_day_of_the_same_month_is_before(y, m, da, db, h):
-  %Equal.sym(Bool, Nat.is_lt(y, y), False{}, Nat.not_lt_itself(y)) : {Bool.or(_, Bool.and(Nat.is_eq(y, y), Bool.or(Nat.is_lt(m, m), Bool.and(Nat.is_eq(m, m), Nat.is_lt(da, db))))) == True{} : Bool}
-  %Equal.sym(Bool, Nat.is_eq(y, y), True{}, Nat.eq_refl(y)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(m, m), Bool.and(Nat.is_eq(m, m), Nat.is_lt(da, db))))) == True{} : Bool}
-  %Equal.sym(Bool, Nat.is_lt(m, m), False{}, Nat.not_lt_itself(m)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(m, m), Nat.is_lt(da, db))))) == True{} : Bool}
-  %Equal.sym(Bool, Nat.is_eq(m, m), True{}, Nat.eq_refl(m)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(da, db))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(y, y), False{}, N.Nat.lt_irrefl(y)) : {Bool.or(_, Bool.and(Nat.is_eq(y, y), Bool.or(Nat.is_lt(m, m), Bool.and(Nat.is_eq(m, m), Nat.is_lt(da, db))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(y, y), True{}, N.Nat.is_eq_refl(y)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(m, m), Bool.and(Nat.is_eq(m, m), Nat.is_lt(da, db))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(m, m), False{}, N.Nat.lt_irrefl(m)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(m, m), Nat.is_lt(da, db))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(m, m), True{}, N.Nat.is_eq_refl(m)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(da, db))))) == True{} : Bool}
   %Equal.sym(Bool, Nat.is_lt(da, db), True{}, h) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(True{}, _)))) == True{} : Bool}
   {==}
 
 def Laws.a_later_day_of_the_same_month_is_not_before(y, m, da, db, h):
-  %Equal.sym(Bool, Nat.is_lt(y, y), False{}, Nat.not_lt_itself(y)) : {Bool.or(_, Bool.and(Nat.is_eq(y, y), Bool.or(Nat.is_lt(m, m), Bool.and(Nat.is_eq(m, m), Nat.is_lt(da, db))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_eq(y, y), True{}, Nat.eq_refl(y)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(m, m), Bool.and(Nat.is_eq(m, m), Nat.is_lt(da, db))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_lt(m, m), False{}, Nat.not_lt_itself(m)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(m, m), Nat.is_lt(da, db))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_eq(m, m), True{}, Nat.eq_refl(m)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(da, db))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_lt(da, db), False{}, Nat.lt_not_gt(db, da, h)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(True{}, _)))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(y, y), False{}, N.Nat.lt_irrefl(y)) : {Bool.or(_, Bool.and(Nat.is_eq(y, y), Bool.or(Nat.is_lt(m, m), Bool.and(Nat.is_eq(m, m), Nat.is_lt(da, db))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(y, y), True{}, N.Nat.is_eq_refl(y)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(m, m), Bool.and(Nat.is_eq(m, m), Nat.is_lt(da, db))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(m, m), False{}, N.Nat.lt_irrefl(m)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(m, m), Nat.is_lt(da, db))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(m, m), True{}, N.Nat.is_eq_refl(m)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(da, db))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(da, db), False{}, N.Nat.lt_not_gt(db, da, h)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(True{}, _)))) == False{} : Bool}
   {==}
 
 def Laws.a_date_is_not_before_itself(y, m, d):
-  %Equal.sym(Bool, Nat.is_lt(y, y), False{}, Nat.not_lt_itself(y)) : {Bool.or(_, Bool.and(Nat.is_eq(y, y), Bool.or(Nat.is_lt(m, m), Bool.and(Nat.is_eq(m, m), Nat.is_lt(d, d))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_eq(y, y), True{}, Nat.eq_refl(y)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(m, m), Bool.and(Nat.is_eq(m, m), Nat.is_lt(d, d))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_lt(m, m), False{}, Nat.not_lt_itself(m)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(m, m), Nat.is_lt(d, d))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_eq(m, m), True{}, Nat.eq_refl(m)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(d, d))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_lt(d, d), False{}, Nat.not_lt_itself(d)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(True{}, _)))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(y, y), False{}, N.Nat.lt_irrefl(y)) : {Bool.or(_, Bool.and(Nat.is_eq(y, y), Bool.or(Nat.is_lt(m, m), Bool.and(Nat.is_eq(m, m), Nat.is_lt(d, d))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(y, y), True{}, N.Nat.is_eq_refl(y)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(m, m), Bool.and(Nat.is_eq(m, m), Nat.is_lt(d, d))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(m, m), False{}, N.Nat.lt_irrefl(m)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(m, m), Nat.is_lt(d, d))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(m, m), True{}, N.Nat.is_eq_refl(m)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(d, d))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(d, d), False{}, N.Nat.lt_irrefl(d)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(True{}, _)))) == False{} : Bool}
   {==}
 
 def Laws.more_thousands_is_more(ta, pa, ea, tb, pb, eb, h):
@@ -153,45 +71,45 @@ def Laws.more_thousands_is_more(ta, pa, ea, tb, pb, eb, h):
   {==}
 
 def Laws.fewer_thousands_is_not_more(ta, pa, ea, tb, pb, eb, h):
-  %Equal.sym(Bool, Nat.is_lt(tb, ta), False{}, Nat.lt_not_gt(ta, tb, h)) : {Bool.or(_, Bool.and(Nat.is_eq(ta, tb), Bool.or(Nat.is_lt(pb, pa), Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_eq(ta, tb), False{}, Nat.lt_not_eq(ta, tb, h)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(pb, pa), Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(tb, ta), False{}, N.Nat.lt_not_gt(ta, tb, h)) : {Bool.or(_, Bool.and(Nat.is_eq(ta, tb), Bool.or(Nat.is_lt(pb, pa), Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(ta, tb), False{}, N.Nat.lt_not_eq(ta, tb, h)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(pb, pa), Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == False{} : Bool}
   {==}
 
 def Laws.with_the_same_thousands_more_pounds_is_more(t, pa, ea, pb, eb, h):
-  %Equal.sym(Bool, Nat.is_lt(t, t), False{}, Nat.not_lt_itself(t)) : {Bool.or(_, Bool.and(Nat.is_eq(t, t), Bool.or(Nat.is_lt(pb, pa), Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == True{} : Bool}
-  %Equal.sym(Bool, Nat.is_eq(t, t), True{}, Nat.eq_refl(t)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(pb, pa), Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(t, t), False{}, N.Nat.lt_irrefl(t)) : {Bool.or(_, Bool.and(Nat.is_eq(t, t), Bool.or(Nat.is_lt(pb, pa), Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(t, t), True{}, N.Nat.is_eq_refl(t)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(pb, pa), Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == True{} : Bool}
   %Equal.sym(Bool, Nat.is_lt(pb, pa), True{}, h) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == True{} : Bool}
   {==}
 
 def Laws.with_the_same_thousands_fewer_pounds_is_not_more(t, pa, ea, pb, eb, h):
-  %Equal.sym(Bool, Nat.is_lt(t, t), False{}, Nat.not_lt_itself(t)) : {Bool.or(_, Bool.and(Nat.is_eq(t, t), Bool.or(Nat.is_lt(pb, pa), Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_eq(t, t), True{}, Nat.eq_refl(t)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(pb, pa), Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_lt(pb, pa), False{}, Nat.lt_not_gt(pa, pb, h)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_eq(pa, pb), False{}, Nat.lt_not_eq(pa, pb, h)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(eb, ea))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(t, t), False{}, N.Nat.lt_irrefl(t)) : {Bool.or(_, Bool.and(Nat.is_eq(t, t), Bool.or(Nat.is_lt(pb, pa), Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(t, t), True{}, N.Nat.is_eq_refl(t)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(pb, pa), Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(pb, pa), False{}, N.Nat.lt_not_gt(pa, pb, h)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(pa, pb), Nat.is_lt(eb, ea))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(pa, pb), False{}, N.Nat.lt_not_eq(pa, pb, h)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(eb, ea))))) == False{} : Bool}
   {==}
 
 def Laws.with_the_same_pounds_more_pence_is_more(t, p, ea, eb, h):
-  %Equal.sym(Bool, Nat.is_lt(t, t), False{}, Nat.not_lt_itself(t)) : {Bool.or(_, Bool.and(Nat.is_eq(t, t), Bool.or(Nat.is_lt(p, p), Bool.and(Nat.is_eq(p, p), Nat.is_lt(eb, ea))))) == True{} : Bool}
-  %Equal.sym(Bool, Nat.is_eq(t, t), True{}, Nat.eq_refl(t)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(p, p), Bool.and(Nat.is_eq(p, p), Nat.is_lt(eb, ea))))) == True{} : Bool}
-  %Equal.sym(Bool, Nat.is_lt(p, p), False{}, Nat.not_lt_itself(p)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(p, p), Nat.is_lt(eb, ea))))) == True{} : Bool}
-  %Equal.sym(Bool, Nat.is_eq(p, p), True{}, Nat.eq_refl(p)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(eb, ea))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(t, t), False{}, N.Nat.lt_irrefl(t)) : {Bool.or(_, Bool.and(Nat.is_eq(t, t), Bool.or(Nat.is_lt(p, p), Bool.and(Nat.is_eq(p, p), Nat.is_lt(eb, ea))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(t, t), True{}, N.Nat.is_eq_refl(t)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(p, p), Bool.and(Nat.is_eq(p, p), Nat.is_lt(eb, ea))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(p, p), False{}, N.Nat.lt_irrefl(p)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(p, p), Nat.is_lt(eb, ea))))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(p, p), True{}, N.Nat.is_eq_refl(p)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(eb, ea))))) == True{} : Bool}
   %Equal.sym(Bool, Nat.is_lt(eb, ea), True{}, h) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(True{}, _)))) == True{} : Bool}
   {==}
 
 def Laws.with_the_same_pounds_fewer_pence_is_not_more(t, p, ea, eb, h):
-  %Equal.sym(Bool, Nat.is_lt(t, t), False{}, Nat.not_lt_itself(t)) : {Bool.or(_, Bool.and(Nat.is_eq(t, t), Bool.or(Nat.is_lt(p, p), Bool.and(Nat.is_eq(p, p), Nat.is_lt(eb, ea))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_eq(t, t), True{}, Nat.eq_refl(t)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(p, p), Bool.and(Nat.is_eq(p, p), Nat.is_lt(eb, ea))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_lt(p, p), False{}, Nat.not_lt_itself(p)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(p, p), Nat.is_lt(eb, ea))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_eq(p, p), True{}, Nat.eq_refl(p)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(eb, ea))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_lt(eb, ea), False{}, Nat.lt_not_gt(ea, eb, h)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(True{}, _)))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(t, t), False{}, N.Nat.lt_irrefl(t)) : {Bool.or(_, Bool.and(Nat.is_eq(t, t), Bool.or(Nat.is_lt(p, p), Bool.and(Nat.is_eq(p, p), Nat.is_lt(eb, ea))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(t, t), True{}, N.Nat.is_eq_refl(t)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(p, p), Bool.and(Nat.is_eq(p, p), Nat.is_lt(eb, ea))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(p, p), False{}, N.Nat.lt_irrefl(p)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(p, p), Nat.is_lt(eb, ea))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(p, p), True{}, N.Nat.is_eq_refl(p)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(eb, ea))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(eb, ea), False{}, N.Nat.lt_not_gt(ea, eb, h)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(True{}, _)))) == False{} : Bool}
   {==}
 
 def Laws.a_sum_is_not_more_than_itself(t, p, e):
-  %Equal.sym(Bool, Nat.is_lt(t, t), False{}, Nat.not_lt_itself(t)) : {Bool.or(_, Bool.and(Nat.is_eq(t, t), Bool.or(Nat.is_lt(p, p), Bool.and(Nat.is_eq(p, p), Nat.is_lt(e, e))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_eq(t, t), True{}, Nat.eq_refl(t)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(p, p), Bool.and(Nat.is_eq(p, p), Nat.is_lt(e, e))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_lt(p, p), False{}, Nat.not_lt_itself(p)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(p, p), Nat.is_lt(e, e))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_eq(p, p), True{}, Nat.eq_refl(p)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(e, e))))) == False{} : Bool}
-  %Equal.sym(Bool, Nat.is_lt(e, e), False{}, Nat.not_lt_itself(e)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(True{}, _)))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(t, t), False{}, N.Nat.lt_irrefl(t)) : {Bool.or(_, Bool.and(Nat.is_eq(t, t), Bool.or(Nat.is_lt(p, p), Bool.and(Nat.is_eq(p, p), Nat.is_lt(e, e))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(t, t), True{}, N.Nat.is_eq_refl(t)) : {Bool.or(False{}, Bool.and(_, Bool.or(Nat.is_lt(p, p), Bool.and(Nat.is_eq(p, p), Nat.is_lt(e, e))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(p, p), False{}, N.Nat.lt_irrefl(p)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(_, Bool.and(Nat.is_eq(p, p), Nat.is_lt(e, e))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(p, p), True{}, N.Nat.is_eq_refl(p)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(_, Nat.is_lt(e, e))))) == False{} : Bool}
+  %Equal.sym(Bool, Nat.is_lt(e, e), False{}, N.Nat.lt_irrefl(e)) : {Bool.or(False{}, Bool.and(True{}, Bool.or(False{}, Bool.and(True{}, _)))) == False{} : Bool}
   {==}
 
 # Early application
@@ -201,16 +119,16 @@ def Laws.nothing_is_applied_early_unless_a_condition_was_met(made):
   {==}
 
 def Laws.no_agreement_before_30_april_2010_is_applied_early(made, early, h):
-  %Equal.sym(Bool, M.before(made, M.Date{2010n, 4n, 30n}), True{}, h) : {Bool.and(early, Bool.and(Bool.not(_), M.before(made, M.Date{2011n, 2n, 1n}))) == False{} : Bool}
-  Bool.and_false_r(early)
+  %Equal.sym(Bool, D.earlier(made, D.Date{2010n, 4n, 30n}), True{}, h) : {Bool.and(early, Bool.and(Bool.not(_), D.earlier(made, D.Date{2011n, 2n, 1n}))) == False{} : Bool}
+  B.Bool.and_false_r(early)
 
 def Laws.no_agreement_from_1_february_2011_is_applied_early(made, early, h):
-  %Equal.sym(Bool, M.before(made, M.Date{2011n, 2n, 1n}), False{}, h) : {Bool.and(early, Bool.and(Bool.not(M.before(made, M.Date{2010n, 4n, 30n})), _)) == False{} : Bool}
-  %Equal.sym(Bool, Bool.and(Bool.not(M.before(made, M.Date{2010n, 4n, 30n})), False{}), False{}, Bool.and_false_r(Bool.not(M.before(made, M.Date{2010n, 4n, 30n})))) : {Bool.and(early, _) == False{} : Bool}
-  Bool.and_false_r(early)
+  %Equal.sym(Bool, D.earlier(made, D.Date{2011n, 2n, 1n}), False{}, h) : {Bool.and(early, Bool.and(Bool.not(D.earlier(made, D.Date{2010n, 4n, 30n})), _)) == False{} : Bool}
+  %Equal.sym(Bool, Bool.and(Bool.not(D.earlier(made, D.Date{2010n, 4n, 30n})), False{}), False{}, B.Bool.and_false_r(Bool.not(D.earlier(made, D.Date{2010n, 4n, 30n})))) : {Bool.and(early, _) == False{} : Bool}
+  B.Bool.and_false_r(early)
 
 def Laws.every_agreement_between_those_days_can_be_applied_early(made, h1, h2):
-  %Equal.sym(Bool, M.before(made, M.Date{2010n, 4n, 30n}), False{}, h1) : {Bool.and(Bool.not(_), M.before(made, M.Date{2011n, 2n, 1n})) == True{} : Bool}
+  %Equal.sym(Bool, D.earlier(made, D.Date{2010n, 4n, 30n}), False{}, h1) : {Bool.and(Bool.not(_), D.earlier(made, D.Date{2011n, 2n, 1n})) == True{} : Bool}
   h2
 
 # Which agreements are answered, and from when each provision applies
@@ -223,19 +141,19 @@ def Laws.the_rule_does_not_answer_19_may_1985():
   {==}
 
 def Laws.every_agreement_from_20_may_1985_is_answered(made, h):
-  %Equal.sym(Bool, M.before(made, M.Date{1985n, 5n, 20n}), False{}, h) : {Bool.not(_) == True{} : Bool}
+  %Equal.sym(Bool, D.earlier(made, D.Date{1985n, 5n, 20n}), False{}, h) : {Bool.not(_) == True{} : Bool}
   {==}
 
 def Laws.no_earlier_agreement_is_answered(made, h):
-  %Equal.sym(Bool, M.before(made, M.Date{1985n, 5n, 20n}), True{}, h) : {Bool.not(_) == False{} : Bool}
+  %Equal.sym(Bool, D.earlier(made, D.Date{1985n, 5n, 20n}), True{}, h) : {Bool.not(_) == False{} : Bool}
   {==}
 
 def Laws.the_charge_card_words_reach_every_agreement_from_1_february_2011(made, early, h):
-  %Equal.sym(Bool, M.before(made, M.Date{2011n, 2n, 1n}), False{}, h) : {Bool.or(Bool.not(_), M.applied_early(made, early)) == True{} : Bool}
+  %Equal.sym(Bool, D.earlier(made, D.Date{2011n, 2n, 1n}), False{}, h) : {Bool.or(Bool.not(_), M.applied_early(made, early)) == True{} : Bool}
   {==}
 
 def Laws.without_early_application_the_charge_card_words_do_not_reach_an_earlier_agreement(made, h):
-  %Equal.sym(Bool, M.before(made, M.Date{2011n, 2n, 1n}), True{}, h) : {Bool.or(Bool.not(_), M.applied_early(made, False{})) == False{} : Bool}
+  %Equal.sym(Bool, D.earlier(made, D.Date{2011n, 2n, 1n}), True{}, h) : {Bool.or(Bool.not(_), M.applied_early(made, False{})) == False{} : Bool}
   {==}
 
 def Laws.early_application_brings_in_an_agreement_of_30_april_2010():
@@ -245,21 +163,21 @@ def Laws.early_application_does_not_reach_29_april_2010():
   {==}
 
 def Laws.before_30_april_2010_no_early_application_brings_in_the_charge_card_words(made, early, h1, h2):
-  %Equal.sym(Bool, M.before(made, M.Date{2011n, 2n, 1n}), True{}, h2) : {Bool.or(Bool.not(_), M.applied_early(made, early)) == False{} : Bool}
-  %Equal.sym(Bool, M.before(made, M.Date{2010n, 4n, 30n}), True{}, h1) : {Bool.and(early, Bool.and(Bool.not(_), M.before(made, M.Date{2011n, 2n, 1n}))) == False{} : Bool}
-  Bool.and_false_r(early)
+  %Equal.sym(Bool, D.earlier(made, D.Date{2011n, 2n, 1n}), True{}, h2) : {Bool.or(Bool.not(_), M.applied_early(made, early)) == False{} : Bool}
+  %Equal.sym(Bool, D.earlier(made, D.Date{2010n, 4n, 30n}), True{}, h1) : {Bool.and(early, Bool.and(Bool.not(_), D.earlier(made, D.Date{2011n, 2n, 1n}))) == False{} : Bool}
+  B.Bool.and_false_r(early)
 
 def Laws.before_30_april_2010_no_early_application_brings_in_section_75a(made, early, h1, h2):
-  %Equal.sym(Bool, M.before(made, M.Date{2010n, 6n, 11n}), True{}, h2) : {Bool.or(Bool.not(_), M.applied_early(made, early)) == False{} : Bool}
-  %Equal.sym(Bool, M.before(made, M.Date{2010n, 4n, 30n}), True{}, h1) : {Bool.and(early, Bool.and(Bool.not(_), M.before(made, M.Date{2011n, 2n, 1n}))) == False{} : Bool}
-  Bool.and_false_r(early)
+  %Equal.sym(Bool, D.earlier(made, D.Date{2010n, 6n, 11n}), True{}, h2) : {Bool.or(Bool.not(_), M.applied_early(made, early)) == False{} : Bool}
+  %Equal.sym(Bool, D.earlier(made, D.Date{2010n, 4n, 30n}), True{}, h1) : {Bool.and(early, Bool.and(Bool.not(_), D.earlier(made, D.Date{2011n, 2n, 1n}))) == False{} : Bool}
+  B.Bool.and_false_r(early)
 
 def Laws.section_75a_reaches_every_agreement_from_11_june_2010(made, early, h):
-  %Equal.sym(Bool, M.before(made, M.Date{2010n, 6n, 11n}), False{}, h) : {Bool.or(Bool.not(_), M.applied_early(made, early)) == True{} : Bool}
+  %Equal.sym(Bool, D.earlier(made, D.Date{2010n, 6n, 11n}), False{}, h) : {Bool.or(Bool.not(_), M.applied_early(made, early)) == True{} : Bool}
   {==}
 
 def Laws.without_early_application_section_75a_does_not_reach_an_earlier_agreement(made, h):
-  %Equal.sym(Bool, M.before(made, M.Date{2010n, 6n, 11n}), True{}, h) : {Bool.or(Bool.not(_), M.applied_early(made, False{})) == False{} : Bool}
+  %Equal.sym(Bool, D.earlier(made, D.Date{2010n, 6n, 11n}), True{}, h) : {Bool.or(Bool.not(_), M.applied_early(made, False{})) == False{} : Bool}
   {==}
 
 def Laws.section_75a_does_not_reach_10_june_2010_by_date_alone():
@@ -354,7 +272,7 @@ def Laws.an_agreement_that_lets_a_period_be_repaid_in_instalments_is_not_shut_ou
     case True{}:
       match periodic:
         case True{}:
-          Bool.and_false_r(Bool.or(secured, Nat.is_le(months, 3n)))
+          B.Bool.and_false_r(Bool.or(secured, Nat.is_le(months, 3n)))
         case False{}:
           {==}
     case False{}:
@@ -396,7 +314,7 @@ def none_stopped_by_1(g1, g2, g3, g4, g5, g6, h):
     case True{}:
       {==}
     case False{}:
-      Empty.absurd({M.none(M.Grounds{False{}, g2, g3, g4, g5, g6}) == False{} : Bool}, N.Bool.false_is_not_true(h))
+      Empty.absurd({M.none(M.Grounds{False{}, g2, g3, g4, g5, g6}) == False{} : Bool}, B.Bool.false_is_not_true(h))
 
 law none_stopped_by_2:
   for g1: Bool
@@ -417,7 +335,7 @@ def none_stopped_by_2(g1, g2, g3, g4, g5, g6, h):
         case True{}:
           {==}
         case False{}:
-          Empty.absurd({M.none(M.Grounds{False{}, False{}, g3, g4, g5, g6}) == False{} : Bool}, N.Bool.false_is_not_true(h))
+          Empty.absurd({M.none(M.Grounds{False{}, False{}, g3, g4, g5, g6}) == False{} : Bool}, B.Bool.false_is_not_true(h))
 
 law none_stopped_by_3:
   for g1: Bool
@@ -442,7 +360,7 @@ def none_stopped_by_3(g1, g2, g3, g4, g5, g6, h):
             case True{}:
               {==}
             case False{}:
-              Empty.absurd({M.none(M.Grounds{False{}, False{}, False{}, g4, g5, g6}) == False{} : Bool}, N.Bool.false_is_not_true(h))
+              Empty.absurd({M.none(M.Grounds{False{}, False{}, False{}, g4, g5, g6}) == False{} : Bool}, B.Bool.false_is_not_true(h))
 
 law none_stopped_by_4:
   for g1: Bool
@@ -471,7 +389,7 @@ def none_stopped_by_4(g1, g2, g3, g4, g5, g6, h):
                 case True{}:
                   {==}
                 case False{}:
-                  Empty.absurd({M.none(M.Grounds{False{}, False{}, False{}, False{}, g5, g6}) == False{} : Bool}, N.Bool.false_is_not_true(h))
+                  Empty.absurd({M.none(M.Grounds{False{}, False{}, False{}, False{}, g5, g6}) == False{} : Bool}, B.Bool.false_is_not_true(h))
 
 law none_stopped_by_5:
   for g1: Bool
@@ -504,7 +422,7 @@ def none_stopped_by_5(g1, g2, g3, g4, g5, g6, h):
                     case True{}:
                       {==}
                     case False{}:
-                      Empty.absurd({M.none(M.Grounds{False{}, False{}, False{}, False{}, False{}, g6}) == False{} : Bool}, N.Bool.false_is_not_true(h))
+                      Empty.absurd({M.none(M.Grounds{False{}, False{}, False{}, False{}, False{}, g6}) == False{} : Bool}, B.Bool.false_is_not_true(h))
 
 law none_stopped_by_6:
   for g1: Bool
@@ -541,7 +459,7 @@ def none_stopped_by_6(g1, g2, g3, g4, g5, g6, h):
                         case True{}:
                           {==}
                         case False{}:
-                          Empty.absurd({M.none(M.Grounds{False{}, False{}, False{}, False{}, False{}, False{}}) == False{} : Bool}, N.Bool.false_is_not_true(h))
+                          Empty.absurd({M.none(M.Grounds{False{}, False{}, False{}, False{}, False{}, False{}}) == False{} : Bool}, B.Bool.false_is_not_true(h))
 
 law none_a_stopped_by_1:
   for g1: Bool
@@ -562,7 +480,7 @@ def none_a_stopped_by_1(g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, h):
     case True{}:
       {==}
     case False{}:
-      Empty.absurd({M.none_a(M.GroundsA{False{}, g2, g3, g4, g5, g6, g7, g8, g9, g10}) == False{} : Bool}, N.Bool.false_is_not_true(h))
+      Empty.absurd({M.none_a(M.GroundsA{False{}, g2, g3, g4, g5, g6, g7, g8, g9, g10}) == False{} : Bool}, B.Bool.false_is_not_true(h))
 
 law none_a_stopped_by_2:
   for g1: Bool
@@ -587,7 +505,7 @@ def none_a_stopped_by_2(g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, h):
         case True{}:
           {==}
         case False{}:
-          Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, g3, g4, g5, g6, g7, g8, g9, g10}) == False{} : Bool}, N.Bool.false_is_not_true(h))
+          Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, g3, g4, g5, g6, g7, g8, g9, g10}) == False{} : Bool}, B.Bool.false_is_not_true(h))
 
 law none_a_stopped_by_3:
   for g1: Bool
@@ -616,7 +534,7 @@ def none_a_stopped_by_3(g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, h):
             case True{}:
               {==}
             case False{}:
-              Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, g4, g5, g6, g7, g8, g9, g10}) == False{} : Bool}, N.Bool.false_is_not_true(h))
+              Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, g4, g5, g6, g7, g8, g9, g10}) == False{} : Bool}, B.Bool.false_is_not_true(h))
 
 law none_a_stopped_by_4:
   for g1: Bool
@@ -649,7 +567,7 @@ def none_a_stopped_by_4(g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, h):
                 case True{}:
                   {==}
                 case False{}:
-                  Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, g5, g6, g7, g8, g9, g10}) == False{} : Bool}, N.Bool.false_is_not_true(h))
+                  Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, g5, g6, g7, g8, g9, g10}) == False{} : Bool}, B.Bool.false_is_not_true(h))
 
 law none_a_stopped_by_5:
   for g1: Bool
@@ -686,7 +604,7 @@ def none_a_stopped_by_5(g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, h):
                     case True{}:
                       {==}
                     case False{}:
-                      Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, False{}, g6, g7, g8, g9, g10}) == False{} : Bool}, N.Bool.false_is_not_true(h))
+                      Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, False{}, g6, g7, g8, g9, g10}) == False{} : Bool}, B.Bool.false_is_not_true(h))
 
 law none_a_stopped_by_6:
   for g1: Bool
@@ -727,7 +645,7 @@ def none_a_stopped_by_6(g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, h):
                         case True{}:
                           {==}
                         case False{}:
-                          Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, False{}, False{}, g7, g8, g9, g10}) == False{} : Bool}, N.Bool.false_is_not_true(h))
+                          Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, False{}, False{}, g7, g8, g9, g10}) == False{} : Bool}, B.Bool.false_is_not_true(h))
 
 law none_a_stopped_by_7:
   for g1: Bool
@@ -772,7 +690,7 @@ def none_a_stopped_by_7(g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, h):
                             case True{}:
                               {==}
                             case False{}:
-                              Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, False{}, False{}, False{}, g8, g9, g10}) == False{} : Bool}, N.Bool.false_is_not_true(h))
+                              Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, False{}, False{}, False{}, g8, g9, g10}) == False{} : Bool}, B.Bool.false_is_not_true(h))
 
 law none_a_stopped_by_8:
   for g1: Bool
@@ -821,7 +739,7 @@ def none_a_stopped_by_8(g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, h):
                                 case True{}:
                                   {==}
                                 case False{}:
-                                  Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, g9, g10}) == False{} : Bool}, N.Bool.false_is_not_true(h))
+                                  Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, g9, g10}) == False{} : Bool}, B.Bool.false_is_not_true(h))
 
 law none_a_stopped_by_9:
   for g1: Bool
@@ -874,7 +792,7 @@ def none_a_stopped_by_9(g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, h):
                                     case True{}:
                                       {==}
                                     case False{}:
-                                      Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, g10}) == False{} : Bool}, N.Bool.false_is_not_true(h))
+                                      Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, g10}) == False{} : Bool}, B.Bool.false_is_not_true(h))
 
 law none_a_stopped_by_10:
   for g1: Bool
@@ -931,7 +849,7 @@ def none_a_stopped_by_10(g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, h):
                                         case True{}:
                                           {==}
                                         case False{}:
-                                          Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}}) == False{} : Bool}, N.Bool.false_is_not_true(h))
+                                          Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}}) == False{} : Bool}, B.Bool.false_is_not_true(h))
 
 law none_a_clear:
   for g1: Bool
@@ -959,43 +877,43 @@ law none_a_clear:
 def none_a_clear(g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10):
   match g1:
     case True{}:
-      Empty.absurd({M.none_a(M.GroundsA{True{}, g2, g3, g4, g5, g6, g7, g8, g9, g10}) == True{} : Bool}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h1)))
+      Empty.absurd({M.none_a(M.GroundsA{True{}, g2, g3, g4, g5, g6, g7, g8, g9, g10}) == True{} : Bool}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h1)))
     case False{}:
       match g2:
         case True{}:
-          Empty.absurd({M.none_a(M.GroundsA{False{}, True{}, g3, g4, g5, g6, g7, g8, g9, g10}) == True{} : Bool}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h2)))
+          Empty.absurd({M.none_a(M.GroundsA{False{}, True{}, g3, g4, g5, g6, g7, g8, g9, g10}) == True{} : Bool}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h2)))
         case False{}:
           match g3:
             case True{}:
-              Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, True{}, g4, g5, g6, g7, g8, g9, g10}) == True{} : Bool}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h3)))
+              Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, True{}, g4, g5, g6, g7, g8, g9, g10}) == True{} : Bool}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h3)))
             case False{}:
               match g4:
                 case True{}:
-                  Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, True{}, g5, g6, g7, g8, g9, g10}) == True{} : Bool}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h4)))
+                  Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, True{}, g5, g6, g7, g8, g9, g10}) == True{} : Bool}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h4)))
                 case False{}:
                   match g5:
                     case True{}:
-                      Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, True{}, g6, g7, g8, g9, g10}) == True{} : Bool}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h5)))
+                      Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, True{}, g6, g7, g8, g9, g10}) == True{} : Bool}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h5)))
                     case False{}:
                       match g6:
                         case True{}:
-                          Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, False{}, True{}, g7, g8, g9, g10}) == True{} : Bool}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h6)))
+                          Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, False{}, True{}, g7, g8, g9, g10}) == True{} : Bool}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h6)))
                         case False{}:
                           match g7:
                             case True{}:
-                              Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, False{}, False{}, True{}, g8, g9, g10}) == True{} : Bool}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h7)))
+                              Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, False{}, False{}, True{}, g8, g9, g10}) == True{} : Bool}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h7)))
                             case False{}:
                               match g8:
                                 case True{}:
-                                  Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, False{}, False{}, False{}, True{}, g9, g10}) == True{} : Bool}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h8)))
+                                  Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, False{}, False{}, False{}, True{}, g9, g10}) == True{} : Bool}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h8)))
                                 case False{}:
                                   match g9:
                                     case True{}:
-                                      Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, True{}, g10}) == True{} : Bool}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h9)))
+                                      Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, True{}, g10}) == True{} : Bool}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h9)))
                                     case False{}:
                                       match g10:
                                         case True{}:
-                                          Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, True{}}) == True{} : Bool}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h10)))
+                                          Empty.absurd({M.none_a(M.GroundsA{False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, True{}}) == True{} : Bool}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h10)))
                                         case False{}:
                                           {==}
 
@@ -1018,7 +936,7 @@ def Laws.a_non_commercial_agreement_is_not_reached(made, regulated, secured, ear
       none_stopped_by_3(Bool.not(regulated), Bool.not(M.b_or_c(M.limb_of(chain))), True{}, Bool.and(M.charge_card_words_apply(made, early), M.charge_card(secured, settlement)), Bool.not(Bool.or(misrepresentation, breach)), Bool.not(financed), {==})
 
 law held.an_agreement_repaid_in_one_payment_each_period_is_not_reached:
-  for +made: M.Date
+  for +made: D.Date
   for +regulated: Bool
   for +non_commercial: Bool
   for +secured: Bool
@@ -1033,7 +951,7 @@ law held.an_agreement_repaid_in_one_payment_each_period_is_not_reached:
 def held.an_agreement_repaid_in_one_payment_each_period_is_not_reached(made, regulated, non_commercial, secured, early, chain, settlement, claim, h1, h2):
   match claim:
     case M.Claim{misrepresentation, breach, financed, over_limit}:
-      none_stopped_by_4(Bool.not(regulated), Bool.not(M.b_or_c(M.limb_of(chain))), non_commercial, Bool.and(M.charge_card_words_apply(made, early), M.charge_card(secured, settlement)), Bool.not(Bool.or(misrepresentation, breach)), Bool.not(financed), N.Bool.and_true(M.charge_card_words_apply(made, early), M.charge_card(secured, settlement), h1, h2))
+      none_stopped_by_4(Bool.not(regulated), Bool.not(M.b_or_c(M.limb_of(chain))), non_commercial, Bool.and(M.charge_card_words_apply(made, early), M.charge_card(secured, settlement)), Bool.not(Bool.or(misrepresentation, breach)), Bool.not(financed), B.Bool.and_true(M.charge_card_words_apply(made, early), M.charge_card(secured, settlement), h1, h2))
 
 def Laws.an_agreement_repaid_in_one_payment_each_period_is_not_reached(made, regulated, non_commercial, secured, early, chain, settlement, claim, h1, h2):
   held.an_agreement_repaid_in_one_payment_each_period_is_not_reached(made, regulated, non_commercial, secured, early, chain, settlement, claim, h1, h2)
@@ -1086,7 +1004,7 @@ def Laws.an_item_of_30000_pounds_and_a_penny_is_too_dear():
 
 def Laws.an_item_not_over_100_pounds_is_never_covered(grounds, price, h):
   %Equal.sym(Bool, M.more(price, M.Sum{0n, 100n, 0n}), False{}, h) : {Bool.and(M.none(grounds), Bool.and(Bool.not(Bool.not(_)), Bool.not(M.too_dear(price)))) == False{} : Bool}
-  Bool.and_false_r(M.none(grounds))
+  B.Bool.and_false_r(M.none(grounds))
 
 law within_and_over:
   for a: Bool
@@ -1112,7 +1030,7 @@ law not_over_the_top:
 def not_over_the_top(g, a):
   match g:
     case True{}:
-      Bool.and_false_r(a)
+      B.Bool.and_false_r(a)
     case False{}:
       {==}
 
@@ -1156,9 +1074,9 @@ def pence_carry(a, b, c, h1, h2):
     case 0n 1n+bp 1n+cp:
       {==}
     case 1n+ap 0n _:
-      Empty.absurd({Nat.is_lt(c, 1n+ap) == False{} : Bool}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h1)))
+      Empty.absurd({Nat.is_lt(c, 1n+ap) == False{} : Bool}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h1)))
     case 1n+ap 1n+bp 0n:
-      Empty.absurd({Nat.is_lt(0n, 1n+ap) == False{} : Bool}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h2)))
+      Empty.absurd({Nat.is_lt(0n, 1n+ap) == False{} : Bool}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h2)))
     case 1n+ap 1n+bp 1n+cp:
       pence_carry(ap, bp, cp, h1, h2)
 
@@ -1180,13 +1098,13 @@ def pounds_carry(x, y, z, a, b, c, h1, h2):
     case 0n 0n 1n+zp:
       {==}
     case 0n 1n+yp 0n:
-      Empty.absurd({place(0n, 0n, Nat.is_lt(c, a)) == False{} : Bool}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h2)))
+      Empty.absurd({place(0n, 0n, Nat.is_lt(c, a)) == False{} : Bool}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h2)))
     case 0n 1n+yp 1n+zp:
       {==}
     case 1n+xp 0n _:
-      Empty.absurd({place(1n+xp, z, Nat.is_lt(c, a)) == False{} : Bool}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h1)))
+      Empty.absurd({place(1n+xp, z, Nat.is_lt(c, a)) == False{} : Bool}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h1)))
     case 1n+xp 1n+yp 0n:
-      Empty.absurd({place(1n+xp, 0n, Nat.is_lt(c, a)) == False{} : Bool}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h2)))
+      Empty.absurd({place(1n+xp, 0n, Nat.is_lt(c, a)) == False{} : Bool}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h2)))
     case 1n+xp 1n+yp 1n+zp:
       pounds_carry(xp, yp, zp, a, b, c, h1, h2)
 
@@ -1211,13 +1129,13 @@ def thousands_carry(t, u, v, x, y, z, a, b, c, h1, h2):
     case 0n 0n 1n+vp:
       {==}
     case 0n 1n+up 0n:
-      Empty.absurd({place(0n, 0n, place(x, z, Nat.is_lt(c, a))) == False{} : Bool}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h2)))
+      Empty.absurd({place(0n, 0n, place(x, z, Nat.is_lt(c, a))) == False{} : Bool}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h2)))
     case 0n 1n+up 1n+vp:
       {==}
     case 1n+tp 0n _:
-      Empty.absurd({place(1n+tp, v, place(x, z, Nat.is_lt(c, a))) == False{} : Bool}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h1)))
+      Empty.absurd({place(1n+tp, v, place(x, z, Nat.is_lt(c, a))) == False{} : Bool}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h1)))
     case 1n+tp 1n+up 0n:
-      Empty.absurd({place(1n+tp, 0n, place(x, z, Nat.is_lt(c, a))) == False{} : Bool}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h2)))
+      Empty.absurd({place(1n+tp, 0n, place(x, z, Nat.is_lt(c, a))) == False{} : Bool}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, h2)))
     case 1n+tp 1n+up 1n+vp:
       thousands_carry(tp, up, vp, x, y, z, a, b, c, h1, h2)
 
@@ -1251,7 +1169,7 @@ def over_the_floor(m, low, middle, floor, e, h1, h2):
     case True{}:
       {==}
     case False{}:
-      Empty.absurd({False{} == True{} : Bool}, N.Bool.false_is_not_true(Equal.trans(Bool, False{}, M.more(low, floor), True{}, Equal.sym(Bool, M.more(low, floor), False{}, not_more_carries(low, middle, floor, h2, e)), h1)))
+      Empty.absurd({False{} == True{} : Bool}, B.Bool.false_is_not_true(Equal.trans(Bool, False{}, M.more(low, floor), True{}, Equal.sym(Bool, M.more(low, floor), False{}, not_more_carries(low, middle, floor, h2, e)), h1)))
 
 law within_l:
   for a: Bool
@@ -1264,7 +1182,7 @@ def within_l(a, b, h):
     case True{}:
       {==}
     case False{}:
-      Empty.absurd({False{} == True{} : Bool}, N.Bool.false_is_not_true(h))
+      Empty.absurd({False{} == True{} : Bool}, B.Bool.false_is_not_true(h))
 
 law within_r:
   for a: Bool
@@ -1275,9 +1193,9 @@ law within_r:
 def within_r(a, b, h):
   match a:
     case True{}:
-      N.Bool.not_true(b, h)
+      B.Bool.not_true(b, h)
     case False{}:
-      Empty.absurd({b == False{} : Bool}, N.Bool.false_is_not_true(h))
+      Empty.absurd({b == False{} : Bool}, B.Bool.false_is_not_true(h))
 
 law held.a_price_between_two_covered_prices_is_covered:
   for +grounds: M.Grounds
@@ -1292,11 +1210,11 @@ law held.a_price_between_two_covered_prices_is_covered:
 
 def held.a_price_between_two_covered_prices_is_covered(grounds, low, middle, high, h1, h2, h3, h4):
   Laws.an_item_between_the_limits_is_covered_when_nothing_else_stands_against_it(grounds, middle,
-    N.Bool.and_l(M.none(grounds), M.price_within(low), h1),
+    B.Bool.and_l(M.none(grounds), M.price_within(low), h1),
     over_the_floor(M.more(middle, M.Sum{0n, 100n, 0n}), low, middle, M.Sum{0n, 100n, 0n}, {==},
-      within_l(M.more(low, M.Sum{0n, 100n, 0n}), M.more(low, M.Sum{30n, 0n, 0n}), N.Bool.and_r(M.none(grounds), M.price_within(low), h1)), h3),
+      within_l(M.more(low, M.Sum{0n, 100n, 0n}), M.more(low, M.Sum{30n, 0n, 0n}), B.Bool.and_r(M.none(grounds), M.price_within(low), h1)), h3),
     not_more_carries(middle, high, M.Sum{30n, 0n, 0n}, h4,
-      within_r(M.more(high, M.Sum{0n, 100n, 0n}), M.more(high, M.Sum{30n, 0n, 0n}), N.Bool.and_r(M.none(grounds), M.price_within(high), h2))))
+      within_r(M.more(high, M.Sum{0n, 100n, 0n}), M.more(high, M.Sum{30n, 0n, 0n}), B.Bool.and_r(M.none(grounds), M.price_within(high), h2))))
 
 def Laws.a_price_between_two_covered_prices_is_covered(grounds, low, middle, high, h1, h2, h3, h4):
   held.a_price_between_two_covered_prices_is_covered(grounds, low, middle, high, h1, h2, h3, h4)
@@ -1321,7 +1239,7 @@ def Laws.one_covered_item_anywhere_is_enough(grounds, first, price, rest, h):
       {==}
     case head <> tail:
       %Equal.sym(Bool, M.any_covered(grounds, Laws.joined(tail, price <> rest)), True{}, Laws.one_covered_item_anywhere_is_enough(grounds, tail, price, rest, h)) : {Bool.or(M.covered(grounds, head), _) == True{} : Bool}
-      N.Bool.or_true_r(M.covered(grounds, head))
+      B.Bool.or_true_r(M.covered(grounds, head))
 
 law held.an_order_with_no_item_within_the_limits_is_not_covered_whatever_its_total:
   for +grounds: M.Grounds
@@ -1334,9 +1252,9 @@ def held.an_order_with_no_item_within_the_limits_is_not_covered_whatever_its_tot
     case Nil{}:
       {==}
     case +price <> +rest:
-      %Equal.sym(Bool, M.price_within(price), False{}, N.Bool.not_true(M.price_within(price), N.Bool.and_l(Bool.not(M.price_within(price)), Laws.none_within(rest), h))) : {Bool.or(Bool.and(M.none(grounds), _), M.any_covered(grounds, rest)) == False{} : Bool}
-      %Equal.sym(Bool, Bool.and(M.none(grounds), False{}), False{}, Bool.and_false_r(M.none(grounds))) : {Bool.or(_, M.any_covered(grounds, rest)) == False{} : Bool}
-      held.an_order_with_no_item_within_the_limits_is_not_covered_whatever_its_total(grounds, rest, N.Bool.and_r(Bool.not(M.price_within(price)), Laws.none_within(rest), h))
+      %Equal.sym(Bool, M.price_within(price), False{}, B.Bool.not_true(M.price_within(price), B.Bool.and_l(Bool.not(M.price_within(price)), Laws.none_within(rest), h))) : {Bool.or(Bool.and(M.none(grounds), _), M.any_covered(grounds, rest)) == False{} : Bool}
+      %Equal.sym(Bool, Bool.and(M.none(grounds), False{}), False{}, B.Bool.and_false_r(M.none(grounds))) : {Bool.or(_, M.any_covered(grounds, rest)) == False{} : Bool}
+      held.an_order_with_no_item_within_the_limits_is_not_covered_whatever_its_total(grounds, rest, B.Bool.and_r(Bool.not(M.price_within(price)), Laws.none_within(rest), h))
 
 def Laws.an_order_with_no_item_within_the_limits_is_not_covered_whatever_its_total(grounds, prices, h):
   held.an_order_with_no_item_within_the_limits_is_not_covered_whatever_its_total(grounds, prices, h)
@@ -1396,7 +1314,7 @@ def Laws.with_the_supplier_not_pursued_no_condition_is_met(satisfied, settled):
 # -----------
 
 law held.section_75a_needs_a_regulated_agreement:
-  for +made: M.Date
+  for +made: D.Date
   for +non_commercial: Bool
   for +secured: Bool
   for +early: Bool
@@ -1418,7 +1336,7 @@ def Laws.section_75a_needs_a_regulated_agreement(made, non_commercial, secured, 
   held.section_75a_needs_a_regulated_agreement(made, non_commercial, secured, early, chain, claim, linked)
 
 law held.section_75a_does_not_reach_an_agreement_made_too_early:
-  for +made: M.Date
+  for +made: D.Date
   for +regulated: Bool
   for +non_commercial: Bool
   for +secured: Bool
@@ -1464,7 +1382,7 @@ def held.section_75a_needs_the_supplier_used_or_the_goods_named(agreement, chain
     case M.Agreement{made, regulated, non_commercial, secured, early}:
       match claim:
         case M.Claim{misrepresentation, breach, financed, over_limit}:
-          none_a_stopped_by_3(Bool.not(regulated), Bool.not(M.section_75a_applies_to(made, early)), Bool.not(Bool.and(M.for_a_supplier(M.use_of(chain)), Bool.or(False{}, False{}))), secured, Bool.not(M.more(value, M.Sum{30n, 0n, 0n})), Bool.and(M.more(credit, M.Sum{60n, 260n, 0n}), Bool.not(M.renovation_agreement(made, secured, renovation))), business, Bool.not(breach), Bool.not(financed), Bool.not(M.condition_met(pursuit)), Equal.cong(Bool, Bool, x => Bool.not(x), Bool.and(M.for_a_supplier(M.use_of(chain)), False{}), False{}, Bool.and_false_r(M.for_a_supplier(M.use_of(chain)))))
+          none_a_stopped_by_3(Bool.not(regulated), Bool.not(M.section_75a_applies_to(made, early)), Bool.not(Bool.and(M.for_a_supplier(M.use_of(chain)), Bool.or(False{}, False{}))), secured, Bool.not(M.more(value, M.Sum{30n, 0n, 0n})), Bool.and(M.more(credit, M.Sum{60n, 260n, 0n}), Bool.not(M.renovation_agreement(made, secured, renovation))), business, Bool.not(breach), Bool.not(financed), Bool.not(M.condition_met(pursuit)), Equal.cong(Bool, Bool, x => Bool.not(x), Bool.and(M.for_a_supplier(M.use_of(chain)), False{}), False{}, B.Bool.and_false_r(M.for_a_supplier(M.use_of(chain)))))
 
 def Laws.section_75a_needs_the_supplier_used_or_the_goods_named(agreement, chain, claim, value, credit, renovation, business, pursuit):
   held.section_75a_needs_the_supplier_used_or_the_goods_named(agreement, chain, claim, value, credit, renovation, business, pursuit)
@@ -1518,7 +1436,7 @@ def Laws.section_75a_does_not_arise_on_refinancing(agreement, arrangements, gene
   held.section_75a_does_not_arise_on_refinancing(agreement, arrangements, general_payments, current_account, knew, claim, linked)
 
 law held.section_75a_does_not_apply_to_an_agreement_secured_on_land:
-  for +made: M.Date
+  for +made: D.Date
   for +regulated: Bool
   for +non_commercial: Bool
   for +early: Bool
@@ -1571,7 +1489,7 @@ law over_and_not_excepted:
   {Bool.and(a, Bool.not(b)) == True{} : Bool}
 
 def over_and_not_excepted(a, b, h1, h2):
-  N.Bool.and_true(a, Bool.not(b), h1, Equal.cong(Bool, Bool, x => Bool.not(x), b, False{}, h2))
+  B.Bool.and_true(a, Bool.not(b), h1, Equal.cong(Bool, Bool, x => Bool.not(x), b, False{}, h2))
 
 def Laws.section_75a_does_not_apply_to_credit_over_60260_pounds_unless_a_renovation(made, regulated, non_commercial, secured, early, chain, claim, supplier_services, specified, value, credit, renovation, business, pursuit, h1, h2):
   match claim:
@@ -1581,9 +1499,9 @@ def Laws.section_75a_does_not_apply_to_credit_over_60260_pounds_unless_a_renovat
 def Laws.no_agreement_before_21_march_2016_is_a_renovation_agreement(made, secured, works, h):
   match works:
     case M.Works{for_renovation, other_security}:
-      %Equal.sym(Bool, M.before(made, M.Date{2016n, 3n, 21n}), True{}, h) : {Bool.and(for_renovation, Bool.and(Bool.not(Bool.or(secured, other_security)), Bool.not(_))) == False{} : Bool}
-      %Equal.sym(Bool, Bool.and(Bool.not(Bool.or(secured, other_security)), False{}), False{}, Bool.and_false_r(Bool.not(Bool.or(secured, other_security)))) : {Bool.and(for_renovation, _) == False{} : Bool}
-      Bool.and_false_r(for_renovation)
+      %Equal.sym(Bool, D.earlier(made, D.Date{2016n, 3n, 21n}), True{}, h) : {Bool.and(for_renovation, Bool.and(Bool.not(Bool.or(secured, other_security)), Bool.not(_))) == False{} : Bool}
+      %Equal.sym(Bool, Bool.and(Bool.not(Bool.or(secured, other_security)), False{}), False{}, B.Bool.and_false_r(Bool.not(Bool.or(secured, other_security)))) : {Bool.and(for_renovation, _) == False{} : Bool}
+      B.Bool.and_false_r(for_renovation)
 
 def Laws.an_agreement_of_21_march_2016_can_be_a_renovation_agreement():
   {==}
@@ -1591,14 +1509,14 @@ def Laws.an_agreement_of_21_march_2016_can_be_a_renovation_agreement():
 def Laws.an_agreement_secured_on_land_is_not_a_renovation_agreement(made, works):
   match works:
     case M.Works{for_renovation, other_security}:
-      Bool.and_false_r(for_renovation)
+      B.Bool.and_false_r(for_renovation)
 
 def Laws.an_agreement_with_any_other_security_is_not_a_renovation_agreement(made, secured, for_renovation):
   match secured:
     case True{}:
-      Bool.and_false_r(for_renovation)
+      B.Bool.and_false_r(for_renovation)
     case False{}:
-      Bool.and_false_r(for_renovation)
+      B.Bool.and_false_r(for_renovation)
 
 def Laws.an_agreement_for_another_purpose_is_not_a_renovation_agreement(made, secured, other_security):
   {==}
@@ -1695,7 +1613,7 @@ def Laws.section_75a_applies_when_every_condition_is_met(made, non_commercial, e
   none_a_clear(Bool.not(True{}), Bool.not(M.section_75a_applies_to(made, early)), Bool.not(Bool.and(M.for_a_supplier(M.use_of(chain)), Bool.or(supplier_services, specified))), False{}, Bool.not(M.more(value, M.Sum{30n, 0n, 0n})), Bool.and(M.more(credit, M.Sum{60n, 260n, 0n}), Bool.not(M.renovation_agreement(made, False{}, renovation))), False{}, Bool.not(True{}), Bool.not(True{}), Bool.not(M.condition_met(pursuit)),
     {==},
     Equal.cong(Bool, Bool, x => Bool.not(x), M.section_75a_applies_to(made, early), True{}, h1),
-    Equal.cong(Bool, Bool, x => Bool.not(x), Bool.and(M.for_a_supplier(M.use_of(chain)), Bool.or(supplier_services, specified)), True{}, N.Bool.and_true(M.for_a_supplier(M.use_of(chain)), Bool.or(supplier_services, specified), h2, h3)),
+    Equal.cong(Bool, Bool, x => Bool.not(x), Bool.and(M.for_a_supplier(M.use_of(chain)), Bool.or(supplier_services, specified)), True{}, B.Bool.and_true(M.for_a_supplier(M.use_of(chain)), Bool.or(supplier_services, specified), h2, h3)),
     {==},
     Equal.cong(Bool, Bool, x => Bool.not(x), M.more(value, M.Sum{30n, 0n, 0n}), True{}, h4),
     h5,
@@ -1779,11 +1697,11 @@ law no_way_in:
 def no_way_in(a, b, ha, hb):
   match a:
     case True{}:
-      Empty.absurd({M.route(True{}, b) == M.Neither{} : M.Route}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, ha)))
+      Empty.absurd({M.route(True{}, b) == M.Neither{} : M.Route}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, ha)))
     case False{}:
       match b:
         case True{}:
-          Empty.absurd({M.route(False{}, True{}) == M.Neither{} : M.Route}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, hb)))
+          Empty.absurd({M.route(False{}, True{}) == M.Neither{} : M.Route}, B.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, hb)))
         case False{}:
           {==}
 
@@ -1825,7 +1743,7 @@ def Laws.where_the_credit_financed_nothing_there_is_no_route(agreement, chain, s
   held.where_the_credit_financed_nothing_there_is_no_route(agreement, chain, settlement, misrepresentation, breach, over_limit, prices, linked)
 
 law held.under_an_agreement_that_is_not_regulated_there_is_no_route:
-  for +made: M.Date
+  for +made: D.Date
   for +non_commercial: Bool
   for +secured: Bool
   for +early: Bool
@@ -1869,7 +1787,7 @@ def Laws.unrestricted_credit_is_credit_for_a_supplier():
   {==}
 
 def Laws.every_unsecured_renovation_agreement_from_21_march_2016_is_one(made, h):
-  %Equal.sym(Bool, M.before(made, M.Date{2016n, 3n, 21n}), False{}, h) : {Bool.not(_) == True{} : Bool}
+  %Equal.sym(Bool, D.earlier(made, D.Date{2016n, 3n, 21n}), False{}, h) : {Bool.not(_) == True{} : Bool}
   {==}
 
 def Laws.a_renovation_loan_over_60260_pounds_may_be_pursued():

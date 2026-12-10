@@ -622,7 +622,7 @@ in scope but not all. These refusals are the wrapper's own checks, not proved cl
 ## Run it
 
 Needs [Bend](https://bend-lang.com) 2.0.40, Node, and for `--verdict`, Lean 4. The model
-and its proofs stand alone; the Boolean lemmas the proofs need are in `BOOL.bend`.
+and its proofs stand alone; the Boolean lemmas the proofs need are in `../../base/BOOL.bend`, shared with the other rules, and the `Date` type is in `../../base/DATE.bend`.
 
 ```bash
 bend PROOF.bend
@@ -704,7 +704,7 @@ refuses what it should.
 |---|---|
 | `MODEL.bend` | The payer, the accounts, the tests of each payment, the reason codes and the claim |
 | `LAWS.bend` | What is claimed |
-| `PROOF.bend`, `BOOL.bend` | The proofs, and the Boolean lemmas they use |
+| `PROOF.bend` | The proofs. The Boolean lemmas they use are in `../../base/BOOL.bend` |
 | `app_scam_scope.mjs` (+ `.sha256`) | The model as JavaScript, built by `bend`, tied to its source by hash |
 | `run_model.mjs` | The input and output shape above |
 | `rule.json` | What the rule answers, its sources and what it leaves out, for programs to read |
