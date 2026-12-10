@@ -17,7 +17,8 @@ Financial Services, CA Auto Finance and Mercedes-Benz Financial Services) say th
 too far. Consumer Voice says they pay too little, by "at least £4.6 billion". The rule takes
 each point the Tribunal could decide as a **switch**. Set it, and the answer is what the
 rules give on that outcome. What each switch can do to the answer is proved for every
-agreement, not tested on a few.
+agreement given without a payment schedule or settlement, not tested on a few; with one,
+less is proved.
 
 **Most of the scheme is suspended.** On 1 July 2026 the Tribunal directed, with effect
 from 29 June, that the rules outside a retained list "shall be suspended until further order
@@ -59,7 +60,7 @@ missed payment nets off. The choices made here can move the redress by hundreds 
 
 Every switch is in the `readings` fact. Leave a switch out and the rules as made apply.
 
-| Switch | Values (the first is the rules as made) | The challenge it stands for | What it does, proved for every agreement |
+| Switch | Values (the first is the rules as made) | The challenge it stands for | What it does, proved for every agreement with no payment schedule or settlement |
 |---|---|---|---|
 | `scheme_1` | `in_force`, `quashed` | Volkswagen ground 1, CA Auto Finance stage 1, Mercedes-Benz ground 1: the FCA "has no power to make rules in respect of agreements and/or failures prior to 1 April 2014" | Quashed: no scheme figure for any CONRED 6 agreement; every other answer unchanged |
 | `liability_rules` | `in_force`, `quashed` | Volkswagen grounds 2 and 3, CA Auto Finance stages 2 and 3, Mercedes-Benz ground 3 (whether loss or damage was shown at all, as section 404(1)(b) of the Act requires): which arrangements count, and the presumptions of unfairness and of loss | Quashed: no scheme figure for any scheme case |
@@ -94,6 +95,14 @@ switch alone. The switches reach schedules and settlements too: the lower APR se
 lower-rate payment and settlement figure, and the interest rate every interest sum. The
 choices about schedules are not switches: no challenge argues them. They are settings of
 their own, in `schedule_readings` (below).
+
+With a schedule or settlement, less is proved about the switches. What is decided (the
+scheme, whether it is a scheme case, the findings, the remedy and C) is the same as without
+one. So each of the three quashing switches takes away the figure for the same agreements,
+`every_case` still gives C, which no hybrid figure exceeds, and `55_and_26` finds the same
+arrangements. `eight_percent` never lowers D or cap 2 where no difference is below nothing,
+which under option 1 is always so for D. No claim says that `55_and_26`, `by_year` or
+`eight_percent` moves a scheduled redress one way only.
 
 ## Sources
 
@@ -244,7 +253,7 @@ for insufficient evidence (5.2.29R, 5.3.7R).
 
 ## What is proved
 
-`bend PROOF.bend` checks 228 claims, written in [`LAWS.bend`](LAWS.bend). 135 hold
+`bend PROOF.bend` checks 273 claims, written in [`LAWS.bend`](LAWS.bend). 180 hold
 for every agreement, every figure or every date. 93 are single cases: each figure of the
 rules' tables written out (the 5th percentiles, the credit limits, the interest rates, the
 multipliers and Table 11), facts of the calendar, the payment worked on small numbers, the
@@ -327,10 +336,40 @@ The general ones, in plain words:
   and a whole year is 366 days in a leap year and 365 otherwise. That the walk through the
   calendar counts every span this way is tested, not proved (below).
 
+### Payment schedules and early settlement
+
+These hold for any list of payments.
+
+- **D and cap 2** are the differences and their interest added up exactly, nothing rounded
+  away on the way, then rounded half up once and never below nothing. The order of the
+  payments makes no difference. Paying more, or less being due at the lower rate, never
+  lowers them, and where the lower rate changes no payment they are nothing.
+- With no schedule and no settlement, the answer worked line by line is the whole of the
+  formula's answer. Lines that carry the formula's payments give the formula's D and cap 2.
+- A schedule never changes the scheme, whether the agreement is a scheme case, the findings,
+  the remedy or C. Where there is no hybrid figure without a schedule, a schedule changes
+  nothing in the answer.
+- The option used is the one reading 1 describes, option 1 also needing the sum paid to
+  settle. Each payment gives the line the readings say, and under option 1 no market adjusted
+  payment is more than the payment made. A part settlement is a line of its own, and putting
+  it among the instalments loses no payment and counts none twice.
+- **A reworked instalment**, with a balloon or fees held, is the exact figure rounded once.
+  With no balloon or fees it is the formula's own instalment at that rate.
+- **A settlement figure** is regulation 4(1)'s sum rounded half up once, given the monthly
+  rate and the part-month factors. Repaying more never leaves more owed. A full settlement
+  takes in the instalments due by that day and none due later, each side at its own rate,
+  and is the last line.
+- The rows of the working add up to D and to cap 2. Under option 1 with no total given, cap 3
+  counts the payments made, the sums paid to settle and, for an agreement still running and
+  unless `running_total` says otherwise, the instalments to come. A total given is used as it
+  is, and with neither there is no cap 3. The limit the working names is a figure the redress
+  equals.
+
 ### The switches, on the whole answer
 
 Each of these compares the whole answer for the same agreement under two readings that
-differ in one switch alone.
+differ in one switch alone, with no payment schedule or settlement. What holds with one is
+said [above](#the-hearing-and-what-each-switch-does).
 
 - `scheme_1` quashed: no figure for any CONRED 6 agreement, and the same answer as before
   for every other agreement.
@@ -374,10 +413,18 @@ them written out.
 - The two divisors above, and that the runner's highest rate, an APR of 100% over 12, is
   within the rate divisor; the claim that the payment never reaches its 34-bit limit holds
   for any rate up to the divisor, and that comparison is too large for the checker.
+- The monthly rate equivalent to an APR, and the factor for part of a month. Each is found
+  by a search in whole numbers; the claim about a settlement figure takes them as given, and
+  the factors as more than nothing.
+- That the instalments and days around a date are counted right, and that a settlement
+  figure is no more than the instalments left to pay.
+- Over a schedule, that `55_and_26`, `by_year` or `eight_percent` moves the redress only the
+  way the table says. Where some differences are below nothing and netted off, 8% can lower
+  D or cap 2.
 - That the runner turns the facts into the model's terms and the answer back into JSON as
-  it should. The tests run every worked example, 2,000 made-up agreements, 2,100 more with
-  schedules, settlements or the working asked for, and the largest figures the runner takes
-  through it, against a second working in Python.
+  it should, and refuses what it should. The tests run every worked example, 2,000 made-up
+  agreements, 2,100 more with schedules, settlements or the working asked for, and the
+  largest figures the runner takes through it, against a second working in Python.
 
 ## What writing it down brought out
 
@@ -745,7 +792,10 @@ for a ten-year term, so the rule is slower than the others: about 1 ms an agreem
 one-year term, 3 ms for four or five years and 12 ms for ten, on one core of an M2 Mac
 mini. [`benchmark.mjs`](../../benchmark.mjs) at the top of the library works out 20,000 made-up
 agreements, with terms of one to five years, at about 600 a second. At that rate a book
-of 300,000 agreements takes about 8 minutes on one core.
+of 300,000 agreements takes about 8 minutes on one core. A payment schedule adds work:
+about 400 agreements a second with the contract's payments, 90 with a full settlement as
+well, and 110 with the actual payments and the sum paid to settle, so 300,000 take about 12,
+54 and 44 minutes.
 
 ## Worked examples
 
@@ -825,7 +875,7 @@ python3 mutation_check.py rules/motor_finance_redress
 
 Run from the top of the library. The mistakes are listed in [`mistakes.py`](mistakes.py).
 
-Puts 77 deliberate mistakes into copies of the model. They include some that are easy to
+Puts 118 deliberate mistakes into copies of the model. They include some that are easy to
 make in building a calculator for the scheme:
 - the 90% cap applied to a commission repayment case;
 - a leap year counted as 365 days;
@@ -836,20 +886,26 @@ make in building a calculator for the scheme:
 - D or cap 2 worked out from the wrong pair of payments, and cap 3 without the credit taken
   off;
 - interest counted on the last day of a span instead of the first;
-- the interest, or the monthly payment, rounded down in place of half up.
+- the interest, or the monthly payment, rounded down in place of half up;
+- on a schedule, each payment's interest rounded on its own, a balloon worked again as if it
+  were an instalment, a late payment carrying interest from the day it fell due,
+  instalments due after a settlement left in, or instalments still to come added to cap 3
+  after a full settlement.
 
 The others move each date of the schemes by a day, each threshold by a little, each figure
 of the tables by one step, and the rounding of each figure the wrong way. They also break
 the interest, the payment and the remedy in the ways a hand-written calculator might.
 
-All 77 are refused by the proofs **and** change at least one worked example.
+All 118 are refused by the proofs **and** change at least one worked example.
 Refused means a proof as written no longer checks against the changed model, at a place
 the checker names. Each mistake also names the claim it is said to make false, and the
 check shows that this claim's proof, checked on its own with only the proofs it rests on,
 is refused. That shows the proof written for the claim no longer checks. That the claim is
 false, and not only that its proof stopped fitting, is still a person's reading: each
 mistake was read against its claim with a case in mind where the claim fails. The outside
-review found two whose claim stayed true; they now name a claim they make false. This
+review, made before the schedule work, found two whose claim stayed true; they now name a
+claim they make false. The 41 mistakes added for schedules and settlements have had no
+outside review. This
 tests the claims and examples against the model, not the reading of the rules.
 
 Some proved settings have no planted mistake: 34 bits, 48 steps and the digit base. Within
@@ -897,5 +953,6 @@ refuses what it should.
 [`challenges.json`](challenges.json) records every attempt to find fault with the rule and
 what came of it. Two are open: errors the FCA has found in the data behind its tables, and
 the actual payments option. The outside
-reviews are in [`reviews/`](reviews/). To make a challenge, see
+reviews, made before the payment schedules were added, are in [`reviews/`](reviews/). To make
+a challenge, see
 [`CHALLENGE_PROMPT.md`](../../CHALLENGE_PROMPT.md).
