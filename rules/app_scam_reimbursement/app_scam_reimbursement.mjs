@@ -711,11 +711,16 @@ function $rule_6_3_applies(_paid_0, _required_0) {
   return $Bool_not($$paid_short(_paid_0, _required_0));
 }
 
+function $within_if_short(_short_0, _so_far_0, _recovered_0, _value_0) {
+  if (_short_0) {
+    return $Nat_is_le(nat_chk(_so_far_0 + _recovered_0), _value_0);
+  } else {
+    return true;
+  }
+}
+
 function $within_the_loss(_paid_0, _required_0, _recovered_0, _value_0) {
-  const _x_0 = $$used(_paid_0, _required_0);
-  const _x_1 = $$Bool_not($$paid_short(_paid_0, _required_0));
-  const _x_2 = $$Nat_is_le(nat_chk(_x_0 + _recovered_0), _value_0);
-  return (_x_1 || _x_2);
+  return $within_if_short($$paid_short(_paid_0, _required_0), $$used(_paid_0, _required_0), _recovered_0, _value_0);
 }
 
 function $maximum_left(_maximum_0, _paid_before_0, _excess_before_0) {
@@ -998,6 +1003,7 @@ const $$returned_to_sending = $returned_to_sending;export default {
   "settled_from": run_lib((a0,a1,a2,a3) => run_loop($settled_from(nat_in(a0),nat_in(a1),nat_in(a2),nat_in(a3))), 4),
   "cap_settled": run_lib((a0,a1,a2,a3,a4) => run_loop($cap_settled(a0,nat_in(a1),nat_in(a2),nat_in(a3),nat_in(a4))), 5),
   "rule_6_3_applies": run_lib((a0,a1) => run_loop($rule_6_3_applies(a0,nat_in(a1))), 2),
+  "within_if_short": run_lib((a0,a1,a2,a3) => run_loop($within_if_short(a0,nat_in(a1),nat_in(a2),nat_in(a3))), 4),
   "within_the_loss": run_lib((a0,a1,a2,a3) => run_loop($within_the_loss(a0,nat_in(a1),nat_in(a2),nat_in(a3))), 4),
   "maximum_left": run_lib((a0,a1,a2) => run_loop($maximum_left(nat_in(a0),nat_in(a1),nat_in(a2))), 3),
   "linked_to_victim": run_lib((a0,a1,a2,a3,a4) => run_loop($linked_to_victim(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),

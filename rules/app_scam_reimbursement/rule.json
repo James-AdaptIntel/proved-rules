@@ -269,7 +269,7 @@
               "before_the_victim_was_paid",
               "after_the_victim_and_the_contribution_were_paid"
             ],
-            "description": "before_the_victim_was_paid: the sending firm had not yet paid the victim (rule 6.2). after_the_victim_and_the_contribution_were_paid: the sending firm had paid the victim and the receiving firm had paid its contribution (rule 6.3)."
+            "description": "before_the_victim_was_paid: the sending firm had not yet paid the victim all that the rules require, which is the case of rule 6.2. This takes in money that came back after a part payment. after_the_victim_and_the_contribution_were_paid: the sending firm had paid the victim at least what the rules require and the receiving firm had paid its contribution (rule 6.3)."
           }
         }
       }

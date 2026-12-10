@@ -228,3 +228,11 @@ word, by the library's quotation check.
 
 The rule now has 79 claims (62 that hold in every case and 17 about a single case), 35
 worked examples and 31 planted mistakes.
+
+**The change read by a second model.** Google Gemini 4 Neon read the change to the two
+rules together, against the sources and as a code audit. The prompts and replies are with
+the Faster Payments rule, in
+[`recovered-short-sources/`](../../app_scam_reimbursement/reviews/recovered-short-sources/)
+and [`recovered-short-code/`](../../app_scam_reimbursement/reviews/recovered-short-code/).
+All four findings apply to this rule too, and all led to a change
+([challenges 30 to 33](../challenges.json)).

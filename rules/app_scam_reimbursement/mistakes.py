@@ -537,20 +537,20 @@ MUTANTS: list[tuple[str, str, str, str]] = [
     ),
     (
         "a victim made exactly whole counted as past what they lost",
-        "Nat.is_le(Nat.add(used(paid, required), recovered), value)",
-        "Nat.is_lt(Nat.add(used(paid, required), recovered), value)",
+        "Nat.is_le(Nat.add(so_far, recovered), value)",
+        "Nat.is_lt(Nat.add(so_far, recovered), value)",
         "up_to_what_a_victim_paid_in_part_lost_money_back_is_answered",
     ),
     (
         "what the victim has been paid counted twice against what they lost",
-        "Nat.is_le(Nat.add(used(paid, required), recovered), value)",
-        "Nat.is_le(Nat.add(Nat.add(used(paid, required), used(paid, required)), recovered), value)",
+        "Nat.is_le(Nat.add(so_far, recovered), value)",
+        "Nat.is_le(Nat.add(Nat.add(so_far, so_far), recovered), value)",
         "up_to_what_a_victim_paid_in_part_lost_money_back_is_answered",
     ),
     (
         "the loss asked about only where the victim was paid in full",
-        "Bool.or(Bool.not(paid_short(paid, required)), Nat.is_le(",
-        "Bool.or(paid_short(paid, required), Nat.is_le(",
+        "within_if_short(paid_short(paid, required),",
+        "within_if_short(Bool.not(paid_short(paid, required)),",
         "past_what_a_victim_paid_in_part_lost_nothing_is_answered",
     ),
 ]

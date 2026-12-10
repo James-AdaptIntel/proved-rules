@@ -520,7 +520,7 @@ const RULES = {
                 "before_the_victim_was_paid",
                 "after_the_victim_and_the_contribution_were_paid"
               ],
-              "description": "before_the_victim_was_paid: the sending firm had not yet paid the victim (rule 6.2). after_the_victim_and_the_contribution_were_paid: the sending firm had paid the victim and the receiving firm had paid its contribution (rule 6.3)."
+              "description": "before_the_victim_was_paid: the sending firm had not yet paid the victim all that the rules require, which is the case of rule 6.2. This takes in money that came back after a part payment. after_the_victim_and_the_contribution_were_paid: the sending firm had paid the victim at least what the rules require and the receiving firm had paid its contribution (rule 6.3)."
             }
           }
         }
@@ -922,7 +922,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "706cd663e8dae0ef043e9726ef2fb36b15d453b7d95c02c82f0a5fb457a77bf0"
+    "module_sha256": "e9eca3a70fd5e86e38cd1f9ed641525099ef374f0af653ea89d671ad23505cc1"
   },
   app_scam_scope: {
     "name": "app_scam_scope",
@@ -2039,7 +2039,7 @@ const RULES = {
                 "before_the_victim_was_paid",
                 "after_the_victim_and_the_contribution_were_paid"
               ],
-              "description": "before_the_victim_was_paid: the sending firm had not yet paid the victim (rule 6.2). after_the_victim_and_the_contribution_were_paid: the sending firm had paid the victim and the receiving firm had paid its contribution (rule 6.3)."
+              "description": "before_the_victim_was_paid: the sending firm had not yet paid the victim all that the rules require, which is the case of rule 6.2. This takes in money that came back after a part payment. after_the_victim_and_the_contribution_were_paid: the sending firm had paid the victim at least what the rules require and the receiving firm had paid its contribution (rule 6.3)."
             }
           }
         }
@@ -2434,7 +2434,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "719b4f2e0a31c9a0858a77490a58e006576094ac7eaea15e9ac3838b357b0c97"
+    "module_sha256": "04ba62436d0b1e0f9fd6af022d3d5d7505c47b33813af7e5fde9eea73fcfc2cd"
   },
   motor_finance_redress: {
     "name": "motor_finance_redress",

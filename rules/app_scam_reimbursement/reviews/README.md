@@ -498,3 +498,22 @@ word, by the library's quotation check.
 
 The rule now has 205 claims (153 that hold in every case and 52 about a single case), 96
 worked examples and 89 planted mistakes.
+
+**The change read by a second model.** Google Gemini 4 Neon (`google/gemini-4-neon`,
+through OpenRouter, 10 December 2026) read the change to this rule and to the CHAPS rule
+twice. Neither reading found a reading or a worked figure wrong. The code audit found one
+claim that was refused and should have been answered.
+
+| Folder | What was reviewed | Cost |
+|---|---|---|
+| [`recovered-short-sources/`](recovered-short-sources/) | The change against both sets of rules, Specific Requirement 1, the Specific Direction and part of the policy statement | $0.77 |
+| [`recovered-short-code/`](recovered-short-code/) | The models, claims, wrappers, planted mistakes, tests and examples | $0.71 |
+
+1. The description of `when` did not say that it takes in money that came back after a
+   part payment. Right: it does now (challenge 71).
+2. The refusal did not say how to enter such money. Right: it does now (challenge 72).
+3. What was paid was added to what was recovered even for a victim paid in full, so the
+   largest figure that can be entered was refused. Right: the sum is now worked only while
+   the victim is short (challenge 73).
+4. No test showed that the new refusals are `RangeError`s, or their order. Right: one was
+   added (challenge 74).

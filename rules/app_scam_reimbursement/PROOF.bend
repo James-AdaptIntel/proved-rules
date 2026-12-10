@@ -2493,7 +2493,7 @@ law within_the_loss_while_short:
 
 def within_the_loss_while_short(paid, required, recovered, value, h):
   %Equal.sym(Bool, Nat.is_lt(paid, required), True{}, h) :
-    {Bool.or(Bool.not(_), Nat.is_le(Nat.add(paid, recovered), value)) == Nat.is_le(Nat.add(paid, recovered), value) : Bool}
+    {M.within_if_short(_, paid, recovered, value) == Nat.is_le(Nat.add(paid, recovered), value) : Bool}
   {==}
 
 def Laws.money_back_to_a_victim_paid_in_part_never_passes_what_they_lost(paid, required, recovered, value, h1, h2):
@@ -2521,12 +2521,12 @@ def Laws.with_nothing_paid_all_that_may_be_recovered_goes_back_to_the_victim(req
 
 def Laws.with_the_victim_paid_in_full_the_loss_is_not_asked_about(paid, required, recovered, value, h):
   %Equal.sym(Bool, Nat.is_lt(paid, required), False{}, h) :
-    {Bool.or(Bool.not(_), Nat.is_le(Nat.add(paid, recovered), value)) == True{} : Bool}
+    {M.within_if_short(_, paid, recovered, value) == True{} : Bool}
   {==}
 
 def Laws.with_nothing_said_of_what_was_paid_the_loss_is_not_asked_about(required, recovered, value):
   %Equal.sym(Bool, Nat.is_lt(required, required), False{}, N.Nat.lt_irrefl(required)) :
-    {Bool.or(Bool.not(_), Nat.is_le(Nat.add(required, recovered), value)) == True{} : Bool}
+    {M.within_if_short(_, required, recovered, value) == True{} : Bool}
   {==}
 
 # The worked cases

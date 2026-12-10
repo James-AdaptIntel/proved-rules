@@ -701,6 +701,46 @@
       "outcome": "changed",
       "done": "A worked example with three receiving firms was added: two caps are settled and one is not.",
       "record": "reviews/README.md"
+    },
+    {
+      "id": 71,
+      "date": "2026-12-10",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "The description of recovered_funds.when says the sending firm had not yet paid the victim, so a caller who has paid in part may not see that before_the_victim_was_paid is the one to use",
+      "outcome": "changed",
+      "done": "Right. The description now says the victim had not been paid what the rules require, which takes in money that came back after a part payment.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 72,
+      "date": "2026-12-10",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "The refusal of money entered as recovered after a victim paid short does not tell the caller how to enter it",
+      "outcome": "changed",
+      "done": "Right. The message now says: enter it as before_the_victim_was_paid (rule 6.2).",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 73,
+      "date": "2026-12-10",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "within_the_loss adds the money recovered to what was paid even where the victim was paid in full, so a claim with the largest figure that can be entered as paid is now refused though it was answered before",
+      "outcome": "changed",
+      "done": "Confirmed by running it. The sum is now worked only while the victim is short, and a test sends the largest figure.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 74,
+      "date": "2026-12-10",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "No test shows that the two new refusals are RangeErrors, or that more recovered than the claim's payments is still refused first on a claim paid short",
+      "outcome": "changed",
+      "done": "Right. A test was added for both.",
+      "record": "reviews/README.md"
     }
   ]
 }

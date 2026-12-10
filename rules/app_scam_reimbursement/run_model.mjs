@@ -319,7 +319,8 @@ function worked(model, recovery, short, input) {
     const soFar = figure(input.paid_to_victim_pence, 'paid_to_victim_pence');
     if (when === AFTER && !model['rule_6_3_applies'](soFar, required)) {
       refuse('money recovered after the victim was paid is not worked out while paid_to_victim_pence is less than '
-        + 'the rules require: rule 6.3 shares it only once the sending firm has paid the reimbursable amount');
+        + 'the rules require: rule 6.3 shares it only once the sending firm has paid the reimbursable amount. If the victim has had only part, '
+        + 'enter it as before_the_victim_was_paid (rule 6.2)');
     }
     if (when === BEFORE && !model['within_the_loss'](soFar, required, recovered, value)) {
       refuse('recovered_funds.amount_pence and paid_to_victim_pence together are more than the reimbursable payments '

@@ -930,6 +930,52 @@ def test_a_claim_on_a_firm_never_agrees_while_the_victim_is_paid_short() -> None
     assert seen == {"not_yet_payable", "not_settled", "settled among several"}
 
 
+def test_money_recovered_on_a_short_payment_is_refused_by_name() -> None:
+    """Each of the two refusals for a victim paid short is a RangeError, and more recovered
+    than the claim's payments is still said first. Paid the largest figure that can be
+    entered, money recovered before is answered: nothing is added to what was paid unless
+    the victim is short."""
+    claim = _valid_claim()
+    worked = _by_hand(claim)
+    required = int(worked["required_reimbursement_pence"])
+    value = int(worked["reimbursable_pence"])
+    assert required >= 2
+
+    def with_money(paid: int, amount: int, when: str) -> dict[str, object]:
+        return {
+            **claim,
+            "paid_to_victim_pence": paid,
+            "recovered_funds": {"amount_pence": amount, "when": when},
+        }
+
+    before = "before_the_victim_was_paid"
+    after = "after_the_victim_and_the_contribution_were_paid"
+    cases = [
+        with_money(required - 1, 0, after),
+        with_money(required - 1, value, before),
+        with_money(required - 1, value + 1, before),
+        with_money(required - 1, value + 1, after),
+        with_money(LARGEST, 1, before),
+    ]
+    script = (
+        "import { assess } from './run_model.mjs';"
+        "import { readFileSync } from 'node:fs';"
+        "process.stdout.write(JSON.stringify(JSON.parse(readFileSync(0, 'utf8')).map(input => {"
+        "  try { return ['answered', assess(input).recovered_funds.to_victim_pence]; }"
+        "  catch (error) { return [error.constructor.name, error.message]; }"
+        "})));"
+    )
+    shared, together, over_before, over_after, largest = json.loads(
+        _node(["--input-type=module", "-e", script], json.dumps(cases))
+    )
+    assert shared[0] == together[0] == over_before[0] == over_after[0] == "RangeError"
+    assert shared[1].startswith("money recovered after the victim was paid")
+    assert together[1].startswith("recovered_funds.amount_pence and paid_to_victim_pence")
+    for refused in (over_before, over_after):
+        assert refused[1].startswith("recovered_funds.amount_pence is more than")
+    assert largest == ["answered", 1]
+
+
 def test_money_recovered_while_the_victim_is_paid_short() -> None:
     """2,000 claims on which the victim was paid less than required and money came back.
     Entered as recovered after the victim was paid, none is answered. Entered as before,

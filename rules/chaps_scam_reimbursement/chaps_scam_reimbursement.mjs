@@ -711,11 +711,16 @@ function $___app_scam_reimbursement_MODEL_rule_6_3_applies(_paid_0, _required_0)
   return $Bool_not($$___app_scam_reimbursement_MODEL_paid_short(_paid_0, _required_0));
 }
 
+function $___app_scam_reimbursement_MODEL_within_if_short(_short_0, _so_far_0, _recovered_0, _value_0) {
+  if (_short_0) {
+    return $Nat_is_le(nat_chk(_so_far_0 + _recovered_0), _value_0);
+  } else {
+    return true;
+  }
+}
+
 function $___app_scam_reimbursement_MODEL_within_the_loss(_paid_0, _required_0, _recovered_0, _value_0) {
-  const _x_0 = $$___app_scam_reimbursement_MODEL_used(_paid_0, _required_0);
-  const _x_1 = $$Bool_not($$___app_scam_reimbursement_MODEL_paid_short(_paid_0, _required_0));
-  const _x_2 = $$Nat_is_le(nat_chk(_x_0 + _recovered_0), _value_0);
-  return (_x_1 || _x_2);
+  return $___app_scam_reimbursement_MODEL_within_if_short($$___app_scam_reimbursement_MODEL_paid_short(_paid_0, _required_0), $$___app_scam_reimbursement_MODEL_used(_paid_0, _required_0), _recovered_0, _value_0);
 }
 
 function $___app_scam_reimbursement_MODEL_maximum_left(_maximum_0, _paid_before_0, _excess_before_0) {
@@ -1186,6 +1191,7 @@ const $$linked_to_victim = $linked_to_victim;export default {
   "../app_scam_reimbursement/MODEL:settled_from": run_lib((a0,a1,a2,a3) => run_loop($___app_scam_reimbursement_MODEL_settled_from(nat_in(a0),nat_in(a1),nat_in(a2),nat_in(a3))), 4),
   "../app_scam_reimbursement/MODEL:cap_settled": run_lib((a0,a1,a2,a3,a4) => run_loop($___app_scam_reimbursement_MODEL_cap_settled(a0,nat_in(a1),nat_in(a2),nat_in(a3),nat_in(a4))), 5),
   "../app_scam_reimbursement/MODEL:rule_6_3_applies": run_lib((a0,a1) => run_loop($___app_scam_reimbursement_MODEL_rule_6_3_applies(a0,nat_in(a1))), 2),
+  "../app_scam_reimbursement/MODEL:within_if_short": run_lib((a0,a1,a2,a3) => run_loop($___app_scam_reimbursement_MODEL_within_if_short(a0,nat_in(a1),nat_in(a2),nat_in(a3))), 4),
   "../app_scam_reimbursement/MODEL:within_the_loss": run_lib((a0,a1,a2,a3) => run_loop($___app_scam_reimbursement_MODEL_within_the_loss(a0,nat_in(a1),nat_in(a2),nat_in(a3))), 4),
   "../app_scam_reimbursement/MODEL:maximum_left": run_lib((a0,a1,a2) => run_loop($___app_scam_reimbursement_MODEL_maximum_left(nat_in(a0),nat_in(a1),nat_in(a2))), 3),
   "../app_scam_reimbursement/MODEL:linked_to_victim": run_lib((a0,a1,a2,a3,a4) => run_loop($___app_scam_reimbursement_MODEL_linked_to_victim(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),

@@ -556,8 +556,17 @@ def rule_6_3_applies(paid: Figure, required: Nat) -> Bool:
 # Rule 6.2 sends all of it to the victim. Where part has already been paid, does that leave
 # the victim with no more than the reimbursable payments of the claim? Beyond that the
 # rules do not say who has the rest.
+# The sum is worked only on the short side. Paid in full or more, what was paid may be any
+# figure that can be entered, and adding to the largest would pass what can be counted.
+def within_if_short(short: Bool, +so_far: Nat, recovered: Nat, value: Nat) -> Bool:
+  match short:
+    case True{}:
+      Nat.is_le(Nat.add(so_far, recovered), value)
+    case False{}:
+      True{}
+
 def within_the_loss(+paid: Figure, +required: Nat, recovered: Nat, value: Nat) -> Bool:
-  Bool.or(Bool.not(paid_short(paid, required)), Nat.is_le(Nat.add(used(paid, required), recovered), value))
+  within_if_short(paid_short(paid, required), used(paid, required), recovered, value)
 
 # Linked claims, rule 4.4
 # -----------------------
