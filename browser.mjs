@@ -2711,7 +2711,7 @@ const RULES = {
           "type": "array",
           "minItems": 1,
           "maxItems": 121,
-          "description": "The payments contractually agreed, one row for each instalment in due date order, the first on first_payment_date. Give the whole contract, balloon included: term_months rows, or one more for a balloon payable a month after the last instalment (with rework given, any number from 1 to 121). With it the rule uses option 1 or option 2 (CONRED 5.4.10R(2) and (3)); without it, option 3.",
+          "description": "The payments contractually agreed, one row for each instalment in due date order, the first on first_payment_date. Give the whole contract, balloon included: term_months rows, or one more for a balloon payable a month after the last instalment (with rework given, any number from 1 to 121). The rows fall due a month apart from first_payment_date, on the same day of the month or on the last day of a month without it; any other date is refused. Their due_pence, fees and balloon included, must be worth total_amount_of_credit_pence at apr_basis_points, read as contract_rate says, to within 0.1 percentage points of APR; put a fee paid at signing in the first row. With it the rule uses option 1 or option 2 (CONRED 5.4.10R(2) and (3)); without it, option 3.",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -2722,7 +2722,7 @@ const RULES = {
             "properties": {
               "due_date": {
                 "type": "string",
-                "description": "The day the payment falls due. Written YYYY-MM-DD, a real day from 1900 to 2199."
+                "description": "The day the payment falls due: first_payment_date on the first row, and a month later on each row after it. Written YYYY-MM-DD, a real day from 1900 to 2199."
               },
               "due_pence": {
                 "type": "integer",
@@ -2820,7 +2820,7 @@ const RULES = {
                 "equivalent",
                 "twelfth"
               ],
-              "description": "The monthly rate used to work a contract again. equivalent: the monthly rate equivalent to the APR, to the nearest millionth. twelfth: APR divided by 12, as the rules say for option 3."
+              "description": "The monthly rate used to work a contract again. equivalent: the monthly rate equivalent to the APR, to the nearest millionth. twelfth: APR divided by 12, as the rules say for option 3. It is also how a payment_schedule is tested against apr_basis_points."
             },
             "part_settlement": {
               "type": "string",

@@ -2989,7 +2989,7 @@
       "total_amount_of_credit_pence": 180000,
       "total_charge_for_credit_pence": 60000,
       "commission_pence": 18000,
-      "apr_basis_points": 3370,
+      "apr_basis_points": 3358,
       "payment_schedule": [
         {"due_date": "2018-06-14", "due_pence": 10000, "market_adjusted_pence": 8000, "fifth_percentile_pence": 7000, "paid_date": "2018-06-14", "paid_pence": 5000},
         {"due_date": "2018-07-14", "due_pence": 10000, "market_adjusted_pence": 8000, "fifth_percentile_pence": 7000, "paid_date": "2018-07-14", "paid_pence": 10000},
@@ -6128,14 +6128,14 @@
     {
       "name": "Option 1 settled early: nothing due later counts towards cap 3",
       "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.4.10R(2) and 5.4.19R to 5.4.22R; Consumer Credit (Early Settlement) Regulations 2004, regulation 4",
-      "working": "Settled in full after thirteen payments, with the term running past the redress date and no total of payments given. Cap 3 counts what was actually paid, the thirteen payments and the £9,400.00 paid to settle, and none of the instalments that would have fallen due later: £1,937.70. Half of C and D together is £1,169.64, below every cap, so that is the redress.",
+      "working": "Settled in full after thirteen payments, with the term running past the redress date and no total of payments given. Cap 3 counts what was actually paid, the thirteen payments and the £9,400.00 paid to settle, and none of the instalments that would have fallen due later: £1,937.70. Half of C and D together is £1,128.64, below every cap, so that is the redress.",
       "agreement_date": "2024-01-15",
       "first_payment_date": "2024-02-15",
       "term_months": 60,
       "total_amount_of_credit_pence": 1100000,
       "total_charge_for_credit_pence": 400000,
       "commission_pence": 150000,
-      "apr_basis_points": 1290,
+      "apr_basis_points": 1375,
       "discretionary_commission": {
         "rate_basis_points": 990,
         "lowest_rate_basis_points": 400
@@ -6224,15 +6224,15 @@
         "commission_repayment_pence": 176155,
         "minimal_cost_of_credit": false,
         "monthly_payment_pence": 25000,
-        "market_adjusted_payment_pence": 23488,
-        "apr_adjustment_pence": 57773,
-        "hybrid_formula_pence": 116964,
+        "market_adjusted_payment_pence": 23837,
+        "apr_adjustment_pence": 49573,
+        "hybrid_formula_pence": 112864,
         "caps": {
           "adjusted_commission_plus_interest_pence": 158540,
           "adjusted_realised_cost_of_credit_pence": 138288,
           "total_realised_cost_of_credit_pence": 193770
         },
-        "redress_pence": 116964,
+        "redress_pence": 112864,
         "no_figure_because": null,
         "payment_option": 1
       }

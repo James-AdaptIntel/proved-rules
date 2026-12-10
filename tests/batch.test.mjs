@@ -12,7 +12,7 @@ const root = new URL('../', import.meta.url);
 const folder = name => fileURLToPath(new URL(`rules/${name}/`, root));
 const MOTOR = 'motor_finance_redress';
 
-// One agreement with a discretionary commission arrangement, level instalments of £250.
+// One agreement with a discretionary commission arrangement, level instalments of £251.12.
 const agreement = {
   agreement_date: '2018-03-10',
   first_payment_date: '2018-04-10',
@@ -25,7 +25,7 @@ const agreement = {
   redress_date: '2027-06-01',
 };
 const month = i => new Date(Date.UTC(2018, 3 + i, 10)).toISOString().slice(0, 10);
-const schedule = Array.from({ length: 48 }, (_, i) => ({ due_date: month(i), due_pence: 25_000 }));
+const schedule = Array.from({ length: 48 }, (_, i) => ({ due_date: month(i), due_pence: 25_112 }));
 
 async function through(name, text) {
   let out = '';

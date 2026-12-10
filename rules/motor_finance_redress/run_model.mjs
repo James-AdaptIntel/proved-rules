@@ -180,9 +180,58 @@ const settlementEntries = value => entries(value, 'early_settlement', MOST_SETTL
 
 const iso = d => `${String(d.year).padStart(4, '0')}-${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`;
 
+// How far, as a rate of APR, the contract's payments may be from the APR stated: 0.1 of a
+// percentage point. A contract states its APR to one decimal place.
+const APR_LEEWAY = 0.001;
+
+// The months from the agreement to the first payment: whole months, then the days left
+// over as parts of a year of 365.
+const monthsToFirst = (agreed, first, firstText) => {
+  let months = (first.year - agreed.year) * 12 + first.month - agreed.month;
+  if (iso(model['add_months'](agreed, months)) > firstText) months -= 1;
+  const whole = model['add_months'](agreed, months);
+  const days = (Date.UTC(first.year, first.month - 1, first.day) - Date.UTC(whole.year, whole.month - 1, whole.day)) / 86400000;
+  return months + days * 12 / 365;
+};
+
+// The contract's payments, fees and balloon with them, must be worth the credit at the APR
+// stated. The rule works the contract again at a lower rate and counts every difference
+// from these payments, so a payment, a credit or an APR that is wrong would go straight
+// into D. The monthly rate is read as contract_rate says. This test of the input is in
+// ordinary floating point; no figure of an answer comes from it.
+const checkFit = (rows, settings, { agreed, first, firstText, credit, apr }) => {
+  const twelfth = settings.contract_rate === 'twelfth';
+  const monthly = rate => (twelfth ? rate / 12 : Math.pow(1 + rate, 1 / 12) - 1);
+  const lead = monthsToFirst(agreed, first, firstText);
+  const worth = rate => {
+    const v = 1 / (1 + monthly(rate));
+    let factor = Math.pow(v, lead);
+    let total = 0;
+    for (const row of rows) {
+      total += row.pence * factor;
+      factor *= v;
+    }
+    return total;
+  };
+  const stated = apr / 10000;
+  // Payments are worth less the higher the rate.
+  if (worth(stated - APR_LEEWAY) >= credit && worth(stated + APR_LEEWAY) <= credit) return;
+  let low = -0.99;
+  let high = 10;
+  for (let step = 0; step < 100; step++) {
+    const middle = (low + high) / 2;
+    if (worth(middle) > credit) low = middle; else high = middle;
+  }
+  const given = low > 9.99 ? 'more than 999%' : `${(low * 100).toFixed(2)}%`;
+  refuse(`payment_schedule does not fit total_amount_of_credit_pence and apr_basis_points: these payments give an APR of ${given}, `
+    + `not the ${(apr / 100).toFixed(2)}% stated, and may differ from it by 0.1 percentage points at most. `
+    + 'Check the amounts, the credit and the APR, and give every fee in due_pence of the row it is paid with (one paid at signing in the first row)'
+    + (twelfth ? '' : '; if the contract divides the APR by 12, set schedule_readings.contract_rate "twelfth"'));
+};
+
 // What the shape and order of a schedule and its settlements must be, before the module
 // is asked anything.
-const checkSchedule = (rows, settlements, settings, given, first) => {
+const checkSchedule = (rows, settlements, settings, given, first, contract) => {
   const ownFigures = settings.rework === 'given';
   const full = settlements.find(entry => entry.kind === 'full');
   settlements.forEach((entry, i) => {
@@ -199,6 +248,9 @@ const checkSchedule = (rows, settlements, settings, given, first) => {
     if (!ownFigures && (rows.length < n || rows.length > n + 1)) refuse('payment_schedule must have term_months rows, or one more for a balloon a month later (any number with schedule_readings.rework "given")');
     rows.forEach((row, i) => {
       if (i > 0 && row.dueText <= rows[i - 1].dueText) refuse('payment_schedule must be in due date order, no two rows on one day');
+      // The rule works a contract again, and a settlement balance, as one row to a month.
+      const monthly = iso(model['add_months'](first, i));
+      if (row.dueText !== monthly) refuse(`${row.at}.due_date must be ${monthly}, not ${row.dueText}: instalments, and a balloon after them, fall due a month apart from first_payment_date, on the same day of the month or on the last day of a month without it`);
       if (row.fixed !== undefined && ownFigures) refuse(`${row.at}.fixed_pence is not used with schedule_readings.rework "given"`);
       if (row.fixed !== undefined && row.fixed > row.pence) refuse(`${row.at}.fixed_pence is more than due_pence`);
       if (ownFigures && (row.adjusted === undefined || row.low === undefined)) refuse(`${row.at} needs market_adjusted_pence and fifth_percentile_pence with schedule_readings.rework "given"`);
@@ -210,6 +262,7 @@ const checkSchedule = (rows, settlements, settings, given, first) => {
       if (full && row.paidText !== undefined && row.paidText > full.text) refuse(`${row.at}.paid_date is after the full settlement`);
       if (full && row.paid !== undefined && row.dueText > full.text) refuse(`${row.at}.paid_pence is given for a payment falling due after the full settlement`);
     });
+    checkFit(rows, settings, contract);
   }
   if (settlements.length) {
     // Without a schedule the payments fall due a month apart from the first, as option 3 has them.
@@ -358,7 +411,7 @@ export function assess(input) {
   const settlements = given.early_settlement === undefined ? [] : settlementEntries(given.early_settlement);
   checkSchedule(rows, settlements, settings, {
     agreement_date: given.agreement_date, first_payment_date: given.first_payment_date, redress_date: given.redress_date, term_months: n,
-  }, first);
+  }, first, { agreed: agree, first, firstText: given.first_payment_date, credit, apr });
   // Whether the answer is worked payment by payment, and whether it says which settings it used.
   const stepped = rows !== null || settlements.length > 0 || show;
   const echoed = rows !== null || settlements.length > 0 || given.schedule_readings !== undefined;

@@ -955,6 +955,23 @@ def test_answers_match_the_second_working_on_random_agreements() -> None:
         assert entry == {"answer": _by_hand(facts)}, facts
 
 
+def _months_to_first(agreed: date, first: date) -> float:
+    """From the agreement to the first payment: whole months, then days over 365."""
+    whole = 0
+    while _payment_day(agreed, whole + 1) <= first:
+        whole += 1
+    return whole + (first - _payment_day(agreed, whole)).days * 12 / 365
+
+
+def _instalment(credit: int, apr: int, twelfth: bool, lead: float, held: list[int], months: int) -> int:
+    """The level instalment, over the first `months` rows, that with the fixed parts `held`
+    repays the credit at the APR."""
+    rate = apr / 10_000
+    monthly = rate / 12 if twelfth else (1 + rate) ** (1 / 12) - 1
+    worth = [(1 + monthly) ** -(lead + i) for i in range(len(held))]
+    return round((credit - sum(h * v for h, v in zip(held, worth))) / sum(worth[:months]))
+
+
 def _random_scheduled_agreement(rng: random.Random) -> dict:
     """A made-up agreement with a payment schedule, an early settlement or both: balloons,
     fees, missed and late payments, part settlements, running agreements and every schedule
@@ -997,17 +1014,23 @@ def _random_scheduled_agreement(rng: random.Random) -> dict:
     else:
         balloon = rng.choice((0, 0, rng.randrange(1, credit // 2)))
         fee = rng.choice((0, 0, 14_900))
-        amount = max(1_000, int(credit * rng.uniform(0.9, 1.3)) // months)
-        rows = [{"due_date": day.isoformat(), "due_pence": amount} for day in due]
-        if fee:
-            rows[0].update(due_pence=amount + fee, fixed_pence=fee)
+        if rng.random() < 0.3:
+            readings["contract_rate"] = rng.choice(("equivalent", "twelfth"))
+        # The fixed part of each row, then the instalment that makes the contract fit its APR.
+        held = [fee, *[0] * (months - 1)]
         if balloon and rng.random() < 0.5:
-            extra = _payment_day(first, months)
-            rows.append({"due_date": extra.isoformat(), "due_pence": balloon, "fixed_pence": balloon})
-            due = [*due, extra]
+            held.append(balloon)
+            due = [*due, _payment_day(first, months)]
         elif balloon:
-            rows[-1].update(due_pence=amount + balloon + rows[-1].get("fixed_pence", 0),
-                            fixed_pence=balloon + rows[-1].get("fixed_pence", 0))
+            held[-1] += balloon
+        amount = _instalment(credit, apr, readings.get("contract_rate") == "twelfth",
+                             _months_to_first(agreed, first), held, months)
+        rows = []
+        for i, (day, fixed) in enumerate(zip(due, held)):
+            row = {"due_date": day.isoformat(), "due_pence": fixed + (amount if i < months else 0)}
+            if fixed:
+                row["fixed_pence"] = fixed
+            rows.append(row)
         facts["payment_schedule"] = rows
         if rng.random() < 0.25:
             readings["rework"] = "given"
@@ -1048,8 +1071,7 @@ def _random_scheduled_agreement(rng: random.Random) -> dict:
             # Never less than the actual payments given, which the runner refuses.
             made = sum(each.get("paid_pence", 0) for each in [*rows, *entries])
             facts["total_payments_made_pence"] = made + rng.randrange(0, 2 * credit)
-    for key, values in (("contract_rate", ("equivalent", "twelfth")),
-                        ("part_settlement", ("same_sum", "instalment_only")),
+    for key, values in (("part_settlement", ("same_sum", "instalment_only")),
                         ("negative_differential", ("netted", "nil")),
                         ("running_total", ("to_term", "paid_so_far"))):
         if rng.random() < 0.3:
@@ -1597,3 +1619,75 @@ def test_the_switches_echo_and_default() -> None:
     agreements.append(_valid())
     for facts, entry in zip(agreements, _answers(agreements), strict=True):
         assert entry["answer"]["readings"] == {**AS_MADE, **facts.get("readings", {})}
+
+
+def _contract(first: str, amounts: list[int]) -> list[dict]:
+    return [{"due_date": _payment_day(date.fromisoformat(first), i).isoformat(), "due_pence": pence}
+            for i, pence in enumerate(amounts)]
+
+
+def test_the_runner_refuses_a_schedule_not_a_month_apart() -> None:
+    """The rule works a contract again, and a settlement balance, as one row to a month, so
+    a row dated anything else is refused, and the reason names it and the day it must be."""
+    rows = _contract("2018-06-14", [25_112] * 48)
+    good = {**_valid(), "payment_schedule": rows}
+    start = date(2018, 6, 14)
+
+    def dated(days: list[date]) -> list[dict]:
+        return [{"due_date": day.isoformat(), "due_pence": 25_112} for day in days]
+
+    balloon = {"due_pence": 100_000, "fixed_pence": 100_000}
+    spoilt = {
+        "payment_schedule[1].due_date must be 2018-07-14": dated([start + timedelta(weeks=i) for i in range(48)]),
+        "payment_schedule[1].due_date must be 2018-07-14, not 2019-06-14": dated([date(2018 + i, 6, 14) for i in range(48)]),
+        "payment_schedule[48].due_date must be 2022-06-14, not 2030-01-14": [*rows, {**balloon, "due_date": "2030-01-14"}],
+        "payment_schedule[48].due_date must be 2022-06-14, not 2022-07-14": [*rows, {**balloon, "due_date": "2022-07-14"}],
+        "payment_schedule[20].due_date must be 2020-02-14, not 2020-02-15": [
+            {**row, "due_date": "2020-02-15"} if i == 20 else row for i, row in enumerate(rows)],
+    }
+    answers = _answers([{**good, "payment_schedule": schedule} for schedule in spoilt.values()])
+    for reason, entry in zip(spoilt, answers, strict=True):
+        assert reason in entry.get("refused", ""), (reason, entry)
+    # The last day of a month stands for a day it does not have (reading 4), and the day
+    # comes back in the months that have it.
+    ends = [_payment_day(date(2018, 1, 31), i) for i in range(48)]
+    assert [ends[0], ends[1], ends[2], ends[3]] == [date(2018, 1, 31), date(2018, 2, 28),
+                                                    date(2018, 3, 31), date(2018, 4, 30)]
+    amount = _instalment(1_000_000, 990, False, _months_to_first(date(2018, 1, 1), ends[0]), [0] * 48, 48)
+    month_end = {**_valid(), "agreement_date": "2018-01-01", "first_payment_date": "2018-01-31",
+                 "payment_schedule": [{"due_date": day.isoformat(), "due_pence": amount} for day in ends]}
+    for facts, entry in zip((good, month_end), _answers([good, month_end]), strict=True):
+        assert entry == {"answer": _by_hand(facts)}, facts
+
+
+def test_the_runner_refuses_a_contract_that_does_not_fit_its_apr() -> None:
+    """The payments, fees and balloon with them, must be worth the credit at the APR stated
+    to within 0.1 of a percentage point, or every difference would go into D."""
+    def facts(amounts: list[int], first: str = "2018-06-14", **changes: object) -> dict:
+        return {**_valid(), "first_payment_date": first, "payment_schedule": _contract(first, amounts), **changes}
+
+    # £10,000 at 9.9% over 48 months is £251.12.
+    answered = [
+        facts([25_112] * 48),
+        # The APR is stated to one place: just under a tenth of a point away is taken.
+        facts([25_112] * 48, apr_basis_points=980),
+        facts([25_112] * 48, apr_basis_points=999),
+        # A first payment two months out, which the APR takes into account.
+        facts([_instalment(1_000_000, 990, False, _months_to_first(date(2018, 5, 14), date(2018, 7, 14)),
+                           [0] * 48, 48)] * 48, first="2018-07-14"),
+        # £253.15 is what 9.9% divided by 12 gives, and is taken where that is the reading.
+        facts([25_315] * 48, schedule_readings={"contract_rate": "twelfth"}),
+    ]
+    for each, entry in zip(answered, _answers(answered), strict=True):
+        assert entry == {"answer": _by_hand(each)}, each
+    spoilt = [
+        (facts([30_000] * 48), "an APR of 20.97%, not the 9.90% stated"),
+        (facts([25_112] * 48, apr_basis_points=970), "an APR of 9.90%, not the 9.70% stated"),
+        (facts([25_112] * 48, apr_basis_points=1005), "an APR of 9.90%, not the 10.05% stated"),
+        (facts([25_315] * 48), "set schedule_readings.contract_rate"),
+        # A balloon left off, and a fee left out of the payments.
+        (facts([25_112] * 47 + [200]), "does not fit"),
+        (facts([25_112] * 48, total_amount_of_credit_pence=1_015_000), "does not fit"),
+    ]
+    for (each, reason), entry in zip(spoilt, _answers([each for each, _ in spoilt]), strict=True):
+        assert reason in entry.get("refused", ""), (reason, entry)
