@@ -71,8 +71,10 @@ language models are fluent, but they hallucinate arithmetic and statutory edge c
 assistant can call these rules over the Model Context Protocol, or a program can call them
 directly. See [Using the rules](#using-the-rules).
 
-- **No hallucinations on the rule.** Facts go in; the rule's answer comes out, with its
-  status, a caution to pass on, its sources and what it does not cover.
+- **No hallucinations on the rule, once it is called.** Facts go in; the rule's answer
+  comes out, with its status, a caution to pass on, its sources and what it does not cover.
+  A model offered the tool does not always call it, so an assistant should make the call
+  and show the rule's answer itself: see [building on the tools](mcp/README.md#if-you-build-an-assistant-on-these-tools).
 - **No data leaves the user's machine.** The modules run locally with no keys, no remote
   server and no per-call cost.
 - **Outlasts any one model.** Models improve every few months. The proved rule underneath
@@ -484,7 +486,12 @@ configuration like this:
 It runs on your own machine and sends nothing anywhere. The assistant supplies the facts;
 the rule decides; the status and caution come back with every answer. Each rule's
 readings, what it leaves out and its whole page are also offered as resources, so an
-assistant can read them when a case turns on one. More in [mcp/README.md](mcp/README.md).
+assistant can read them when a case turns on one.
+
+The rule decides only when it is called. Left to choose, a model will sometimes answer from
+memory instead, or call the rule and then give its own answer. An assistant built on these
+tools should require the call for the questions a rule covers and show the person the
+rule's answer as it came back. More in [mcp/README.md](mcp/README.md).
 
 ## How it was made
 

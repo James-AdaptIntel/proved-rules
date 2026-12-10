@@ -255,6 +255,75 @@ test('params that are not an object, and arguments that are an array, get -32602
   assert.equal(byId(replies, 2).error.code, -32602);
 });
 
+test('arguments sent as JSON text holding an object are read as that object, in both eras', async () => {
+  const [{ facts }] = await workedExamples(fileURLToPath(new URL('../rules/cdpa_duration/', import.meta.url)));
+  const text = JSON.stringify(facts);
+  const { replies } = await session([
+    { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'cdpa_duration', arguments: text } },
+    { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'cdpa_duration', arguments: text, _meta: meta() } },
+    { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'cdpa_duration', arguments: '[1]' } },
+    { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'cdpa_duration', arguments: 'not json' } },
+  ]);
+  const direct = await run('cdpa_duration', facts);
+  for (const id of [1, 2]) {
+    assert.equal(byId(replies, id).result.isError, false);
+    assert.deepEqual(byId(replies, id).result.structuredContent, direct);
+  }
+  for (const id of [3, 4]) assert.equal(byId(replies, id).error.code, -32602);
+});
+
+// Every place in a schema whose type allows null, as a path of property names ('[]' for items).
+function nullableFields(schema, path = []) {
+  const types = Array.isArray(schema.type) ? schema.type : [schema.type];
+  const here = types.includes('null') ? [path] : [];
+  const below = Object.entries(schema.properties ?? {}).flatMap(([k, s]) => nullableFields(s, [...path, k]));
+  return [...here, ...below, ...(schema.items ? nullableFields(schema.items, [...path, '[]']) : [])];
+}
+
+// A copy of facts with the value at path replaced, through every element of an array.
+function replaced(facts, path, f) {
+  if (path.length === 0) return f(facts);
+  const [head, ...rest] = path;
+  if (head === '[]') return Array.isArray(facts) ? facts.map(v => replaced(v, rest, f)) : facts;
+  if (facts === null || typeof facts !== 'object' || !(head in facts)) return facts;
+  return { ...facts, [head]: replaced(facts[head], rest, f) };
+}
+
+test('the text "null" in a field that allows null is read as null; every worked example, every such field', async () => {
+  const calls = [];
+  const expected = [];
+  for (const rule of list()) {
+    const fields = nullableFields(JSON.parse(readFileSync(new URL(`../rules/${rule}/rule.json`, import.meta.url), 'utf8')).input)
+      .filter(path => path.length > 0);
+    for (const { facts, name } of await workedExamples(fileURLToPath(new URL(`../rules/${rule}/`, import.meta.url)))) {
+      for (const path of fields) {
+        let touched = false;
+        const asText = replaced(facts, path, v => (v === null ? ((touched = true), 'null') : v));
+        if (!touched) continue;
+        calls.push({ jsonrpc: '2.0', id: calls.length, method: 'tools/call', params: { name: rule, arguments: asText } });
+        expected.push([`${rule} ${name} ${path.join('.')}`, await run(rule, facts)]);
+      }
+    }
+  }
+  assert.ok(calls.length > 0, 'some worked example has a null to send as text');
+  const { replies } = await session(calls);
+  expected.forEach(([label, direct], id) => {
+    assert.equal(byId(replies, id).result.isError, false, label);
+    assert.deepEqual(byId(replies, id).result.structuredContent, direct, label);
+  });
+});
+
+test('the text "null" is still refused where null is not allowed, and run() itself is unchanged', async () => {
+  const [{ facts }] = await workedExamples(fileURLToPath(new URL('../rules/cdpa_duration/', import.meta.url)));
+  const bad = { ...facts, work: { ...facts.work, made: 'null' } };
+  const { replies } = await session([{ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'cdpa_duration', arguments: bad } }]);
+  assert.equal(byId(replies, 1).result.isError, true);
+  assert.match(byId(replies, 1).result.content[0].text, /work\.made/);
+  const nullable = nullableFields(JSON.parse(readFileSync(new URL('../rules/cdpa_duration/rule.json', import.meta.url), 'utf8')).input)
+    .find(path => path.length === 2 && path[0] === 'work');
+  await assert.rejects(run('cdpa_duration', replaced(facts, nullable, () => 'null')));
+});
+
 const resourceUris = () => list().flatMap(name => ['page', 'readings', 'left-out'].map(part => `${SCHEME}${name}/${part}`));
 
 test('resources/list, legacy: three parts per rule, no text, no resultType', async () => {
