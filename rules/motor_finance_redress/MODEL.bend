@@ -1640,23 +1640,23 @@ type Books is Data:
 
 # Take off a sum divided by its factor: the factor goes into the denominator, so nothing is
 # rounded.
-def book_part(on: Bool, bk: Books, +p: Nat, +f: Nat, +b: Nat) -> Books:
+def book_part(on: Bool, bk: Books, +p: Nat, +f: Nat, +unit: Nat, +b: Nat) -> Books:
   match on:
     case False{}:
       bk
     case True{}:
       match bk:
         case Books{credit, paid, +den}:
-          Books{muladd(credit, f, Nil{}, 0n, b), muladd(paid, f, muladd(muladd(den, p, Nil{}, 0n, b), billion(), Nil{}, 0n, b), 0n, b), muladd(den, f, Nil{}, 0n, b)}
+          Books{muladd(credit, f, Nil{}, 0n, b), muladd(paid, f, muladd(muladd(den, p, Nil{}, 0n, b), unit, Nil{}, 0n, b), 0n, b), muladd(den, f, Nil{}, 0n, b)}
 
-def book_parts(parts: +List<Part>, +k: Nat, bk: Books, +b: Nat) -> Books:
+def book_parts(parts: +List<Part>, +k: Nat, bk: Books, +unit: Nat, +b: Nat) -> Books:
   match parts:
     case Nil{}:
       bk
     case part <> rest:
       match part:
         case Part{at, sum, factor}:
-          book_parts(rest, k, book_part(Nat.is_eq(at, k), bk, sum, factor, b), b)
+          book_parts(rest, k, book_part(Nat.is_eq(at, k), bk, sum, factor, unit, b), unit, b)
 
 # One month at q/d, with the instalment h repaid at its end.
 def book_month(bk: Books, +q: Nat, +d: Nat, +h: Nat, +b: Nat) -> Books:
@@ -1666,24 +1666,29 @@ def book_month(bk: Books, +q: Nat, +d: Nat, +h: Nat, +b: Nat) -> Books:
       Books{muladd(credit, q, Nil{}, 0n, b), muladd(paid, q, muladd(next, h, Nil{}, 0n, b), 0n, b), next}
 
 # The instalments after the first k, in order, each followed by the part sums of its month.
-def books(amounts: +List<Nat>, +parts: +List<Part>, +k: Nat, bk: Books, +q: Nat, +d: Nat, +b: Nat) -> Books:
+def books(amounts: +List<Nat>, +parts: +List<Part>, +k: Nat, bk: Books, +q: Nat, +d: Nat, +unit: Nat, +b: Nat) -> Books:
   match amounts:
     case Nil{}:
       bk
     case h <> rest:
-      books(rest, parts, 1n+k, book_parts(parts, 1n+k, book_month(bk, q, d, h, b), b), q, d, b)
+      books(rest, parts, 1n+k, book_parts(parts, 1n+k, book_month(bk, q, d, h, b), unit, b), q, d, unit, b)
 
 # What is owed, carried on by the factor f (in thousand-millionths) for the part month after
 # the last instalment, rounded half up once and never below nothing.
-def owed_close(bk: Books, +f: Nat, +b: Nat) -> Opt:
+def owed_close(bk: Books, +f: Nat, +unit: Nat, +bits: Nat, +b: Nat) -> Opt:
   match bk:
     case Books{credit, paid, den}:
-      +s = muladd(den, billion(), Nil{}, 0n, b)
-      bounded(s, muladd(paid, Nat.mul(2n, f), Nil{}, 0n, b), muladd(credit, Nat.mul(2n, f), s, 0n, b), 34n, b)
+      +s = muladd(den, unit, Nil{}, 0n, b)
+      bounded(s, muladd(paid, Nat.mul(2n, f), Nil{}, 0n, b), muladd(credit, Nat.mul(2n, f), s, 0n, b), bits, b)
 
-# What is owed on p pence at i millionths a month after these instalments and part sums.
+# What is owed on p pence after these instalments and part sums, a month carrying a balance on
+# by q/d, with factors in parts of `unit`; a figure of 2 to the `bits` or more is not given.
+def owed_in(+p: Nat, +q: Nat, +d: Nat, amounts: +List<Nat>, +parts: +List<Part>, +f: Nat, +unit: Nat, +bits: Nat, +b: Nat) -> Opt:
+  owed_close(books(amounts, parts, 0n, book_parts(parts, 0n, Books{muladd(1n <> Nil{}, p, Nil{}, 0n, b), Nil{}, 1n <> Nil{}}, unit, b), q, d, unit, b), f, unit, bits, b)
+
+# At i millionths a month, the factors in thousand-millionths, up to 2 to the 34 pence.
 def owed(+p: Nat, +i: Nat, amounts: +List<Nat>, +parts: +List<Part>, +f: Nat) -> Opt:
-  owed_close(books(amounts, parts, 0n, book_parts(parts, 0n, Books{muladd(1n <> Nil{}, p, Nil{}, 0n, base()), Nil{}, 1n <> Nil{}}, base()), Nat.add(million(), i), million(), base()), f, base())
+  owed_in(p, Nat.add(million(), i), million(), amounts, parts, f, billion(), 34n, base())
 
 # The option and the settlements
 # ------------------------------

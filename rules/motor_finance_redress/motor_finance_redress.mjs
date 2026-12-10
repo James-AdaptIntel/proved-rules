@@ -2008,24 +2008,25 @@ function $parts_of(_settles_0, _agree_0, _rows_0, _i_0) {
   }
 }
 
-function $book_part(_on_0, _bk_0, _p_0, _f_0, _b_0) {
+function $book_part(_on_0, _bk_0, _p_0, _f_0, _unit_0, _b_0) {
   if (!_on_0) {
     return _bk_0;
   } else {
     const _credit_0 = _bk_0["credit"];
     const _paid_0 = _bk_0["paid"];
     const _den_0 = _bk_0["den"];
-    return {$: "Books", "credit": $$muladd(_credit_0, _f_0, {$: "Nil"}, 0, _b_0), "paid": $$muladd(_paid_0, _f_0, $$muladd($$muladd(_den_0, _p_0, {$: "Nil"}, 0, _b_0), $$billion(), {$: "Nil"}, 0, _b_0), 0, _b_0), "den": $$muladd(_den_0, _f_0, {$: "Nil"}, 0, _b_0)};
+    return {$: "Books", "credit": $$muladd(_credit_0, _f_0, {$: "Nil"}, 0, _b_0), "paid": $$muladd(_paid_0, _f_0, $$muladd($$muladd(_den_0, _p_0, {$: "Nil"}, 0, _b_0), _unit_0, {$: "Nil"}, 0, _b_0), 0, _b_0), "den": $$muladd(_den_0, _f_0, {$: "Nil"}, 0, _b_0)};
   }
 }
 
-function $book_parts($0, $1, $2, $3) {
+function $book_parts($0, $1, $2, $3, $4) {
   for (;;) {
     {
       const _parts_0 = $0;
       const _k_0 = $1;
       const _bk_0 = $2;
-      const _b_0 = $3;
+      const _unit_0 = $3;
+      const _b_0 = $4;
       if (_parts_0.$ === "Nil") {
         return _bk_0;
       } else {
@@ -2036,8 +2037,9 @@ function $book_parts($0, $1, $2, $3) {
         const _rest_0 = _parts_0["tail"];
         $0 = _rest_0;
         $1 = _k_0;
-        $2 = $$book_part($$Nat_is_eq(_at_0, _k_0), _bk_0, _sum_0, _factor_0, _b_0);
-        $3 = _b_0;
+        $2 = $$book_part($$Nat_is_eq(_at_0, _k_0), _bk_0, _sum_0, _factor_0, _unit_0, _b_0);
+        $3 = _unit_0;
+        $4 = _b_0;
         continue;
       }
     }
@@ -2052,7 +2054,7 @@ function $book_month(_bk_0, _q_0, _d_0, _h_0, _b_0) {
   return {$: "Books", "credit": $$muladd(_credit_0, _q_0, {$: "Nil"}, 0, _b_0), "paid": $$muladd(_paid_0, _q_0, $$muladd(_next_0, _h_0, {$: "Nil"}, 0, _b_0), 0, _b_0), "den": _next_0};
 }
 
-function $books($0, $1, $2, $3, $4, $5, $6) {
+function $books($0, $1, $2, $3, $4, $5, $6, $7) {
   for (;;) {
     {
       const _amounts_0 = $0;
@@ -2061,7 +2063,8 @@ function $books($0, $1, $2, $3, $4, $5, $6) {
       const _bk_0 = $3;
       const _q_0 = $4;
       const _d_0 = $5;
-      const _b_0 = $6;
+      const _unit_0 = $6;
+      const _b_0 = $7;
       if (_amounts_0.$ === "Nil") {
         return _bk_0;
       } else {
@@ -2070,27 +2073,32 @@ function $books($0, $1, $2, $3, $4, $5, $6) {
         $0 = _rest_0;
         $1 = _parts_0;
         $2 = nat_chk(_k_0 + 1);
-        $3 = $$book_parts(_parts_0, nat_chk(_k_0 + 1), $$book_month(_bk_0, _q_0, _d_0, _h_0, _b_0), _b_0);
+        $3 = $$book_parts(_parts_0, nat_chk(_k_0 + 1), $$book_month(_bk_0, _q_0, _d_0, _h_0, _b_0), _unit_0, _b_0);
         $4 = _q_0;
         $5 = _d_0;
-        $6 = _b_0;
+        $6 = _unit_0;
+        $7 = _b_0;
         continue;
       }
     }
   }
 }
 
-function $owed_close(_bk_0, _f_0, _b_0) {
+function $owed_close(_bk_0, _f_0, _unit_0, _bits_0, _b_0) {
   const _credit_0 = _bk_0["credit"];
   const _paid_0 = _bk_0["paid"];
   const _den_0 = _bk_0["den"];
-  const _s_0 = $$muladd(_den_0, $$billion(), {$: "Nil"}, 0, _b_0);
-  return $bounded(_s_0, $$muladd(_paid_0, nat_chk(2 * _f_0), {$: "Nil"}, 0, _b_0), $$muladd(_credit_0, nat_chk(2 * _f_0), _s_0, 0, _b_0), 34, _b_0);
+  const _s_0 = $$muladd(_den_0, _unit_0, {$: "Nil"}, 0, _b_0);
+  return $bounded(_s_0, $$muladd(_paid_0, nat_chk(2 * _f_0), {$: "Nil"}, 0, _b_0), $$muladd(_credit_0, nat_chk(2 * _f_0), _s_0, 0, _b_0), _bits_0, _b_0);
+}
+
+function $owed_in(_p_0, _q_0, _d_0, _amounts_0, _parts_0, _f_0, _unit_0, _bits_0, _b_0) {
+  return $owed_close($$books(_amounts_0, _parts_0, 0, $$book_parts(_parts_0, 0, {$: "Books", "credit": $$muladd({$: "Con", "head": 1, "tail": {$: "Nil"}}, _p_0, {$: "Nil"}, 0, _b_0), "paid": {$: "Nil"}, "den": {$: "Con", "head": 1, "tail": {$: "Nil"}}}, _unit_0, _b_0), _q_0, _d_0, _unit_0, _b_0), _f_0, _unit_0, _bits_0, _b_0);
 }
 
 function $owed(_p_0, _i_0, _amounts_0, _parts_0, _f_0) {
   const _x_0 = $$million();
-  return $owed_close($$books(_amounts_0, _parts_0, 0, $$book_parts(_parts_0, 0, {$: "Books", "credit": $$muladd({$: "Con", "head": 1, "tail": {$: "Nil"}}, _p_0, {$: "Nil"}, 0, $$base()), "paid": {$: "Nil"}, "den": {$: "Con", "head": 1, "tail": {$: "Nil"}}}, $$base()), nat_chk(_x_0 + _i_0), $$million(), $$base()), _f_0, $$base());
+  return $owed_in(_p_0, nat_chk(_x_0 + _i_0), $$million(), _amounts_0, _parts_0, _f_0, $$billion(), 34, $$base());
 }
 
 function $any_settle(_settles_0) {
@@ -3170,11 +3178,12 @@ const $$assess_cf = $assess_cf;export default {
   "part_of": run_lib((a0,a1,a2,a3) => run_loop($part_of(a0,a1,nat_in(a2),nat_in(a3))), 4),
   "keep_part": run_lib((a0,a1,a2) => run_loop($keep_part(a0,a1,a2)), 3),
   "parts_of": run_lib((a0,a1,a2,a3) => run_loop($parts_of(a0,a1,a2,nat_in(a3))), 4),
-  "book_part": run_lib((a0,a1,a2,a3,a4) => run_loop($book_part(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
-  "book_parts": run_lib((a0,a1,a2,a3) => run_loop($book_parts(a0,nat_in(a1),a2,nat_in(a3))), 4),
+  "book_part": run_lib((a0,a1,a2,a3,a4,a5) => run_loop($book_part(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4),nat_in(a5))), 6),
+  "book_parts": run_lib((a0,a1,a2,a3,a4) => run_loop($book_parts(a0,nat_in(a1),a2,nat_in(a3),nat_in(a4))), 5),
   "book_month": run_lib((a0,a1,a2,a3,a4) => run_loop($book_month(a0,nat_in(a1),nat_in(a2),nat_in(a3),nat_in(a4))), 5),
-  "books": run_lib((a0,a1,a2,a3,a4,a5,a6) => run_loop($books(a0,a1,nat_in(a2),a3,nat_in(a4),nat_in(a5),nat_in(a6))), 7),
-  "owed_close": run_lib((a0,a1,a2) => run_loop($owed_close(a0,nat_in(a1),nat_in(a2))), 3),
+  "books": run_lib((a0,a1,a2,a3,a4,a5,a6,a7) => run_loop($books(a0,a1,nat_in(a2),a3,nat_in(a4),nat_in(a5),nat_in(a6),nat_in(a7))), 8),
+  "owed_close": run_lib((a0,a1,a2,a3,a4) => run_loop($owed_close(a0,nat_in(a1),nat_in(a2),nat_in(a3),nat_in(a4))), 5),
+  "owed_in": run_lib((a0,a1,a2,a3,a4,a5,a6,a7,a8) => run_loop($owed_in(nat_in(a0),nat_in(a1),nat_in(a2),a3,a4,nat_in(a5),nat_in(a6),nat_in(a7),nat_in(a8))), 9),
   "owed": run_lib((a0,a1,a2,a3,a4) => run_loop($owed(nat_in(a0),nat_in(a1),a2,a3,nat_in(a4))), 5),
   "any_settle": run_lib((a0) => run_loop($any_settle(a0)), 1),
   "any_part": run_lib((a0) => run_loop($any_part(a0)), 1),

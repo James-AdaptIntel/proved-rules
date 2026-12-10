@@ -2889,3 +2889,173 @@ law with_no_schedule_the_answer_line_by_line_is_the_formulas:
   for +st: M.Setting
   for +show: Bool
   {ans_of(M.scheduled_cf(cf, facts, rd, Nil{}, Nil{}, st, show)) == M.assess_cf(cf, facts, rd) : M.Ans}
+
+# Early settlement: regulation 4 of the Consumer Credit (Early Settlement) Regulations 2004
+# ----------------------------------------------------------------------------------------
+# Written out apart from the model, in whole numbers: after each month the credit and what
+# has been repaid are each carried on at q/d and the month's instalment added to what has
+# been repaid, so that (credit - paid) / den is what is still owed. A part settlement sum
+# paid part-way through a month counts as sum / factor at the start of it (factor in
+# thousand-millionths).
+
+type Ledger is Data:
+  Ledger{credit: Nat, paid: Nat, den: Nat}
+
+def val_paid(led: Ledger) -> Nat:
+  match led:
+    case Ledger{credit, paid, den}:
+      paid
+
+def val_den(led: Ledger) -> Nat:
+  match led:
+    case Ledger{credit, paid, den}:
+      den
+
+def part_in(+unit: Nat, on: Bool, led: Ledger, +sum: Nat, +factor: Nat) -> Ledger:
+  match on:
+    case False{}:
+      led
+    case True{}:
+      match led:
+        case Ledger{credit, paid, +den}:
+          Ledger{Nat.mul(credit, factor), Nat.add(Nat.mul(paid, factor), Nat.mul(Nat.mul(den, sum), unit)), Nat.mul(den, factor)}
+
+def parts_in(+unit: Nat, parts: +List<M.Part>, +k: Nat, led: Ledger) -> Ledger:
+  match parts:
+    case Nil{}:
+      led
+    case part <> rest:
+      match part:
+        case M.Part{at, sum, factor}:
+          parts_in(unit, rest, k, part_in(unit, Nat.is_eq(at, k), led, sum, factor))
+
+def month_in(led: Ledger, +q: Nat, +d: Nat, +h: Nat) -> Ledger:
+  match led:
+    case Ledger{credit, paid, den}:
+      +next = Nat.mul(den, d)
+      Ledger{Nat.mul(credit, q), Nat.add(Nat.mul(paid, q), Nat.mul(next, h)), next}
+
+def months_in(+unit: Nat, amounts: +List<Nat>, +parts: +List<M.Part>, +k: Nat, led: Ledger, +q: Nat, +d: Nat) -> Ledger:
+  match amounts:
+    case Nil{}:
+      led
+    case h <> rest:
+      months_in(unit, rest, parts, 1n+k, parts_in(unit, parts, 1n+k, month_in(led, q, d, h)), q, d)
+
+# The account of p pence, a month carrying a balance on by q/d.
+def account(+unit: Nat, +p: Nat, amounts: +List<Nat>, +parts: +List<M.Part>, +q: Nat, +d: Nat) -> Ledger:
+  months_in(unit, amounts, parts, 0n, parts_in(unit, parts, 0n, Ledger{p, 0n, 1n}), q, d)
+
+# What is owed, carried on by f parts in `unit` for the part month, rounded half up once and
+# never below nothing.
+def balance(+unit: Nat, led: Ledger, +f: Nat) -> Nat:
+  match led:
+    case Ledger{credit, paid, +den}:
+      Nat.div(Nat.sub(Nat.add(Nat.mul(credit, Nat.mul(2n, f)), Nat.mul(den, unit)), Nat.mul(paid, Nat.mul(2n, f))), Nat.add(Nat.mul(den, unit), Nat.mul(den, unit)))
+
+# A figure of 2 to the bits or more is not given.
+def unless_over(over: Bool, q: Nat) -> M.Opt:
+  match over:
+    case True{}:
+      M.Nope{}
+    case False{}:
+      M.Has{q}
+
+def factors_positive(parts: +List<M.Part>) -> Bool:
+  match parts:
+    case Nil{}:
+      True{}
+    case part <> rest:
+      match part:
+        case M.Part{at, sum, factor}:
+          Bool.and(Nat.is_le(1n, factor), factors_positive(rest))
+
+# Whatever the rate, the unit of the factors (a thousand million in the model), the largest
+# figure given (2 to the 34) and the base of the digits.
+law the_balance_is_the_regulations_formula_rounded_half_up_once:
+  for +p: Nat
+  for +q: Nat
+  for +d: Nat
+  for +amounts: +List<Nat>
+  for +parts: +List<M.Part>
+  for +f: Nat
+  for +unit: Nat
+  for +bits: Nat
+  for +bp: Nat
+  for +some_months: {Nat.is_le(1n, d) == True{} : Bool}
+  for +some_unit: {Nat.is_le(1n, unit) == True{} : Bool}
+  for +positive: {factors_positive(parts) == True{} : Bool}
+  {M.owed_in(p, q, d, amounts, parts, f, unit, bits, 1n+(1n+bp)) == unless_over(Nat.is_le(M.pow2(bits), balance(unit, account(unit, p, amounts, parts, q, d), f)), balance(unit, account(unit, p, amounts, parts, q, d), f)) : M.Opt}
+
+# An instalment or part sum, and the same with more paid.
+type Raised is Data:
+  Raised{sum: Nat, extra: Nat}
+
+type RaisedPart is Data:
+  RaisedPart{at: Nat, sum: Nat, extra: Nat, factor: Nat}
+
+def lower_sums(xs: +List<Raised>) -> +List<Nat>:
+  match xs:
+    case Nil{}:
+      Nil{}
+    case x <> rest:
+      match x:
+        case Raised{sum, extra}:
+          sum <> lower_sums(rest)
+
+def higher_sums(xs: +List<Raised>) -> +List<Nat>:
+  match xs:
+    case Nil{}:
+      Nil{}
+    case x <> rest:
+      match x:
+        case Raised{sum, extra}:
+          Nat.add(sum, extra) <> higher_sums(rest)
+
+def lower_parts(xs: +List<RaisedPart>) -> +List<M.Part>:
+  match xs:
+    case Nil{}:
+      Nil{}
+    case x <> rest:
+      match x:
+        case RaisedPart{at, sum, extra, factor}:
+          M.Part{at, sum, factor} <> lower_parts(rest)
+
+def higher_parts(xs: +List<RaisedPart>) -> +List<M.Part>:
+  match xs:
+    case Nil{}:
+      Nil{}
+    case x <> rest:
+      match x:
+        case RaisedPart{at, sum, extra, factor}:
+          M.Part{at, Nat.add(sum, extra), factor} <> higher_parts(rest)
+
+# Repaying more, by instalment or by part settlement, never leaves more owed; so no balance
+# is more than the credit carried on with nothing repaid.
+law repaying_more_never_leaves_more_owed:
+  for +p: Nat
+  for +q: Nat
+  for +d: Nat
+  for +instalments: +List<Raised>
+  for +parts: +List<RaisedPart>
+  for +f: Nat
+  for +unit: Nat
+  {Nat.is_le(balance(unit, account(unit, p, higher_sums(instalments), higher_parts(parts), q, d), f), balance(unit, account(unit, p, lower_sums(instalments), lower_parts(parts), q, d), f)) == True{} : Bool}
+
+def all_of_them(amounts: +List<Nat>) -> Nat:
+  match amounts:
+    case Nil{}:
+      0n
+    case h <> rest:
+      Nat.add(h, all_of_them(rest))
+
+# With no interest (a month carries a balance on by d/d), what is owed on a payment date (a
+# factor of one whole unit) is the credit less what has been repaid.
+law with_no_interest_the_balance_is_the_credit_less_what_was_repaid:
+  for +p: Nat
+  for +d: Nat
+  for +amounts: +List<Nat>
+  for +unit: Nat
+  for +some_months: {Nat.is_le(1n, d) == True{} : Bool}
+  for +some_unit: {Nat.is_le(1n, unit) == True{} : Bool}
+  {balance(unit, account(unit, p, amounts, Nil{}, d, d), unit) == Nat.sub(p, all_of_them(amounts)) : Nat}
