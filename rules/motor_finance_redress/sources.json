@@ -122,13 +122,6 @@
       "sha256": "43794b4b8af2a78eb0a8b907871c3cc33c2d5f806c07f21f0a2bf4972a4d3ab5"
     },
     {
-      "file": "motor-finance-further-information-firms.pdf",
-      "url": "https://www.fca.org.uk/publication/corporate/motor-finance-further-information-firms.pdf",
-      "hash_of": "file",
-      "read_on": "2026-12-09",
-      "sha256": "540371a6c15f12d31693a27ecac4bccf029ba673839337b9219da29b272a4070"
-    },
-    {
       "file": "uksi-2004-1483-made.xml",
       "url": "https://www.legislation.gov.uk/uksi/2004/1483/made/data.xml",
       "hash_of": "text",

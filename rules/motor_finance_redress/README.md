@@ -730,7 +730,7 @@ of 300,000 agreements takes about 8 minutes on one core.
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 110 cases. The sources give no worked figure of
+[`examples.json`](examples.json) has 111 cases. The sources give no worked figure of
 redress: the instruments set out the method. PS26/3's one numbered example is a payment
 differential under option 1, and the Schedule to the Early Settlement Regulations works
 settlement figures; both are here. So every figure of redress in the cases was worked out by
@@ -761,7 +761,7 @@ where a rebuttal must apply to each. Two show one arrangement disclosed and anot
 the credit (reading 11). Two show an agreement still running on the redress date: with the
 payments to the end of the term, and with only those made so far (reading 15).
 
-Thirty-five cases work the payment schedules and early settlement: PS26/3's £100, £80 and £50;
+Thirty-four cases work the payment schedules and early settlement: PS26/3's £100, £80 and £50;
 the Regulations' first example; one agreement by the formula, from its contract and from its
 actual payments, with and without settlement; a PCP with a balloon; late and caught-up
 payments; a part settlement recorded three ways; cap 2 read both ways; agreements still
