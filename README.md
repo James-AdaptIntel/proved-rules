@@ -229,6 +229,46 @@ of interpretation written into both the rule and the claims would pass. That is 
 choice of reading is listed, and why the part worth a lawyer's or an adviser's time is that
 list and not the logic.
 
+## Why no single proof covers the law
+
+Putting the law into a theorem prover does not, by itself, make an AI's answer to a legal
+question safe to rely on. "Is this law right?" is at least three different questions, and
+work on one does not answer the others.
+
+| Question | What it looks at | What a proof can show | What it cannot |
+|---|---|---|---|
+| **Is the law consistent with itself?** | The text: cross-references, definitions, dates | That a reference points to a provision in force, or that two dates cannot both hold | What any provision means |
+| **Can its gaps be exploited?** | Combinations of provisions that give an outcome nobody intended | That, on a given reading, such a combination exists | Whether a court would read it that way |
+| **Is it applied as written?** | An answer for one person's facts, set beside what was actually paid or decided | That the answer follows from those facts under a stated reading | That the reading is right, or that the facts were entered correctly |
+
+A fourth question, what the law means in a disputed case, belongs to courts and tribunals.
+None of the three settles it.
+
+[Lexifina's work](https://lexifina.com/blog/logical-errors-in-us-law) on United States
+federal law is mostly at the first question. This library works at the third: each rule is
+a reference that other software, guidance and records can be checked against. Writing a
+rule down exactly also turns up gaps of the second kind, as the next section shows.
+
+**Inside every layer, a proof is about a reading.** Someone, or some model, decides what
+the words mean before anything is written down, and the machine checks only what follows
+from that decision. Michael Bommarito's
+[account of compiling the law](https://michaelbommarito.com/blog/compiling-the-law/)
+gives an example: a minimum of $3,000 written into a model as 300,000 cents, a hundredfold
+error, passed every formal check, a separate model's review and two independent engines
+that agreed with each other. One test at exactly $3,000 caught it.
+
+So the proofs here are one of four kinds of check, and each covers what the others cannot.
+
+| Check | What it covers | Where it is |
+|---|---|---|
+| Proofs | The rule keeps every claim made about it, in every case | `LAWS.bend`, `PROOF.bend` |
+| Worked examples and planted mistakes | The answers at the edges are the ones the words give, and the claims are strong enough to catch real errors | `examples.json`, `mistakes.py` |
+| Listed readings, with outside review | The words were read the right way | each rule's `README.md`; [reviewers wanted](https://github.com/James-AdaptIntel/uk-proved-rules/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22+Wanted) |
+| Challenges | Anyone can still show a rule is wrong, reviewed or not | each rule's `challenges.json` |
+
+A rule is only as good as the weakest of the four. The proofs are the part a machine can
+finish; the readings are the part only people can, and they stay open.
+
 ## What writing it down brought out
 
 Nobody set out to find these. They fell out of stating the law exactly. Each follows from
