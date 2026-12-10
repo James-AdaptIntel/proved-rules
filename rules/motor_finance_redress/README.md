@@ -564,8 +564,9 @@ them written out.
     write it. A payment due on or before the settlement date counts as made before it. A part
     of a month is its days over the days from one payment date to the next (at the start, from
     the agreement to the first payment), compounded, as the first example takes 28 of 30.
-    The factor for that part is cut to nine decimal places, which can move a figure by a
-    penny where the exact sum is all but half way between two. The version of the Regulations turns on when the agreement was made (SI 2010/1010,
+    The factor for that part is cut to nine decimal places. On a loan of ordinary size that can
+    move a figure by a penny, where the exact sum is all but half way between two: one worked
+    example gets £4,364.66 where the exact sum would round to £4,364.67. The version of the Regulations turns on when the agreement was made (SI 2010/1010,
     regulations 100 and 101), but a full settlement is worked the same way under each, so the
     rule does not ask. *For a specialist: no, unless a lender's own system divides the APR
     by 12 for settlements.*
@@ -743,7 +744,7 @@ of 300,000 agreements takes about 8 minutes on one core.
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 111 cases. The sources give no worked figure of
+[`examples.json`](examples.json) has 112 cases. The sources give no worked figure of
 redress: the instruments set out the method. PS26/3's one numbered example is a payment
 differential under option 1, and the Schedule to the Early Settlement Regulations works
 settlement figures; both are here. So every figure of redress in the cases was worked out by
@@ -774,12 +775,12 @@ where a rebuttal must apply to each. Two show one arrangement disclosed and anot
 the credit (reading 11). Two show an agreement still running on the redress date: with the
 payments to the end of the term, and with only those made so far (reading 15).
 
-Thirty-four cases work the payment schedules and early settlement: PS26/3's £100, £80 and £50;
+Thirty-five cases work the payment schedules and early settlement: PS26/3's £100, £80 and £50;
 the Regulations' first example; one agreement by the formula, from its contract and from its
 actual payments, with and without settlement; a PCP with a balloon; late and caught-up
 payments; a part settlement recorded three ways; cap 2 read both ways; agreements still
-running; settlement before the first payment and across 29 February; and the other remedies
-and switches on a schedule.
+running; settlement before the first payment and across 29 February; a settlement figure all
+but half way between two pence; and the other remedies and switches on a schedule.
 
 A few of the cases:
 

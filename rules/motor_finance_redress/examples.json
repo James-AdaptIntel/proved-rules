@@ -5957,6 +5957,97 @@
         "no_figure_because": "scheme_1_quashed",
         "payment_option": 2
       }
+    },
+    {
+      "name": "A settlement figure all but half way between two pence",
+      "source": "Consumer Credit (Early Settlement) Regulations 2004, regulation 4; FCA Handbook, CONRED 5 (FCA 2026/19), 5.4.10R(6)",
+      "working": "The credit is £10,003.00 and the agreement is settled on 9 November 2020, 26 days into a 31-day month. At the lower rate the settlement figure is 436,466.50022p held exactly, and 436,466.49991p with the factor for the part month cut to nine decimal places (1.005534220), so it is £4,364.66 and not £4,364.67. D is then £389.54 and not £389.53; the redress is £743.80 either way.",
+      "tied": true,
+      "total_amount_of_credit_pence": 1000300,
+      "total_charge_for_credit_pence": 205076,
+      "payment_schedule": [
+        {"due_date": "2018-06-14", "due_pence": 25112},
+        {"due_date": "2018-07-14", "due_pence": 25112},
+        {"due_date": "2018-08-14", "due_pence": 25112},
+        {"due_date": "2018-09-14", "due_pence": 25112},
+        {"due_date": "2018-10-14", "due_pence": 25112},
+        {"due_date": "2018-11-14", "due_pence": 25112},
+        {"due_date": "2018-12-14", "due_pence": 25112},
+        {"due_date": "2019-01-14", "due_pence": 25112},
+        {"due_date": "2019-02-14", "due_pence": 25112},
+        {"due_date": "2019-03-14", "due_pence": 25112},
+        {"due_date": "2019-04-14", "due_pence": 25112},
+        {"due_date": "2019-05-14", "due_pence": 25112},
+        {"due_date": "2019-06-14", "due_pence": 25112},
+        {"due_date": "2019-07-14", "due_pence": 25112},
+        {"due_date": "2019-08-14", "due_pence": 25112},
+        {"due_date": "2019-09-14", "due_pence": 25112},
+        {"due_date": "2019-10-14", "due_pence": 25112},
+        {"due_date": "2019-11-14", "due_pence": 25112},
+        {"due_date": "2019-12-14", "due_pence": 25112},
+        {"due_date": "2020-01-14", "due_pence": 25112},
+        {"due_date": "2020-02-14", "due_pence": 25112},
+        {"due_date": "2020-03-14", "due_pence": 25112},
+        {"due_date": "2020-04-14", "due_pence": 25112},
+        {"due_date": "2020-05-14", "due_pence": 25112},
+        {"due_date": "2020-06-14", "due_pence": 25112},
+        {"due_date": "2020-07-14", "due_pence": 25112},
+        {"due_date": "2020-08-14", "due_pence": 25112},
+        {"due_date": "2020-09-14", "due_pence": 25112},
+        {"due_date": "2020-10-14", "due_pence": 25112},
+        {"due_date": "2020-11-14", "due_pence": 25112},
+        {"due_date": "2020-12-14", "due_pence": 25112},
+        {"due_date": "2021-01-14", "due_pence": 25112},
+        {"due_date": "2021-02-14", "due_pence": 25112},
+        {"due_date": "2021-03-14", "due_pence": 25112},
+        {"due_date": "2021-04-14", "due_pence": 25112},
+        {"due_date": "2021-05-14", "due_pence": 25112},
+        {"due_date": "2021-06-14", "due_pence": 25112},
+        {"due_date": "2021-07-14", "due_pence": 25112},
+        {"due_date": "2021-08-14", "due_pence": 25112},
+        {"due_date": "2021-09-14", "due_pence": 25112},
+        {"due_date": "2021-10-14", "due_pence": 25112},
+        {"due_date": "2021-11-14", "due_pence": 25112},
+        {"due_date": "2021-12-14", "due_pence": 25112},
+        {"due_date": "2022-01-14", "due_pence": 25112},
+        {"due_date": "2022-02-14", "due_pence": 25112},
+        {"due_date": "2022-03-14", "due_pence": 25112},
+        {"due_date": "2022-04-14", "due_pence": 25112},
+        {"due_date": "2022-05-14", "due_pence": 25112}
+      ],
+      "early_settlement": [
+        {"date": "2020-11-09", "kind": "full"}
+      ],
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": false,
+        "very_high_commission": false,
+        "relevant_arrangements": [
+          "tied"
+        ],
+        "undisclosed_arrangements": [
+          "tied"
+        ],
+        "unfair_relationship": true,
+        "loss": true,
+        "remedy": "hybrid",
+        "commission_repayment_pence": 109806,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": 25112,
+        "market_adjusted_payment_pence": 24384,
+        "apr_adjustment_pence": 38954,
+        "hybrid_formula_pence": 74380,
+        "caps": {
+          "adjusted_commission_plus_interest_pence": 98825,
+          "adjusted_realised_cost_of_credit_pence": 161399,
+          "total_realised_cost_of_credit_pence": null
+        },
+        "redress_pence": 74380,
+        "no_figure_because": null,
+        "payment_option": 2
+      }
     }
   ]
 }
