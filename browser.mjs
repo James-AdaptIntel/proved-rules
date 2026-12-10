@@ -2483,8 +2483,24 @@ const RULES = {
         "url": "https://www.fca.org.uk/firms/information-firms-motor-finance-complaints/settlement-offers"
       },
       {
-        "title": "Consumer Credit (Early Settlement) Regulations 2004 (SI 2004/1483), regulation 4",
-        "url": "https://www.legislation.gov.uk/uksi/2004/1483"
+        "title": "FCA, Motor finance: further information for firms (October 2026)",
+        "url": "https://www.fca.org.uk/publication/corporate/motor-finance-further-information-firms.pdf"
+      },
+      {
+        "title": "The Consumer Credit (Early Settlement) Regulations 2004, SI 2004/1483, as made",
+        "url": "https://www.legislation.gov.uk/uksi/2004/1483/made/data.xml"
+      },
+      {
+        "title": "SI 2004/1483 as amended",
+        "url": "https://www.legislation.gov.uk/uksi/2004/1483/data.xml"
+      },
+      {
+        "title": "SI 2010/1010, regulation 100",
+        "url": "https://www.legislation.gov.uk/uksi/2010/1010/regulation/100/made/data.xml"
+      },
+      {
+        "title": "SI 2010/1010, regulation 101",
+        "url": "https://www.legislation.gov.uk/uksi/2010/1010/regulation/101/made/data.xml"
       }
     ],
     "checked_on": "2026-12-09",
@@ -2842,7 +2858,7 @@ const RULES = {
                 "to_term",
                 "paid_so_far"
               ],
-              "description": "Cap 3 for an agreement with a payment_schedule still running on redress_date. to_term: the scheduled payments to the end of the term are counted too. paid_so_far: only what has been paid."
+              "description": "Only where the rule adds the cap 3 total up itself (option 1, total_payments_made_pence left out) for an agreement still running on redress_date. to_term: the payments still due after redress_date are added to the actual payments. paid_so_far: only what has been paid. A total you give is always used as it is."
             }
           },
           "description": "Choices the rules leave open for payment schedules and early settlement. They change something only with payment_schedule or early_settlement. Leave one out for its first value."
