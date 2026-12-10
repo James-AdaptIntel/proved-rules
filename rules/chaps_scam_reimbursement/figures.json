@@ -1,0 +1,77 @@
+{
+  "about": "Where each number and comparison in MODEL.bend comes from. CONTRIBUTING.md sets out the form; python3 check_figures.py rules/chaps_scam_reimbursement checks it. The arithmetic and tests this model takes from ../app_scam_reimbursement are traced in that rule's figures.json.",
+  "entries": [
+    {
+      "on_file": "maximum_reimbursement_pence",
+      "quote": "for a CHAPS APP scam claim and any linked claim(s), £85,000.",
+      "figure": "£85,000",
+      "unit": "pence",
+      "set_by": {
+        "instrument": "Bank of England, Annex A to the CHAPS Reference Manual (CHAPS reimbursement rules), definitions",
+        "date": "2024-10-07"
+      }
+    },
+    {
+      "on_file": "maximum_excess_pence",
+      "quote": "for a CHAPS APP Scam Claim, £100.",
+      "figure": "£100",
+      "unit": "pence",
+      "set_by": {
+        "instrument": "Bank of England, Annex A to the CHAPS Reference Manual (CHAPS reimbursement rules), definitions",
+        "date": "2024-10-07"
+      }
+    },
+    {
+      "in": "figures_cover",
+      "code": "Bool.or(Nat.is_lt(2024n, year), Bool.and(Nat.is_eq(2024n, year), Bool.or(Nat.is_lt(10n, month), Bool.and(Nat.is_eq(10n, month), Nat.is_le(7n, day)))))",
+      "quote": "7 October 2024 is the effective date for this Annex A.",
+      "figure": "7 October 2024",
+      "unit": "date",
+      "words": "effective date",
+      "means": ">=",
+      "why": "An Annex effective from a day applies on that day and after it. Which day of a claim counts is README.md's reading 6: the day it was reported.",
+      "edges": {
+        "field": "reported_on",
+        "below": "Reported on 6 October 2024 with both figures given: answered, the payment is before the start",
+        "at": "Reported on 7 October 2024 with the figures left out: the figures on file apply",
+        "above": "Reported on 8 October 2024 with the figures left out"
+      }
+    },
+    {
+      "in": "figures_from",
+      "code": "F.Date{2024n, 10n, 7n}",
+      "quote": "7 October 2024 is the effective date for this Annex A.",
+      "figure": "7 October 2024",
+      "unit": "date"
+    },
+    {
+      "in": "maximum_on_file",
+      "code": "Nat.mul(85n, Nat.mul(F.a_thousand(), pound))",
+      "quote": "for a CHAPS APP scam claim and any linked claim(s), £85,000.",
+      "figure": "£85,000",
+      "unit": "thousand_pounds",
+      "set_by": {
+        "instrument": "Bank of England, Annex A to the CHAPS Reference Manual (CHAPS reimbursement rules), definitions",
+        "date": "2024-10-07"
+      }
+    },
+    {
+      "in": "maximum_excess_on_file",
+      "code": "Nat.mul(100n, pound)",
+      "quote": "for a CHAPS APP Scam Claim, £100.",
+      "figure": "£100",
+      "unit": "pounds",
+      "set_by": {
+        "instrument": "Bank of England, Annex A to the CHAPS Reference Manual (CHAPS reimbursement rules), definitions",
+        "date": "2024-10-07"
+      }
+    }
+  ],
+  "allow": [
+    {
+      "in": "all_paid_is_recovered",
+      "code": "Nat.is_le(required, recovered)",
+      "reason": "The model's own limit on what it answers, not a threshold stated in the Annex: clause 6.3 gives the sending and receiving firms amounts that together make what the victim was paid, and does not say how a smaller sum is divided, so the model answers only once that much is recovered."
+    }
+  ]
+}

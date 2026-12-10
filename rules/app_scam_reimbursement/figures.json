@@ -1,0 +1,301 @@
+{
+  "about": "Where each number and comparison in MODEL.bend comes from. CONTRIBUTING.md sets out the form; python3 check_figures.py rules/app_scam_reimbursement checks it.",
+  "helpers": {
+    "no_later": "<=",
+    "within": "<="
+  },
+  "entries": [
+    {
+      "on_file": "maximum_reimbursement_pence",
+      "quote": "The maximum level of reimbursement is set at £85,000.",
+      "figure": "£85,000",
+      "unit": "pence",
+      "set_by": {
+        "instrument": "PSR notice of maximum reimbursement level value under Specific Requirement 1, made 25 September 2024",
+        "date": "2024-10-07"
+      }
+    },
+    {
+      "on_file": "maximum_excess_pence",
+      "quote": "Sending PSPs may apply an excess up to a maximum of £100 per claim.",
+      "figure": "£100",
+      "unit": "pence",
+      "set_by": {
+        "instrument": "PSR notice of maximum excess value under Specific Requirement 1, made 19 December 2023",
+        "date": "2024-10-07"
+      }
+    },
+    {
+      "in": "within",
+      "code": "Nat.add(13n, months(year, month))",
+      "quote": "the FPS APP scam claim was reported no more than 13 months after the date of the final FPS APP scam payment of the claim",
+      "figure": "13 months",
+      "unit": "months"
+    },
+    {
+      "in": "in_time",
+      "code": "within(reported, last_of(rest, made_on(p)))",
+      "quote": "the FPS APP scam claim was reported no more than 13 months after the date of the final FPS APP scam payment of the claim",
+      "words": "no more than",
+      "of": "reported",
+      "edges": {
+        "field": "reported_on",
+        "base": "payments.0.made_on",
+        "offset": 393,
+        "below": "Reported the day before the 13 months end",
+        "at": "Reported on the day the 13 months end",
+        "above": "Reported the day after the 13 months end"
+      }
+    },
+    {
+      "in": "before_the_start",
+      "code": "Bool.or(Nat.is_lt(year, 2024n), Bool.and(Nat.is_eq(year, 2024n), Bool.or(Nat.is_lt(month, 10n), Bool.and(Nat.is_eq(month, 10n), Nat.is_lt(day, 7n)))))",
+      "quote": [
+        "applies to all reimbursable FPS APP scam payments executed on or after the implementation date. The implementation date is 7 October 2024.",
+        "payments made before 7 October 2024"
+      ],
+      "figure": "7 October 2024",
+      "unit": "date",
+      "words": "before",
+      "edges": {
+        "field": "payments.0.made_on",
+        "below": "One payment on 6 October 2024 and one on 7 October 2024",
+        "at": "Reported on 7 October 2024 with the figures left out: the figures on file apply",
+        "above": "Reported on 21 October 2024 with the figures left out"
+      }
+    },
+    {
+      "in": "figures_cover",
+      "code": "Bool.or(Nat.is_lt(2024n, year), Bool.and(Nat.is_eq(2024n, year), Bool.or(Nat.is_lt(10n, month), Bool.and(Nat.is_eq(10n, month), Nat.is_le(7n, day)))))",
+      "quote": "This Notice comes into force on 7 October 2024.",
+      "figure": "7 October 2024",
+      "unit": "date",
+      "words": "comes into force on",
+      "means": ">=",
+      "why": "A notice in force from a day applies on that day and after it. Which day of a claim counts is README.md's reading 27: the day it was reported.",
+      "edges": {
+        "field": "reported_on",
+        "below": "Reported on 6 October 2024 with both figures given: answered, the payment is before the start",
+        "at": "Reported on 7 October 2024 with the figures left out: the figures on file apply",
+        "above": "Reported on 8 October 2024 with the figures left out"
+      }
+    },
+    {
+      "in": "figures_from",
+      "code": "Date{2024n, 10n, 7n}",
+      "quote": "This Notice comes into force on 7 October 2024.",
+      "figure": "7 October 2024",
+      "unit": "date"
+    },
+    {
+      "in": "maximum_on_file",
+      "code": "Nat.mul(85n, Nat.mul(a_thousand(), pound))",
+      "quote": "The maximum level of reimbursement is set at £85,000.",
+      "figure": "£85,000",
+      "unit": "thousand_pounds",
+      "set_by": {
+        "instrument": "PSR notice of maximum reimbursement level value under Specific Requirement 1, made 25 September 2024",
+        "date": "2024-10-07"
+      }
+    },
+    {
+      "in": "maximum_excess_on_file",
+      "code": "Nat.mul(100n, pound)",
+      "quote": "Sending PSPs may apply an excess up to a maximum of £100 per claim.",
+      "figure": "£100",
+      "unit": "pounds",
+      "set_by": {
+        "instrument": "PSR notice of maximum excess value under Specific Requirement 1, made 19 December 2023",
+        "date": "2024-10-07"
+      }
+    },
+    {
+      "in": "capped",
+      "code": "Nat.min(value, maximum)",
+      "quote": "The required reimbursement amount is the full value of the FPS APP scam claim up to the maximum level of reimbursement, less any claim excess imposed",
+      "words": "up to",
+      "edges": {
+        "field": "payments.0.amount_pence",
+        "base": "maximum_reimbursement_pence",
+        "below": "A loss a penny under the maximum given of £85,000",
+        "at": "A loss exactly the maximum given of £85,000",
+        "above": "A loss a penny over the maximum given of £85,000"
+      }
+    },
+    {
+      "in": "excess_allowed",
+      "code": "Nat.min(chosen, maximum_excess)",
+      "quote": "Sending PSPs may apply a single claim excess to each FPS APP scam claim, up to the maximum claim excess value set by the PSR",
+      "words": "up to",
+      "edges": {
+        "field": "excess_chosen_pence",
+        "base": "maximum_excess_pence",
+        "below": "An excess a penny under the £100 maximum excess given",
+        "at": "An excess exactly the £100 maximum excess given",
+        "above": "An excess a penny over the £100 maximum excess given"
+      }
+    },
+    {
+      "in": "excess_over_the_limit",
+      "code": "Nat.is_lt(maximum_excess, chosen)",
+      "quote": "Sending PSPs may apply a single claim excess to each FPS APP scam claim, up to the maximum claim excess value set by the PSR",
+      "words": "up to",
+      "means": ">",
+      "of": "chosen",
+      "why": "This is the warning that the excess entered is outside what is allowed: it is not 'up to the maximum' exactly when it is more than the maximum.",
+      "edges": {
+        "field": "excess_chosen_pence",
+        "base": "maximum_excess_pence",
+        "below": "An excess a penny under the £100 maximum excess given",
+        "at": "An excess exactly the £100 maximum excess given",
+        "above": "An excess a penny over the £100 maximum excess given"
+      }
+    },
+    {
+      "in": "excess_where_barred",
+      "code": "Nat.is_lt(0n, chosen)",
+      "quote": "may not apply a claim excess if the Victim was a Vulnerable Consumer at the time they made at least one of the FPS APP scam payment(s) within the FPS APP scam claim and vulnerability affected their ability to protect themselves from the scam",
+      "words": "may not apply a claim excess",
+      "means": ">",
+      "of": "chosen",
+      "why": "Where no excess may be applied, any excess entered above nothing breaks the rule.",
+      "no_edges": "The threshold is no excess at all: the source gives no figure, no input holds it, and an excess cannot be below nothing. Examples where the excess is barred with and without one entered cover both answers."
+    },
+    {
+      "in": "excess_on_a_linked_claim",
+      "code": "Nat.is_lt(0n, chosen)",
+      "quote": "must not involve any additional or new excess being applied to the Victim and the maximum level of reimbursement will also apply across all linked claims",
+      "words": "must not involve any additional or new excess",
+      "means": ">",
+      "of": "chosen",
+      "why": "A linked claim may take no new excess, so any excess entered on it above nothing is one it must not take.",
+      "no_edges": "The threshold is no excess at all: the source gives no figure, no input holds it, and an excess cannot be below nothing. Linked-claim examples with and without an excess entered cover both answers."
+    },
+    {
+      "in": "earlier_claims_over_the_maximum",
+      "code": "Nat.is_lt(maximum, Nat.add(paid_before, excess_before))",
+      "quote": "must not involve any additional or new excess being applied to the Victim and the maximum level of reimbursement will also apply across all linked claims",
+      "words": "maximum",
+      "means": ">",
+      "why": "The one maximum applies across all linked claims, so the warning is for earlier figures that are together more than it. Counting the excess toward it is README.md's reading.",
+      "of": "Nat.add(paid_before, excess_before)",
+      "edges": {
+        "field": "earlier_linked_claims.required_reimbursement_pence",
+        "base": "maximum_reimbursement_pence",
+        "below": "Linked claim: earlier claims paid a penny under the maximum given",
+        "at": "Linked claim: earlier claims paid exactly the maximum given",
+        "above": "Linked claim: earlier claims paid a penny over the maximum given"
+      }
+    },
+    {
+      "in": "earlier_excess_over_the_limit",
+      "code": "Nat.is_lt(maximum_excess, excess_before)",
+      "quote": "Sending PSPs may apply a single claim excess to each FPS APP scam claim, up to the maximum claim excess value set by the PSR",
+      "words": "up to",
+      "means": ">",
+      "of": "excess_before",
+      "why": "The warning that an earlier excess is outside what was allowed: not 'up to the maximum' exactly when more than it.",
+      "edges": {
+        "field": "earlier_linked_claims.excess_taken_pence",
+        "base": "maximum_excess_pence",
+        "below": "Linked claim: earlier excess a penny under the maximum excess given",
+        "at": "Linked claim: earlier excess exactly the maximum excess given",
+        "above": "Linked claim: earlier excess a penny over the maximum excess given"
+      }
+    },
+    {
+      "in": "returned_to_receiving",
+      "code": "Nat.min(Nat.div(recovered, 2n), contribution)",
+      "quote": "50% each to the sending and receiving PSPs, subject to the following maximum amounts",
+      "words": "maximum",
+      "no_edges": "The other side of the comparison is the contribution, worked out from the claim and held by no input, so no case field can be set against it. The money-recovered examples stand on both sides of it."
+    },
+    {
+      "in": "returned_to_sending",
+      "code": "Nat.min(Nat.sub(recovered, returned_to_receiving(True{}, recovered, contribution)), Nat.sub(required, contribution))",
+      "quote": "50% each to the sending and receiving PSPs, subject to the following maximum amounts",
+      "words": "maximum",
+      "no_edges": "The other side of the comparison is the contribution, worked out from the claim and held by no input, so no case field can be set against it. The money-recovered examples stand on both sides of it."
+    },
+    {
+      "in": "contribution",
+      "code": "Nat.mul(2n,",
+      "quote": "the receiving PSP must pay the sending PSP 50% of the lower of",
+      "figure": "50%",
+      "unit": "one_in",
+      "set_by": {
+        "instrument": "PSR Specific Requirement 1 (July 2024), paragraph 5.12",
+        "date": "2024-07-12"
+      }
+    },
+    {
+      "in": "returned_to_receiving",
+      "code": "Nat.div(recovered, 2n)",
+      "quote": "50% each to the sending and receiving PSPs, subject to the following maximum amounts",
+      "figure": "50%",
+      "unit": "one_in",
+      "set_by": {
+        "instrument": "PSR Specific Requirement 1 (July 2024), paragraph 5.17",
+        "date": "2024-07-12"
+      }
+    }
+  ],
+  "allow": [
+    {
+      "in": "months",
+      "code": "Nat.mul(year, 12n)",
+      "reason": "Calendar arithmetic: twelve months in a year."
+    },
+    {
+      "in": "not_after",
+      "code": "Bool.or(Nat.is_lt(month_a, month_b), Bool.and(Nat.is_eq(month_a, month_b), Nat.is_le(day_a, day_b)))",
+      "reason": "Calendar helper: one day is not after another by month count, then day."
+    },
+    {
+      "in": "later",
+      "code": "no_later(a, b)",
+      "reason": "Picks the later of two payment days, to find the final payment: date ordering only."
+    },
+    {
+      "in": "pence_in_a_pound",
+      "code": "100n",
+      "reason": "Unit conversion: pence in a pound."
+    },
+    {
+      "in": "a_thousand",
+      "code": "Nat.mul(10n, Nat.mul(10n, 10n))",
+      "reason": "Arithmetic that writes one thousand without a large closed number."
+    },
+    {
+      "in": "excess_off",
+      "code": "Nat.min(excess_allowed(barred, maximum_excess, chosen), capped(maximum, total(sent)))",
+      "reason": "The excess reported as taken cannot be more than there is to take it from: bookkeeping that matches the subtraction stopping at nothing. No figure or threshold of the rules."
+    },
+    {
+      "in": "left_over",
+      "code": "Nat.mod(Nat.add(Nat.mul(left_over(fewer, Nat.div(base, 2n), sent, divisor), 2n), Nat.mul(Nat.mod(base, 2n), sent)), divisor)",
+      "reason": "Long division one binary digit at a time: the 2s are the number base."
+    },
+    {
+      "in": "times_over",
+      "code": "Nat.add(Nat.mul(times_over(fewer, Nat.div(base, 2n), sent, divisor), 2n), Nat.div(Nat.add(Nat.mul(left_over(fewer, Nat.div(base, 2n), sent, divisor), 2n), Nat.mul(Nat.mod(base, 2n), sent)), divisor))",
+      "reason": "Long division one binary digit at a time: the 2s are the number base."
+    },
+    {
+      "in": "contribution",
+      "code": "48n",
+      "reason": "How many binary digits the long division takes: the numbers a computer runs it on have at most 48."
+    },
+    {
+      "in": "agrees",
+      "code": "Nat.is_eq(actual, ruled)",
+      "reason": "Compares a figure the firm used with the figure the model worked out: a report on the caller's input, not a threshold of the rules."
+    },
+    {
+      "in": "contribution",
+      "code": "1n+v",
+      "reason": "Rounding in the long division that halves the amount: part of the divisor's workings, with no line of the source's.",
+      "times": 2
+    }
+  ]
+}

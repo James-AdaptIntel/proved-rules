@@ -369,6 +369,7 @@
    "name": "The fifth counted day falls on the 35th business day",
    "source": "Pay.UK, FPS reimbursement rules, Schedule 4, version 4.0, rules 4.8 and 4.9",
    "working": "Information asked for on 7 April 2025 is received on Thursday 22 May. The counted days are 4 April and 22, 23, 27 and 28 May, the 26th being a bank holiday. The fifth is Wednesday 28 May, which is also the 35th business day.",
+   "reported_on": "2025-04-03",
    "information_requests": [
     {
      "requested_on": "2025-04-07",
@@ -393,6 +394,7 @@
    "name": "The fifth counted day would fall a day after the 35th business day",
    "source": "Pay.UK, FPS reimbursement rules, Schedule 4, version 4.0, rule 4.9",
    "working": "The same request answered on Friday 23 May. The counted days by 28 May are 4 April and 23, 27 and 28 May, only four. The time limit is the 35th business day, 28 May.",
+   "reported_on": "2025-04-03",
    "information_requests": [
     {
      "requested_on": "2025-04-07",
@@ -632,6 +634,177 @@
      "due_by": "2029-12-31",
      "paid_in_time": true
     }
+   }
+  },
+  {
+   "name": "Information asked for the day before the fifth day and received the day after it",
+   "source": "Payment Systems Regulator, Specific Requirement 1, paragraphs 5.1 and 5.5, with the reading of whole days in README.md",
+   "working": "Reported Thursday 3 April 2025. Information asked for on Wednesday 9 April and received on Friday 11 April: the 9th and 10th are not counted, the 11th is. The counted days are 4, 7, 8, 11 and 14 April.",
+   "reported_on": "2025-04-03",
+   "information_requests": [
+    {
+     "requested_on": "2025-04-09",
+     "answered_on": "2025-04-11"
+    }
+   ],
+   "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
+    "thirty_fifth_business_day": "2025-05-28",
+    "fifth_counted_day": "2025-04-14",
+    "time_limit": "2025-04-14",
+    "time_limit_is_the_fifth_counted_day": true
+   }
+  },
+  {
+   "name": "Information asked for on what would be the fifth day",
+   "source": "Payment Systems Regulator, Specific Requirement 1, paragraphs 5.1 and 5.5, with the reading of whole days in README.md",
+   "working": "Reported Thursday 3 April 2025. Information asked for on Thursday 10 April and received on Friday 11 April: the 10th is not counted. The counted days are 4, 7, 8, 9 and 11 April.",
+   "reported_on": "2025-04-03",
+   "information_requests": [
+    {
+     "requested_on": "2025-04-10",
+     "answered_on": "2025-04-11"
+    }
+   ],
+   "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
+    "thirty_fifth_business_day": "2025-05-28",
+    "fifth_counted_day": "2025-04-11",
+    "time_limit": "2025-04-11",
+    "time_limit_is_the_fifth_counted_day": true
+   }
+  },
+  {
+   "name": "Information asked for the day after the fifth day",
+   "source": "Payment Systems Regulator, Specific Requirement 1, paragraphs 5.1 and 5.5, with the reading of whole days in README.md",
+   "working": "Reported Thursday 3 April 2025. The five days 4, 7, 8, 9 and 10 April have all been counted before information is asked for on Friday 11 April, so the request moves nothing.",
+   "reported_on": "2025-04-03",
+   "information_requests": [
+    {
+     "requested_on": "2025-04-11",
+     "answered_on": "2025-04-14"
+    }
+   ],
+   "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
+    "thirty_fifth_business_day": "2025-05-28",
+    "fifth_counted_day": "2025-04-10",
+    "time_limit": "2025-04-10",
+    "time_limit_is_the_fifth_counted_day": true
+   }
+  },
+  {
+   "name": "Information received the day before what would be the fifth day",
+   "source": "Payment Systems Regulator, Specific Requirement 1, paragraphs 5.1 and 5.5, with the reading of whole days in README.md",
+   "working": "Reported Thursday 3 April 2025. Information asked for on Tuesday 8 April and received on Wednesday 9 April: the 8th is not counted, the 9th is. The counted days are 4, 7, 9, 10 and 11 April.",
+   "reported_on": "2025-04-03",
+   "information_requests": [
+    {
+     "requested_on": "2025-04-08",
+     "answered_on": "2025-04-09"
+    }
+   ],
+   "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
+    "thirty_fifth_business_day": "2025-05-28",
+    "fifth_counted_day": "2025-04-11",
+    "time_limit": "2025-04-11",
+    "time_limit_is_the_fifth_counted_day": true
+   }
+  },
+  {
+   "name": "Information received on what would be the fifth day",
+   "source": "Payment Systems Regulator, Specific Requirement 1, paragraphs 5.1 and 5.5, with the reading of whole days in README.md",
+   "working": "Reported Thursday 3 April 2025. Information asked for on Wednesday 9 April and received on Thursday 10 April: the 9th is not counted, the 10th, when the clock runs again, is. The counted days are 4, 7, 8, 10 and 11 April.",
+   "reported_on": "2025-04-03",
+   "information_requests": [
+    {
+     "requested_on": "2025-04-09",
+     "answered_on": "2025-04-10"
+    }
+   ],
+   "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
+    "thirty_fifth_business_day": "2025-05-28",
+    "fifth_counted_day": "2025-04-11",
+    "time_limit": "2025-04-11",
+    "time_limit_is_the_fifth_counted_day": true
+   }
+  },
+  {
+   "name": "The fifth counted day falls the business day before the 35th",
+   "source": "Payment Systems Regulator, Specific Requirement 1, paragraphs 5.5 and 5.7, with the reading of whole days in README.md",
+   "working": "Reported Thursday 3 April 2025. Friday 4 April counts. Information asked for on 7 April and received on Wednesday 21 May: 7 April to 20 May are not counted. Then 21, 22 and 23 May count, 26 May is a bank holiday, and Tuesday 27 May is the fifth. The 35th business day is 28 May.",
+   "reported_on": "2025-04-03",
+   "information_requests": [
+    {
+     "requested_on": "2025-04-07",
+     "answered_on": "2025-05-21"
+    }
+   ],
+   "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
+    "thirty_fifth_business_day": "2025-05-28",
+    "fifth_counted_day": "2025-05-27",
+    "time_limit": "2025-05-27",
+    "time_limit_is_the_fifth_counted_day": true
+   }
+  },
+  {
+   "name": "Paid the day before the last day",
+   "source": "Payment Systems Regulator, Specific Requirement 1, paragraph 5.1",
+   "working": "Reported Thursday 3 April 2025: pay by Thursday 10 April. Paid on Wednesday 9 April, within the five business days.",
+   "reported_on": "2025-04-03",
+   "paid_on": "2025-04-09",
+   "expect": {
+    "bank_holidays_used": {
+     "source": "on_file",
+     "list": "https://www.gov.uk/bank-holidays.json",
+     "read_on": "2026-12-09",
+     "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+     "covers_to": "2029-12-31"
+    },
+    "thirty_fifth_business_day": "2025-05-28",
+    "fifth_counted_day": "2025-04-10",
+    "time_limit": "2025-04-10",
+    "time_limit_is_the_fifth_counted_day": true,
+    "paid_within_the_time_limit": true
    }
   }
  ]

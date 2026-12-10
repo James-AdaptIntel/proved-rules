@@ -1737,6 +1737,178 @@
         "claim": "includes_reimbursable_payments",
         "cdrs_reason_codes": []
       }
+    },
+    {
+      "name": "Paid on 7 October 2024",
+      "source": "PSR Specific Direction 20 (July 2024), paragraph 3.2",
+      "working": "7 October 2024 is the implementation date itself: the requirement applies to payments executed on or after 7 October 2024, and every other test is passed, so the payment is in scope.",
+      "payments": [
+        {
+          "made_on": "2024-10-07",
+          "through_faster_payments": true,
+          "executed_in_the_uk": true,
+          "authorised_by_the_payer": true,
+          "app_scam": true,
+          "sending_account": {
+            "held_by_the_payer": true,
+            "held_in_the_uk": true,
+            "provided_by": "another_firm"
+          },
+          "receiving_account": {
+            "controlled_by_the_payer": false,
+            "held_in_the_uk": true,
+            "provided_to_a_service_user": true,
+            "provided_by": "another_firm"
+          }
+        }
+      ],
+      "expect": {
+        "payer_is_a_consumer": true,
+        "payments": [
+          {
+            "in_scope": true,
+            "outside_scope_because": [],
+            "cdrs_reason_codes": []
+          }
+        ],
+        "claim": "in_scope",
+        "cdrs_reason_codes": []
+      }
+    },
+    {
+      "name": "Paid on 8 October 2024",
+      "source": "PSR Specific Direction 20 (July 2024), paragraph 3.2",
+      "working": "8 October 2024 is the day after the implementation date: the requirement applies to payments executed on or after 7 October 2024, and every other test is passed, so the payment is in scope.",
+      "payments": [
+        {
+          "made_on": "2024-10-08",
+          "through_faster_payments": true,
+          "executed_in_the_uk": true,
+          "authorised_by_the_payer": true,
+          "app_scam": true,
+          "sending_account": {
+            "held_by_the_payer": true,
+            "held_in_the_uk": true,
+            "provided_by": "another_firm"
+          },
+          "receiving_account": {
+            "controlled_by_the_payer": false,
+            "held_in_the_uk": true,
+            "provided_to_a_service_user": true,
+            "provided_by": "another_firm"
+          }
+        }
+      ],
+      "expect": {
+        "payer_is_a_consumer": true,
+        "payments": [
+          {
+            "in_scope": true,
+            "outside_scope_because": [],
+            "cdrs_reason_codes": []
+          }
+        ],
+        "claim": "in_scope",
+        "cdrs_reason_codes": []
+      }
+    },
+    {
+      "name": "A firm of nine with turnover of one cent under two million euros",
+      "source": "PSR Specific Direction 20 (July 2024), the definition of a consumer (microenterprises)",
+      "working": "Nine persons is fewer than ten. Turnover of 199,999,999 cents does not exceed two million euros, and one figure within the limit is enough. The payer is a Consumer and the payment is in scope.",
+      "payer": {
+        "service_user": true,
+        "individual": false,
+        "enterprise": {
+          "persons_employed": 9,
+          "annual_turnover_euro_cents": 199999999,
+          "annual_balance_sheet_euro_cents": 500000000
+        }
+      },
+      "payments": [
+        {
+          "made_on": "2025-03-03",
+          "through_faster_payments": true,
+          "executed_in_the_uk": true,
+          "authorised_by_the_payer": true,
+          "app_scam": true,
+          "sending_account": {
+            "held_by_the_payer": true,
+            "held_in_the_uk": true,
+            "provided_by": "another_firm"
+          },
+          "receiving_account": {
+            "controlled_by_the_payer": false,
+            "held_in_the_uk": true,
+            "provided_to_a_service_user": true,
+            "provided_by": "another_firm"
+          }
+        }
+      ],
+      "expect": {
+        "payer_is_a_consumer": true,
+        "payments": [
+          {
+            "in_scope": true,
+            "outside_scope_because": [],
+            "cdrs_reason_codes": []
+          }
+        ],
+        "claim": "in_scope",
+        "cdrs_reason_codes": []
+      }
+    },
+    {
+      "name": "A firm of eleven persons with small figures",
+      "source": "PSR Specific Direction 20 (July 2024), the definition of a consumer (microenterprises); PSR Compliance Data Reporting Standard (October 2024), metric 2.3, code vi",
+      "working": "Eleven persons is not fewer than ten, so the firm is not a microenterprise. Not a Consumer: code vi.",
+      "payer": {
+        "service_user": true,
+        "individual": false,
+        "enterprise": {
+          "persons_employed": 11,
+          "annual_turnover_euro_cents": 5000000,
+          "annual_balance_sheet_euro_cents": 1000000
+        }
+      },
+      "payments": [
+        {
+          "made_on": "2025-03-03",
+          "through_faster_payments": true,
+          "executed_in_the_uk": true,
+          "authorised_by_the_payer": true,
+          "app_scam": true,
+          "sending_account": {
+            "held_by_the_payer": true,
+            "held_in_the_uk": true,
+            "provided_by": "another_firm"
+          },
+          "receiving_account": {
+            "controlled_by_the_payer": false,
+            "held_in_the_uk": true,
+            "provided_to_a_service_user": true,
+            "provided_by": "another_firm"
+          }
+        }
+      ],
+      "expect": {
+        "payer_is_a_consumer": false,
+        "payments": [
+          {
+            "in_scope": false,
+            "outside_scope_because": [
+              "payer_not_a_consumer"
+            ],
+            "cdrs_reason_codes": [
+              "vi"
+            ]
+          }
+        ],
+        "claim": "no_payment_in_scope",
+        "cdrs_reason_codes": [
+          "vi"
+        ]
+      }
     }
   ]
 }

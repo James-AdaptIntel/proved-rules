@@ -1,0 +1,895 @@
+{
+  "about": "Where each number and comparison in MODEL.bend comes from. CONTRIBUTING.md sets out the form; python3 check_figures.py rules/motor_finance_redress checks it.",
+  "helpers": {
+    "earlier": "<",
+    "no_later": "<=",
+    "no_more": "<="
+  },
+  "entries": [
+    {
+      "in": "scheme",
+      "code": "earlier(d, Date{2014n, 4n, 1n})",
+      "quote": "there is a motor finance agreement entered into on or after 6 April 2007 and before 1 April 2014 (Scheme 1)",
+      "words": "before",
+      "of": "d",
+      "figure": "1 April 2014",
+      "unit": "date",
+      "edges": {
+        "field": "agreement_date",
+        "below": "The last day of CONRED 6",
+        "at": "The first day of CONRED 5",
+        "above": "The second day of CONRED 5"
+      }
+    },
+    {
+      "in": "scheme",
+      "code": "earlier(d, Date{2007n, 4n, 6n})",
+      "quote": "there is a motor finance agreement entered into on or after 6 April 2007 and before 1 April 2014 (Scheme 1)",
+      "words": "on or after",
+      "means": "<",
+      "why": "The test picks out the agreements left outside: where it is true choose answers Outside, so those entered into on or after 6 April 2007 are the ones in.",
+      "of": "d",
+      "figure": "6 April 2007",
+      "unit": "date",
+      "edges": {
+        "field": "agreement_date",
+        "below": "The day before CONRED 6 begins",
+        "at": "The first day of CONRED 6",
+        "above": "The second day of CONRED 6"
+      }
+    },
+    {
+      "in": "scheme",
+      "code": "earlier(d, Date{2024n, 11n, 2n})",
+      "quote": "the agreement was entered into during the period beginning with 1 April 2014 and ending with 1 November 2024.",
+      "words": "ending with",
+      "means": "<=",
+      "why": "The period ends with 1 November 2024 and includes that day, so the code tests for a day before the 2nd.",
+      "of": "d",
+      "figure": "1 November 2024",
+      "unit": "date",
+      "edges": {
+        "field": "agreement_date",
+        "below": "The day before the last day of CONRED 5",
+        "at": "The last day of CONRED 5",
+        "above": "The day after CONRED 5 ends"
+      },
+      "one_more": true
+    },
+    {
+      "in": "cap5",
+      "code": "2014n",
+      "quote": "Year Total amount of credit 2014 £56,000 2015 £60,000 2016 £61,000 2017 £65,000 2018 £68,000 2019 £70,000 2020 £73,000 2021 £75,000 2022 £80,000 2023 £82,000 2024 £82,000",
+      "figure": "2014",
+      "unit": "count"
+    },
+    {
+      "in": "cap5",
+      "code": "56n <> 60n <> 61n <> 65n <> 68n <> 70n <> 73n <> 75n <> 80n <> 82n <> 82n <> Nil{}",
+      "quote": "Year Total amount of credit 2014 £56,000 2015 £60,000 2016 £61,000 2017 £65,000 2018 £68,000 2019 £70,000 2020 £73,000 2021 £75,000 2022 £80,000 2023 £82,000 2024 £82,000",
+      "figure": [
+        "£56,000",
+        "£60,000",
+        "£61,000",
+        "£65,000",
+        "£68,000",
+        "£70,000",
+        "£73,000",
+        "£75,000",
+        "£80,000",
+        "£82,000",
+        "£82,000"
+      ],
+      "unit": "thousand_pounds",
+      "set_by": {
+        "instrument": "FCA 2026/19, Motor Finance Commission Consumer Redress Scheme (2014-2024) Instrument 2026 (CONRED 5)",
+        "date": "2026-03-31"
+      }
+    },
+    {
+      "in": "cap6",
+      "code": "2008n",
+      "quote": "Year Total amount of credit 2007 (See Note) N/A 2008 (See Note) £38,000 2009 £39,000 2010 £43,000 2011 £45,000 2012 £47,000 2013 £51,000 2014 £56,000",
+      "figure": "2008",
+      "unit": "count"
+    },
+    {
+      "in": "cap6",
+      "code": "38n <> 39n <> 43n <> 45n <> 47n <> 51n <> 56n <> Nil{}",
+      "quote": "Year Total amount of credit 2007 (See Note) N/A 2008 (See Note) £38,000 2009 £39,000 2010 £43,000 2011 £45,000 2012 £47,000 2013 £51,000 2014 £56,000",
+      "figure": [
+        "£38,000",
+        "£39,000",
+        "£43,000",
+        "£45,000",
+        "£47,000",
+        "£51,000",
+        "£56,000"
+      ],
+      "unit": "thousand_pounds",
+      "set_by": {
+        "instrument": "FCA 2026/20, Motor Finance Commission Consumer Redress Scheme (2007-2014) Instrument 2026 (CONRED 6)",
+        "date": "2026-03-31"
+      }
+    },
+    {
+      "in": "cap_of",
+      "code": "earlier(d, Date{2008n, 4n, 6n})",
+      "quote": "Before 6 April 2008 a personal credit agreement that provided credit exceeding £25,000 fell outside the definition of a regulated agreement for the purposes of the CCA and so would not be a motor finance agreement for the purposes of the scheme.",
+      "words": "before",
+      "of": "d",
+      "figure": "6 April 2008",
+      "unit": "date",
+      "no_edges": "No answer turns on this line: before 6 April 2008 a case within £25,000 is within every later limit, and one above it is not a motor finance agreement whatever the limit."
+    },
+    {
+      "in": "not_regulated",
+      "code": "earlier(d, Date{2008n, 4n, 6n})",
+      "quote": "Before 6 April 2008 a personal credit agreement that provided credit exceeding £25,000 fell outside the definition of a regulated agreement for the purposes of the CCA and so would not be a motor finance agreement for the purposes of the scheme.",
+      "words": "before",
+      "of": "d",
+      "figure": "6 April 2008",
+      "unit": "date",
+      "edges": {
+        "field": "agreement_date",
+        "below": "Exactly £25,000 on 5 April 2008",
+        "at": "£30,000 on 6 April 2008",
+        "above": "£30,000 on 7 April 2008"
+      }
+    },
+    {
+      "in": "not_regulated",
+      "code": "Nat.is_le(thousands(credit), 25n)",
+      "quote": "Before 6 April 2008 a personal credit agreement that provided credit exceeding £25,000 fell outside the definition of a regulated agreement for the purposes of the CCA and so would not be a motor finance agreement for the purposes of the scheme.",
+      "words": "exceeding",
+      "of": "thousands(credit)",
+      "figure": "£25,000",
+      "unit": "thousand_pounds",
+      "set_by": {
+        "instrument": "FCA 2026/20, Motor Finance Commission Consumer Redress Scheme (2007-2014) Instrument 2026 (CONRED 6)",
+        "date": "2026-03-31"
+      },
+      "edges": {
+        "field": "total_amount_of_credit_pence",
+        "below": "£24,999.99 on 5 April 2008",
+        "at": "Exactly £25,000 on 5 April 2008",
+        "above": "£25,000.01 on 5 April 2008",
+        "input_unit": "pence"
+      }
+    },
+    {
+      "in": "credit_ok",
+      "code": "Nat.is_le(thousands(credit), k)",
+      "quote": "the total amount of credit did not exceed the amount specified in the second column of the table in CONRED",
+      "words": "did not exceed",
+      "means": "<=",
+      "why": "The credit must not be more than the table's figure for the year.",
+      "of": "thousands(credit)",
+      "no_edges": "The limit is the year's figure from the table, which no case gives as an input. The cases 'Credit of exactly the 2019 limit' and 'Credit one penny over the 2019 limit' stand at and above it."
+    },
+    {
+      "in": "p5",
+      "code": "2014n",
+      "quote": "Year 5th percentile APR (excluding 0% APR agreements) 2014 4.20 2015 4.26 2016 2.90 2017 3.20 2018 2.92 2019 3.90 2020 3.90 2021 3.10 2022 3.90 2023 4.91 2024 3.90",
+      "figure": "2014",
+      "unit": "count"
+    },
+    {
+      "in": "p5",
+      "code": "420n <> 426n <> 290n <> 320n <> 292n <> 390n <> 390n <> 310n <> 390n <> 491n <> 390n <> Nil{}",
+      "quote": "Year 5th percentile APR (excluding 0% APR agreements) 2014 4.20 2015 4.26 2016 2.90 2017 3.20 2018 2.92 2019 3.90 2020 3.90 2021 3.10 2022 3.90 2023 4.91 2024 3.90",
+      "figure": [
+        "4.20",
+        "4.26",
+        "2.90",
+        "3.20",
+        "2.92",
+        "3.90",
+        "3.90",
+        "3.10",
+        "3.90",
+        "4.91",
+        "3.90"
+      ],
+      "unit": "hundredths",
+      "set_by": {
+        "instrument": "FCA 2026/19, Motor Finance Commission Consumer Redress Scheme (2014-2024) Instrument 2026 (CONRED 5)",
+        "date": "2026-03-31"
+      }
+    },
+    {
+      "in": "p5",
+      "code": "2007n",
+      "quote": "Year 5th percentile APR (excluding 0% APR agreements) 2007 6.90 2008 5.90 2009 5.90 2010 5.66 2011 4.90 2012 4.73 2013 4.80 2014 4.20",
+      "figure": "2007",
+      "unit": "count"
+    },
+    {
+      "in": "p5",
+      "code": "690n <> 590n <> 590n <> 566n <> 490n <> 473n <> 480n <> 420n <> Nil{}",
+      "quote": "Year 5th percentile APR (excluding 0% APR agreements) 2007 6.90 2008 5.90 2009 5.90 2010 5.66 2011 4.90 2012 4.73 2013 4.80 2014 4.20",
+      "figure": [
+        "6.90",
+        "5.90",
+        "5.90",
+        "5.66",
+        "4.90",
+        "4.73",
+        "4.80",
+        "4.20"
+      ],
+      "unit": "hundredths",
+      "set_by": {
+        "instrument": "FCA 2026/20, Motor Finance Commission Consumer Redress Scheme (2007-2014) Instrument 2026 (CONRED 6)",
+        "date": "2026-03-31"
+      }
+    },
+    {
+      "in": "minimal",
+      "code": "Nat.is_le(apr, p5(scope, year))",
+      "quote": "Where the annual percentage rate of charge paid by the consumer is less than or equal to the 5th percentile annual percentage rate of charge for the year in which the motor finance agreement was executed",
+      "words": "less than or equal to",
+      "means": "<=",
+      "why": "The words are the comparison itself: an APR equal to the percentile gets nothing.",
+      "of": "apr",
+      "no_edges": "The threshold is the year's figure from the table, which no case gives as an input. The cases 'An APR exactly at the 5th percentile for 2016' and 'An APR one hundredth of a percent above the 5th percentile for 2016' stand at and above it."
+    },
+    {
+      "in": "de_minimis",
+      "code": "Nat.is_le(pounds_up(comm), 150n)",
+      "quote": "the total amount of commission was £150 or less",
+      "words": "or less",
+      "of": "pounds_up(comm)",
+      "figure": "£150",
+      "unit": "pounds",
+      "set_by": {
+        "instrument": "FCA 2026/19, Motor Finance Commission Consumer Redress Scheme (2014-2024) Instrument 2026 (CONRED 5)",
+        "date": "2026-03-31"
+      },
+      "times": 2,
+      "edges": {
+        "field": "commission_pence",
+        "below": "Commission of £149.99 under CONRED 5",
+        "at": "Commission of exactly £150 under CONRED 5",
+        "above": "Commission of £150.01 under CONRED 5",
+        "input_unit": "pence"
+      }
+    },
+    {
+      "in": "de_minimis",
+      "code": "Nat.is_le(pounds_up(comm), 120n)",
+      "quote": "the total amount of commission was £120 or less",
+      "words": "or less",
+      "of": "pounds_up(comm)",
+      "figure": "£120",
+      "unit": "pounds",
+      "set_by": {
+        "instrument": "FCA 2026/20, Motor Finance Commission Consumer Redress Scheme (2007-2014) Instrument 2026 (CONRED 6)",
+        "date": "2026-03-31"
+      },
+      "edges": {
+        "field": "commission_pence",
+        "below": "Commission of £119.99 under CONRED 6",
+        "at": "Commission of exactly £120 under CONRED 6",
+        "above": "Commission of £120.01 under CONRED 6",
+        "input_unit": "pence"
+      }
+    },
+    {
+      "in": "high",
+      "code": "39n",
+      "quote": "‘High commission arrangement’ means an arrangement under which the total amount of commission was at least: (a) 39% of the total charge for credit; and (b) 10% of the total amount of credit.",
+      "figure": "39%",
+      "unit": "percent",
+      "set_by": {
+        "instrument": "FCA 2026/19, Motor Finance Commission Consumer Redress Scheme (2014-2024) Instrument 2026 (CONRED 5)",
+        "date": "2026-03-31"
+      }
+    },
+    {
+      "in": "high",
+      "code": "Nat.is_le(Nat.mul(39n, tcc), Nat.mul(100n, c))",
+      "quote": "‘High commission arrangement’ means an arrangement under which the total amount of commission was at least: (a) 39% of the total charge for credit; and (b) 10% of the total amount of credit.",
+      "words": "at least",
+      "of": "Nat.mul(100n, c)",
+      "no_edges": "The threshold is a share of another amount in the case, not a figure of its own that an input can be set against. The case 'Commission of exactly 39% of the charge for credit and 10% of the credit' stands at it."
+    },
+    {
+      "in": "high",
+      "code": "10n",
+      "quote": "‘High commission arrangement’ means an arrangement under which the total amount of commission was at least: (a) 39% of the total charge for credit; and (b) 10% of the total amount of credit.",
+      "figure": "10%",
+      "unit": "one_in",
+      "set_by": {
+        "instrument": "FCA 2026/19, Motor Finance Commission Consumer Redress Scheme (2014-2024) Instrument 2026 (CONRED 5)",
+        "date": "2026-03-31"
+      },
+      "note": "The code asks whether the credit is no more than ten times the commission, which is the commission being at least 10% of the credit: the 10 is one hundred divided by the percentage."
+    },
+    {
+      "in": "high",
+      "code": "Nat.is_le(tac, Nat.mul(10n, c))",
+      "quote": "‘High commission arrangement’ means an arrangement under which the total amount of commission was at least: (a) 39% of the total charge for credit; and (b) 10% of the total amount of credit.",
+      "words": "at least",
+      "of": "Nat.mul(10n, c)",
+      "no_edges": "The threshold is a share of another amount in the case, not a figure of its own that an input can be set against. The case 'Commission of exactly 39% of the charge for credit and 10% of the credit' stands at it."
+    },
+    {
+      "in": "high",
+      "code": "55n",
+      "quote": "The commission in Johnson was approximately 55% of the total cost of credit and 26% of the amount advanced",
+      "figure": "55%",
+      "unit": "percent",
+      "set_by": {
+        "instrument": "None in force: a switch a challenger asks for, taken from the commission in Johnson v FirstRand Bank [2025] UKSC 33 (judgment date)",
+        "date": "2025-08-01"
+      }
+    },
+    {
+      "in": "high",
+      "code": "Nat.is_le(Nat.mul(55n, tcc), Nat.mul(100n, c))",
+      "quote": [
+        "The commission in Johnson was approximately 55% of the total cost of credit and 26% of the amount advanced",
+        "‘High commission arrangement’ means an arrangement under which the total amount of commission was at least: (a) 39% of the total charge for credit; and (b) 10% of the total amount of credit."
+      ],
+      "words": "at least",
+      "of": "Nat.mul(100n, c)",
+      "no_edges": "The threshold is a share of another amount in the case, not a figure of its own that an input can be set against. The cases 'Exactly 55% and 26% under the 55% and 26% switch' and '55% of the charge but 25.5% of the credit under the 55% and 26% switch' stand at and below it.",
+      "in_place_of": "39%",
+      "why": "The switch puts the shares in Johnson where the definition of a high commission arrangement has 39% and 10%, and keeps its words."
+    },
+    {
+      "in": "high",
+      "code": "26n",
+      "quote": "The commission in Johnson was approximately 55% of the total cost of credit and 26% of the amount advanced",
+      "figure": "26%",
+      "unit": "percent",
+      "set_by": {
+        "instrument": "None in force: a switch a challenger asks for, taken from the commission in Johnson v FirstRand Bank [2025] UKSC 33 (judgment date)",
+        "date": "2025-08-01"
+      }
+    },
+    {
+      "in": "high",
+      "code": "Nat.is_le(Nat.mul(26n, tac), Nat.mul(100n, c))",
+      "quote": [
+        "The commission in Johnson was approximately 55% of the total cost of credit and 26% of the amount advanced",
+        "‘High commission arrangement’ means an arrangement under which the total amount of commission was at least: (a) 39% of the total charge for credit; and (b) 10% of the total amount of credit."
+      ],
+      "words": "at least",
+      "of": "Nat.mul(100n, c)",
+      "no_edges": "The threshold is a share of another amount in the case, not a figure of its own that an input can be set against. The cases 'Exactly 55% and 26% under the 55% and 26% switch' and '55% of the charge but 25.5% of the credit under the 55% and 26% switch' stand at and below it.",
+      "in_place_of": "10%",
+      "why": "The switch puts the shares in Johnson where the definition of a high commission arrangement has 39% and 10%, and keeps its words."
+    },
+    {
+      "in": "very_high",
+      "code": "50n",
+      "quote": "‘Very high commission arrangement’ means an arrangement under which the total amount of commission was at least: (a) 50% of the total charge for credit; and (b) 22.5% of the total amount of credit.",
+      "figure": "50%",
+      "unit": "percent",
+      "set_by": {
+        "instrument": "FCA 2026/19, Motor Finance Commission Consumer Redress Scheme (2014-2024) Instrument 2026 (CONRED 5)",
+        "date": "2026-03-31"
+      }
+    },
+    {
+      "in": "very_high",
+      "code": "Nat.is_le(Nat.mul(50n, tcc), Nat.mul(100n, c))",
+      "quote": "‘Very high commission arrangement’ means an arrangement under which the total amount of commission was at least: (a) 50% of the total charge for credit; and (b) 22.5% of the total amount of credit.",
+      "words": "at least",
+      "of": "Nat.mul(100n, c)",
+      "no_edges": "The line is a share of another amount in the case, which this check cannot set an input against. A case at exactly 50% and 22.5% can be written; its answer needs the redress and interest worked out, and none has been added."
+    },
+    {
+      "in": "very_high",
+      "code": "225n",
+      "quote": "‘Very high commission arrangement’ means an arrangement under which the total amount of commission was at least: (a) 50% of the total charge for credit; and (b) 22.5% of the total amount of credit.",
+      "figure": "22.5%",
+      "unit": "tenths",
+      "set_by": {
+        "instrument": "FCA 2026/19, Motor Finance Commission Consumer Redress Scheme (2014-2024) Instrument 2026 (CONRED 5)",
+        "date": "2026-03-31"
+      }
+    },
+    {
+      "in": "very_high",
+      "code": "Nat.is_le(Nat.mul(225n, tac), Nat.mul(1000n, c))",
+      "quote": "‘Very high commission arrangement’ means an arrangement under which the total amount of commission was at least: (a) 50% of the total charge for credit; and (b) 22.5% of the total amount of credit.",
+      "words": "at least",
+      "of": "Nat.mul(1000n, c)",
+      "no_edges": "The line is a share of another amount in the case, which this check cannot set an input against. A case at exactly 50% and 22.5% can be written; its answer needs the redress and interest worked out, and none has been added."
+    },
+    {
+      "in": "excluded",
+      "code": "Nat.is_eq(apr, 0n)",
+      "quote": "the annual percentage rate for the motor finance agreement was 0%.",
+      "words": "was",
+      "means": "==",
+      "why": "The exception is for an APR that was 0% exactly.",
+      "figure": "0%",
+      "unit": "percent",
+      "set_by": {
+        "instrument": "FCA 2026/19, Motor Finance Commission Consumer Redress Scheme (2014-2024) Instrument 2026 (CONRED 5)",
+        "date": "2026-03-31"
+      },
+      "edges": {
+        "field": "apr_basis_points",
+        "below": {
+          "none": "an APR cannot be less than 0%"
+        },
+        "at": "An APR of 0%",
+        "above": "An APR of 0.01%, with the discretionary arrangement disclosed",
+        "input_unit": "hundredths"
+      }
+    },
+    {
+      "in": "dca_candidate",
+      "code": "Nat.is_eq(rate, lowest)",
+      "quote": "A discretionary commission arrangement is not a relevant arrangement if the interest rate that applied under the motor finance agreement was the lowest rate of interest in the range of interest rates",
+      "words": "is",
+      "means": "!=",
+      "why": "The arrangement is not relevant where the rate charged was the lowest in the range, so the code keeps it as a candidate where the two are not equal (the comparison stands under a not).",
+      "edges": {
+        "field": "discretionary_commission.rate_basis_points",
+        "below": {
+          "none": "the rate charged cannot be below the lowest rate in the range; the runner refuses it"
+        },
+        "at": "The rate charged was the lowest the broker could choose",
+        "above": "The rate charged one hundredth of a percent above the lowest, disclosed",
+        "base": "discretionary_commission.lowest_rate_basis_points"
+      }
+    },
+    {
+      "in": "assess_with",
+      "code": "Nat.is_eq(comm, 0n)",
+      "quote": "commission was payable (directly or indirectly) by the lender to a credit broker in connection with the entering into of the motor finance agreement",
+      "words": "commission was payable",
+      "means": "==",
+      "why": "A scheme case needs commission to have been payable; the code marks the case where none was.",
+      "no_edges": "The words give no figure for no commission, so there is nothing written to set the input against. The case 'The liability rules quashed, for an agreement with no commission' has a commission of nothing."
+    },
+    {
+      "in": "rates",
+      "code": "651n <> 568n",
+      "quote": "2007 6.51% 2018 3% 2008 5.68% 2019 3% 2009 3% 2020 3% 2010 3% 2021 3% 2011 3% 2022 3% 2012 3% 2023 5.68% 2013 3% 2024 6.11% 2014 3% 2025 5.25% 2015 3% 2026 4.49% 2016 3% 2027 4.4% 2017 3% 2028 4.6%",
+      "figure": [
+        "6.51%",
+        "5.68%"
+      ],
+      "unit": "hundredths",
+      "set_by": {
+        "instrument": "FCA 2026/20, Motor Finance Commission Consumer Redress Scheme (2007-2014) Instrument 2026 (CONRED 6)",
+        "date": "2026-03-31"
+      }
+    },
+    {
+      "in": "rates",
+      "code": "300n",
+      "quote": "2007 6.51% 2018 3% 2008 5.68% 2019 3% 2009 3% 2020 3% 2010 3% 2021 3% 2011 3% 2022 3% 2012 3% 2023 5.68% 2013 3% 2024 6.11% 2014 3% 2025 5.25% 2015 3% 2026 4.49% 2016 3% 2027 4.4% 2017 3% 2028 4.6%",
+      "figure": "3%",
+      "unit": "hundredths",
+      "set_by": {
+        "instrument": "FCA 2026/20, Motor Finance Commission Consumer Redress Scheme (2007-2014) Instrument 2026 (CONRED 6)",
+        "date": "2026-03-31"
+      }
+    },
+    {
+      "in": "rates",
+      "code": "568n <> 611n <> 525n <> 449n <> 440n <> 460n <> Nil{}",
+      "quote": "2007 6.51% 2018 3% 2008 5.68% 2019 3% 2009 3% 2020 3% 2010 3% 2021 3% 2011 3% 2022 3% 2012 3% 2023 5.68% 2013 3% 2024 6.11% 2014 3% 2025 5.25% 2015 3% 2026 4.49% 2016 3% 2027 4.4% 2017 3% 2028 4.6%",
+      "figure": [
+        "5.68%",
+        "6.11%",
+        "5.25%",
+        "4.49%",
+        "4.4%",
+        "4.6%"
+      ],
+      "unit": "hundredths",
+      "set_by": {
+        "instrument": "FCA 2026/20, Motor Finance Commission Consumer Redress Scheme (2007-2014) Instrument 2026 (CONRED 6)",
+        "date": "2026-03-31"
+      }
+    },
+    {
+      "in": "rates_eight",
+      "code": "800n",
+      "quote": "If all consumers were awarded full commission repayment and 8% simple interest",
+      "figure": "8%",
+      "unit": "hundredths",
+      "set_by": {
+        "instrument": "None in force: a switch for Consumer Voice's statement of grounds (date of the grounds)",
+        "date": "2026-04-27"
+      }
+    },
+    {
+      "in": "between_dates",
+      "code": "2007n",
+      "quote": "Compensatory interest rates 2007–2028",
+      "figure": "2007",
+      "unit": "count"
+    },
+    {
+      "in": "factor",
+      "code": "365n case False{}: 366n",
+      "quote": "365∗ (* if the calendar year is a leap year, the denominator is 366)",
+      "figure": [
+        "365",
+        "366"
+      ],
+      "unit": "count",
+      "note": "A leap year's days are over 366 and so are brought to the common denominator 365 x 366 by 365; any other year's by 366."
+    },
+    {
+      "in": "dd",
+      "code": "12n",
+      "quote": "where r equals the market adjusted APR calculated in CONRED 5.4.9R, divided by 12.",
+      "figure": "12",
+      "unit": "count"
+    },
+    {
+      "in": "table11",
+      "code": "Nat.is_le(2017n, year)",
+      "quote": "Its annualised estimates for 2017-2020 showed materially different APR reductions across those years",
+      "words": "estimates for",
+      "means": ">=",
+      "why": "The estimates are for 2017 to 2020, so a year before 2017 has none.",
+      "of": "year",
+      "figure": "2017",
+      "unit": "count",
+      "no_edges": "The year compared is part of the agreement date, which the checker cannot set against a year. The cases 'The APR adjustment by year for 2016' and 'The APR adjustment for 2017 by year' stand below and at it."
+    },
+    {
+      "in": "table11",
+      "code": "Nat.is_le(year, 2020n)",
+      "quote": "Its annualised estimates for 2017-2020 showed materially different APR reductions across those years",
+      "words": "estimates for",
+      "means": "<=",
+      "why": "The estimates are for 2017 to 2020, so a year after 2020 has none.",
+      "of": "year",
+      "figure": "2020",
+      "unit": "count",
+      "no_edges": "The year compared is part of the agreement date, which the checker cannot set against a year. The cases 'The APR adjustment for 2020 by year' and 'The APR adjustment by year for 2021' stand at and above it."
+    },
+    {
+      "in": "table11",
+      "code": "Nat.sub(year, 2017n)",
+      "quote": "Its annualised estimates for 2017-2020 showed materially different APR reductions across those years",
+      "figure": "2017",
+      "unit": "count"
+    },
+    {
+      "in": "table11",
+      "code": "758n <> 807n <> 852n <> 889n",
+      "quote": "2017 24.2 [18.5,29.5] 2018 19.3 [14.9,23.4] 2019 14.8 [11.3, 18.1] 2020 11.1 [7.8, 14.4]",
+      "figure": [
+        "24.2",
+        "19.3",
+        "14.8",
+        "11.1"
+      ],
+      "unit": "thousandths_left",
+      "set_by": {
+        "instrument": "None in force: a switch for Consumer Voice's ground on the estimates by year (Table 11 of Technical Annex 1 to PS26/3)",
+        "date": "2026-04-27"
+      }
+    },
+    {
+      "in": "mult",
+      "code": "830n",
+      "quote": "The market adjusted APR is the annual percentage rate of charge paid by the consumer under the motor finance agreement with the lender multiplied by 0.83.",
+      "figure": "0.83",
+      "unit": "thousandths",
+      "set_by": {
+        "instrument": "FCA 2026/19, Motor Finance Commission Consumer Redress Scheme (2014-2024) Instrument 2026 (CONRED 5)",
+        "date": "2026-03-31"
+      },
+      "times": 2
+    },
+    {
+      "in": "mult",
+      "code": "790n",
+      "quote": "The market adjusted APR is the annual percentage rate of charge paid by the consumer under the motor finance agreement with the lender multiplied by 0.79.",
+      "figure": "0.79",
+      "unit": "thousandths",
+      "set_by": {
+        "instrument": "FCA 2026/20, Motor Finance Commission Consumer Redress Scheme (2007-2014) Instrument 2026 (CONRED 6)",
+        "date": "2026-03-31"
+      }
+    },
+    {
+      "in": "adjusted",
+      "code": "Nat.max(Nat.mul(apr, m), Nat.mul(1000n, lowest))",
+      "quote": "the lowest rate of interest in the range of interest rates that could have been selected by the credit broker is higher than the figure calculated in (2), the lowest rate of interest should be used instead of the market adjusted APR.",
+      "words": "is higher than",
+      "means": ">=",
+      "why": "The lowest rate is used where it is higher than the adjusted APR, which is the greater of the two.",
+      "no_edges": "Compares the lowest rate with the APR times the multiplier, a worked figure that no case gives as an input. The case 'The discretionary floor' has the floor applying."
+    },
+    {
+      "in": "figures_from",
+      "code": "2n",
+      "quote": "The hybrid formula is: (C + D) / 2",
+      "figure": "2",
+      "unit": "count"
+    },
+    {
+      "in": "figures_from",
+      "code": "9n",
+      "quote": "by multiplying the amount calculated in accordance with CONRED 5.4.4R (the commission repayment remedy) by 0.9.",
+      "figure": "0.9",
+      "unit": "tenths"
+    },
+    {
+      "in": "figures_final",
+      "code": "Nat.min(h, Nat.min(cap1, cap2))",
+      "quote": "where the amount at (1) exceeds the value of any of the caps calculated in CONRED 5.4.19R to CONRED 5.4.21R, the lowest amount calculated under any of these caps.",
+      "words": "lowest amount",
+      "means": "<=",
+      "why": "The redress is the lowest of the hybrid figure and the caps.",
+      "no_edges": "Compares amounts the model works out, none of which a case gives as an input."
+    },
+    {
+      "in": "figures_final",
+      "code": "Nat.min(cap1, cap2)",
+      "quote": "where the amount at (1) exceeds the value of any of the caps calculated in CONRED 5.4.19R to CONRED 5.4.21R, the lowest amount calculated under any of these caps.",
+      "words": "lowest amount",
+      "means": "<=",
+      "why": "The redress is the lowest of the hybrid figure and the caps.",
+      "no_edges": "Compares amounts the model works out, none of which a case gives as an input."
+    },
+    {
+      "in": "lessen",
+      "code": "Nat.min(m, x)",
+      "quote": "where the amount at (1) exceeds the value of any of the caps calculated in CONRED 5.4.19R to CONRED 5.4.21R, the lowest amount calculated under any of these caps.",
+      "words": "lowest amount",
+      "means": "<=",
+      "why": "The third cap is applied the same way: the lower amount is paid.",
+      "no_edges": "Compares amounts the model works out, none of which a case gives as an input."
+    },
+    {"in": "up_to", "code": "no_later(due, s)", "quote": ["the total amount of the repayments of credit that would fall due for payment after the settlement date if early settlement did not take place", "and replace any monthly payments with the early settlement payment(s)."], "words": "after", "means": "<=", "why": "The settlement takes the place of the repayments falling due after its date, so those kept as instalments are the ones due on or before it.", "of": "due", "edges": {"field": "payment_schedule.0.due_date", "base": "early_settlement.0.date", "below": "Settled the day after the first instalment falls due", "at": "Settled on the day the first instalment falls due", "above": "Settled the day before the first instalment falls due"}},
+    {"in": "spot", "code": "no_later(due, u)", "quote": "the total amount of the repayments of credit that would fall due for payment after the settlement date if early settlement did not take place", "words": "after", "means": "<=", "why": "Regulation 4(1) sets the balance against the repayments that would fall due after the settlement date, so one due on or before it is counted as made before it (README reading 17).", "of": "due", "edges": {"field": "payment_schedule.0.due_date", "base": "early_settlement.0.date", "below": "Settled the day after the first instalment falls due", "at": "Settled on the day the first instalment falls due", "above": "Settled the day before the first instalment falls due"}},
+    {"in": "all_paid_to", "code": "no_later(due, cut)", "quote": "the total amount of the repayments of credit that would fall due for payment after the settlement date if early settlement did not take place", "words": "after", "of": "due", "edges": {"field": "payment_schedule.0.due_date", "base": "early_settlement.0.date", "below": "Settled the day after an instalment with no record of its payment", "at": "Settled on the day of an instalment with no record of its payment", "above": "Settled the day before the first instalment falls due"}},
+    {"in": "still_due", "code": "earlier(redr, due)", "quote": "including by assuming the agreement runs to term where future scheduled payments need to be reflected.", "words": "future", "means": ">", "why": "A payment is still to come on the day redress is worked if it falls due after that day.", "of": "due", "edges": {"field": "payment_schedule.1.due_date", "base": "redress_date", "below": {"none": "Under option 1 with no full settlement every instalment due on or before the redress date has its payment recorded (otherwise option 2 applies, which adds up no total), and a recorded one is left out here whatever its date."}, "at": {"none": "As below: an unrecorded instalment due on the redress date puts the case under option 2, where this line is not reached."}, "above": "Option 1 still running: an instalment due the day after the redress date"}},
+    {"in": "actual_line", "code": "Nat.min(ab, pence)", "quote": ["Where option 1 in CONRED 5.4.10R(2) applies and the formula at (1) would produce a negative figure, the lender must adopt the actual payment made under the motor finance agreement as the market adjusted payment", "Where agreements are ongoing, firms should assume they run to term for the purposes of the APR adjustment"], "words": "would produce a negative figure", "means": "<=", "why": "Where B would exceed A the difference would be negative and A is taken as B, so B is the lesser of the two. A payment still to come is assumed made as the contract has it, the agreement running to term.", "edges": {"field": "payment_schedule.1.market_adjusted_pence", "base": "payment_schedule.1.due_pence", "below": "Option 1: the lower-rate payments a penny under the contract's", "at": "Option 1: the lower-rate payments equal to the contract's", "above": {"none": "5.4.12R(2) speaks of the actual payment made, and the sources do not say in terms that it covers a payment still to come, so the answer a penny over does not follow from the wording alone."}}},
+    {"in": "actual_line", "code": "Nat.min(ab, got)", "quote": "Where option 1 in CONRED 5.4.10R(2) applies and the formula at (1) would produce a negative figure, the lender must adopt the actual payment made under the motor finance agreement as the market adjusted payment", "words": "would produce a negative figure", "means": "<=", "why": "Where B would exceed A the difference would be negative and A is taken as B, so B is the lesser of the two.", "edges": {"field": "payment_schedule.0.market_adjusted_pence", "base": "payment_schedule.0.paid_pence", "below": "Option 1: the lower-rate payments a penny under the contract's", "at": "Option 1: the lower-rate payments equal to the contract's", "above": "Option 1: a lower-rate payment a penny over what was paid"}},
+    {"in": "full_line", "code": "Nat.min(b, got)", "quote": "Where option 1 in CONRED 5.4.10R(2) applies and the formula at (1) would produce a negative figure, the lender must adopt the actual payment made under the motor finance agreement as the market adjusted payment", "words": "would produce a negative figure", "means": "<=", "why": "The same floor for the settlement actually paid: the lower-rate figure is never more than it.", "edges": {"field": "total_amount_of_credit_pence", "base": "early_settlement.0.paid_pence", "below": "Settled on the day of the agreement: the lower-rate figure a penny under the sum paid", "at": "Settled on the day of the agreement: the lower-rate figure equal to the sum paid", "above": "Settled on the day of the agreement: the lower-rate figure a penny over the sum paid"}},
+    {"in": "option_pick", "code": "3n", "quote": "Where option 1 does not apply and it is not possible to create a schedule under option 2, the lender must create an equivalent schedule by applying the amortisation formula at (5), using the annual percentage rate of charge under the motor finance agreement, and assume, when applying this formula, that the motor finance agreement ran for the agreed term and the lender and consumer fulfilled their obligations under the terms of that agreement (‘option 3’).", "figure": "3", "unit": "count"},
+    {"in": "option_pick", "code": "1n", "quote": "Where all actual payment dates and payment amounts are available and the consumer made early settlement payment(s) or partial early settlement payment(s) the lender must recreate the schedule of actual payments, using the annual percentage rate of charge under the motor finance agreement (‘option 1’).", "figure": "1", "unit": "count"},
+    {"in": "option_pick", "code": "2n", "quote": "Where option 1 does not apply, the lender must create a schedule using the payment dates and payment amounts contractually agreed under the terms of the motor finance agreement (‘option 2’) where this is possible.", "figure": "2", "unit": "count"},
+    {"in": "work_out", "code": "Nat.is_eq(option, 3n)", "quote": "Where CONRED 5.4.10R(4) applies (option 3), the lender must calculate all market adjusted payments using the amortisation formula in CONRED 5.4.10R(5)", "words": "applies", "means": "==", "why": "The formula's payments are used where option 3 is the one that applies, and not otherwise.", "figure": "3", "unit": "count", "no_edges": "The option is worked out from what a case gives; it is not an input an example can set one either side of. Cases of option 3 and of options 1 and 2 are among the examples, for instance 'Option 3 with an early settlement after 24 months' and 'Option 2: the contract's payments, run to term'."},
+    {"in": "work_out", "code": "Nat.is_eq(option, 1n)", "quote": "Where option 1 in CONRED 5.4.10R(2) applies and the formula at (1) would produce a negative figure, the lender must adopt the actual payment made under the motor finance agreement as the market adjusted payment", "words": "where option", "means": "==", "why": "The actual payments, and the floor of 5.4.12R(2), are used where option 1 applies.", "figure": "1", "unit": "count", "no_edges": "The option is worked out from what a case gives; it is not an input an example can set one either side of. The cases 'Option 1: the actual payments, settled after 24 months' and 'Option 2 with an early settlement after 24 months' stand either side."}
+  ],
+  "allow": [
+    {
+      "in": "leap",
+      "code": "Bool.or(Nat.is_eq(Nat.mod(year, 400n), 0n), Bool.and(Nat.is_eq(Nat.mod(year, 4n), 0n), Bool.not(Nat.is_eq(Nat.mod(year, 100n), 0n))))",
+      "reason": "Calendar arithmetic: the Gregorian leap year rule."
+    },
+    {
+      "in": "february",
+      "code": "29n case False{}: 28n",
+      "reason": "Calendar arithmetic: the length of February."
+    },
+    {
+      "in": "month_length",
+      "code": "match month:\n    case 0n:\n      31n\n    case 1n+a:\n      match a:\n        case 0n:\n          february(leap)\n        case 1n+b:\n          match b:\n            case 0n:\n              31n\n            case 1n+c:\n              match c:\n                case 0n:\n                  30n\n                case 1n+d:\n                  match d:\n                    case 0n:\n                      31n\n                    case 1n+e:\n                      match e:\n                        case 0n:\n                          30n\n                        case 1n+f:\n                          match f:\n                            case 0n:\n                              31n\n                            case 1n+g:\n                              match g:\n                                case 0n:\n                                  31n\n                                case 1n+h:\n                                  match h:\n                                    case 0n:\n                                      30n\n                                    case 1n+i:\n                                      match i:\n                                        case 0n:\n                                          31n\n                                        case 1n+j:\n                                          match j:\n                                            case 0n:\n                                              30n\n                                            case 1n+k:\n                                              31n",
+      "reason": "Calendar arithmetic: the lengths of the months; the definition holds nothing else."
+    },
+    {
+      "in": "year_length",
+      "code": "366n case False{}: 365n",
+      "reason": "Calendar arithmetic: the days in a year."
+    },
+    {
+      "in": "earlier",
+      "code": "Bool.or(Nat.is_lt(year_a, year_b), Bool.and(Nat.is_eq(year_a, year_b), Bool.or(Nat.is_lt(month_a, month_b), Bool.and(Nat.is_eq(month_a, month_b), Nat.is_lt(day_a, day_b)))))",
+      "reason": "Date comparison helper: a is strictly before b; its calls are annotated or allowed."
+    },
+    {
+      "in": "no_later",
+      "code": "Bool.not(earlier(b, a))",
+      "reason": "Date comparison helper: a is on or before b."
+    },
+    {
+      "in": "add_months_in",
+      "code": "Nat.min(day, month_length(month, leap(year)))",
+      "reason": "Calendar arithmetic: a month without the payment's day takes its last day."
+    },
+    {
+      "in": "add_months_to",
+      "code": "Nat.mod(total, 12n), Nat.add(year, Nat.div(total, 12n))",
+      "reason": "Calendar arithmetic: twelve months in a year."
+    },
+    {
+      "in": "scheme_tag",
+      "code": "5n case Conred6{}: 6n",
+      "reason": "Labels for the two chapters, CONRED 5 and CONRED 6, used to name the answer; nothing is worked with them."
+    },
+    {
+      "in": "pounds_up",
+      "code": "100n",
+      "reason": "Unit conversion: pence to pounds."
+    },
+    {
+      "in": "thousands",
+      "code": "1000n",
+      "reason": "Unit conversion: pounds to thousands of pounds, the unit of the credit limits."
+    },
+    {
+      "in": "high",
+      "code": "100n",
+      "reason": "Unit conversion: percentages as whole numbers, both sides multiplied by 100.",
+      "times": 3
+    },
+    {
+      "in": "very_high",
+      "code": "100n",
+      "reason": "Unit conversion: percentages as whole numbers, both sides multiplied by 100."
+    },
+    {
+      "in": "very_high",
+      "code": "1000n",
+      "reason": "Unit conversion: 22.5% held as 225 thousandths."
+    },
+    {
+      "in": "rates",
+      "code": "14n",
+      "reason": "The number of years from 2009 to 2022, each of which the table gives at 3%; a count made from the table, not written in it."
+    },
+    {
+      "in": "rates_eight",
+      "code": "22n",
+      "reason": "The number of years from 2007 to 2028, the span of the interest table, over which the switch repeats its rate."
+    },
+    {
+      "in": "kk_pred",
+      "code": "Nat.mul(100n, 100n)",
+      "reason": "Unit conversion: a rate in hundredths of a percent is a ten-thousandth."
+    },
+    {
+      "in": "base",
+      "code": "Nat.mul(64n, 64n)",
+      "reason": "The digit base of the model's large numbers."
+    },
+    {
+      "in": "dd",
+      "code": "1000n), Nat.mul(100n, 100n)",
+      "reason": "Unit conversion: the multiplier in thousandths and the APR in hundredths of a percent."
+    },
+    {
+      "in": "cfg",
+      "code": "48n",
+      "reason": "Bit count for long division."
+    },
+    {
+      "in": "cfg",
+      "code": "34n",
+      "reason": "Bit count for the payment worked out a binary digit at a time."
+    },
+    {
+      "in": "left_over",
+      "code": "Nat.mod(Nat.add(Nat.mul(left_over(fewer, Nat.div(base, 2n), sent, divisor), 2n), Nat.mul(Nat.mod(base, 2n), sent)), divisor)",
+      "reason": "Long division a binary digit at a time."
+    },
+    {
+      "in": "times_over",
+      "code": "Nat.add(Nat.mul(times_over(fewer, Nat.div(base, 2n), sent, divisor), 2n),\n        Nat.div(Nat.add(Nat.mul(left_over(fewer, Nat.div(base, 2n), sent, divisor), 2n), Nat.mul(Nat.mod(base, 2n), sent)), divisor))",
+      "reason": "Long division a binary digit at a time."
+    },
+    {
+      "in": "interest_div",
+      "code": "Nat.add(times_over(st, p, Nat.mul(2n, g), Nat.add(k, k)), bump(Nat.is_le(k, left_over(st, p, Nat.mul(2n, g), Nat.add(k, k)))))",
+      "reason": "Rounding a half penny up, a choice of the model's (reading 2 in README.md): the rules give no rounding."
+    },
+    {
+      "in": "between",
+      "code": "earlier(s, e)",
+      "reason": "Guard on the day count: a period that ends on or before the day it starts has no days and earns nothing."
+    },
+    {
+      "in": "no_more",
+      "code": "Cmp.is_le(cmp(a, b))",
+      "reason": "Comparison helper for the model's large numbers."
+    },
+    {
+      "in": "next_m",
+      "code": "pick(no_more(muladd(s, Nat.mul(2n, Nat.add(m, pow2(j))), Nil{}, 0n, b), n), m, Nat.add(m, pow2(j)))",
+      "reason": "Long division a binary digit at a time, for the monthly payment."
+    },
+    {
+      "in": "pow2",
+      "code": "2n",
+      "reason": "Powers of two for the long division."
+    },
+    {
+      "in": "payment_from",
+      "code": "2n",
+      "reason": "Doubling for rounding the payment to the nearest penny, half up (reading 2 in README.md)."
+    },
+    {
+      "in": "adjusted",
+      "code": "1000n",
+      "reason": "Unit conversion: the lowest rate brought to the same scale as the APR times a multiplier in thousandths."
+    },
+    {
+      "in": "figures_from",
+      "code": "5n), 10n",
+      "reason": "Rounding half a penny up, and the tenths in which the 0.9 is held."
+    },
+    {
+      "in": "hybrid",
+      "code": "Nat.mul(apr, 1000n)",
+      "reason": "Unit conversion: the APR brought to the scale of the adjusted rate."
+    },
+    {
+      "in": "hybrid",
+      "code": "Nat.mul(p5(scope, year), 1000n)",
+      "reason": "Unit conversion: the 5th percentile brought to the scale of the adjusted rate."
+    },
+    {
+      "in": "add_months_in",
+      "code": "1n+month",
+      "reason": "Calendar arithmetic: months are numbered from 1 in a date and from 0 in the working."
+    },
+    {
+      "in": "walk",
+      "code": "1n+y",
+      "reason": "Moving on to the next year of the interest table."
+    },
+    {
+      "in": "interest",
+      "code": "1n+kp",
+      "reason": "The divisor kept as one less than itself, so that it is never zero."
+    },
+    {"in": "million", "code": "Nat.mul(1000n, 1000n)", "reason": "The scale of monthly rates, millionths: six decimal places, a precision the model chooses (README reading 17)."},
+    {"in": "ten_million", "code": "10n", "reason": "The scale of yearly rates, ten-millionths: basis points times the multiplier in thousandths."},
+    {"in": "billion", "code": "1000n", "reason": "The scale of a part month's factor, nine decimal places: a precision the model chooses (README reading 17)."},
+    {"in": "next_digit", "code": "Nat.add(Nat.mul(rem, 2n), Nat.mul(bit, sent))", "reason": "Long division a binary digit at a time."},
+    {"in": "next_digit", "code": "Nat.mul(quot, 2n)", "reason": "Long division a binary digit at a time."},
+    {"in": "both", "code": "next_digit(both(fewer, Nat.div(base, 2n), sent, dv), Nat.mod(base, 2n), sent, dv)", "reason": "Long division a binary digit at a time."},
+    {"in": "gather", "code": "Nat.mul(2n, g)", "reason": "Doubling, so that a quotient can be rounded to the nearest, half up; the rules give no rounding (README reading 2)."},
+    {"in": "round_pair", "code": "bump(Nat.is_le(k, Nat.sub(lu, ld)))", "reason": "Rounding the netted interest half a penny up, once (README reading 2)."},
+    {"in": "round_pair", "code": "bump(Nat.is_le(Nat.sub(ld, lu), k))", "reason": "The same rounding where the remainder below nothing is the larger (README reading 2)."},
+    {"in": "rounded_net", "code": "Nat.is_le(ld, lu)", "reason": "Which of the two remainders is larger, so that subtracting them cannot go below nothing."},
+    {"in": "many", "code": "1n+many(rest)", "reason": "Counting the rows of a list."},
+    {"in": "formula_rows", "code": "1n+k", "reason": "Moving on to the next month of the formula's schedule."},
+    {"in": "reworked", "code": "Nat.is_lt(fixed, pence)", "reason": "Whether any of an instalment turns on the rate (it is more than its fixed part): how the model splits a payment to work the contract again."},
+    {"in": "parts_before", "code": "earlier(date, d)", "reason": "Only where a part settlement's line stands among the instalments in the working; every part settlement is a line either way, and the totals do not turn on the order."},
+    {"in": "settles_from", "code": "earlier(date, d)", "reason": "The other half of the same ordering: the settlements not yet placed."},
+    {"in": "bank", "code": "Nat.is_lt(fixed, pence)", "reason": "Whether any of an instalment turns on the rate (it is more than its fixed part): how the model splits a payment to work the contract again."},
+    {"in": "next_over", "code": "pick(no_more(muladd(s, Nat.mul(2n, Nat.add(m, pow2(j))), f, 0n, b), n), m, Nat.add(m, pow2(j)))", "reason": "Long division a binary digit at a time."},
+    {"in": "bounded", "code": "no_more(muladd(s, Nat.mul(2n, pow2(bits)), f, 0n, b), n)", "reason": "Whether the quotient fits the bits searched, so that the long division never stops short."},
+    {"in": "level_if", "code": "bounded(ones, muladd(held, 2n, Nil{}, 0n, b), muladd(power, Nat.mul(2n, p), ones, 0n, b), bits, b)", "reason": "Doubling, so that a quotient can be rounded to the nearest, half up; the rules give no rounding (README reading 2)."},
+    {"in": "level_from", "code": "no_more(held, muladd(power, p, Nil{}, 0n, b))", "reason": "Whether the fixed parts are worth no more than the credit, so that the subtraction for the level instalment can be made; if not, no figure is given."},
+    {"in": "rate_fits", "code": "no_more(muladd(pow_big(12n, Nat.sub(Nat.add(Nat.mul(2n, million()), Nat.mul(2n, i)), 1n), b), ten_million(), Nil{}, 0n, b), muladd(pow_big(12n, Nat.mul(2n, million()), b), Nat.add(ten_million(), x), Nil{}, 0n, b))", "reason": "Arithmetic for the monthly rate equivalent to a yearly one: the twelfth root, twelve months to the year, to the nearest millionth."},
+    {"in": "monthly", "code": "17n", "reason": "Bit count for the search for the monthly rate."},
+    {"in": "has_turning", "code": "Nat.is_lt(fixed, pence)", "reason": "Whether any of an instalment turns on the rate (it is more than its fixed part): how the model splits a payment to work the contract again."},
+    {"in": "first_turning", "code": "Nat.is_lt(fixed, pence)", "reason": "Whether any of an instalment turns on the rate (it is more than its fixed part): how the model splits a payment to work the contract again."},
+    {"in": "near", "code": "Bool.and(Nat.is_le(Nat.sub(x, y), 100n), Nat.is_le(Nat.sub(y, x), 100n))", "reason": "A tolerance of the model's own, in no source: the last instalment may be up to 100 pence from the others and the contract still count as level (README reading 16 limits the rule to level instalments)."},
+    {"in": "level_here", "code": "Nat.is_eq(part, c)", "reason": "The model's limit on what it can work again: every instalment but the last turns on the rate by the same amount (README reading 16)."},
+    {"in": "level_ok", "code": "Nat.is_lt(fixed, pence)", "reason": "Whether any of an instalment turns on the rate (it is more than its fixed part): how the model splits a payment to work the contract again."},
+    {"in": "days_from", "code": "1n+y", "reason": "Calendar arithmetic: moving on to the next year."},
+    {"in": "spot", "code": "1n+n", "reason": "Counting the instalments due before the day."},
+    {"in": "factor_fits", "code": "no_more(times_big(e, million(), pow_big(len, f, b), b), right)", "reason": "The search for a part month's factor, nine decimal places cut down (README reading 17)."},
+    {"in": "factor_if", "code": "26n", "reason": "Bit count for the search for a part month's factor."},
+    {"in": "part_factor", "code": "Nat.is_eq(e, 0n)", "reason": "Arithmetic: over no days the factor is one, without a search."},
+    {"in": "book_parts", "code": "Nat.is_eq(at, k)", "reason": "Matching each part settlement to the month it fell in."},
+    {"in": "books", "code": "1n+k", "reason": "Counting the months of the balance.", "times": 2},
+    {"in": "owed_close", "code": "Nat.mul(2n, f)", "reason": "Doubling, so that a quotient can be rounded to the nearest, half up; the rules give no rounding (README reading 2).", "times": 2},
+    {"in": "period_ok", "code": "Nat.is_le(spot_length(sp), 92n)", "reason": "A limit of the model's own arithmetic, in no source: a settlement in a period of more than 92 days is refused, not worked (README, what is refused)."},
+    {"in": "full_if", "code": "Nat.mul(low, 1000n)", "reason": "Unit conversion: the 5th percentile in basis points to ten-millionths."},
+    {"in": "total_short", "code": "Nat.is_lt(t, paid_sum)", "reason": "A consistency check on the facts: a total of all payments smaller than the payments listed is refused and no figure is worked."},
+    {"in": "summed", "code": "1n+kp", "reason": "The divisor kept as one less than itself, so that it is never zero.", "times": 6},
+    {"in": "work_out", "code": "Nat.mul(low, 1000n)", "reason": "Unit conversion: the 5th percentile in basis points to ten-millionths."},
+    {"in": "work_out", "code": "Nat.mul(apr, 1000n)", "reason": "Unit conversion: the APR in basis points to ten-millionths."},
+    {"in": "limit_pick", "code": "2n", "reason": "A label in the answer naming which of the four figures the redress is; nothing is worked with it."},
+    {"in": "limit_pick", "code": "3n", "reason": "A label in the answer naming which of the four figures the redress is; nothing is worked with it."},
+    {"in": "limit_pick", "code": "4n", "reason": "A label in the answer naming which of the four figures the redress is; nothing is worked with it."},
+    {"in": "limit_of", "code": "limit_pick(Nat.is_eq(h, fig), Nat.is_eq(cap1, fig), Nat.is_eq(cap2, fig))", "reason": "Names which figure the redress equals; the redress is already chosen in figures_final, which is traced."},
+    {"in": "over_schedule", "code": "Nat.is_eq(option, 2n)", "reason": "Reads back the option chosen (traced at option_pick) to report that actual payments given were not used; no figure turns on it."},
+    {"in": "over_schedule", "code": "Nat.is_eq(option, 1n)", "reason": "Reads back the option chosen to report that a settlement sum given was not used; no figure turns on it."},
+    {"in": "by_option", "code": "Nat.is_eq(option, 1n)", "reason": "The model's own refusal, a reading it states (README reading 18): a part settlement is answered under option 1 only."}
+  ]
+}
