@@ -641,6 +641,66 @@
       "outcome": "changed",
       "done": "Confirmed. Where paid_to_victim_pence is less than required, no entry of claimed_from_receiving_firms agrees: it says not_yet_payable (rule 5.1) or not_settled, with the reason. With one receiving firm the claim is set beside cap_pence, 50% of the lower of what was paid and what was required (SR1 paragraph 5.12) and no more than the contribution on full payment: £450 here, so the claim of £500 is £50 over (reading 28). 15 claims, 11 worked examples and 8 planted mistakes were added, among the mistakes one that puts the old comparison back.",
       "record": "reviews/README.md"
+    },
+    {
+      "id": 65,
+      "date": "2026-12-10",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "While the victim is paid short, a claim of nothing on a receiving firm that owes nothing even on full payment is marked as not agreeing",
+      "outcome": "held",
+      "done": "Kept. No entry of claimed_from_receiving_firms agrees while the victim is paid short, as rule.json says of agrees. The entry carries cap_pence 0 and shows the claim neither over nor short.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 66,
+      "date": "2026-12-10",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "Money recovered 'after the victim and the contribution were paid' is shared as though payment had been in full, although paid_to_victim_pence shows it was short",
+      "outcome": "open",
+      "done": "Confirmed by running it. The behaviour is older than the comparison of claims on a short payment and is being changed separately.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 67,
+      "date": "2026-12-10",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "owes_pence and agrees cite rule 5.1 without saying that it also needs the claim data listed in clause 5.3 before a contribution is payable",
+      "outcome": "changed",
+      "done": "Right. owes_pence now says the contribution is not payable until the victim has been paid what the rules require, and not_covered says that the data condition is not checked.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 68,
+      "date": "2026-12-10",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "The test shows that every cap given is right, but not that every entry marked not_settled has two ways of sharing that give different figures",
+      "outcome": "changed",
+      "done": "Right. The test now builds those two ways for every such entry and checks that they differ.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 69,
+      "date": "2026-12-10",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "No claim covers cap_when_short or cap_settled when nothing is said of what the victim was paid",
+      "outcome": "held",
+      "done": "Kept. The wrapper calls them only where the victim is paid short, which is never so when nothing is said, and both read a figure left out through the same function as the rest of the model.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 70,
+      "date": "2026-12-10",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "No worked example has three receiving firms and a victim paid short",
+      "outcome": "changed",
+      "done": "A worked example with three receiving firms was added: two caps are settled and one is not.",
+      "record": "reviews/README.md"
     }
   ]
 }

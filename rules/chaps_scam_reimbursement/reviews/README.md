@@ -190,5 +190,12 @@ cap from the requirement on Faster Payments; this rule does not carry that figur
    with two worked examples and two planted mistakes, among them one that puts the old
    comparison back.
 
-The rule now has 70 claims (54 that hold in every case and 16 about a single case), 32
+**The change read by a second model.** Google Gemini 4 Neon read the change to the two
+payment scam rules on 10 December 2026. The prompts, the replies and the cost are with
+the [Faster Payments rule](../../app_scam_reimbursement/reviews/). For this rule it
+found that rule 5.1 also needs the claim data of clause 5.3, that the page's account of
+the wrapper was out of date, and that no worked example had a linked claim paid short.
+All three were right and are changed ([challenges 26 to 28](../challenges.json)).
+
+The rule now has 70 claims (54 that hold in every case and 16 about a single case), 33
 worked examples and 29 planted mistakes.

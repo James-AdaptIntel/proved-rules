@@ -445,5 +445,27 @@ quotation check.
 4. [Challenge 64](../challenges.json) records the part answered. Challenge 62 stays open
    for the figure where there are several receiving firms.
 
-The rule now has 193 claims (144 that hold in every case and 49 about a single case), 91
+**The change read by a second model.** Google Gemini 4 Neon (`google/gemini-4-neon`,
+through OpenRouter, 10 December 2026) read the change to this rule and to the CHAPS rule
+twice. Neither reading found an answer or a figure wrong.
+
+| Folder | What was reviewed | Cost |
+|---|---|---|
+| [`short-paid-sources/`](short-paid-sources/) | The change against the rules, Specific Requirement 1, the Specific Direction and the policy statement | $0.86 |
+| [`short-paid-code/`](short-paid-code/) | The models, claims, wrappers, planted mistakes, tests and examples | $0.89 |
+
+1. A claim of nothing on a firm that owes nothing is marked as not agreeing while the
+   victim is short. Kept: no entry agrees then, and `rule.json` says so (challenge 65).
+2. Money recovered after payment is shared as though payment had been in full. Right,
+   and older than this change; it is being changed separately (challenge 66, open).
+3. Rule 5.1 also needs the claim data of clause 5.3. Right: the wording and
+   `not_covered` say so now (challenge 67).
+4. The test did not show that a `not_settled` entry has two sharings that differ. Right:
+   it does now (challenge 68).
+5. No claim covers the cap when nothing is said of what was paid. Kept: the wrapper never
+   asks for it then (challenge 69).
+6. No worked example had three receiving firms paid short. Right: one was added
+   (challenge 70).
+
+The rule now has 193 claims (144 that hold in every case and 49 about a single case), 92
 worked examples and 84 planted mistakes.

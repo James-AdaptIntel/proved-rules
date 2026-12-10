@@ -1670,6 +1670,52 @@
      }
     ]
    }
+  },
+  {
+   "name": "Paid short on a linked claim: the claim does not agree",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rules 4.4 and 5.1",
+   "working": "Earlier linked claims required £900 and £100 was taken as excess, so no further excess is taken and £500 more is required. On full payment the receiving firm would owe £250. The firm paid £400. Rule 5.1: nothing is payable until the victim is paid in full, so the claim of £250 does not agree. The CHAPS rules give no figure for a victim paid in part.",
+   "earlier_linked_claims": {
+    "required_reimbursement_pence": 90000,
+    "excess_taken_pence": 10000
+   },
+   "paid_to_victim_pence": 40000,
+   "claimed_from_receiving_firms_pence": [
+    {
+     "receiving_firm": "Firm A",
+     "claimed_pence": 25000
+    }
+   ],
+   "payments": [
+    {
+     "amount_pence": 50000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "claimed_pence": 50000,
+    "required_reimbursement_pence": 50000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 50000,
+      "owes_pence": 25000
+     }
+    ],
+    "paid_to_victim": {
+     "agrees": false,
+     "more_pence": 0,
+     "less_pence": 10000
+    },
+    "claimed_from_receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "agrees": false,
+      "status": "not_yet_payable",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The CHAPS rules give no figure for a victim paid in part."
+     }
+    ]
+   }
   }
  ]
 }

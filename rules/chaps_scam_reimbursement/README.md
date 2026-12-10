@@ -413,7 +413,7 @@ Faster Payments folder, run `./build.sh`.
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 32 cases with the working written out by hand. We
+[`examples.json`](examples.json) has 33 cases with the working written out by hand. We
 found no worked example with figures in the CHAPS sources listed above, so all 32 are
 invented claims, each citing the clauses it turns on. They leave the two figures out unless
 a case gives its own. A few, at £85,000 and £100:
@@ -462,8 +462,9 @@ This tests the claims and examples against the model, not the reading of the rul
 
 The proofs are about the functions in [`MODEL.bend`](MODEL.bend) and in the Faster
 Payments model beneath it. [`run_model.mjs`](run_model.mjs) is outside them. It uses the
-Faster Payments rule's wrapper, with this rule's model and its own sharing of money
-recovered after the victim was paid. It checks
+Faster Payments rule's wrapper, with this rule's model, its own sharing of money
+recovered after the victim was paid and its own answer on a claim made while the victim
+was paid short. It checks
 what you enter, refuses what the rule cannot answer, and for each figure calls the model's
 function for a single claim or its function for a linked claim, by whether earlier claims
 are given. No part of the rule is decided there, but that choice of function is tested,
@@ -494,6 +495,6 @@ claims above say; and checks the refusals.
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 25 challenges: 23 changed, 2 held. To make one, see
+what came of it: 28 challenges: 26 changed, 2 held. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.

@@ -509,9 +509,10 @@ def agrees(actual: Nat, ruled: Nat) -> Bool:
 # A claim on a receiving firm where the victim was paid short, rule 5.1 and SR1 5.12
 # ----------------------------------------------------------------------------------
 
-# Rule 5.1: the contribution becomes payable by the receiving firm once the sending firm
-# has "paid the Reimbursable Amount". What it paid the victim may be given or left out;
-# left out, the victim is taken to have been paid what the rules require.
+# Rule 5.1: the contribution is not payable until the sending firm has "paid the
+# Reimbursable Amount" (and given the data of clause 5.3, which this rule is not told).
+# What it paid the victim may be given or left out; left out, the victim is taken to have
+# been paid what the rules require.
 
 # Was the victim paid less than the rules require?
 def paid_short(paid: Figure, +required: Nat) -> Bool:

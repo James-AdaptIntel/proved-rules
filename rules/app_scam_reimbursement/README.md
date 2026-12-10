@@ -782,7 +782,7 @@ Lean, the third prints the worked examples. After changing `MODEL.bend`, run `./
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 91 cases with the working written out by hand: the
+[`examples.json`](examples.json) has 92 cases with the working written out by hand: the
 regulator's table, the boundaries, each ground for refusal, the calendar, the three
 vulnerability facts, the firm's own figures, linked claims, money recovered, the figures
 on file (left out, given in their place, and the first days they cover) and each reading
@@ -875,6 +875,6 @@ linked claims worked through one after another, and checks the refusals.
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 64 challenges: 57 changed, 6 held, 1 open. To make one, see
+what came of it: 70 challenges: 60 changed, 8 held, 2 open. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.

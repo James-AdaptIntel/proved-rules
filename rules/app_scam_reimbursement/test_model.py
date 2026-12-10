@@ -827,6 +827,17 @@ def _shared_out(rng: random.Random, paid: int, sent_to: list[int]) -> list[int]:
     return shares
 
 
+def _filled(paid: int, sent_to: list[int], order: list[int]) -> list[int]:
+    """What was paid attributed to the firms' payments in the order given, each firm
+    taking as much as was sent to it."""
+    left = min(paid, sum(sent_to))
+    shares = [0] * len(sent_to)
+    for firm in order:
+        shares[firm] = min(left, sent_to[firm])
+        left -= shares[firm]
+    return shares
+
+
 def test_a_claim_on_a_firm_never_agrees_while_the_victim_is_paid_short() -> None:
     """2,000 claims on which the victim was paid less than required: nothing, a penny
     short, close to it, or any sum between, with one receiving firm on half of them
@@ -834,8 +845,9 @@ def test_a_claim_on_a_firm_never_agrees_while_the_victim_is_paid_short() -> None
     cap. No line agrees, and a cap is never above half of what was paid or the
     contribution on full payment. On each claim what was paid is then shared among
     the receiving firms in 20 ways drawn at random, none given more than was sent to
-    it: every cap the answer gives is the figure each of those ways gives. The whole
-    answer also matches Python."""
+    it: every cap the answer gives is the figure each of those ways gives. For every
+    line that says not_settled, putting the firm first and putting it last give two
+    different figures. The whole answer also matches Python."""
     rng = random.Random(5_12)
     made: list[dict[str, object]] = []
     while len(made) < 2_000:
@@ -874,6 +886,21 @@ def test_a_claim_on_a_firm_never_agrees_while_the_victim_is_paid_short() -> None
                 if part_only and paid > 0 and firm["owes_pence"] > 0:
                     seen.add("settled among several")
         sent_to = [f["reimbursable_sent_pence"] for f in answer["receiving_firms"]]
+        for here, (firm, line) in enumerate(
+            zip(
+                answer["receiving_firms"],
+                answer["claimed_from_receiving_firms"],
+                strict=True,
+            )
+        ):
+            if line["status"] != "not_settled":
+                continue
+            others = [i for i in range(len(sent_to)) if i != here]
+            most = _filled(paid, sent_to, [here, *others])[here]
+            least = _filled(paid, sent_to, [*others, here])[here]
+            assert min(least // 2, firm["owes_pence"]) != min(
+                most // 2, firm["owes_pence"]
+            ), claim
         for _ in range(20):
             shares = _shared_out(rng, paid, sent_to)
             for firm, line, share in zip(

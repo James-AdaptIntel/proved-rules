@@ -247,6 +247,36 @@
       "outcome": "changed",
       "done": "Confirmed. The two figures are now optional, as under the Faster Payments rule, and the rule holds the figures written into Annex A (£85,000 and £100) for a claim reported on or after 7 October 2024, its effective date. Left out for an earlier claim, the claim is refused; a figure given is used in place of the one on file; every answer carries figures_used. The CHAPS model has its own period and figures, quoted from Annex A, and shares the choice between a figure given and one left out with the Faster Payments model. The new reading (6) says why the day of the report decides and what the other reading would change; 7 planted mistakes and 8 worked examples were added. A change to Annex A across linked claims is not covered, and is said to be left out.",
       "record": "reviews/README.md"
+    },
+    {
+      "id": 26,
+      "date": "2026-12-10",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "owes_pence and agrees cite rule 5.1 without saying that it also needs the claim data listed in clause 5.3 before a contribution is payable",
+      "outcome": "changed",
+      "done": "Right. owes_pence now says the contribution is not payable until the victim has been paid what the rules require, and not_covered says that the data condition is not checked.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 27,
+      "date": "2026-12-10",
+      "from": "The authors' outside review against the sources",
+      "using": "Gemini 4 Neon",
+      "challenge": "The page's account of the wrapper leaves out its own answer on a claim made while the victim is paid short",
+      "outcome": "changed",
+      "done": "Right. The page now says it.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 28,
+      "date": "2026-12-10",
+      "from": "The authors' outside review of the code",
+      "using": "Gemini 4 Neon",
+      "challenge": "No worked example has a linked claim and a victim paid short",
+      "outcome": "changed",
+      "done": "A worked example of one was added. A victim paid nothing, and a firm sent nothing reimbursable, get the same entry as any other short payment under this rule, so no separate cases were added for them.",
+      "record": "reviews/README.md"
     }
   ]
 }

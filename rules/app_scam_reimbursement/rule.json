@@ -70,7 +70,8 @@
     "Whether the rules apply at all: that the payer, the accounts and the payment are ones the rules cover (rule 3.10 and the definitions). And anything decided by the Financial Ombudsman Service or a court.",
     "Claims of an unreal size: every claim whose payments come to £562,949,953,421.31 or less in all is answered to the penny. That counts the payments that are not reimbursable as well as those that are and, on a claim linked to earlier claims, adds the earlier claims' required reimbursement and excess taken. A larger claim may be refused with no answer, and no single amount may be above £2,814,749,767,106.55. A claim that lists more than 1,000 payments is refused.",
     "A change to the figures. The figures on file are for claims reported on or after 7 October 2024 and are read for the day of the report. If a figure is varied, the new notice says from when, and is read then; until then a claim reported after the change is worked with the figures on file unless you give the new ones. Claims linked to each other (rule 4.4) that are reported either side of a change would need reading then, and are not covered: give the figures you hold to be right.",
-    "Any change that follows the regulator's consultation planned for December 2026."
+    "Any change that follows the regulator's consultation planned for December 2026.",
+    "Whether the sending firm has recorded the data listed in clause 5.3, which rule 5.1 also requires before a contribution is payable. agrees compares sums only."
   ],
   "figures_on_file": [
     {
@@ -500,7 +501,7 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 281474976710655,
-              "description": "What this firm owes the sending firm. A fraction of a penny is dropped. Under rule 5.1 it is payable once the victim has been paid what the rules require."
+              "description": "What this firm owes the sending firm. A fraction of a penny is dropped. Under rule 5.1 it is not payable until the victim has been paid what the rules require."
             }
           }
         }
