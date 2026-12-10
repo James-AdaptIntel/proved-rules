@@ -4915,3 +4915,858 @@ def Laws.with_no_interest_the_balance_is_the_credit_less_what_was_repaid(p, d, a
     flat(unit, amounts, 0n, p, 0n, 1n, d))
   %Equal.sym(Laws.Ledger, acc, flatted, el) : {Laws.balance(unit, _, unit) == Nat.sub(p, total) : Nat}
   flat_balance(p, total, dn, unit, some_unit, flat_positive(amounts, 1n, d, some_months, {==}))
+
+# Working the contract again
+# --------------------------
+
+def add_cong(+a: Nat, +a2: Nat, +b: Nat, +b2: Nat, +ea: {a == a2 : Nat}, +eb: {b == b2 : Nat}) -> {Nat.add(a, b) == Nat.add(a2, b2) : Nat}:
+  Equal.trans(Nat, Nat.add(a, b), Nat.add(a2, b), Nat.add(a2, b2),
+    Equal.cong(Nat, Nat, z => Nat.add(z, b), a, a2, ea),
+    Equal.cong(Nat, Nat, z => Nat.add(a2, z), b, b2, eb))
+
+# The two ways of building the same sum of powers.
+def tn_flip(+q: Nat, +d: Nat, +k: Nat) -> {Nat.add(Nat.mul(Laws.tn(q, d, k), q), Laws.qpow(d, k)) == Nat.add(Nat.mul(Laws.tn(q, d, k), d), Laws.qpow(q, k)) : Nat}:
+  match k:
+    case 0n:
+      {==}
+    case 1n+j:
+      +a = Laws.tn(q, d, j)
+      +qq = Laws.qpow(q, j)
+      +dj = Laws.qpow(d, j)
+      +t0 = Nat.mul(Nat.mul(a, q), d)
+      +t1 = Nat.mul(qq, q)
+      +t2 = Nat.mul(dj, d)
+      +ih = tn_flip(q, d, j)
+      +swap = eq_trans3(Nat, Nat.mul(Nat.mul(a, d), q), Nat.mul(a, Nat.mul(d, q)), Nat.mul(a, Nat.mul(q, d)), t0,
+        Equal.sym(Nat, Nat.mul(a, Nat.mul(d, q)), Nat.mul(Nat.mul(a, d), q), N.Nat.mul_assoc(a, d, q)),
+        Equal.cong(Nat, Nat, z => Nat.mul(a, z), Nat.mul(d, q), Nat.mul(q, d), N.Nat.mul_comm(d, q)),
+        N.Nat.mul_assoc(a, q, d))
+      +left = eq_trans3(Nat, Nat.add(Nat.mul(Nat.add(Nat.mul(a, d), qq), q), t2), Nat.add(Nat.add(Nat.mul(Nat.mul(a, d), q), t1), t2), Nat.add(Nat.add(t0, t1), t2), Nat.add(Nat.add(t0, t2), t1),
+        Equal.cong(Nat, Nat, z => Nat.add(z, t2), Nat.mul(Nat.add(Nat.mul(a, d), qq), q), Nat.add(Nat.mul(Nat.mul(a, d), q), t1), N.Nat.mul_add_r(Nat.mul(a, d), qq, q)),
+        Equal.cong(Nat, Nat, z => Nat.add(Nat.add(z, t1), t2), Nat.mul(Nat.mul(a, d), q), t0, swap),
+        N.Ac.same([t0, t1, t2], N.Plus{N.Plus{N.At{0n}, N.At{1n}}, N.At{2n}}, N.Plus{N.Plus{N.At{0n}, N.At{2n}}, N.At{1n}}, {==}))
+      +right = eq_trans3(Nat, Nat.add(Nat.mul(Nat.add(Nat.mul(a, d), qq), d), t1), Nat.add(Nat.mul(Nat.add(Nat.mul(a, q), dj), d), t1), Nat.add(Nat.add(t0, t2), t1), Nat.add(Nat.add(t0, t2), t1),
+        Equal.cong(Nat, Nat, z => Nat.add(Nat.mul(z, d), t1), Nat.add(Nat.mul(a, d), qq), Nat.add(Nat.mul(a, q), dj), Equal.sym(Nat, Nat.add(Nat.mul(a, q), dj), Nat.add(Nat.mul(a, d), qq), ih)),
+        Equal.cong(Nat, Nat, z => Nat.add(z, t1), Nat.mul(Nat.add(Nat.mul(a, q), dj), d), Nat.add(t0, t2), N.Nat.mul_add_r(Nat.mul(a, q), dj, d)),
+        {==})
+      Equal.trans(Nat, Nat.add(Nat.mul(Nat.add(Nat.mul(a, d), qq), q), t2), Nat.add(Nat.add(t0, t2), t1), Nat.add(Nat.mul(Nat.add(Nat.mul(a, d), qq), d), t1),
+        left,
+        Equal.sym(Nat, Nat.add(Nat.mul(Nat.add(Nat.mul(a, d), qq), d), t1), Nat.add(Nat.add(t0, t2), t1), right))
+
+# One more row on the sum the model keeps.
+def ones_step(+q: Nat, +d: Nat, +k: Nat) -> {Nat.add(Nat.mul(Nat.mul(d, Laws.tn(q, d, k)), q), Nat.mul(Laws.qpow(d, k), d)) == Nat.mul(d, Laws.tn(q, d, 1n+k)) : Nat}:
+  +a = Laws.tn(q, d, k)
+  +dj = Laws.qpow(d, k)
+  +qq = Laws.qpow(q, k)
+  +one = eq_trans3(Nat, Nat.mul(Nat.mul(d, a), q), Nat.mul(d, Nat.mul(a, q)), Nat.mul(d, Nat.mul(a, q)), Nat.mul(d, Nat.mul(a, q)),
+    Equal.sym(Nat, Nat.mul(d, Nat.mul(a, q)), Nat.mul(Nat.mul(d, a), q), N.Nat.mul_assoc(d, a, q)),
+    {==},
+    {==})
+  +two = Equal.trans(Nat, Nat.add(Nat.mul(Nat.mul(d, a), q), Nat.mul(dj, d)), Nat.add(Nat.mul(d, Nat.mul(a, q)), Nat.mul(d, dj)), Nat.mul(d, Nat.add(Nat.mul(a, q), dj)),
+    add_cong(Nat.mul(Nat.mul(d, a), q), Nat.mul(d, Nat.mul(a, q)), Nat.mul(dj, d), Nat.mul(d, dj), one, N.Nat.mul_comm(dj, d)),
+    Equal.sym(Nat, Nat.mul(d, Nat.add(Nat.mul(a, q), dj)), Nat.add(Nat.mul(d, Nat.mul(a, q)), Nat.mul(d, dj)), N.Nat.mul_add_l(d, Nat.mul(a, q), dj)))
+  Equal.trans(Nat, Nat.add(Nat.mul(Nat.mul(d, a), q), Nat.mul(dj, d)), Nat.mul(d, Nat.add(Nat.mul(a, q), dj)), Nat.mul(d, Nat.add(Nat.mul(a, d), qq)),
+    two,
+    Equal.cong(Nat, Nat, z => Nat.mul(d, z), Nat.add(Nat.mul(a, q), dj), Nat.add(Nat.mul(a, d), qq), tn_flip(q, d, k)))
+
+def bank_close(+p: Nat, +dp: Nat, +x: Nat, +bits: Nat, +bp: Nat, +kk: Nat, +power: +List<Nat>, +ones: +List<Nat>, +held: +List<Nat>, +hp: {Laws.val(power, 1n+(1n+bp)) == Laws.qpow(Nat.add(1n+dp, x), 1n+kk) : Nat}, +ho: {Laws.val(ones, 1n+(1n+bp)) == Nat.mul(1n+dp, Laws.tn(Nat.add(1n+dp, x), 1n+dp, 1n+kk)) : Nat}, +hh: {Laws.val(held, 1n+(1n+bp)) == 0n : Nat}, +so: {Laws.small(ones, 1n+bp) == True{} : Bool}, +sh: {Laws.small(held, 1n+bp) == True{} : Bool}) -> {M.level_if(M.no_more(held, M.muladd(power, p, Nil{}, 0n, 1n+(1n+bp))), bits, p, power, ones, held, 1n+(1n+bp)) == Laws.unless_over(Nat.is_le(M.pow2(bits), Laws.annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+kk)), Laws.annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+kk)) : M.Opt}:
+  +b = Nat.add(2n, bp)
+  +q = Nat.add(1n+dp, x)
+  +d = Nat.add(1n, dp)
+  +t = Laws.tn(q, d, 1n+kk)
+  +w = Nat.mul(t, d)
+  +mp = M.muladd(power, p, Nil{}, 0n, b)
+  +test = Equal.trans(Bool, M.no_more(held, mp), Nat.is_le(Laws.val(held, b), Laws.val(mp, b)), True{},
+    Equal.cong(Cmp, Bool, z => Cmp.is_le(z), M.cmp(held, mp), Nat.cmp(Laws.val(held, b), Laws.val(mp, b)), cmp_val(held, mp, bp, sh, muladd_small(power, p, Nil{}, 0n, bp))),
+    Equal.trans(Bool, Nat.is_le(Laws.val(held, b), Laws.val(mp, b)), Nat.is_le(0n, Laws.val(mp, b)), True{},
+      Equal.cong(Nat, Bool, z => Nat.is_le(z, Laws.val(mp, b)), Laws.val(held, b), 0n, hh),
+      N.Nat.zero_le(Laws.val(mp, b))))
+  +fl = M.muladd(held, 2n, Nil{}, 0n, b)
+  +nl = M.muladd(power, Nat.mul(2n, p), ones, 0n, b)
+  +q1 = Laws.qpow(q, 1n+kk)
+  +hw = mul_pos(t, d, tn_pos(q, d, kk, N.Nat.zero_le(Nat.add(dp, x))), N.Nat.zero_le(dp))
+  +up = Nat.sub(w, 1n)
+  +eu = succ_of(w, hw)
+  +es = Equal.trans(Nat, Laws.val(ones, b), Nat.mul(d, t), w, ho, N.Nat.mul_comm(d, t))
+  +hU = Equal.trans(Nat, Laws.val(ones, b), w, 1n+up, es, eu)
+  +en = Equal.trans(Nat, Laws.val(nl, b), Nat.add(Nat.mul(Laws.val(power, b), Nat.mul(2n, p)), Laws.val(ones, b)), Nat.add(Nat.mul(q1, Nat.mul(2n, p)), w),
+    plus_val(power, Nat.mul(2n, p), ones, bp),
+    add_cong(Nat.mul(Laws.val(power, b), Nat.mul(2n, p)), Nat.mul(q1, Nat.mul(2n, p)), Laws.val(ones, b), w,
+      Equal.cong(Nat, Nat, z => Nat.mul(z, Nat.mul(2n, p)), Laws.val(power, b), q1, hp),
+      es))
+  +ef = Equal.trans(Nat, Laws.val(fl, b), Nat.mul(Laws.val(held, b), 2n), 0n,
+    times_val(held, 2n, bp),
+    Equal.cong(Nat, Nat, z => Nat.mul(z, 2n), Laws.val(held, b), 0n, hh))
+  +top = Nat.add(Nat.mul(q1, Nat.mul(2n, p)), w)
+  +ans = Nat.div(top, Nat.mul(w, 2n))
+  +half = Equal.trans(Nat, 1n+(1n+Nat.mul(up, 2n)), Nat.mul(1n+up, 2n), Nat.mul(w, 2n),
+    {==},
+    Equal.cong(Nat, Nat, z => Nat.mul(z, 2n), 1n+up, w, Equal.sym(Nat, w, 1n+up, eu)))
+  +hq = eq_trans3(Nat, Nat.div(Nat.sub(Laws.val(nl, b), Laws.val(fl, b)), 1n+(1n+Nat.mul(up, 2n))), Nat.div(Nat.sub(top, 0n), 1n+(1n+Nat.mul(up, 2n))), Nat.div(top, 1n+(1n+Nat.mul(up, 2n))), ans,
+    Equal.cong(Nat, Nat, z => Nat.div(z, 1n+(1n+Nat.mul(up, 2n))), Nat.sub(Laws.val(nl, b), Laws.val(fl, b)), Nat.sub(top, 0n),
+      Equal.trans(Nat, Nat.sub(Laws.val(nl, b), Laws.val(fl, b)), Nat.sub(top, Laws.val(fl, b)), Nat.sub(top, 0n),
+        Equal.cong(Nat, Nat, z => Nat.sub(z, Laws.val(fl, b)), Laws.val(nl, b), top, en),
+        Equal.cong(Nat, Nat, z => Nat.sub(top, z), Laws.val(fl, b), 0n, ef))),
+    Equal.cong(Nat, Nat, z => Nat.div(z, 1n+(1n+Nat.mul(up, 2n))), Nat.sub(top, 0n), top, N.Nat.sub_zero(top)),
+    Equal.cong(Nat, Nat, z => Nat.div(top, z), 1n+(1n+Nat.mul(up, 2n)), Nat.mul(w, 2n), half))
+  %Equal.sym(Bool, M.no_more(held, mp), True{}, test) : {M.level_if(_, bits, p, power, ones, held, b) == Laws.unless_over(Nat.is_le(M.pow2(bits), ans), ans) : M.Opt}
+  bounded_val(ones, fl, nl, bits, bp, up, ans, so, muladd_small(power, Nat.mul(2n, p), ones, 0n, bp), hU, hq)
+
+# The bank over rows with no balloon, from kk rows already in.
+def unit_list() -> +List<Nat>:
+  1n <> Nil{}
+
+def bank_all(+rows: +List<M.Row>, +p: Nat, +dp: Nat, +x: Nat, +bits: Nat, +bp: Nat, +kk: Nat, +power: +List<Nat>, +dpow: +List<Nat>, +ones: +List<Nat>, +held: +List<Nat>, +hp: {Laws.val(power, 1n+(1n+bp)) == Laws.qpow(Nat.add(1n+dp, x), 1n+kk) : Nat}, +hd: {Laws.val(dpow, 1n+(1n+bp)) == Laws.qpow(1n+dp, 1n+kk) : Nat}, +ho: {Laws.val(ones, 1n+(1n+bp)) == Nat.mul(1n+dp, Laws.tn(Nat.add(1n+dp, x), 1n+dp, 1n+kk)) : Nat}, +hh: {Laws.val(held, 1n+(1n+bp)) == 0n : Nat}, +so: {Laws.small(ones, 1n+bp) == True{} : Bool}, +sh: {Laws.small(held, 1n+bp) == True{} : Bool}, +plain: {Laws.no_balloon(rows) == True{} : Bool}) -> {M.level_from(M.bank(rows, M.Bank{power, dpow, ones, held}, Nat.add(1n+dp, x), 1n+dp, 1n+(1n+bp)), bits, p, 1n+(1n+bp)) == Laws.unless_over(Nat.is_le(M.pow2(bits), Laws.annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+Nat.add(kk, Laws.how_many(rows)))), Laws.annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+Nat.add(kk, Laws.how_many(rows)))) : M.Opt}:
+  match rows:
+    case Nil{}:
+      %Equal.sym(Nat, Nat.add(kk, 0n), kk, N.Nat.add_zero_r(kk)) : {M.level_from(M.Bank{power, dpow, ones, held}, bits, p, 1n+(1n+bp)) == Laws.unless_over(Nat.is_le(M.pow2(bits), Laws.annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+_)), Laws.annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+_)) : M.Opt}
+      bank_close(p, dp, x, bits, bp, kk, power, ones, held, hp, ho, hh, so, sh)
+    case row <> +rest:
+      match row:
+        case M.Row{due, pence, fixed, paid, gb, ge}:
+          match fixed:
+            case 1n+f:
+              Empty.absurd({M.level_from(M.bank(M.Row{due, pence, 1n+f, paid, gb, ge} <> rest, M.Bank{power, dpow, ones, held}, Nat.add(1n+dp, x), 1n+dp, 1n+(1n+bp)), bits, p, 1n+(1n+bp)) == Laws.unless_over(Nat.is_le(M.pow2(bits), Laws.annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+Nat.add(kk, 1n+Laws.how_many(rest)))), Laws.annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+Nat.add(kk, 1n+Laws.how_many(rest)))) : M.Opt}, N.Bool.false_is_not_true(N.Bool.and_l(Bool.and(False{}, Nat.is_lt(0n, pence)), Laws.no_balloon(rest), plain)))
+            case 0n:
+              +b = Nat.add(2n, bp)
+              +q = Nat.add(1n+dp, x)
+              +d = Nat.add(1n, dp)
+              +turns = Nat.is_lt(0n, pence)
+              +hturn = N.Bool.and_r(True{}, turns, N.Bool.and_l(Bool.and(True{}, turns), Laws.no_balloon(rest), plain))
+              +restp = N.Bool.and_r(Bool.and(True{}, turns), Laws.no_balloon(rest), plain)
+              +next = M.muladd(dpow, d, Nil{}, 0n, b)
+              +power2 = M.muladd(power, q, Nil{}, 0n, b)
+              +ones2 = M.muladd(ones, q, next, 0n, b)
+              +inner = M.muladd(next, 0n, Nil{}, 0n, b)
+              +held2 = M.muladd(held, q, inner, 0n, b)
+              +ep = Equal.trans(Nat, Laws.val(power2, b), Nat.mul(Laws.val(power, b), q), Laws.qpow(q, 2n+kk),
+                times_val(power, q, bp),
+                Equal.cong(Nat, Nat, z => Nat.mul(z, q), Laws.val(power, b), Laws.qpow(q, 1n+kk), hp))
+              +ed = Equal.trans(Nat, Laws.val(next, b), Nat.mul(Laws.val(dpow, b), d), Laws.qpow(d, 2n+kk),
+                times_val(dpow, d, bp),
+                Equal.cong(Nat, Nat, z => Nat.mul(z, d), Laws.val(dpow, b), Laws.qpow(d, 1n+kk), hd))
+              +eo = eq_trans3(Nat, Laws.val(ones2, b), Nat.add(Nat.mul(Laws.val(ones, b), q), Laws.val(next, b)), Nat.add(Nat.mul(Nat.mul(d, Laws.tn(q, d, 1n+kk)), q), Nat.mul(Laws.qpow(d, 1n+kk), d)), Nat.mul(d, Laws.tn(q, d, 2n+kk)),
+                plus_val(ones, q, next, bp),
+                add_cong(Nat.mul(Laws.val(ones, b), q), Nat.mul(Nat.mul(d, Laws.tn(q, d, 1n+kk)), q), Laws.val(next, b), Nat.mul(Laws.qpow(d, 1n+kk), d),
+                  Equal.cong(Nat, Nat, z => Nat.mul(z, q), Laws.val(ones, b), Nat.mul(d, Laws.tn(q, d, 1n+kk)), ho),
+                  ed),
+                ones_step(q, d, 1n+kk))
+              +einner = Equal.trans(Nat, Laws.val(inner, b), Nat.mul(Laws.val(next, b), 0n), 0n,
+                times_val(next, 0n, bp),
+                N.Nat.mul_zero_r(Laws.val(next, b)))
+              +eh = eq_trans3(Nat, Laws.val(held2, b), Nat.add(Nat.mul(Laws.val(held, b), q), Laws.val(inner, b)), Nat.add(Nat.mul(0n, q), 0n), 0n,
+                plus_val(held, q, inner, bp),
+                add_cong(Nat.mul(Laws.val(held, b), q), Nat.mul(0n, q), Laws.val(inner, b), 0n,
+                  Equal.cong(Nat, Nat, z => Nat.mul(z, q), Laws.val(held, b), 0n, hh),
+                  einner),
+                {==})
+              %Equal.sym(Nat, Nat.add(kk, 1n+Laws.how_many(rest)), 1n+Nat.add(kk, Laws.how_many(rest)), N.Nat.add_succ_r(kk, Laws.how_many(rest))) : {M.level_from(M.bank(rest, M.bank_step(M.Bank{power, dpow, ones, held}, q, d, turns, 0n, b), q, d, b), bits, p, b) == Laws.unless_over(Nat.is_le(M.pow2(bits), Laws.annuity(p, q, d, 1n+_)), Laws.annuity(p, q, d, 1n+_)) : M.Opt}
+              %Equal.sym(Bool, turns, True{}, hturn) : {M.level_from(M.bank(rest, M.bank_step(M.Bank{power, dpow, ones, held}, q, d, _, 0n, b), q, d, b), bits, p, b) == Laws.unless_over(Nat.is_le(M.pow2(bits), Laws.annuity(p, q, d, 2n+Nat.add(kk, Laws.how_many(rest)))), Laws.annuity(p, q, d, 2n+Nat.add(kk, Laws.how_many(rest)))) : M.Opt}
+              bank_all(rest, p, dp, x, bits, bp, 1n+kk, power2, next, ones2, held2, ep, ed, eo, eh, muladd_small(ones, q, next, 0n, bp), muladd_small(held, q, inner, 0n, bp), restp)
+
+def Laws.with_no_balloon_the_reworked_instalment_is_the_annuity(steps, kp, dd, bp, bits, p, x, dp, row, rows, plain):
+  match row:
+    case M.Row{due, pence, fixed, paid, gb, ge}:
+      match fixed:
+        case 1n+f:
+          Empty.absurd({M.level_at(M.Cfg{steps, kp, dd, 1n+(1n+bp), bits}, p, x, 1n+dp, M.Row{due, pence, 1n+f, paid, gb, ge} <> rows) == Laws.unless_over(Nat.is_le(M.pow2(bits), Laws.annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+Laws.how_many(rows))), Laws.annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+Laws.how_many(rows))) : M.Opt}, N.Bool.false_is_not_true(N.Bool.and_l(Bool.and(False{}, Nat.is_lt(0n, pence)), Laws.no_balloon(rows), plain)))
+        case 0n:
+          +b = Nat.add(2n, bp)
+          +q = Nat.add(1n+dp, x)
+          +d = Nat.add(1n, dp)
+          +turns = Nat.is_lt(0n, pence)
+          +hturn = N.Bool.and_r(True{}, turns, N.Bool.and_l(Bool.and(True{}, turns), Laws.no_balloon(rows), plain))
+          +restp = N.Bool.and_r(Bool.and(True{}, turns), Laws.no_balloon(rows), plain)
+          +one = unit_list()
+          +next = M.muladd(one, d, Nil{}, 0n, b)
+          +power1 = M.muladd(one, q, Nil{}, 0n, b)
+          +ones1 = M.muladd(Nil{}, q, next, 0n, b)
+          +inner = M.muladd(next, 0n, Nil{}, 0n, b)
+          +held1 = M.muladd(Nil{}, q, inner, 0n, b)
+          +ep = Equal.trans(Nat, Laws.val(power1, b), Nat.mul(Laws.val(one, b), q), Laws.qpow(q, 1n),
+            times_val(one, q, bp),
+            Equal.cong(Nat, Nat, z => Nat.mul(z, q), Laws.val(one, b), 1n, val_one(b)))
+          +ed = Equal.trans(Nat, Laws.val(next, b), Nat.mul(Laws.val(one, b), d), Laws.qpow(d, 1n),
+            times_val(one, d, bp),
+            Equal.cong(Nat, Nat, z => Nat.mul(z, d), Laws.val(one, b), 1n, val_one(b)))
+          +eo = eq_trans3(Nat, Laws.val(ones1, b), Laws.val(next, b), Laws.qpow(d, 1n), Nat.mul(d, Laws.tn(q, d, 1n)),
+            plus_val(Nil{}, q, next, bp),
+            ed,
+            N.Nat.mul_comm(1n, d))
+          +eh = eq_trans3(Nat, Laws.val(held1, b), Laws.val(inner, b), Nat.mul(Laws.val(next, b), 0n), 0n,
+            plus_val(Nil{}, q, inner, bp),
+            times_val(next, 0n, bp),
+            N.Nat.mul_zero_r(Laws.val(next, b)))
+          %Equal.sym(Bool, turns, True{}, hturn) : {M.level_from(M.bank(rows, M.bank_step(M.Bank{one, one, Nil{}, Nil{}}, q, d, _, 0n, b), q, d, b), bits, p, b) == Laws.unless_over(Nat.is_le(M.pow2(bits), Laws.annuity(p, q, d, 1n+Laws.how_many(rows))), Laws.annuity(p, q, d, 1n+Laws.how_many(rows))) : M.Opt}
+          bank_all(rows, p, dp, x, bits, bp, 0n, power1, next, ones1, held1, ep, ed, eo, eh, muladd_small(Nil{}, q, next, 0n, bp), muladd_small(Nil{}, q, inner, 0n, bp), restp)
+
+def Laws.with_no_balloon_the_reworked_instalment_is_the_formulas_instalment(steps, kp, dd, bp, bits, p, x, dp, row, rows, plain, fits):
+  +nn = Laws.how_many(rows)
+  +ans = Laws.annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+nn)
+  +left = M.level_at(M.Cfg{steps, kp, dd, 1n+(1n+bp), bits}, p, x, 1n+dp, row <> rows)
+  +got = Equal.trans(M.Opt, left, Laws.unless_over(Nat.is_le(M.pow2(bits), ans), ans), M.Has{ans},
+    Laws.with_no_balloon_the_reworked_instalment_is_the_annuity(steps, kp, dd, bp, bits, p, x, dp, row, rows, plain),
+    Equal.cong(Bool, M.Opt, z => Laws.unless_over(z, ans), Nat.is_le(M.pow2(bits), ans), False{}, fits))
+  +under = Equal.trans(Bool, Nat.is_le(1n+ans, 1n+Laws.wk(bits)), Nat.is_lt(ans, 1n+Laws.wk(bits)), True{},
+    N.Nat.lt_is_succ_le(ans, 1n+Laws.wk(bits)),
+    Equal.trans(Bool, Nat.is_lt(ans, 1n+Laws.wk(bits)), Nat.is_lt(ans, M.pow2(bits)), True{},
+      Equal.cong(Nat, Bool, z => Nat.is_lt(ans, z), 1n+Laws.wk(bits), M.pow2(bits), Equal.sym(Nat, M.pow2(bits), 1n+Laws.wk(bits), pow2_is(bits))),
+      N.Nat.not_le_gives_lt(ans, M.pow2(bits), fits)))
+  +pay = Equal.trans(Nat, M.payment(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, p, x, 1n+nn), Nat.min(Laws.wk(bits), ans), ans,
+    Laws.the_payment_is_the_rounded_annuity(steps, kp, dp, bp, bits, p, x, nn),
+    N.Nat.min_when_ge(Laws.wk(bits), ans, under))
+  Equal.trans(M.Opt, left, M.Has{ans}, M.Has{M.payment(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, p, x, 1n+nn)},
+    got,
+    Equal.cong(Nat, M.Opt, z => M.Has{z}, ans, M.payment(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, p, x, 1n+nn), Equal.sym(Nat, M.payment(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, p, x, 1n+nn), ans, pay)))
+
+def reworked_level(+n: Nat, +k: Nat, +alone: Bool, +first: M.Date, +a: Nat, +gb: Nat, +ge: Nat, +b: Nat, +e: Nat) -> {M.merged(False{}, False{}, alone, M.formula_rows(n, k, first, 1n+a, gb, ge), Nil{}, b, e) == Laws.level_lines(n, k, first, 1n+a, b, e) : +List<M.Line>}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+rest:
+      %Equal.sym(Nat, Nat.add(b, 0n), b, N.Nat.add_zero_r(b)) : {M.Line{M.add_months(first, k), 1n+a, _, Nat.add(e, 0n)} <> M.merged(False{}, False{}, alone, M.formula_rows(rest, 1n+k, first, 1n+a, gb, ge), Nil{}, b, e) == M.Line{M.add_months(first, k), 1n+a, b, e} <> Laws.level_lines(rest, 1n+k, first, 1n+a, b, e) : +List<M.Line>}
+      %Equal.sym(Nat, Nat.add(e, 0n), e, N.Nat.add_zero_r(e)) : {M.Line{M.add_months(first, k), 1n+a, b, _} <> M.merged(False{}, False{}, alone, M.formula_rows(rest, 1n+k, first, 1n+a, gb, ge), Nil{}, b, e) == M.Line{M.add_months(first, k), 1n+a, b, e} <> Laws.level_lines(rest, 1n+k, first, 1n+a, b, e) : +List<M.Line>}
+      Equal.cong(+List<M.Line>, +List<M.Line>, z => M.Line{M.add_months(first, k), 1n+a, b, e} <> z,
+        M.merged(False{}, False{}, alone, M.formula_rows(rest, 1n+k, first, 1n+a, gb, ge), Nil{}, b, e),
+        Laws.level_lines(rest, 1n+k, first, 1n+a, b, e),
+        reworked_level(rest, 1n+k, alone, first, a, gb, ge, b, e))
+
+def Laws.reworking_the_formulas_rows_gives_level_lines(n, alone, first, a, given_b, given_e, b, e):
+  reworked_level(n, 0n, alone, first, a, given_b, given_e, b, e)
+
+# The rows of the working
+# -----------------------
+
+def sub_cross(+a: Nat, +b: Nat, +x: Nat, +y: Nat, +e: {Nat.add(a, y) == Nat.add(b, x) : Nat}) -> {Nat.sub(a, b) == Nat.sub(x, y) : Nat}:
+  match a b:
+    case 0n 0n:
+      %Equal.sym(Nat, y, x, e) : {0n == Nat.sub(x, _) : Nat}
+      Equal.sym(Nat, Nat.sub(x, x), 0n, N.Nat.sub_same(x))
+    case 0n 1n+bm:
+      %Equal.sym(Nat, y, Nat.add(1n+bm, x), e) : {0n == Nat.sub(x, _) : Nat}
+      Equal.sym(Nat, Nat.sub(x, Nat.add(1n+bm, x)), 0n, sub_none(x, Nat.add(1n+bm, x), N.Nat.le_add_left(x, 1n+bm, x, N.Nat.le_refl(x))))
+    case 1n+am 0n:
+      %e : {1n+am == Nat.sub(_, y) : Nat}
+      %N.Nat.add_comm(y, 1n+am) : {1n+am == Nat.sub(_, y) : Nat}
+      Equal.sym(Nat, Nat.sub(Nat.add(y, 1n+am), y), 1n+am, N.Nat.sub_add_same(y, 1n+am))
+    case 1n+am 1n+bm:
+      sub_cross(am, bm, x, y, N.Nat.add_cancel(1n, Nat.add(am, y), Nat.add(bm, x), e))
+
+def signed_balance(+x: Nat, +y: Nat) -> {Nat.add(Nat.sub(x, y), y) == Nat.add(Nat.sub(y, x), x) : Nat}:
+  match x y:
+    case 0n 0n:
+      {==}
+    case 0n 1n+ym:
+      Equal.sym(Nat, Nat.add(1n+ym, 0n), 1n+ym, N.Nat.add_zero_r(1n+ym))
+    case 1n+xm 0n:
+      N.Nat.add_zero_r(1n+xm)
+    case 1n+xm 1n+ym:
+      %Equal.sym(Nat, Nat.add(Nat.sub(xm, ym), 1n+ym), 1n+Nat.add(Nat.sub(xm, ym), ym), N.Nat.add_succ_r(Nat.sub(xm, ym), ym)) : {_ == Nat.add(Nat.sub(ym, xm), 1n+xm) : Nat}
+      %Equal.sym(Nat, Nat.add(Nat.sub(ym, xm), 1n+xm), 1n+Nat.add(Nat.sub(ym, xm), xm), N.Nat.add_succ_r(Nat.sub(ym, xm), xm)) : {1n+Nat.add(Nat.sub(xm, ym), ym) == _ : Nat}
+      Equal.cong(Nat, Nat, z => 1n+z, Nat.add(Nat.sub(xm, ym), ym), Nat.add(Nat.sub(ym, xm), xm), signed_balance(xm, ym))
+
+def taken(+a: M.Signed, +b: M.Signed) -> {Nat.add(Laws.over(M.signed_sub(a, b)), Nat.add(Laws.under(a), Laws.over(b))) == Nat.add(Laws.under(M.signed_sub(a, b)), Nat.add(Laws.over(a), Laws.under(b))) : Nat}:
+  match a:
+    case M.Signed{+au, +ad}:
+      match b:
+        case M.Signed{+bu, +bd}:
+          signed_balance(Nat.add(au, bd), Nat.add(ad, bu))
+
+# One row: what it shows is the change in the totals.
+def row_eq(+tu: Nat, +td: Nat, +x: Nat, +y: Nat, +a: M.Signed, +b: M.Signed) -> {Nat.add(Nat.add(Nat.add(Nat.sub(x, y), Laws.over(M.signed_sub(a, b))), Nat.add(Nat.add(td, y), Laws.under(a))), Nat.add(tu, Laws.over(b))) == Nat.add(Nat.add(Nat.add(Nat.sub(y, x), Laws.under(M.signed_sub(a, b))), Nat.add(Nat.add(tu, x), Laws.over(a))), Nat.add(td, Laws.under(b))) : Nat}:
+  +du = Nat.sub(x, y)
+  +dd = Nat.sub(y, x)
+  +iu = Laws.over(M.signed_sub(a, b))
+  +id = Laws.under(M.signed_sub(a, b))
+  +au = Laws.over(a)
+  +ad = Laws.under(a)
+  +bu = Laws.over(b)
+  +bd = Laws.under(b)
+  +mid1 = Nat.add(Nat.add(Nat.add(du, y), Nat.add(iu, Nat.add(ad, bu))), Nat.add(td, tu))
+  +mid2 = Nat.add(Nat.add(Nat.add(dd, x), Nat.add(id, Nat.add(au, bd))), Nat.add(td, tu))
+  +left = N.Ac.same([du, iu, td, y, ad, tu, bu],
+    N.Plus{N.Plus{N.Plus{N.At{0n}, N.At{1n}}, N.Plus{N.Plus{N.At{2n}, N.At{3n}}, N.At{4n}}}, N.Plus{N.At{5n}, N.At{6n}}},
+    N.Plus{N.Plus{N.Plus{N.At{0n}, N.At{3n}}, N.Plus{N.At{1n}, N.Plus{N.At{4n}, N.At{6n}}}}, N.Plus{N.At{2n}, N.At{5n}}},
+    {==})
+  +right = N.Ac.same([dd, id, tu, x, au, td, bd],
+    N.Plus{N.Plus{N.Plus{N.At{0n}, N.At{1n}}, N.Plus{N.Plus{N.At{2n}, N.At{3n}}, N.At{4n}}}, N.Plus{N.At{5n}, N.At{6n}}},
+    N.Plus{N.Plus{N.Plus{N.At{0n}, N.At{3n}}, N.Plus{N.At{1n}, N.Plus{N.At{4n}, N.At{6n}}}}, N.Plus{N.At{5n}, N.At{2n}}},
+    {==})
+  +middle = add_cong(Nat.add(Nat.add(du, y), Nat.add(iu, Nat.add(ad, bu))), Nat.add(Nat.add(dd, x), Nat.add(id, Nat.add(au, bd))), Nat.add(td, tu), Nat.add(td, tu),
+    add_cong(Nat.add(du, y), Nat.add(dd, x), Nat.add(iu, Nat.add(ad, bu)), Nat.add(id, Nat.add(au, bd)), signed_balance(x, y), taken(a, b)),
+    {==})
+  eq_trans3(Nat, Nat.add(Nat.add(Nat.add(du, iu), Nat.add(Nat.add(td, y), ad)), Nat.add(tu, bu)), mid1, mid2, Nat.add(Nat.add(Nat.add(dd, id), Nat.add(Nat.add(tu, x), au)), Nat.add(td, bd)),
+    left,
+    middle,
+    Equal.sym(Nat, Nat.add(Nat.add(Nat.add(dd, id), Nat.add(Nat.add(tu, x), au)), Nat.add(td, bd)), mid2, right))
+
+# The rows after the first, and the first, make all the rows.
+def join_eq(+ru: Nat, +rd: Nat, +su: Nat, +sd: Nat, +fu: Nat, +fd: Nat, +nu: Nat, +nd: Nat, +tu: Nat, +td: Nat, +e1: {Nat.add(Nat.add(su, fd), nu) == Nat.add(Nat.add(sd, fu), nd) : Nat}, +e2: {Nat.add(Nat.add(ru, nd), tu) == Nat.add(Nat.add(rd, nu), td) : Nat}) -> {Nat.add(Nat.add(Nat.add(ru, su), fd), tu) == Nat.add(Nat.add(Nat.add(rd, sd), fu), td) : Nat}:
+  +c = Nat.add(nu, nd)
+  +lhs = Nat.add(Nat.add(Nat.add(ru, su), fd), tu)
+  +rhs = Nat.add(Nat.add(Nat.add(rd, sd), fu), td)
+  +ml = Nat.add(Nat.add(Nat.add(su, fd), nu), Nat.add(Nat.add(ru, nd), tu))
+  +mr = Nat.add(Nat.add(Nat.add(sd, fu), nd), Nat.add(Nat.add(rd, nu), td))
+  +left = N.Ac.same([nu, nd, ru, su, fd, tu],
+    N.Plus{N.Plus{N.At{0n}, N.At{1n}}, N.Plus{N.Plus{N.Plus{N.At{2n}, N.At{3n}}, N.At{4n}}, N.At{5n}}},
+    N.Plus{N.Plus{N.Plus{N.At{3n}, N.At{4n}}, N.At{0n}}, N.Plus{N.Plus{N.At{2n}, N.At{1n}}, N.At{5n}}},
+    {==})
+  +right = N.Ac.same([nu, nd, rd, sd, fu, td],
+    N.Plus{N.Plus{N.At{0n}, N.At{1n}}, N.Plus{N.Plus{N.Plus{N.At{2n}, N.At{3n}}, N.At{4n}}, N.At{5n}}},
+    N.Plus{N.Plus{N.Plus{N.At{3n}, N.At{4n}}, N.At{1n}}, N.Plus{N.Plus{N.At{2n}, N.At{0n}}, N.At{5n}}},
+    {==})
+  N.Nat.add_cancel(c, lhs, rhs,
+    eq_trans3(Nat, Nat.add(c, lhs), ml, mr, Nat.add(c, rhs),
+      left,
+      add_cong(Nat.add(Nat.add(su, fd), nu), Nat.add(Nat.add(sd, fu), nd), Nat.add(Nat.add(ru, nd), tu), Nat.add(Nat.add(rd, nu), td), e1, e2),
+      Equal.sym(Nat, Nat.add(c, rhs), mr, right)))
+
+def v_up(+k: Nat, +t: M.Tally) -> Nat:
+  Nat.add(Laws.up_of(t), Laws.over(M.int_of(k, t)))
+
+def v_down(+k: Nat, +t: M.Tally) -> Nat:
+  Nat.add(Laws.down_of(t), Laws.under(M.int_of(k, t)))
+
+def step_of(+st: Nat, +kp: Nat, +tbl: +List<Nat>, +redr: M.Date, +nil: Bool, +t: M.Tally, +date: M.Date, +paid: Nat, +other: Nat) -> M.Tally:
+  M.tally_add(st, Nat.add(1n+kp, 1n+kp), t, Nat.sub(paid, other), M.short(nil, paid, other), M.between(tbl, date, redr))
+
+# One line's row against the change in the totals.
+def line_eq(+st: Nat, +kp: Nat, +tbl: +List<Nat>, +redr: M.Date, +nil: Bool, +t: M.Tally, +date: M.Date, +paid: Nat, +other: Nat) -> {Nat.add(Nat.add(Nat.add(Laws.over(M.signed(Nat.sub(paid, other), M.short(nil, paid, other))), Laws.over(M.signed_sub(M.int_of(1n+kp, step_of(st, kp, tbl, redr, nil, t, date, paid, other)), M.int_of(1n+kp, t)))), v_down(1n+kp, step_of(st, kp, tbl, redr, nil, t, date, paid, other))), v_up(1n+kp, t)) == Nat.add(Nat.add(Nat.add(Laws.under(M.signed(Nat.sub(paid, other), M.short(nil, paid, other))), Laws.under(M.signed_sub(M.int_of(1n+kp, step_of(st, kp, tbl, redr, nil, t, date, paid, other)), M.int_of(1n+kp, t)))), v_up(1n+kp, step_of(st, kp, tbl, redr, nil, t, date, paid, other))), v_down(1n+kp, t)) : Nat}:
+  match t:
+    case M.Tally{+tu, +td, +iu, +id}:
+      row_eq(tu, td, Nat.sub(paid, other), M.short(nil, paid, other), M.int_of(1n+kp, step_of(st, kp, tbl, redr, nil, M.Tally{tu, td, iu, id}, date, paid, other)), M.int_of(1n+kp, M.Tally{tu, td, iu, id}))
+
+def end_of(+st: Nat, +kp: Nat, +tbl: +List<Nat>, +redr: M.Date, +nil: Bool, +gaps: +List<M.Gap>, +t: M.Tally) -> M.Tally:
+  M.tally_of(st, Nat.add(1n+kp, 1n+kp), tbl, redr, nil, gaps, t)
+
+def shown_chain(+st: Nat, +kp: Nat, +tbl: +List<Nat>, +redr: M.Date, +nil: Bool, +lines: +List<M.Line>, +ta: M.Tally, +tl: M.Tally) -> {Nat.add(Nat.add(Laws.shown_up(M.figs(st, 1n+kp, tbl, redr, nil, lines, ta, tl)), v_down(1n+kp, end_of(st, kp, tbl, redr, nil, M.against_adjusted(lines), ta))), v_up(1n+kp, ta)) == Nat.add(Nat.add(Laws.shown_down(M.figs(st, 1n+kp, tbl, redr, nil, lines, ta, tl)), v_up(1n+kp, end_of(st, kp, tbl, redr, nil, M.against_adjusted(lines), ta))), v_down(1n+kp, ta)) : Nat}:
+  match lines:
+    case Nil{}:
+      N.Nat.add_comm(v_down(1n+kp, ta), v_up(1n+kp, ta))
+    case line <> +rest:
+      match line:
+        case M.Line{+date, +paid, +adjusted, +low}:
+          +na = step_of(st, kp, tbl, redr, nil, ta, date, paid, adjusted)
+          +nl = step_of(st, kp, tbl, redr, nil, tl, date, paid, low)
+          +d = M.signed(Nat.sub(paid, adjusted), M.short(nil, paid, adjusted))
+          +i = M.signed_sub(M.int_of(1n+kp, na), M.int_of(1n+kp, ta))
+          +final = end_of(st, kp, tbl, redr, nil, M.against_adjusted(rest), na)
+          join_eq(Nat.add(Laws.over(d), Laws.over(i)), Nat.add(Laws.under(d), Laws.under(i)),
+            Laws.shown_up(M.figs(st, 1n+kp, tbl, redr, nil, rest, na, nl)), Laws.shown_down(M.figs(st, 1n+kp, tbl, redr, nil, rest, na, nl)),
+            v_up(1n+kp, final), v_down(1n+kp, final), v_up(1n+kp, na), v_down(1n+kp, na), v_up(1n+kp, ta), v_down(1n+kp, ta),
+            shown_chain(st, kp, tbl, redr, nil, rest, na, nl),
+            line_eq(st, kp, tbl, redr, nil, ta, date, paid, adjusted))
+
+def cap_chain(+st: Nat, +kp: Nat, +tbl: +List<Nat>, +redr: M.Date, +nil: Bool, +lines: +List<M.Line>, +ta: M.Tally, +tl: M.Tally) -> {Nat.add(Nat.add(Laws.cap_up(M.figs(st, 1n+kp, tbl, redr, nil, lines, ta, tl)), v_down(1n+kp, end_of(st, kp, tbl, redr, nil, M.against_low(lines), tl))), v_up(1n+kp, tl)) == Nat.add(Nat.add(Laws.cap_down(M.figs(st, 1n+kp, tbl, redr, nil, lines, ta, tl)), v_up(1n+kp, end_of(st, kp, tbl, redr, nil, M.against_low(lines), tl))), v_down(1n+kp, tl)) : Nat}:
+  match lines:
+    case Nil{}:
+      N.Nat.add_comm(v_down(1n+kp, tl), v_up(1n+kp, tl))
+    case line <> +rest:
+      match line:
+        case M.Line{+date, +paid, +adjusted, +low}:
+          +na = step_of(st, kp, tbl, redr, nil, ta, date, paid, adjusted)
+          +nl = step_of(st, kp, tbl, redr, nil, tl, date, paid, low)
+          +d = M.signed(Nat.sub(paid, low), M.short(nil, paid, low))
+          +i = M.signed_sub(M.int_of(1n+kp, nl), M.int_of(1n+kp, tl))
+          +final = end_of(st, kp, tbl, redr, nil, M.against_low(rest), nl)
+          join_eq(Nat.add(Laws.over(d), Laws.over(i)), Nat.add(Laws.under(d), Laws.under(i)),
+            Laws.cap_up(M.figs(st, 1n+kp, tbl, redr, nil, rest, na, nl)), Laws.cap_down(M.figs(st, 1n+kp, tbl, redr, nil, rest, na, nl)),
+            v_up(1n+kp, final), v_down(1n+kp, final), v_up(1n+kp, nl), v_down(1n+kp, nl), v_up(1n+kp, tl), v_down(1n+kp, tl),
+            cap_chain(st, kp, tbl, redr, nil, rest, na, nl),
+            line_eq(st, kp, tbl, redr, nil, tl, date, paid, low))
+
+def net_is(+up: Nat, +down: Nat, +i: M.Signed) -> {Nat.sub(Nat.add(up, Laws.over(i)), Nat.add(down, Laws.under(i))) == M.net_up(up, down, i) : Nat}:
+  match i:
+    case M.Signed{iu, id}:
+      {==}
+
+def net_of_is(+k: Nat, +t: M.Tally) -> {Nat.sub(v_up(k, t), v_down(k, t)) == M.net_of(k, t) : Nat}:
+  match t:
+    case M.Tally{+up, +down, +iu, +id}:
+      net_is(up, down, M.rounded_net(k, iu, id))
+
+def add_up(+su: Nat, +sd: Nat, +k: Nat, +final: M.Tally, +e: {Nat.add(Nat.add(su, v_down(k, final)), 0n) == Nat.add(Nat.add(sd, v_up(k, final)), 0n) : Nat}) -> {Nat.sub(su, sd) == M.net_of(k, final) : Nat}:
+  +e2 = eq_trans3(Nat, Nat.add(su, v_down(k, final)), Nat.add(Nat.add(su, v_down(k, final)), 0n), Nat.add(Nat.add(sd, v_up(k, final)), 0n), Nat.add(sd, v_up(k, final)),
+    Equal.sym(Nat, Nat.add(Nat.add(su, v_down(k, final)), 0n), Nat.add(su, v_down(k, final)), N.Nat.add_zero_r(Nat.add(su, v_down(k, final)))),
+    e,
+    N.Nat.add_zero_r(Nat.add(sd, v_up(k, final))))
+  Equal.trans(Nat, Nat.sub(su, sd), Nat.sub(v_up(k, final), v_down(k, final)), M.net_of(k, final),
+    sub_cross(su, sd, v_up(k, final), v_down(k, final), e2),
+    net_of_is(k, final))
+
+def Laws.the_rows_of_the_working_add_up_to_the_shortfall(steps, kp, tbl, redr, nil, lines):
+  add_up(Laws.shown_up(M.figs(steps, 1n+kp, tbl, redr, nil, lines, M.nothing(), M.nothing())), Laws.shown_down(M.figs(steps, 1n+kp, tbl, redr, nil, lines, M.nothing(), M.nothing())), 1n+kp,
+    end_of(steps, kp, tbl, redr, nil, M.against_adjusted(lines), M.nothing()),
+    shown_chain(steps, kp, tbl, redr, nil, lines, M.nothing(), M.nothing()))
+
+def Laws.the_rows_of_the_working_add_up_to_the_second_cap(steps, kp, tbl, redr, nil, lines):
+  add_up(Laws.cap_up(M.figs(steps, 1n+kp, tbl, redr, nil, lines, M.nothing(), M.nothing())), Laws.cap_down(M.figs(steps, 1n+kp, tbl, redr, nil, lines, M.nothing(), M.nothing())), 1n+kp,
+    end_of(steps, kp, tbl, redr, nil, M.against_low(lines), M.nothing()),
+    cap_chain(steps, kp, tbl, redr, nil, lines, M.nothing(), M.nothing()))
+
+# Option 1
+# --------
+
+def over_join(+xs: +List<M.Line>, +ys: +List<M.Line>, +hx: {Laws.none_over(xs) == True{} : Bool}, +hy: {Laws.none_over(ys) == True{} : Bool}) -> {Laws.none_over(M.join(xs, ys)) == True{} : Bool}:
+  match xs:
+    case Nil{}:
+      hy
+    case line <> +rest:
+      match line:
+        case M.Line{+date, +paid, +adjusted, +low}:
+          N.Bool.and_true(Nat.is_le(adjusted, paid), Laws.none_over(M.join(rest, ys)),
+            N.Bool.and_l(Nat.is_le(adjusted, paid), Laws.none_over(rest), hx),
+            over_join(rest, ys, N.Bool.and_r(Nat.is_le(adjusted, paid), Laws.none_over(rest), hx), hy))
+
+def over_part(+on: Bool, +alone: Bool, +date: M.Date, +sum: Nat, +rest: +List<M.Line>, +h: {Laws.none_over(rest) == True{} : Bool}) -> {Laws.none_over(M.keep_line(on, M.part_line(alone, date, sum), rest)) == True{} : Bool}:
+  match on:
+    case False{}:
+      h
+    case True{}:
+      match alone:
+        case False{}:
+          N.Bool.and_true(Nat.is_le(sum, sum), Laws.none_over(rest), N.Nat.le_refl(sum), h)
+        case True{}:
+          N.Bool.and_true(Nat.is_le(0n, sum), Laws.none_over(rest), N.Nat.zero_le(sum), h)
+
+def over_before(+d: M.Date, +alone: Bool, +settles: +List<M.Settle>) -> {Laws.none_over(M.parts_before(d, alone, settles)) == True{} : Bool}:
+  match settles:
+    case Nil{}:
+      {==}
+    case settle <> +rest:
+      match settle:
+        case M.Settle{+date, +full, +paid}:
+          over_part(Bool.and(Bool.not(full), M.earlier(date, d)), alone, date, M.value_of(paid), M.parts_before(d, alone, rest), over_before(d, alone, rest))
+
+def over_all(+alone: Bool, +settles: +List<M.Settle>) -> {Laws.none_over(M.all_parts(alone, settles)) == True{} : Bool}:
+  match settles:
+    case Nil{}:
+      {==}
+    case settle <> +rest:
+      match settle:
+        case M.Settle{+date, +full, +paid}:
+          over_part(Bool.not(full), alone, date, M.value_of(paid), M.all_parts(alone, rest), over_all(alone, rest))
+
+def over_actual(+paid: M.Paid, +due: M.Date, +pence: Nat, +ab: Nat, +ae: Nat, +rest: +List<M.Line>, +h: {Laws.none_over(rest) == True{} : Bool}) -> {Laws.none_over(M.actual_line(paid, due, pence, ab, ae) <> rest) == True{} : Bool}:
+  match paid:
+    case M.Unpaid{}:
+      N.Bool.and_true(Nat.is_le(Nat.min(ab, pence), pence), Laws.none_over(rest), N.Nat.min_le_r(ab, pence), h)
+    case M.Paid{date, +got}:
+      N.Bool.and_true(Nat.is_le(Nat.min(ab, got), got), Laws.none_over(rest), N.Nat.min_le_r(ab, got), h)
+
+def over_option(+given: Bool, +row: M.Row, +rb: Nat, +re: Nat, +rest: +List<M.Line>, +h: {Laws.none_over(rest) == True{} : Bool}) -> {Laws.none_over(M.option_line(True{}, given, row, rb, re) <> rest) == True{} : Bool}:
+  match row:
+    case M.Row{+due, +pence, +fixed, +paid, +gb, +ge}:
+      over_actual(paid, due, pence, M.reworked(given, pence, fixed, rb, gb), M.reworked(given, pence, fixed, re, ge), rest, h)
+
+def over_merged(+given: Bool, +alone: Bool, +rows: +List<M.Row>, +settles: +List<M.Settle>, +rb: Nat, +re: Nat) -> {Laws.none_over(M.merged(True{}, given, alone, rows, settles, rb, re)) == True{} : Bool}:
+  match rows:
+    case Nil{}:
+      over_all(alone, settles)
+    case +row <> +rest:
+      over_join(M.parts_before(M.due_of(row), alone, settles),
+        M.option_line(True{}, given, row, rb, re) <> M.merged(True{}, given, alone, rest, M.settles_from(M.due_of(row), settles), rb, re),
+        over_before(M.due_of(row), alone, settles),
+        over_option(given, row, rb, re, M.merged(True{}, given, alone, rest, M.settles_from(M.due_of(row), settles), rb, re),
+          over_merged(given, alone, rest, M.settles_from(M.due_of(row), settles), rb, re)))
+
+def over_sides(+a: M.Opt, +b: M.Opt, +e: M.Opt, +date: M.Date, +paid: M.Opt, +body: +List<M.Line>, +before: Nat, +ia: Nat, +ib: Nat, +ie: Nat, +h: {Laws.none_over(body) == True{} : Bool}) -> {Laws.none_over(Laws.lines_of(M.full_sides(a, b, e, True{}, date, paid, body, before, ia, ib, ie))) == True{} : Bool}:
+  match a:
+    case M.Nope{}:
+      {==}
+    case M.Has{+av}:
+      match b:
+        case M.Nope{}:
+          {==}
+        case M.Has{+bv}:
+          match e:
+            case M.Nope{}:
+              {==}
+            case M.Has{+ev}:
+              over_join(body, M.Line{date, M.value_of(paid), Nat.min(bv, M.value_of(paid)), ev} <> Nil{}, h,
+                N.Bool.and_true(Nat.is_le(Nat.min(bv, M.value_of(paid)), M.value_of(paid)), True{}, N.Nat.min_le_r(bv, M.value_of(paid)), {==}))
+
+def over_worked(+cf: M.Cfg, +alone: Bool, +settles: +List<M.Settle>, +agree: M.Date, +rows: +List<M.Row>, +credit: Nat, +date: M.Date, +paid: M.Opt, +history: +List<M.Line>, +body: +List<M.Line>, +before: Nat, +e: Nat, +len: Nat, +ia: Nat, +ib: Nat, +ie: Nat, +h: {Laws.none_over(body) == True{} : Bool}) -> {Laws.none_over(Laws.lines_of(M.full_worked(cf, True{}, alone, settles, agree, rows, credit, date, paid, history, body, before, e, len, ia, ib, ie))) == True{} : Bool}:
+  over_sides(M.apr_side(True{}, cf, settles, agree, rows, credit, ia, M.paid_column(history), e, len),
+    M.balance_on(cf, alone, settles, agree, rows, credit, ib, M.adjusted_column(history), e, len),
+    M.balance_on(cf, alone, settles, agree, rows, credit, ie, M.low_column(history), e, len),
+    date, paid, body, before, ia, ib, ie, h)
+
+def over_if(+ok: Bool, +cf: M.Cfg, +sp: M.Spot, +given: Bool, +alone: Bool, +settles: +List<M.Settle>, +agree: M.Date, +rows: +List<M.Row>, +credit: Nat, +date: M.Date, +paid: M.Opt, +rb: Nat, +re: Nat, +xa: Nat, +xb: Nat, +low: Nat) -> {Laws.none_over(Laws.lines_of(M.full_if(ok, cf, sp, True{}, given, alone, settles, agree, rows, credit, date, paid, rb, re, xa, xb, low))) == True{} : Bool}:
+  match ok:
+    case False{}:
+      {==}
+    case True{}:
+      over_worked(cf, alone, settles, agree, rows, credit, date, paid,
+        M.schedule_lines(True{}, given, M.up_to(date, rows), rb, re),
+        M.merged(True{}, given, alone, M.up_to(date, rows), settles, rb, re),
+        M.spot_before(sp), M.spot_days(sp, date), M.spot_length(sp), M.monthly(cf, xa), M.monthly(cf, xb), M.monthly(cf, Nat.mul(low, 1000n)),
+        over_merged(given, alone, M.up_to(date, rows), settles, rb, re))
+
+def Laws.under_option_one_no_adjusted_payment_is_more_than_was_paid(cf, full, given, alone, settles, agree, rows, credit, rb, re, xa, xb, low):
+  match full:
+    case M.NoFull{}:
+      over_merged(given, alone, rows, settles, rb, re)
+    case M.Full{+date, +paid}:
+      +sp = M.spot(rows, date, agree, 0n)
+      over_if(Bool.and(M.period_ok(sp), Bool.or(alone, M.parts_ok(settles, agree, rows))), cf, sp, given, alone, settles, agree, rows, credit, date, paid, rb, re, xa, xb, low)
+
+def below_over(+nil: Bool, +paid: Nat, +adjusted: Nat, +h: {Nat.is_le(adjusted, paid) == True{} : Bool}) -> {Laws.below_one(nil, paid, adjusted) == 0n : Nat}:
+  match nil:
+    case True{}:
+      {==}
+    case False{}:
+      sub_none(adjusted, paid, h)
+
+def Laws.with_no_adjusted_payment_over_there_is_nothing_below(nil, lines, plain):
+  match lines:
+    case Nil{}:
+      {==}
+    case line <> +rest:
+      match line:
+        case M.Line{+date, +paid, +adjusted, +low}:
+          add_cong(Laws.below_one(nil, paid, adjusted), 0n, Laws.below(nil, M.against_adjusted(rest)), 0n,
+            below_over(nil, paid, adjusted, N.Bool.and_l(Nat.is_le(adjusted, paid), Laws.none_over(rest), plain)),
+            Laws.with_no_adjusted_payment_over_there_is_nothing_below(nil, rest, N.Bool.and_r(Nat.is_le(adjusted, paid), Laws.none_over(rest), plain)))
+
+# Which option
+# ------------
+
+def rows_known(+rows: +List<M.Row>) -> {M.has_rows(rows) == Laws.some_row(rows) : Bool}:
+  match rows:
+    case Nil{}:
+      {==}
+    case row <> rest:
+      {==}
+
+def settle_known(+settles: +List<M.Settle>) -> {M.any_settle(settles) == Laws.some_settlement(settles) : Bool}:
+  match settles:
+    case Nil{}:
+      {==}
+    case settle <> rest:
+      {==}
+
+def sums_known(+settles: +List<M.Settle>) -> {M.all_sums(settles) == Laws.every_sum_given(settles) : Bool}:
+  match settles:
+    case Nil{}:
+      {==}
+    case settle <> +rest:
+      match settle:
+        case M.Settle{date, full, paid}:
+          match paid:
+            case M.Nope{}:
+              {==}
+            case M.Has{sum}:
+              sums_known(rest)
+
+def pick_day(full: Bool, date: M.Date, other: M.Date) -> M.Date:
+  match full:
+    case True{}:
+      date
+    case False{}:
+      other
+
+def day_same(+full: Bool, +date: M.Date, +paid: M.Opt, +rest: +List<M.Settle>, +redr: M.Date) -> {pick_day(full, date, Laws.settled_day(rest, redr)) == Laws.settled_day(M.Settle{date, full, paid} <> rest, redr) : M.Date}:
+  match full:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def day_pick(+full: Bool, +date: M.Date, +paid: M.Opt, +rest: M.Full, +redr: M.Date, +other: M.Date, +h: {M.cut_off(rest, redr) == other : M.Date}) -> {M.cut_off(M.full_pick(full, date, paid, rest), redr) == pick_day(full, date, other) : M.Date}:
+  match full:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+def day_known(+settles: +List<M.Settle>, +redr: M.Date) -> {M.cut_off(M.full_of(settles), redr) == Laws.settled_day(settles, redr) : M.Date}:
+  match settles:
+    case Nil{}:
+      {==}
+    case settle <> +rest:
+      match settle:
+        case M.Settle{+date, +full, +paid}:
+          Equal.trans(M.Date, M.cut_off(M.full_pick(full, date, paid, M.full_of(rest)), redr), pick_day(full, date, Laws.settled_day(rest, redr)), Laws.settled_day(M.Settle{date, full, paid} <> rest, redr),
+            day_pick(full, date, paid, M.full_of(rest), redr, Laws.settled_day(rest, redr), day_known(rest, redr)),
+            day_same(full, date, paid, rest, redr))
+
+def paid_shown(+paid: M.Paid) -> {M.was_paid(paid) == Laws.payment_shown(paid) : Bool}:
+  match paid:
+    case M.Unpaid{}:
+      {==}
+    case M.Paid{date, pence}:
+      {==}
+
+def payments_known(+day: M.Date, +rows: +List<M.Row>) -> {M.all_paid_to(day, rows) == Laws.every_payment_shown(day, rows) : Bool}:
+  match rows:
+    case Nil{}:
+      {==}
+    case row <> +rest:
+      match row:
+        case M.Row{+due, pence, fixed, +paid, gb, ge}:
+          %paid_shown(paid) : {Bool.and(Bool.or(Bool.not(M.no_later(due, day)), M.was_paid(paid)), M.all_paid_to(day, rest)) == Bool.and(Bool.or(Bool.not(M.no_later(due, day)), _), Laws.every_payment_shown(day, rest)) : Bool}
+          Equal.cong(Bool, Bool, z => Bool.and(Bool.or(Bool.not(M.no_later(due, day)), M.was_paid(paid)), z), M.all_paid_to(day, rest), Laws.every_payment_shown(day, rest), payments_known(day, rest))
+
+def one_two(+both: Bool) -> {M.option_pick(True{}, both) == Laws.one_or_two(both) : Nat}:
+  match both:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def picked(+contract: Bool, +early: Bool, +actual: Bool) -> {M.option_pick(contract, Bool.and(early, actual)) == Laws.which_option(contract, early, actual) : Nat}:
+  match contract:
+    case False{}:
+      {==}
+    case True{}:
+      one_two(Bool.and(early, actual))
+
+def Laws.the_option_is_the_one_the_rules_say(rows, settles, redr):
+  +day = M.cut_off(M.full_of(settles), redr)
+  +want = Laws.settled_day(settles, redr)
+  %day_known(settles, redr) : {M.option_of(rows, settles, redr) == Laws.which_option(Laws.some_row(rows), Laws.some_settlement(settles), Bool.and(Laws.every_sum_given(settles), Laws.every_payment_shown(_, rows))) : Nat}
+  %payments_known(day, rows) : {M.option_of(rows, settles, redr) == Laws.which_option(Laws.some_row(rows), Laws.some_settlement(settles), Bool.and(Laws.every_sum_given(settles), _)) : Nat}
+  %sums_known(settles) : {M.option_of(rows, settles, redr) == Laws.which_option(Laws.some_row(rows), Laws.some_settlement(settles), Bool.and(_, M.all_paid_to(day, rows))) : Nat}
+  %settle_known(settles) : {M.option_of(rows, settles, redr) == Laws.which_option(Laws.some_row(rows), _, Bool.and(M.all_sums(settles), M.all_paid_to(day, rows))) : Nat}
+  %rows_known(rows) : {M.option_of(rows, settles, redr) == Laws.which_option(_, M.any_settle(settles), Bool.and(M.all_sums(settles), M.all_paid_to(day, rows))) : Nat}
+  picked(M.has_rows(rows), M.any_settle(settles), Bool.and(M.all_sums(settles), M.all_paid_to(day, rows)))
+
+# After a full settlement
+# -----------------------
+
+def due_flag(row: M.Row, day: M.Date) -> Bool:
+  match row:
+    case M.Row{due, pence, fixed, paid, gb, ge}:
+      M.no_later(due, day)
+
+def kept_due(+on: Bool, +day: M.Date, +row: M.Row, +rest: +List<M.Row>, +hon: {due_flag(row, day) == on : Bool}, +h: {Laws.all_due_by(day, rest) == True{} : Bool}) -> {Laws.all_due_by(day, M.keep_row(on, row, rest)) == True{} : Bool}:
+  match on:
+    case False{}:
+      h
+    case True{}:
+      match row:
+        case M.Row{+due, +pence, +fixed, +paid, +gb, +ge}:
+          N.Bool.and_true(M.no_later(due, day), Laws.all_due_by(day, rest), hon, h)
+
+def Laws.no_instalment_due_after_the_settlement_is_kept(day, rows):
+  match rows:
+    case Nil{}:
+      {==}
+    case row <> +rest:
+      match row:
+        case M.Row{+due, +pence, +fixed, +paid, +gb, +ge}:
+          kept_due(M.no_later(due, day), day, M.Row{due, pence, fixed, paid, gb, ge}, M.up_to(day, rest), {==}, Laws.no_instalment_due_after_the_settlement_is_kept(day, rest))
+
+def last_join(+xs: +List<M.Line>, +date: M.Date, +paid: Nat, +adjusted: Nat, +low: Nat, +other: M.Date) -> {Laws.last_day(M.join(xs, M.Line{date, paid, adjusted, low} <> Nil{}), other) == date : M.Date}:
+  match xs:
+    case Nil{}:
+      {==}
+    case line <> +rest:
+      match line:
+        case M.Line{+d, +p, +a, +l}:
+          last_join(rest, date, paid, adjusted, low, d)
+
+def but_last_join(+xs: +List<M.Line>, +last: M.Line) -> {Laws.all_but_last(M.join(xs, last <> Nil{})) == xs : +List<M.Line>}:
+  match xs:
+    case Nil{}:
+      {==}
+    case line <> +rest:
+      match rest:
+        case Nil{}:
+          {==}
+        case +next <> +more:
+          Equal.cong(+List<M.Line>, +List<M.Line>, z => line <> z, Laws.all_but_last(M.join(next <> more, last <> Nil{})), next <> more, but_last_join(next <> more, last))
+
+def last_line(+actual: Bool, +date: M.Date, +paid: M.Opt, +a: Nat, +b: Nat, +e: Nat, +body: +List<M.Line>, +before: Nat, +ia: Nat, +ib: Nat, +ie: Nat) -> {Laws.last_day(Laws.lines_of(M.full_made(M.full_line(actual, date, paid, a, b, e), body, before, ia, ib, ie)), date) == date : M.Date}:
+  match actual:
+    case True{}:
+      last_join(body, date, M.value_of(paid), Nat.min(b, M.value_of(paid)), e, date)
+    case False{}:
+      last_join(body, date, a, b, e, date)
+
+def last_sides(+a: M.Opt, +b: M.Opt, +e: M.Opt, +actual: Bool, +date: M.Date, +paid: M.Opt, +body: +List<M.Line>, +before: Nat, +ia: Nat, +ib: Nat, +ie: Nat) -> {Laws.last_day(Laws.lines_of(M.full_sides(a, b, e, actual, date, paid, body, before, ia, ib, ie)), date) == date : M.Date}:
+  match a:
+    case M.Nope{}:
+      {==}
+    case M.Has{+av}:
+      match b:
+        case M.Nope{}:
+          {==}
+        case M.Has{+bv}:
+          match e:
+            case M.Nope{}:
+              {==}
+            case M.Has{+ev}:
+              last_line(actual, date, paid, av, bv, ev, body, before, ia, ib, ie)
+
+def last_worked(+cf: M.Cfg, +actual: Bool, +alone: Bool, +settles: +List<M.Settle>, +agree: M.Date, +rows: +List<M.Row>, +credit: Nat, +date: M.Date, +paid: M.Opt, +history: +List<M.Line>, +body: +List<M.Line>, +before: Nat, +e: Nat, +len: Nat, +ia: Nat, +ib: Nat, +ie: Nat) -> {Laws.last_day(Laws.lines_of(M.full_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, history, body, before, e, len, ia, ib, ie)), date) == date : M.Date}:
+  last_sides(M.apr_side(actual, cf, settles, agree, rows, credit, ia, M.paid_column(history), e, len),
+    M.balance_on(cf, alone, settles, agree, rows, credit, ib, M.adjusted_column(history), e, len),
+    M.balance_on(cf, alone, settles, agree, rows, credit, ie, M.low_column(history), e, len),
+    actual, date, paid, body, before, ia, ib, ie)
+
+def last_if(+ok: Bool, +cf: M.Cfg, +sp: M.Spot, +actual: Bool, +given: Bool, +alone: Bool, +settles: +List<M.Settle>, +agree: M.Date, +rows: +List<M.Row>, +credit: Nat, +date: M.Date, +paid: M.Opt, +rb: Nat, +re: Nat, +xa: Nat, +xb: Nat, +low: Nat) -> {Laws.last_day(Laws.lines_of(M.full_if(ok, cf, sp, actual, given, alone, settles, agree, rows, credit, date, paid, rb, re, xa, xb, low)), date) == date : M.Date}:
+  match ok:
+    case False{}:
+      {==}
+    case True{}:
+      last_worked(cf, actual, alone, settles, agree, rows, credit, date, paid,
+        M.schedule_lines(actual, given, M.up_to(date, rows), rb, re),
+        M.merged(actual, given, alone, M.up_to(date, rows), settles, rb, re),
+        M.spot_before(sp), M.spot_days(sp, date), M.spot_length(sp), M.monthly(cf, xa), M.monthly(cf, xb), M.monthly(cf, Nat.mul(low, 1000n)))
+
+def Laws.a_full_settlement_is_the_last_line(cf, day, paid, actual, given, alone, settles, agree, rows, credit, rb, re, xa, xb, low):
+  +sp = M.spot(rows, day, agree, 0n)
+  last_if(Bool.and(M.period_ok(sp), Bool.or(alone, M.parts_ok(settles, agree, rows))), cf, sp, actual, given, alone, settles, agree, rows, credit, day, paid, rb, re, xa, xb, low)
+
+def prior_line(+actual: Bool, +date: M.Date, +paid: M.Opt, +a: Nat, +b: Nat, +e: Nat, +body: +List<M.Line>, +before: Nat, +ia: Nat, +ib: Nat, +ie: Nat) -> {Laws.all_but_last(Laws.lines_of(M.full_made(M.full_line(actual, date, paid, a, b, e), body, before, ia, ib, ie))) == body : +List<M.Line>}:
+  match actual:
+    case True{}:
+      but_last_join(body, M.Line{date, M.value_of(paid), Nat.min(b, M.value_of(paid)), e})
+    case False{}:
+      but_last_join(body, M.Line{date, a, b, e})
+
+def prior_sides(+a: M.Opt, +b: M.Opt, +e: M.Opt, +actual: Bool, +date: M.Date, +paid: M.Opt, +body: +List<M.Line>, +before: Nat, +ia: Nat, +ib: Nat, +ie: Nat, +worked: {Laws.no_lines(Laws.lines_of(M.full_sides(a, b, e, actual, date, paid, body, before, ia, ib, ie))) == False{} : Bool}) -> {Laws.all_but_last(Laws.lines_of(M.full_sides(a, b, e, actual, date, paid, body, before, ia, ib, ie))) == body : +List<M.Line>}:
+  match a:
+    case M.Nope{}:
+      Empty.absurd({Nil{} == body : +List<M.Line>}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, worked)))
+    case M.Has{+av}:
+      match b:
+        case M.Nope{}:
+          Empty.absurd({Nil{} == body : +List<M.Line>}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, worked)))
+        case M.Has{+bv}:
+          match e:
+            case M.Nope{}:
+              Empty.absurd({Nil{} == body : +List<M.Line>}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, worked)))
+            case M.Has{+ev}:
+              prior_line(actual, date, paid, av, bv, ev, body, before, ia, ib, ie)
+
+def prior_worked(+cf: M.Cfg, +actual: Bool, +alone: Bool, +settles: +List<M.Settle>, +agree: M.Date, +rows: +List<M.Row>, +credit: Nat, +date: M.Date, +paid: M.Opt, +history: +List<M.Line>, +body: +List<M.Line>, +before: Nat, +e: Nat, +len: Nat, +ia: Nat, +ib: Nat, +ie: Nat, +worked: {Laws.no_lines(Laws.lines_of(M.full_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, history, body, before, e, len, ia, ib, ie))) == False{} : Bool}) -> {Laws.all_but_last(Laws.lines_of(M.full_worked(cf, actual, alone, settles, agree, rows, credit, date, paid, history, body, before, e, len, ia, ib, ie))) == body : +List<M.Line>}:
+  prior_sides(M.apr_side(actual, cf, settles, agree, rows, credit, ia, M.paid_column(history), e, len),
+    M.balance_on(cf, alone, settles, agree, rows, credit, ib, M.adjusted_column(history), e, len),
+    M.balance_on(cf, alone, settles, agree, rows, credit, ie, M.low_column(history), e, len),
+    actual, date, paid, body, before, ia, ib, ie, worked)
+
+def prior_if(+ok: Bool, +cf: M.Cfg, +sp: M.Spot, +actual: Bool, +given: Bool, +alone: Bool, +settles: +List<M.Settle>, +agree: M.Date, +rows: +List<M.Row>, +credit: Nat, +date: M.Date, +paid: M.Opt, +rb: Nat, +re: Nat, +xa: Nat, +xb: Nat, +low: Nat, +worked: {Laws.no_lines(Laws.lines_of(M.full_if(ok, cf, sp, actual, given, alone, settles, agree, rows, credit, date, paid, rb, re, xa, xb, low))) == False{} : Bool}) -> {Laws.all_but_last(Laws.lines_of(M.full_if(ok, cf, sp, actual, given, alone, settles, agree, rows, credit, date, paid, rb, re, xa, xb, low))) == M.merged(actual, given, alone, M.up_to(date, rows), settles, rb, re) : +List<M.Line>}:
+  match ok:
+    case False{}:
+      Empty.absurd({Nil{} == M.merged(actual, given, alone, M.up_to(date, rows), settles, rb, re) : +List<M.Line>}, N.Bool.false_is_not_true(Equal.sym(Bool, True{}, False{}, worked)))
+    case True{}:
+      prior_worked(cf, actual, alone, settles, agree, rows, credit, date, paid,
+        M.schedule_lines(actual, given, M.up_to(date, rows), rb, re),
+        M.merged(actual, given, alone, M.up_to(date, rows), settles, rb, re),
+        M.spot_before(sp), M.spot_days(sp, date), M.spot_length(sp), M.monthly(cf, xa), M.monthly(cf, xb), M.monthly(cf, Nat.mul(low, 1000n)), worked)
+
+def Laws.before_a_full_settlement_come_only_the_instalments_due_by_it(cf, day, paid, actual, given, alone, settles, agree, rows, credit, rb, re, xa, xb, low, worked):
+  +sp = M.spot(rows, day, agree, 0n)
+  prior_if(Bool.and(M.period_ok(sp), Bool.or(alone, M.parts_ok(settles, agree, rows))), cf, sp, actual, given, alone, settles, agree, rows, credit, day, paid, rb, re, xa, xb, low, worked)
+
+# The readings on a schedule
+# --------------------------
+
+def hy_keeps(+wanted: Bool, +ans: M.Ans, +hy: M.Hy) -> {Laws.decided(M.apply_if(wanted, ans, hy)) == Laws.decided(ans) : Laws.Decided}:
+  match wanted:
+    case False{}:
+      {==}
+    case True{}:
+      match ans:
+        case M.Ans{scope, scase, nc, info, remedy, c, old, res}:
+          {==}
+
+def finished_decided(+got: M.Got, +wanted: Bool, +bad_part: Bool, +ans: M.Ans, +option: Nat, +comm: Nat, +au: Bool, +su: Bool) -> {Laws.decided(Laws.ans_of(M.finished(got, wanted, bad_part, ans, option, comm, au, su))) == Laws.decided(ans) : Laws.Decided}:
+  match got:
+    case M.Got{+bad, +hy, +work}:
+      match bad_part:
+        case True{}:
+          {==}
+        case False{}:
+          hy_keeps(wanted, ans, hy)
+
+def over_decided(+ans: M.Ans, +cf: M.Cfg, +facts: M.Facts, +rd: M.Readings, +option: Nat, +bad_part: Bool, +rows: +List<M.Row>, +settles: +List<M.Settle>, +st: M.Setting, +show: Bool) -> {Laws.decided(Laws.ans_of(M.over_schedule(ans, cf, facts, rd, option, bad_part, rows, settles, st, show))) == Laws.decided(ans) : Laws.Decided}:
+  +wanted = Bool.and(M.is_fig(M.hy_of(ans)), Bool.not(bad_part))
+  finished_decided(M.got_if(wanted, cf, facts, rd, option, rows, settles, st, show, M.hy_of(ans), M.c_of(ans)), wanted, bad_part, ans, option, M.comm_of(facts),
+    Bool.and(Nat.is_eq(option, 2n), M.any_paid(rows)), Bool.and(Bool.not(Nat.is_eq(option, 1n)), M.any_sum(settles)))
+
+def Laws.a_schedule_never_changes_what_is_decided(cf, facts, rd, rows, settles, st, show):
+  +option = M.option_of(rows, settles, M.redress_of(facts))
+  over_decided(M.assess_cf(cf, facts, rd), cf, facts, rd, option, Bool.and(M.any_part(settles), Bool.not(Nat.is_eq(option, 1n))), rows, settles, st, show)
+
+def finished_unwanted(+got: M.Got, +bad_part: Bool, +ans: M.Ans, +option: Nat, +comm: Nat, +au: Bool, +su: Bool) -> {Laws.ans_of(M.finished(got, False{}, bad_part, ans, option, comm, au, su)) == ans : M.Ans}:
+  match got:
+    case M.Got{+bad, +hy, +work}:
+      match bad_part:
+        case True{}:
+          {==}
+        case False{}:
+          {==}
+
+def over_unwanted(+ans: M.Ans, +cf: M.Cfg, +facts: M.Facts, +rd: M.Readings, +option: Nat, +bad_part: Bool, +rows: +List<M.Row>, +settles: +List<M.Settle>, +st: M.Setting, +show: Bool, +none: {M.is_fig(M.hy_of(ans)) == False{} : Bool}) -> {Laws.ans_of(M.over_schedule(ans, cf, facts, rd, option, bad_part, rows, settles, st, show)) == ans : M.Ans}:
+  %Equal.sym(Bool, M.is_fig(M.hy_of(ans)), False{}, none) : {Laws.ans_of(M.finished(M.got_if(Bool.and(_, Bool.not(bad_part)), cf, facts, rd, option, rows, settles, st, show, M.hy_of(ans), M.c_of(ans)), Bool.and(_, Bool.not(bad_part)), bad_part, ans, option, M.comm_of(facts), Bool.and(Nat.is_eq(option, 2n), M.any_paid(rows)), Bool.and(Bool.not(Nat.is_eq(option, 1n)), M.any_sum(settles)))) == ans : M.Ans}
+  finished_unwanted(M.got_if(False{}, cf, facts, rd, option, rows, settles, st, show, M.hy_of(ans), M.c_of(ans)), bad_part, ans, option, M.comm_of(facts),
+    Bool.and(Nat.is_eq(option, 2n), M.any_paid(rows)), Bool.and(Bool.not(Nat.is_eq(option, 1n)), M.any_sum(settles)))
+
+def Laws.where_the_formula_gives_no_hybrid_figure_a_schedule_changes_nothing(cf, facts, rd, rows, settles, st, show, none):
+  +option = M.option_of(rows, settles, M.redress_of(facts))
+  over_unwanted(M.assess_cf(cf, facts, rd), cf, facts, rd, option, Bool.and(M.any_part(settles), Bool.not(Nat.is_eq(option, 1n))), rows, settles, st, show, none)
+
+# The 8% table
+# ------------
+
+def zero_left(+a: Nat, +b: Nat, +h: {Nat.add(a, b) == 0n : Nat}) -> {a == 0n : Nat}:
+  match a:
+    case 0n:
+      {==}
+    case 1n+x:
+      Empty.absurd({1n+x == 0n : Nat}, N.Bool.false_is_not_true(Equal.cong(Nat, Bool, z => Nat.is_eq(z, 0n), Nat.add(1n+x, b), 0n, h)))
+
+def zero_right(+a: Nat, +b: Nat, +h: {Nat.add(a, b) == 0n : Nat}) -> {b == 0n : Nat}:
+  Equal.trans(Nat, b, Nat.add(a, b), 0n,
+    Equal.cong(Nat, Nat, z => Nat.add(z, b), 0n, a, Equal.sym(Nat, a, 0n, zero_left(a, b, h))),
+    h)
+
+def none_below_days(+nil: Bool, +tbl: +List<Nat>, +redr: M.Date, +gaps: +List<M.Gap>, +h: {Laws.below(nil, gaps) == 0n : Nat}) -> {Laws.days_below(nil, tbl, redr, gaps) == 0n : Nat}:
+  match gaps:
+    case Nil{}:
+      {==}
+    case gap <> +rest:
+      match gap:
+        case M.Gap{+date, +paid, +other}:
+          +one = Laws.below_one(nil, paid, other)
+          add_cong(Nat.mul(one, Nat.mul(2n, M.between(tbl, date, redr))), 0n, Laws.days_below(nil, tbl, redr, rest), 0n,
+            Equal.cong(Nat, Nat, z => Nat.mul(z, Nat.mul(2n, M.between(tbl, date, redr))), one, 0n, zero_left(one, Laws.below(nil, rest), h)),
+            none_below_days(nil, tbl, redr, rest, zero_right(one, Laws.below(nil, rest), h)))
+
+def more_days(+redr: M.Date, +gaps: +List<M.Gap>) -> {Nat.is_le(Laws.days_above(M.rates(), redr, gaps), Laws.days_above(M.rates_eight(), redr, gaps)) == True{} : Bool}:
+  match gaps:
+    case Nil{}:
+      {==}
+    case gap <> +rest:
+      match gap:
+        case M.Gap{+date, +paid, +other}:
+          +over = Nat.sub(paid, other)
+          +low = M.between(M.rates(), date, redr)
+          +high = M.between(M.rates_eight(), date, redr)
+          N.Nat.add_le_add(Nat.mul(over, Nat.mul(2n, low)), Nat.mul(over, Nat.mul(2n, high)), Laws.days_above(M.rates(), redr, rest), Laws.days_above(M.rates_eight(), redr, rest),
+            le_mul_l(Nat.mul(2n, low), Nat.mul(2n, high), over, le_mul_l(low, high, 2n, Laws.the_eight_percent_table_gives_no_fewer_units_between_two_dates(date, redr))),
+            more_days(redr, rest))
+
+def Laws.with_nothing_below_the_eight_percent_table_never_lowers_a_schedules_shortfall(steps, kp, redr, nil, gaps, none):
+  +up = Laws.above(gaps)
+  +down = Laws.below(nil, gaps)
+  +c1 = Laws.days_above(M.rates(), redr, gaps)
+  +d1 = Laws.days_below(nil, M.rates(), redr, gaps)
+  +c2 = Laws.days_above(M.rates_eight(), redr, gaps)
+  +d2 = Laws.days_below(nil, M.rates_eight(), redr, gaps)
+  +n1 = M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), M.rates(), redr, nil, gaps, M.nothing()))
+  +n2 = M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), M.rates_eight(), redr, nil, gaps, M.nothing()))
+  +same = Equal.trans(Nat, d2, 0n, d1,
+    none_below_days(nil, M.rates_eight(), redr, gaps, none),
+    Equal.sym(Nat, d1, 0n, none_below_days(nil, M.rates(), redr, gaps, none)))
+  +le = exact_mono(kp, up, down, c1, d1, up, down, c2, d2, N.Nat.le_refl(up), N.Nat.le_refl(down), more_days(redr, gaps),
+    Equal.trans(Bool, Nat.is_le(d2, d1), Nat.is_le(d1, d1), True{},
+      Equal.cong(Nat, Bool, z => Nat.is_le(z, d1), d2, d1, same),
+      N.Nat.le_refl(d1)))
+  %Equal.sym(Nat, n1, exact_net(kp, up, down, c1, d1), Laws.the_shortfall_is_the_exact_figure_rounded_half_up_once(steps, kp, M.rates(), redr, nil, gaps)) : {Nat.is_le(_, n2) == True{} : Bool}
+  %Equal.sym(Nat, n2, exact_net(kp, up, down, c2, d2), Laws.the_shortfall_is_the_exact_figure_rounded_half_up_once(steps, kp, M.rates_eight(), redr, nil, gaps)) : {Nat.is_le(exact_net(kp, up, down, c1, d1), _) == True{} : Bool}
+  le

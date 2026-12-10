@@ -3059,3 +3059,388 @@ law with_no_interest_the_balance_is_the_credit_less_what_was_repaid:
   for +some_months: {Nat.is_le(1n, d) == True{} : Bool}
   for +some_unit: {Nat.is_le(1n, unit) == True{} : Bool}
   {balance(unit, account(unit, p, amounts, Nil{}, d, d), unit) == Nat.sub(p, all_of_them(amounts)) : Nat}
+
+# Working the contract again, 5.4.11R(2)
+# --------------------------------------
+
+# No instalment has a part that does not turn on the rate.
+def no_balloon(rows: +List<M.Row>) -> Bool:
+  match rows:
+    case Nil{}:
+      True{}
+    case row <> rest:
+      match row:
+        case M.Row{due, pence, fixed, paid, given_b, given_e}:
+          Bool.and(Bool.and(Nat.is_eq(fixed, 0n), Nat.is_lt(0n, pence)), no_balloon(rest))
+
+def how_many(rows: +List<M.Row>) -> Nat:
+  match rows:
+    case Nil{}:
+      0n
+    case row <> rest:
+      1n+how_many(rest)
+
+# With no balloon the level instalment found for a schedule is option 3's annuity, rounded
+# half up; one too large to hold is refused, not cut down.
+law with_no_balloon_the_reworked_instalment_is_the_annuity:
+  for +steps: Nat
+  for +kp: Nat
+  for +dd: Nat
+  for +bp: Nat
+  for +bits: Nat
+  for +p: Nat
+  for +x: Nat
+  for +dp: Nat
+  for +row: M.Row
+  for +rows: +List<M.Row>
+  for +plain: {no_balloon(row <> rows) == True{} : Bool}
+  {M.level_at(M.Cfg{steps, kp, dd, 1n+(1n+bp), bits}, p, x, 1n+dp, row <> rows) == unless_over(Nat.is_le(M.pow2(bits), annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+how_many(rows))), annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+how_many(rows))) : M.Opt}
+
+# So it is the very figure the formula's own instalment function gives.
+law with_no_balloon_the_reworked_instalment_is_the_formulas_instalment:
+  for +steps: Nat
+  for +kp: Nat
+  for +dd: Nat
+  for +bp: Nat
+  for +bits: Nat
+  for +p: Nat
+  for +x: Nat
+  for +dp: Nat
+  for +row: M.Row
+  for +rows: +List<M.Row>
+  for +plain: {no_balloon(row <> rows) == True{} : Bool}
+  for +fits: {Nat.is_le(M.pow2(bits), annuity(p, Nat.add(1n+dp, x), 1n+dp, 1n+how_many(rows))) == False{} : Bool}
+  {M.level_at(M.Cfg{steps, kp, dd, 1n+(1n+bp), bits}, p, x, 1n+dp, row <> rows) == M.Has{M.payment(M.Cfg{steps, kp, 1n+dp, 1n+(1n+bp), bits}, p, x, 1n+how_many(rows))} : M.Opt}
+
+law reworking_the_formulas_rows_gives_level_lines:
+  for +n: Nat
+  for +alone: Bool
+  for +first: M.Date
+  for +a: Nat
+  for +given_b: Nat
+  for +given_e: Nat
+  for +b: Nat
+  for +e: Nat
+  {M.merged(False{}, False{}, alone, M.formula_rows(n, 0n, first, 1n+a, given_b, given_e), Nil{}, b, e) == level_lines(n, 0n, first, 1n+a, b, e) : +List<M.Line>}
+
+# The rows of the working
+# -----------------------
+
+def over(x: M.Signed) -> Nat:
+  match x:
+    case M.Signed{up, down}:
+      up
+
+def under(x: M.Signed) -> Nat:
+  match x:
+    case M.Signed{up, down}:
+      down
+
+# What the rows of the working show above and below nothing: differentials and interest.
+def shown_up(rows: +List<M.Fig>) -> Nat:
+  match rows:
+    case Nil{}:
+      0n
+    case row <> rest:
+      match row:
+        case M.Fig{date, paid, adjusted, diff, interest, low, cap_diff, cap_interest}:
+          Nat.add(Nat.add(over(diff), over(interest)), shown_up(rest))
+
+def shown_down(rows: +List<M.Fig>) -> Nat:
+  match rows:
+    case Nil{}:
+      0n
+    case row <> rest:
+      match row:
+        case M.Fig{date, paid, adjusted, diff, interest, low, cap_diff, cap_interest}:
+          Nat.add(Nat.add(under(diff), under(interest)), shown_down(rest))
+
+def cap_up(rows: +List<M.Fig>) -> Nat:
+  match rows:
+    case Nil{}:
+      0n
+    case row <> rest:
+      match row:
+        case M.Fig{date, paid, adjusted, diff, interest, low, cap_diff, cap_interest}:
+          Nat.add(Nat.add(over(cap_diff), over(cap_interest)), cap_up(rest))
+
+def cap_down(rows: +List<M.Fig>) -> Nat:
+  match rows:
+    case Nil{}:
+      0n
+    case row <> rest:
+      match row:
+        case M.Fig{date, paid, adjusted, diff, interest, low, cap_diff, cap_interest}:
+          Nat.add(Nat.add(under(cap_diff), under(cap_interest)), cap_down(rest))
+
+law the_rows_of_the_working_add_up_to_the_shortfall:
+  for +steps: Nat
+  for +kp: Nat
+  for +tbl: +List<Nat>
+  for +redr: M.Date
+  for +nil: Bool
+  for +lines: +List<M.Line>
+  {Nat.sub(shown_up(M.figs(steps, 1n+kp, tbl, redr, nil, lines, M.nothing(), M.nothing())), shown_down(M.figs(steps, 1n+kp, tbl, redr, nil, lines, M.nothing(), M.nothing()))) == M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), tbl, redr, nil, M.against_adjusted(lines), M.nothing())) : Nat}
+
+law the_rows_of_the_working_add_up_to_the_second_cap:
+  for +steps: Nat
+  for +kp: Nat
+  for +tbl: +List<Nat>
+  for +redr: M.Date
+  for +nil: Bool
+  for +lines: +List<M.Line>
+  {Nat.sub(cap_up(M.figs(steps, 1n+kp, tbl, redr, nil, lines, M.nothing(), M.nothing())), cap_down(M.figs(steps, 1n+kp, tbl, redr, nil, lines, M.nothing(), M.nothing()))) == M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), tbl, redr, nil, M.against_low(lines), M.nothing())) : Nat}
+
+# Option 1, 5.4.12R(2)
+# --------------------
+
+def lines_of(made: M.Made) -> +List<M.Line>:
+  match made:
+    case M.Made{bad, lines, settled}:
+      lines
+
+def none_over(lines: +List<M.Line>) -> Bool:
+  match lines:
+    case Nil{}:
+      True{}
+    case line <> rest:
+      match line:
+        case M.Line{date, paid, adjusted, low}:
+          Bool.and(Nat.is_le(adjusted, paid), none_over(rest))
+
+# Under option 1, whatever the schedule and settlements, no payment at the adjusted rate is
+# more than the payment made ...
+law under_option_one_no_adjusted_payment_is_more_than_was_paid:
+  for +cf: M.Cfg
+  for +full: M.Full
+  for +given: Bool
+  for +alone: Bool
+  for +settles: +List<M.Settle>
+  for +agree: M.Date
+  for +rows: +List<M.Row>
+  for +credit: Nat
+  for +rb: Nat
+  for +re: Nat
+  for +xa: Nat
+  for +xb: Nat
+  for +low: Nat
+  {none_over(lines_of(M.made_from(full, cf, True{}, given, alone, settles, agree, rows, credit, rb, re, xa, xb, low))) == True{} : Bool}
+
+# ... and where none is, there is nothing below nothing to net off.
+law with_no_adjusted_payment_over_there_is_nothing_below:
+  for +nil: Bool
+  for +lines: +List<M.Line>
+  for +plain: {none_over(lines) == True{} : Bool}
+  {below(nil, M.against_adjusted(lines)) == 0n : Nat}
+
+# Which option, 5.4.10R
+# ---------------------
+
+def some_row(rows: +List<M.Row>) -> Bool:
+  match rows:
+    case Nil{}:
+      False{}
+    case row <> rest:
+      True{}
+
+def some_settlement(settles: +List<M.Settle>) -> Bool:
+  match settles:
+    case Nil{}:
+      False{}
+    case settle <> rest:
+      True{}
+
+def every_sum_given(settles: +List<M.Settle>) -> Bool:
+  match settles:
+    case Nil{}:
+      True{}
+    case settle <> rest:
+      match settle:
+        case M.Settle{date, full, paid}:
+          match paid:
+            case M.Nope{}:
+              False{}
+            case M.Has{sum}:
+              every_sum_given(rest)
+
+# The day of the full settlement, or the day given where there is none.
+def settled_day(settles: +List<M.Settle>, otherwise: M.Date) -> M.Date:
+  match settles:
+    case Nil{}:
+      otherwise
+    case settle <> rest:
+      match settle:
+        case M.Settle{date, full, paid}:
+          match full:
+            case True{}:
+              date
+            case False{}:
+              settled_day(rest, otherwise)
+
+def payment_shown(paid: M.Paid) -> Bool:
+  match paid:
+    case M.Unpaid{}:
+      False{}
+    case M.Paid{date, pence}:
+      True{}
+
+def every_payment_shown(+day: M.Date, rows: +List<M.Row>) -> Bool:
+  match rows:
+    case Nil{}:
+      True{}
+    case row <> rest:
+      match row:
+        case M.Row{due, pence, fixed, paid, given_b, given_e}:
+          Bool.and(Bool.or(Bool.not(M.no_later(due, day)), payment_shown(paid)), every_payment_shown(day, rest))
+
+def one_or_two(both: Bool) -> Nat:
+  match both:
+    case True{}:
+      1n
+    case False{}:
+      2n
+
+def which_option(contract: Bool, early: Bool, actual: Bool) -> Nat:
+  match contract:
+    case False{}:
+      3n
+    case True{}:
+      one_or_two(Bool.and(early, actual))
+
+# Option 3 with no schedule; option 1 where there was a settlement, every settlement sum is
+# given and every payment up to the full settlement (or the redress date) is shown; option 2
+# otherwise.
+law the_option_is_the_one_the_rules_say:
+  for +rows: +List<M.Row>
+  for +settles: +List<M.Settle>
+  for +redr: M.Date
+  {M.option_of(rows, settles, redr) == which_option(some_row(rows), some_settlement(settles), Bool.and(every_sum_given(settles), every_payment_shown(settled_day(settles, redr), rows))) : Nat}
+
+# After a full settlement
+# -----------------------
+
+def all_due_by(+day: M.Date, rows: +List<M.Row>) -> Bool:
+  match rows:
+    case Nil{}:
+      True{}
+    case row <> rest:
+      match row:
+        case M.Row{due, pence, fixed, paid, given_b, given_e}:
+          Bool.and(M.no_later(due, day), all_due_by(day, rest))
+
+def no_lines(lines: +List<M.Line>) -> Bool:
+  match lines:
+    case Nil{}:
+      True{}
+    case line <> rest:
+      False{}
+
+def last_day(lines: +List<M.Line>, otherwise: M.Date) -> M.Date:
+  match lines:
+    case Nil{}:
+      otherwise
+    case line <> rest:
+      match line:
+        case M.Line{date, paid, adjusted, low}:
+          last_day(rest, date)
+
+def all_but_last(lines: +List<M.Line>) -> +List<M.Line>:
+  match lines:
+    case Nil{}:
+      Nil{}
+    case line <> +rest:
+      match rest:
+        case Nil{}:
+          Nil{}
+        case next <> more:
+          line <> all_but_last(rest)
+
+law no_instalment_due_after_the_settlement_is_kept:
+  for +day: M.Date
+  for +rows: +List<M.Row>
+  {all_due_by(day, M.up_to(day, rows)) == True{} : Bool}
+
+# Where the settlement is worked, the lines end with it ...
+law a_full_settlement_is_the_last_line:
+  for +cf: M.Cfg
+  for +day: M.Date
+  for +paid: M.Opt
+  for +actual: Bool
+  for +given: Bool
+  for +alone: Bool
+  for +settles: +List<M.Settle>
+  for +agree: M.Date
+  for +rows: +List<M.Row>
+  for +credit: Nat
+  for +rb: Nat
+  for +re: Nat
+  for +xa: Nat
+  for +xb: Nat
+  for +low: Nat
+  {last_day(lines_of(M.made_from(M.Full{day, paid}, cf, actual, given, alone, settles, agree, rows, credit, rb, re, xa, xb, low)), day) == day : M.Date}
+
+# ... and what comes before it is built from the instalments due by that day only.
+law before_a_full_settlement_come_only_the_instalments_due_by_it:
+  for +cf: M.Cfg
+  for +day: M.Date
+  for +paid: M.Opt
+  for +actual: Bool
+  for +given: Bool
+  for +alone: Bool
+  for +settles: +List<M.Settle>
+  for +agree: M.Date
+  for +rows: +List<M.Row>
+  for +credit: Nat
+  for +rb: Nat
+  for +re: Nat
+  for +xa: Nat
+  for +xb: Nat
+  for +low: Nat
+  for +worked: {no_lines(lines_of(M.made_from(M.Full{day, paid}, cf, actual, given, alone, settles, agree, rows, credit, rb, re, xa, xb, low))) == False{} : Bool}
+  {all_but_last(lines_of(M.made_from(M.Full{day, paid}, cf, actual, given, alone, settles, agree, rows, credit, rb, re, xa, xb, low))) == M.merged(actual, given, alone, M.up_to(day, rows), settles, rb, re) : +List<M.Line>}
+
+# The readings on a schedule
+# --------------------------
+
+type Decided is Data:
+  Decided{scope: M.Scheme, scheme_case: Bool, not_case: M.Nc, info: M.Info, remedy: M.Remedy, commission: M.Opt}
+
+def decided(a: M.Ans) -> Decided:
+  match a:
+    case M.Ans{scope, scase, nc, info, remedy, c, hy, res}:
+      Decided{scope, scase, nc, info, remedy, c}
+
+# A schedule never changes what is decided: which scheme, whether a scheme case, the
+# presumptions, the remedy or the commission with its interest. So the readings that act
+# there act on a scheduled answer as they do on the formula's.
+law a_schedule_never_changes_what_is_decided:
+  for +cf: M.Cfg
+  for +facts: M.Facts
+  for +rd: M.Readings
+  for +rows: +List<M.Row>
+  for +settles: +List<M.Settle>
+  for +st: M.Setting
+  for +show: Bool
+  {decided(ans_of(M.scheduled_cf(cf, facts, rd, rows, settles, st, show))) == decided(M.assess_cf(cf, facts, rd)) : Decided}
+
+law where_the_formula_gives_no_hybrid_figure_a_schedule_changes_nothing:
+  for +cf: M.Cfg
+  for +facts: M.Facts
+  for +rd: M.Readings
+  for +rows: +List<M.Row>
+  for +settles: +List<M.Settle>
+  for +st: M.Setting
+  for +show: Bool
+  for +none: {M.is_fig(M.hy_of(M.assess_cf(cf, facts, rd))) == False{} : Bool}
+  {ans_of(M.scheduled_cf(cf, facts, rd, rows, settles, st, show)) == M.assess_cf(cf, facts, rd) : M.Ans}
+
+# The 8% reading over a schedule: where no payment falls short of the other figure, the 8%
+# table never lowers the shortfall. (Where some do and they are netted off, it can.)
+law with_nothing_below_the_eight_percent_table_never_lowers_a_schedules_shortfall:
+  for +steps: Nat
+  for +kp: Nat
+  for +redr: M.Date
+  for +nil: Bool
+  for +gaps: +List<M.Gap>
+  for +none: {below(nil, gaps) == 0n : Nat}
+  {Nat.is_le(M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), M.rates(), redr, nil, gaps, M.nothing())), M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), M.rates_eight(), redr, nil, gaps, M.nothing()))) == True{} : Bool}
