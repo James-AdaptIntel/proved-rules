@@ -211,10 +211,10 @@ rules at the links.
 | `redress_date` | The day the redress communication is sent. Not later than 31 December 2028, the last year with an interest rate. |
 | `readings` | The switches, as above. |
 | `payment_schedule` | The contract's payments, if you have them all: a row for each in date order, with `due_date` and `due_pence`. Give the whole contract, balloon included: `term_months` rows, or one more for a balloon payable a month after the last instalment. Put in `fixed_pence` the part of a payment that does not move with the interest rate, such as a balloon or a fee. What is left must be the same instalment on every row that has one; the last may differ by up to £1. |
-| `paid_date`, `paid_pence` | In the same rows, for option 1: what was actually paid towards each instalment, and when, on every row due up to the full settlement, or up to the redress date. A missed payment is `paid_pence` 0. Count what was paid towards the loan or the cost of credit, whoever paid it; leave out deposits and charges the consumer did not owe (FCA further information, paragraphs 7.17 and 7.27). Where any payment is missing from the records, leave them all out. |
+| `paid_date`, `paid_pence` | In the same rows, for option 1: what was actually paid towards each instalment, and when, on every row due up to the full settlement, or up to the redress date. A missed payment is `paid_pence` 0. Count what was paid towards the loan or the cost of credit, whoever paid it; leave out deposits and charges the consumer did not owe (FCA further information, paragraphs 7.17 and 7.27). Where a payment is missing from the records, or the sum paid to settle is, the rule uses option 2 and does not read the rest. |
 | `early_settlement` | Each early settlement in date order, a full one last: `date`, `kind` (`full` or `part`) and `paid_pence`, the sum actually paid. The date is the settlement date with regulations 5 and 6 of the Early Settlement Regulations already applied. A part settlement is one the lender records and applies as one (reading 18). Where there is a sign of early settlement but no date to work from, leave it out (reading 22). |
 | `schedule_readings` | The settings below. |
-| `working` | `true` to have the answer show each payment with its differences and interest, the settlement figures and what limited the redress. It changes no figure. |
+| `show_working` | `true` to have the answer's `working` show each payment with its differences and interest, the settlement figures and what limited the redress. It changes no figure. |
 
 | Setting in `schedule_readings` | Values (the first is the default) | Reading |
 |---|---|---|
@@ -696,12 +696,13 @@ month, so D is £384. Half of £800 and £384 together is £592. That is below t
 - a settlement before the agreement, after the redress date or not before the last payment
   falls due, and a payment after a full settlement;
 - a part settlement under option 2 or 3, voluntary termination, repossession and termination
-  by the lender.
+  by the lender;
+- a total of payments less than the actual payments given.
 
 These refusals are the runner's own checks, not proved claims.
 
 With `payment_schedule` or `early_settlement` the answer also says which option it used
-(`payment_option`) and echoes the settings; with `working: true` it adds `working`.
+(`payment_option`) and echoes the settings; with `show_working: true` it adds `working`.
 
 ```bash
 bend PROOF.bend

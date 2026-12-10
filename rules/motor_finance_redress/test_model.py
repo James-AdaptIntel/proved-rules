@@ -948,11 +948,11 @@ def _lines_worked(facts: dict, answer: dict) -> dict:
 
 
 def test_the_working_shows_the_second_working_s_lines() -> None:
-    """With "working" asked for, each payment, its differences, the totals and the
+    """With "show_working" asked for, each payment, its differences, the totals and the
     settlement figures are the ones the Python working has; the rows' interest adds up."""
     rng = random.Random(238)
     agreements = [_random_scheduled_agreement(rng) for _ in range(400)]
-    answers = _answers([{**facts, "working": True} for facts in agreements])
+    answers = _answers([{**facts, "show_working": True} for facts in agreements])
     for facts, entry in zip(agreements, answers, strict=True):
         answer = dict(entry["answer"])
         working = answer.pop("working")
@@ -1009,7 +1009,7 @@ def test_the_module_gives_the_balances_the_regulations_print() -> None:
             "commission_pence": 30_000, "apr_basis_points": 1400, "tied": True,
             "discretionary_commission": {"rate_basis_points": 1400, "lowest_rate_basis_points": 0},
             "payment_schedule": [{"due_date": day.isoformat(), "due_pence": 13_457} for day in due],
-            "early_settlement": [{"date": settled.isoformat(), "kind": "full"}], "working": True,
+            "early_settlement": [{"date": settled.isoformat(), "kind": "full"}], "show_working": True,
         })
         balances.append(balance)
     for balance, entry in zip(balances, _answers(agreements), strict=True):
@@ -1047,19 +1047,25 @@ def test_the_runner_refuses_schedules_it_cannot_answer() -> None:
         {"payment_schedule": row(3, due_pence=30_000)},
         {"payment_schedule": row(47, fixed_pence=25_113)},
         {"payment_schedule": row(3, paid_pence=25_112)},
-        {"payment_schedule": row(3, paid_date=due[3], paid_pence=25_112)},
         {"payment_schedule": row(3, other=1)},
         {"payment_schedule": paid, "early_settlement": [{"date": due[20], "kind": "full", "paid_pence": 500_000}]},
         {"schedule_readings": {"rework": "given"}},
         {"schedule_readings": {"rework": "pro_rata"}},
         {"schedule_readings": {"other": "netted"}},
+        {"payment_schedule": paid, "early_settlement": [{**full[0], "paid_pence": 500_000}],
+         "total_payments_made_pence": 100},
     )]
-    spoilt.append({**good, "working": "yes"})
+    spoilt.append({**good, "show_working": "yes"})
     # A schedule setting with no schedule changes nothing and is echoed.
     idle = {**_valid(), "schedule_readings": {"negative_differential": "nil"}}
-    answers = _answers([good, idle, *spoilt])
-    assert answers[:2] == [{"answer": _by_hand(good)}, {"answer": _by_hand(idle)}]
-    for facts, entry in zip(spoilt, answers[2:], strict=True):
+    # Records with a payment missing are not refused: the contract's payments are used.
+    partial = {**good, "payment_schedule": row(3, paid_date=due[3], paid_pence=25_112),
+               "early_settlement": [{**full[0], "paid_pence": 500_000}]}
+    answered = [good, idle, partial]
+    answers = _answers([*answered, *spoilt])
+    assert answers[:3] == [{"answer": _by_hand(facts)} for facts in answered]
+    assert answers[2]["answer"]["payment_option"] == 2
+    for facts, entry in zip(spoilt, answers[3:], strict=True):
         assert set(entry) == {"refused"}, facts
         assert isinstance(entry["refused"], str) and entry["refused"], facts
 
