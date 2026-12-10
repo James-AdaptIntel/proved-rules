@@ -144,6 +144,17 @@ def firms_owe_in_all(reported: F.Date, payments: +List<F.Payment>, maximum: Nat,
 def sending_firm_bears(reported: F.Date, +payments: +List<F.Payment>, maximum: Nat, maximum_excess: Nat, chosen: Nat) -> Nat:
   F.borne(F.barred(payments), maximum, maximum_excess, chosen, sent(reported, payments))
 
+# A claim on a receiving firm where the victim was paid short, rule 5.1
+# --------------------------------------------------------------------
+
+# Rule 5.1: once the sending firm has "paid the CHAPS Reimbursable Amount", the receiving
+# firm's contribution "shall become payable". So a sum claimed while the victim has been
+# paid less does not agree, as under the Faster Payments rule. The CHAPS rules have no
+# paragraph like the one that gives that rule a cap on a part payment, so this model gives
+# no figure then (README, reading 7).
+def claim_agrees(paid: F.Figure, required: Nat, claimed: Nat, owes: Nat) -> Bool:
+  F.claim_agrees(paid, required, claimed, owes)
+
 # Linked claims, rules 4.4 and 4.15
 # ---------------------------------
 

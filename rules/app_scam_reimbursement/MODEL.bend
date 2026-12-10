@@ -506,6 +506,44 @@ def less_than(actual: Nat, ruled: Nat) -> Nat:
 def agrees(actual: Nat, ruled: Nat) -> Bool:
   Nat.is_eq(actual, ruled)
 
+# A claim on a receiving firm where the victim was paid short, rule 5.1 and SR1 5.12
+# ----------------------------------------------------------------------------------
+
+# Rule 5.1: the contribution becomes payable by the receiving firm once the sending firm
+# has "paid the Reimbursable Amount". What it paid the victim may be given or left out;
+# left out, the victim is taken to have been paid what the rules require.
+
+# Was the victim paid less than the rules require?
+def paid_short(paid: Figure, +required: Nat) -> Bool:
+  Nat.is_lt(used(paid, required), required)
+
+# Does a sum claimed from a receiving firm agree with the rules? Only where the victim was
+# not paid short and the sum is the contribution.
+def claim_agrees(paid: Figure, required: Nat, claimed: Nat, owes: Nat) -> Bool:
+  Bool.and(Bool.not(paid_short(paid, required)), agrees(claimed, owes))
+
+# SR1 paragraph 5.12: "50% of the lower of" what was paid and what was required. Never
+# more than the contribution on full payment, which carries the deduction of rule 5.6
+# (README, reading 28). A fraction of a penny is dropped.
+def cap_when_short(paid: Figure, +required: Nat, owes: Nat) -> Nat:
+  Nat.min(Nat.div(Nat.min(used(paid, required), required), 2n), owes)
+
+# Paragraph 5.12 takes what was paid that is "attributable to" the payments made to that
+# receiving firm, and does not say how a part payment is shared among several. However it
+# is shared, this firm's payments are attributed at least what the other firms' payments
+# cannot take up. Where that least already gives the figure the whole payment would, every
+# way of sharing gives it and the cap is settled; otherwise none is given (README, reading
+# 29). sent is what was sent to this firm, value all that is reimbursable and owes its
+# contribution on full payment.
+def cap_on(share: Nat, owes: Nat) -> Nat:
+  Nat.min(Nat.div(share, 2n), owes)
+
+def settled_from(+paid: Nat, sent: Nat, value: Nat, +owes: Nat) -> Bool:
+  Nat.is_eq(cap_on(Nat.sub(paid, Nat.sub(value, sent)), owes), cap_on(paid, owes))
+
+def cap_settled(paid: Figure, required: Nat, sent: Nat, +value: Nat, owes: Nat) -> Bool:
+  settled_from(Nat.min(used(paid, required), value), sent, value, owes)
+
 # Linked claims, rule 4.4
 # -----------------------
 

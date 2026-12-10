@@ -146,6 +146,46 @@ def _used(claim: dict[str, object], name: str, pence: int) -> dict[str, object]:
     return {"pence": pence, "source": "on_file", "period_from": "2024-10-07"}
 
 
+# What a line about a claim says where the victim has been paid less than required,
+# written out again here.
+_SHORT = (
+    "The victim has been paid less than the rules require, so the contribution is "
+    "not yet payable (rule 5.1)."
+)
+_CAPPED = _SHORT + (
+    " The claim is set beside cap_pence: 50% of the lower of what was paid and what "
+    "was required (Specific Requirement 1, paragraph 5.12), and no more than the "
+    "contribution on full payment."
+)
+_NOT_SETTLED = _SHORT + (
+    " What this claim is capped at is not settled: Specific Requirement 1, paragraph "
+    "5.12 takes what was paid that is attributable to each receiving firm's payments, "
+    "and does not say how a shortfall is shared among receiving firms."
+)
+
+
+def _short_line(
+    paid: int, required: int, claimed: int, owes: int, sent: int, value: int
+) -> dict[str, object]:
+    """A claim on a receiving firm where the victim was paid short. It never agrees.
+    A figure is given only where the least and the most of what was paid that could be
+    attributable to the firm's payments give the same cap."""
+    whole = min(paid, value)
+    least = max(whole - (value - sent), 0)
+    most = min(whole, sent)
+    if min(least // 2, owes) != min(most // 2, owes):
+        return {"agrees": False, "status": "not_settled", "reason": _NOT_SETTLED}
+    cap = min(min(paid, required) // 2, owes)
+    return {
+        "agrees": False,
+        "status": "not_yet_payable",
+        "reason": _CAPPED,
+        "cap_pence": cap,
+        "more_pence": max(claimed - cap, 0),
+        "less_pence": max(cap - claimed, 0),
+    }
+
+
 def _by_hand(claim: dict[str, object]) -> dict[str, object]:
     """The contract's plain arithmetic for one claim, worked out again in Python.
 
@@ -296,12 +336,18 @@ def _by_hand(claim: dict[str, object]) -> dict[str, object]:
             str(c["receiving_firm"]): int(c["claimed_pence"])
             for c in claim["claimed_from_receiving_firms_pence"]
         }
+        paid = claim.get("paid_to_victim_pence")
+        short = paid is not None and int(paid) < required
         answer["claimed_from_receiving_firms"] = [
             {
                 "receiving_firm": firm,
-                **_beside(firm_claims[firm], o),
+                **(
+                    _short_line(int(paid), required, firm_claims[firm], o, s, value)
+                    if short
+                    else _beside(firm_claims[firm], o)
+                ),
             }
-            for firm, o in zip(firms, owes)
+            for firm, s, o in zip(firms, sent, owes)
         ]
     return answer
 
@@ -730,6 +776,118 @@ def test_what_the_proofs_say_holds_on_random_claims() -> None:
                     assert to_sending == required - owed
                     assert to_victim == recovered - required
                 assert required + to_victim <= answer["reimbursable_pence"]
+
+
+def _short_paid_claim(rng: random.Random) -> tuple[dict[str, object], int] | None:
+    """One made-up claim on which the victim was paid less than required, with a claim
+    on every receiving firm, and what was required; None where nothing was required."""
+    claim = _random_claim(rng)
+    for key in ("recovered_funds", "paid_to_victim_pence"):
+        claim.pop(key, None)
+    claim.pop("claimed_from_receiving_firms_pence", None)
+    if rng.random() < 0.5:
+        payments = claim["payments"]
+        assert isinstance(payments, list)
+        for payment in payments:
+            payment["receiving_firm"] = "Firm A"
+    worked = _by_hand(claim)
+    required = int(worked["required_reimbursement_pence"])
+    if required == 0:
+        return None
+    nearly = max(required - rng.randrange(1, 2_001), 0)
+    paid = rng.choice((0, required - 1, nearly, rng.randrange(0, required)))
+    claim["paid_to_victim_pence"] = paid
+    claimed = []
+    for firm in worked["receiving_firms"]:
+        owes = int(firm["owes_pence"])
+        cap = min(paid // 2, owes)
+        claimed.append(
+            {
+                "receiving_firm": firm["receiving_firm"],
+                "claimed_pence": rng.choice(
+                    (0, owes, cap, cap + 1, max(cap - 1, 0), rng.randrange(0, required))
+                ),
+            }
+        )
+    claim["claimed_from_receiving_firms_pence"] = claimed
+    return claim, required
+
+
+def _shared_out(rng: random.Random, paid: int, sent_to: list[int]) -> list[int]:
+    """One way of attributing what was paid to the receiving firms' payments: no firm
+    is given more than was sent to it, and as much is attributed as there is."""
+    left = min(paid, sum(sent_to))
+    shares = [0] * len(sent_to)
+    order = rng.sample(range(len(sent_to)), len(sent_to))
+    for place, firm in enumerate(order):
+        rest = sum(sent_to[other] for other in order[place + 1 :])
+        lowest, highest = max(left - rest, 0), min(left, sent_to[firm])
+        shares[firm] = rng.choice((lowest, highest, rng.randint(lowest, highest)))
+        left -= shares[firm]
+    return shares
+
+
+def test_a_claim_on_a_firm_never_agrees_while_the_victim_is_paid_short() -> None:
+    """2,000 claims on which the victim was paid less than required: nothing, a penny
+    short, close to it, or any sum between, with one receiving firm on half of them
+    and claims of nought, the contribution on full payment, and either side of the
+    cap. No line agrees, and a cap is never above half of what was paid or the
+    contribution on full payment. On each claim what was paid is then shared among
+    the receiving firms in 20 ways drawn at random, none given more than was sent to
+    it: every cap the answer gives is the figure each of those ways gives. The whole
+    answer also matches Python."""
+    rng = random.Random(5_12)
+    made: list[dict[str, object]] = []
+    while len(made) < 2_000:
+        one = _short_paid_claim(rng)
+        if one is not None:
+            made.append(one[0])
+    answers = json.loads(_node([str(MODEL_DIR / "run_model.mjs")], json.dumps(made)))
+    seen: set[str] = set()
+    for claim, entry in zip(made, answers, strict=True):
+        assert entry == {"answer": _by_hand(claim)}, claim
+        answer = entry["answer"]
+        paid = int(claim["paid_to_victim_pence"])
+        sums = {
+            c["receiving_firm"]: c["claimed_pence"]
+            for c in claim["claimed_from_receiving_firms_pence"]
+        }
+        for firm, line in zip(
+            answer["receiving_firms"],
+            answer["claimed_from_receiving_firms"],
+            strict=True,
+        ):
+            assert line["agrees"] is False, claim
+            seen.add(line["status"])
+            sent = firm["reimbursable_sent_pence"]
+            part_only = 0 < sent < answer["reimbursable_pence"]
+            if line["status"] == "not_settled":
+                assert part_only and paid > 0, claim
+                assert not {"cap_pence", "more_pence", "less_pence"} & set(line)
+            else:
+                cap = line["cap_pence"]
+                assert 2 * cap <= paid and cap <= firm["owes_pence"], claim
+                assert (
+                    line["more_pence"] - line["less_pence"]
+                    == sums[firm["receiving_firm"]] - cap
+                ), claim
+                if part_only and paid > 0 and firm["owes_pence"] > 0:
+                    seen.add("settled among several")
+        sent_to = [f["reimbursable_sent_pence"] for f in answer["receiving_firms"]]
+        for _ in range(20):
+            shares = _shared_out(rng, paid, sent_to)
+            for firm, line, share in zip(
+                answer["receiving_firms"],
+                answer["claimed_from_receiving_firms"],
+                shares,
+                strict=True,
+            ):
+                if "cap_pence" in line:
+                    assert line["cap_pence"] == min(share // 2, firm["owes_pence"]), (
+                        claim,
+                        shares,
+                    )
+    assert seen == {"not_yet_payable", "not_settled", "settled among several"}
 
 
 def test_money_recovered_after_payment_matches_exact_arithmetic() -> None:

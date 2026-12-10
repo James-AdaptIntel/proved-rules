@@ -16,6 +16,7 @@
 // out. A firm testing its own figures may add what it used:
 //   paid_to_victim_pence, and
 //   claimed_from_receiving_firms_pence: [{receiving_firm, claimed_pence}, ...]
+// While paid_to_victim_pence is less than the rules require, no claim agrees.
 // A claim linked to earlier claims for the same scam (rule 4.4) adds
 //   earlier_linked_claims: {required_reimbursement_pence, excess_taken_pence}
 // and money recovered from the payments (section 6) is given as
@@ -24,10 +25,11 @@
 // is not worked out here (README.md says why).
 // The answer is described in rule.json. Every figure and every yes or no in it comes from
 // the module. The checks and the answer are the Faster Payments rule's wrapper, shared:
-// this file gives it this rule's model and this rule's way of sharing money recovered after
-// the victim was paid, and does no working.
+// this file gives it this rule's model, this rule's way of sharing money recovered after
+// the victim was paid and its answer on a claim made while the victim was paid short, and
+// does no working.
 import built from './chaps_scam_reimbursement.mjs';
-import { AFTER, claimRunner, commandLine, refuse } from '../app_scam_reimbursement/run_model.mjs';
+import { AFTER, NOT_YET_PAYABLE, claimRunner, commandLine, refuse } from '../app_scam_reimbursement/run_model.mjs';
 export { expand } from '../app_scam_reimbursement/run_model.mjs';
 
 // MODEL.bend is a layer over the Faster Payments model, and the module holds both. The
@@ -61,7 +63,14 @@ const chapsRecovery = (model, paid, recovered, required, owedInAll) => {
   };
 };
 
-export const assess = claimRunner(model, chapsRecovery);
+// A claim on a receiving firm while the victim has been paid less than the rules require:
+// rule 5.1 makes nothing payable yet, and the CHAPS rules give no figure for a part payment.
+const chapsShort = () => ({
+  status: 'not_yet_payable',
+  reason: `${NOT_YET_PAYABLE} The CHAPS rules give no figure for a victim paid in part.`,
+});
+
+export const assess = claimRunner(model, chapsRecovery, chapsShort);
 
 // Every rule's wrapper exports `run(facts)`: the same call for every rule, returning an object.
 export const run = assess;

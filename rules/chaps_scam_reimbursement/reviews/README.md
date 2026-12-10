@@ -168,3 +168,27 @@ The quotation check finds every passage word for word.
 
 The rule now has 66 claims (51 that hold in every case and 15 about a single case), 30
 worked examples and 27 planted mistakes.
+
+## A claim where the victim was paid short
+
+An outside review of 10 December 2026, passed on by James, put one case under the Faster
+Payments rule, which this rule shared: a sending firm required to pay £1,000 had paid
+£900 and claimed £500 from the receiving firm, and the answer showed the claim as
+agreeing ([challenge 24](../challenges.json)).
+
+**The check against the sources.** Rule 5.1 of Annex A makes the contribution payable
+only once the sending firm has paid the victim. Annex A and the Specific Direction give
+no figure for a victim paid in part. The Faster Payments rule sets such a claim beside a
+cap from the requirement on Faster Payments; this rule does not carry that figure across
+(reading 7). The quotation check finds every passage word for word.
+
+**What was done.**
+
+1. No claim on a receiving firm agrees while the victim has been paid less than required.
+   The entry says `not_yet_payable` and why, with no figure.
+2. Four claims were added (three that hold in every case and one about the case put),
+   with two worked examples and two planted mistakes, among them one that puts the old
+   comparison back.
+
+The rule now has 70 claims (54 that hold in every case and 16 about a single case), 32
+worked examples and 29 planted mistakes.

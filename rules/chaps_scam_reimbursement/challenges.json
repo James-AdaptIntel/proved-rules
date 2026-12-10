@@ -234,8 +234,8 @@
       "from": "A third outside review of the payment scam rules, passed on by James on 9 December 2026",
       "using": "Not recorded",
       "challenge": "Where the firm paid the victim less than the rules require, what it claimed from each receiving firm is still compared with the contribution on full payment, so a claim of that full contribution is shown as agreeing, though rule 5.1 makes nothing payable until the victim is paid in full",
-      "outcome": "open",
-      "done": "Confirmed: the comparison is the same code as the Faster Payments rule's. rule.json now says so in the description of the comparison. The fix is to be made once, for both rules, in the wrapper they now share, with the Faster Payments rule's reading of how a shortfall is shared among several receiving firms.",
+      "outcome": "changed",
+      "done": "Confirmed: the comparison was the same code as the Faster Payments rule's. Where paid_to_victim_pence is less than required, no entry of claimed_from_receiving_firms now agrees: it says not_yet_payable and why, since rule 5.1 makes nothing payable until the victim has been paid. The CHAPS rules have no counterpart of the Faster Payments requirement that shares 50% of what was paid, so no figure is given for a victim paid in part (reading 7). 4 claims, 2 worked examples and 2 planted mistakes were added, among the mistakes one that puts the old comparison back.",
       "record": "reviews/README.md"
     },
     {

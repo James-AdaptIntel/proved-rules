@@ -65,7 +65,7 @@
     "Deciding whether claims are linked (rule 4.4): whether later payments are part of the same scam as an earlier claim. You say a claim is linked by giving the earlier claims' figures.",
     "Money recovered (section 6 of the rules) in the cases the text does not settle: a claim with more than one receiving firm, once the victim has been paid; money recovered after the victim was paid but before the receiving firm paid its contribution; what the sending firm must still pay a victim who had money back before being reimbursed; money recovered from payments that are not reimbursable; and, on a claim linked to earlier claims, money recovered from an earlier claim's payments or shared across the linked claims (recovered_funds is money recovered from this claim's own payments, and is worked out against what this claim requires and what its receiving firms owe). A footnote to rule 6.3 points to Pay.UK's APP Fraud Reimbursement Best Practice Guide for partial repatriation; we have not read that guide. Nor does this rule cover the timing in rules 6.4 and 6.5.",
     "Voluntary reimbursement: anything a firm chooses to pay beyond what the rules require. The answer can show how much more than the rules require a firm paid; nothing else about it is worked out.",
-    "A sending firm that paid the victim less than the rules require. The answer shows the shortfall, and gives each receiving firm's contribution on what the rules require; SR1 paragraph 5.12 would share the lower of what was paid and what was required.",
+    "A sending firm that paid the victim less than the rules require, where several receiving firms share the reimbursable payments and the figure would depend on how the shortfall is shared among them: SR1 paragraph 5.12 does not say, and it is not worked out. The contributions in receiving_firms are those on payment in full; the cap that applies to a short payment is given beside a claimed sum.",
     "Cases with a 'victim beneficiary' (a second victim whose account the money passed through), where the footnotes to rules 4.11.1 and 5.5 say the Proceeds of Crime Act 2002 or the money laundering regulations may restrict what the victim is paid and what the receiving firm contributes.",
     "Whether the rules apply at all: that the payer, the accounts and the payment are ones the rules cover (rule 3.10 and the definitions). And anything decided by the Financial Ombudsman Service or a court.",
     "Claims of an unreal size: every claim whose payments come to £562,949,953,421.31 or less in all is answered to the penny. That counts the payments that are not reimbursable as well as those that are and, on a claim linked to earlier claims, adds the earlier claims' required reimbursement and excess taken. A larger claim may be refused with no answer, and no single amount may be above £2,814,749,767,106.55. A claim that lists more than 1,000 payments is refused.",
@@ -198,11 +198,11 @@
         "type": "integer",
         "minimum": 0,
         "maximum": 281474976710655,
-        "description": "Optional. What the sending firm actually paid the victim on this claim, in whole pence, to be set beside what the rules require."
+        "description": "Optional. What the sending firm actually paid the victim on this claim, in whole pence, to be set beside what the rules require. Where it is less, no claim on a receiving firm is shown as agreeing."
       },
       "claimed_from_receiving_firms_pence": {
         "type": "array",
-        "description": "Optional. What the sending firm actually claimed from each receiving firm, to be set beside what the rules give. If given, it must name every receiving firm of the claim exactly once.",
+        "description": "Optional. What the sending firm actually claimed from each receiving firm, to be set beside what the rules give. If given, it must name every receiving firm of the claim exactly once. Give paid_to_victim_pence as well: without it each claim is compared as if the victim had been paid in full.",
         "items": {
           "type": "object",
           "additionalProperties": false,
@@ -500,7 +500,7 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 281474976710655,
-              "description": "What this firm owes the sending firm. A fraction of a penny is dropped."
+              "description": "What this firm owes the sending firm. A fraction of a penny is dropped. Under rule 5.1 it is payable once the victim has been paid what the rules require."
             }
           }
         }
@@ -617,15 +617,13 @@
       },
       "claimed_from_receiving_firms": {
         "type": "array",
-        "description": "Only when claimed_from_receiving_firms_pence was given: one entry for each receiving firm, in the order of receiving_firms.",
+        "description": "Only when claimed_from_receiving_firms_pence was given: one entry for each receiving firm, in the order of receiving_firms. Where paid_to_victim_pence is below required_reimbursement_pence, no entry agrees, and each says why (status and reason).",
         "items": {
           "type": "object",
           "additionalProperties": false,
           "required": [
             "receiving_firm",
-            "agrees",
-            "more_pence",
-            "less_pence"
+            "agrees"
           ],
           "description": "One receiving firm: what the sending firm claimed from it, beside what the rules give.",
           "properties": {
@@ -635,19 +633,37 @@
             },
             "agrees": {
               "type": "boolean",
-              "description": "The firm's figure is the figure the rules give: the contribution once the victim has been paid what the rules require. Where paid_to_victim shows the firm paid the victim less, that contribution is not yet payable (rule 5.1), and Specific Requirement 1, paragraph 5.12 caps what may be claimed at half of the lower of what was paid and what was required; this comparison does not work that out, so a claim of the full contribution still shows as agreeing."
+              "description": "The claim is the contribution the rules give. Always false where paid_to_victim_pence shows the victim was paid less than the rules require, since the contribution is not yet payable (rule 5.1)."
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "not_yet_payable",
+                "not_settled"
+              ],
+              "description": "Only where the victim was paid less than the rules require. not_yet_payable: no contribution is payable yet, and the claim is set beside cap_pence. not_settled: no contribution is payable yet, and the figure would depend on how the shortfall is shared with the other receiving firms, which the rules do not settle, so none is given."
+            },
+            "reason": {
+              "type": "string",
+              "description": "Only with status: why, in words, with the paragraph it rests on."
+            },
+            "cap_pence": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 281474976710655,
+              "description": "Only with status not_yet_payable: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than owes_pence. It is a reading of the text (README, reading 28), not a sum yet payable."
             },
             "more_pence": {
               "type": "integer",
               "minimum": 0,
               "maximum": 281474976710655,
-              "description": "How much more than the rules' figure the firm's figure is; 0 if it is not more."
+              "description": "How much more the claim is than the contribution or, where the victim was paid less than the rules require, than cap_pence; 0 if it is not more. Left out with status not_settled."
             },
             "less_pence": {
               "type": "integer",
               "minimum": 0,
               "maximum": 281474976710655,
-              "description": "How much less than the rules' figure the firm's figure is; 0 if it is not less."
+              "description": "How much less the claim is than the contribution or, where the victim was paid less than the rules require, than cap_pence; 0 if it is not less. Left out with status not_settled."
             }
           }
         }

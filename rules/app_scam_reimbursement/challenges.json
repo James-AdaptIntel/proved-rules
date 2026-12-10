@@ -619,7 +619,7 @@
       "using": "Not recorded",
       "challenge": "Where the firm paid the victim less than the rules require, what it claimed from each receiving firm is still compared with the contribution on full payment, so a claim of that full contribution is shown as agreeing, though rule 5.1 makes nothing payable until the victim is paid in full and SR1 paragraph 5.12 caps the claim at half of the lower of what was paid and what was required",
       "outcome": "open",
-      "done": "Confirmed by running it: required £1,000, paid £900, £500 claimed, and the comparison shows the claim as agreeing. The page's reading on contributions and rule.json now say this plainly, with that example, so the answer is not read as approving the claim. Working out the paragraph 5.12 figure and setting the claim beside it is a change to what the answer returns, with a reading of its own where there are several receiving firms (paragraph 5.12 takes what was paid that is attributable to each receiving firm's payments, and does not say how a shortfall is shared among several receiving firms, so that needs a reading of its own). It is to be made once, for this rule and the CHAPS rule, in the wrapper the two rules now share.",
+      "done": "Confirmed by running it: required £1,000, paid £900, £500 claimed, and the comparison showed the claim as agreeing. No claim is now shown as agreeing while the victim has been paid less than required, and the part about one receiving firm is answered (challenge 64). What stays open is the figure where several receiving firms share the reimbursable payments and the way the shortfall is shared would change it: paragraph 5.12 takes what was paid that is attributable to each receiving firm's payments and does not say how a shortfall is shared among them, so those entries say not_settled and give no figure (reading 29).",
       "record": "reviews/README.md"
     },
     {
@@ -630,6 +630,16 @@
       "challenge": "The maximum level of reimbursement and the maximum claim excess were required inputs, and figures_on_file in rule.json was never used, so a caller who passed a wrong cap got a correctly computed wrong answer from a rule that already held the published figures",
       "outcome": "changed",
       "done": "Confirmed. The two figures are now optional. Left out, the rule uses the figure it holds on file for the day the claim was reported (£85,000 and £100 for a claim reported on or after 7 October 2024); left out for an earlier claim, the claim is refused with a message that says why; a figure given is used in place of the one on file. Every answer now carries figures_used, saying for each figure its pence, whether it was given or on file and, for one on file, the day the figures begin. The figures and the period are in MODEL.bend, written as pounds times the pence in a pound; the wrapper only converts and checks. The new reading (27) says why the day of the report decides and what the other reading would change; the new claims are in the page's table, and 10 planted mistakes and 9 worked examples were added. Claims linked across a change to a figure are not covered, and are said to be left out.",
+      "record": "reviews/README.md"
+    },
+    {
+      "id": 64,
+      "date": "2026-12-10",
+      "from": "An outside review of 10 December 2026, passed on by James",
+      "using": "Not recorded",
+      "challenge": "A firm that paid the victim £900 of a required £1,000 and claimed £500 from the receiving firm is shown as claiming the right sum",
+      "outcome": "changed",
+      "done": "Confirmed. Where paid_to_victim_pence is less than required, no entry of claimed_from_receiving_firms agrees: it says not_yet_payable (rule 5.1) or not_settled, with the reason. With one receiving firm the claim is set beside cap_pence, 50% of the lower of what was paid and what was required (SR1 paragraph 5.12) and no more than the contribution on full payment: £450 here, so the claim of £500 is £50 over (reading 28). 15 claims, 11 worked examples and 8 planted mistakes were added, among the mistakes one that puts the old comparison back.",
       "record": "reviews/README.md"
     }
   ]

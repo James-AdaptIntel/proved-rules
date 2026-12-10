@@ -990,6 +990,126 @@ law a_figure_that_does_not_agree_is_over_or_short:
   for h: {M.agrees(actual, ruled) == False{} : Bool}
   {Nat.is_lt(0n, Nat.add(M.more_than(actual, ruled), M.less_than(actual, ruled))) == True{} : Bool}
 
+# A claim on a receiving firm where the victim was paid short, rule 5.1 and SR1 5.12
+# ----------------------------------------------------------------------------------
+
+# While the victim has been paid less than the rules require, no sum claimed from a
+# receiving firm agrees, not even the contribution on full payment.
+law no_claim_on_a_receiving_firm_agrees_while_the_victim_is_paid_short:
+  for +paid: Nat
+  for +required: Nat
+  for +claimed: Nat
+  for +owes: Nat
+  for h: {Nat.is_lt(paid, required) == True{} : Bool}
+  {M.claim_agrees(M.Given{paid}, required, claimed, owes) == False{} : Bool}
+
+# Paid what the rules require, or more, a claim agrees exactly when it is the contribution ...
+law with_the_victim_paid_in_full_a_claim_is_set_beside_the_contribution:
+  for +paid: Nat
+  for +required: Nat
+  for +claimed: Nat
+  for +owes: Nat
+  for h: {Nat.is_lt(paid, required) == False{} : Bool}
+  {M.claim_agrees(M.Given{paid}, required, claimed, owes) == M.agrees(claimed, owes) : Bool}
+
+# ... and so it does when nothing is said about what the victim was paid.
+law with_nothing_said_of_what_was_paid_a_claim_is_set_beside_the_contribution:
+  for +required: Nat
+  for +claimed: Nat
+  for +owes: Nat
+  {M.claim_agrees(M.Omitted{}, required, claimed, owes) == M.agrees(claimed, owes) : Bool}
+
+# The cap on a short payment is never more than half of what was paid, nor than half of
+# what was required (SR1 paragraph 5.12: "50% of the lower of") ...
+law the_cap_is_never_more_than_half_of_what_was_paid:
+  for +paid: Nat
+  for +required: Nat
+  for +owes: Nat
+  {Nat.is_le(Nat.mul(2n, M.cap_when_short(M.Given{paid}, required, owes)), paid) == True{} : Bool}
+
+law the_cap_is_never_more_than_half_of_what_was_required:
+  for +paid: Nat
+  for +required: Nat
+  for +owes: Nat
+  {Nat.is_le(Nat.mul(2n, M.cap_when_short(M.Given{paid}, required, owes)), required) == True{} : Bool}
+
+# ... nor than the contribution on full payment ...
+law the_cap_is_never_more_than_the_contribution_on_full_payment:
+  for +paid: Nat
+  for +required: Nat
+  for +owes: Nat
+  {Nat.is_le(M.cap_when_short(M.Given{paid}, required, owes), owes) == True{} : Bool}
+
+# ... and while the victim is short it is the lower of half of what was paid, a fraction
+# dropped, and that contribution.
+law while_the_victim_is_short_the_cap_is_half_of_what_was_paid_or_the_contribution_if_lower:
+  for +paid: Nat
+  for +required: Nat
+  for +owes: Nat
+  for h: {Nat.is_lt(paid, required) == True{} : Bool}
+  {M.cap_when_short(M.Given{paid}, required, owes) == Nat.min(Nat.div(paid, 2n), owes) : Nat}
+
+# "attributable to": however what was paid is shared, a firm's payments are attributed at
+# least what the other firms' payments cannot take up. The cap is settled where that least
+# gives the figure the whole payment would. So it is for a firm sent all the reimbursable
+# payments, for any firm where nothing was paid, and for a firm that owes nothing on full
+# payment, as one sent none of them does.
+law a_firm_sent_all_the_reimbursable_payments_has_a_settled_cap:
+  for +paid: Nat
+  for +required: Nat
+  for +value: Nat
+  for +owes: Nat
+  {M.cap_settled(M.Given{paid}, required, value, value, owes) == True{} : Bool}
+
+law with_nothing_paid_every_cap_is_settled:
+  for +required: Nat
+  for +sent: Nat
+  for +value: Nat
+  for +owes: Nat
+  {M.cap_settled(M.Given{0n}, required, sent, value, owes) == True{} : Bool}
+
+law a_firm_that_owes_nothing_on_full_payment_has_a_settled_cap:
+  for +paid: Nat
+  for +required: Nat
+  for +sent: Nat
+  for +value: Nat
+  {M.cap_settled(M.Given{paid}, required, sent, value, 0n) == True{} : Bool}
+
+# Where a cap is settled, every sum that could be attributed to the firm's payments, from
+# the least to the whole of what was paid, gives the same figure ...
+law where_a_cap_is_settled_every_way_of_sharing_what_was_paid_gives_the_same_one:
+  for +paid: Nat
+  for +required: Nat
+  for +sent: Nat
+  for +value: Nat
+  for +owes: Nat
+  for +share: Nat
+  for h1: {M.cap_settled(M.Given{paid}, required, sent, value, owes) == True{} : Bool}
+  for h2: {Nat.is_le(Nat.sub(Nat.min(paid, value), Nat.sub(value, sent)), share) == True{} : Bool}
+  for h3: {Nat.is_le(share, Nat.min(paid, value)) == True{} : Bool}
+  {M.cap_on(share, owes) == M.cap_on(Nat.min(paid, value), owes) : Nat}
+
+# ... and it is the cap given, where the victim is short and no more is required than is
+# reimbursable ...
+law the_cap_given_is_the_one_the_whole_payment_gives:
+  for +paid: Nat
+  for +required: Nat
+  for +value: Nat
+  for +owes: Nat
+  for +h1: {Nat.is_lt(paid, required) == True{} : Bool}
+  for h2: {Nat.is_le(required, value) == True{} : Bool}
+  {M.cap_when_short(M.Given{paid}, required, owes) == M.cap_on(Nat.min(paid, value), owes) : Nat}
+
+# ... and where the least gives less than that, none is settled.
+law where_the_sharing_would_change_the_cap_none_is_settled:
+  for +paid: Nat
+  for +required: Nat
+  for +sent: Nat
+  for +value: Nat
+  for +owes: Nat
+  for h: {Nat.is_lt(M.cap_on(Nat.sub(Nat.min(paid, value), Nat.sub(value, sent)), owes), M.cap_on(Nat.min(paid, value), owes)) == True{} : Bool}
+  {M.cap_settled(M.Given{paid}, required, sent, value, owes) == False{} : Bool}
+
 # The receiving firms' contributions, rules 5.5 and 5.6
 # -----------------------------------------------------
 
@@ -1679,3 +1799,11 @@ law with_no_excess_taken_everything_recovered_goes_to_the_firms:
 # Recovered before the victim was paid: all of it to the victim.
 law recovered_before_the_victim_is_paid:
   {returned(False{}, 20n, 18n, 9n) == [20n, 0n, 0n] : +List<Nat>}
+
+# A vulnerable victim of the 1,000 pound scam is owed 1,000 and the receiving firm 500. The
+# firm has paid 900 pounds and claims 500: the claim does not agree, and the cap is 450.
+law having_paid_900_of_1000_a_claim_of_500_does_not_agree:
+  {M.claim_agrees(M.Given{18n}, M.to_victim(M.Date{2025n, 3n, 3n}, [while_vulnerable(M.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 0n), 10n, 10n) == False{} : Bool}
+
+law and_the_cap_on_that_claim_is_450:
+  {M.cap_when_short(M.Given{18n}, M.to_victim(M.Date{2025n, 3n, 3n}, [while_vulnerable(M.Date{2025n, 2n, 3n}, 20n, 0n)], 1700n, 2n, 0n), 10n) == 9n : Nat}

@@ -2246,8 +2246,8 @@
   },
   {
    "name": "The firm's own figures beside the rules': the payment short, the claim over",
-   "source": "Rule 4.15; rule 5.5; rule 5.6",
-   "working": "£1,000, £50 excess: the rules require £950 to the victim and £450 from the receiving firm. The firm paid £900, which is £50 less. It claimed £475 from the receiving firm, which is £25 more than the rules give.",
+   "source": "Rule 4.15; rule 5.1; rule 5.6; Specific Requirement 1, paragraph 5.12",
+   "working": "£1,000, £50 excess: the rules require £950 to the victim and £450 from the receiving firm. The firm paid £900, which is £50 less. It claimed £475 from the receiving firm. Rule 5.1: nothing is payable until the victim is paid in full. The cap is half of £900, £450, and no more than the contribution: the claim is £25 over it.",
    "excess_chosen_pence": 5000,
    "paid_to_victim_pence": 90000,
    "claimed_from_receiving_firms_pence": [
@@ -2301,6 +2301,9 @@
      {
       "receiving_firm": "Firm A",
       "agrees": false,
+      "status": "not_yet_payable",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "cap_pence": 45000,
       "more_pence": 2500,
       "less_pence": 0
      }
@@ -4243,6 +4246,629 @@
     ],
     "receiving_firms_owe_total_pence": 0,
     "sending_firm_bears_pence": 0
+   }
+  },
+  {
+   "name": "Paid short: £900 of £1,000 paid and £500 claimed does not agree, and the cap is £450",
+   "source": "Rule 5.1; Specific Requirement 1, paragraphs 5.12 and 5.15",
+   "working": "The victim was vulnerable and that affected them, so no excess may be taken: £1,000 is required, and on full payment the receiving firm would owe £500. The firm paid £900. Rule 5.1: nothing is payable until the victim is paid in full, so the claim of £500 does not agree. Paragraph 5.12: 50% of the lower of £900 and £1,000 is £450, so the claim is £50 over the cap.",
+   "paid_to_victim_pence": 90000,
+   "claimed_from_receiving_firms_pence": [
+    {
+     "receiving_firm": "Firm A",
+     "claimed_pence": 50000
+    }
+   ],
+   "payments": [
+    {
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A",
+     "vulnerable_when_made": true,
+     "vulnerability_material_impact": true,
+     "vulnerability_affected_ability": true
+    }
+   ],
+   "expect": {
+    "excess_barred": true,
+    "required_reimbursement_pence": 100000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 50000
+     }
+    ],
+    "paid_to_victim": {
+     "agrees": false,
+     "more_pence": 0,
+     "less_pence": 10000
+    },
+    "claimed_from_receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "agrees": false,
+      "status": "not_yet_payable",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "cap_pence": 45000,
+      "more_pence": 5000,
+      "less_pence": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "Paid short: the contribution on full payment, claimed early, still does not agree",
+   "source": "Rule 5.1; rule 5.6; Specific Requirement 1, paragraph 5.12",
+   "working": "£1,000, no excess taken: £1,000 is required, and rule 5.6 gives a contribution of half of (£1,000 less £100), £450. The firm paid £950 and claims £450. Half of what was paid is £475, but the claim is capped at no more than the contribution, £450. The sum is not over the cap and not under it, and does not agree, because nothing is payable yet.",
+   "paid_to_victim_pence": 95000,
+   "claimed_from_receiving_firms_pence": [
+    {
+     "receiving_firm": "Firm A",
+     "claimed_pence": 45000
+    }
+   ],
+   "payments": [
+    {
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "required_reimbursement_pence": 100000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 45000
+     }
+    ],
+    "paid_to_victim": {
+     "agrees": false,
+     "more_pence": 0,
+     "less_pence": 5000
+    },
+    "claimed_from_receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "agrees": false,
+      "status": "not_yet_payable",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "cap_pence": 45000,
+      "more_pence": 0,
+      "less_pence": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "Paid short with no excess taken: half of what was paid is the cap",
+   "source": "Rule 5.1; Specific Requirement 1, paragraphs 5.12 and 5.15",
+   "working": "£1,000, no excess taken, £800 paid, £450 claimed. Half of the lower of £800 and £1,000 is £400, below the £450 contribution, so the cap is £400 and the claim is £50 over it. Paragraph 5.15 taken word for word would take a further £50 off, giving £350 (reading 28).",
+   "paid_to_victim_pence": 80000,
+   "claimed_from_receiving_firms_pence": [
+    {
+     "receiving_firm": "Firm A",
+     "claimed_pence": 45000
+    }
+   ],
+   "payments": [
+    {
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "required_reimbursement_pence": 100000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 45000
+     }
+    ],
+    "paid_to_victim": {
+     "agrees": false,
+     "more_pence": 0,
+     "less_pence": 20000
+    },
+    "claimed_from_receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "agrees": false,
+      "status": "not_yet_payable",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "cap_pence": 40000,
+      "more_pence": 5000,
+      "less_pence": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "A penny short is short, and the cap drops the half penny",
+   "source": "Rule 5.1; Specific Requirement 1, paragraphs 5.12 and 5.15",
+   "working": "A vulnerable victim, £1,000 required, £999.99 paid, £500 claimed. Half of £999.99 is £499.995, and the fraction of a penny is dropped: the cap is £499.99 and the claim is 1p over it.",
+   "paid_to_victim_pence": 99999,
+   "claimed_from_receiving_firms_pence": [
+    {
+     "receiving_firm": "Firm A",
+     "claimed_pence": 50000
+    }
+   ],
+   "payments": [
+    {
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A",
+     "vulnerable_when_made": true,
+     "vulnerability_material_impact": true,
+     "vulnerability_affected_ability": true
+    }
+   ],
+   "expect": {
+    "required_reimbursement_pence": 100000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 50000
+     }
+    ],
+    "paid_to_victim": {
+     "agrees": false,
+     "more_pence": 0,
+     "less_pence": 1
+    },
+    "claimed_from_receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "agrees": false,
+      "status": "not_yet_payable",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "cap_pence": 49999,
+      "more_pence": 1,
+      "less_pence": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "Paid short with two receiving firms: what each claim is capped at is not settled",
+   "source": "Rule 5.1; Specific Requirement 1, paragraphs 5.12 and 5.15",
+   "working": "A vulnerable victim sent £600 to Firm A and £400 to Firm B: £1,000 is required, and on full payment A would owe £300 and B £200. The firm paid £900. Paragraph 5.12 takes what was paid that is attributable to each firm's payments, and does not say whether the missing £100 comes out of A's payments, B's or both, so no cap is given. Neither claim agrees.",
+   "paid_to_victim_pence": 90000,
+   "claimed_from_receiving_firms_pence": [
+    {
+     "receiving_firm": "Firm A",
+     "claimed_pence": 30000
+    },
+    {
+     "receiving_firm": "Firm B",
+     "claimed_pence": 20000
+    }
+   ],
+   "payments": [
+    {
+     "amount_pence": 60000,
+     "receiving_firm": "Firm A",
+     "vulnerable_when_made": true,
+     "vulnerability_material_impact": true,
+     "vulnerability_affected_ability": true
+    },
+    {
+     "amount_pence": 40000,
+     "receiving_firm": "Firm B"
+    }
+   ],
+   "expect": {
+    "excess_barred": true,
+    "required_reimbursement_pence": 100000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 60000,
+      "owes_pence": 30000
+     },
+     {
+      "receiving_firm": "Firm B",
+      "reimbursable_sent_pence": 40000,
+      "owes_pence": 20000
+     }
+    ],
+    "paid_to_victim": {
+     "agrees": false,
+     "more_pence": 0,
+     "less_pence": 10000
+    },
+    "claimed_from_receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "agrees": false,
+      "status": "not_settled",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). What this claim is capped at is not settled: Specific Requirement 1, paragraph 5.12 takes what was paid that is attributable to each receiving firm's payments, and does not say how a shortfall is shared among receiving firms."
+     },
+     {
+      "receiving_firm": "Firm B",
+      "agrees": false,
+      "status": "not_settled",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). What this claim is capped at is not settled: Specific Requirement 1, paragraph 5.12 takes what was paid that is attributable to each receiving firm's payments, and does not say how a shortfall is shared among receiving firms."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Nothing paid yet: every cap is nought, however many receiving firms",
+   "source": "Rule 5.1; Specific Requirement 1, paragraphs 5.12 and 5.15",
+   "working": "£600 to Firm A and £400 to Firm B, no excess taken: on full payment A would owe half of £900 x 6/10, £270, and B £180. Nothing has been paid, so nothing is attributable to either firm's payments: each cap is nought, and each claim is over it by the whole sum.",
+   "paid_to_victim_pence": 0,
+   "claimed_from_receiving_firms_pence": [
+    {
+     "receiving_firm": "Firm A",
+     "claimed_pence": 27000
+    },
+    {
+     "receiving_firm": "Firm B",
+     "claimed_pence": 18000
+    }
+   ],
+   "payments": [
+    {
+     "amount_pence": 60000,
+     "receiving_firm": "Firm A"
+    },
+    {
+     "amount_pence": 40000,
+     "receiving_firm": "Firm B"
+    }
+   ],
+   "expect": {
+    "required_reimbursement_pence": 100000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 60000,
+      "owes_pence": 27000
+     },
+     {
+      "receiving_firm": "Firm B",
+      "reimbursable_sent_pence": 40000,
+      "owes_pence": 18000
+     }
+    ],
+    "paid_to_victim": {
+     "agrees": false,
+     "more_pence": 0,
+     "less_pence": 100000
+    },
+    "claimed_from_receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "agrees": false,
+      "status": "not_yet_payable",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "cap_pence": 0,
+      "more_pence": 27000,
+      "less_pence": 0
+     },
+     {
+      "receiving_firm": "Firm B",
+      "agrees": false,
+      "status": "not_yet_payable",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "cap_pence": 0,
+      "more_pence": 18000,
+      "less_pence": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "Two receiving firms, only one sent reimbursable payments: its cap is settled",
+   "source": "Rule 5.1; Specific Requirement 1, paragraphs 5.12 and 5.15",
+   "working": "£1,000 to Firm A, and £500 to Firm B that is the subject of a private civil dispute: £1,000 is required and only A contributes, £450 on full payment. The firm paid £800, all of it for the payments to A: A's cap is £400, and the £450 claimed is £50 over it. B was sent nothing reimbursable, so its cap is nought, and nothing was claimed from it.",
+   "paid_to_victim_pence": 80000,
+   "claimed_from_receiving_firms_pence": [
+    {
+     "receiving_firm": "Firm A",
+     "claimed_pence": 45000
+    },
+    {
+     "receiving_firm": "Firm B",
+     "claimed_pence": 0
+    }
+   ],
+   "payments": [
+    {
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A"
+    },
+    {
+     "amount_pence": 50000,
+     "receiving_firm": "Firm B",
+     "private_civil_dispute": true
+    }
+   ],
+   "expect": {
+    "required_reimbursement_pence": 100000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 45000
+     },
+     {
+      "receiving_firm": "Firm B",
+      "reimbursable_sent_pence": 0,
+      "owes_pence": 0
+     }
+    ],
+    "paid_to_victim": {
+     "agrees": false,
+     "more_pence": 0,
+     "less_pence": 20000
+    },
+    "claimed_from_receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "agrees": false,
+      "status": "not_yet_payable",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "cap_pence": 40000,
+      "more_pence": 5000,
+      "less_pence": 0
+     },
+     {
+      "receiving_firm": "Firm B",
+      "agrees": false,
+      "status": "not_yet_payable",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "cap_pence": 0,
+      "more_pence": 0,
+      "less_pence": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "A linked claim paid short",
+   "source": "Rule 4.4; rule 5.1; Specific Requirement 1, paragraph 5.12",
+   "working": "A £500 claim linked to a first claim that paid £900 and took £100: £500 is required, no excess, and on full payment the receiving firm would owe £250. The firm paid £400 and claims £250. The cap is half of £400, £200, so the claim is £50 over it.",
+   "earlier_linked_claims": {
+    "required_reimbursement_pence": 90000,
+    "excess_taken_pence": 10000
+   },
+   "paid_to_victim_pence": 40000,
+   "claimed_from_receiving_firms_pence": [
+    {
+     "receiving_firm": "Firm A",
+     "claimed_pence": 25000
+    }
+   ],
+   "payments": [
+    {
+     "amount_pence": 50000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "required_reimbursement_pence": 50000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 50000,
+      "owes_pence": 25000
+     }
+    ],
+    "paid_to_victim": {
+     "agrees": false,
+     "more_pence": 0,
+     "less_pence": 10000
+    },
+    "claimed_from_receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "agrees": false,
+      "status": "not_yet_payable",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "cap_pence": 20000,
+      "more_pence": 5000,
+      "less_pence": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "Paid £10 short with two receiving firms: every way of sharing gives the same caps",
+   "source": "Rule 5.1; Specific Requirement 1, paragraph 5.12",
+   "working": "£600 to Firm A and £400 to Firm B, no excess taken: £1,000 is required. Rule 5.6 takes £100 off before the sharing, so on full payment A would owe £270 and B £180. £990 was paid. B's payments could take at most £400 of it, so at least £590 is attributable to A's, and half of that is already above £270: A's cap is £270. A's could take at most £600, so at least £390 is attributable to B's, and half of that is above £180: B's cap is £180.",
+   "paid_to_victim_pence": 99000,
+   "claimed_from_receiving_firms_pence": [
+    {
+     "receiving_firm": "Firm A",
+     "claimed_pence": 27000
+    },
+    {
+     "receiving_firm": "Firm B",
+     "claimed_pence": 20000
+    }
+   ],
+   "payments": [
+    {
+     "amount_pence": 60000,
+     "receiving_firm": "Firm A"
+    },
+    {
+     "amount_pence": 40000,
+     "receiving_firm": "Firm B"
+    }
+   ],
+   "expect": {
+    "required_reimbursement_pence": 100000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 60000,
+      "owes_pence": 27000
+     },
+     {
+      "receiving_firm": "Firm B",
+      "reimbursable_sent_pence": 40000,
+      "owes_pence": 18000
+     }
+    ],
+    "paid_to_victim": {
+     "agrees": false,
+     "more_pence": 0,
+     "less_pence": 1000
+    },
+    "claimed_from_receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "agrees": false,
+      "status": "not_yet_payable",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "cap_pence": 27000,
+      "more_pence": 0,
+      "less_pence": 0
+     },
+     {
+      "receiving_firm": "Firm B",
+      "agrees": false,
+      "status": "not_yet_payable",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "cap_pence": 18000,
+      "more_pence": 2000,
+      "less_pence": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "Paid £50 short with two receiving firms: one cap is settled and the other is not",
+   "source": "Rule 5.1; Specific Requirement 1, paragraph 5.12",
+   "working": "As above with £950 paid. At least £550 is attributable to A's payments, and half of that, £275, is above A's £270: A's cap is £270. At least £350 is attributable to B's, and half of that is £175, below B's £180, though more could be attributed to them: B's cap is not settled.",
+   "paid_to_victim_pence": 95000,
+   "claimed_from_receiving_firms_pence": [
+    {
+     "receiving_firm": "Firm A",
+     "claimed_pence": 27000
+    },
+    {
+     "receiving_firm": "Firm B",
+     "claimed_pence": 18000
+    }
+   ],
+   "payments": [
+    {
+     "amount_pence": 60000,
+     "receiving_firm": "Firm A"
+    },
+    {
+     "amount_pence": 40000,
+     "receiving_firm": "Firm B"
+    }
+   ],
+   "expect": {
+    "required_reimbursement_pence": 100000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 60000,
+      "owes_pence": 27000
+     },
+     {
+      "receiving_firm": "Firm B",
+      "reimbursable_sent_pence": 40000,
+      "owes_pence": 18000
+     }
+    ],
+    "paid_to_victim": {
+     "agrees": false,
+     "more_pence": 0,
+     "less_pence": 5000
+    },
+    "claimed_from_receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "agrees": false,
+      "status": "not_yet_payable",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "cap_pence": 27000,
+      "more_pence": 0,
+      "less_pence": 0
+     },
+     {
+      "receiving_firm": "Firm B",
+      "agrees": false,
+      "status": "not_settled",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). What this claim is capped at is not settled: Specific Requirement 1, paragraph 5.12 takes what was paid that is attributable to each receiving firm's payments, and does not say how a shortfall is shared among receiving firms."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Paid short where neither receiving firm owes anything: the cap is nothing",
+   "source": "Rule 5.1; Specific Requirement 1, paragraph 5.12",
+   "working": "£30 to Firm A and £30 to Firm B, no excess taken: £60 is required. The £100 that rule 5.6 takes off before the sharing is more than the claim, so neither firm owes anything even on full payment, and the cap is nothing however the £50 paid is shared. A claim of £25 is £25 over it.",
+   "paid_to_victim_pence": 5000,
+   "claimed_from_receiving_firms_pence": [
+    {
+     "receiving_firm": "Firm A",
+     "claimed_pence": 2500
+    },
+    {
+     "receiving_firm": "Firm B",
+     "claimed_pence": 0
+    }
+   ],
+   "payments": [
+    {
+     "amount_pence": 3000,
+     "receiving_firm": "Firm A"
+    },
+    {
+     "amount_pence": 3000,
+     "receiving_firm": "Firm B"
+    }
+   ],
+   "expect": {
+    "required_reimbursement_pence": 6000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 3000,
+      "owes_pence": 0
+     },
+     {
+      "receiving_firm": "Firm B",
+      "reimbursable_sent_pence": 3000,
+      "owes_pence": 0
+     }
+    ],
+    "paid_to_victim": {
+     "agrees": false,
+     "more_pence": 0,
+     "less_pence": 1000
+    },
+    "claimed_from_receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "agrees": false,
+      "status": "not_yet_payable",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "cap_pence": 0,
+      "more_pence": 2500,
+      "less_pence": 0
+     },
+     {
+      "receiving_firm": "Firm B",
+      "agrees": false,
+      "status": "not_yet_payable",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "cap_pence": 0,
+      "more_pence": 0,
+      "less_pence": 0
+     }
+    ]
    }
   }
  ]

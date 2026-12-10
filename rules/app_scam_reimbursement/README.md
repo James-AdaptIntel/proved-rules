@@ -74,7 +74,8 @@ texts word for word. The sources themselves are not copied here; read them at th
 4. **What is left with the sending firm?** What it must pay, less what it can ask for.
 5. **Do the firm's own figures match?** If you give the excess the firm entered, what it
    actually paid the victim and what it actually claimed from each receiving firm, the
-   answer says where each differs from what the rules give, and by how much.
+   answer says where each differs from what the rules give, and by how much. Where the
+   victim was paid less than required, no claim on a receiving firm agrees (rule 5.1).
 6. **Is the claim linked to earlier claims for the same scam?** (rules 4.4 and 4.15) Then
    it takes no new excess, and it has only what is left of the one maximum.
 7. **Did money come back?** (rules 6.2 and 6.3) Before the victim is paid, it all goes to
@@ -154,8 +155,8 @@ takes it that nothing was recovered.
 
 **Proved** means checked by machine for **every** claim the statement allows: any number
 of payments, any dates, amounts, firms and findings, any maximum and any excess. It is not
-tested on samples. There are 178 claims in [`LAWS.bend`](LAWS.bend): 131 that hold for
-every case, set out below, and 47 about a single case each (46 about one particular claim,
+tested on samples. There are 193 claims in [`LAWS.bend`](LAWS.bend): 144 that hold for
+every case, set out below, and 49 about a single case each (48 about one particular claim,
 which say so, and one about a linked claim with no excess entered). A proof shows that the
 program does what the statement says. It does not show that the reading of the rules is
 right.
@@ -226,6 +227,11 @@ model; the rows on the pound and on the two figures are what pin them down.
 | Where the answer warns that the excess is above the maximum excess, the excess allowed is the maximum excess. That warning is never given on a linked claim, where no excess at all may be taken; on any other claim it is given exactly when the excess entered is above the maximum excess and the excess is not barred. | rule 4.15(i); rule 4.4 |
 | Where it warns that an excess was entered where none is allowed, none of it is allowed. | rule 4.15(iii) |
 | A figure the firm used, with the amount it falls short by, is the rules' figure with the amount it goes over by. A figure said to agree is the rules' figure; one said not to agree is over or short by at least a penny. | |
+| While the victim has been paid less than the rules require, no claim on a receiving firm agrees, whatever its size. | rule 5.1: "paid the Reimbursable Amount"; "shall become payable" |
+| With the victim paid what the rules require or more, or with nothing said of what was paid, a claim agrees exactly when it is the contribution. | the same; reading 14 |
+| The cap on a claim is never more than half of what was paid, half of what was required, or the contribution on full payment. While the victim is short it is half of what was paid, or the contribution on full payment if that is lower. | SR1 paragraph 5.12: "50% of the lower of"; reading 28 |
+| A cap is settled for a firm sent all of the reimbursable payments, for a firm that owes nothing on full payment, and for every firm where nothing was paid. | reading 29 |
+| Where a cap is settled, every sum that could be attributed to the firm's payments gives that same figure, and it is the cap the answer gives. Where the least that could be attributed gives less, none is settled. | SR1 paragraph 5.12: "attributable to"; reading 29 |
 
 ### What each receiving firm owes
 
@@ -277,6 +283,7 @@ is exact for these claims), and real dates:
 | The same, excess barred | £1,000 paid; the receiving firm owes £500 |
 | £3,000 and £1,000 to two firms, excess barred | they owe £1,500 and £500 |
 | £550 to each of two firms | each owes £250 |
+| £1,000 with the excess barred, £900 paid to the victim, £500 claimed from the one receiving firm | the claim does not agree; it is capped at £450 |
 | £85,050 with a £100 excess | £84,900 paid; £50 above the maximum |
 | £50 with a £100 excess | nothing paid, £50 taken as the excess; with the excess barred, £50 paid |
 | £550 to each of two firms and £350 to a third that is the subject of a private civil dispute | the third payment is not reimbursable; £1,000 paid with the full excess; the firms owe £250, £250 and nothing |
@@ -459,22 +466,23 @@ the £100 maximum excess:
   It shows the part allowed and the part not, with a warning for an excess above the
   maximum excess and another for an excess entered where none is allowed. Every other
   figure is worked out with the excess the rules allow.
-14. **The contributions are worked out on what the rules require the sending firm to pay.**
-  SR1 paragraph 5.12 shares "50% of the lower of" what was paid and what was required. If
-  you give what the firm actually paid, the answer shows how far it is over or short. A
-  firm that paid more made a voluntary reimbursement, which is allowed and is not shared
-  (rule 5.2: "any Voluntary reimbursement"). A firm that paid less is shown as short; the
-  contributions it could then claim under paragraph 5.12 are not worked out. Nor is that
-  taken into account when what the firm claimed from each receiving firm is set beside
-  the rules: the comparison is with the contribution on full payment, so a firm that paid
-  the victim £900 of a required £1,000 and claimed £500 is shown as claiming the right
-  sum. It is not: rule 5.1 makes the contribution payable only once the victim has been
-  paid what the rules require, and paragraph 5.12 would cap the claim at £450. Where
-  `paid_to_victim` shows less, read `claimed_from_receiving_firms` with that in mind.
-  Working out the paragraph 5.12 figure is
-  [challenge 62](challenges.json), still open: with several receiving firms it needs a
-  reading of its own, since paragraph 5.12 takes what was paid that is "attributable to"
-  each firm's payments and does not say how a shortfall is shared among them.
+14. **The contributions are worked out on what the rules require the sending firm to pay,
+  and none is due while the victim has been paid less.** SR1 paragraph 5.12 shares
+  "50% of the lower of" what was paid and what was required. If you give what the firm
+  actually paid, the answer shows how far it is over or short. A firm that paid more
+  made a voluntary reimbursement, which is allowed and is not shared (rule 5.2: "any
+  Voluntary reimbursement"). The contributions in `receiving_firms` are those on payment
+  in full. Rule 5.1 makes a contribution payable only once the sending firm has "paid
+  the Reimbursable Amount", and SR1 paragraph 5.13 lets it be claimed only "after the
+  sending PSP has reimbursed the victim". So where `paid_to_victim_pence` is less than
+  what is required, no entry of `claimed_from_receiving_firms` agrees: each says
+  `not_yet_payable` or `not_settled`, and why (readings 28 and 29). A firm that paid the
+  victim £900 of a required £1,000 and claimed £500 from the one receiving firm is shown
+  as not agreeing, £50 above a cap of £450. Without `paid_to_victim_pence` a claim is
+  compared with the contribution on full payment. *Other reading:* paragraph 5.12 on its
+  own gives a contribution on a part payment as soon as it is made, so that a claim of
+  £450 would be due. It is set aside because rule 5.1 and paragraph 5.13 say when a
+  contribution may be claimed.
 15. **A claim with nothing reimbursable** draws no contribution, takes no excess and counts
   nothing as above the maximum. Anything the sending firm pays on it is voluntary, which
   rule 3.9 puts "outside of the scope of the FPS reimbursement requirement".
@@ -576,6 +584,29 @@ the £100 maximum excess:
    the figures are given. If a figure is varied, the new notice says from when, and is read
    then; claims linked to each other (rule 4.4) that are reported either side of a change
    would need reading then, and are not covered.
+28. **Where the victim was paid short, a claim is capped at the lower of two figures:**
+   50% of the lower of what was paid and what was required (SR1 paragraph 5.12), and the
+   contribution on full payment (rules 5.5 and 5.6). On £1,000 with no excess taken, £900
+   paid caps the claim of the one receiving firm at £450, and £800 paid at £400. Reading
+   29 says when a figure is given where there are several receiving firms. *Other
+   reading:* SR1 paragraph 5.15 taken word for word, which says the receiving firm "may
+   deduct 50% of the maximum claim excess amount" from the paragraph 5.12 figure where
+   the excess was not applied: £400 on £900 paid, and £350 on £800. It is set aside for
+   the reason given in reading 11.
+29. **How a shortfall is shared among receiving firms is not settled, and a figure is
+   given only where it makes no difference.** Paragraph 5.12 takes what was paid that is
+   "attributable to" the payments made to each receiving firm, and does not say how a
+   part payment is attributed among them. However it is, a firm's payments are attributed
+   at least what the other firms' payments cannot take up. Where that least already gives
+   the figure the whole payment would, that is the cap: for a firm sent all the
+   reimbursable payments, for a firm that owes nothing on full payment, where nothing was
+   paid, and where the shortfall is too small to matter. With £600 sent to one firm and
+   £400 to another, no excess taken and £990 paid, the caps are £270 and £180. Otherwise
+   the entry says `not_settled` and gives no figure. *Other reading:* in proportion to
+   what each firm was sent, as rule 5.5 shares the contribution. With the same two firms,
+   the excess barred and £900 paid, the caps would then be £270 and £180. The texts do
+   not say so, and a part payment could as well be put against the payments in the order
+   they were made. [Challenge 62](challenges.json) stays open for this.
 
 ## What is left out
 
@@ -751,7 +782,7 @@ Lean, the third prints the worked examples. After changing `MODEL.bend`, run `./
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 80 cases with the working written out by hand: the
+[`examples.json`](examples.json) has 91 cases with the working written out by hand: the
 regulator's table, the boundaries, each ground for refusal, the calendar, the three
 vulnerability facts, the firm's own figures, linked claims, money recovered, the figures
 on file (left out, given in their place, and the first days they cover) and each reading
@@ -796,13 +827,14 @@ python3 mutation_check.py rules/app_scam_reimbursement
 
 Run from the top of the library. The mistakes are listed in [`mistakes.py`](mistakes.py).
 
-Puts 76 deliberate mistakes into copies of the model (twelve months for thirteen, the
+Puts 84 deliberate mistakes into copies of the model (twelve months for thirteen, the
 start put a day late, the exception lifted without a material impact, the excess taken
 before the maximum, a third for a half, a step of the sharing dropped, the earlier excess
 left out of what linked claims have used, an excess allowed on a linked claim, the
 receiving firm's half of recovered money not held to its contribution, the figures on
 file beginning a day late, the maximum read as £84,000, a pound counted as 10 pence, a
-figure given ignored for the one on file, and so on). All 76
+figure given ignored for the one on file, a claim said to agree while the victim is
+paid short, and so on). All 84
 are refused by the proofs **and** change at least one worked example. Refused means a
 proof as written no longer checks against the changed model, at a place the checker names.
 Each mistake also names the claim it is said to make false, and the check shows that
@@ -821,7 +853,8 @@ examples and the made-up claims below include linked claims and claims that are 
 Division in the proofs is Bend's own definition; the built module uses the machine's
 whole-number division. [`test_model.py`](test_model.py) checks the built module against
 plain arithmetic written out again in Python, with real calendar dates, on 4,000 made-up
-claims, on 2,000 more with money recovered after the victim was paid, and on 300 chains of
+claims, on 2,000 more with the victim paid short, on 2,000 more with money recovered after
+the victim was paid, and on 300 chains of
 linked claims worked through one after another, and checks the refusals.
 
 ## Files
@@ -842,6 +875,6 @@ linked claims worked through one after another, and checks the refusals.
 ## Challenges
 
 [`challenges.json`](challenges.json) records every attempt to find fault with this rule and
-what came of it: 63 challenges: 56 changed, 6 held, 1 open. To make one, see
+what came of it: 64 challenges: 57 changed, 6 held, 1 open. To make one, see
 [CHALLENGE_PROMPT.md](../../CHALLENGE_PROMPT.md). A challenge needs a concrete case: the
 facts, the answer this rule gives, the answer the source gives, and the words that say so.

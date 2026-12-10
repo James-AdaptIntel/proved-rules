@@ -519,6 +519,18 @@ def Laws.then_the_victim_gets_back_what_the_faster_payments_working_gives(recove
     {Nat.sub(Nat.sub(recovered, _), Nat.sub(required, contribution)) == Nat.sub(recovered, required) : Nat}
   N.Nat.sub_sub_cancel(contribution, required, recovered, h1)
 
+# A claim on a receiving firm where the victim was paid short
+# ----------------------------------------------------------
+
+def Laws.no_claim_on_a_receiving_firm_agrees_while_the_victim_is_paid_short(paid, required, claimed, owes, h):
+  FL.no_claim_on_a_receiving_firm_agrees_while_the_victim_is_paid_short(paid, required, claimed, owes, h)
+
+def Laws.with_the_victim_paid_in_full_a_claim_is_set_beside_the_contribution(paid, required, claimed, owes, h):
+  FL.with_the_victim_paid_in_full_a_claim_is_set_beside_the_contribution(paid, required, claimed, owes, h)
+
+def Laws.with_nothing_said_of_what_was_paid_a_claim_is_set_beside_the_contribution(required, claimed, owes):
+  FL.with_nothing_said_of_what_was_paid_a_claim_is_set_beside_the_contribution(required, claimed, owes)
+
 # Worked cases
 # ------------
 
@@ -553,4 +565,7 @@ def Laws.recovered_money_goes_back_to_the_two_firms_first():
   {==}
 
 def Laws.and_the_rest_to_the_victim():
+  {==}
+
+def Laws.having_paid_900_of_1000_a_claim_of_500_does_not_agree():
   {==}

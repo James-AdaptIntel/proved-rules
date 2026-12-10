@@ -495,6 +495,35 @@ law on_a_linked_claim_what_the_firms_owe_and_what_the_sending_firm_bears_make_th
   {Nat.add(M.linked_sending_firm_bears(reported, payments, maximum, paid_before, excess_before), M.linked_firms_owe_in_all(reported, payments, maximum, paid_before, excess_before))
     == M.linked_to_victim(reported, payments, maximum, paid_before, excess_before) : Nat}
 
+# A claim on a receiving firm where the victim was paid short, rule 5.1
+# --------------------------------------------------------------------
+
+# While the victim has been paid less than the rules require, no sum claimed from a
+# receiving firm agrees, not even the contribution on full payment.
+law no_claim_on_a_receiving_firm_agrees_while_the_victim_is_paid_short:
+  for +paid: Nat
+  for +required: Nat
+  for +claimed: Nat
+  for +owes: Nat
+  for h: {Nat.is_lt(paid, required) == True{} : Bool}
+  {M.claim_agrees(F.Given{paid}, required, claimed, owes) == False{} : Bool}
+
+# Paid what the rules require, or more, a claim agrees exactly when it is the contribution ...
+law with_the_victim_paid_in_full_a_claim_is_set_beside_the_contribution:
+  for +paid: Nat
+  for +required: Nat
+  for +claimed: Nat
+  for +owes: Nat
+  for h: {Nat.is_lt(paid, required) == False{} : Bool}
+  {M.claim_agrees(F.Given{paid}, required, claimed, owes) == F.agrees(claimed, owes) : Bool}
+
+# ... and so it does when nothing is said about what the victim was paid.
+law with_nothing_said_of_what_was_paid_a_claim_is_set_beside_the_contribution:
+  for +required: Nat
+  for +claimed: Nat
+  for +owes: Nat
+  {M.claim_agrees(F.Omitted{}, required, claimed, owes) == F.agrees(claimed, owes) : Bool}
+
 # Money recovered, rule 6.3
 # -------------------------
 
@@ -599,3 +628,8 @@ law recovered_money_goes_back_to_the_two_firms_first:
 
 law and_the_rest_to_the_victim:
   {M.back_to_victim(1800n, 1698n) == 102n : Nat}
+
+# A vulnerable victim sent 1,000 pounds by CHAPS is owed 1,000. The firm has paid 900
+# pounds: a claim of 500, set beside a contribution of 500, does not agree.
+law having_paid_900_of_1000_a_claim_of_500_does_not_agree:
+  {M.claim_agrees(F.Given{18n}, M.to_victim(F.Date{2025n, 4n, 3n}, [careless_while_vulnerable(F.Date{2025n, 3n, 10n}, 20n, 0n, True{})], 1700n, 2n, 0n), 10n, 10n) == False{} : Bool}

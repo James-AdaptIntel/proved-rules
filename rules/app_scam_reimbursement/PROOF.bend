@@ -1421,6 +1421,158 @@ def Laws.a_figure_that_does_not_agree_is_over_or_short(actual, ruled, h):
     case 1n+a 1n+r:
       Laws.a_figure_that_does_not_agree_is_over_or_short(a, r, h)
 
+# A claim on a receiving firm where the victim was paid short
+# ----------------------------------------------------------
+
+def Laws.no_claim_on_a_receiving_firm_agrees_while_the_victim_is_paid_short(paid, required, claimed, owes, h):
+  %Equal.sym(Bool, Nat.is_lt(paid, required), True{}, h) :
+    {Bool.and(Bool.not(_), Nat.is_eq(claimed, owes)) == False{} : Bool}
+  {==}
+
+def Laws.with_the_victim_paid_in_full_a_claim_is_set_beside_the_contribution(paid, required, claimed, owes, h):
+  %Equal.sym(Bool, Nat.is_lt(paid, required), False{}, h) :
+    {Bool.and(Bool.not(_), Nat.is_eq(claimed, owes)) == Nat.is_eq(claimed, owes) : Bool}
+  {==}
+
+def Laws.with_nothing_said_of_what_was_paid_a_claim_is_set_beside_the_contribution(required, claimed, owes):
+  %Equal.sym(Bool, Nat.is_lt(required, required), False{}, N.Nat.lt_irrefl(required)) :
+    {Bool.and(Bool.not(_), Nat.is_eq(claimed, owes)) == Nat.is_eq(claimed, owes) : Bool}
+  {==}
+
+# Twice the cap is no more than the lower of what was paid and what was required.
+law twice_the_cap_is_no_more_than_the_lower:
+  for +lower: Nat
+  for +owes: Nat
+  {Nat.is_le(Nat.mul(2n, Nat.min(Nat.div(lower, 2n), owes)), lower) == True{} : Bool}
+
+def twice_the_cap_is_no_more_than_the_lower(lower, owes):
+  N.Nat.le_trans(Nat.mul(2n, Nat.min(Nat.div(lower, 2n), owes)), Nat.mul(2n, Nat.div(lower, 2n)), lower,
+    Equal.trans(Bool, Nat.is_le(Nat.mul(2n, Nat.min(Nat.div(lower, 2n), owes)), Nat.mul(2n, Nat.div(lower, 2n))),
+      Nat.is_le(Nat.min(Nat.div(lower, 2n), owes), Nat.div(lower, 2n)), True{},
+      N.Nat.le_cancel_mul(1n, Nat.min(Nat.div(lower, 2n), owes), Nat.div(lower, 2n)),
+      N.Nat.min_le_l(Nat.div(lower, 2n), owes)),
+    N.Nat.twice_half_le(lower))
+
+def Laws.the_cap_is_never_more_than_half_of_what_was_paid(paid, required, owes):
+  N.Nat.le_trans(Nat.mul(2n, Nat.min(Nat.div(Nat.min(paid, required), 2n), owes)), Nat.min(paid, required), paid,
+    twice_the_cap_is_no_more_than_the_lower(Nat.min(paid, required), owes), N.Nat.min_le_l(paid, required))
+
+def Laws.the_cap_is_never_more_than_half_of_what_was_required(paid, required, owes):
+  N.Nat.le_trans(Nat.mul(2n, Nat.min(Nat.div(Nat.min(paid, required), 2n), owes)), Nat.min(paid, required), required,
+    twice_the_cap_is_no_more_than_the_lower(Nat.min(paid, required), owes), N.Nat.min_le_r(paid, required))
+
+def Laws.the_cap_is_never_more_than_the_contribution_on_full_payment(paid, required, owes):
+  N.Nat.min_le_r(Nat.div(Nat.min(paid, required), 2n), owes)
+
+def Laws.while_the_victim_is_short_the_cap_is_half_of_what_was_paid_or_the_contribution_if_lower(paid, required, owes, h):
+  %Equal.sym(Nat, Nat.min(paid, required), paid, N.Nat.min_when_le(paid, required, N.Nat.lt_to_le(paid, required, h))) :
+    {Nat.min(Nat.div(_, 2n), owes) == Nat.min(Nat.div(paid, 2n), owes) : Nat}
+  {==}
+
+def Laws.a_firm_sent_all_the_reimbursable_payments_has_a_settled_cap(paid, required, value, owes):
+  %Equal.sym(Nat, Nat.sub(value, value), 0n, N.Nat.sub_same(value)) :
+    {Nat.is_eq(M.cap_on(Nat.sub(Nat.min(paid, value), _), owes), M.cap_on(Nat.min(paid, value), owes)) == True{} : Bool}
+  %Equal.sym(Nat, Nat.sub(Nat.min(paid, value), 0n), Nat.min(paid, value), N.Nat.sub_zero(Nat.min(paid, value))) :
+    {Nat.is_eq(M.cap_on(_, owes), M.cap_on(Nat.min(paid, value), owes)) == True{} : Bool}
+  N.Nat.is_eq_refl(M.cap_on(Nat.min(paid, value), owes))
+
+def Laws.with_nothing_paid_every_cap_is_settled(required, sent, value, owes):
+  match value:
+    case 0n:
+      N.Nat.is_eq_refl(M.cap_on(0n, owes))
+    case 1n+v:
+      N.Nat.is_eq_refl(M.cap_on(0n, owes))
+
+def Laws.a_firm_that_owes_nothing_on_full_payment_has_a_settled_cap(paid, required, sent, value):
+  %Equal.sym(Nat, M.cap_on(Nat.sub(Nat.min(paid, value), Nat.sub(value, sent)), 0n), 0n, N.Nat.min_zero_r(Nat.div(Nat.sub(Nat.min(paid, value), Nat.sub(value, sent)), 2n))) :
+    {Nat.is_eq(_, M.cap_on(Nat.min(paid, value), 0n)) == True{} : Bool}
+  %Equal.sym(Nat, M.cap_on(Nat.min(paid, value), 0n), 0n, N.Nat.min_zero_r(Nat.div(Nat.min(paid, value), 2n))) :
+    {Nat.is_eq(0n, _) == True{} : Bool}
+  {==}
+
+# Two numbers each within the other are the same number.
+law within_each_other_is_equal:
+  for +a: Nat
+  for +b: Nat
+  for h1: {Nat.is_le(a, b) == True{} : Bool}
+  for h2: {Nat.is_le(b, a) == True{} : Bool}
+  {a == b : Nat}
+
+def within_each_other_is_equal(a, b, h1, h2):
+  match a b:
+    case 0n 0n:
+      {==}
+    case 0n 1n+bp:
+      Empty.absurd({0n == 1n+bp : Nat}, N.Bool.false_is_not_true(h2))
+    case 1n+ap 0n:
+      Empty.absurd({1n+ap == 0n : Nat}, N.Bool.false_is_not_true(h1))
+    case 1n+ap 1n+bp:
+      Equal.cong(Nat, Nat, x => 1n+x, ap, bp, within_each_other_is_equal(ap, bp, h1, h2))
+
+# A larger share never gives a smaller cap.
+law cap_on_grows_with_the_share:
+  for +a: Nat
+  for +b: Nat
+  for +owes: Nat
+  for h: {Nat.is_le(a, b) == True{} : Bool}
+  {Nat.is_le(M.cap_on(a, owes), M.cap_on(b, owes)) == True{} : Bool}
+
+def cap_on_grows_with_the_share(a, b, owes, h):
+  N.Nat.min_le_mono(Nat.div(a, 2n), Nat.div(b, 2n), owes,
+    N.Nat.le_half(Nat.div(a, 2n), b, N.Nat.le_trans(Nat.mul(2n, Nat.div(a, 2n)), a, b, N.Nat.twice_half_le(a), h)))
+
+# A share between two that give the same cap gives it too.
+law between_two_equal_caps:
+  for +low: Nat
+  for +high: Nat
+  for +share: Nat
+  for +owes: Nat
+  for e: {M.cap_on(low, owes) == M.cap_on(high, owes) : Nat}
+  for h2: {Nat.is_le(low, share) == True{} : Bool}
+  for h3: {Nat.is_le(share, high) == True{} : Bool}
+  {M.cap_on(share, owes) == M.cap_on(high, owes) : Nat}
+
+def between_two_equal_caps(low, high, share, owes, e, h2, h3):
+  within_each_other_is_equal(M.cap_on(share, owes), M.cap_on(high, owes),
+    cap_on_grows_with_the_share(share, high, owes, h3),
+    Equal.trans(Bool, Nat.is_le(M.cap_on(high, owes), M.cap_on(share, owes)), Nat.is_le(M.cap_on(low, owes), M.cap_on(share, owes)), True{},
+      Equal.cong(Nat, Bool, x => Nat.is_le(x, M.cap_on(share, owes)), M.cap_on(high, owes), M.cap_on(low, owes),
+        Equal.sym(Nat, M.cap_on(low, owes), M.cap_on(high, owes), e)),
+      cap_on_grows_with_the_share(low, share, owes, h2)))
+
+def Laws.where_a_cap_is_settled_every_way_of_sharing_what_was_paid_gives_the_same_one(paid, required, sent, value, owes, share, h1, h2, h3):
+  between_two_equal_caps(Nat.sub(Nat.min(paid, value), Nat.sub(value, sent)), Nat.min(paid, value), share, owes,
+    N.Nat.is_eq_true(M.cap_on(Nat.sub(Nat.min(paid, value), Nat.sub(value, sent)), owes), M.cap_on(Nat.min(paid, value), owes), h1),
+    h2, h3)
+
+def Laws.the_cap_given_is_the_one_the_whole_payment_gives(paid, required, value, owes, h1, h2):
+  %Equal.sym(Nat, Nat.min(paid, required), paid, N.Nat.min_when_le(paid, required, N.Nat.lt_to_le(paid, required, h1))) :
+    {M.cap_on(_, owes) == M.cap_on(Nat.min(paid, value), owes) : Nat}
+  %Equal.sym(Nat, Nat.min(paid, value), paid, N.Nat.min_when_le(paid, value, N.Nat.le_trans(paid, required, value, N.Nat.lt_to_le(paid, required, h1), h2))) :
+    {M.cap_on(paid, owes) == M.cap_on(_, owes) : Nat}
+  {==}
+
+# A number below another is not equal to it.
+law below_is_not_equal:
+  for +a: Nat
+  for +b: Nat
+  for h: {Nat.is_lt(a, b) == True{} : Bool}
+  {Nat.is_eq(a, b) == False{} : Bool}
+
+def below_is_not_equal(a, b, h):
+  match a b:
+    case 0n 0n:
+      Empty.absurd({Nat.is_eq(0n, 0n) == False{} : Bool}, N.Bool.false_is_not_true(h))
+    case 0n 1n+bp:
+      {==}
+    case 1n+ap 0n:
+      Empty.absurd({Nat.is_eq(1n+ap, 0n) == False{} : Bool}, N.Bool.false_is_not_true(h))
+    case 1n+ap 1n+bp:
+      below_is_not_equal(ap, bp, h)
+
+def Laws.where_the_sharing_would_change_the_cap_none_is_settled(paid, required, sent, value, owes, h):
+  below_is_not_equal(M.cap_on(Nat.sub(Nat.min(paid, value), Nat.sub(value, sent)), owes), M.cap_on(Nat.min(paid, value), owes), h)
+
 # The receiving firms' contributions
 # ----------------------------------
 
@@ -2442,4 +2594,10 @@ def Laws.with_no_excess_taken_everything_recovered_goes_to_the_firms():
   {==}
 
 def Laws.recovered_before_the_victim_is_paid():
+  {==}
+
+def Laws.having_paid_900_of_1000_a_claim_of_500_does_not_agree():
+  {==}
+
+def Laws.and_the_cap_on_that_claim_is_450():
   {==}

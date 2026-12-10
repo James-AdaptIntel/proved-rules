@@ -1563,6 +1563,113 @@
     "receiving_firms_owe_total_pence": 0,
     "sending_firm_bears_pence": 0
    }
+  },
+  {
+   "name": "Paid short: £900 of £1,000 paid and £500 claimed does not agree",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rules 5.1 and 5.5",
+   "working": "The victim was vulnerable and that affected them, so no excess may be taken: £1,000 is required, and on full payment the receiving firm would owe £500. The firm paid £900. Rule 5.1: nothing is payable until the victim is paid in full, so the claim does not agree. The CHAPS rules give no figure for a victim paid in part.",
+   "paid_to_victim_pence": 90000,
+   "claimed_from_receiving_firms_pence": [
+    {
+     "receiving_firm": "Firm A",
+     "claimed_pence": 50000
+    }
+   ],
+   "payments": [
+    {
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A",
+     "vulnerable_when_made": true,
+     "vulnerability_material_impact": true,
+     "vulnerability_affected_ability": true
+    }
+   ],
+   "expect": {
+    "claimed_pence": 100000,
+    "excess_barred": true,
+    "required_reimbursement_pence": 100000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 50000
+     }
+    ],
+    "paid_to_victim": {
+     "agrees": false,
+     "more_pence": 0,
+     "less_pence": 10000
+    },
+    "claimed_from_receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "agrees": false,
+      "status": "not_yet_payable",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The CHAPS rules give no figure for a victim paid in part."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Paid short with two receiving firms: neither claim agrees",
+   "source": "Bank of England, CHAPS reimbursement rules (Annex A to the CHAPS Reference Manual), rules 5.1 and 5.5",
+   "working": "£600 to Firm A and £400 to Firm B, no excess taken: on full payment A would owe half of £900 x 6/10, £270, and B £180. The firm paid £950 and claims those sums. Rule 5.1: neither is payable yet.",
+   "paid_to_victim_pence": 95000,
+   "claimed_from_receiving_firms_pence": [
+    {
+     "receiving_firm": "Firm A",
+     "claimed_pence": 27000
+    },
+    {
+     "receiving_firm": "Firm B",
+     "claimed_pence": 18000
+    }
+   ],
+   "payments": [
+    {
+     "amount_pence": 60000,
+     "receiving_firm": "Firm A"
+    },
+    {
+     "amount_pence": 40000,
+     "receiving_firm": "Firm B"
+    }
+   ],
+   "expect": {
+    "claimed_pence": 100000,
+    "required_reimbursement_pence": 100000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 60000,
+      "owes_pence": 27000
+     },
+     {
+      "receiving_firm": "Firm B",
+      "reimbursable_sent_pence": 40000,
+      "owes_pence": 18000
+     }
+    ],
+    "paid_to_victim": {
+     "agrees": false,
+     "more_pence": 0,
+     "less_pence": 5000
+    },
+    "claimed_from_receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "agrees": false,
+      "status": "not_yet_payable",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The CHAPS rules give no figure for a victim paid in part."
+     },
+     {
+      "receiving_firm": "Firm B",
+      "agrees": false,
+      "status": "not_yet_payable",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The CHAPS rules give no figure for a victim paid in part."
+     }
+    ]
+   }
   }
  ]
 }

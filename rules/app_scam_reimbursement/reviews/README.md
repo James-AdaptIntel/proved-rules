@@ -414,3 +414,36 @@ what it would change.
 
 The rule now has 178 claims (131 that hold in every case and 47 about a single case), 80
 worked examples and 76 planted mistakes.
+
+## A claim where the victim was paid short
+
+An outside review of 10 December 2026, passed on by James, put one case: a sending firm
+required to pay £1,000 had paid £900 and claimed £500 from the one receiving firm, and
+the answer showed the claim as agreeing. It is true, and the third review had found the
+same ([challenge 62](../challenges.json)).
+
+**The check against the sources.** Rule 5.1 makes the contribution payable only once the
+sending firm has paid the victim, and SR1 paragraph 5.13 lets it be claimed only after
+that. SR1 paragraph 5.12 takes 50% of the lower of what was paid and what was required,
+which for one receiving firm gives a figure: £450 on the case put. Paragraph 5.15 taken
+word for word would take a further £50 off; reading 28 sets that out. For several
+receiving firms paragraph 5.12 does not say how a part payment is attributed among them
+(reading 29). Every passage quoted is in the sources, word for word, by the library's
+quotation check.
+
+**What was done.**
+
+1. No claim on a receiving firm agrees while the victim has been paid less than required.
+   The entry says `not_yet_payable` or `not_settled`, and why.
+2. Where one receiving firm was sent all the reimbursable payments, and wherever every
+   way of sharing what was paid gives the same figure, the entry gives `cap_pence` and
+   how far the claim is over or short of it. Where the way of sharing would change it, no
+   figure is given.
+3. Fifteen claims were added (thirteen that hold in every case and two about the case
+   put), with eleven worked examples and eight planted mistakes, among them one that puts
+   the old comparison back.
+4. [Challenge 64](../challenges.json) records the part answered. Challenge 62 stays open
+   for the figure where there are several receiving firms.
+
+The rule now has 193 claims (144 that hold in every case and 49 about a single case), 91
+worked examples and 84 planted mistakes.

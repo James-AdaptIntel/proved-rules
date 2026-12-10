@@ -259,6 +259,55 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "Nat.is_le(actual, ruled)",
         "a_figure_that_agrees_is_the_ruled_figure",
     ),
+    # A claim on a receiving firm where the victim was paid short
+    (
+        "a claim for the full contribution agrees though the victim was paid short",
+        "Bool.and(Bool.not(paid_short(paid, required)), agrees(claimed, owes))",
+        "agrees(claimed, owes)",
+        "no_claim_on_a_receiving_firm_agrees_while_the_victim_is_paid_short",
+    ),
+    (
+        "a victim paid exactly what was required counted as paid short",
+        "Nat.is_lt(used(paid, required), required)",
+        "Nat.is_le(used(paid, required), required)",
+        "with_the_victim_paid_in_full_a_claim_is_set_beside_the_contribution",
+    ),
+    (
+        "the cap on a short payment left at the contribution on full payment",
+        "Nat.min(Nat.div(Nat.min(used(paid, required), required), 2n), owes)",
+        "owes",
+        "while_the_victim_is_short_the_cap_is_half_of_what_was_paid_or_the_contribution_if_lower",
+    ),
+    (
+        "the cap on a short payment forgetting the deduction of rule 5.6",
+        "Nat.min(Nat.div(Nat.min(used(paid, required), required), 2n), owes)",
+        "Nat.div(Nat.min(used(paid, required), required), 2n)",
+        "the_cap_is_never_more_than_the_contribution_on_full_payment",
+    ),
+    (
+        "the cap on a short payment all of what was paid, not half",
+        "Nat.min(Nat.div(Nat.min(used(paid, required), required), 2n), owes)",
+        "Nat.min(Nat.min(used(paid, required), required), owes)",
+        "the_cap_is_never_more_than_half_of_what_was_paid",
+    ),
+    (
+        "a shortfall shared among several receiving firms treated as settled",
+        "Nat.is_eq(cap_on(Nat.sub(paid, Nat.sub(value, sent)), owes), cap_on(paid, owes))",
+        "True{}",
+        "where_the_sharing_would_change_the_cap_none_is_settled",
+    ),
+    (
+        "the other firms' payments taken to be what was sent to this one",
+        "cap_on(Nat.sub(paid, Nat.sub(value, sent)), owes)",
+        "cap_on(Nat.sub(paid, sent), owes)",
+        "a_firm_sent_all_the_reimbursable_payments_has_a_settled_cap",
+    ),
+    (
+        "the cap of a firm that owes nothing treated as not settled",
+        "Nat.is_eq(cap_on(Nat.sub(paid, Nat.sub(value, sent)), owes), cap_on(paid, owes))",
+        "Bool.and(Nat.is_lt(0n, owes), Nat.is_eq(cap_on(Nat.sub(paid, Nat.sub(value, sent)), owes), cap_on(paid, owes)))",
+        "a_firm_that_owes_nothing_on_full_payment_has_a_settled_cap",
+    ),
     # The receiving firms' contributions
     (
         "the receiving firms share with no deduction",
