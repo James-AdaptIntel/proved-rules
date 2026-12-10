@@ -1762,11 +1762,20 @@ function $monthly(_cf_0, _x_0) {
   return $rate_search(17, 0, _x_0, _b_0);
 }
 
+function $month_of(_cf_0) {
+  return $million();
+}
+
+function $twelfth_of(_cf_0) {
+  const _d_0 = _cf_0["d"];
+  return _d_0;
+}
+
 function $level_rework(_twelfth_0, _cf_0, _p_0, _x_0, _rows_0) {
   if (_twelfth_0) {
-    return $level_at(_cf_0, _p_0, _x_0, $$dd(), _rows_0);
+    return $level_at(_cf_0, _p_0, _x_0, $$twelfth_of(_cf_0), _rows_0);
   } else {
-    return $level_at(_cf_0, _p_0, $$monthly(_cf_0, _x_0), $$million(), _rows_0);
+    return $level_at(_cf_0, _p_0, $$monthly(_cf_0, _x_0), $$month_of(_cf_0), _rows_0);
   }
 }
 
@@ -2909,7 +2918,9 @@ const $$bank = $bank;
 const $$pow_big = $pow_big;
 const $$ten_million = $ten_million;
 const $$rate_fits = $rate_fits;
+const $$twelfth_of = $twelfth_of;
 const $$monthly = $monthly;
+const $$month_of = $month_of;
 const $$has_turning = $has_turning;
 const $$first_turning = $first_turning;
 const $$near = $near;
@@ -3154,6 +3165,8 @@ const $$assess_cf = $assess_cf;export default {
   "rate_fits": run_lib((a0,a1,a2) => run_loop($rate_fits(nat_in(a0),nat_in(a1),nat_in(a2))), 3),
   "rate_search": run_lib((a0,a1,a2,a3) => run_loop($rate_search(nat_in(a0),nat_in(a1),nat_in(a2),nat_in(a3))), 4),
   "monthly": run_lib((a0,a1) => run_loop($monthly(a0,nat_in(a1))), 2),
+  "month_of": run_lib((a0) => run_loop($month_of(a0)), 1),
+  "twelfth_of": run_lib((a0) => run_loop($twelfth_of(a0)), 1),
   "level_rework": run_lib((a0,a1,a2,a3,a4) => run_loop($level_rework(a0,a1,nat_in(a2),nat_in(a3),a4)), 5),
   "has_turning": run_lib((a0) => run_loop($has_turning(a0)), 1),
   "first_turning": run_lib((a0) => run_loop($first_turning(a0)), 1),

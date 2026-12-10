@@ -3444,3 +3444,420 @@ law with_nothing_below_the_eight_percent_table_never_lowers_a_schedules_shortfal
   for +gaps: +List<M.Gap>
   for +none: {below(nil, gaps) == 0n : Nat}
   {Nat.is_le(M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), M.rates(), redr, nil, gaps, M.nothing())), M.net_of(1n+kp, M.tally_of(steps, Nat.add(1n+kp, 1n+kp), M.rates_eight(), redr, nil, gaps, M.nothing()))) == True{} : Bool}
+
+# What each payment, part settlement and full settlement puts into the working
+# ---------------------------------------------------------------------------
+
+# The line the rules give for one instalment, b and e being that instalment at the market
+# adjusted APR and at the 5th percentile. Option 2 takes the contract's payment on the day it
+# falls due. Option 1 takes what was paid, on the day it was paid, or the contract's payment
+# for one still to come, and the adjusted payment is never more (5.4.12R(2)).
+def line_by_the_rules(actual: Bool, due: M.Date, +pence: Nat, paid: M.Paid, +b: Nat, e: Nat) -> M.Line:
+  match actual:
+    case False{}:
+      M.Line{due, pence, b, e}
+    case True{}:
+      match paid:
+        case M.Unpaid{}:
+          M.Line{due, pence, Nat.min(b, pence), e}
+        case M.Paid{date, +got}:
+          M.Line{date, got, Nat.min(b, got), e}
+
+law each_payment_gives_the_line_the_rules_say:
+  for +actual: Bool
+  for +given: Bool
+  for +due: M.Date
+  for +pence: Nat
+  for +fixed: Nat
+  for +paid: M.Paid
+  for +gb: Nat
+  for +ge: Nat
+  for +rb: Nat
+  for +re: Nat
+  {M.option_line(actual, given, M.Row{due, pence, fixed, paid, gb, ge}, rb, re) == line_by_the_rules(actual, due, pence, paid, M.reworked(given, pence, fixed, rb, gb), M.reworked(given, pence, fixed, re, ge)) : M.Line}
+
+def turning_part(turns: Bool, level: Nat) -> Nat:
+  match turns:
+    case True{}:
+      level
+    case False{}:
+      0n
+
+# Worked again, an instalment is its fixed part as it was and, where more of it than that
+# turns on the rate, the new level instalment.
+law a_part_that_does_not_turn_on_the_rate_is_held:
+  for +pence: Nat
+  for +fixed: Nat
+  for +level: Nat
+  for +own: Nat
+  {M.reworked(False{}, pence, fixed, level, own) == Nat.add(turning_part(Nat.is_lt(fixed, pence), level), fixed) : Nat}
+
+# The present values behind the reworked instalment, in whole numbers over q to the N: the
+# power q^N, d^k so far, one penny on each row that has a part turning on the rate, and the
+# fixed parts.
+type Worth is Data:
+  Worth{power: Nat, dpow: Nat, ones: Nat, held: Nat}
+
+def one_if(turns: Bool, next: Nat) -> Nat:
+  match turns:
+    case True{}:
+      next
+    case False{}:
+      0n
+
+def worth_step(w: Worth, +q: Nat, +d: Nat, turns: Bool, +fixed: Nat) -> Worth:
+  match w:
+    case Worth{power, dpow, ones, held}:
+      +next = Nat.mul(dpow, d)
+      Worth{Nat.mul(power, q), next, Nat.add(Nat.mul(ones, q), one_if(turns, next)), Nat.add(Nat.mul(held, q), Nat.mul(next, fixed))}
+
+def worth(rows: +List<M.Row>, w: Worth, +q: Nat, +d: Nat) -> Worth:
+  match rows:
+    case Nil{}:
+      w
+    case row <> rest:
+      match row:
+        case M.Row{due, pence, +fixed, paid, given_b, given_e}:
+          worth(rest, worth_step(w, q, d, Nat.is_lt(fixed, pence), fixed), q, d)
+
+def ones_of(w: Worth) -> Nat:
+  match w:
+    case Worth{power, dpow, ones, held}:
+      ones
+
+# Whether the fixed parts are worth no more than the credit p.
+def held_fits(w: Worth, p: Nat) -> Bool:
+  match w:
+    case Worth{power, dpow, ones, held}:
+      Nat.is_le(held, Nat.mul(power, p))
+
+# The credit less the fixed parts' worth, over the worth of a penny a row, rounded half up.
+def reworked_figure(w: Worth, +p: Nat) -> Nat:
+  match w:
+    case Worth{power, dpow, +ones, held}:
+      Nat.div(Nat.sub(Nat.add(Nat.mul(power, Nat.mul(2n, p)), ones), Nat.mul(held, 2n)), Nat.mul(ones, 2n))
+
+def exact_rework(fits: Bool, +bits: Nat, +figure: Nat) -> M.Opt:
+  match fits:
+    case False{}:
+      M.Nope{}
+    case True{}:
+      unless_over(Nat.is_le(M.pow2(bits), figure), figure)
+
+# At a rate of x over d a month, whatever the fixed parts (a balloon, fees), the reworked
+# instalment is that exact figure rounded once. None where the fixed parts are worth more
+# than the credit, or the figure would be 2 to the `bits` or more.
+law the_reworked_instalment_is_the_exact_figure_with_the_fixed_parts_held:
+  for +steps: Nat
+  for +kp: Nat
+  for +dd: Nat
+  for +bp: Nat
+  for +bits: Nat
+  for +p: Nat
+  for +x: Nat
+  for +d: Nat
+  for +rows: +List<M.Row>
+  for +some_turn: {Nat.is_le(1n, ones_of(worth(rows, Worth{1n, 1n, 0n, 0n}, Nat.add(d, x), d))) == True{} : Bool}
+  {M.level_at(M.Cfg{steps, kp, dd, 1n+(1n+bp), bits}, p, x, d, rows) == exact_rework(held_fits(worth(rows, Worth{1n, 1n, 0n, 0n}, Nat.add(d, x), d), p), bits, reworked_figure(worth(rows, Worth{1n, 1n, 0n, 0n}, Nat.add(d, x), d), p)) : M.Opt}
+
+def worked_again_at(twelfth: Bool, +cf: M.Cfg, +p: Nat, +x: Nat, rows: +List<M.Row>) -> M.Opt:
+  match twelfth:
+    case True{}:
+      M.level_at(cf, p, x, M.twelfth_of(cf), rows)
+    case False{}:
+      M.level_at(cf, p, M.monthly(cf, x), M.month_of(cf), rows)
+
+law the_contract_is_worked_again_at_the_rate_asked_for:
+  for +twelfth: Bool
+  for +cf: M.Cfg
+  for +p: Nat
+  for +x: Nat
+  for +rows: +List<M.Row>
+  {M.level_rework(twelfth, cf, p, x, rows) == worked_again_at(twelfth, cf, p, x, rows) : M.Opt}
+
+# The first of the two reworked instalments is at the market adjusted APR (xb) and the second,
+# for cap 2, at the 5th percentile (xe).
+law the_contract_is_worked_again_at_both_lower_rates:
+  for +cf: M.Cfg
+  for +twelfth: Bool
+  for +credit: Nat
+  for +xb: Nat
+  for +xe: Nat
+  for +rows: +List<M.Row>
+  {M.prep_even(True{}, cf, twelfth, credit, xb, xe, rows) == M.prep_levels(M.level_rework(twelfth, cf, credit, xb, rows), M.level_rework(twelfth, cf, credit, xe, rows), rows, M.first_turning(rows)) : M.Prep}
+
+def part_by_the_reading(alone: Bool, date: M.Date, +sum: Nat) -> M.Line:
+  match alone:
+    case False{}:
+      M.Line{date, sum, sum, sum}
+    case True{}:
+      M.Line{date, sum, 0n, 0n}
+
+# A part settlement is a line of its own, on its day: the same sum on each side, or nothing
+# on the two worked sides under the other reading.
+law a_part_settlement_is_a_line_of_its_own:
+  for +alone: Bool
+  for +date: M.Date
+  for +sum: Nat
+  {M.part_line(alone, date, sum) == part_by_the_reading(alone, date, sum) : M.Line}
+
+def paid_in_lines(lines: +List<M.Line>) -> Nat:
+  match lines:
+    case Nil{}:
+      0n
+    case line <> rest:
+      match line:
+        case M.Line{date, paid, adjusted, low}:
+          Nat.add(paid, paid_in_lines(rest))
+
+def part_sum(full: Bool, paid: M.Opt) -> Nat:
+  match full:
+    case True{}:
+      0n
+    case False{}:
+      match paid:
+        case M.Nope{}:
+          0n
+        case M.Has{sum}:
+          sum
+
+def part_sums(settles: +List<M.Settle>) -> Nat:
+  match settles:
+    case Nil{}:
+      0n
+    case settle <> rest:
+      match settle:
+        case M.Settle{date, full, paid}:
+          Nat.add(part_sum(full, paid), part_sums(rest))
+
+# Putting the part settlements among the instalments loses none and counts none twice.
+law no_payment_is_lost_or_counted_twice:
+  for +actual: Bool
+  for +given: Bool
+  for +alone: Bool
+  for +rows: +List<M.Row>
+  for +settles: +List<M.Settle>
+  for +rb: Nat
+  for +re: Nat
+  {paid_in_lines(M.merged(actual, given, alone, rows, settles, rb, re)) == Nat.add(paid_in_lines(M.schedule_lines(actual, given, rows, rb, re)), part_sums(settles)) : Nat}
+
+def due_count(on: Bool, rest: Nat) -> Nat:
+  match on:
+    case True{}:
+      1n+rest
+    case False{}:
+      rest
+
+def due_by(+day: M.Date, rows: +List<M.Row>) -> Nat:
+  match rows:
+    case Nil{}:
+      0n
+    case row <> rest:
+      match row:
+        case M.Row{due, pence, fixed, paid, given_b, given_e}:
+          due_count(M.no_later(due, day), due_by(day, rest))
+
+law no_instalment_due_by_the_settlement_is_left_out:
+  for +day: M.Date
+  for +rows: +List<M.Row>
+  {due_by(day, M.up_to(day, rows)) == due_by(day, rows) : Nat}
+
+# A full settlement is worked from the instalments due by its day: the contract's payments at
+# the contract's monthly rate, and the reworked ones at the market adjusted rate and at the
+# 5th percentile, over the days since the last instalment out of the days to the next.
+law a_settlement_is_worked_from_what_fell_due_by_it_at_each_sides_rate:
+  for +cf: M.Cfg
+  for +sp: M.Spot
+  for +actual: Bool
+  for +given: Bool
+  for +alone: Bool
+  for +settles: +List<M.Settle>
+  for +agree: M.Date
+  for +rows: +List<M.Row>
+  for +credit: Nat
+  for +date: M.Date
+  for +paid: M.Opt
+  for +rb: Nat
+  for +re: Nat
+  for +xa: Nat
+  for +xb: Nat
+  for +low: Nat
+  {M.full_if(True{}, cf, sp, actual, given, alone, settles, agree, rows, credit, date, paid, rb, re, xa, xb, low) == M.full_sides(M.apr_side(actual, cf, settles, agree, rows, credit, M.monthly(cf, xa), M.paid_column(M.schedule_lines(actual, given, M.up_to(date, rows), rb, re)), M.spot_days(sp, date), M.spot_length(sp)), M.balance_on(cf, alone, settles, agree, rows, credit, M.monthly(cf, xb), M.adjusted_column(M.schedule_lines(actual, given, M.up_to(date, rows), rb, re)), M.spot_days(sp, date), M.spot_length(sp)), M.balance_on(cf, alone, settles, agree, rows, credit, M.monthly(cf, Nat.mul(low, 1000n)), M.low_column(M.schedule_lines(actual, given, M.up_to(date, rows), rb, re)), M.spot_days(sp, date), M.spot_length(sp)), actual, date, paid, M.merged(actual, given, alone, M.up_to(date, rows), settles, rb, re), M.spot_before(sp), M.monthly(cf, xa), M.monthly(cf, xb), M.monthly(cf, Nat.mul(low, 1000n))) : M.Made}
+
+def amount(paid: M.Opt) -> Nat:
+  match paid:
+    case M.Nope{}:
+      0n
+    case M.Has{sum}:
+      sum
+
+# Option 2 takes the three worked settlement figures. Option 1 takes the sum paid, and the
+# market adjusted figure is never more than it.
+def settlement_by_the_rules(actual: Bool, date: M.Date, paid: M.Opt, a: Nat, +b: Nat, e: Nat) -> M.Line:
+  match actual:
+    case False{}:
+      M.Line{date, a, b, e}
+    case True{}:
+      +got = amount(paid)
+      M.Line{date, got, Nat.min(b, got), e}
+
+def made_with(line: M.Line, body: +List<M.Line>, before: Nat, rate: Nat, adjusted_rate: Nat, low_rate: Nat) -> M.Made:
+  match line:
+    case M.Line{+date, +paid, +adjusted, +low}:
+      M.Made{M.BadNone{}, M.join(body, M.Line{date, paid, adjusted, low} <> Nil{}), M.Settled{date, before, paid, adjusted, low, rate, adjusted_rate, low_rate}}
+
+law the_settlement_line_is_the_one_the_rules_say:
+  for +actual: Bool
+  for +date: M.Date
+  for +paid: M.Opt
+  for +a: Nat
+  for +b: Nat
+  for +e: Nat
+  for +body: +List<M.Line>
+  for +before: Nat
+  for +rate: Nat
+  for +adjusted_rate: Nat
+  for +low_rate: Nat
+  {M.full_sides(M.Has{a}, M.Has{b}, M.Has{e}, actual, date, paid, body, before, rate, adjusted_rate, low_rate) == made_with(settlement_by_the_rules(actual, date, paid, a, b, e), body, before, rate, adjusted_rate, low_rate) : M.Made}
+
+# Cap 3's total, and the figure named as limiting the redress
+# ----------------------------------------------------------
+
+def paid_in(paid: M.Paid) -> Nat:
+  match paid:
+    case M.Unpaid{}:
+      0n
+    case M.Paid{date, pence}:
+      pence
+
+def payments_made(rows: +List<M.Row>) -> Nat:
+  match rows:
+    case Nil{}:
+      0n
+    case row <> rest:
+      match row:
+        case M.Row{due, pence, fixed, paid, given_b, given_e}:
+          Nat.add(paid_in(paid), payments_made(rest))
+
+def sums_paid(settles: +List<M.Settle>) -> Nat:
+  match settles:
+    case Nil{}:
+      0n
+    case settle <> rest:
+      match settle:
+        case M.Settle{date, full, paid}:
+          Nat.add(amount(paid), sums_paid(rest))
+
+def settled_in_full(settles: +List<M.Settle>) -> Bool:
+  match settles:
+    case Nil{}:
+      False{}
+    case settle <> rest:
+      match settle:
+        case M.Settle{date, full, paid}:
+          Bool.or(full, settled_in_full(rest))
+
+def not_paid(paid: M.Paid) -> Bool:
+  match paid:
+    case M.Unpaid{}:
+      True{}
+    case M.Paid{date, pence}:
+      False{}
+
+def counted_if(on: Bool, pence: Nat) -> Nat:
+  match on:
+    case True{}:
+      pence
+    case False{}:
+      0n
+
+# The instalments not yet paid that fall due after the redress date.
+def yet_to_fall_due(+redr: M.Date, rows: +List<M.Row>) -> Nat:
+  match rows:
+    case Nil{}:
+      0n
+    case row <> rest:
+      match row:
+        case M.Row{due, pence, fixed, paid, given_b, given_e}:
+          Nat.add(counted_if(Bool.and(M.earlier(redr, due), not_paid(paid)), pence), yet_to_fall_due(redr, rest))
+
+def to_come(nothing_more: Bool, redr: M.Date, rows: +List<M.Row>) -> Nat:
+  match nothing_more:
+    case True{}:
+      0n
+    case False{}:
+      yet_to_fall_due(redr, rows)
+
+# Under option 1, with no total given: the payments made and the settlement sums, and, for an
+# agreement still running (neither settled in full nor asked for as paid so far), the
+# instalments to come.
+law cap_3_counts_what_was_actually_paid:
+  for +so_far: Bool
+  for +redr: M.Date
+  for +rows: +List<M.Row>
+  for +settles: +List<M.Settle>
+  {M.counted_of(M.Nope{}, True{}, so_far, redr, rows, settles) == M.Has{Nat.add(Nat.add(payments_made(rows), sums_paid(settles)), to_come(Bool.or(so_far, settled_in_full(settles)), redr, rows))} : M.Opt}
+
+law a_total_given_for_cap_3_is_used_as_given:
+  for +total: Nat
+  for +actual: Bool
+  for +so_far: Bool
+  for +redr: M.Date
+  for +rows: +List<M.Row>
+  for +settles: +List<M.Settle>
+  {M.counted_of(M.Has{total}, actual, so_far, redr, rows, settles) == M.Has{total} : M.Opt}
+
+law with_no_total_given_there_is_no_cap_3_without_the_actual_payments:
+  for +so_far: Bool
+  for +redr: M.Date
+  for +rows: +List<M.Row>
+  for +settles: +List<M.Settle>
+  {M.counted_of(M.Nope{}, False{}, so_far, redr, rows, settles) == M.Nope{} : M.Opt}
+
+def is_the_total(cap3: M.Opt, figure: Nat) -> Bool:
+  match cap3:
+    case M.Nope{}:
+      False{}
+    case M.Has{x}:
+      Nat.is_eq(x, figure)
+
+# Whether the figure numbered `limit` (1 the formula, 2 to 4 the caps) is the redress.
+def is_that_figure(limit: Nat, h: Nat, cap1: Nat, cap2: Nat, cap3: M.Opt, figure: Nat) -> Bool:
+  match limit:
+    case 0n:
+      False{}
+    case 1n+a:
+      match a:
+        case 0n:
+          Nat.is_eq(h, figure)
+        case 1n+b:
+          match b:
+            case 0n:
+              Nat.is_eq(cap1, figure)
+            case 1n+c:
+              match c:
+                case 0n:
+                  Nat.is_eq(cap2, figure)
+                case 1n+e:
+                  is_the_total(cap3, figure)
+
+def redress_figure(hy: M.Hy) -> Nat:
+  match hy:
+    case M.HyNone{}:
+      0n
+    case M.HyMin{}:
+      0n
+    case M.HyNo11{}:
+      0n
+    case M.HyFig{a, b, d, h, cap1, cap2, cap3, figure}:
+      figure
+
+law the_limit_named_is_a_figure_the_redress_equals:
+  for +a: Nat
+  for +b: Nat
+  for +d: Nat
+  for +h: Nat
+  for +cap1: Nat
+  for +cap2: Nat
+  for +cap3: M.Opt
+  {is_that_figure(M.limit_of(M.figures_final(a, b, d, h, cap1, cap2, cap3)), h, cap1, cap2, cap3, redress_figure(M.figures_final(a, b, d, h, cap1, cap2, cap3))) == True{} : Bool}

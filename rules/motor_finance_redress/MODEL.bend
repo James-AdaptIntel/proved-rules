@@ -1447,14 +1447,27 @@ def monthly(cf: Cfg, +x: Nat) -> Nat:
     case Cfg{steps, kp, d, b, bits}:
       rate_search(17n, 0n, x, b)
 
+# The divisors of a month's rate: millionths for the equivalent, and the setup's divisor (a
+# twelfth of ten-millionths). Both are read through the setup, so a proof about which is used
+# need not expand them.
+def month_of(cf: Cfg) -> Nat:
+  match cf:
+    case Cfg{steps, kp, d, b, bits}:
+      million()
+
+def twelfth_of(cf: Cfg) -> Nat:
+  match cf:
+    case Cfg{steps, kp, d, b, bits}:
+      d
+
 # The level instalment of a contract worked again at a yearly rate of x ten-millionths: at
 # the monthly rate equivalent to it, or at a twelfth of it.
 def level_rework(twelfth: Bool, +cf: Cfg, +p: Nat, +x: Nat, rows: +List<Row>) -> Opt:
   match twelfth:
     case True{}:
-      level_at(cf, p, x, dd(), rows)
+      level_at(cf, p, x, twelfth_of(cf), rows)
     case False{}:
-      level_at(cf, p, monthly(cf, x), million(), rows)
+      level_at(cf, p, monthly(cf, x), month_of(cf), rows)
 
 # Which contracts can be worked again: every part that turns on the rate the same, except
 # that the last may be up to a pound away.
