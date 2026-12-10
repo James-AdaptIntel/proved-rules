@@ -121,6 +121,8 @@ rules at the links.
   (13 October 2026, updated 26 October 2026) and
   [on errors found in the calculation](https://www.fca.org.uk/news/statements/motor-finance-compensation-scheme-calculation)
   (26 November 2026).
+- The FCA's [further information for firms](https://www.fca.org.uk/publication/corporate/motor-finance-further-information-firms.pdf)
+  on the scheme (October 2026, last updated 19 October 2026).
 - The FCA's page on [settlement offers](https://www.fca.org.uk/firms/information-firms-motor-finance-complaints/settlement-offers)
   during the suspension (3 November 2026, updated 12 November 2026).
 
@@ -165,6 +167,7 @@ rules at the links.
    - 90% of C;
    - the payments' excess over payments at the 5th percentile APR, with interest;
    - where the total of all payments made is known, that total less the credit, with interest.
+     For an agreement still running, the payments still to come count too (reading 15).
 10. **Interest** is simple. It is split by calendar year, at that year's rate, over 365 days, or
     366 days in a leap year: "if the calendar year is a leap year, the denominator is 366".
 
@@ -186,7 +189,7 @@ rules at the links.
 | `adequately_disclosed` | The arrangements the lender shows were adequately disclosed (CONRED 5.3.10R), each named once. |
 | `unfairness_rebuttal_shown` | Whether the lender shows on evidence that the presumption of unfairness is rebutted for every arrangement not adequately disclosed (CONRED 5.3.14R and 5.3.15R). Where a condition for rebuttal applies to some failures and not others, false (reading 13). |
 | `loss_rebuttal_shown` | Whether the lender shows on evidence that the consumer could not have had a lower APR elsewhere (CONRED 5.3.22R). |
-| `total_payments_made_pence` | Only if the lender can identify it: the total of "all actual payments made by the consumer under the motor finance agreement" (CONRED 5.4.21R). |
+| `total_payments_made_pence` | Only if the lender can identify it: the total of "all actual payments made by the consumer under the motor finance agreement" (CONRED 5.4.21R). For an agreement still running on the redress date, give the payments made and those still due under the schedule, or leave it out, which gives no cap 3. The payments made so far alone can bring the redress to £0 (reading 15). |
 | `redress_date` | The day the redress communication is sent. Not later than 31 December 2028, the last year with an interest rate. |
 | `readings` | The switches, as above. |
 
@@ -452,6 +455,18 @@ them written out.
     high as the APR; two worked examples show it. Another reading applies the floor only
     where the discretionary arrangement is among the undisclosed arrangements, which gives a
     larger adjustment in these cases. How often the floor matters also turns on reading 10.
+15. **Cap 3 for an agreement still running.** CONRED 5.4.21R counts "all actual payments
+    made by the consumer under the motor finance agreement". For an agreement still running
+    on the redress date, the FCA's further information for firms says the caps are worked
+    out "assuming the agreement runs to term where future scheduled payments need to be
+    reflected" (paragraph 7.12), as option 3 itself assumes the agreement "ran for the
+    agreed term". This rule takes that reading: the total to enter is the payments made and
+    those still due under the schedule. The rule cannot tell which total it was given. Early
+    in an agreement the payments made so far are less than the credit, so cap 3, and the
+    redress, would be £0; later they are still short of the whole term's. In two worked
+    examples, an agreement of 15 January 2024 for 60 months gets £1,092.01 with the whole
+    term's payments and £0 with the 40 made by the redress date. Another reading counts only
+    the payments made so far; a third leaves cap 3 out until the agreement ends.
 
 ## What is left out
 
@@ -558,7 +573,7 @@ of 300,000 agreements takes about 8 minutes on one core.
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 75 cases. The sources give no worked figure of
+[`examples.json`](examples.json) has 77 cases. The sources give no worked figure of
 redress: the instruments set out the method, and PS26/3's one numbered example is a payment
 differential under the actual payments option, which this rule leaves out. So every
 figure in the cases was worked out by a second program, written in Python from the rule
@@ -585,7 +600,8 @@ reaches:
 Two more show the rebuttal of unfairness: for one undisclosed arrangement, and for two,
 where a rebuttal must apply to each. Two show one arrangement disclosed and another not
 (readings 8 and 9), and one shows cap 3 at £0, where the payments made come to less than
-the credit (reading 11).
+the credit (reading 11). Two show an agreement still running on the redress date: with the
+payments to the end of the term, and with only those made so far (reading 15).
 
 A few of the cases:
 
