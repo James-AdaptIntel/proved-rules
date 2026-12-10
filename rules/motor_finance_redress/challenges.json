@@ -531,6 +531,16 @@
       "outcome": "changed",
       "done": "Both descriptions now say so, and undisclosed_arrangements also says it is empty where the answer stops before that step, as relevant_arrangements does.",
       "record": "rule.json"
+    },
+    {
+      "id": 54,
+      "date": "2026-12-09",
+      "from": "The scoping of options 1 and 2, 9 December 2026",
+      "using": "a run of the model on an agreement still running on the redress date, and the FCA's further information for firms",
+      "challenge": "For an agreement still running on the redress date, total_payments_made_pence taken as the payments made so far is usually less than the credit, so cap 3 is £0 and so is the redress. The page did not say what to enter for such an agreement. An agreement of 15 January 2024 for 60 months, with 40 payments made, gets £0 that way, against £1,092.01 with the input left out.",
+      "outcome": "changed",
+      "done": "The page and rule.json now say that for an agreement still running, the total is the payments made and those still due under the schedule, as the FCA's further information says the caps assume the agreement runs to term (paragraph 7.12), or the input is left out. Reading 15 gives the other readings, and two worked examples show both figures.",
+      "record": "README.md"
     }
   ]
 }

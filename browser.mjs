@@ -2614,7 +2614,7 @@ const RULES = {
         },
         "total_payments_made_pence": {
           "type": "integer",
-          "description": "Only if the lender can identify it: the total of all actual payments made by the consumer under the motor finance agreement (CONRED 5.4.21R).",
+          "description": "Only if the lender can identify it: the total of all actual payments made by the consumer under the motor finance agreement (CONRED 5.4.21R). For an agreement still running on the redress date, the payments made and those still due under the schedule, or leave it out, which gives no cap 3. The payments made so far alone can bring the redress to 0 (reading 15).",
           "minimum": 0,
           "maximum": 68719476735
         },
