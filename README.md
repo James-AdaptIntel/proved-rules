@@ -20,6 +20,30 @@ people, such as a benefit regulation, a compensation scheme, a planning limit or
 calculation. The library is meant to grow,
 and [anyone can add to it](#add-to-it).
 
+## Not "the law in Lean"
+
+If you have seen a country's law put "into Lean" recently, this is a different thing, and
+the difference matters if you are going to rely on an answer.
+
+- **The meaning is the program.** Each rule here is one provision or one scheme, written as
+  a program whose answer is the rule's answer, with claims about that program proved.
+  Putting a whole statute book into a prover can check its structure at scale: that
+  references point somewhere and definitions do not collide. A proof says nothing about
+  what the law requires until the meaning of each provision is written down too, and
+  checked against the words.
+- **A proof is about a reading, and we say so.** A machine can show a rule keeps its
+  claims. It cannot show the words were read the right way. So every choice of reading is
+  listed, every answer carries a caution saying the reading has not been shown right, and
+  the readings are open to specialist review and to [challenge](#try-to-break-a-rule) from
+  anyone.
+- **Tested where proofs cannot reach.** Worked examples at the edges, deliberate mistakes
+  the checks must catch, and every quotation checked word for word against its source
+  every week.
+
+Lean is used here too, to recheck the proofs. That is not what makes a rule worth relying
+on. [Why no single proof covers the law](#why-no-single-proof-covers-the-law) sets out the
+whole argument.
+
 ## Infrastructure, not another web calculator
 
 Some of these rules already have a calculator on a website somewhere. This is a different
