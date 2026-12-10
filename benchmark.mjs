@@ -4,9 +4,11 @@
 //
 // The copyright rule answers a million made-up works. The Carer's Allowance rule assesses
 // 100,000 claims by repeating its worked examples. The motor finance rule works out 20,000
-// made-up agreements, and says how long a large lender's book of 300,000 would take at
-// that rate. These are made-up records, not real
-// ones, and the time depends on your machine: the point is the order of size.
+// made-up agreements by the formula, then 2,000 payment by payment in each of three ways (a
+// payment schedule, a schedule with a full early settlement, and the actual payments with
+// one), and says how long a large lender's book of 300,000 would take at each rate. These
+// are made-up records, not real ones, and the time depends on your machine: the point is
+// the order of size.
 import { fileURLToPath } from 'node:url';
 
 import { workedExamples } from './lib/examples.mjs';
@@ -68,10 +70,8 @@ console.log(`Carer's Allowance: ${count(CLAIMS)} claims (${count(weeks)} benefit
 // with and without a discretionary commission arrangement or a tie, redress in June 2027.
 const AGREEMENTS = 20_000;
 const day = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-started = performance.now();
-let owed = 0;
-let paid = 0;
-for (let i = 0; i < AGREEMENTS; i++) {
+// One made-up agreement.
+const madeUp = () => {
   const year = 2008 + pick(17);
   const month = 1 + pick(12);
   const date = year === 2024 ? day(2024, 1 + pick(10), 1 + pick(28)) : day(year, month, 1 + pick(28));
@@ -91,7 +91,14 @@ for (let i = 0; i < AGREEMENTS; i++) {
     tied: pick(3) === 0,
     ...(pick(2) ? { discretionary_commission: { rate_basis_points: lowest + pick(500), lowest_rate_basis_points: lowest } } : {}),
   };
-  const answer = motor.run(agreement);
+  return agreement;
+};
+const minutes = (n, took) => Math.round(300_000 * took / n / 60);
+started = performance.now();
+let owed = 0;
+let paid = 0;
+for (let i = 0; i < AGREEMENTS; i++) {
+  const answer = motor.run(madeUp());
   if (answer.redress_pence > 0) {
     owed++;
     paid += answer.redress_pence;
@@ -99,5 +106,40 @@ for (let i = 0; i < AGREEMENTS; i++) {
 }
 took = seconds(started);
 console.log(`Motor finance redress: ${count(AGREEMENTS)} made-up agreements in ${took.toFixed(1)} seconds`
-  + ` (${count(Math.round(AGREEMENTS / took))} a second; 300,000 would take about ${Math.round(300_000 * took / AGREEMENTS / 60)}`
+  + ` (${count(Math.round(AGREEMENTS / took))} a second; 300,000 would take about ${minutes(AGREEMENTS, took)}`
   + ` minutes). ${count(owed)} were owed redress, £${count(Math.round(paid / 100))} in all.`);
+
+// The same agreements worked payment by payment: level instalments a month apart, and a
+// full early settlement half way through the term.
+const SCHEDULED = 2_000;
+const monthsOn = (date, months, days = 0) => {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1 + months, d + days)).toISOString().slice(0, 10);
+};
+const scheduled = {
+  'with its payment schedule': ({ rows }) => ({ payment_schedule: rows }),
+  'with a full early settlement as well': ({ rows, settled }) => ({
+    payment_schedule: rows,
+    early_settlement: [{ date: settled, kind: 'full' }],
+  }),
+  'with the payments actually made and the settlement sum': ({ rows, settled }) => ({
+    payment_schedule: rows.map(row => (row.due_date <= settled ? { ...row, paid_date: row.due_date, paid_pence: row.due_pence } : row)),
+    early_settlement: [{ date: settled, kind: 'full', paid_pence: rows[0].due_pence * Math.floor(rows.length / 2) }],
+  }),
+};
+for (const [label, extra] of Object.entries(scheduled)) {
+  const cases = Array.from({ length: SCHEDULED }, () => {
+    const agreement = madeUp();
+    const n = agreement.term_months;
+    const instalment = Math.round((agreement.total_amount_of_credit_pence + agreement.total_charge_for_credit_pence) / n);
+    const rows = Array.from({ length: n }, (_, i) => ({ due_date: monthsOn(agreement.first_payment_date, i), due_pence: instalment }));
+    const settled = monthsOn(agreement.first_payment_date, n / 2 - 1, 10);
+    return { ...agreement, ...extra({ rows, settled }) };
+  });
+  started = performance.now();
+  const options = new Set();
+  for (const each of cases) options.add(motor.run(each).payment_option);
+  took = seconds(started);
+  console.log(`  ${count(SCHEDULED)} ${label} (option ${[...options].sort().join(' and ')}): ${took.toFixed(1)} seconds`
+    + ` (${count(Math.round(SCHEDULED / took))} a second; 300,000 would take about ${minutes(SCHEDULED, took)} minutes).`);
+}
