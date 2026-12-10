@@ -591,6 +591,246 @@
       "outcome": "changed",
       "done": "The model now counts the time from the agreement to the first payment as whole months and then the days left over, in the instalment worked again and in the settlement balance, with claims, planted mistakes and worked examples for it. The runner first refused a schedule whose first payment was not a month after the agreement, and now answers it. On the loan above, each contract fitted to the APR over its own first period, D is now £462.61, £473.52 and £486.22 at 31, 45 and 61 days, where counting one month gave £519.43 at 45 and £586.74 at 61, and the redress is £780.34, £785.79 and £792.14. Only the difference between the two rates over the extra days is loss.",
       "record": "MODEL.bend"
+    },
+    {
+      "id": 60,
+      "date": "2026-12-10",
+      "from": "DeepSeek V4.1 Flash, asked to test every assumption, 10 December 2026 (reviews/assumptions-deepseek)",
+      "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
+      "challenge": "With scheme_1 quashed, a CONRED 6 scheme case is answered as not a scheme case with no reason in not_a_scheme_case_because, though the page said that answer comes from rules in force.",
+      "outcome": "changed",
+      "done": "No figure changes: no_figure_because already said scheme_1_quashed. The page, its switch table and rule.json now say what is blank under the switch and why.",
+      "record": "README.md"
+    },
+    {
+      "id": 61,
+      "date": "2026-12-10",
+      "from": "DeepSeek V4.1 Flash, asked to test every assumption, 10 December 2026 (reviews/assumptions-deepseek)",
+      "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
+      "challenge": "CONRED 5.4.6R and 6.4.6R, £0 at or below the 5th percentile, are applied to hybrid cases only, and the page did not say this was a choice. A commission repayment case at that rate gets £3,597.78.",
+      "outcome": "changed",
+      "done": "The figure stands, since both rules are headed as rules for hybrid cases. Reading 23 states the choice and the other reading's £0, and the case is a worked example.",
+      "record": "README.md"
+    },
+    {
+      "id": 62,
+      "date": "2026-12-10",
+      "from": "DeepSeek V4.1 Flash, asked to test every assumption, 10 December 2026 (reviews/assumptions-deepseek)",
+      "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
+      "challenge": "Two agreements financing one vehicle are to be treated as one scheme case (CONRED 5.1.5R), and the rule judges each alone: two that each get £0 have a high commission arrangement when added up.",
+      "outcome": "changed",
+      "done": "Still left out. The page and rule.json now name 5.1.5R, 5.4.23R, 6.1.5R and 6.4.23R and say what is added up.",
+      "record": "README.md"
+    },
+    {
+      "id": 63,
+      "date": "2026-12-10",
+      "from": "DeepSeek V4.1 Flash, asked to test every assumption, 10 December 2026 (reviews/assumptions-deepseek)",
+      "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
+      "challenge": "Cap 3 charges interest on the whole excess of payments over credit from the day of the agreement, though the excess builds up as payments are made.",
+      "outcome": "held",
+      "done": "CONRED 5.4.21R(2)(b) and 5.4.34R(2)(a) run that interest from the day the consumer entered into the agreement.",
+      "record": "MODEL.bend"
+    },
+    {
+      "id": 64,
+      "date": "2026-12-10",
+      "from": "DeepSeek V4.1 Flash, asked to test every assumption, 10 December 2026 (reviews/assumptions-deepseek)",
+      "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
+      "challenge": "PS26/3 paragraph 1.26 can be read to give commission repayment where only the tie or discretionary arrangement went undisclosed, and reading 8 gave no other reading.",
+      "outcome": "changed",
+      "done": "The figure stands: CONRED 5.4.3R(1) asks for a failure to disclose both. Reading 8 now quotes the two and gives the other reading's figure, £2,703.25 in place of £1,594.72.",
+      "record": "README.md"
+    },
+    {
+      "id": 65,
+      "date": "2026-12-10",
+      "from": "DeepSeek V4.1 Flash, asked to test every assumption, 10 December 2026 (reviews/assumptions-deepseek)",
+      "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
+      "challenge": "No number in the model is traced to its source in a form a program can read: figures_on_file is empty.",
+      "outcome": "open",
+      "done": "figures_on_file lists figures a caller would otherwise give, and this rule asks for none of them. Tracing every number to its source is a separate change to the library, not yet merged.",
+      "record": "rule.json"
+    },
+    {
+      "id": 66,
+      "date": "2026-12-10",
+      "from": "DeepSeek V4.1 Flash, asked to test every assumption, 10 December 2026 (reviews/assumptions-deepseek)",
+      "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
+      "challenge": "No claim or planted mistake pins the day any interest runs from.",
+      "outcome": "changed",
+      "done": "Two claims prove that interest on the commission and in cap 3 runs from the agreement, and on the formula's differences from the day each instalment falls due, with a planted mistake for each.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 67,
+      "date": "2026-12-10",
+      "from": "DeepSeek V4.1 Flash, asked to test every assumption, 10 December 2026 (reviews/assumptions-deepseek)",
+      "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
+      "challenge": "A charge for credit of £0 with an APR above nothing is accepted and gives a figure.",
+      "outcome": "changed",
+      "done": "The runner refuses it. The case given, which got £6,657.43, is refused.",
+      "record": "run_model.mjs"
+    },
+    {
+      "id": 68,
+      "date": "2026-12-10",
+      "from": "DeepSeek V4.1 Flash, asked to test every assumption, 10 December 2026 (reviews/assumptions-deepseek)",
+      "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
+      "challenge": "not_a_scheme_case_because gives one reason where two apply.",
+      "outcome": "changed",
+      "done": "rule.json says it is the first that applies, and the order.",
+      "record": "rule.json"
+    },
+    {
+      "id": 69,
+      "date": "2026-12-10",
+      "from": "DeepSeek V4.1 Flash, asked to test every assumption, 10 December 2026 (reviews/assumptions-deepseek)",
+      "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
+      "challenge": "A refusal by the model with no message in the runner would be thrown with an empty message.",
+      "outcome": "held",
+      "done": "The model can give six refusals and the runner has a message for each.",
+      "record": "run_model.mjs"
+    },
+    {
+      "id": 70,
+      "date": "2026-12-10",
+      "from": "DeepSeek V4.1 Flash, asked to test every assumption, 10 December 2026 (reviews/assumptions-deepseek)",
+      "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
+      "challenge": "With scheme_1 quashed, a CONRED 6 agreement with no commission gets no figure where the rules as made give £0.",
+      "outcome": "held",
+      "done": "Meant and proved: with the CONRED 6 scheme quashed there is no scheme to assess £0 under, and the switch gives no figure for any CONRED 6 agreement.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 71,
+      "date": "2026-12-10",
+      "from": "DeepSeek V4.1 Flash, asked to test every assumption, 10 December 2026 (reviews/assumptions-deepseek)",
+      "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
+      "challenge": "With liability_rules quashed, high_commission is false and relevant_arrangements empty, which reads as a finding.",
+      "outcome": "changed",
+      "done": "The page and rule.json now say these are blank because nothing is assessed, and no_figure_because says why.",
+      "record": "rule.json"
+    },
+    {
+      "id": 72,
+      "date": "2026-12-10",
+      "from": "Google Gemini 4 Neon, asked to test every assumption, 10 December 2026 (reviews/assumptions-gemini)",
+      "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
+      "challenge": "After a part settlement that cut the instalments, a schedule with the cut amounts was refused, and one with the first amounts overstated the figure: £1,498.24 where £1,038.53 is due.",
+      "outcome": "changed",
+      "done": "A schedule now fits if its rows do, or its rows with the sums repaid early. With the lender's figures (rework given) the case gets £1,038.53, as the reviewer expected, and is a worked example.",
+      "record": "run_model.mjs"
+    },
+    {
+      "id": 73,
+      "date": "2026-12-10",
+      "from": "Google Gemini 4 Neon, asked to test every assumption, 10 December 2026 (reviews/assumptions-gemini)",
+      "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
+      "challenge": "With no schedule, a settlement figure is worked at the monthly rate equivalent to the APR while the instalments are at the APR over 12, which at a high APR leaves the settlement figure at nothing months early.",
+      "outcome": "changed",
+      "done": "The figure stands: CONRED 5.4.10R(4) gives the instalments and regulation 4(1) the settlement figure. Reading 17 now gives the other reading's figure, £1,743.30 in place of £1,589.54 (£1,743.37 with the rate unrounded, as the reviewer had it).",
+      "record": "README.md"
+    },
+    {
+      "id": 74,
+      "date": "2026-12-10",
+      "from": "Google Gemini 4 Neon, asked to test every assumption, 10 December 2026 (reviews/assumptions-gemini)",
+      "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
+      "challenge": "A fee paid at signing, put in the first row, is discounted by a month, so a true schedule is refused.",
+      "outcome": "changed",
+      "done": "A new fact, fee_paid_at_signing_pence: the case now gets £199.65. With claims, planted mistakes, worked examples and its own refusals.",
+      "record": "MODEL.bend"
+    },
+    {
+      "id": 75,
+      "date": "2026-12-10",
+      "from": "Google Gemini 4 Neon, asked to test every assumption, 10 December 2026 (reviews/assumptions-gemini)",
+      "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
+      "challenge": "One date serves both for the settlement figure and for the day interest on the money paid runs from.",
+      "outcome": "changed",
+      "done": "early_settlement takes paid_date. A settlement paid on 14 June 2024 for 11 July gets £1,682.99, against £1,682.32 with interest from 11 July. With a claim, planted mistakes and a worked example.",
+      "record": "MODEL.bend"
+    },
+    {
+      "id": 76,
+      "date": "2026-12-10",
+      "from": "Google Gemini 4 Neon, asked to test every assumption, 10 December 2026 (reviews/assumptions-gemini)",
+      "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
+      "challenge": "rule.json says cap 3 is null unless total_payments_made_pence is given, though under option 1 the rule adds the payments up.",
+      "outcome": "changed",
+      "done": "Corrected.",
+      "record": "rule.json"
+    },
+    {
+      "id": 77,
+      "date": "2026-12-10",
+      "from": "Google Gemini 4 Neon, asked to test every assumption, 10 December 2026 (reviews/assumptions-gemini)",
+      "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
+      "challenge": "A charge for credit of £0 with an APR above nothing is accepted and makes any commission high.",
+      "outcome": "changed",
+      "done": "The runner refuses it. The case given, which got £938.05, is refused.",
+      "record": "run_model.mjs"
+    },
+    {
+      "id": 78,
+      "date": "2026-12-10",
+      "from": "Google Gemini 4 Neon, asked to test every assumption, 10 December 2026 (reviews/assumptions-gemini)",
+      "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
+      "challenge": "A part settlement counts the whole sum paid, taking no account of compensation under section 95A(2) of the Consumer Credit Act 1974, and settlement_history offers no regulation 4(2) reading.",
+      "outcome": "changed",
+      "done": "paid_pence of a part settlement is now described as the sum applied to the debt, without any such compensation. Reading 18 gives the regulation 4(2) figure: £885.34 in place of £832.47 on a case with one late instalment.",
+      "record": "README.md"
+    },
+    {
+      "id": 79,
+      "date": "2026-12-10",
+      "from": "Google Gemini 4 Neon, asked to test every assumption, 10 December 2026 (reviews/assumptions-gemini)",
+      "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
+      "challenge": "figures_on_file is empty, so no statutory table or constant can be traced from rule.json.",
+      "outcome": "open",
+      "done": "As DeepSeek's finding 6: tracing every number to its source is a separate change to the library, not yet merged.",
+      "record": "rule.json"
+    },
+    {
+      "id": 80,
+      "date": "2026-12-10",
+      "from": "Google Gemini 4 Neon, asked to test every assumption, 10 December 2026 (reviews/assumptions-gemini)",
+      "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
+      "challenge": "No claim or planted mistake covers the search for the monthly rate, the factor for part of a month, the day counts, the £1 tolerance for level instalments, or the schedule settings' other values.",
+      "outcome": "changed",
+      "done": "Claims and planted mistakes added for the two searches, the day counts and the tolerance. The schedule settings' other values already had claims and planted mistakes.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 81,
+      "date": "2026-12-10",
+      "from": "Google Gemini 4 Neon, asked to test every assumption, 10 December 2026 (reviews/assumptions-gemini)",
+      "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
+      "challenge": "The by_year switch is credited to Consumer Voice alone though Volkswagen ground 4 relies on the same spread; and the model's discretionary test is whether the rate differs from the lowest, which would count a rate below it.",
+      "outcome": "changed",
+      "done": "Volkswagen's paragraph 79.6 is now cited. The test is kept: the runner refuses a lowest rate above the rate charged, so no answer meets the case.",
+      "record": "README.md"
+    },
+    {
+      "id": 82,
+      "date": "2026-12-10",
+      "from": "The authors, running the rule over a made-up book of agreements, 10 December 2026",
+      "using": "runs of the rule as pull request 28 merged it (commit 06ac1f1, now 9e8516c), each schedule setting changed in turn",
+      "challenge": "contract_rate twelfth refused 402 of 500 schedules, and the page's own example, because their instalments were priced at the equivalent monthly rate.",
+      "outcome": "changed",
+      "done": "With twelfth a schedule may fit at either rate. The page's £736.91 and £1,591.82 are now answered, and are worked examples.",
+      "record": "run_model.mjs"
+    },
+    {
+      "id": 83,
+      "date": "2026-12-10",
+      "from": "The authors, running the rule over a made-up book of agreements, 10 December 2026",
+      "using": "runs of the rule as pull request 28 merged it (commit 06ac1f1, now 9e8516c), each schedule setting changed in turn",
+      "challenge": "part_settlement instalment_only lowers some figures, though it counts the whole sum repaid early as a difference.",
+      "outcome": "changed",
+      "done": "The figures are as readings 18 and 20 have them: the lower-rate side still owes the sum at settlement, and cap 2 nets that off. Reading 18 now says so, with a case: £718.14 against £754.43.",
+      "record": "README.md"
     }
   ]
 }

@@ -733,4 +733,98 @@ MUTANTS: list[tuple[str, str, str, str]] = [
      "formula_rows(n, 0n, first, a, b, payment(cf, credit, xe, n))",
      "formula_rows(Nat.sub(n, 1n), 0n, first, a, b, payment(cf, credit, xe, n))",
      "with_no_schedule_the_answer_line_by_line_is_the_formulas"),
+    # Where compensatory interest starts
+    (
+        "interest on the commission and in cap 3 run from the first payment, not the agreement",
+        "first: Date, +n: Nat, +credit: Nat, tcc: Nat, +comm: Nat, +apr: Nat, +dca: Dca, paid: Opt, +redr: Date, s1q: Bool, liabq: Bool, redq: Bool, by_year: Bool, +eight: Bool, nc: Nc, info: Info, crr: Bool) -> Ans:\n  assess_final(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, paid, redr, s1q, liabq, redq, by_year, table(eight), nc, info, crr, between(table(eight), agree, redr))",
+        "+first: Date, +n: Nat, +credit: Nat, tcc: Nat, +comm: Nat, +apr: Nat, +dca: Dca, paid: Opt, +redr: Date, s1q: Bool, liabq: Bool, redq: Bool, by_year: Bool, +eight: Bool, nc: Nc, info: Info, crr: Bool) -> Ans:\n  assess_final(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, paid, redr, s1q, liabq, redq, by_year, table(eight), nc, info, crr, between(table(eight), first, redr))",
+        "interest_starts_at_the_agreement_and_at_each_instalment",
+    ),
+    (
+        "each instalment's interest started a month after it fell due",
+        "Nat.add(between(tbl, add_months(first, j), r), over_payments(j, tbl, first, r))",
+        "Nat.add(between(tbl, add_months(first, 1n+j), r), over_payments(j, tbl, first, r))",
+        "each_instalments_interest_starts_on_its_due_day",
+    ),
+    # A fee paid at signing
+    (
+        "a fee at signing left in the credit that is worked again",
+        "prep_rows(given, cf, twelfth, Nat.sub(credit, fee), xb, xe, agree, rows)",
+        "prep_rows(given, cf, twelfth, credit, xb, xe, agree, rows)",
+        "a_fee_at_signing_comes_off_the_credit_worked_again",
+    ),
+    (
+        "a fee at signing left in a settlement balance",
+        "agree, rows, Nat.sub(credit, fee_of(st)), rb, re, xa, xb, low)",
+        "agree, rows, credit, rb, re, xa, xb, low)",
+        "a_fee_at_signing_comes_off_a_settlement_balance",
+    ),
+    (
+        "a fee at signing left out of the payments added up",
+        "          plus_opt(fee, counted)",
+        "          counted",
+        "a_fee_at_signing_is_added_to_the_payments_added_up",
+    ),
+    # The day a settlement was paid
+    (
+        "interest on a settlement payment run from the settlement date, not the day paid",
+        "    actual, paid_on, paid, date, body, before, ia, ib, ie)",
+        "    actual, date, paid, date, body, before, ia, ib, ie)",
+        "a_settlement_is_worked_from_what_fell_due_by_it_at_each_sides_rate",
+    ),
+    (
+        "the day a settlement was paid lost on the way to its line",
+        "        case Settle{date, full, paid, paid_on}:\n          full_pick(full, date, paid, paid_on, full_of(rest))",
+        "        case Settle{+date, full, paid, paid_on}:\n          full_pick(full, date, paid, date, full_of(rest))",
+        "a_full_settlement_keeps_its_day_and_the_day_it_was_paid",
+    ),
+    # The two searches, the day counts and what counts as level
+    (
+        "the monthly rate taken as an eleventh root",
+        "pow_big(12n, Nat.sub(Nat.add(Nat.mul(2n, m), Nat.mul(2n, i)), 1n), b), tm, Nil{}, 0n, b),\n    muladd(pow_big(12n,",
+        "pow_big(11n, Nat.sub(Nat.add(Nat.mul(2n, m), Nat.mul(2n, i)), 1n), b), tm, Nil{}, 0n, b),\n    muladd(pow_big(11n,",
+        "a_months_rate_is_tried_against_the_twelfth_power_half_up",
+    ),
+    (
+        "the monthly rate rounded down",
+        "Nat.sub(Nat.add(Nat.mul(2n, m), Nat.mul(2n, i)), 1n)",
+        "Nat.sub(Nat.add(Nat.mul(2n, m), Nat.mul(2n, i)), 0n)",
+        "a_months_rate_is_tried_against_the_twelfth_power_half_up",
+    ),
+    (
+        "the rate search keeping the rate that fails",
+        "rate_search(j, pick(rate_fits(up, x, m, tm, b), i, up), x, m, tm, b)",
+        "rate_search(j, pick(rate_fits(up, x, m, tm, b), up, i), x, m, tm, b)",
+        "the_rate_the_search_finds_passes_its_test",
+    ),
+    (
+        "the monthly rate searched for to 14 bits",
+        "def rate_bits() -> Nat:\n  17n",
+        "def rate_bits() -> Nat:\n  14n",
+        "a_months_rate_is_searched_for_to_17_bits",
+    ),
+    (
+        "the factor search keeping the factor that fails",
+        "pick(factor_fits(Nat.add(one, up), e, len, right, m, b), delta, up)",
+        "pick(factor_fits(Nat.add(one, up), e, len, right, m, b), up, delta)",
+        "the_factor_the_search_finds_passes_its_test",
+    ),
+    (
+        "the factor for part of a month searched for to 23 bits",
+        "def part_bits() -> Nat:\n  26n",
+        "def part_bits() -> Nat:\n  23n",
+        "the_part_factor_is_searched_for_to_26_bits",
+    ),
+    (
+        "a leap year counted as 365 days",
+        "Nat.add(Nat.sub(year_length(leap(y)), os), days_from(k, 1n+y, 0n, oe))",
+        "Nat.add(Nat.sub(365n, os), days_from(k, 1n+y, 0n, oe))",
+        "the_days_of_a_leap_year_are_366",
+    ),
+    (
+        "instalments a pound apart not counted as level",
+        "Bool.and(Nat.is_le(Nat.sub(x, y), 100n), Nat.is_le(Nat.sub(y, x), 100n))",
+        "Bool.and(Nat.is_le(Nat.sub(x, y), 99n), Nat.is_le(Nat.sub(y, x), 99n))",
+        "instalments_a_pound_apart_are_level",
+    ),
 ]

@@ -2537,7 +2537,7 @@ const RULES = {
       "Working a contract's payments again after a part early settlement has changed them, and instalments that are not level apart from a balloon or fee: give the lender's own figures with rework given.",
       "Which actual payment answers which instalment, what counts as a part settlement, and the settlement date under regulations 5 and 6: the lender decides these.",
       "Working the compensatory interest out again to the day the redress is paid, once the consumer accepts (CONRED 5.4.38R(1)): the interest runs to redress_date.",
-      "More than one agreement for one vehicle (CONRED 5.4.23R).",
+      "More than one agreement for one vehicle (CONRED 5.1.5R and 5.4.23R, 6.1.5R and 6.4.23R): the lender treats them as one scheme case, adds up their commission, charge for credit and credit to see whether the commission is high or very high, and works the figures agreement by agreement. Given one at a time, each is judged on its own figures.",
       "Set-off against arrears (CONRED 5.4.24R to 5.4.26R), the figures to use where data is missing (5.4.27R to 5.4.33R), a successor lender's share (5.4.44R) and late payment interest (5.4.39R).",
       "Income tax deducted from the redress: the scheme's letters show it, but the amount is a matter of tax law.",
       "The scheme's steps, notices, time limits and settlement offers.",
@@ -2589,7 +2589,7 @@ const RULES = {
         },
         "total_charge_for_credit_pence": {
           "type": "integer",
-          "description": "The total charge for credit.",
+          "description": "The total charge for credit. Above 0 where apr_basis_points is.",
           "minimum": 0,
           "maximum": 68719476735
         },
@@ -2717,7 +2717,7 @@ const RULES = {
             },
             "apr_adjustment": {
               "type": "string",
-              "description": "flat: 17% (CONRED 5) or 21% (CONRED 6). by_year: an illustration of Consumer Voice ground 3, which says the flat rates have no adequate evidential foundation and cites the FCA's estimates by year in Table 11 of Technical Annex 1 to PS26/3 (2017 24.2%, 2018 19.3%, 2019 14.8%, 2020 11.1%) to show how far one rate departs from them. For a hybrid case from another year, no figure, unless the APR is at or below the 5th percentile, which gives £0.",
+              "description": "flat: 17% (CONRED 5) or 21% (CONRED 6). by_year: an illustration of Consumer Voice ground 3, which says the flat rates have no adequate evidential foundation and cites the FCA's estimates by year in Table 11 of Technical Annex 1 to PS26/3 (2017 24.2%, 2018 19.3%, 2019 14.8%, 2020 11.1%) to show how far one rate departs from them. Volkswagen ground 4 points to the same spread (paragraph 79.6 of its statement of grounds). For a hybrid case from another year, no figure, unless the APR is at or below the 5th percentile, which gives £0.",
               "enum": [
                 "flat",
                 "by_year"
@@ -2734,11 +2734,17 @@ const RULES = {
           },
           "description": "The switches for the challenges heard by the Upper Tribunal from 16 February to 3 March 2027. Leave a switch out for the rules as made."
         },
+        "fee_paid_at_signing_pence": {
+          "type": "integer",
+          "description": "A fee or other charge the consumer paid on the day of the agreement, counted in total_charge_for_credit_pence and in no instalment. The instalments are then fitted, worked again and settled on the credit less this sum, which is the same at every rate, and the payments added up for cap 3 include it. Less than the credit. Default 0. Read only with a payment_schedule: without one, option 3's formula takes the amount borrowed, and the working lists the fee as not used.",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
         "payment_schedule": {
           "type": "array",
           "minItems": 1,
           "maxItems": 121,
-          "description": "The payments contractually agreed, one row for each instalment in due date order, the first on first_payment_date. Give the whole contract, balloon included: term_months rows, or one more for a balloon payable a month after the last instalment (with rework given, any number from 1 to 121). The rows fall due a month apart from first_payment_date, on the same day of the month or on the last day of a month without it; any other date is refused. Their due_pence, fees and balloon included, must be worth total_amount_of_credit_pence at apr_basis_points, read as contract_rate says, to within 0.1 percentage points of APR; put a fee paid at signing in the first row. With it the rule uses option 1 or option 2 (CONRED 5.4.10R(2) and (3)); without it, option 3.",
+          "description": "The payments contractually agreed, one row for each instalment in due date order, the first on first_payment_date. Give the whole contract, balloon included: term_months rows, or one more for a balloon payable a month after the last instalment (with rework given, any number from 1 to 121). The rows fall due a month apart from first_payment_date, on the same day of the month or on the last day of a month without it; any other date is refused. Their due_pence, fees and balloon included, with any fee_paid_at_signing_pence, must be worth total_amount_of_credit_pence at apr_basis_points to within 0.1 percentage points of APR, at the monthly rate equivalent to the APR; with contract_rate twelfth, at that rate or at a twelfth of the APR. After a part settlement, the rows may be the contract as first made, or the instalments as changed, which then fit with the sum repaid early counted in; give changed instalments with rework given. With it the rule uses option 1 or option 2 (CONRED 5.4.10R(2) and (3)); without it, option 3.",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -2803,7 +2809,7 @@ const RULES = {
             "properties": {
               "date": {
                 "type": "string",
-                "description": "The settlement date, with regulations 5 and 6 already applied. Not before agreement_date, not after redress_date, and before the last payment falls due. Written YYYY-MM-DD, a real day from 1900 to 2199."
+                "description": "The settlement date, with regulations 5 and 6 already applied; the balances are worked to this day. Not before agreement_date, not after redress_date, and before the last payment falls due. Written YYYY-MM-DD, a real day from 1900 to 2199."
               },
               "kind": {
                 "type": "string",
@@ -2818,9 +2824,13 @@ const RULES = {
               },
               "paid_pence": {
                 "type": "integer",
-                "description": "What the consumer actually paid. Required for a part settlement, and for option 1.",
+                "description": "What the consumer actually paid. Required for a part settlement, and for option 1. For a part settlement, the sum applied to the debt: leave out any compensation the lender took under section 95A(2) of the Consumer Credit Act 1974, which a total_payments_made_pence given includes.",
                 "minimum": 1,
                 "maximum": 2147483647
+              },
+              "paid_date": {
+                "type": "string",
+                "description": "For a full settlement paid on another day than its date: the day the money was paid, from which compensatory interest on it runs. Only with paid_pence. Not before agreement_date or after redress_date. Default: date. Written YYYY-MM-DD, a real day from 1900 to 2199."
               }
             }
           }
@@ -2847,7 +2857,7 @@ const RULES = {
                 "equivalent",
                 "twelfth"
               ],
-              "description": "The monthly rate used to work a contract again. equivalent: the monthly rate equivalent to the APR, to the nearest millionth. twelfth: APR divided by 12, as the rules say for option 3. It is also how a payment_schedule is tested against apr_basis_points."
+              "description": "The monthly rate used to work a contract again. equivalent: the monthly rate equivalent to the APR, to the nearest millionth. twelfth: APR divided by 12, as the rules say for option 3. A payment_schedule is tested against apr_basis_points at the equivalent rate; with twelfth, at either rate, since the contract's payments were priced one way or the other."
             },
             "part_settlement": {
               "type": "string",
@@ -2862,7 +2872,7 @@ const RULES = {
               "enum": [
                 "market_adjusted"
               ],
-              "description": "What the lower-rate settlement figure is worked from: the lower-rate payments as adopted."
+              "description": "What the lower-rate settlement figure is worked from: the lower-rate payments as adopted. Reading 18 gives the figure on regulation 4(2)'s election instead."
             },
             "part_period": {
               "type": "string",
@@ -2946,7 +2956,7 @@ const RULES = {
             "credit_above_the_limit",
             null
           ],
-          "description": "Why it is not a scheme case, or null: outside both schemes' dates; not a regulated agreement (a CONRED 6 agreement made before 6 April 2008 with credit over £25,000, Note to the table in CONRED 6.1.18R); no commission payable; or credit above the year's limit (CONRED 5.1.18R, 6.1.18R)."
+          "description": "The first reason that applies, in this order, or null: outside both schemes' dates; not a regulated agreement (a CONRED 6 agreement made before 6 April 2008 with credit over £25,000, Note to the table in CONRED 6.1.18R); no commission payable; or credit above the year's limit (CONRED 5.1.18R, 6.1.18R). Null too for a CONRED 6 agreement with scheme_1 quashed, where scheme_case is false and no_figure_because says why."
         },
         "high_commission": {
           "type": "boolean",
@@ -3065,7 +3075,7 @@ const RULES = {
                 "integer",
                 "null"
               ],
-              "description": "The payments made less the credit, never below 0, with interest; null unless total_payments_made_pence is given."
+              "description": "The payments made less the credit, never below 0, with interest; null unless total_payments_made_pence is given or, under option 1, the rule adds the payments up."
             }
           }
         },
@@ -3088,7 +3098,7 @@ const RULES = {
             "no_table_11_figure_for_the_year",
             null
           ],
-          "description": "Why there is no figure, or null."
+          "description": "Why there is no figure, or null. With scheme_1 quashed (CONRED 6) or liability_rules quashed, high_commission, very_high_commission, unfair_relationship and loss are false and the lists of arrangements empty because nothing is assessed, not because nothing was found."
         },
         "readings": {
           "type": "object",
@@ -3401,7 +3411,8 @@ const RULES = {
                 "type": "string",
                 "enum": [
                   "actual_payments",
-                  "settlement_payment"
+                  "settlement_payment",
+                  "fee_paid_at_signing"
                 ]
               },
               "description": "Facts given that the option used does not read."
@@ -3411,7 +3422,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "8313a4a23a3845a16daf073d0bfc10a2505d38eb3f8fb20c3f462c81b5d7dfb5"
+    "module_sha256": "70315cd3ebfd025abfde7ce74c6fc820abc431e0ef3ba90c2c7f43efb7e32d3e"
   },
   section_75_cca: {
     "name": "section_75_cca",

@@ -195,3 +195,79 @@ wrongly. Each finding is an entry in [`challenges.json`](../challenges.json) (45
 The rule now has 228 claims (135 that hold in every case and 93 about a single case), 73
 worked examples and 77 planted mistakes.
 
+## Testing the assumptions: DeepSeek and Gemini
+
+On 10 December 2026 two models from other makers, DeepSeek V4.1 Flash and Google Gemini 4
+Neon, were each asked to test every assumption in the rule. The request names commit
+`72f6caf`, the rule as pull request 24 merged it; that commit is `b85b517` on `main` now,
+with the same files. Neither could run the code, so each finding
+was treated as a claim to test, and was checked against the sources or by running the rule
+before anything changed. Pull request 28 had been merged in between, and each was checked
+against that too.
+
+| Folder | Reviewer |
+|---|---|
+| [`assumptions-deepseek/`](assumptions-deepseek/) | DeepSeek V4.1 Flash |
+| [`assumptions-gemini/`](assumptions-gemini/) | Google Gemini 4 Neon |
+
+Each finding is an entry in [`challenges.json`](../challenges.json) (60 to 81). Two more,
+found by running the rule over a made-up book of agreements, are 82 and 83.
+
+### DeepSeek: what was done with each finding
+
+1. **`scheme_1` quashed gives "not a scheme case" with no reason.** Partly right. The figure
+   fields were right and `no_figure_because` gave the reason. The page and `rule.json` now
+   say what is blank under the switch.
+2. **£0 below the 5th percentile is applied to hybrid cases only.** Partly right: it was a
+   choice the page had not stated. Now reading 23, with the other reading's £0 in place of
+   £3,597.78.
+3. **Two agreements for one vehicle are not added up.** Right, and left out. Now named.
+4. **Cap 3's interest runs from the day of the agreement.** Not taken. CONRED 5.4.21R(2)(b)
+   and 5.4.34R(2)(a) say it does.
+5. **Commission repayment asks for the commission itself to be undisclosed.** Not taken on
+   the figure: CONRED 5.4.3R(1) asks for it. Reading 8 now gives the other reading,
+   £2,703.25 in place of £1,594.72.
+6. **No number is traced to its source for a program to read.** Open.
+7. **Nothing pins the day interest runs from.** Partly right: changing it broke a proof, but
+   no claim said it. Two claims now do.
+8. **No charge for credit with an APR above nothing is accepted.** Right. Refused.
+9. **Only one reason for "not a scheme case" is given.** Right. `rule.json` states the order.
+10. **A refusal could come with no message.** Not taken. Each of the model's six has one.
+11. **`scheme_1` quashed gives no figure where the rules as made give £0.** Not taken. It is
+    meant and proved.
+12. **A blank flag under `liability_rules` quashed reads as a finding.** Partly right. The
+    page and `rule.json` say it is not one.
+
+### Gemini: what was done with each finding
+
+1. **A part settlement that cut the instalments could not be entered.** Right. Fixed: the
+   case gets £1,038.53.
+2. **With no schedule, settlement figures and instalments use different monthly rates.**
+   Partly right: the rule follows the words of both sources. Reading 17 gives the other
+   reading, £1,743.30 in place of £1,589.54.
+3. **A fee paid at signing could not be entered.** Right. `fee_paid_at_signing_pence`: the
+   case gets £199.65.
+4. **One date for the settlement figure and for the interest.** Partly right. `paid_date`.
+5. **`rule.json` misstated when cap 3 is missing.** Right. Corrected.
+6. **No charge for credit with an APR above nothing.** As DeepSeek 8.
+7. **Section 95A(2) compensation, and regulation 4(2).** Partly right. What to give as the
+   sum paid is now said, and reading 18 gives the regulation 4(2) figure.
+8. **`figures_on_file` is empty.** As DeepSeek 6.
+9. **Searches, day counts, the £1 tolerance and the settings have no claim.** Partly right:
+   the settings had claims already. The rest now have claims and planted mistakes.
+10. **A missing attribution, and a test written as "differs from".** Right on the first. The
+    second is kept: the runner refuses the only input that would show it.
+
+Their tables of assumptions raise nothing beyond these findings. Gemini's five hardest cases
+are its findings 1 to 3 and two long agreements, which match the rule to the penny:
+£4,117.80 and £3,403.61.
+
+## Found on a made-up book
+
+Running the rule over a book of made-up agreements, one schedule setting at a time, turned
+up two things.
+
+1. **`contract_rate` `twelfth` refused most contracts, the page's own example among them.**
+   Right. With that setting a schedule may now fit at either monthly rate.
+2. **`part_settlement` `instalment_only` lowers some figures.** As readings 18 and 20 have
+   it. Reading 18 now says so, with a case.

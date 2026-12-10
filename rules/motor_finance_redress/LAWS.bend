@@ -3284,7 +3284,7 @@ def every_sum_given(settles: +List<M.Settle>) -> Bool:
       True{}
     case settle <> rest:
       match settle:
-        case M.Settle{date, full, paid}:
+        case M.Settle{date, full, paid, paid_on}:
           match paid:
             case M.Nope{}:
               False{}
@@ -3298,7 +3298,7 @@ def settled_day(settles: +List<M.Settle>, otherwise: M.Date) -> M.Date:
       otherwise
     case settle <> rest:
       match settle:
-        case M.Settle{date, full, paid}:
+        case M.Settle{date, full, paid, paid_on}:
           match full:
             case True{}:
               date
@@ -3393,6 +3393,7 @@ law a_full_settlement_is_the_last_line:
   for +cf: M.Cfg
   for +day: M.Date
   for +paid: M.Opt
+  for +on: M.Date
   for +actual: Bool
   for +given: Bool
   for +alone: Bool
@@ -3405,13 +3406,14 @@ law a_full_settlement_is_the_last_line:
   for +xa: Nat
   for +xb: Nat
   for +low: Nat
-  {last_day(lines_of(M.made_from(M.Full{day, paid}, cf, actual, given, alone, settles, agree, rows, credit, rb, re, xa, xb, low)), day) == day : M.Date}
+  {last_day(lines_of(M.made_from(M.Full{day, paid, on}, cf, actual, given, alone, settles, agree, rows, credit, rb, re, xa, xb, low)), on) == on : M.Date}
 
 # ... and what comes before it is built from the instalments due by that day only.
 law before_a_full_settlement_come_only_the_instalments_due_by_it:
   for +cf: M.Cfg
   for +day: M.Date
   for +paid: M.Opt
+  for +on: M.Date
   for +actual: Bool
   for +given: Bool
   for +alone: Bool
@@ -3424,8 +3426,8 @@ law before_a_full_settlement_come_only_the_instalments_due_by_it:
   for +xa: Nat
   for +xb: Nat
   for +low: Nat
-  for +worked: {no_lines(lines_of(M.made_from(M.Full{day, paid}, cf, actual, given, alone, settles, agree, rows, credit, rb, re, xa, xb, low))) == False{} : Bool}
-  {all_but_last(lines_of(M.made_from(M.Full{day, paid}, cf, actual, given, alone, settles, agree, rows, credit, rb, re, xa, xb, low))) == M.merged(actual, given, alone, M.up_to(day, rows), settles, rb, re) : +List<M.Line>}
+  for +worked: {no_lines(lines_of(M.made_from(M.Full{day, paid, on}, cf, actual, given, alone, settles, agree, rows, credit, rb, re, xa, xb, low))) == False{} : Bool}
+  {all_but_last(lines_of(M.made_from(M.Full{day, paid, on}, cf, actual, given, alone, settles, agree, rows, credit, rb, re, xa, xb, low))) == M.merged(actual, given, alone, M.up_to(day, rows), settles, rb, re) : +List<M.Line>}
 
 # The readings on a schedule
 # --------------------------
@@ -3684,7 +3686,7 @@ def part_sums(settles: +List<M.Settle>) -> Nat:
       0n
     case settle <> rest:
       match settle:
-        case M.Settle{date, full, paid}:
+        case M.Settle{date, full, paid, paid_on}:
           Nat.add(part_sum(full, paid), part_sums(rest))
 
 # Putting the part settlements among the instalments loses none and counts none twice.
@@ -3734,12 +3736,13 @@ law a_settlement_is_worked_from_what_fell_due_by_it_at_each_sides_rate:
   for +credit: Nat
   for +date: M.Date
   for +paid: M.Opt
+  for +paid_on: M.Date
   for +rb: Nat
   for +re: Nat
   for +xa: Nat
   for +xb: Nat
   for +low: Nat
-  {M.full_if(True{}, cf, sp, actual, given, alone, settles, agree, rows, credit, date, paid, rb, re, xa, xb, low) == M.full_sides(M.apr_side(actual, cf, settles, agree, rows, credit, M.monthly(cf, xa), M.paid_column(M.schedule_lines(actual, given, M.up_to(date, rows), rb, re)), sp, date), M.balance_on(cf, alone, settles, agree, rows, credit, M.monthly(cf, xb), M.adjusted_column(M.schedule_lines(actual, given, M.up_to(date, rows), rb, re)), sp, date), M.balance_on(cf, alone, settles, agree, rows, credit, M.monthly(cf, Nat.mul(low, 1000n)), M.low_column(M.schedule_lines(actual, given, M.up_to(date, rows), rb, re)), sp, date), actual, date, paid, M.merged(actual, given, alone, M.up_to(date, rows), settles, rb, re), M.spot_before(sp), M.monthly(cf, xa), M.monthly(cf, xb), M.monthly(cf, Nat.mul(low, 1000n))) : M.Made}
+  {M.full_if(True{}, cf, sp, actual, given, alone, settles, agree, rows, credit, date, paid, paid_on, rb, re, xa, xb, low) == M.full_sides(M.apr_side(actual, cf, settles, agree, rows, credit, M.monthly(cf, xa), M.paid_column(M.schedule_lines(actual, given, M.up_to(date, rows), rb, re)), sp, date), M.balance_on(cf, alone, settles, agree, rows, credit, M.monthly(cf, xb), M.adjusted_column(M.schedule_lines(actual, given, M.up_to(date, rows), rb, re)), sp, date), M.balance_on(cf, alone, settles, agree, rows, credit, M.monthly(cf, Nat.mul(low, 1000n)), M.low_column(M.schedule_lines(actual, given, M.up_to(date, rows), rb, re)), sp, date), actual, paid_on, paid, date, M.merged(actual, given, alone, M.up_to(date, rows), settles, rb, re), M.spot_before(sp), M.monthly(cf, xa), M.monthly(cf, xb), M.monthly(cf, Nat.mul(low, 1000n))) : M.Made}
 
 def amount(paid: M.Opt) -> Nat:
   match paid:
@@ -3758,15 +3761,17 @@ def settlement_by_the_rules(actual: Bool, date: M.Date, paid: M.Opt, a: Nat, +b:
       +got = amount(paid)
       M.Line{date, got, Nat.min(b, got), e}
 
-def made_with(line: M.Line, body: +List<M.Line>, before: Nat, rate: Nat, adjusted_rate: Nat, low_rate: Nat) -> M.Made:
+# The line is dated the day the money was paid, and the record the settlement's own day.
+def made_with(line: M.Line, day: M.Date, body: +List<M.Line>, before: Nat, rate: Nat, adjusted_rate: Nat, low_rate: Nat) -> M.Made:
   match line:
     case M.Line{+date, +paid, +adjusted, +low}:
-      M.Made{M.BadNone{}, M.join(body, M.Line{date, paid, adjusted, low} <> Nil{}), M.Settled{date, before, paid, adjusted, low, rate, adjusted_rate, low_rate}}
+      M.Made{M.BadNone{}, M.join(body, M.Line{date, paid, adjusted, low} <> Nil{}), M.Settled{day, before, paid, adjusted, low, rate, adjusted_rate, low_rate}}
 
 law the_settlement_line_is_the_one_the_rules_say:
   for +actual: Bool
   for +date: M.Date
   for +paid: M.Opt
+  for +day: M.Date
   for +a: Nat
   for +b: Nat
   for +e: Nat
@@ -3775,7 +3780,7 @@ law the_settlement_line_is_the_one_the_rules_say:
   for +rate: Nat
   for +adjusted_rate: Nat
   for +low_rate: Nat
-  {M.full_sides(M.Has{a}, M.Has{b}, M.Has{e}, actual, date, paid, body, before, rate, adjusted_rate, low_rate) == made_with(settlement_by_the_rules(actual, date, paid, a, b, e), body, before, rate, adjusted_rate, low_rate) : M.Made}
+  {M.full_sides(M.Has{a}, M.Has{b}, M.Has{e}, actual, date, paid, day, body, before, rate, adjusted_rate, low_rate) == made_with(settlement_by_the_rules(actual, date, paid, a, b, e), day, body, before, rate, adjusted_rate, low_rate) : M.Made}
 
 # The first period, from the agreement to the first payment
 # --------------------------------------------------------
@@ -3955,12 +3960,13 @@ law before_it_a_day_after_the_whole_months_counts_in_days_of_365:
 law a_part_settlement_counts_where_its_day_falls:
   for +date: M.Date
   for +paid: M.Opt
+  for +paid_on: M.Date
   for +rest: +List<M.Settle>
   for +agree: M.Date
   for +rows: +List<M.Row>
   for +i: Nat
   for +cf: M.Cfg
-  {M.parts_of(M.Settle{date, False{}, paid} <> rest, agree, rows, i, cf) == M.part_at(M.place_of(M.spot(rows, date, agree, 0n), agree, date, M.lead_rows(agree, rows), i, cf), M.value_of(paid)) <> M.parts_of(rest, agree, rows, i, cf) : +List<M.Part>}
+  {M.parts_of(M.Settle{date, False{}, paid, paid_on} <> rest, agree, rows, i, cf) == M.part_at(M.place_of(M.spot(rows, date, agree, 0n), agree, date, M.lead_rows(agree, rows), i, cf), M.value_of(paid)) <> M.parts_of(rest, agree, rows, i, cf) : +List<M.Part>}
 
 law a_balance_is_worked_from_where_its_day_falls_in_the_first_period:
   for +cf: M.Cfg
@@ -4033,7 +4039,7 @@ def sums_paid(settles: +List<M.Settle>) -> Nat:
       0n
     case settle <> rest:
       match settle:
-        case M.Settle{date, full, paid}:
+        case M.Settle{date, full, paid, paid_on}:
           Nat.add(amount(paid), sums_paid(rest))
 
 def settled_in_full(settles: +List<M.Settle>) -> Bool:
@@ -4042,7 +4048,7 @@ def settled_in_full(settles: +List<M.Settle>) -> Bool:
       False{}
     case settle <> rest:
       match settle:
-        case M.Settle{date, full, paid}:
+        case M.Settle{date, full, paid, paid_on}:
           Bool.or(full, settled_in_full(rest))
 
 def not_paid(paid: M.Paid) -> Bool:
@@ -4149,3 +4155,226 @@ law the_limit_named_is_a_figure_the_redress_equals:
   for +cap2: Nat
   for +cap3: M.Opt
   {is_that_figure(M.limit_of(M.figures_final(a, b, d, h, cap1, cap2, cap3)), h, cap1, cap2, cap3, redress_figure(M.figures_final(a, b, d, h, cap1, cap2, cap3))) == True{} : Bool}
+
+# Where compensatory interest starts
+# ---------------------------------
+
+# On the commission, and in cap 3, from the day of the agreement; in the formula over each
+# instalment from the day it falls due.
+law interest_starts_at_the_agreement_and_at_each_instalment:
+  for +cf: M.Cfg
+  for +scope: M.Scheme
+  for +agree: M.Date
+  for +first: M.Date
+  for +n: Nat
+  for +credit: Nat
+  for +tcc: Nat
+  for +comm: Nat
+  for +apr: Nat
+  for +dca: M.Dca
+  for +paid: M.Opt
+  for +redr: M.Date
+  for +s1q: Bool
+  for +liabq: Bool
+  for +redq: Bool
+  for +by_year: Bool
+  for +eight: Bool
+  for +nc: M.Nc
+  for +info: M.Info
+  for +crr: Bool
+  {M.assess_figures(cf, scope, agree, first, n, credit, tcc, comm, apr, dca, paid, redr, s1q, liabq, redq, by_year, eight, nc, info, crr) == M.core(scope, nc, s1q, liabq, redq, info, crr, M.crr_amount(cf, comm, M.between(M.table(eight), agree, redr)), M.hybrid(cf, M.minimal(scope, M.year_of(agree), apr), M.mult(scope, by_year, M.year_of(agree)), scope, M.year_of(agree), dca, apr, credit, n, M.crr_amount(cf, comm, M.between(M.table(eight), agree, redr)), M.over_payments(n, M.table(eight), first, redr), M.cap3_of(cf, paid, credit, M.between(M.table(eight), agree, redr)))) : M.Ans}
+
+law each_instalments_interest_starts_on_its_due_day:
+  for +j: Nat
+  for +tbl: +List<Nat>
+  for +first: M.Date
+  for +r: M.Date
+  {M.over_payments(1n+j, tbl, first, r) == Nat.add(M.between(tbl, M.add_months(first, j), r), M.over_payments(j, tbl, first, r)) : Nat}
+
+# A fee paid at signing
+# ---------------------
+
+# It is in no instalment, so the contract worked again at another rate repays the credit less
+# the fee ...
+law a_fee_at_signing_comes_off_the_credit_worked_again:
+  for +cf: M.Cfg
+  for +given: Bool
+  for +twelfth: Bool
+  for +part_alone: Bool
+  for +floor_nil: Bool
+  for +so_far: Bool
+  for +fee: Nat
+  for +n: Nat
+  for +first: M.Date
+  for +credit: Nat
+  for +xb: Nat
+  for +xe: Nat
+  for +agree: M.Date
+  for +rows: +List<M.Row>
+  for +a: Nat
+  for +b: Nat
+  {M.prep_option(False{}, cf, M.Setting{given, twelfth, part_alone, floor_nil, so_far, fee}, n, first, credit, xb, xe, agree, rows, a, b) == M.prep_rows(given, cf, twelfth, Nat.sub(credit, fee), xb, xe, agree, rows) : M.Prep}
+
+# ... and a settlement balance is worked on the credit less the fee.
+law a_fee_at_signing_comes_off_a_settlement_balance:
+  for +cf: M.Cfg
+  for +given: Bool
+  for +twelfth: Bool
+  for +part_alone: Bool
+  for +floor_nil: Bool
+  for +so_far: Bool
+  for +fee: Nat
+  for +show: Bool
+  for +actual: Bool
+  for +agree: M.Date
+  for +redr: M.Date
+  for +credit: Nat
+  for +c: Nat
+  for +g_ac: Nat
+  for +tbl: +List<Nat>
+  for +paid: M.Opt
+  for +xa: Nat
+  for +xb: Nat
+  for +low: Nat
+  for +settles: +List<M.Settle>
+  for +own: Bool
+  for +rows: +List<M.Row>
+  for +rb: Nat
+  for +re: Nat
+  {M.made_of(M.Ctx{cf, M.Setting{given, twelfth, part_alone, floor_nil, so_far, fee}, show, actual, agree, redr, credit, c, g_ac, tbl, paid, xa, xb, low, settles}, own, rows, rb, re) == M.made_from(M.full_of(settles), cf, actual, own, part_alone, settles, agree, rows, Nat.sub(credit, fee), rb, re, xa, xb, low) : M.Made}
+
+# The fee is one of the actual payments: the check of a total given counts it, and cap 3
+# takes the credit in full from the total.
+law the_totals_over_a_schedule_count_a_fee_at_signing:
+  for +lines: +List<M.Line>
+  for +settled: M.Settled
+  for +cf: M.Cfg
+  for +given: Bool
+  for +twelfth: Bool
+  for +part_alone: Bool
+  for +floor_nil: Bool
+  for +so_far: Bool
+  for +fee: Nat
+  for +show: Bool
+  for +actual: Bool
+  for +agree: M.Date
+  for +redr: M.Date
+  for +credit: Nat
+  for +c: Nat
+  for +g_ac: Nat
+  for +tbl: +List<Nat>
+  for +paid: M.Opt
+  for +xa: Nat
+  for +xb: Nat
+  for +low: Nat
+  for +settles: +List<M.Settle>
+  for +rows: +List<M.Row>
+  for +monthly: M.Opt
+  for +other: M.Opt
+  {M.of_made(M.Made{M.BadNone{}, lines, settled}, M.Ctx{cf, M.Setting{given, twelfth, part_alone, floor_nil, so_far, fee}, show, actual, agree, redr, credit, c, g_ac, tbl, paid, xa, xb, low, settles}, rows, monthly, other) == M.summed(M.total_short(paid, actual, Nat.add(fee, Nat.add(M.paid_total(rows), M.sums(settles)))), cf, floor_nil, show, tbl, redr, lines, monthly, other, c, M.with_fee(actual, paid, fee, M.counted_of(paid, actual, so_far, redr, rows, settles)), credit, g_ac, xb, low, settled) : M.Got}
+
+# Where the rule adds the payments up itself, the fee is added to them ...
+law a_fee_at_signing_is_added_to_the_payments_added_up:
+  for +fee: Nat
+  for +total: Nat
+  {M.with_fee(True{}, M.Nope{}, fee, M.Has{total}) == M.Has{Nat.add(fee, total)} : M.Opt}
+
+# ... and a total given is not added to.
+law a_fee_at_signing_is_not_added_to_a_total_given:
+  for +actual: Bool
+  for +total: Nat
+  for +fee: Nat
+  for +counted: M.Opt
+  {M.with_fee(actual, M.Has{total}, fee, counted) == counted : M.Opt}
+
+# The day a settlement was paid
+# -----------------------------
+
+# A full settlement keeps both its days: the one its balance is worked to, and the one its
+# money was paid, which its line takes.
+law a_full_settlement_keeps_its_day_and_the_day_it_was_paid:
+  for +date: M.Date
+  for +paid: M.Opt
+  for +paid_on: M.Date
+  for +rest: +List<M.Settle>
+  {M.full_of(M.Settle{date, True{}, paid, paid_on} <> rest) == M.Full{date, paid, paid_on} : M.Full}
+
+# The two searches, the day counts and what counts as level
+# --------------------------------------------------------
+
+# A month's rate is tried against the twelfth power: with m a million and tm ten million,
+# (2m + 2i - 1)^12 x tm is no more than (2m)^12 x (tm + x), for i millionths a month and an
+# APR of x ten-millionths. So the rate tried is i millionths less half of one.
+law a_months_rate_is_tried_against_the_twelfth_power_half_up:
+  for +i: Nat
+  for +x: Nat
+  for +m: Nat
+  for +tm: Nat
+  for +b: Nat
+  {M.rate_fits(i, x, m, tm, b) == M.no_more(M.muladd(M.pow_big(12n, Nat.sub(Nat.add(Nat.mul(2n, m), Nat.mul(2n, i)), 1n), b), tm, Nil{}, 0n, b), M.muladd(M.pow_big(12n, Nat.mul(2n, m), b), Nat.add(tm, x), Nil{}, 0n, b)) : Bool}
+
+# The search ends on a rate that passes the test, or on nothing ...
+law the_rate_the_search_finds_passes_its_test:
+  for +k: Nat
+  for +x: Nat
+  for +m: Nat
+  for +tm: Nat
+  for +b: Nat
+  {Bool.or(Nat.is_eq(M.rate_search(k, 0n, x, m, tm, b), 0n), M.rate_fits(M.rate_search(k, 0n, x, m, tm, b), x, m, tm, b)) == True{} : Bool}
+
+# ... and the millionth after it fails, where the rate one past the search's reach does.
+law and_the_next_rate_fails_it:
+  for +k: Nat
+  for +x: Nat
+  for +m: Nat
+  for +tm: Nat
+  for +b: Nat
+  for +h: {M.rate_fits(M.pow2(k), x, m, tm, b) == False{} : Bool}
+  {M.rate_fits(Nat.add(M.rate_search(k, 0n, x, m, tm, b), 1n), x, m, tm, b) == False{} : Bool}
+
+# A month's rate is searched for to 17 bits.
+law a_months_rate_is_searched_for_to_17_bits:
+  {M.rate_bits() == 17n : Nat}
+
+# The factor for part of a month is found the same way: where a factor of one passes the
+# test, so does the factor the search ends on ...
+law the_factor_the_search_finds_passes_its_test:
+  for +k: Nat
+  for +one: Nat
+  for +e: Nat
+  for +len: Nat
+  for +right: +List<Nat>
+  for +m: Nat
+  for +b: Nat
+  for +h: {M.factor_fits(Nat.add(one, 0n), e, len, right, m, b) == True{} : Bool}
+  {M.factor_fits(M.factor_search(k, 0n, one, e, len, right, m, b), e, len, right, m, b) == True{} : Bool}
+
+# ... and the factor after it fails, where the one past the search's reach does.
+law and_the_next_factor_fails_it:
+  for +k: Nat
+  for +one: Nat
+  for +e: Nat
+  for +len: Nat
+  for +right: +List<Nat>
+  for +m: Nat
+  for +b: Nat
+  for +h: {M.factor_fits(Nat.add(one, M.pow2(k)), e, len, right, m, b) == False{} : Bool}
+  {M.factor_fits(Nat.add(M.factor_search(k, 0n, one, e, len, right, m, b), 1n), e, len, right, m, b) == False{} : Bool}
+
+# ... in a search run to 26 bits.
+law the_part_factor_is_searched_for_to_26_bits:
+  {M.part_bits() == 26n : Nat}
+
+# The days between two dates count a leap year's 366.
+law the_days_of_a_leap_year_are_366:
+  {M.days(M.Date{2008n, 1n, 1n}, M.Date{2009n, 1n, 1n}) == 366n : Nat}
+
+law the_days_of_an_ordinary_year_are_365:
+  {M.days(M.Date{2009n, 1n, 1n}, M.Date{2010n, 1n, 1n}) == 365n : Nat}
+
+# Instalments are level when they are within 100 pence of each other.
+law instalments_a_pound_apart_are_level:
+  {Bool.and(M.near(200n, 100n), M.near(100n, 200n)) == True{} : Bool}
+
+law and_a_penny_more_apart_are_not:
+  {Bool.or(M.near(201n, 100n), M.near(100n, 201n)) == False{} : Bool}

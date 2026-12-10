@@ -1390,6 +1390,11 @@ function $figs(_st_0, _k_0, _tbl_0, _redr_0, _floor_nil_0, _lines_0, _ta_0, _tl_
   }
 }
 
+function $fee_of(_st_0) {
+  const _fee_0 = _st_0["fee"];
+  return _fee_0;
+}
+
 function $value_of(_o_0) {
   if (_o_0.$ === "Nope") {
     return 0;
@@ -1573,8 +1578,9 @@ function $settles_from(_d_0, _settles_0) {
     const _date_0 = _t_0["date"];
     const _full_0 = _t_0["full"];
     const _paid_0 = _t_0["paid"];
+    const _paid_on_0 = _t_0["paid_on"];
     const _rest_0 = _settles_0["tail"];
-    return $keep_settle($$Bool_not($$earlier(_date_0, _d_0)), {$: "Settle", "date": _date_0, "full": _full_0, "paid": _paid_0}, $$settles_from(_d_0, _rest_0));
+    return $keep_settle($$Bool_not($$earlier(_date_0, _d_0)), {$: "Settle", "date": _date_0, "full": _full_0, "paid": _paid_0, "paid_on": _paid_on_0}, $$settles_from(_d_0, _rest_0));
   }
 }
 
@@ -1854,23 +1860,22 @@ function $pow_big(_n_0, _q_0, _b_0) {
   }
 }
 
-function $rate_fits(_i_0, _x_0, _b_0) {
-  const _x_1 = $$million();
-  const _x_2 = nat_chk(2 * _x_1);
-  const _x_3 = nat_chk(2 * _i_0);
-  const _x_4 = nat_chk(_x_2 + _x_3);
-  const _x_5 = $$million();
-  const _x_6 = $$ten_million();
-  return $no_more($$muladd($$pow_big(12, (_x_4 < 1 ? 0 : _x_4 - 1), _b_0), $$ten_million(), {$: "Nil"}, 0, _b_0), $$muladd($$pow_big(12, nat_chk(2 * _x_5), _b_0), nat_chk(_x_6 + _x_0), {$: "Nil"}, 0, _b_0));
+function $rate_fits(_i_0, _x_0, _m_0, _tm_0, _b_0) {
+  const _x_1 = nat_chk(2 * _m_0);
+  const _x_2 = nat_chk(2 * _i_0);
+  const _x_3 = nat_chk(_x_1 + _x_2);
+  return $no_more($$muladd($$pow_big(12, (_x_3 < 1 ? 0 : _x_3 - 1), _b_0), _tm_0, {$: "Nil"}, 0, _b_0), $$muladd($$pow_big(12, nat_chk(2 * _m_0), _b_0), nat_chk(_tm_0 + _x_0), {$: "Nil"}, 0, _b_0));
 }
 
-function $rate_search($0, $1, $2, $3) {
+function $rate_search($0, $1, $2, $3, $4, $5) {
   for (;;) {
     {
       const _k_0 = $0;
       const _i_0 = $1;
       const _x_0 = $2;
-      const _b_0 = $3;
+      const _m_0 = $3;
+      const _tm_0 = $4;
+      const _b_0 = $5;
       if (_k_0 == 0) {
         return _i_0;
       } else {
@@ -1878,18 +1883,15 @@ function $rate_search($0, $1, $2, $3) {
         const _x_1 = $$pow2(_j_0);
         const _up_0 = nat_chk(_i_0 + _x_1);
         $0 = _j_0;
-        $1 = $$pick($$rate_fits(_up_0, _x_0, _b_0), _i_0, _up_0);
+        $1 = $$pick($$rate_fits(_up_0, _x_0, _m_0, _tm_0, _b_0), _i_0, _up_0);
         $2 = _x_0;
-        $3 = _b_0;
+        $3 = _m_0;
+        $4 = _tm_0;
+        $5 = _b_0;
         continue;
       }
     }
   }
-}
-
-function $monthly(_cf_0, _x_0) {
-  const _b_0 = _cf_0["b"];
-  return $rate_search(17, 0, _x_0, _b_0);
 }
 
 function $month_of(_cf_0) {
@@ -1913,6 +1915,15 @@ function $bits_of(_cf_0) {
 function $base_of(_cf_0) {
   const _b_0 = _cf_0["b"];
   return _b_0;
+}
+
+function $rate_bits() {
+  return 17;
+}
+
+function $monthly(_cf_0, _x_0) {
+  const _b_0 = _cf_0["b"];
+  return $rate_search($$rate_bits(), 0, _x_0, $$million(), $$ten_million(), _b_0);
 }
 
 function $level_rework(_twelfth_0, _cf_0, _p_0, _x_0, _lead_0, _rows_0) {
@@ -2055,37 +2066,43 @@ function $times_big($0, $1, $2, $3) {
   }
 }
 
-function $factor_fits(_f_0, _e_0, _len_0, _right_0, _b_0) {
-  return $no_more($$times_big(_e_0, $$million(), $$pow_big(_len_0, _f_0, _b_0), _b_0), _right_0);
+function $factor_fits(_f_0, _e_0, _len_0, _right_0, _m_0, _b_0) {
+  return $no_more($$times_big(_e_0, _m_0, $$pow_big(_len_0, _f_0, _b_0), _b_0), _right_0);
 }
 
-function $factor_search($0, $1, $2, $3, $4, $5) {
+function $factor_search($0, $1, $2, $3, $4, $5, $6, $7) {
   for (;;) {
     {
       const _k_0 = $0;
       const _delta_0 = $1;
-      const _e_0 = $2;
-      const _len_0 = $3;
-      const _right_0 = $4;
-      const _b_0 = $5;
+      const _one_0 = $2;
+      const _e_0 = $3;
+      const _len_0 = $4;
+      const _right_0 = $5;
+      const _m_0 = $6;
+      const _b_0 = $7;
       if (_k_0 == 0) {
-        const _x_0 = $$billion();
-        return nat_chk(_x_0 + _delta_0);
+        return nat_chk(_one_0 + _delta_0);
       } else {
         const _j_0 = (_k_0 - 1);
-        const _x_1 = $$pow2(_j_0);
-        const _up_0 = nat_chk(_delta_0 + _x_1);
-        const _x_2 = $$billion();
+        const _x_0 = $$pow2(_j_0);
+        const _up_0 = nat_chk(_delta_0 + _x_0);
         $0 = _j_0;
-        $1 = $$pick($$factor_fits(nat_chk(_x_2 + _up_0), _e_0, _len_0, _right_0, _b_0), _delta_0, _up_0);
-        $2 = _e_0;
-        $3 = _len_0;
-        $4 = _right_0;
-        $5 = _b_0;
+        $1 = $$pick($$factor_fits(nat_chk(_one_0 + _up_0), _e_0, _len_0, _right_0, _m_0, _b_0), _delta_0, _up_0);
+        $2 = _one_0;
+        $3 = _e_0;
+        $4 = _len_0;
+        $5 = _right_0;
+        $6 = _m_0;
+        $7 = _b_0;
         continue;
       }
     }
   }
+}
+
+function $part_bits() {
+  return 26;
 }
 
 function $factor_if(_none_0, _i_0, _e_0, _len_0, _b_0) {
@@ -2093,7 +2110,7 @@ function $factor_if(_none_0, _i_0, _e_0, _len_0, _b_0) {
     return $billion();
   } else {
     const _x_0 = $$million();
-    return $factor_search(26, 0, _e_0, _len_0, $$times_big(_len_0, $$billion(), $$pow_big(_e_0, nat_chk(_x_0 + _i_0), _b_0), _b_0), _b_0);
+    return $factor_search($$part_bits(), 0, $$billion(), _e_0, _len_0, $$times_big(_len_0, $$billion(), $$pow_big(_e_0, nat_chk(_x_0 + _i_0), _b_0), _b_0), $$million(), _b_0);
   }
 }
 
@@ -2402,9 +2419,9 @@ function $sums(_settles_0) {
   }
 }
 
-function $full_pick(_full_0, _date_0, _paid_0, _rest_0) {
+function $full_pick(_full_0, _date_0, _paid_0, _paid_on_0, _rest_0) {
   if (_full_0) {
-    return {$: "Full", "date": _date_0, "paid": _paid_0};
+    return {$: "Full", "date": _date_0, "paid": _paid_0, "paid_on": _paid_on_0};
   } else {
     return _rest_0;
   }
@@ -2418,8 +2435,9 @@ function $full_of(_settles_0) {
     const _date_0 = _t_0["date"];
     const _full_0 = _t_0["full"];
     const _paid_0 = _t_0["paid"];
+    const _paid_on_0 = _t_0["paid_on"];
     const _rest_0 = _settles_0["tail"];
-    return $full_pick(_full_0, _date_0, _paid_0, $$full_of(_rest_0));
+    return $full_pick(_full_0, _date_0, _paid_0, _paid_on_0, $$full_of(_rest_0));
   }
 }
 
@@ -2616,15 +2634,15 @@ function $full_line(_actual_0, _date_0, _paid_0, _a_0, _b_0, _e_0) {
   }
 }
 
-function $full_made(_line_0, _body_0, _before_0, _ia_0, _ib_0, _ie_0) {
+function $full_made(_line_0, _day_0, _body_0, _before_0, _ia_0, _ib_0, _ie_0) {
   const _date_0 = _line_0["date"];
   const _paid_0 = _line_0["paid"];
   const _adjusted_0 = _line_0["adjusted"];
   const _low_0 = _line_0["low"];
-  return {$: "Made", "bad": {$: "BadNone"}, "lines": $$join(_body_0, {$: "Con", "head": {$: "Line", "date": _date_0, "paid": _paid_0, "adjusted": _adjusted_0, "low": _low_0}, "tail": {$: "Nil"}}), "settled": {$: "Settled", "date": _date_0, "before": _before_0, "paid": _paid_0, "adjusted": _adjusted_0, "low": _low_0, "rate": _ia_0, "adjusted_rate": _ib_0, "low_rate": _ie_0}};
+  return {$: "Made", "bad": {$: "BadNone"}, "lines": $$join(_body_0, {$: "Con", "head": {$: "Line", "date": _date_0, "paid": _paid_0, "adjusted": _adjusted_0, "low": _low_0}, "tail": {$: "Nil"}}), "settled": {$: "Settled", "date": _day_0, "before": _before_0, "paid": _paid_0, "adjusted": _adjusted_0, "low": _low_0, "rate": _ia_0, "adjusted_rate": _ib_0, "low_rate": _ie_0}};
 }
 
-function $full_sides(_a_0, _b_0, _e_0, _actual_0, _date_0, _paid_0, _body_0, _before_0, _ia_0, _ib_0, _ie_0) {
+function $full_sides(_a_0, _b_0, _e_0, _actual_0, _date_0, _paid_0, _day_0, _body_0, _before_0, _ia_0, _ib_0, _ie_0) {
   if (_a_0.$ === "Nope") {
     return $made_bad({$: "BadBalance"});
   } else {
@@ -2637,28 +2655,28 @@ function $full_sides(_a_0, _b_0, _e_0, _actual_0, _date_0, _paid_0, _body_0, _be
         return $made_bad({$: "BadBalance"});
       } else {
         const _ev_0 = _e_0["value"];
-        return $full_made($$full_line(_actual_0, _date_0, _paid_0, _av_0, _bv_0, _ev_0), _body_0, _before_0, _ia_0, _ib_0, _ie_0);
+        return $full_made($$full_line(_actual_0, _date_0, _paid_0, _av_0, _bv_0, _ev_0), _day_0, _body_0, _before_0, _ia_0, _ib_0, _ie_0);
       }
     }
   }
 }
 
-function $full_worked(_cf_0, _actual_0, _alone_0, _settles_0, _agree_0, _rows_0, _credit_0, _date_0, _paid_0, _history_0, _body_0, _before_0, _sp_0, _ia_0, _ib_0, _ie_0) {
-  return $full_sides($$apr_side(_actual_0, _cf_0, _settles_0, _agree_0, _rows_0, _credit_0, _ia_0, $$paid_column(_history_0), _sp_0, _date_0), $$balance_on(_cf_0, _alone_0, _settles_0, _agree_0, _rows_0, _credit_0, _ib_0, $$adjusted_column(_history_0), _sp_0, _date_0), $$balance_on(_cf_0, _alone_0, _settles_0, _agree_0, _rows_0, _credit_0, _ie_0, $$low_column(_history_0), _sp_0, _date_0), _actual_0, _date_0, _paid_0, _body_0, _before_0, _ia_0, _ib_0, _ie_0);
+function $full_worked(_cf_0, _actual_0, _alone_0, _settles_0, _agree_0, _rows_0, _credit_0, _date_0, _paid_0, _paid_on_0, _history_0, _body_0, _before_0, _sp_0, _ia_0, _ib_0, _ie_0) {
+  return $full_sides($$apr_side(_actual_0, _cf_0, _settles_0, _agree_0, _rows_0, _credit_0, _ia_0, $$paid_column(_history_0), _sp_0, _date_0), $$balance_on(_cf_0, _alone_0, _settles_0, _agree_0, _rows_0, _credit_0, _ib_0, $$adjusted_column(_history_0), _sp_0, _date_0), $$balance_on(_cf_0, _alone_0, _settles_0, _agree_0, _rows_0, _credit_0, _ie_0, $$low_column(_history_0), _sp_0, _date_0), _actual_0, _paid_on_0, _paid_0, _date_0, _body_0, _before_0, _ia_0, _ib_0, _ie_0);
 }
 
-function $full_if(_ok_0, _cf_0, _sp_0, _actual_0, _given_0, _alone_0, _settles_0, _agree_0, _rows_0, _credit_0, _date_0, _paid_0, _rb_0, _re_0, _xa_0, _xb_0, _low_0) {
+function $full_if(_ok_0, _cf_0, _sp_0, _actual_0, _given_0, _alone_0, _settles_0, _agree_0, _rows_0, _credit_0, _date_0, _paid_0, _paid_on_0, _rb_0, _re_0, _xa_0, _xb_0, _low_0) {
   if (!_ok_0) {
     return $made_bad({$: "BadPeriod"});
   } else {
     const _x_0 = (1000 );
-    return $full_worked(_cf_0, _actual_0, _alone_0, _settles_0, _agree_0, _rows_0, _credit_0, _date_0, _paid_0, $$schedule_lines(_actual_0, _given_0, $$up_to(_date_0, _rows_0), _rb_0, _re_0), $$merged(_actual_0, _given_0, _alone_0, $$up_to(_date_0, _rows_0), _settles_0, _rb_0, _re_0), $$spot_before(_sp_0), _sp_0, $$monthly(_cf_0, _xa_0), $$monthly(_cf_0, _xb_0), $$monthly(_cf_0, nat_chk(_low_0 * _x_0)));
+    return $full_worked(_cf_0, _actual_0, _alone_0, _settles_0, _agree_0, _rows_0, _credit_0, _date_0, _paid_0, _paid_on_0, $$schedule_lines(_actual_0, _given_0, $$up_to(_date_0, _rows_0), _rb_0, _re_0), $$merged(_actual_0, _given_0, _alone_0, $$up_to(_date_0, _rows_0), _settles_0, _rb_0, _re_0), $$spot_before(_sp_0), _sp_0, $$monthly(_cf_0, _xa_0), $$monthly(_cf_0, _xb_0), $$monthly(_cf_0, nat_chk(_low_0 * _x_0)));
   }
 }
 
-function $full_at(_sp_0, _cf_0, _actual_0, _given_0, _alone_0, _settles_0, _agree_0, _rows_0, _credit_0, _date_0, _paid_0, _rb_0, _re_0, _xa_0, _xb_0, _low_0) {
+function $full_at(_sp_0, _cf_0, _actual_0, _given_0, _alone_0, _settles_0, _agree_0, _rows_0, _credit_0, _date_0, _paid_0, _paid_on_0, _rb_0, _re_0, _xa_0, _xb_0, _low_0) {
   const _x_0 = $$parts_ok(_settles_0, _agree_0, _rows_0);
-  return $full_if($$Bool_and($$period_ok(_sp_0), (_alone_0 || _x_0)), _cf_0, _sp_0, _actual_0, _given_0, _alone_0, _settles_0, _agree_0, _rows_0, _credit_0, _date_0, _paid_0, _rb_0, _re_0, _xa_0, _xb_0, _low_0);
+  return $full_if($$Bool_and($$period_ok(_sp_0), (_alone_0 || _x_0)), _cf_0, _sp_0, _actual_0, _given_0, _alone_0, _settles_0, _agree_0, _rows_0, _credit_0, _date_0, _paid_0, _paid_on_0, _rb_0, _re_0, _xa_0, _xb_0, _low_0);
 }
 
 function $made_from(_full_0, _cf_0, _actual_0, _given_0, _alone_0, _settles_0, _agree_0, _rows_0, _credit_0, _rb_0, _re_0, _xa_0, _xb_0, _low_0) {
@@ -2667,7 +2685,8 @@ function $made_from(_full_0, _cf_0, _actual_0, _given_0, _alone_0, _settles_0, _
   } else {
     const _date_0 = _full_0["date"];
     const _paid_0 = _full_0["paid"];
-    return $full_at($$spot(_rows_0, _date_0, _agree_0, 0), _cf_0, _actual_0, _given_0, _alone_0, _settles_0, _agree_0, _rows_0, _credit_0, _date_0, _paid_0, _rb_0, _re_0, _xa_0, _xb_0, _low_0);
+    const _paid_on_0 = _full_0["paid_on"];
+    return $full_at($$spot(_rows_0, _date_0, _agree_0, 0), _cf_0, _actual_0, _given_0, _alone_0, _settles_0, _agree_0, _rows_0, _credit_0, _date_0, _paid_0, _paid_on_0, _rb_0, _re_0, _xa_0, _xb_0, _low_0);
   }
 }
 
@@ -2685,6 +2704,27 @@ function $counted_of(_paid_0, _actual_0, _so_far_0, _redr_0, _rows_0, _settles_0
       const _x_3 = nat_chk(_x_0 + _x_1);
       const _x_4 = $$pick((_so_far_0 || _x_2), $$still_due(_redr_0, _rows_0), 0);
       return {$: "Has", "value": nat_chk(_x_3 + _x_4)};
+    }
+  }
+}
+
+function $plus_opt(_more_0, _o_0) {
+  if (_o_0.$ === "Nope") {
+    return {$: "Nope"};
+  } else {
+    const _t_0 = _o_0["value"];
+    return {$: "Has", "value": nat_chk(_more_0 + _t_0)};
+  }
+}
+
+function $with_fee(_actual_0, _paid_0, _fee_0, _counted_0) {
+  if (!_actual_0) {
+    return _counted_0;
+  } else {
+    if (_paid_0.$ === "Has") {
+      return _counted_0;
+    } else {
+      return $plus_opt(_fee_0, _counted_0);
     }
   }
 }
@@ -2736,6 +2776,7 @@ function $of_made(_made_0, _ctx_0, _rows_0, _monthly_0, _other_0) {
     const _t_1 = _ctx_0["st"];
     const _floor_nil_0 = _t_1["floor_nil"];
     const _so_far_0 = _t_1["so_far"];
+    const _fee_0 = _t_1["fee"];
     const _show_0 = _ctx_0["show"];
     const _actual_0 = _ctx_0["actual"];
     const _redr_0 = _ctx_0["redr"];
@@ -2749,7 +2790,8 @@ function $of_made(_made_0, _ctx_0, _rows_0, _monthly_0, _other_0) {
     const _settles_0 = _ctx_0["settles"];
     const _x_0 = $$paid_total(_rows_0);
     const _x_1 = $$sums(_settles_0);
-    return $summed($$total_short(_paid_0, _actual_0, nat_chk(_x_0 + _x_1)), _cf_0, _floor_nil_0, _show_0, _tbl_0, _redr_0, _lines_0, _monthly_0, _other_0, _c_0, $$counted_of(_paid_0, _actual_0, _so_far_0, _redr_0, _rows_0, _settles_0), _credit_0, _g_ac_0, _xb_0, _low_0, _settled_0);
+    const _x_2 = nat_chk(_x_0 + _x_1);
+    return $summed($$total_short(_paid_0, _actual_0, nat_chk(_fee_0 + _x_2)), _cf_0, _floor_nil_0, _show_0, _tbl_0, _redr_0, _lines_0, _monthly_0, _other_0, _c_0, $$with_fee(_actual_0, _paid_0, _fee_0, $$counted_of(_paid_0, _actual_0, _so_far_0, _redr_0, _rows_0, _settles_0)), _credit_0, _g_ac_0, _xb_0, _low_0, _settled_0);
   } else if (_t_0.$ === "BadPart") {
     return $refused({$: "BadPart"});
   } else if (_t_0.$ === "BadUneven") {
@@ -2780,7 +2822,8 @@ function $made_of(_ctx_0, _given_0, _rows_0, _rb_0, _re_0) {
   const _xb_0 = _ctx_0["xb"];
   const _low_0 = _ctx_0["low"];
   const _settles_0 = _ctx_0["settles"];
-  return $made_from($$full_of(_settles_0), _cf_0, _actual_0, _given_0, $$part_alone_of(_st_0), _settles_0, _agree_0, _rows_0, _credit_0, _rb_0, _re_0, _xa_0, _xb_0, _low_0);
+  const _x_0 = $$fee_of(_st_0);
+  return $made_from($$full_of(_settles_0), _cf_0, _actual_0, _given_0, $$part_alone_of(_st_0), _settles_0, _agree_0, _rows_0, (_credit_0 < _x_0 ? 0 : _credit_0 - _x_0), _rb_0, _re_0, _xa_0, _xb_0, _low_0);
 }
 
 function $of_prep(_prep_0, _ctx_0) {
@@ -2814,7 +2857,8 @@ function $prep_option(_formula_0, _cf_0, _st_0, _n_0, _first_0, _credit_0, _xb_0
   } else {
     const _given_0 = _st_0["given"];
     const _twelfth_0 = _st_0["twelfth"];
-    return $prep_rows(_given_0, _cf_0, _twelfth_0, _credit_0, _xb_0, _xe_0, _agree_0, _rows_0);
+    const _fee_0 = _st_0["fee"];
+    return $prep_rows(_given_0, _cf_0, _twelfth_0, (_credit_0 < _fee_0 ? 0 : _credit_0 - _fee_0), _xb_0, _xe_0, _agree_0, _rows_0);
   }
 }
 
@@ -3171,8 +3215,9 @@ const $$first_q = $first_q;
 const $$first_d = $first_d;
 const $$bank_first = $bank_first;
 const $$pow_big = $pow_big;
-const $$ten_million = $ten_million;
 const $$rate_fits = $rate_fits;
+const $$rate_bits = $rate_bits;
+const $$ten_million = $ten_million;
 const $$twelfth_of = $twelfth_of;
 const $$unit_of = $unit_of;
 const $$monthly = $monthly;
@@ -3184,8 +3229,9 @@ const $$level_ok = $level_ok;
 const $$days_from = $days_from;
 const $$spot = $spot;
 const $$times_big = $times_big;
-const $$billion = $billion;
 const $$factor_fits = $factor_fits;
+const $$part_bits = $part_bits;
+const $$billion = $billion;
 const $$paid_column = $paid_column;
 const $$adjusted_column = $adjusted_column;
 const $$low_column = $low_column;
@@ -3238,7 +3284,9 @@ const $$tally_of = $tally_of;
 const $$working_rows = $working_rows;
 const $$total_short = $total_short;
 const $$counted_of = $counted_of;
+const $$with_fee = $with_fee;
 const $$part_alone_of = $part_alone_of;
+const $$fee_of = $fee_of;
 const $$made_of = $made_of;
 const $$market_rate = $market_rate;
 const $$fig_a = $fig_a;
@@ -3392,6 +3440,7 @@ const $$assess_cf = $assess_cf;export default {
   "against_adjusted": run_lib((a0) => run_loop($against_adjusted(a0)), 1),
   "against_low": run_lib((a0) => run_loop($against_low(a0)), 1),
   "figs": run_lib((a0,a1,a2,a3,a4,a5,a6,a7) => run_loop($figs(nat_in(a0),nat_in(a1),a2,a3,a4,a5,a6,a7)), 8),
+  "fee_of": run_lib((a0) => run_loop($fee_of(a0)), 1),
   "value_of": run_lib((a0) => run_loop($value_of(a0)), 1),
   "known": run_lib((a0) => run_loop($known(a0)), 1),
   "was_paid": run_lib((a0) => run_loop($was_paid(a0)), 1),
@@ -3438,14 +3487,15 @@ const $$assess_cf = $assess_cf;export default {
   "level_from": run_lib((a0,a1,a2,a3) => run_loop($level_from(a0,nat_in(a1),nat_in(a2),nat_in(a3))), 4),
   "level_at": run_lib((a0,a1,a2,a3,a4,a5,a6) => run_loop($level_at(a0,nat_in(a1),nat_in(a2),nat_in(a3),nat_in(a4),a5,a6)), 7),
   "pow_big": run_lib((a0,a1,a2) => run_loop($pow_big(nat_in(a0),nat_in(a1),nat_in(a2))), 3),
-  "rate_fits": run_lib((a0,a1,a2) => run_loop($rate_fits(nat_in(a0),nat_in(a1),nat_in(a2))), 3),
-  "rate_search": run_lib((a0,a1,a2,a3) => run_loop($rate_search(nat_in(a0),nat_in(a1),nat_in(a2),nat_in(a3))), 4),
-  "monthly": run_lib((a0,a1) => run_loop($monthly(a0,nat_in(a1))), 2),
+  "rate_fits": run_lib((a0,a1,a2,a3,a4) => run_loop($rate_fits(nat_in(a0),nat_in(a1),nat_in(a2),nat_in(a3),nat_in(a4))), 5),
+  "rate_search": run_lib((a0,a1,a2,a3,a4,a5) => run_loop($rate_search(nat_in(a0),nat_in(a1),nat_in(a2),nat_in(a3),nat_in(a4),nat_in(a5))), 6),
   "month_of": run_lib((a0) => run_loop($month_of(a0)), 1),
   "twelfth_of": run_lib((a0) => run_loop($twelfth_of(a0)), 1),
   "unit_of": run_lib((a0) => run_loop($unit_of(a0)), 1),
   "bits_of": run_lib((a0) => run_loop($bits_of(a0)), 1),
   "base_of": run_lib((a0) => run_loop($base_of(a0)), 1),
+  "rate_bits": run_lib(() => run_loop($rate_bits()), 0),
+  "monthly": run_lib((a0,a1) => run_loop($monthly(a0,nat_in(a1))), 2),
   "level_rework": run_lib((a0,a1,a2,a3,a4,a5) => run_loop($level_rework(a0,a1,nat_in(a2),nat_in(a3),a4,a5)), 6),
   "has_turning": run_lib((a0) => run_loop($has_turning(a0)), 1),
   "first_turning": run_lib((a0) => run_loop($first_turning(a0)), 1),
@@ -3460,8 +3510,9 @@ const $$assess_cf = $assess_cf;export default {
   "spot_length": run_lib((a0) => run_loop($spot_length(a0)), 1),
   "spot_before": run_lib((a0) => run_loop($spot_before(a0)), 1),
   "times_big": run_lib((a0,a1,a2,a3) => run_loop($times_big(nat_in(a0),nat_in(a1),a2,nat_in(a3))), 4),
-  "factor_fits": run_lib((a0,a1,a2,a3,a4) => run_loop($factor_fits(nat_in(a0),nat_in(a1),nat_in(a2),a3,nat_in(a4))), 5),
-  "factor_search": run_lib((a0,a1,a2,a3,a4,a5) => run_loop($factor_search(nat_in(a0),nat_in(a1),nat_in(a2),nat_in(a3),a4,nat_in(a5))), 6),
+  "factor_fits": run_lib((a0,a1,a2,a3,a4,a5) => run_loop($factor_fits(nat_in(a0),nat_in(a1),nat_in(a2),a3,nat_in(a4),nat_in(a5))), 6),
+  "factor_search": run_lib((a0,a1,a2,a3,a4,a5,a6,a7) => run_loop($factor_search(nat_in(a0),nat_in(a1),nat_in(a2),nat_in(a3),nat_in(a4),a5,nat_in(a6),nat_in(a7))), 8),
+  "part_bits": run_lib(() => run_loop($part_bits()), 0),
   "factor_if": run_lib((a0,a1,a2,a3,a4) => run_loop($factor_if(a0,nat_in(a1),nat_in(a2),nat_in(a3),nat_in(a4))), 5),
   "part_factor": run_lib((a0,a1,a2) => run_loop($part_factor(nat_in(a0),nat_in(a1),nat_in(a2))), 3),
   "paid_column": run_lib((a0) => run_loop($paid_column(a0)), 1),
@@ -3490,7 +3541,7 @@ const $$assess_cf = $assess_cf;export default {
   "all_sums": run_lib((a0) => run_loop($all_sums(a0)), 1),
   "any_sum": run_lib((a0) => run_loop($any_sum(a0)), 1),
   "sums": run_lib((a0) => run_loop($sums(a0)), 1),
-  "full_pick": run_lib((a0,a1,a2,a3) => run_loop($full_pick(a0,a1,a2,a3)), 4),
+  "full_pick": run_lib((a0,a1,a2,a3,a4) => run_loop($full_pick(a0,a1,a2,a3,a4)), 5),
   "full_of": run_lib((a0) => run_loop($full_of(a0)), 1),
   "is_full": run_lib((a0) => run_loop($is_full(a0)), 1),
   "cut_off": run_lib((a0,a1) => run_loop($cut_off(a0,a1)), 2),
@@ -3514,13 +3565,15 @@ const $$assess_cf = $assess_cf;export default {
   "balance_on": run_lib((a0,a1,a2,a3,a4,a5,a6,a7,a8,a9) => run_loop($balance_on(a0,a1,a2,a3,a4,nat_in(a5),nat_in(a6),a7,a8,a9)), 10),
   "apr_side": run_lib((a0,a1,a2,a3,a4,a5,a6,a7,a8,a9) => run_loop($apr_side(a0,a1,a2,a3,a4,nat_in(a5),nat_in(a6),a7,a8,a9)), 10),
   "full_line": run_lib((a0,a1,a2,a3,a4,a5) => run_loop($full_line(a0,a1,a2,nat_in(a3),nat_in(a4),nat_in(a5))), 6),
-  "full_made": run_lib((a0,a1,a2,a3,a4,a5) => run_loop($full_made(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4),nat_in(a5))), 6),
-  "full_sides": run_lib((a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10) => run_loop($full_sides(a0,a1,a2,a3,a4,a5,a6,nat_in(a7),nat_in(a8),nat_in(a9),nat_in(a10))), 11),
-  "full_worked": run_lib((a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15) => run_loop($full_worked(a0,a1,a2,a3,a4,a5,nat_in(a6),a7,a8,a9,a10,nat_in(a11),a12,nat_in(a13),nat_in(a14),nat_in(a15))), 16),
-  "full_if": run_lib((a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16) => run_loop($full_if(a0,a1,a2,a3,a4,a5,a6,a7,a8,nat_in(a9),a10,a11,nat_in(a12),nat_in(a13),nat_in(a14),nat_in(a15),nat_in(a16))), 17),
-  "full_at": run_lib((a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15) => run_loop($full_at(a0,a1,a2,a3,a4,a5,a6,a7,nat_in(a8),a9,a10,nat_in(a11),nat_in(a12),nat_in(a13),nat_in(a14),nat_in(a15))), 16),
+  "full_made": run_lib((a0,a1,a2,a3,a4,a5,a6) => run_loop($full_made(a0,a1,a2,nat_in(a3),nat_in(a4),nat_in(a5),nat_in(a6))), 7),
+  "full_sides": run_lib((a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11) => run_loop($full_sides(a0,a1,a2,a3,a4,a5,a6,a7,nat_in(a8),nat_in(a9),nat_in(a10),nat_in(a11))), 12),
+  "full_worked": run_lib((a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16) => run_loop($full_worked(a0,a1,a2,a3,a4,a5,nat_in(a6),a7,a8,a9,a10,a11,nat_in(a12),a13,nat_in(a14),nat_in(a15),nat_in(a16))), 17),
+  "full_if": run_lib((a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17) => run_loop($full_if(a0,a1,a2,a3,a4,a5,a6,a7,a8,nat_in(a9),a10,a11,a12,nat_in(a13),nat_in(a14),nat_in(a15),nat_in(a16),nat_in(a17))), 18),
+  "full_at": run_lib((a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16) => run_loop($full_at(a0,a1,a2,a3,a4,a5,a6,a7,nat_in(a8),a9,a10,a11,nat_in(a12),nat_in(a13),nat_in(a14),nat_in(a15),nat_in(a16))), 17),
   "made_from": run_lib((a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13) => run_loop($made_from(a0,a1,a2,a3,a4,a5,a6,a7,nat_in(a8),nat_in(a9),nat_in(a10),nat_in(a11),nat_in(a12),nat_in(a13))), 14),
   "counted_of": run_lib((a0,a1,a2,a3,a4,a5) => run_loop($counted_of(a0,a1,a2,a3,a4,a5)), 6),
+  "plus_opt": run_lib((a0,a1) => run_loop($plus_opt(nat_in(a0),a1)), 2),
+  "with_fee": run_lib((a0,a1,a2,a3) => run_loop($with_fee(a0,a1,nat_in(a2),a3)), 4),
   "total_short": run_lib((a0,a1,a2) => run_loop($total_short(a0,a1,nat_in(a2))), 3),
   "working_rows": run_lib((a0,a1,a2,a3,a4,a5,a6) => run_loop($working_rows(a0,nat_in(a1),nat_in(a2),a3,a4,a5,a6)), 7),
   "tallied": run_lib((a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13) => run_loop($tallied(nat_in(a0),a1,a2,a3,a4,a5,nat_in(a6),a7,a8,nat_in(a9),nat_in(a10),nat_in(a11),nat_in(a12),a13)), 14),
