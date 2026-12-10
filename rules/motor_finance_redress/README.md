@@ -460,7 +460,7 @@ them written out.
    - the hybrid figure, half of C and D together, rounds half a penny up;
    - 90% of C rounds to the nearest penny, half up;
    - under options 1 and 2 the instalment worked again is rounded to the penny, each
-     settlement figure is worked out whole and rounded once, and the differences of each
+     settlement figure is rounded to the penny once (reading 17), and the differences of each
      kind, below nothing and above, are netted before their interest is rounded.
 
    Another reading keeps the payments exact and rounds only the final figure. Rounding
@@ -563,7 +563,9 @@ them written out.
     divide the APR by 12. It is rounded to six decimal places, as the Regulations' examples
     write it. A payment due on or before the settlement date counts as made before it. A part
     of a month is its days over the days from one payment date to the next (at the start, from
-    the agreement to the first payment), compounded, as the first example takes 28 of 30. The version of the Regulations turns on when the agreement was made (SI 2010/1010,
+    the agreement to the first payment), compounded, as the first example takes 28 of 30.
+    The factor for that part is cut to nine decimal places, which can move a figure by a
+    penny where the exact sum is all but half way between two. The version of the Regulations turns on when the agreement was made (SI 2010/1010,
     regulations 100 and 101), but a full settlement is worked the same way under each, so the
     rule does not ask. *For a specialist: no, unless a lender's own system divides the APR
     by 12 for settlements.*

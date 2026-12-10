@@ -30,7 +30,7 @@ import random
 import shutil
 import subprocess
 from datetime import date, timedelta
-from decimal import ROUND_HALF_UP, Decimal, localcontext
+from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal, localcontext
 from fractions import Fraction
 
 import pytest
@@ -164,15 +164,27 @@ def _periods(agreed: date, due: list[date], day: date) -> Decimal:
         return done + Decimal((day - start).days) / (due[done] - start).days
 
 
+def _part_factor(rate: Decimal, part: Decimal) -> Decimal:
+    """What a penny grows to over a part of a period, cut to nine decimal places."""
+    with localcontext() as context:
+        context.prec = DIGITS
+        return ((1 + rate) ** part).quantize(Decimal(1).scaleb(-9), rounding=ROUND_DOWN)
+
+
 def _balance(credit: int, rate: Decimal, paid: list, at: Decimal) -> int:
     """What is owed after ``at`` periods, by regulation 4(1): the credit grown to that day,
-    less each earlier repayment grown from its own day. ``paid`` is (period, pence). Worked
-    whole and rounded once, never below nothing."""
+    less each earlier repayment grown from its own day. ``paid`` is (period, pence). A sum
+    paid part-way through a period counts at the start of it, divided by the factor for the
+    part gone. Worked whole and rounded once, never below nothing."""
     with localcontext() as context:
         context.prec = DIGITS
         grow = 1 + rate
-        owed = credit * grow**at - sum((pence * grow ** (at - when) for when, pence in paid), Decimal(0))
-        return max(_pence(owed), 0)
+        done = int(at)
+        owed = credit * grow**done
+        for when, pence in paid:
+            whole = int(when)
+            owed -= pence / _part_factor(rate, when - whole) * grow ** (done - whole)
+        return max(_pence(owed * _part_factor(rate, at - done)), 0)
 
 
 def _level(rows: list[dict]) -> int:
@@ -641,7 +653,7 @@ def test_the_settlement_is_the_loan_rolled_forward_month_by_month() -> None:
         part = _periods(agreed, due, day) - done
         with localcontext() as context:
             context.prec = DIGITS
-            carried = Decimal(owed.numerator) / owed.denominator * (1 + rate) ** part
+            carried = Decimal(owed.numerator) / owed.denominator * _part_factor(rate, part)
         expected = max(_pence(carried), 0)
         got = _balance(credit, rate, [(Decimal(i), pence) for i in range(1, done + 1)],
                        _periods(agreed, due, day))
