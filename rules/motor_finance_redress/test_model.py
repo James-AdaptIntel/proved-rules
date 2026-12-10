@@ -7,6 +7,11 @@ the amortisation formula multiplied out, interest kept exact in units of 1/K of 
 rounded once. The Python working is itself checked against the textbook formula and against
 interest summed day by day.
 
+The payment schedule options 1 and 2 and early settlement (CONRED 5.4.10R to 5.4.12R and
+regulation 4 of the Consumer Credit (Early Settlement) Regulations 2004) are worked here
+too, line by line, and checked against the balances the Regulations print and PS26/3's
+example of a payment differential.
+
 The tests pin the module to its source; check it against the worked cases in
 ``examples.json``; check it against the Python working on thousands of made-up agreements
 under every combination of switches, and on every year's credit limit and 5th percentile
@@ -25,6 +30,7 @@ import random
 import shutil
 import subprocess
 from datetime import date, timedelta
+from decimal import ROUND_HALF_UP, Decimal, localcontext
 from fractions import Fraction
 
 import pytest
@@ -115,6 +121,203 @@ def _payment_day(first: date, k: int) -> date:
     month0 = first.month - 1 + k
     year, month = first.year + month0 // 12, month0 % 12 + 1
     return date(year, month, min(first.day, calendar.monthrange(year, month)[1]))
+
+
+# ---- the second working: the payment schedule and early settlement ------------------------
+
+# The facts that take an agreement off the formula-only path.
+SCHEDULE_FACTS = ("payment_schedule", "early_settlement", "schedule_readings")
+# The readings of the schedule work, each at its default.
+SCHEDULE_READINGS = {
+    "rework": "reamortise", "contract_rate": "equivalent", "part_settlement": "same_sum",
+    "settlement_history": "market_adjusted", "part_period": "compound",
+    "negative_differential": "netted", "running_total": "to_term",
+}
+# A rate x is x / A_YEAR of a year: hundredths of a percent times a multiplier in thousandths.
+A_YEAR = 10_000_000
+DIGITS = 100
+
+
+def _pence(amount: Decimal) -> int:
+    """To the nearest penny, half a penny up."""
+    return int(amount.quantize(Decimal(1), rounding=ROUND_HALF_UP))
+
+
+def _monthly_rate(x: int) -> Decimal:
+    """Regulation 4(1)'s "periodic rate equivalent of the APR/100" for periods of a month,
+    to the millionth, as the Regulations' own examples write it: (1 + APR)^(1/12) - 1."""
+    with localcontext() as context:
+        context.prec = DIGITS
+        root = (1 + Decimal(x) / A_YEAR) ** (Decimal(1) / 12)
+        return (root - 1).quantize(Decimal("0.000001"), rounding=ROUND_HALF_UP)
+
+
+def _periods(agreed: date, due: list[date], day: date) -> Decimal:
+    """The time from the agreement to a day, in instalment periods: one for each instalment
+    due on or before it, and the part of the next period gone, in days."""
+    if day < agreed or day > due[-1]:
+        raise ValueError("a settlement before the agreement or after the last instalment")
+    done = sum(1 for each in due if each <= day)
+    start = due[done - 1] if done else agreed
+    if day == start:
+        return Decimal(done)
+    with localcontext() as context:
+        context.prec = DIGITS
+        return done + Decimal((day - start).days) / (due[done] - start).days
+
+
+def _balance(credit: int, rate: Decimal, paid: list, at: Decimal) -> int:
+    """What is owed after ``at`` periods, by regulation 4(1): the credit grown to that day,
+    less each earlier repayment grown from its own day. ``paid`` is (period, pence). Worked
+    whole and rounded once, never below nothing."""
+    with localcontext() as context:
+        context.prec = DIGITS
+        grow = 1 + rate
+        owed = credit * grow**at - sum((pence * grow ** (at - when) for when, pence in paid), Decimal(0))
+        return max(_pence(owed), 0)
+
+
+def _reworked(credit: int, rate: Decimal, rows: list[dict]) -> tuple[int, list[int]]:
+    """The contract's payments at another rate (CONRED 5.4.11R(2)): the same dates, each
+    fixed amount (a balloon, a fee) held, and one level amount in place of the rest, so
+    that everything paid is worth the credit at that rate. Returns the level amount and
+    the payments."""
+    fixed = [row.get("fixed_pence", 0) for row in rows]
+    level = {row["due_pence"] - held for row, held in zip(rows, fixed) if row["due_pence"] > held}
+    if len(level) != 1:
+        raise ValueError("the instalments are not level: give the reworked amounts")
+    with localcontext() as context:
+        context.prec = DIGITS
+        v = 1 / (1 + rate)
+        left = credit - sum((held * v**i for i, held in enumerate(fixed, 1)), Decimal(0))
+        weights = sum(v**i for i, (row, held) in enumerate(zip(rows, fixed), 1) if row["due_pence"] > held)
+        if left < 0:
+            raise ValueError("the fixed amounts alone repay more than the credit")
+        amount = _pence(left / weights)
+    return amount, [held + (amount if row["due_pence"] > held else 0) for row, held in zip(rows, fixed)]
+
+
+def _scheduled(facts: dict, adjusted: int, fifth: int, redress_day: date, eight: bool) -> dict:
+    """The schedule of one hybrid case, line by line. Each line holds what the consumer paid
+    (A), the market adjusted payment (B) and the 5th percentile payment (E).
+    ``adjusted`` is the market adjusted APR as a rate x of A_YEAR."""
+    readings = {**SCHEDULE_READINGS, **facts.get("schedule_readings", {})}
+    for key in ("contract_rate", "settlement_history", "part_period", "negative_differential"):
+        if readings[key] != SCHEDULE_READINGS[key]:
+            raise NotImplementedError(f"{key} {readings[key]}")
+    agreed = date.fromisoformat(facts["agreement_date"])
+    first = date.fromisoformat(facts["first_payment_date"])
+    credit = facts["total_amount_of_credit_pence"]
+    at_apr, at_fifth = 1000 * facts["apr_basis_points"], 1000 * fifth
+    settlements = facts.get("early_settlement", [])
+    full = [each for each in settlements if each["kind"] == "full"]
+    parts = [each for each in settlements if each["kind"] == "part"]
+    if len(full) > 1 or len(full) + len(parts) != len(settlements):
+        raise ValueError("an ending the rule does not work out")
+    full = full[0] if full else None
+    full_day = date.fromisoformat(full["date"]) if full else None
+    contract = facts.get("payment_schedule")
+
+    # CONRED 5.4.10R(2) to (4): which option.
+    if contract is None:
+        option = 3
+        due = [_payment_day(first, k) for k in range(facts["term_months"])]
+    else:
+        due = [date.fromisoformat(row["due_date"]) for row in contract]
+        if not due or any(later <= earlier for earlier, later in zip(due, due[1:])):
+            raise ValueError("the instalments are not in date order")
+        until = full_day or redress_day
+        actual = bool(settlements) and all("paid_pence" in each for each in settlements) and all(
+            "paid_pence" in row for row, day in zip(contract, due) if day <= until
+        )
+        option = 1 if actual else 2
+    if parts and option != 1:
+        raise ValueError("a part settlement without the actual payments")
+
+    # The contract's payments and the same payments at the other two rates.
+    regular = None
+    if option == 3:
+        months = facts["term_months"]
+        paid_by_contract, market, cheapest = (
+            [_payment(credit, x, months)] * months for x in (1000 * facts["apr_basis_points"], adjusted, at_fifth)
+        )
+        regular = (paid_by_contract[0], market[0])
+    else:
+        paid_by_contract = [row["due_pence"] for row in contract]
+        if readings["rework"] == "given":
+            market = [row["market_adjusted_pence"] for row in contract]
+            cheapest = [row["fifth_percentile_pence"] for row in contract]
+        else:
+            amount, market = _reworked(credit, _monthly_rate(adjusted), contract)
+            _, cheapest = _reworked(credit, _monthly_rate(at_fifth), contract)
+            level = next(row["due_pence"] - row.get("fixed_pence", 0) for row in contract
+                         if row["due_pence"] > row.get("fixed_pence", 0))
+            regular = (level, amount)
+
+    lines, history = [], {"a": [], "b": [], "e": []}
+    for i, day in enumerate(due):
+        if full_day is not None and day > full_day:
+            break
+        a, b, e, when = paid_by_contract[i], market[i], cheapest[i], day
+        actually = option == 1 and "paid_pence" in contract[i]
+        if actually:
+            a = contract[i]["paid_pence"]
+            when = date.fromisoformat(contract[i].get("paid_date", contract[i]["due_date"]))
+        if option == 1:
+            b = min(a, b)  # 5.4.12R(2): never a differential below nothing under option 1
+        lines.append({"kind": "instalment", "date": when, "a": a, "b": b, "e": e, "actual": actually})
+        for column, pence in (("a", a), ("b", b), ("e", e)):
+            history[column].append((Decimal(i + 1), pence))
+
+    for each in parts:
+        day = date.fromisoformat(each["date"])
+        if full_day is not None and day > full_day:
+            raise ValueError("a payment after the full settlement")
+        sum_paid = each["paid_pence"]
+        held = sum_paid if readings["part_settlement"] == "same_sum" else 0
+        lines.append({"kind": "part_settlement", "date": day, "a": sum_paid, "b": held, "e": held, "actual": True})
+        when = _periods(agreed, due, day)
+        for column, pence in (("a", sum_paid), ("b", held), ("e", held)):
+            history[column].append((when, pence))
+
+    # Regulation 4(1), and CONRED 5.4.10R(6) and 5.4.11R(2) and (3).
+    settlement = None
+    if full is not None:
+        when = _periods(agreed, due, full_day)
+        owed = {column: _balance(credit, _monthly_rate(x), history[column], when)
+                for column, x in (("a", at_apr), ("b", adjusted), ("e", at_fifth))}
+        if option == 1:
+            owed["a"] = full["paid_pence"]
+            owed["b"] = min(owed["a"], owed["b"])
+        lines.append({"kind": "settlement", "date": full_day, **owed, "actual": option == 1})
+        settlement = {"date": full_day, "periods": when, "payments_before": sum(1 for d in due if d <= full_day), **owed}
+
+    # 5.4.12R to 5.4.14R and 5.4.20R: the differentials, each with its interest, the net of
+    # each kind rounded once.
+    def total(column: str) -> tuple[int, int]:
+        differences = sum(line["a"] - line[column] for line in lines)
+        interest = _rounded(sum(
+            _interest_units(line["a"] - line[column], line["date"], redress_day, eight) for line in lines
+        ))
+        return differences, interest
+
+    differences, interest = total("b")
+    cheap_differences, cheap_interest = total("e")
+
+    # 5.4.21R: the total paid, where it is given or the actual payments add up to it.
+    paid = facts.get("total_payments_made_pence")
+    if paid is None and option == 1:
+        paid = sum(line["a"] for line in lines if line["actual"])
+        if full is None and due[-1] > redress_day and readings["running_total"] == "to_term":
+            paid += sum(line["a"] for line in lines if not line["actual"] and line["date"] > redress_day)
+    return {
+        "option": option, "lines": lines, "settlement": settlement, "regular": regular,
+        "differentials": differences, "interest": interest,
+        "adjustment": max(differences + interest, 0),
+        "cap_differentials": cheap_differences, "cap_interest": cheap_interest,
+        "cheap_cap": max(cheap_differences + cheap_interest, 0),
+        "paid": paid,
+    }
 
 
 def _by_hand(facts: dict) -> dict:
@@ -234,6 +437,11 @@ def _by_hand(facts: dict) -> dict:
     else:
         multiplier = 830 if scheme == 5 else 790
     adjusted = max(apr * multiplier, 1000 * dca["lowest_rate_basis_points"] if dca else 0)
+    if any(key in facts for key in SCHEDULE_FACTS):
+        schedule = _scheduled(facts, adjusted, fifth, redress_day, eight)
+        regular = schedule["regular"] or (None, None)
+        return _hybrid(answer, repaid, schedule["adjustment"], schedule["cheap_cap"],
+                       schedule["paid"], credit, agreed, redress_day, eight, regular)
     days = [_payment_day(first, k) for k in range(months)]
 
     def with_interest(each: int) -> int:
@@ -244,21 +452,28 @@ def _by_hand(facts: dict) -> dict:
     at_apr = _payment(credit, 1000 * apr, months)
     at_market = _payment(credit, adjusted, months)
     adjustment = with_interest(at_apr - at_market)
+    cheap_cap = with_interest(at_apr - _payment(credit, 1000 * fifth, months))
+    return _hybrid(answer, repaid, adjustment, cheap_cap, facts.get("total_payments_made_pence"),
+                   credit, agreed, redress_day, eight, (at_apr, at_market))
+
+
+def _hybrid(answer: dict, repaid: int, adjustment: int, cheap_cap: int, paid: int | None,
+            credit: int, agreed: date, redress_day: date, eight: bool, regular: tuple) -> dict:
+    """The hybrid formula and the three caps (5.4.16R to 5.4.22R), from C, D, cap 2 and the
+    total paid, however the schedule behind them was made."""
     hybrid = (repaid + adjustment + 1) // 2
     caps = {
         "adjusted_commission_plus_interest_pence": (9 * repaid + 5) // 10,
-        "adjusted_realised_cost_of_credit_pence": with_interest(
-            at_apr - _payment(credit, 1000 * fifth, months)
-        ),
+        "adjusted_realised_cost_of_credit_pence": cheap_cap,
         "total_realised_cost_of_credit_pence": None,
     }
-    if facts.get("total_payments_made_pence") is not None:
-        over = max(facts["total_payments_made_pence"] - credit, 0)
+    if paid is not None:
+        over = max(paid - credit, 0)
         caps["total_realised_cost_of_credit_pence"] = over + _rounded(
             _interest_units(over, agreed, redress_day, eight)
         )
     answer.update(
-        monthly_payment_pence=at_apr, market_adjusted_payment_pence=at_market,
+        monthly_payment_pence=regular[0], market_adjusted_payment_pence=regular[1],
         apr_adjustment_pence=adjustment, hybrid_formula_pence=hybrid, caps=caps,
         redress_pence=min([hybrid, *(cap for cap in caps.values() if cap is not None)]),
     )
@@ -346,6 +561,119 @@ def test_the_interest_is_the_sum_of_its_days() -> None:
         units = _interest_units(principal, start, end, eight)
         assert Fraction(units, K) == total
         assert _rounded(units) == int(total + Fraction(1, 2))
+
+
+def _month_ends(agreed: date, months: int) -> list[date]:
+    """Due dates a month apart, the first a month after the agreement."""
+    return [_payment_day(agreed, k) for k in range(1, months + 1)]
+
+
+def test_the_settlement_gives_the_balances_the_regulations_print() -> None:
+    """The Schedule to the Early Settlement Regulations 2004, as made. Example 1: £5,000
+    repaid by 48 payments of £134.57 at an APR of 14%. Example 2: £10,000 by 180 payments
+    of £139.51 at 16%. The dates are chosen so that the part period is 28 days of 30, as
+    the examples take it."""
+    for apr, rate in ((1400, "0.010979"), (1600, "0.012445")):
+        assert _monthly_rate(1000 * apr) == Decimal(rate)
+    for credit, pence, months, apr, agreed, made, on_the_day, later_day, later in (
+        (500_000, 13457, 48, 1400, date(2009, 4, 10), 12, 398_400, date(2010, 5, 8), 402_481),
+        (500_000, 13457, 48, 1400, date(2009, 5, 10), 13, 389_317, date(2010, 7, 8), 393_305),
+        (1_000_000, 13951, 180, 1600, date(2008, 3, 10), 73, 822_512, date(2014, 5, 8), 832_062),
+    ):
+        due = _month_ends(agreed, months)
+        rate = _monthly_rate(1000 * apr)
+        paid = [(Decimal(i), pence) for i in range(1, made + 1)]
+        assert _periods(agreed, due, due[made - 1]) == made
+        assert _balance(credit, rate, paid, Decimal(made)) == on_the_day
+        assert (due[made] - due[made - 1]).days == 30
+        assert (later_day - due[made - 1]).days == 28
+        assert _balance(credit, rate, paid, _periods(agreed, due, later_day)) == later
+
+
+def test_the_settlement_is_the_loan_rolled_forward_month_by_month() -> None:
+    """Regulation 4(1)'s sum is the balance of a loan carried month by month, interest on
+    and payment off, then the part of a month. 300 made-up loans, in exact fractions up to
+    the part month; at a rate of nothing it is the credit less the payments."""
+    rng = random.Random(41)
+    for _ in range(300):
+        credit = rng.randrange(10_000, 5_000_000)
+        x = rng.choice((0, 1000 * rng.randrange(1, 3000)))
+        rate = _monthly_rate(x)
+        months = rng.randrange(1, 61)
+        pence = rng.randrange(1, 1 + 2 * credit // months)
+        agreed = date(2015, 1, 1) + timedelta(days=rng.randrange(0, 2000))
+        due = _month_ends(agreed, months)
+        day = agreed + timedelta(days=rng.randrange(0, (due[-1] - agreed).days + 1))
+        done = sum(1 for each in due if each <= day)
+        owed = Fraction(credit)
+        for _month in range(done):
+            owed = owed * (1 + Fraction(str(rate))) - pence
+        part = _periods(agreed, due, day) - done
+        with localcontext() as context:
+            context.prec = DIGITS
+            carried = Decimal(owed.numerator) / owed.denominator * (1 + rate) ** part
+        expected = max(_pence(carried), 0)
+        got = _balance(credit, rate, [(Decimal(i), pence) for i in range(1, done + 1)],
+                       _periods(agreed, due, day))
+        assert got == expected, (credit, x, months, pence, agreed, day)
+        if x == 0:
+            assert got == max(credit - done * pence, 0)
+
+
+def test_the_reworked_payments_repay_the_credit() -> None:
+    """The reworked schedule, with a balloon and a fee held or without, is worth the credit
+    at its rate, to within the rounding of the level amount."""
+    rng = random.Random(43)
+    for _ in range(200):
+        credit = rng.randrange(100_000, 5_000_000)
+        months = rng.randrange(2, 61)
+        balloon = rng.choice((0, rng.randrange(1, credit // 2)))
+        fee = rng.choice((0, 14_900))
+        amount = rng.randrange(1_000, 100_000)
+        rows = [{"due_pence": amount} for _ in range(months)]
+        rows[0] = {"due_pence": amount + fee, "fixed_pence": fee}
+        rows[-1] = {"due_pence": amount + balloon, "fixed_pence": balloon}
+        rate = _monthly_rate(1000 * rng.randrange(0, 3000))
+        level, payments = _reworked(credit, rate, rows)
+        assert [p - row.get("fixed_pence", 0) for p, row in zip(payments, rows)] == [level] * months
+        v = 1 / (1 + Fraction(str(rate)))
+        worth = sum(payment * v**i for i, payment in enumerate(payments, 1))
+        assert abs(worth - credit) <= sum(v**i for i in range(1, months + 1)) / 2
+
+
+def test_an_actual_payment_below_the_market_adjusted_one_gives_nothing() -> None:
+    """PS26/3, page 238: a contract payment of £100, £80 at the market adjusted rate, and
+    £50 paid. The market adjusted payment is taken as the £50 and the differential is nil
+    (CONRED 5.4.12R(2))."""
+    facts = {
+        "agreement_date": "2018-01-10", "first_payment_date": "2018-02-10", "term_months": 3,
+        "total_amount_of_credit_pence": 28_000, "total_charge_for_credit_pence": 2_000,
+        "commission_pence": 20_000, "apr_basis_points": 990, "redress_date": "2027-06-01",
+        "payment_schedule": [
+            {"due_date": day, "due_pence": 10_000, "market_adjusted_pence": 8_000,
+             "fifth_percentile_pence": 7_000, "paid_pence": paid}
+            for day, paid in (("2018-02-10", 5_000), ("2018-03-10", 10_000), ("2018-04-10", 10_000))
+        ],
+        "early_settlement": [{"date": "2018-03-10", "kind": "full", "paid_pence": 9_000}],
+        "schedule_readings": {"rework": "given"},
+    }
+    schedule = _scheduled(facts, 990 * 830, 292, date(2027, 6, 1), False)
+    assert schedule["option"] == 1
+    short = schedule["lines"][0]
+    assert (short["a"], short["b"], short["a"] - short["b"]) == (5_000, 5_000, 0)
+    # The next month was paid in full, so its differential is the £20; the third is
+    # replaced by the settlement.
+    assert [line["a"] - line["b"] for line in schedule["lines"][:2]] == [0, 2_000]
+    assert [line["kind"] for line in schedule["lines"]] == ["instalment", "instalment", "settlement"]
+
+
+def test_the_second_working_gives_every_worked_answer() -> None:
+    """Every case's expected answer comes from the Python working alone, without the model."""
+    doc = json.loads((MODEL_DIR / "examples.json").read_text())
+    for case in doc["cases"]:
+        answer = _by_hand(_facts(doc, case))
+        for key, value in case["expect"].items():
+            assert answer[key] == value, (case["name"], key)
 
 
 def test_worked_examples_give_the_worked_answers() -> None:
