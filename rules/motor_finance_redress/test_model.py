@@ -150,18 +150,44 @@ def _monthly_rate(x: int) -> Decimal:
         return (root - 1).quantize(Decimal("0.000001"), rounding=ROUND_HALF_UP)
 
 
+def _lead(agreed: date, day: date) -> tuple[int, int]:
+    """From the agreement to a day: whole months, then the days left over."""
+    whole = 0
+    while _payment_day(agreed, whole + 1) <= day:
+        whole += 1
+    return whole, (day - _payment_day(agreed, whole)).days
+
+
+def _first_period(lead: tuple[int, int]) -> tuple[int, int | None]:
+    """The months gone before the step that reaches the first instalment, and the days of
+    that step where it is not a month like the others."""
+    months, days = lead
+    if days == 0 and months:
+        return months - 1, None
+    return months, days
+
+
 def _periods(agreed: date, due: list[date], day: date) -> Decimal:
-    """The time from the agreement to a day, in instalment periods: one for each instalment
-    due on or before it, and the part of the next period gone, in days."""
+    """The time from the agreement to a day, in months. Each instalment is a month after
+    the one before; the first is at the whole months of the first period, and the days
+    left over as parts of a year of 365. A day between two instalments has the part of
+    that month gone, in days."""
     if day < agreed or day > due[-1]:
         raise ValueError("a settlement before the agreement or after the last instalment")
     done = sum(1 for each in due if each <= day)
-    start = due[done - 1] if done else agreed
-    if day == start:
-        return Decimal(done)
     with localcontext() as context:
         context.prec = DIGITS
-        return done + Decimal((day - start).days) / (due[done] - start).days
+        if done:
+            reached = _first_period(_lead(agreed, due[0]))[0] + done
+            start = due[done - 1]
+            if day == start:
+                return Decimal(reached)
+            return reached + Decimal((day - start).days) / (due[done] - start).days
+        gone, past = _lead(agreed, day)
+        if gone < _lead(agreed, due[0])[0]:
+            month = (_payment_day(agreed, gone + 1) - _payment_day(agreed, gone)).days
+            return gone + Decimal(past) / month
+        return gone + Decimal(past) * 12 / 365
 
 
 def _part_factor(rate: Decimal, part: Decimal) -> Decimal:
@@ -171,25 +197,42 @@ def _part_factor(rate: Decimal, part: Decimal) -> Decimal:
         return ((1 + rate) ** part).quantize(Decimal(1).scaleb(-9), rounding=ROUND_DOWN)
 
 
-def _owed(credit: int, rate: Decimal, paid: list, at: Decimal) -> Decimal:
+def _days_factor(rate: Decimal, days: int) -> Decimal:
+    """What a penny grows to over days left after whole months, a year being 365 days."""
+    with localcontext() as context:
+        context.prec = DIGITS
+        return _part_factor(rate, Decimal(days) * 12 / 365)
+
+
+def _grown(rate: Decimal, lead: tuple[int, int], start: int, end: int) -> Decimal:
+    """What a penny grows to from one whole step to a later one: a month each, but for the
+    step of days left over, if there is one."""
+    empty, days = _first_period(lead)
+    with localcontext() as context:
+        context.prec = DIGITS
+        if days is not None and start <= empty < end:
+            return (1 + rate) ** (end - start - 1) * _days_factor(rate, days)
+        return (1 + rate) ** (end - start)
+
+
+def _owed(credit: int, rate: Decimal, paid: list, at: Decimal, lead: tuple[int, int] = (1, 0)) -> Decimal:
     """What is owed after ``at`` periods, by regulation 4(1), before rounding: the credit
     grown to that day, less each earlier repayment grown from its own day. ``paid`` is
     (period, pence). A sum paid part-way through a period counts at the start of it, divided
     by the factor for the part gone."""
     with localcontext() as context:
         context.prec = DIGITS
-        grow = 1 + rate
         done = int(at)
-        owed = credit * grow**done
+        owed = credit * _grown(rate, lead, 0, done)
         for when, pence in paid:
             whole = int(when)
-            owed -= pence / _part_factor(rate, when - whole) * grow ** (done - whole)
+            owed -= pence / _part_factor(rate, when - whole) * _grown(rate, lead, whole, done)
         return owed * _part_factor(rate, at - done)
 
 
-def _balance(credit: int, rate: Decimal, paid: list, at: Decimal) -> int:
+def _balance(credit: int, rate: Decimal, paid: list, at: Decimal, lead: tuple[int, int] = (1, 0)) -> int:
     """The settlement figure: what is owed, rounded to the penny once, never below nothing."""
-    return max(_pence(_owed(credit, rate, paid, at)), 0)
+    return max(_pence(_owed(credit, rate, paid, at, lead)), 0)
 
 
 def _level(rows: list[dict]) -> int:
@@ -218,18 +261,20 @@ def _option(facts: dict) -> int:
     return 1 if actual else 2
 
 
-def _reworked(credit: int, rate: Decimal, rows: list[dict]) -> tuple[int, list[int]]:
+def _reworked(credit: int, rate: Decimal, rows: list[dict], lead: tuple[int, int] = (1, 0)) -> tuple[int, list[int]]:
     """The contract's payments at another rate (CONRED 5.4.11R(2)): the same dates, each
     fixed amount (a balloon, a fee) held, and one level amount in place of the rest, so
     that everything paid is worth the credit at that rate. Returns the level amount and
     the payments."""
     fixed = [row.get("fixed_pence", 0) for row in rows]
     _level(rows)
+    empty = _first_period(lead)[0]
     with localcontext() as context:
         context.prec = DIGITS
-        v = 1 / (1 + rate)
-        left = credit - sum((held * v**i for i, held in enumerate(fixed, 1)), Decimal(0))
-        weights = sum(v**i for i, (row, held) in enumerate(zip(rows, fixed), 1) if row["due_pence"] > held)
+        # Instalment i falls after the empty months and i steps.
+        worth = [1 / _grown(rate, lead, 0, empty + i) for i in range(1, len(rows) + 1)]
+        left = credit - sum((held * v for held, v in zip(fixed, worth)), Decimal(0))
+        weights = sum(v for v, row, held in zip(worth, rows, fixed) if row["due_pence"] > held)
         if left < 0:
             raise ValueError("the fixed amounts alone repay more than the credit")
         amount = _pence(left / weights)
@@ -267,6 +312,9 @@ def _scheduled(facts: dict, adjusted: int, fifth: int, redress_day: date, eight:
     if parts and option != 1:
         raise ValueError("a part settlement without the actual payments")
 
+    lead = _lead(agreed, due[0])
+    empty = _first_period(lead)[0]
+
     # The contract's payments and the same payments at the other two rates.
     regular = None
     if option == 3:
@@ -288,8 +336,8 @@ def _scheduled(facts: dict, adjusted: int, fifth: int, redress_day: date, eight:
                     context.prec = DIGITS
                     return Decimal(x) / (12 * A_YEAR)
 
-            amount, market = _reworked(credit, monthly(adjusted), contract)
-            _, cheapest = _reworked(credit, monthly(at_fifth), contract)
+            amount, market = _reworked(credit, monthly(adjusted), contract, lead)
+            _, cheapest = _reworked(credit, monthly(at_fifth), contract, lead)
             regular = (_level(contract), amount)
 
     lines, history = [], {"a": [], "b": [], "e": []}
@@ -306,7 +354,7 @@ def _scheduled(facts: dict, adjusted: int, fifth: int, redress_day: date, eight:
         lines.append({"kind": "instalment", "order": (i, 1), "date": when, "a": a, "b": b, "e": e,
                       "actual": actually})
         for column, pence in (("a", a), ("b", b), ("e", e)):
-            history[column].append((Decimal(i + 1), pence))
+            history[column].append((Decimal(empty + i + 1), pence))
 
     for each in parts:
         day = date.fromisoformat(each["date"])
@@ -325,7 +373,7 @@ def _scheduled(facts: dict, adjusted: int, fifth: int, redress_day: date, eight:
     settlement = None
     if full is not None:
         when = _periods(agreed, due, full_day)
-        owed = {column: _balance(credit, _monthly_rate(x), history[column], when)
+        owed = {column: _balance(credit, _monthly_rate(x), history[column], when, lead)
                 for column, x in (("a", at_apr), ("b", adjusted), ("e", at_fifth))}
         if option == 1:
             owed["a"] = full["paid_pence"]
@@ -1034,10 +1082,8 @@ def test_answers_match_the_second_working_on_random_agreements() -> None:
 
 def _months_to_first(agreed: date, first: date) -> float:
     """From the agreement to the first payment: whole months, then days over 365."""
-    whole = 0
-    while _payment_day(agreed, whole + 1) <= first:
-        whole += 1
-    return whole + (first - _payment_day(agreed, whole)).days * 12 / 365
+    whole, days = _lead(agreed, first)
+    return whole + days * 12 / 365
 
 
 def _instalment(credit: int, apr: int, twelfth: bool, lead: float, held: list[int], months: int) -> int:
@@ -1082,11 +1128,12 @@ def _random_scheduled_agreement(rng: random.Random) -> dict:
     facts["redress_date"] = redress_day.isoformat()
 
     shape = rng.choice(("schedule", "schedule", "schedule", "actual", "actual", "settlement_only"))
-    if shape != "settlement_only":
-        # With a schedule the first payment falls one month after the agreement: the runner
-        # refuses any other first period until the rule counts it by its days (reading 17).
-        first = _payment_day(agreed, 1)
-        facts["first_payment_date"] = first.isoformat()
+    # The first payment: a month after the agreement more often than not, and otherwise
+    # sooner, some days later, or whole months later.
+    first = rng.choice((_payment_day(agreed, 1), _payment_day(agreed, 1), first,
+                        _payment_day(agreed, rng.randrange(2, 5)),
+                        agreed + timedelta(days=rng.randrange(0, 150))))
+    facts["first_payment_date"] = first.isoformat()
     due = [_payment_day(first, k) for k in range(months)]
     readings = {}
     if shape == "settlement_only":
@@ -1772,25 +1819,45 @@ def test_the_runner_refuses_a_contract_that_does_not_fit_its_apr() -> None:
         assert reason in entry.get("refused", ""), (reason, entry)
 
 
-def test_the_runner_refuses_a_schedule_whose_first_period_is_not_a_month() -> None:
-    """The rule works a contract again with the time to the first payment as one whole
-    month (reading 17). A contract's own payments count a longer first period by its days,
-    and that interest would go into D as loss, so with a schedule the first payment must
-    fall one month after the agreement. Without a schedule the same dates are answered by
-    the formula, as before."""
-    def facts(first: str, schedule: bool, agreed: str = "2018-05-14") -> dict:
-        lead = _months_to_first(date.fromisoformat(agreed), date.fromisoformat(first))
-        amount = _instalment(1_000_000, 990, False, lead, [0] * 48, 48)
-        base = {**_valid(), "agreement_date": agreed, "first_payment_date": first}
-        return {**base, "payment_schedule": _contract(first, [amount] * 48)} if schedule else base
+def _fitted(first: str, agreed: str = "2018-05-14") -> dict:
+    """GBP 10,000 over 48 months at 9.9%, its level instalment fitted to the APR with the
+    first period counted by months and days."""
+    lead = _months_to_first(date.fromisoformat(agreed), date.fromisoformat(first))
+    amount = _instalment(1_000_000, 990, False, lead, [0] * 48, 48)
+    return {**_valid(), "agreement_date": agreed, "first_payment_date": first, "tied": True,
+            "payment_schedule": _contract(first, [amount] * 48), "show_working": True}
 
-    cases = [facts(first, True) for first in ("2018-06-28", "2018-07-14", "2018-06-03")]
-    for entry in _answers(cases):
-        assert "first_payment_date must be 2018-06-14, one month after agreement_date" in entry.get("refused", ""), entry
-    plain = [facts(first, False) for first in ("2018-06-28", "2018-07-14", "2018-06-03")]
-    for each, entry in zip(plain, _answers(plain), strict=True):
-        assert entry == {"answer": _by_hand(each)}, each
-    # One month to the day, and the last day of a short month, are taken.
-    taken = [facts("2018-06-14", True), facts("2018-02-28", True, agreed="2018-01-31")]
-    for each, entry in zip(taken, _answers(taken), strict=True):
+
+def test_a_first_period_is_counted_by_its_months_and_days() -> None:
+    """Reading 17's figures: the same loan with its first payment 31, 45 and 61 days on,
+    and two weeks on. Each contract is worked again with its own first period, so D moves
+    only by what that period costs at the two rates."""
+    cases = [_fitted(first) for first in ("2018-06-14", "2018-06-28", "2018-07-14", "2018-05-28")]
+    answers = [entry["answer"] for entry in _answers(cases)]
+    assert answers == [_by_hand(each) for each in cases]
+    assert [each["payment_schedule"][0]["due_pence"] for each in cases] == [25_112, 25_203, 25_311, 25_006]
+    assert [a["apr_adjustment_pence"] for a in answers] == [46_261, 47_352, 48_622, 45_111]
+    assert [a["redress_pence"] for a in answers] == [78_034, 78_579, 79_214, 77_459]
+    # The instalment at the contract's own APR comes back, within a penny, whatever the
+    # first period: nothing but the difference in rates is left.
+    for each in cases:
+        rows = each["payment_schedule"]
+        lead = _lead(date.fromisoformat(each["agreement_date"]), date.fromisoformat(rows[0]["due_date"]))
+        amount, _ = _reworked(1_000_000, _monthly_rate(990_000), rows, lead)
+        assert abs(amount - rows[0]["due_pence"]) <= 1, (amount, rows[0]["due_pence"])
+
+
+def test_a_settlement_counts_the_first_period_by_its_months_and_days() -> None:
+    """Regulation 4(1) on a loan with a long, a whole-months and a short first period,
+    settled before the first payment, on it and after it, with a schedule and by the
+    formula."""
+    cases = []
+    for first, days in (("2018-06-28", (20, 31, 38, 45, 70)), ("2018-08-14", (10, 45, 92, 120)),
+                        ("2018-05-24", (4, 10, 25)), ("2018-05-14", (0, 17))):
+        for gone in days:
+            full = {"date": (date(2018, 5, 14) + timedelta(days=gone)).isoformat(), "kind": "full"}
+            with_rows = {**_fitted(first), "early_settlement": [full]}
+            cases.append(with_rows)
+            cases.append({key: value for key, value in with_rows.items() if key != "payment_schedule"})
+    for each, entry in zip(cases, _answers(cases), strict=True):
         assert entry == {"answer": _by_hand(each)}, each

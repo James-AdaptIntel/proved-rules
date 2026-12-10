@@ -587,10 +587,10 @@
       "date": "2026-12-10",
       "from": "The authors' second reader: an independent review of options 1 and 2, 10 December 2026",
       "using": "its own working of four agreements by hand from CONRED 5.4.9R to 5.4.21R and regulation 4 of the 2004 Regulations, which matched the rule to the penny, 3,000 random agreements run on the rule before and after, and runs of the runner",
-      "challenge": "Counting the time to the first payment as one whole month moves D when the real first period is longer: the contract's own payments carry interest for the extra days, which the payments worked again at the lower rate do not, so it counts as loss. £10,000 over 48 months at 9.9% gets £780.34 with a first payment 31 days out, £808.75 at 45 days and £842.40 at 61.",
+      "challenge": "Counting the time to the first payment as one whole month moves D when the real first period is longer: the contract's own payments carry interest for the extra days and the payments worked again carry none, so all of it counts as loss, though only the part above what the lower rate would charge is. £10,000 over 48 months at 9.9% gets £780.34 with a first payment 31 days out, £808.75 at 45 days and £842.40 at 61.",
       "outcome": "changed",
-      "done": "With a payment schedule the runner refuses a first payment that is not one calendar month after the agreement, and the page says why, with these figures, under reading 17. Without a schedule the formula answers as before. Counting that period by its days in the model and its proofs is the next change.",
-      "record": "run_model.mjs"
+      "done": "The model now counts the time from the agreement to the first payment as whole months and then the days left over, in the instalment worked again and in the settlement balance, with claims, planted mistakes and worked examples for it. The runner first refused a schedule whose first payment was not a month after the agreement, and now answers it. On the loan above, each contract fitted to the APR over its own first period, D is now £462.61, £473.52 and £486.22 at 31, 45 and 61 days, where counting one month gave £519.43 at 45 and £586.74 at 61, and the redress is £780.34, £785.79 and £792.14. Only the difference between the two rates over the extra days is loss.",
+      "record": "MODEL.bend"
     }
   ]
 }
