@@ -1040,7 +1040,17 @@ def test_the_runner_refuses_schedules_it_cannot_answer() -> None:
     def row(i: int, **changes: object) -> list[dict]:
         return [{**each, **changes} if n == i else each for n, each in enumerate(rows)]
 
+    gap = rows[:24] + [{"due_date": _payment_day(date(2018, 6, 14), k + 4).isoformat(),
+                        "due_pence": 25_112} for k in range(24, 48)]
+    between = (date.fromisoformat(due[23]) + timedelta(days=5)).isoformat()
     spoilt = [{**good, **changes} for changes in (
+        {"payment_schedule": gap, "early_settlement": [{"date": between, "kind": "full"}]},
+        {"payment_schedule": paid, "early_settlement": [
+            {"date": due[10], "kind": "part", "paid_pence": 100},
+            {"date": due[5], "kind": "part", "paid_pence": 100}]},
+        {"payment_schedule": row(3, paid_date=due[3])},
+        {"payment_schedule": row(0, paid_date="2018-01-01", paid_pence=25_112)},
+        {"payment_schedule": row(3, market_adjusted_pence=1, fifth_percentile_pence=1)},
         {"early_settlement": [{"date": due[23], "kind": "voluntary_termination"}]},
         {"early_settlement": [{"date": due[23], "kind": "repossession"}]},
         {"early_settlement": [{"date": due[23], "kind": "lender_termination"}]},

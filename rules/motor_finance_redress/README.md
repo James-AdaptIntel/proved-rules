@@ -698,8 +698,16 @@ month, so D is £384. Half of £800 and £384 together is £592. That is below t
 - schedule rows out of date order, a first row that is not on `first_payment_date`, or a
   number of rows that does not fit the term;
 - instalments that are not level, without `rework` `given`;
+- the lender's own figures without `rework` `given`, or `rework` `given` without them;
+- `fixed_pence` above its row's payment, or worth more than the credit in all;
+- a `paid_pence` above 0 without its `paid_date`, or a `paid_date` without `paid_pence`, or
+  dated before the agreement or after the redress date;
 - a settlement before the agreement, after the redress date or not before the last payment
   falls due, and a payment after a full settlement;
+- settlements out of date order, a full one that is not the last, or a part settlement
+  without `paid_pence`;
+- instalment dates either side of a settlement more than 92 days apart, and a settlement
+  figure too large to work out to the penny;
 - a part settlement under option 2 or 3, voluntary termination, repossession and termination
   by the lender;
 - a total of payments less than the actual payments given.
