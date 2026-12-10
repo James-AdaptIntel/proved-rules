@@ -210,7 +210,7 @@ rules at the links.
 | `total_payments_made_pence` | Only if the lender can identify it: the total of "all actual payments made by the consumer under the motor finance agreement" (CONRED 5.4.21R). For an agreement still running on the redress date, give the payments made and those still due under the schedule, or leave it out, which gives no cap 3. The payments made so far alone can bring the redress to £0 (reading 15). Under option 1, leave it out and the rule adds up the actual payments (reading 21). |
 | `redress_date` | The day the redress communication is sent. Not later than 31 December 2028, the last year with an interest rate. |
 | `readings` | The switches, as above. |
-| `payment_schedule` | The contract's payments, if you have them all: a row for each in date order, with `due_date` and `due_pence`. Give the whole contract, balloon included: `term_months` rows, or one more for a balloon payable a month after the last instalment. Put in `fixed_pence` the part of a payment that does not move with the interest rate, such as a balloon or a fee. What is left must be the same instalment on every row that has one; the last may differ by up to £1. |
+| `payment_schedule` | The contract's payments, if you have them all: a row for each in date order, with `due_date` and `due_pence`. Give the whole contract, balloon included: `term_months` rows, or one more for a balloon payable a month after the last instalment (with `rework` `given`, any number up to 121). Put in `fixed_pence` the part of a payment that does not move with the interest rate, such as a balloon or a fee. What is left must be the same instalment on every row that has one; the last may differ by up to £1. |
 | `paid_date`, `paid_pence` | In the same rows, for option 1: what was actually paid towards each instalment, and when, on every row due up to the full settlement, or up to the redress date. A missed payment is `paid_pence` 0. Count what was paid towards the loan or the cost of credit, whoever paid it; leave out deposits and charges the consumer did not owe (FCA further information, paragraphs 7.17 and 7.27). Where a payment is missing from the records, or the sum paid to settle is, the rule uses option 2 and does not read the rest. |
 | `early_settlement` | Each early settlement in date order, a full one last: `date`, `kind` (`full` or `part`) and `paid_pence`, the sum actually paid. The date is the settlement date with regulations 5 and 6 of the Early Settlement Regulations already applied. A part settlement is one the lender records and applies as one (reading 18). Where there is a sign of early settlement but no date to work from, leave it out (reading 22). |
 | `schedule_readings` | The settings below. |
@@ -304,7 +304,7 @@ The general ones, in plain words:
   redress is the least of H, cap 1, cap 2 and, where the payments made are given, cap 3: it
   is no more than any of them and is one of them. So it is never more than C.
 - H is half of C and D together, half a penny rounding up. Cap 1 is 90% of C, half a penny
-  rounding up. D and cap 2 are each the term times the monthly shortfall, with interest on
+  rounding up. On the formula's payments run to term, D and cap 2 are each the term times the monthly shortfall, with interest on
   each month's shortfall from its payment date. D's shortfall is the payment at the APR less
   the payment at the market adjusted rate; cap 2's is the payment at the APR less the
   payment at the 5th percentile. Cap 3 is the payments made less the credit, never below
@@ -375,8 +375,9 @@ them written out.
   within the rate divisor; the claim that the payment never reaches its 34-bit limit holds
   for any rate up to the divisor, and that comparison is too large for the checker.
 - That the runner turns the facts into the model's terms and the answer back into JSON as
-  it should. The tests run every worked example, 2,000 made-up agreements and the largest
-  figures the runner takes through it, against a second working in Python.
+  it should. The tests run every worked example, 2,000 made-up agreements, 1,900 more with
+  schedules and settlements, and the largest figures the runner takes through it, against a
+  second working in Python.
 
 ## What writing it down brought out
 
@@ -408,14 +409,15 @@ them written out.
   £1.20 over 120 months (reading 2). Counting the first day or the last can move a day of
   interest into the next year's rate, a few pence on a typical agreement (reading 3). Two
   lenders following the same rules can differ by these amounts and both be right.
-- **How a lump sum is recorded changes the figure more than anything else here.** On £15,000
+- **How a lump sum is recorded changes the figure a long way.** On £15,000
   at 9.9%, £1,000 paid early in month 6 and the rest settled in month 12 gives a total APR
   adjustment of £278.09 if it is a part settlement paid at both rates, and £1,537.12 if the
   lower side holds only its instalment, or if the £1,000 is entered as an overpaid
   instalment: before interest, £205.78 against £1,132.48. The redress is £962.59 or
   £1,163.63, where cap 2 stops it (readings 18 and 19).
 - **Paying late can raise the redress.** A £251.12 payment made a month late, with the same
-  money paid in all, raises the redress on a settled agreement from £717.78 to £832.47. Six
+  money paid in all, raises the redress on a settled agreement from £717.78 to £832.47,
+  counted in the month it was paid. Six
   months' arrears cleared at once on a 3.9% agreement give a total APR adjustment of
   £1,888.35, against a total charge for credit of £801.92; cap 2 then brings the redress to
   £207.13 (reading 19).
@@ -447,8 +449,8 @@ them written out.
    - Option 3, the amortisation formula, otherwise, assuming the agreement "ran for the agreed
      term". It works the monthly rate out as the APR divided by 12, ignores fees and deposits,
      and assumes equal monthly payments made in full. So a balloon payment, as under personal
-     contract purchase, is not in it. An early settlement is: regulation 4's figure takes the
-     place of the formula's later payments (5.4.10R(6)).
+     contract purchase, is not in it. An early settlement can be: regulation 4's figure takes
+     the place of the formula's later payments (5.4.10R(6)).
 
    Where the lender holds the payments and they are not given, the figure is not the scheme's.
    *For a specialist: no. When an overpayment counts as a part settlement is in reading 18.*
@@ -559,9 +561,9 @@ them written out.
     the settlement date, less each earlier payment grown from its own date, at "the periodic
     rate equivalent of the APR/100". That rate is used even for option 3, whose instalments
     divide the APR by 12. It is rounded to six decimal places, as the Regulations' examples
-    write it. A payment due on or before the settlement date counts as made before it, and a
-    part of a month is compounded over the days in that month, as the first example takes 28
-    of 30. The version of the Regulations turns on when the agreement was made (SI 2010/1010,
+    write it. A payment due on or before the settlement date counts as made before it. A part
+    of a month is its days over the days from one payment date to the next (at the start, from
+    the agreement to the first payment), compounded, as the first example takes 28 of 30. The version of the Regulations turns on when the agreement was made (SI 2010/1010,
     regulations 100 and 101), but a full settlement is worked the same way under each, so the
     rule does not ask. *For a specialist: no, unless a lender's own system divides the APR
     by 12 for settlements.*
@@ -590,7 +592,8 @@ them written out.
     its floor for the APR adjustment under option 1, and 5.4.20R says nothing, so here a
     payment below the 5th percentile payment takes its shortfall, and the interest on it, from
     the rest. The cap as a whole is never below nothing. The same setting covers options 2 and
-    3, where only a lender's own figures can make a difference fall below nothing. The other
+    3, where a difference falls below nothing only if the contract asks less than the payment
+    worked at the lower rate. The other
     reading counts each such difference as nothing (`nil`), which gives a higher cap and so
     the same redress or more. *For a specialist: yes.*
 21. **Cap 3 for option 1 is what was actually paid, with what is still due.** A total of
