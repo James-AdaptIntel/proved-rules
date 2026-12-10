@@ -238,6 +238,55 @@
         "instrument": "PSR Specific Requirement 1 (July 2024), paragraph 5.17",
         "date": "2024-07-12"
       }
+    },
+    {
+      "in": "paid_short",
+      "code": "Nat.is_lt(used(paid, required), required)",
+      "quote": "If the Sending PSP has not paid the Reimbursable Amount to the Victim",
+      "words": "has not paid",
+      "means": "<",
+      "why": "A firm that paid less than the Reimbursable Amount has not paid it (README reading 30).",
+      "of": "used(paid, required)",
+      "no_edges": "The line is the required reimbursement, which the model works out and no case gives as an input. The example 'A penny short is short, and the cap drops the half penny' and the examples paid in full stand on both sides of it."
+    },
+    {
+      "in": "cap_when_short",
+      "code": "Nat.div(Nat.min(used(paid, required), required), 2n)",
+      "quote": "the receiving PSP must pay the sending PSP 50% of the lower of",
+      "figure": "50%",
+      "unit": "one_in",
+      "set_by": {
+        "instrument": "PSR Specific Requirement 1 (July 2024), paragraph 5.12",
+        "date": "2024-07-12"
+      }
+    },
+    {
+      "in": "cap_when_short",
+      "code": "Nat.min(used(paid, required), required)",
+      "quote": "the receiving PSP must pay the sending PSP 50% of the lower of",
+      "words": "lower of",
+      "no_edges": "The other side is the required reimbursement, which the model works out and no case gives as an input."
+    },
+    {
+      "in": "cap_on",
+      "code": "Nat.div(share, 2n)",
+      "quote": "the receiving PSP must pay the sending PSP 50% of the lower of",
+      "figure": "50%",
+      "unit": "one_in",
+      "set_by": {
+        "instrument": "PSR Specific Requirement 1 (July 2024), paragraph 5.12",
+        "date": "2024-07-12"
+      }
+    },
+    {
+      "in": "within_if_short",
+      "code": "Nat.is_le(Nat.add(so_far, recovered), value)",
+      "quote": "There should not be any cases where victims receive more than 100% of their original claim.",
+      "words": "more than",
+      "means": "<=",
+      "why": "The code asks whether what was paid and what was recovered together stay no more than the reimbursable payments; past that the input is refused (README reading 30).",
+      "of": "Nat.add(so_far, recovered)",
+      "no_edges": "The line is on what was paid and what was recovered added together, so no one case field can be set against it."
     }
   ],
   "allow": [
@@ -296,6 +345,26 @@
       "code": "1n+v",
       "reason": "Rounding in the long division that halves the amount: part of the divisor's workings, with no line of the source's.",
       "times": 2
+    },
+    {
+      "in": "cap_when_short",
+      "code": "Nat.min(Nat.div(Nat.min(used(paid, required), required), 2n), owes)",
+      "reason": "README reading 28: a claim on a victim paid short is never more than the contribution on full payment, which the model works out. The 50% and the lower of paid and required inside it are traced."
+    },
+    {
+      "in": "cap_on",
+      "code": "Nat.min(Nat.div(share, 2n), owes)",
+      "reason": "README reading 28, the same limit for one firm's share: never more than the contribution on full payment. The 50% inside it is traced."
+    },
+    {
+      "in": "settled_from",
+      "code": "Nat.is_eq(cap_on(Nat.sub(paid, Nat.sub(value, sent)), owes), cap_on(paid, owes))",
+      "reason": "README reading 29: asks whether every way of sharing a part payment gives the same cap, and only then gives one. The model's own test, with no figure or threshold of the rules."
+    },
+    {
+      "in": "cap_settled",
+      "code": "Nat.min(used(paid, required), value)",
+      "reason": "README reading 29: what was paid is shared only up to the reimbursable payments, so that the least a firm can be attributed is not overstated. No figure or threshold of the rules."
     }
   ]
 }

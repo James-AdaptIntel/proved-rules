@@ -878,7 +878,7 @@
     {"in": "book_parts", "code": "Nat.is_eq(at, k)", "reason": "Matching each part settlement to the month it fell in."},
     {"in": "books", "code": "1n+k", "reason": "Counting the months of the balance.", "times": 2},
     {"in": "owed_close", "code": "Nat.mul(2n, f)", "reason": "Doubling, so that a quotient can be rounded to the nearest, half up; the rules give no rounding (README reading 2).", "times": 2},
-    {"in": "period_ok", "code": "Nat.is_le(spot_length(sp), 92n)", "reason": "A limit of the model's own arithmetic, in no source: a settlement in a period of more than 92 days is refused, not worked (README, what is refused)."},
+    {"in": "period_ok", "code": "Nat.is_le(spot_length(sp), 92n)", "reason": "A limit of the model's own arithmetic, in no source: a settlement in a period of more than 92 days between instalments is refused, not worked (README, what is refused)."},
     {"in": "full_if", "code": "Nat.mul(low, 1000n)", "reason": "Unit conversion: the 5th percentile in basis points to ten-millionths."},
     {"in": "total_short", "code": "Nat.is_lt(t, paid_sum)", "reason": "A consistency check on the facts: a total of all payments smaller than the payments listed is refused and no figure is worked."},
     {"in": "summed", "code": "1n+kp", "reason": "The divisor kept as one less than itself, so that it is never zero.", "times": 6},
@@ -890,6 +890,20 @@
     {"in": "limit_of", "code": "limit_pick(Nat.is_eq(h, fig), Nat.is_eq(cap1, fig), Nat.is_eq(cap2, fig))", "reason": "Names which figure the redress equals; the redress is already chosen in figures_final, which is traced."},
     {"in": "over_schedule", "code": "Nat.is_eq(option, 2n)", "reason": "Reads back the option chosen (traced at option_pick) to report that actual payments given were not used; no figure turns on it."},
     {"in": "over_schedule", "code": "Nat.is_eq(option, 1n)", "reason": "Reads back the option chosen to report that a settlement sum given was not used; no figure turns on it."},
-    {"in": "by_option", "code": "Nat.is_eq(option, 1n)", "reason": "The model's own refusal, a reading it states (README reading 18): a part settlement is answered under option 1 only."}
+    {"in": "by_option", "code": "Nat.is_eq(option, 1n)", "reason": "The model's own refusal, a reading it states (README reading 18): a part settlement is answered under option 1 only."},
+    {"in": "series", "code": "series(f, 1n+j, Bool.not(off), series_step(st, x, d, Nat.sub(Nat.mul(j, 365n), p), Nat.mul(1n+j, 365n), off, b), x, d, p, b)", "reason": "The terms of the binomial series for the days left over in a first period, (1 + x/d)^(12 x days / 365): 365 is the days of a year, each day a 365th of one (the model's own convention, README reading 17, traced to no passage), and 1n+j moves to the next term."},
+    {"in": "series_close", "code": "bounded(den, muladd(down, Nat.mul(2n, unit), Nil{}, 0n, b), muladd(up, Nat.mul(2n, unit), Nil{}, 0n, b), bits, b)", "reason": "Doubling both sides, because the long division divides by twice its divisor; the result is cut down."},
+    {"in": "day_factor", "code": "value_of(series_close(series(11n, 1n, True{}, series_step(series_one(), x, d, Nat.mul(12n, over), 365n, False{}, b), x, d, Nat.mul(12n, over), b), unit, bits, b))", "reason": "Twelve terms of the series (the first power, then 11 more), the model's own precision; 12 months and 365 days to the year in the exponent 12 x days / 365 (README reading 17, traced to no passage)."},
+    {"in": "months_apart", "code": "Nat.mul(Nat.sub(year_b, year_a), 12n)", "reason": "Calendar arithmetic: twelve months in a year."},
+    {"in": "early_factor", "code": "add_months(agree, 1n+w)", "reason": "Calendar arithmetic: the same day a month on, to measure the days of that month."},
+    {"in": "place_of", "code": "Nat.add(empty_of(lead), 1n+j)", "reason": "Counting the steps gone: the months with no instalment, and the instalments due, putting back the one the match took off."},
+    {"in": "book_empty", "code": "1n+k", "reason": "Counting the months of the balance.", "times": 2},
+    {"in": "books_first", "code": "1n+k", "reason": "Counting the months of the balance.", "times": 2},
+    {"in": "whole_only", "code": "Bool.and(Nat.is_eq(over, 0n), Nat.is_le(1n, months))", "reason": "README reading 17: tells a first period of one or more whole months with no days over from one with days left over. The model's own division of the period."},
+    {"in": "bank_first", "code": "Nat.is_lt(fixed, pence)", "reason": "Whether any of an instalment turns on the rate (it is more than its fixed part): how the model splits a payment to work the contract again."},
+    {"in": "lead_back", "code": "no_later(add_months(agree, m), date)", "reason": "README reading 17: the first period is whole months and then days, so one month fewer is counted where the last would end after the day."},
+    {"in": "early_place", "code": "Nat.is_lt(w, months)", "reason": "README reading 17: whether a day before the first payment falls in one of the first period's whole months or in the days left over."},
+    {"in": "period_ok", "code": "Nat.is_eq(spot_before(sp), 0n)", "reason": "README reading 17: before the first instalment the time is counted from the agreement by months and days, so the model's limit on the days between instalments does not apply."},
+    {"in": "balance_with", "code": "Nat.min(steps, empty_of(lead))", "reason": "README reading 17: of the months with no instalment, only those that have gone by are counted."}
   ]
 }
