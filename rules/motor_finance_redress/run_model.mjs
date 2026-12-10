@@ -10,11 +10,18 @@
 //    tied, captive_or_white_label_exception_shown, adapted_vehicle,
 //    adequately_disclosed: ["discretionary_commission", "high_commission", "tied"],
 //    unfairness_rebuttal_shown, loss_rebuttal_shown, total_payments_made_pence,
-//    readings: {...}}
+//    readings: {...},
+//    payment_schedule: [{due_date, due_pence, fixed_pence, paid_date, paid_pence,
+//                        market_adjusted_pence, fifth_percentile_pence}, ...],
+//    early_settlement: [{date, kind, paid_pence}, ...], show_working, schedule_readings: {...}}
 // The first eight are required. The answer is described in rule.json. Every figure and
 // every yes or no in it comes from the module. This file checks what it is given, turns
-// dates into the module's Date, fills in defaults, and lays the module's answer out. It
-// does no working on any figure.
+// dates into the module's Date and lists into its lists, fills in defaults, and lays the
+// module's answer out. It does no working on any figure.
+//
+// With no payment_schedule, early_settlement or show_working the module's `assess` answers.
+// With any of them its `scheduled` does, which takes the same decisions and works the
+// hybrid figures payment by payment.
 import model from './motor_finance_redress.mjs';
 
 const refuse = text => {
@@ -26,6 +33,10 @@ const refuse = text => {
 const LARGEST_CREDIT = 2147483647;
 const LARGEST_AMOUNT = 68719476735;
 const LAST_REDRESS_DATE = '2028-12-31';
+// Each payment of a schedule and each settlement, and how many of them.
+const LARGEST_PAYMENT = 2147483647;
+const MOST_ROWS = 121;
+const MOST_SETTLEMENTS = 24;
 
 const pence = (value, name, most) => {
   if (!Number.isSafeInteger(value) || value < 0) refuse(`${name} must be a whole number of pence, 0 or more`);
@@ -64,7 +75,8 @@ const only = (object, names, what) => {
 const REQUIRED = ['agreement_date', 'first_payment_date', 'term_months', 'total_amount_of_credit_pence',
   'total_charge_for_credit_pence', 'commission_pence', 'apr_basis_points', 'redress_date'];
 const FACTS = [...REQUIRED, 'discretionary_commission', 'tied', 'captive_or_white_label_exception_shown',
-  'adapted_vehicle', 'adequately_disclosed', 'unfairness_rebuttal_shown', 'loss_rebuttal_shown', 'total_payments_made_pence', 'readings'];
+  'adapted_vehicle', 'adequately_disclosed', 'unfairness_rebuttal_shown', 'loss_rebuttal_shown', 'total_payments_made_pence', 'readings',
+  'payment_schedule', 'early_settlement', 'show_working', 'schedule_readings'];
 
 // Each reading: its values, the one that is the rules as made first.
 const READINGS = {
@@ -76,22 +88,154 @@ const READINGS = {
   apr_adjustment: ['flat', 'by_year'],
   compensatory_interest: ['table', 'eight_percent'],
 };
+// The choices a payment schedule or early settlement leaves open, the default first.
+const SCHEDULE_READINGS = {
+  rework: ['reamortise', 'given'],
+  contract_rate: ['equivalent', 'twelfth'],
+  part_settlement: ['same_sum', 'instalment_only'],
+  settlement_history: ['market_adjusted'],
+  part_period: ['compound'],
+  negative_differential: ['netted', 'nil'],
+  running_total: ['to_term', 'paid_so_far'],
+};
 const ARRANGEMENTS = ['discretionary_commission', 'high_commission', 'tied'];
 
-const readings = input => {
+const readings = (input, table, what) => {
   const given = input === undefined ? {} : input;
-  only(given, Object.keys(READINGS), 'readings');
+  only(given, Object.keys(table), what);
   const used = {};
-  for (const [key, values] of Object.entries(READINGS)) {
+  for (const [key, values] of Object.entries(table)) {
     const value = given[key];
     used[key] = value === undefined ? values[0] : value;
-    if (!values.includes(used[key])) refuse(`readings.${key} must be one of ${values.map(v => `"${v}"`).join(', ')}`);
+    if (!values.includes(used[key])) refuse(`${what}.${key} must be one of ${values.map(v => `"${v}"`).join(', ')}`);
   }
   return used;
 };
 
 const none = { $: 'Nope' };
 const some = value => ({ $: 'Has', value });
+
+// The module's lists.
+const toList = items => items.reduceRight((tail, head) => ({ $: 'Con', head, tail }), { $: 'Nil' });
+const fromList = list => {
+  const items = [];
+  for (let at = list; at.$ === 'Con'; at = at.tail) items.push(at.head);
+  return items;
+};
+
+// A list of plain objects, each fact of each read once.
+const entries = (value, name, most, fields) => {
+  if (!Array.isArray(value)) refuse(`${name} must be a list`);
+  const items = Array.from(value);
+  if (items.length < 1 || items.length > most) refuse(`${name} must have from 1 to ${most} entries`);
+  return items.map((item, i) => {
+    only(item, fields, `${name}[${i}]`);
+    const copy = {};
+    for (const key of fields) copy[key] = item[key];
+    return copy;
+  });
+};
+
+const payment = (value, name, least) => {
+  const amount = pence(value, name, LARGEST_PAYMENT);
+  if (amount < least) refuse(`${name} must be ${least} or more`);
+  return amount;
+};
+const optionalPayment = (value, name, least) => (value === undefined ? undefined : payment(value, name, least));
+
+const ROW = ['due_date', 'due_pence', 'fixed_pence', 'paid_date', 'paid_pence', 'market_adjusted_pence', 'fifth_percentile_pence'];
+const SETTLEMENT = ['date', 'kind', 'paid_pence'];
+const KINDS = ['full', 'part', 'voluntary_termination', 'repossession', 'lender_termination'];
+
+const scheduleRows = value => entries(value, 'payment_schedule', MOST_ROWS, ROW).map((row, i) => {
+  const at = `payment_schedule[${i}]`;
+  if (row.due_date === undefined) refuse(`${at}.due_date must be given`);
+  if (row.due_pence === undefined) refuse(`${at}.due_pence must be given`);
+  return {
+    at,
+    due: date(row.due_date, `${at}.due_date`),
+    dueText: row.due_date,
+    pence: payment(row.due_pence, `${at}.due_pence`, 1),
+    fixed: optionalPayment(row.fixed_pence, `${at}.fixed_pence`, 0),
+    paidOn: row.paid_date === undefined ? undefined : date(row.paid_date, `${at}.paid_date`),
+    paidText: row.paid_date,
+    paid: optionalPayment(row.paid_pence, `${at}.paid_pence`, 0),
+    adjusted: optionalPayment(row.market_adjusted_pence, `${at}.market_adjusted_pence`, 0),
+    low: optionalPayment(row.fifth_percentile_pence, `${at}.fifth_percentile_pence`, 0),
+  };
+});
+
+const settlementEntries = value => entries(value, 'early_settlement', MOST_SETTLEMENTS, SETTLEMENT).map((entry, i) => {
+  const at = `early_settlement[${i}]`;
+  if (entry.date === undefined) refuse(`${at}.date must be given`);
+  if (!KINDS.includes(entry.kind)) refuse(`${at}.kind must be one of ${KINDS.map(v => `"${v}"`).join(', ')}`);
+  return {
+    at,
+    on: date(entry.date, `${at}.date`),
+    text: entry.date,
+    kind: entry.kind,
+    paid: optionalPayment(entry.paid_pence, `${at}.paid_pence`, 1),
+  };
+});
+
+const iso = d => `${String(d.year).padStart(4, '0')}-${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`;
+
+// What the shape and order of a schedule and its settlements must be, before the module
+// is asked anything.
+const checkSchedule = (rows, settlements, settings, given, first) => {
+  const ownFigures = settings.rework === 'given';
+  const full = settlements.find(entry => entry.kind === 'full');
+  settlements.forEach((entry, i) => {
+    if (entry.kind !== 'full' && entry.kind !== 'part') refuse(`${entry.at}.kind ${entry.kind}: this rule has no settlement figure for it, because regulation 4 of the 2004 Regulations gives none`);
+    if (entry.text < given.agreement_date) refuse(`${entry.at}.date is before agreement_date`);
+    if (entry.text > given.redress_date) refuse(`${entry.at}.date is after redress_date`);
+    if (i > 0 && entry.text < settlements[i - 1].text) refuse('early_settlement must be in date order');
+    if (entry.kind === 'full' && i !== settlements.length - 1) refuse('only the last early_settlement may be full');
+    if (entry.kind === 'part' && entry.paid === undefined) refuse(`${entry.at}.paid_pence must be given for a part settlement`);
+  });
+  if (rows) {
+    if (rows[0].dueText !== given.first_payment_date) refuse('the first payment_schedule row must fall due on first_payment_date');
+    const n = given.term_months;
+    if (!ownFigures && (rows.length < n || rows.length > n + 1)) refuse('payment_schedule must have term_months rows, or one more for a balloon a month later (any number with schedule_readings.rework "given")');
+    rows.forEach((row, i) => {
+      if (i > 0 && row.dueText <= rows[i - 1].dueText) refuse('payment_schedule must be in due date order, no two rows on one day');
+      if (row.fixed !== undefined && ownFigures) refuse(`${row.at}.fixed_pence is not used with schedule_readings.rework "given"`);
+      if (row.fixed !== undefined && row.fixed > row.pence) refuse(`${row.at}.fixed_pence is more than due_pence`);
+      if (ownFigures && (row.adjusted === undefined || row.low === undefined)) refuse(`${row.at} needs market_adjusted_pence and fifth_percentile_pence with schedule_readings.rework "given"`);
+      if (!ownFigures && (row.adjusted !== undefined || row.low !== undefined)) refuse(`${row.at}: market_adjusted_pence and fifth_percentile_pence are used only with schedule_readings.rework "given"`);
+      if (row.paidText !== undefined && row.paid === undefined) refuse(`${row.at}.paid_date is given without paid_pence`);
+      if (row.paid > 0 && row.paidText === undefined) refuse(`${row.at}.paid_date must be given where paid_pence is above 0`);
+      if (row.paidText !== undefined && row.paidText < given.agreement_date) refuse(`${row.at}.paid_date is before agreement_date`);
+      if (row.paidText !== undefined && row.paidText > given.redress_date) refuse(`${row.at}.paid_date is after redress_date`);
+      if (full && row.paidText !== undefined && row.paidText > full.text) refuse(`${row.at}.paid_date is after the full settlement`);
+      if (full && row.paid !== undefined && row.dueText > full.text) refuse(`${row.at}.paid_pence is given for a payment falling due after the full settlement`);
+    });
+  }
+  if (settlements.length) {
+    // Without a schedule the payments fall due a month apart from the first, as option 3 has them.
+    const last = rows ? rows[rows.length - 1].dueText : iso(model['add_months'](first, given.term_months - 1));
+    for (const entry of settlements) if (entry.text >= last) refuse(`${entry.at}.date is not before the last payment falls due`);
+  }
+};
+
+const rowFor = row => ({
+  $: 'Row',
+  due: row.due,
+  pence: row.pence,
+  fixed: row.fixed ?? 0,
+  // A missed instalment is a payment of nothing, dated the day it fell due.
+  paid: row.paid === undefined ? { $: 'Unpaid' } : { $: 'Paid', date: row.paid > 0 ? row.paidOn : row.due, pence: row.paid },
+  given_b: row.adjusted ?? 0,
+  given_e: row.low ?? 0,
+});
+
+const settleFor = entry => ({ $: 'Settle', date: entry.on, full: entry.kind === 'full', paid: entry.paid === undefined ? none : some(entry.paid) });
+
+const settingFor = settings => ({
+  $: 'Setting', given: settings.rework === 'given', twelfth: settings.contract_rate === 'twelfth',
+  part_alone: settings.part_settlement === 'instalment_only', floor_nil: settings.negative_differential === 'nil',
+  so_far: settings.running_total === 'paid_so_far',
+});
 
 const WHY = {
   Scheme1: 'scheme_1_quashed',
@@ -107,10 +251,62 @@ const NOT_BECAUSE = {
   NcAboveLimit: 'credit_above_the_limit',
 };
 const SCHEME = { Outside: null, Conred5: 'CONRED 5', Conred6: 'CONRED 6' };
+// Why the module gives no answer over a schedule.
+const REFUSALS = {
+  BadPart: 'a part early settlement is answered under option 1 only: give payment_schedule with every actual payment, and paid_pence for every settlement',
+  BadUneven: 'the instalments are not level, so the contract cannot be worked again at another rate: put what does not depend on the rate in fixed_pence, or give the lender\'s own figures with schedule_readings.rework "given"',
+  BadFixed: 'the contract cannot be worked again at another rate: what does not depend on the rate is worth more than the credit, or the instalment would be too large',
+  BadPeriod: 'the instalment dates either side of a settlement are more than 92 days apart',
+  BadBalance: 'a settlement figure is too large for this rule to work out to the penny',
+  BadTotal: 'total_payments_made_pence is less than the actual payments given',
+};
+const LIMITED_BY = [null, 'hybrid_formula', 'adjusted_commission_plus_interest', 'adjusted_realised_cost_of_credit', 'total_realised_cost_of_credit'];
+const COLUMNS = ['date', 'paid_pence', 'market_adjusted_pence', 'differential_pence', 'interest_pence', 'fifth_percentile_pence', 'cap_differential_pence', 'cap_interest_pence'];
 const REMEDY = { NoRemedy: null, CommissionRepayment: 'commission_repayment', Hybrid: 'hybrid' };
 
 const names = rel => ARRANGEMENTS.filter((name, i) => [rel.dca, rel.high, rel.tied][i]);
 const figure = opt => (opt.$ === 'Has' ? Number(opt.value) : null);
+// A signed figure of the module is two numbers of which one is nothing.
+const signed = s => (Number(s.down) ? -Number(s.down) : Number(s.up));
+
+// Anything the module throws as a string is a number outgrowing the whole numbers it can
+// hold exactly.
+const ask = call => {
+  try {
+    return call();
+  } catch (error) {
+    if (typeof error === 'string') refuse('these figures are too large for this rule to work out to the penny, so it gives no answer');
+    throw error;
+  }
+};
+
+const working = out => {
+  const work = out.work.$ === 'Work' ? out.work : null;
+  const settled = work && work.settled.$ === 'Settled' ? work.settled : null;
+  return {
+    columns: [...COLUMNS],
+    rows: work ? fromList(work.rows).map(row => [iso(row.date), Number(row.paid), Number(row.adjusted), signed(row.diff),
+      signed(row.interest), Number(row.low), signed(row.cap_diff), signed(row.cap_interest)]) : [],
+    differentials_pence: work ? signed(work.diff) : null,
+    interest_pence: work ? signed(work.interest) : null,
+    cap_differentials_pence: work ? signed(work.cap_diff) : null,
+    cap_interest_pence: work ? signed(work.cap_interest) : null,
+    market_adjusted_apr_ten_millionths: work ? Number(work.adjusted_apr) : null,
+    fifth_percentile_apr_basis_points: work ? Number(work.low_apr) : null,
+    settlement: settled ? {
+      date: iso(settled.date),
+      instalments_before: Number(settled.before),
+      paid_pence: Number(settled.paid),
+      market_adjusted_pence: Number(settled.adjusted),
+      fifth_percentile_pence: Number(settled.low),
+      monthly_rates_millionths: [Number(settled.rate), Number(settled.adjusted_rate), Number(settled.low_rate)],
+    } : null,
+    total_payments_counted_pence: work ? figure(work.counted) : null,
+    commission_interest_pence: figure(out.comm_interest),
+    redress_limited_by: LIMITED_BY[Number(out.limit)],
+    facts_not_used: ['actual_payments', 'settlement_payment'].filter((name, i) => [out.actual_unused, out.settlement_unused][i]),
+  };
+};
 
 export function assess(input) {
   only(input, FACTS, 'an agreement');
@@ -155,7 +351,17 @@ export function assess(input) {
   if (new Set(disclosed).size !== disclosed.length) refuse('adequately_disclosed may name each arrangement once');
   const paid = given.total_payments_made_pence === undefined ? none
     : some(pence(given.total_payments_made_pence, 'total_payments_made_pence', LARGEST_AMOUNT));
-  const used = readings(given.readings);
+  const used = readings(given.readings, READINGS, 'readings');
+  const settings = readings(given.schedule_readings, SCHEDULE_READINGS, 'schedule_readings');
+  const show = flag('show_working');
+  const rows = given.payment_schedule === undefined ? null : scheduleRows(given.payment_schedule);
+  const settlements = given.early_settlement === undefined ? [] : settlementEntries(given.early_settlement);
+  checkSchedule(rows, settlements, settings, {
+    agreement_date: given.agreement_date, first_payment_date: given.first_payment_date, redress_date: given.redress_date, term_months: n,
+  }, first);
+  // Whether the answer is worked payment by payment, and whether it says which settings it used.
+  const stepped = rows !== null || settlements.length > 0 || show;
+  const echoed = rows !== null || settlements.length > 0 || given.schedule_readings !== undefined;
 
   const facts = {
     $: 'Facts', agree, first, n, credit, tcc: charge, comm: commission, apr, dca,
@@ -170,17 +376,17 @@ export function assess(input) {
     eight: used.compensatory_interest === 'eight_percent',
   };
 
-  let ans;
-  try {
-    ans = model['assess'](facts, rd);
-  } catch (error) {
-    // The module throws a string when a number outgrows the whole numbers it can hold exactly.
-    if (typeof error === 'string') refuse('these figures are too large for this rule to work out to the penny, so it gives no answer');
-    throw error;
-  }
+  const out = stepped
+    ? ask(() => model['scheduled'](facts, rd, toList((rows ?? []).map(rowFor)), toList(settlements.map(settleFor)), settingFor(settings), show))
+    : null;
+  if (out && out.bad.$ !== 'BadNone') refuse(REFUSALS[out.bad.$]);
+  const ans = out ? out.ans : ask(() => model['assess'](facts, rd));
   const hy = ans.hy;
   const fig = hy.$ === 'HyFig';
-  return {
+  // Over a schedule the two monthly figures are the contract's, which it need not have.
+  const monthly = () => (out ? (out.work.$ === 'Work' ? figure(out.work.monthly) : null) : (fig ? Number(hy.a) : null));
+  const adjusted = () => (out ? (out.work.$ === 'Work' ? figure(out.work.other) : null) : (fig ? Number(hy.b) : null));
+  const answer = {
     scheme: SCHEME[ans.scope.$],
     scheme_case: ans.scase,
     not_a_scheme_case_because: NOT_BECAUSE[ans.nc.$] === undefined ? null : (ans.scase ? null : NOT_BECAUSE[ans.nc.$]),
@@ -193,8 +399,8 @@ export function assess(input) {
     remedy: REMEDY[ans.remedy.$],
     commission_repayment_pence: figure(ans.c),
     minimal_cost_of_credit: hy.$ === 'HyMin',
-    monthly_payment_pence: fig ? Number(hy.a) : null,
-    market_adjusted_payment_pence: fig ? Number(hy.b) : null,
+    monthly_payment_pence: monthly(),
+    market_adjusted_payment_pence: adjusted(),
     apr_adjustment_pence: fig ? Number(hy.d) : null,
     hybrid_formula_pence: fig ? Number(hy.h) : null,
     caps: fig ? {
@@ -206,6 +412,10 @@ export function assess(input) {
     no_figure_because: ans.res.$ === 'NoFig' ? WHY[ans.res.why.$] : null,
     readings: used,
   };
+  if (out) answer.payment_option = Number(out.option);
+  if (echoed) answer.schedule_readings = settings;
+  if (show) answer.working = working(out);
+  return answer;
 }
 
 // Every rule's wrapper exports `run(facts)`: the same call for every rule, returning an object.

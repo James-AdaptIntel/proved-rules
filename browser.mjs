@@ -3384,7 +3384,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "c77958d57161bafc4258a04909bfc6b7dde2a2ee397fa303b0ae45b5e27790d6"
+    "module_sha256": "315764acf74597f9c2239bb2b8b9ea6c6eaddcc8fca482c6707b84675b13b119"
   },
   section_75_cca: {
     "name": "section_75_cca",

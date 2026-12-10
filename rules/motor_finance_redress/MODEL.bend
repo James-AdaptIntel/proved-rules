@@ -968,3 +968,1288 @@ def assess_cf(+cf: Cfg, facts: Facts, rd: Readings) -> Ans:
 
 def assess(facts: Facts, rd: Readings) -> Ans:
   assess_cf(cfg(), facts, rd)
+
+# Options 1 and 2, and early settlement
+# =====================================
+# Everything above answers from the facts alone (option 3, `assess`) and is unchanged. What
+# follows takes a payment schedule and early settlements and ends in the same decision tree
+# (`core`) and the same caps (`figures_from`). It has two layers:
+#
+#   the core    works D and cap 2 over a list of lines (date, paid, at the adjusted rate, at
+#               the 5th percentile), whatever made them;
+#   the builders make the lines: from the formula (option 3), from the contract (option 2),
+#               from the contract and the actual payments (option 1), with early settlement.
+#
+# The wrapper calls `scheduled` and lays its answer out. It works out nothing.
+
+def million() -> Nat:
+  Nat.mul(1000n, 1000n)
+
+def ten_million() -> Nat:
+  Nat.mul(10n, million())
+
+def billion() -> Nat:
+  Nat.mul(1000n, million())
+
+# A figure that can be below nothing, as two of which one is nothing.
+type Signed is Data:
+  Signed{up: Nat, down: Nat}
+
+def signed(+x: Nat, +y: Nat) -> Signed:
+  Signed{Nat.sub(x, y), Nat.sub(y, x)}
+
+def signed_sub(a: Signed, b: Signed) -> Signed:
+  match a:
+    case Signed{au, ad}:
+      match b:
+        case Signed{bu, bd}:
+          signed(Nat.add(au, bd), Nat.add(ad, bu))
+
+# The core: interest kept exact over any number of lines, and rounded once
+# -----------------------------------------------------------------------
+
+# Whole units of the divisor, and what is left over.
+type Carry is Data:
+  Carry{whole: Nat, left: Nat}
+
+# times_over and left_over in one walk of the binary digits.
+type Qr is Data:
+  Qr{quot: Nat, rem: Nat}
+
+def next_digit(qr: Qr, +bit: Nat, +sent: Nat, +dv: Nat) -> Qr:
+  match qr:
+    case Qr{quot, rem}:
+      +t = Nat.add(Nat.mul(rem, 2n), Nat.mul(bit, sent))
+      Qr{Nat.add(Nat.mul(quot, 2n), Nat.div(t, dv)), Nat.mod(t, dv)}
+
+def both(steps: Nat, +base: Nat, +sent: Nat, +dv: Nat) -> Qr:
+  match steps:
+    case 0n:
+      Qr{Nat.div(Nat.mul(base, sent), dv), Nat.mod(Nat.mul(base, sent), dv)}
+    case 1n+fewer:
+      next_digit(both(fewer, Nat.div(base, 2n), sent, dv), Nat.mod(base, 2n), sent, dv)
+
+def add_qr(c: Carry, qr: Qr, +dv: Nat) -> Carry:
+  match c:
+    case Carry{whole, left}:
+      match qr:
+        case Qr{quot, rem}:
+          +t = Nat.add(left, rem)
+          Carry{Nat.add(whole, Nat.add(quot, Nat.div(t, dv))), Nat.mod(t, dv)}
+
+# Add the interest on p over g units: p x 2g divided by dv, twice the year constant.
+def gather(+st: Nat, +dv: Nat, c: Carry, +p: Nat, +g: Nat) -> Carry:
+  add_qr(c, both(st, p, Nat.mul(2n, g), dv), dv)
+
+# What one payment is short by against another, below nothing: left out when such a
+# differential counts as nothing.
+def short(floor_nil: Bool, paid: Nat, other: Nat) -> Nat:
+  match floor_nil:
+    case True{}:
+      0n
+    case False{}:
+      Nat.sub(other, paid)
+
+# The differentials above and below nothing, and the exact interest on each.
+type Tally is Data:
+  Tally{up: Nat, down: Nat, int_up: Carry, int_down: Carry}
+
+def nothing() -> Tally:
+  Tally{0n, 0n, Carry{0n, 0n}, Carry{0n, 0n}}
+
+def tally_add(+st: Nat, +dv: Nat, t: Tally, +up: Nat, +down: Nat, +g: Nat) -> Tally:
+  match t:
+    case Tally{tu, td, iu, id}:
+      Tally{Nat.add(tu, up), Nat.add(td, down), gather(st, dv, iu, up, g), gather(st, dv, id, down, g)}
+
+# One payment set against another, dated.
+type Gap is Data:
+  Gap{date: Date, paid: Nat, other: Nat}
+
+def tally_of(+st: Nat, +dv: Nat, +tbl: +List<Nat>, +redr: Date, +floor_nil: Bool, gaps: +List<Gap>, t: Tally) -> Tally:
+  match gaps:
+    case Nil{}:
+      t
+    case gap <> rest:
+      match gap:
+        case Gap{date, +paid, +other}:
+          tally_of(st, dv, tbl, redr, floor_nil, rest, tally_add(st, dv, t, Nat.sub(paid, other), short(floor_nil, paid, other), between(tbl, date, redr)))
+
+# The interest above less the interest below, rounded half up once (floor of x + 1/2): k is
+# the year constant, half of the divisor the remainders are in.
+def round_pair(ge: Bool, +k: Nat, wu: Nat, +lu: Nat, +wd: Nat, +ld: Nat) -> Signed:
+  match ge:
+    case True{}:
+      signed(Nat.add(wu, bump(Nat.is_le(k, Nat.sub(lu, ld)))), wd)
+    case False{}:
+      signed(Nat.add(wu, bump(Nat.is_le(Nat.sub(ld, lu), k))), Nat.add(wd, 1n))
+
+def rounded_net(+k: Nat, up: Carry, down: Carry) -> Signed:
+  match up:
+    case Carry{wu, +lu}:
+      match down:
+        case Carry{wd, +ld}:
+          round_pair(Nat.is_le(ld, lu), k, wu, lu, wd, ld)
+
+def int_of(+k: Nat, t: Tally) -> Signed:
+  match t:
+    case Tally{up, down, iu, id}:
+      rounded_net(k, iu, id)
+
+def diff_of(t: Tally) -> Signed:
+  match t:
+    case Tally{up, down, iu, id}:
+      signed(up, down)
+
+# The differentials and their interest together, never below nothing.
+def net_up(up: Nat, down: Nat, i: Signed) -> Nat:
+  match i:
+    case Signed{iu, id}:
+      Nat.sub(Nat.add(up, iu), Nat.add(down, id))
+
+def net_of(+k: Nat, t: Tally) -> Nat:
+  match t:
+    case Tally{up, down, iu, id}:
+      net_up(up, down, rounded_net(k, iu, id))
+
+# A line of a schedule: its day, what was paid, and the same payment at the market adjusted
+# APR and at the 5th percentile APR.
+type Line is Data:
+  Line{date: Date, paid: Nat, adjusted: Nat, low: Nat}
+
+def against_adjusted(lines: +List<Line>) -> +List<Gap>:
+  match lines:
+    case Nil{}:
+      Nil{}
+    case line <> rest:
+      match line:
+        case Line{date, paid, adjusted, low}:
+          Gap{date, paid, adjusted} <> against_adjusted(rest)
+
+def against_low(lines: +List<Line>) -> +List<Gap>:
+  match lines:
+    case Nil{}:
+      Nil{}
+    case line <> rest:
+      match line:
+        case Line{date, paid, adjusted, low}:
+          Gap{date, paid, low} <> against_low(rest)
+
+# One row of the working. A row's interest is the rounded running total after it less the
+# rounded running total before it, so the rows add up to the totals.
+type Fig is Data:
+  Fig{date: Date, paid: Nat, adjusted: Nat, diff: Signed, interest: Signed, low: Nat, cap_diff: Signed, cap_interest: Signed}
+
+def figs(+st: Nat, +k: Nat, +tbl: +List<Nat>, +redr: Date, +floor_nil: Bool, lines: +List<Line>, +ta: Tally, +tl: Tally) -> +List<Fig>:
+  match lines:
+    case Nil{}:
+      Nil{}
+    case line <> rest:
+      match line:
+        case Line{+date, +paid, +adjusted, +low}:
+          +na = tally_add(st, Nat.add(k, k), ta, Nat.sub(paid, adjusted), short(floor_nil, paid, adjusted), between(tbl, date, redr))
+          +nl = tally_add(st, Nat.add(k, k), tl, Nat.sub(paid, low), short(floor_nil, paid, low), between(tbl, date, redr))
+          Fig{date, paid, adjusted, signed(Nat.sub(paid, adjusted), short(floor_nil, paid, adjusted)), signed_sub(int_of(k, na), int_of(k, ta)), low, signed(Nat.sub(paid, low), short(floor_nil, paid, low)), signed_sub(int_of(k, nl), int_of(k, tl))} <> figs(st, k, tbl, redr, floor_nil, rest, na, nl)
+
+# The contract, the payments and the settlements
+# ----------------------------------------------
+
+# What actually happened to an instalment. A missed one is a payment of nothing, dated the
+# day it fell due.
+type Paid is Data:
+  Unpaid{}
+  Paid{date: Date, pence: Nat}
+
+# One instalment of the contract: when it falls due, how much, how much of that does not
+# turn on the rate (a balloon, a fee), what was paid, and, for a rework the lender gives,
+# the instalment at the adjusted rate and at the 5th percentile.
+type Row is Data:
+  Row{due: Date, pence: Nat, fixed: Nat, paid: Paid, given_b: Nat, given_e: Nat}
+
+# A settlement: its day, whether it was in full, and the sum actually paid if known.
+type Settle is Data:
+  Settle{date: Date, full: Bool, paid: Opt}
+
+# The choices of `schedule_readings`, True being the second value of each.
+type Setting is Data:
+  Setting{given: Bool, twelfth: Bool, part_alone: Bool, floor_nil: Bool, so_far: Bool}
+
+def value_of(o: Opt) -> Nat:
+  match o:
+    case Nope{}:
+      0n
+    case Has{v}:
+      v
+
+def known(o: Opt) -> Bool:
+  match o:
+    case Nope{}:
+      False{}
+    case Has{v}:
+      True{}
+
+def was_paid(p: Paid) -> Bool:
+  match p:
+    case Unpaid{}:
+      False{}
+    case Paid{date, pence}:
+      True{}
+
+def paid_pence(p: Paid) -> Nat:
+  match p:
+    case Unpaid{}:
+      0n
+    case Paid{date, pence}:
+      pence
+
+def join(xs: +List<Line>, ys: +List<Line>) -> +List<Line>:
+  match xs:
+    case Nil{}:
+      ys
+    case x <> rest:
+      x <> join(rest, ys)
+
+def many(rows: +List<Row>) -> Nat:
+  match rows:
+    case Nil{}:
+      0n
+    case row <> rest:
+      1n+many(rest)
+
+def keep_row(on: Bool, row: Row, rest: +List<Row>) -> +List<Row>:
+  match on:
+    case True{}:
+      row <> rest
+    case False{}:
+      rest
+
+# The instalments due on or before a day.
+def up_to(+s: Date, rows: +List<Row>) -> +List<Row>:
+  match rows:
+    case Nil{}:
+      Nil{}
+    case row <> rest:
+      match row:
+        case Row{+due, pence, fixed, paid, gb, ge}:
+          keep_row(no_later(due, s), Row{due, pence, fixed, paid, gb, ge}, up_to(s, rest))
+
+# Option 3's instalments as rows: n level payments a month apart, with the formula's figures
+# at the other two rates given.
+def formula_rows(fuel: Nat, +k: Nat, +first: Date, +a: Nat, +b: Nat, +e: Nat) -> +List<Row>:
+  match fuel:
+    case 0n:
+      Nil{}
+    case 1n+f:
+      Row{add_months(first, k), a, 0n, Unpaid{}, b, e} <> formula_rows(f, 1n+k, first, a, b, e)
+
+# An instalment at another rate: the lender's figure, or the new level instalment (where
+# this one has a part that turns on the rate) and the fixed part.
+def reworked(given: Bool, +pence: Nat, +fixed: Nat, level: Nat, own: Nat) -> Nat:
+  match given:
+    case True{}:
+      own
+    case False{}:
+      Nat.add(pick(Nat.is_lt(fixed, pence), 0n, level), fixed)
+
+# Option 2 (and option 3): the contract's payment, on the day it falls due.
+def contract_line(+given: Bool, row: Row, +rb: Nat, +re: Nat) -> Line:
+  match row:
+    case Row{due, +pence, +fixed, paid, gb, ge}:
+      Line{due, pence, reworked(given, pence, fixed, rb, gb), reworked(given, pence, fixed, re, ge)}
+
+# Option 1: what was paid, on the day it was paid; a payment still to come as the contract
+# has it. The payment at the adjusted rate is never more than the payment made (5.4.12R(2)).
+def actual_line(paid: Paid, due: Date, +pence: Nat, ab: Nat, ae: Nat) -> Line:
+  match paid:
+    case Unpaid{}:
+      Line{due, pence, Nat.min(ab, pence), ae}
+    case Paid{date, +got}:
+      Line{date, got, Nat.min(ab, got), ae}
+
+def option_line(actual: Bool, +given: Bool, row: Row, +rb: Nat, +re: Nat) -> Line:
+  match actual:
+    case False{}:
+      contract_line(given, row, rb, re)
+    case True{}:
+      match row:
+        case Row{due, +pence, +fixed, paid, gb, ge}:
+          actual_line(paid, due, pence, reworked(given, pence, fixed, rb, gb), reworked(given, pence, fixed, re, ge))
+
+def schedule_lines(+actual: Bool, +given: Bool, rows: +List<Row>, +rb: Nat, +re: Nat) -> +List<Line>:
+  match rows:
+    case Nil{}:
+      Nil{}
+    case row <> rest:
+      option_line(actual, given, row, rb, re) <> schedule_lines(actual, given, rest, rb, re)
+
+# A part settlement is a line of its own: the same sum at the other rates, or none.
+def part_line(alone: Bool, date: Date, +sum: Nat) -> Line:
+  match alone:
+    case False{}:
+      Line{date, sum, sum, sum}
+    case True{}:
+      Line{date, sum, 0n, 0n}
+
+def keep_line(on: Bool, line: Line, rest: +List<Line>) -> +List<Line>:
+  match on:
+    case True{}:
+      line <> rest
+    case False{}:
+      rest
+
+# The part settlements dated before a day, as lines.
+def parts_before(+d: Date, +alone: Bool, settles: +List<Settle>) -> +List<Line>:
+  match settles:
+    case Nil{}:
+      Nil{}
+    case settle <> rest:
+      match settle:
+        case Settle{+date, full, paid}:
+          keep_line(Bool.and(Bool.not(full), earlier(date, d)), part_line(alone, date, value_of(paid)), parts_before(d, alone, rest))
+
+def keep_settle(on: Bool, settle: Settle, rest: +List<Settle>) -> +List<Settle>:
+  match on:
+    case True{}:
+      settle <> rest
+    case False{}:
+      rest
+
+def settles_from(+d: Date, settles: +List<Settle>) -> +List<Settle>:
+  match settles:
+    case Nil{}:
+      Nil{}
+    case settle <> rest:
+      match settle:
+        case Settle{+date, full, paid}:
+          keep_settle(Bool.not(earlier(date, d)), Settle{date, full, paid}, settles_from(d, rest))
+
+def all_parts(+alone: Bool, settles: +List<Settle>) -> +List<Line>:
+  match settles:
+    case Nil{}:
+      Nil{}
+    case settle <> rest:
+      match settle:
+        case Settle{date, full, paid}:
+          keep_line(Bool.not(full), part_line(alone, date, value_of(paid)), all_parts(alone, rest))
+
+def due_of(row: Row) -> Date:
+  match row:
+    case Row{due, pence, fixed, paid, gb, ge}:
+      due
+
+# The lines in instalment order, each part settlement before the first instalment due after
+# it.
+def merged(+actual: Bool, +given: Bool, +alone: Bool, rows: +List<Row>, +settles: +List<Settle>, +rb: Nat, +re: Nat) -> +List<Line>:
+  match rows:
+    case Nil{}:
+      all_parts(alone, settles)
+    case +row <> rest:
+      join(parts_before(due_of(row), alone, settles),
+        option_line(actual, given, row, rb, re) <> merged(actual, given, alone, rest, settles_from(due_of(row), settles), rb, re))
+
+# Working a contract again, 5.4.11R(2)
+# ------------------------------------
+# The level instalment R at another rate x/d, the fixed parts held: R is the credit less the
+# present value of the fixed parts, over the present value of one penny on each row that has
+# a part turning on the rate. With q = d + x, over q^N: the powers q^N, d^k, and the two
+# sums, built row by row.
+
+type Bank is Data:
+  Bank{power: +List<Nat>, dpow: +List<Nat>, ones: +List<Nat>, held: +List<Nat>}
+
+def list_if(on: Bool, xs: +List<Nat>) -> +List<Nat>:
+  match on:
+    case True{}:
+      xs
+    case False{}:
+      Nil{}
+
+def bank_step(bk: Bank, +q: Nat, +d: Nat, +turns: Bool, +fixed: Nat, +b: Nat) -> Bank:
+  match bk:
+    case Bank{power, dpow, ones, held}:
+      +next = muladd(dpow, d, Nil{}, 0n, b)
+      Bank{muladd(power, q, Nil{}, 0n, b), next, muladd(ones, q, list_if(turns, next), 0n, b), muladd(held, q, muladd(next, fixed, Nil{}, 0n, b), 0n, b)}
+
+def bank(rows: +List<Row>, bk: Bank, +q: Nat, +d: Nat, +b: Nat) -> Bank:
+  match rows:
+    case Nil{}:
+      bk
+    case row <> rest:
+      match row:
+        case Row{due, pence, +fixed, paid, gb, ge}:
+          bank(rest, bank_step(bk, q, d, Nat.is_lt(fixed, pence), fixed, b), q, d, b)
+
+# The greatest m below 2^k with m x (2s) + f no more than n.
+def next_over(+m: Nat, +j: Nat, +s: +List<Nat>, +f: +List<Nat>, +n: +List<Nat>, +b: Nat) -> Nat:
+  pick(no_more(muladd(s, Nat.mul(2n, Nat.add(m, pow2(j))), f, 0n, b), n), m, Nat.add(m, pow2(j)))
+
+def over_quotient(+k: Nat, +m: Nat, +s: +List<Nat>, +f: +List<Nat>, +n: +List<Nat>, +b: Nat) -> Nat:
+  match k:
+    case 0n:
+      m
+    case 1n+j:
+      over_quotient(j, next_over(m, j, s, f, n, b), s, f, n, b)
+
+# The same search, but none where the answer is 2 to the bits or more: it never stops short.
+def search_if(too_big: Bool, +bits: Nat, +s: +List<Nat>, +f: +List<Nat>, +n: +List<Nat>, +b: Nat) -> Opt:
+  match too_big:
+    case True{}:
+      Nope{}
+    case False{}:
+      Has{over_quotient(bits, 0n, s, f, n, b)}
+
+def bounded(+s: +List<Nat>, +f: +List<Nat>, +n: +List<Nat>, +bits: Nat, +b: Nat) -> Opt:
+  search_if(no_more(muladd(s, Nat.mul(2n, pow2(bits)), f, 0n, b), n), bits, s, f, n, b)
+
+def level_if(held_fits: Bool, +bits: Nat, +p: Nat, +power: +List<Nat>, +ones: +List<Nat>, +held: +List<Nat>, +b: Nat) -> Opt:
+  match held_fits:
+    case False{}:
+      Nope{}
+    case True{}:
+      bounded(ones, muladd(held, 2n, Nil{}, 0n, b), muladd(power, Nat.mul(2n, p), ones, 0n, b), bits, b)
+
+# None where the fixed parts alone are worth more than the credit, or the instalment would be
+# 2 to the 34 pence or more.
+def level_from(bk: Bank, +bits: Nat, +p: Nat, +b: Nat) -> Opt:
+  match bk:
+    case Bank{+power, dpow, +ones, +held}:
+      level_if(no_more(held, muladd(power, p, Nil{}, 0n, b)), bits, p, power, ones, held, b)
+
+def level_at(+cf: Cfg, +p: Nat, +x: Nat, +d: Nat, rows: +List<Row>) -> Opt:
+  match cf:
+    case Cfg{steps, kp, dd, +b, bits}:
+      level_from(bank(rows, Bank{1n <> Nil{}, 1n <> Nil{}, Nil{}, Nil{}}, Nat.add(d, x), d, b), bits, p, b)
+
+# The monthly rate equivalent to a yearly rate of x ten-millionths, in millionths to the
+# nearest: the greatest i with (2 x 10^6 + 2i - 1)^12 x 10^7 no more than
+# (10^7 + x) x (2 x 10^6)^12.
+def pow_big(n: Nat, +q: Nat, +b: Nat) -> +List<Nat>:
+  match n:
+    case 0n:
+      1n <> Nil{}
+    case 1n+j:
+      muladd(pow_big(j, q, b), q, Nil{}, 0n, b)
+
+def rate_fits(+i: Nat, +x: Nat, +b: Nat) -> Bool:
+  no_more(muladd(pow_big(12n, Nat.sub(Nat.add(Nat.mul(2n, million()), Nat.mul(2n, i)), 1n), b), ten_million(), Nil{}, 0n, b),
+    muladd(pow_big(12n, Nat.mul(2n, million()), b), Nat.add(ten_million(), x), Nil{}, 0n, b))
+
+def rate_search(+k: Nat, +i: Nat, +x: Nat, +b: Nat) -> Nat:
+  match k:
+    case 0n:
+      i
+    case 1n+j:
+      +up = Nat.add(i, pow2(j))
+      rate_search(j, pick(rate_fits(up, x, b), i, up), x, b)
+
+def monthly(+x: Nat) -> Nat:
+  rate_search(17n, 0n, x, base())
+
+# The level instalment of a contract worked again at a yearly rate of x ten-millionths: at
+# the monthly rate equivalent to it, or at a twelfth of it.
+def level_rework(twelfth: Bool, +cf: Cfg, +p: Nat, +x: Nat, rows: +List<Row>) -> Opt:
+  match twelfth:
+    case True{}:
+      level_at(cf, p, x, dd(), rows)
+    case False{}:
+      level_at(cf, p, monthly(x), million(), rows)
+
+# Which contracts can be worked again: every part that turns on the rate the same, except
+# that the last may be up to a pound away.
+def has_turning(rows: +List<Row>) -> Bool:
+  match rows:
+    case Nil{}:
+      False{}
+    case row <> rest:
+      match row:
+        case Row{due, pence, fixed, paid, gb, ge}:
+          Bool.or(Nat.is_lt(fixed, pence), has_turning(rest))
+
+def first_turning(rows: +List<Row>) -> Nat:
+  match rows:
+    case Nil{}:
+      0n
+    case row <> rest:
+      match row:
+        case Row{due, +pence, +fixed, paid, gb, ge}:
+          pick(Nat.is_lt(fixed, pence), first_turning(rest), Nat.sub(pence, fixed))
+
+def near(+x: Nat, +y: Nat) -> Bool:
+  Bool.and(Nat.is_le(Nat.sub(x, y), 100n), Nat.is_le(Nat.sub(y, x), 100n))
+
+def level_here(turns: Bool, later: Bool, +part: Nat, +c: Nat, rest: Bool) -> Bool:
+  match turns:
+    case False{}:
+      rest
+    case True{}:
+      match later:
+        case True{}:
+          Bool.and(Nat.is_eq(part, c), rest)
+        case False{}:
+          Bool.and(near(part, c), rest)
+
+def level_ok(+c: Nat, rows: +List<Row>) -> Bool:
+  match rows:
+    case Nil{}:
+      True{}
+    case row <> +rest:
+      match row:
+        case Row{due, +pence, +fixed, paid, gb, ge}:
+          level_here(Nat.is_lt(fixed, pence), has_turning(rest), Nat.sub(pence, fixed), c, level_ok(c, rest))
+
+# Early settlement: regulation 4 of the Consumer Credit (Early Settlement) Regulations 2004
+# ----------------------------------------------------------------------------------------
+
+# The days from one day to a later one.
+def days_from(steps: Nat, +y: Nat, os: Nat, +oe: Nat) -> Nat:
+  match steps:
+    case 0n:
+      Nat.sub(oe, os)
+    case 1n+k:
+      Nat.add(Nat.sub(year_length(leap(y)), os), days_from(k, 1n+y, 0n, oe))
+
+def days(+s: Date, +e: Date) -> Nat:
+  match s:
+    case Date{+ys, ms, ds}:
+      match e:
+        case Date{ye, me, de}:
+          days_from(Nat.sub(ye, ys), ys, ordinal(s), ordinal(e))
+
+# Where a day falls among the instalments: how many are due on or before it, the last of
+# those dates (the day of the agreement if there is none) and the next.
+type Spot is Data:
+  Spot{before: Nat, from: Date, to: Date}
+
+def spot_pick(past: Bool, further: Spot, here: Spot) -> Spot:
+  match past:
+    case True{}:
+      further
+    case False{}:
+      here
+
+def spot(rows: +List<Row>, +u: Date, +from: Date, +n: Nat) -> Spot:
+  match rows:
+    case Nil{}:
+      Spot{n, from, from}
+    case row <> rest:
+      match row:
+        case Row{+due, pence, fixed, paid, gb, ge}:
+          spot_pick(no_later(due, u), spot(rest, u, due, 1n+n), Spot{n, from, due})
+
+def spot_days(sp: Spot, u: Date) -> Nat:
+  match sp:
+    case Spot{before, from, to}:
+      days(from, u)
+
+def spot_length(sp: Spot) -> Nat:
+  match sp:
+    case Spot{before, from, to}:
+      days(from, to)
+
+def spot_before(sp: Spot) -> Nat:
+  match sp:
+    case Spot{before, from, to}:
+      before
+
+# (1 + i millionths)^(e / len) cut to nine decimal places: the greatest f with
+# f^len x 10^(6e) no more than (10^6 + i)^e x 10^(9 len).
+def times_big(n: Nat, +m: Nat, xs: +List<Nat>, +b: Nat) -> +List<Nat>:
+  match n:
+    case 0n:
+      xs
+    case 1n+j:
+      times_big(j, m, muladd(xs, m, Nil{}, 0n, b), b)
+
+def factor_fits(+f: Nat, +e: Nat, +len: Nat, +right: +List<Nat>, +b: Nat) -> Bool:
+  no_more(times_big(e, million(), pow_big(len, f, b), b), right)
+
+def factor_search(+k: Nat, +delta: Nat, +e: Nat, +len: Nat, +right: +List<Nat>, +b: Nat) -> Nat:
+  match k:
+    case 0n:
+      Nat.add(billion(), delta)
+    case 1n+j:
+      +up = Nat.add(delta, pow2(j))
+      factor_search(j, pick(factor_fits(Nat.add(billion(), up), e, len, right, b), delta, up), e, len, right, b)
+
+def factor_if(none: Bool, +i: Nat, +e: Nat, +len: Nat, +b: Nat) -> Nat:
+  match none:
+    case True{}:
+      billion()
+    case False{}:
+      factor_search(26n, 0n, e, len, times_big(len, billion(), pow_big(e, Nat.add(million(), i), b), b), b)
+
+def part_factor(+i: Nat, +e: Nat, +len: Nat) -> Nat:
+  factor_if(Nat.is_eq(e, 0n), i, e, len, base())
+
+def paid_column(lines: +List<Line>) -> +List<Nat>:
+  match lines:
+    case Nil{}:
+      Nil{}
+    case line <> rest:
+      match line:
+        case Line{date, paid, adjusted, low}:
+          paid <> paid_column(rest)
+
+def adjusted_column(lines: +List<Line>) -> +List<Nat>:
+  match lines:
+    case Nil{}:
+      Nil{}
+    case line <> rest:
+      match line:
+        case Line{date, paid, adjusted, low}:
+          adjusted <> adjusted_column(rest)
+
+def low_column(lines: +List<Line>) -> +List<Nat>:
+  match lines:
+    case Nil{}:
+      Nil{}
+    case line <> rest:
+      match line:
+        case Line{date, paid, adjusted, low}:
+          low <> low_column(rest)
+
+# A part settlement in a balance: the instalments due before it, the sum, and the factor of
+# the days of that month gone by then.
+type Part is Data:
+  Part{at: Nat, sum: Nat, factor: Nat}
+
+def part_of(sp: Spot, +date: Date, sum: Nat, +i: Nat) -> Part:
+  match sp:
+    case Spot{before, +from, to}:
+      Part{before, sum, part_factor(i, days(from, date), days(from, to))}
+
+def keep_part(full: Bool, part: Part, rest: +List<Part>) -> +List<Part>:
+  match full:
+    case True{}:
+      rest
+    case False{}:
+      part <> rest
+
+def parts_of(settles: +List<Settle>, +agree: Date, +rows: +List<Row>, +i: Nat) -> +List<Part>:
+  match settles:
+    case Nil{}:
+      Nil{}
+    case settle <> rest:
+      match settle:
+        case Settle{+date, full, paid}:
+          keep_part(full, part_of(spot(rows, date, agree, 0n), date, value_of(paid), i), parts_of(rest, agree, rows, i))
+
+# The credit grown and the sums repaid grown, over one denominator.
+type Books is Data:
+  Books{credit: +List<Nat>, paid: +List<Nat>, den: +List<Nat>}
+
+# Take off a sum divided by its factor: the factor goes into the denominator, so nothing is
+# rounded.
+def book_part(on: Bool, bk: Books, +p: Nat, +f: Nat, +b: Nat) -> Books:
+  match on:
+    case False{}:
+      bk
+    case True{}:
+      match bk:
+        case Books{credit, paid, +den}:
+          Books{muladd(credit, f, Nil{}, 0n, b), muladd(paid, f, muladd(muladd(den, p, Nil{}, 0n, b), billion(), Nil{}, 0n, b), 0n, b), muladd(den, f, Nil{}, 0n, b)}
+
+def book_parts(parts: +List<Part>, +k: Nat, bk: Books, +b: Nat) -> Books:
+  match parts:
+    case Nil{}:
+      bk
+    case part <> rest:
+      match part:
+        case Part{at, sum, factor}:
+          book_parts(rest, k, book_part(Nat.is_eq(at, k), bk, sum, factor, b), b)
+
+# One month at q/d, with the instalment h repaid at its end.
+def book_month(bk: Books, +q: Nat, +d: Nat, +h: Nat, +b: Nat) -> Books:
+  match bk:
+    case Books{credit, paid, den}:
+      +next = muladd(den, d, Nil{}, 0n, b)
+      Books{muladd(credit, q, Nil{}, 0n, b), muladd(paid, q, muladd(next, h, Nil{}, 0n, b), 0n, b), next}
+
+# The instalments after the first k, in order, each followed by the part sums of its month.
+def books(amounts: +List<Nat>, +parts: +List<Part>, +k: Nat, bk: Books, +q: Nat, +d: Nat, +b: Nat) -> Books:
+  match amounts:
+    case Nil{}:
+      bk
+    case h <> rest:
+      books(rest, parts, 1n+k, book_parts(parts, 1n+k, book_month(bk, q, d, h, b), b), q, d, b)
+
+# What is owed, carried on by the factor f (in thousand-millionths) for the part month after
+# the last instalment, rounded half up once and never below nothing.
+def owed_close(bk: Books, +f: Nat, +b: Nat) -> Opt:
+  match bk:
+    case Books{credit, paid, den}:
+      +s = muladd(den, billion(), Nil{}, 0n, b)
+      bounded(s, muladd(paid, Nat.mul(2n, f), Nil{}, 0n, b), muladd(credit, Nat.mul(2n, f), s, 0n, b), 34n, b)
+
+# What is owed on p pence at i millionths a month after these instalments and part sums.
+def owed(+p: Nat, +i: Nat, amounts: +List<Nat>, +parts: +List<Part>, +f: Nat) -> Opt:
+  owed_close(books(amounts, parts, 0n, book_parts(parts, 0n, Books{muladd(1n <> Nil{}, p, Nil{}, 0n, base()), Nil{}, 1n <> Nil{}}, base()), Nat.add(million(), i), million(), base()), f, base())
+
+# The option and the settlements
+# ------------------------------
+
+def any_settle(settles: +List<Settle>) -> Bool:
+  match settles:
+    case Nil{}:
+      False{}
+    case settle <> rest:
+      True{}
+
+def any_part(settles: +List<Settle>) -> Bool:
+  match settles:
+    case Nil{}:
+      False{}
+    case settle <> rest:
+      match settle:
+        case Settle{date, full, paid}:
+          Bool.or(Bool.not(full), any_part(rest))
+
+def all_sums(settles: +List<Settle>) -> Bool:
+  match settles:
+    case Nil{}:
+      True{}
+    case settle <> rest:
+      match settle:
+        case Settle{date, full, paid}:
+          Bool.and(known(paid), all_sums(rest))
+
+def any_sum(settles: +List<Settle>) -> Bool:
+  match settles:
+    case Nil{}:
+      False{}
+    case settle <> rest:
+      match settle:
+        case Settle{date, full, paid}:
+          Bool.or(known(paid), any_sum(rest))
+
+def sums(settles: +List<Settle>) -> Nat:
+  match settles:
+    case Nil{}:
+      0n
+    case settle <> rest:
+      match settle:
+        case Settle{date, full, paid}:
+          Nat.add(value_of(paid), sums(rest))
+
+# The full settlement, if there is one.
+type Full is Data:
+  NoFull{}
+  Full{date: Date, paid: Opt}
+
+def full_pick(full: Bool, date: Date, paid: Opt, rest: Full) -> Full:
+  match full:
+    case True{}:
+      Full{date, paid}
+    case False{}:
+      rest
+
+def full_of(settles: +List<Settle>) -> Full:
+  match settles:
+    case Nil{}:
+      NoFull{}
+    case settle <> rest:
+      match settle:
+        case Settle{date, full, paid}:
+          full_pick(full, date, paid, full_of(rest))
+
+def is_full(f: Full) -> Bool:
+  match f:
+    case NoFull{}:
+      False{}
+    case Full{date, paid}:
+      True{}
+
+def cut_off(f: Full, redr: Date) -> Date:
+  match f:
+    case NoFull{}:
+      redr
+    case Full{date, paid}:
+      date
+
+# Whether every instalment due on or before a day has its actual payment.
+def all_paid_to(+cut: Date, rows: +List<Row>) -> Bool:
+  match rows:
+    case Nil{}:
+      True{}
+    case row <> rest:
+      match row:
+        case Row{due, pence, fixed, paid, gb, ge}:
+          Bool.and(Bool.or(Bool.not(no_later(due, cut)), was_paid(paid)), all_paid_to(cut, rest))
+
+def any_paid(rows: +List<Row>) -> Bool:
+  match rows:
+    case Nil{}:
+      False{}
+    case row <> rest:
+      match row:
+        case Row{due, pence, fixed, paid, gb, ge}:
+          Bool.or(was_paid(paid), any_paid(rest))
+
+def paid_total(rows: +List<Row>) -> Nat:
+  match rows:
+    case Nil{}:
+      0n
+    case row <> rest:
+      match row:
+        case Row{due, pence, fixed, paid, gb, ge}:
+          Nat.add(paid_pence(paid), paid_total(rest))
+
+# The instalments not yet paid that fall due after the redress date.
+def still_due(+redr: Date, rows: +List<Row>) -> Nat:
+  match rows:
+    case Nil{}:
+      0n
+    case row <> rest:
+      match row:
+        case Row{due, pence, fixed, paid, gb, ge}:
+          Nat.add(pick(Bool.and(earlier(redr, due), Bool.not(was_paid(paid))), 0n, pence), still_due(redr, rest))
+
+# 5.4.10R(2) to (4): option 1 where there was an early settlement and every actual payment is
+# known; option 2 where the contract's payments are known; option 3 otherwise.
+def option_pick(contract: Bool, actual: Bool) -> Nat:
+  match contract:
+    case False{}:
+      3n
+    case True{}:
+      match actual:
+        case True{}:
+          1n
+        case False{}:
+          2n
+
+def has_rows(rows: +List<Row>) -> Bool:
+  match rows:
+    case Nil{}:
+      False{}
+    case row <> rest:
+      True{}
+
+def option_of(+rows: +List<Row>, +settles: +List<Settle>, +redr: Date) -> Nat:
+  option_pick(has_rows(rows), Bool.and(any_settle(settles), Bool.and(all_sums(settles), all_paid_to(cut_off(full_of(settles), redr), rows))))
+
+# Putting a schedule together
+# ---------------------------
+
+# Why no answer is given.
+type Bad is Data:
+  BadNone{}
+  BadPart{}
+  BadUneven{}
+  BadFixed{}
+  BadPeriod{}
+  BadBalance{}
+  BadTotal{}
+
+# The full settlement as worked: its day, the instalments before it, the three figures and
+# the three monthly rates in millionths.
+type Settled is Data:
+  NoSettled{}
+  Settled{date: Date, before: Nat, paid: Nat, adjusted: Nat, low: Nat, rate: Nat, adjusted_rate: Nat, low_rate: Nat}
+
+# The working of a hybrid figure.
+type Work is Data:
+  NoWork{}
+  Work{monthly: Opt, other: Opt, rows: +List<Fig>, diff: Signed, interest: Signed, cap_diff: Signed, cap_interest: Signed, adjusted_apr: Nat, low_apr: Nat, settled: Settled, counted: Opt}
+
+type Got is Data:
+  Got{bad: Bad, hy: Hy, work: Work}
+
+def refused(bad: Bad) -> Got:
+  Got{bad, HyNone{}, NoWork{}}
+
+# What every later step needs: the arithmetic, the settings, whether the working is wanted,
+# whether the actual payments are used (option 1), and the facts. xa and xb are the APR and
+# the market adjusted APR in ten-millionths; low the 5th percentile in basis points.
+type Ctx is Data:
+  Ctx{cf: Cfg, st: Setting, show: Bool, actual: Bool, agree: Date, redr: Date, credit: Nat, c: Nat, g_ac: Nat, tbl: +List<Nat>, paid: Opt, xa: Nat, xb: Nat, low: Nat, settles: +List<Settle>}
+
+# The rows to be worked, how the other two rates' instalments are come by, and the two
+# monthly instalments the answer shows.
+type Prep is Data:
+  Prep{bad: Bad, rows: +List<Row>, given: Bool, rb: Nat, re: Nat, monthly: Opt, other: Opt}
+
+def prep_bad(bad: Bad) -> Prep:
+  Prep{bad, Nil{}, True{}, 0n, 0n, Nope{}, Nope{}}
+
+def prep_levels(b: Opt, e: Opt, rows: +List<Row>, monthly: Nat) -> Prep:
+  match b:
+    case Nope{}:
+      prep_bad(BadFixed{})
+    case Has{+rb}:
+      match e:
+        case Nope{}:
+          prep_bad(BadFixed{})
+        case Has{re}:
+          Prep{BadNone{}, rows, False{}, rb, re, Has{monthly}, Has{rb}}
+
+def prep_even(ok: Bool, +cf: Cfg, +twelfth: Bool, +credit: Nat, +xb: Nat, +xe: Nat, +rows: +List<Row>) -> Prep:
+  match ok:
+    case False{}:
+      prep_bad(BadUneven{})
+    case True{}:
+      prep_levels(level_rework(twelfth, cf, credit, xb, rows), level_rework(twelfth, cf, credit, xe, rows), rows, first_turning(rows))
+
+def prep_rows(given: Bool, cf: Cfg, twelfth: Bool, credit: Nat, xb: Nat, xe: Nat, +rows: +List<Row>) -> Prep:
+  match given:
+    case True{}:
+      Prep{BadNone{}, rows, True{}, 0n, 0n, Nope{}, Nope{}}
+    case False{}:
+      prep_even(Bool.and(has_turning(rows), level_ok(first_turning(rows), rows)), cf, twelfth, credit, xb, xe, rows)
+
+# The lines, and the settlement if there is one.
+type Made is Data:
+  Made{bad: Bad, lines: +List<Line>, settled: Settled}
+
+def made_bad(bad: Bad) -> Made:
+  Made{bad, Nil{}, NoSettled{}}
+
+def period_ok(sp: Spot) -> Bool:
+  Nat.is_le(spot_length(sp), 92n)
+
+def parts_ok(settles: +List<Settle>, +agree: Date, +rows: +List<Row>) -> Bool:
+  match settles:
+    case Nil{}:
+      True{}
+    case settle <> rest:
+      match settle:
+        case Settle{date, full, paid}:
+          Bool.and(Bool.or(full, period_ok(spot(rows, date, agree, 0n))), parts_ok(rest, agree, rows))
+
+def counted_parts(alone: Bool, settles: +List<Settle>, agree: Date, rows: +List<Row>, i: Nat) -> +List<Part>:
+  match alone:
+    case True{}:
+      Nil{}
+    case False{}:
+      parts_of(settles, agree, rows, i)
+
+# The balance on a day e days into a period of len days, over one side's instalments and the
+# part settlements counted in it.
+def balance_on(alone: Bool, settles: +List<Settle>, agree: Date, rows: +List<Row>, credit: Nat, +i: Nat, column: +List<Nat>, e: Nat, len: Nat) -> Opt:
+  owed(credit, i, column, counted_parts(alone, settles, agree, rows, i), part_factor(i, e, len))
+
+# The settlement payment at the contract's own rate is worked only where the actual payment
+# is not used.
+def apr_side(actual: Bool, settles: +List<Settle>, agree: Date, rows: +List<Row>, credit: Nat, i: Nat, column: +List<Nat>, e: Nat, len: Nat) -> Opt:
+  match actual:
+    case True{}:
+      Has{0n}
+    case False{}:
+      balance_on(True{}, settles, agree, rows, credit, i, column, e, len)
+
+def full_line(actual: Bool, date: Date, paid: Opt, a: Nat, b: Nat, e: Nat) -> Line:
+  match actual:
+    case True{}:
+      +got = value_of(paid)
+      Line{date, got, Nat.min(b, got), e}
+    case False{}:
+      Line{date, a, b, e}
+
+def full_made(+line: Line, body: +List<Line>, before: Nat, ia: Nat, ib: Nat, ie: Nat) -> Made:
+  match line:
+    case Line{date, paid, adjusted, low}:
+      Made{BadNone{}, join(body, Line{date, paid, adjusted, low} <> Nil{}), Settled{date, before, paid, adjusted, low, ia, ib, ie}}
+
+def full_sides(a: Opt, b: Opt, e: Opt, actual: Bool, date: Date, paid: Opt, body: +List<Line>, before: Nat, ia: Nat, ib: Nat, ie: Nat) -> Made:
+  match a:
+    case Nope{}:
+      made_bad(BadBalance{})
+    case Has{av}:
+      match b:
+        case Nope{}:
+          made_bad(BadBalance{})
+        case Has{bv}:
+          match e:
+            case Nope{}:
+              made_bad(BadBalance{})
+            case Has{ev}:
+              full_made(full_line(actual, date, paid, av, bv, ev), body, before, ia, ib, ie)
+
+def full_worked(+actual: Bool, +alone: Bool, +settles: +List<Settle>, +agree: Date, +rows: +List<Row>, +credit: Nat, +date: Date, paid: Opt, +history: +List<Line>, body: +List<Line>, before: Nat, +e: Nat, +len: Nat, +ia: Nat, +ib: Nat, +ie: Nat) -> Made:
+  full_sides(
+    apr_side(actual, settles, agree, rows, credit, ia, paid_column(history), e, len),
+    balance_on(alone, settles, agree, rows, credit, ib, adjusted_column(history), e, len),
+    balance_on(alone, settles, agree, rows, credit, ie, low_column(history), e, len),
+    actual, date, paid, body, before, ia, ib, ie)
+
+def full_if(ok: Bool, +sp: Spot, +actual: Bool, +given: Bool, +alone: Bool, +settles: +List<Settle>, +agree: Date, +rows: +List<Row>, +credit: Nat, +date: Date, paid: Opt, +rb: Nat, +re: Nat, xa: Nat, xb: Nat, low: Nat) -> Made:
+  match ok:
+    case False{}:
+      made_bad(BadPeriod{})
+    case True{}:
+      full_worked(actual, alone, settles, agree, rows, credit, date, paid,
+        schedule_lines(actual, given, up_to(date, rows), rb, re),
+        merged(actual, given, alone, up_to(date, rows), settles, rb, re),
+        spot_before(sp), spot_days(sp, date), spot_length(sp), monthly(xa), monthly(xb), monthly(Nat.mul(low, 1000n)))
+
+def full_at(+sp: Spot, actual: Bool, given: Bool, +alone: Bool, +settles: +List<Settle>, +agree: Date, +rows: +List<Row>, credit: Nat, date: Date, paid: Opt, rb: Nat, re: Nat, xa: Nat, xb: Nat, low: Nat) -> Made:
+  full_if(Bool.and(period_ok(sp), Bool.or(alone, parts_ok(settles, agree, rows))), sp, actual, given, alone, settles, agree, rows, credit, date, paid, rb, re, xa, xb, low)
+
+def made_from(full: Full, actual: Bool, given: Bool, +alone: Bool, +settles: +List<Settle>, +agree: Date, +rows: +List<Row>, credit: Nat, rb: Nat, re: Nat, xa: Nat, xb: Nat, low: Nat) -> Made:
+  match full:
+    case NoFull{}:
+      Made{BadNone{}, merged(actual, given, alone, rows, settles, rb, re), NoSettled{}}
+    case Full{+date, paid}:
+      full_at(spot(rows, date, agree, 0n), actual, given, alone, settles, agree, rows, credit, date, paid, rb, re, xa, xb, low)
+
+# Cap 3's total: the one given, as it is; with none, under option 1, the actual payments and,
+# for an agreement still running, the instalments yet to fall due.
+def counted_of(paid: Opt, actual: Bool, so_far: Bool, redr: Date, +rows: +List<Row>, +settles: +List<Settle>) -> Opt:
+  match paid:
+    case Has{t}:
+      Has{t}
+    case Nope{}:
+      match actual:
+        case False{}:
+          Nope{}
+        case True{}:
+          Has{Nat.add(Nat.add(paid_total(rows), sums(settles)), pick(Bool.or(so_far, is_full(full_of(settles))), still_due(redr, rows), 0n))}
+
+def total_short(paid: Opt, actual: Bool, paid_sum: Nat) -> Bool:
+  match paid:
+    case Nope{}:
+      False{}
+    case Has{t}:
+      Bool.and(actual, Nat.is_lt(t, paid_sum))
+
+def working_rows(show: Bool, st: Nat, k: Nat, tbl: +List<Nat>, redr: Date, floor_nil: Bool, lines: +List<Line>) -> +List<Fig>:
+  match show:
+    case False{}:
+      Nil{}
+    case True{}:
+      figs(st, k, tbl, redr, floor_nil, lines, nothing(), nothing())
+
+def tallied(+k: Nat, +ta: Tally, +tl: Tally, rows: +List<Fig>, +monthly: Opt, +other: Opt, c: Nat, cf: Cfg, +counted: Opt, credit: Nat, g_ac: Nat, xb: Nat, low: Nat, settled: Settled) -> Got:
+  Got{BadNone{}, figures_from(value_of(monthly), value_of(other), net_of(k, ta), net_of(k, tl), c, cap3_of(cf, counted, credit, g_ac)),
+    Work{monthly, other, rows, diff_of(ta), int_of(k, ta), diff_of(tl), int_of(k, tl), xb, low, settled, counted}}
+
+def summed(short_total: Bool, +cf: Cfg, +floor_nil: Bool, show: Bool, +tbl: +List<Nat>, +redr: Date, +lines: +List<Line>, monthly: Opt, other: Opt, c: Nat, counted: Opt, credit: Nat, g_ac: Nat, xb: Nat, low: Nat, settled: Settled) -> Got:
+  match short_total:
+    case True{}:
+      refused(BadTotal{})
+    case False{}:
+      match cf:
+        case Cfg{+steps, +kp, d, b, bits}:
+          tallied(1n+kp,
+            tally_of(steps, Nat.add(1n+kp, 1n+kp), tbl, redr, floor_nil, against_adjusted(lines), nothing()),
+            tally_of(steps, Nat.add(1n+kp, 1n+kp), tbl, redr, floor_nil, against_low(lines), nothing()),
+            working_rows(show, steps, 1n+kp, tbl, redr, floor_nil, lines),
+            monthly, other, c, Cfg{steps, kp, d, b, bits}, counted, credit, g_ac, xb, low, settled)
+
+def of_made(made: Made, ctx: Ctx, +rows: +List<Row>, monthly: Opt, other: Opt) -> Got:
+  match made:
+    case Made{bad, lines, settled}:
+      match bad:
+        case BadNone{}:
+          match ctx:
+            case Ctx{cf, st, show, +actual, agree, +redr, credit, c, g_ac, tbl, +paid, xa, xb, low, +settles}:
+              match st:
+                case Setting{given, twelfth, part_alone, floor_nil, so_far}:
+                  summed(total_short(paid, actual, Nat.add(paid_total(rows), sums(settles))), cf, floor_nil, show, tbl, redr, lines, monthly, other, c,
+                    counted_of(paid, actual, so_far, redr, rows, settles), credit, g_ac, xb, low, settled)
+        case BadPart{}:
+          refused(BadPart{})
+        case BadUneven{}:
+          refused(BadUneven{})
+        case BadFixed{}:
+          refused(BadFixed{})
+        case BadPeriod{}:
+          refused(BadPeriod{})
+        case BadBalance{}:
+          refused(BadBalance{})
+        case BadTotal{}:
+          refused(BadTotal{})
+
+def part_alone_of(st: Setting) -> Bool:
+  match st:
+    case Setting{given, twelfth, part_alone, floor_nil, so_far}:
+      part_alone
+
+def made_of(+ctx: Ctx, given: Bool, +rows: +List<Row>, rb: Nat, re: Nat) -> Made:
+  match ctx:
+    case Ctx{cf, +st, show, actual, agree, redr, credit, c, g_ac, tbl, paid, xa, xb, low, +settles}:
+      made_from(full_of(settles), actual, given, part_alone_of(st), settles, agree, rows, credit, rb, re, xa, xb, low)
+
+def of_prep(prep: Prep, +ctx: Ctx) -> Got:
+  match prep:
+    case Prep{bad, +rows, given, rb, re, monthly, other}:
+      match bad:
+        case BadNone{}:
+          of_made(made_of(ctx, given, rows, rb, re), ctx, rows, monthly, other)
+        case BadPart{}:
+          refused(BadPart{})
+        case BadUneven{}:
+          refused(BadUneven{})
+        case BadFixed{}:
+          refused(BadFixed{})
+        case BadPeriod{}:
+          refused(BadPeriod{})
+        case BadBalance{}:
+          refused(BadBalance{})
+        case BadTotal{}:
+          refused(BadTotal{})
+
+# Option 3 takes the formula's three instalments as given; options 1 and 2 work the
+# contract again, or take the lender's figures.
+def prep_option(formula: Bool, cf: Cfg, st: Setting, +n: Nat, +first: Date, credit: Nat, xb: Nat, xe: Nat, rows: +List<Row>, +a: Nat, +b: Nat) -> Prep:
+  match formula:
+    case True{}:
+      Prep{BadNone{}, formula_rows(n, 0n, first, a, b, payment(cf, credit, xe, n)), True{}, 0n, 0n, Has{a}, Has{b}}
+    case False{}:
+      match st:
+        case Setting{given, twelfth, part_alone, floor_nil, so_far}:
+          prep_rows(given, cf, twelfth, credit, xb, xe, rows)
+
+def fig_a(hy: Hy) -> Nat:
+  match hy:
+    case HyNone{}:
+      0n
+    case HyMin{}:
+      0n
+    case HyNo11{}:
+      0n
+    case HyFig{a, b, d, h, cap1, cap2, cap3, fig}:
+      a
+
+def fig_b(hy: Hy) -> Nat:
+  match hy:
+    case HyNone{}:
+      0n
+    case HyMin{}:
+      0n
+    case HyNo11{}:
+      0n
+    case HyFig{a, b, d, h, cap1, cap2, cap3, fig}:
+      b
+
+def is_fig(hy: Hy) -> Bool:
+  match hy:
+    case HyNone{}:
+      False{}
+    case HyMin{}:
+      False{}
+    case HyNo11{}:
+      False{}
+    case HyFig{a, b, d, h, cap1, cap2, cap3, fig}:
+      True{}
+
+def hy_of(a: Ans) -> Hy:
+  match a:
+    case Ans{scope, scase, nc, info, remedy, c, hy, res}:
+      hy
+
+def c_of(a: Ans) -> Opt:
+  match a:
+    case Ans{scope, scase, nc, info, remedy, c, hy, res}:
+      c
+
+def market_rate(dca: Dca, apr: Nat, mo: Opt) -> Nat:
+  adjusted(dca, apr, value_of(mo))
+
+# The hybrid figures over the schedule, for an agreement whose option 3 figures are `old`.
+def work_out(+cf: Cfg, facts: Facts, rd: Readings, +option: Nat, +rows: +List<Row>, settles: +List<Settle>, +st: Setting, show: Bool, +old: Hy, c: Opt) -> Got:
+  match facts:
+    case Facts{+agree, +first, +n, +credit, tcc, +comm, +apr, +dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, +redr}:
+      match rd:
+        case Readings{s1q, liabq, redq, high55, every, by_year, +eight}:
+          +xb = market_rate(dca, apr, mult(scheme(agree), by_year, year_of(agree)))
+          +low = p5(scheme(agree), year_of(agree))
+          of_prep(
+            prep_option(Nat.is_eq(option, 3n), cf, st, n, first, credit, xb, Nat.mul(low, 1000n), rows, fig_a(old), fig_b(old)),
+            Ctx{cf, st, show, Nat.is_eq(option, 1n), agree, redr, credit, value_of(c), between(table(eight), agree, redr), table(eight), paid, Nat.mul(apr, 1000n), xb, low, settles})
+
+# The answer over a schedule
+# --------------------------
+
+# `assess`'s answer with the schedule's hybrid figures in it, why none is given if none is,
+# the working, the commission's interest, which of the four figures the redress is (1 the
+# formula, 2 to 4 the caps) and the facts given but not used.
+type Out is Data:
+  Out{ans: Ans, option: Nat, bad: Bad, work: Work, comm_interest: Opt, limit: Nat, actual_unused: Bool, settlement_unused: Bool}
+
+def with_hy(a: Ans, +hy: Hy) -> Ans:
+  match a:
+    case Ans{scope, scase, nc, info, remedy, c, old, res}:
+      Ans{scope, scase, nc, info, remedy, c, hy, hy_result(hy)}
+
+def apply_if(wanted: Bool, ans: Ans, hy: Hy) -> Ans:
+  match wanted:
+    case False{}:
+      ans
+    case True{}:
+      with_hy(ans, hy)
+
+def comm_interest_of(c: Opt, comm: Nat) -> Opt:
+  match c:
+    case Nope{}:
+      Nope{}
+    case Has{v}:
+      Has{Nat.sub(v, comm)}
+
+def limit_pick(formula: Bool, first: Bool, second: Bool) -> Nat:
+  match formula:
+    case True{}:
+      1n
+    case False{}:
+      match first:
+        case True{}:
+          2n
+        case False{}:
+          match second:
+            case True{}:
+              3n
+            case False{}:
+              4n
+
+def limit_of(hy: Hy) -> Nat:
+  match hy:
+    case HyNone{}:
+      0n
+    case HyMin{}:
+      0n
+    case HyNo11{}:
+      0n
+    case HyFig{a, b, d, h, cap1, cap2, cap3, +fig}:
+      limit_pick(Nat.is_eq(h, fig), Nat.is_eq(cap1, fig), Nat.is_eq(cap2, fig))
+
+def comm_of(facts: Facts) -> Nat:
+  match facts:
+    case Facts{agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redress}:
+      comm
+
+def redress_of(facts: Facts) -> Date:
+  match facts:
+    case Facts{agree, first, n, credit, tcc, comm, apr, dca, tied, exc, adapted, d_dca, d_high, d_tied, unfair_rebut, rebut, paid, redress}:
+      redress
+
+def finished(got: Got, +wanted: Bool, bad_part: Bool, +ans: Ans, +option: Nat, +comm: Nat, +actual_unused: Bool, +settlement_unused: Bool) -> Out:
+  match got:
+    case Got{bad, +hy, work}:
+      match bad_part:
+        case True{}:
+          Out{ans, option, BadPart{}, NoWork{}, comm_interest_of(c_of(ans), comm), 0n, actual_unused, settlement_unused}
+        case False{}:
+          Out{apply_if(wanted, ans, hy), option, bad, work, comm_interest_of(c_of(ans), comm), limit_of(hy_of(apply_if(wanted, ans, hy))), actual_unused, settlement_unused}
+
+def got_if(wanted: Bool, cf: Cfg, facts: Facts, rd: Readings, option: Nat, rows: +List<Row>, settles: +List<Settle>, st: Setting, show: Bool, old: Hy, c: Opt) -> Got:
+  match wanted:
+    case False{}:
+      Got{BadNone{}, HyNone{}, NoWork{}}
+    case True{}:
+      work_out(cf, facts, rd, option, rows, settles, st, show, old, c)
+
+def over_schedule(+ans: Ans, cf: Cfg, +facts: Facts, rd: Readings, +option: Nat, +bad_part: Bool, +rows: +List<Row>, +settles: +List<Settle>, st: Setting, show: Bool) -> Out:
+  +wanted = Bool.and(is_fig(hy_of(ans)), Bool.not(bad_part))
+  finished(
+    got_if(wanted, cf, facts, rd, option, rows, settles, st, show, hy_of(ans), c_of(ans)),
+    wanted, bad_part, ans, option, comm_of(facts),
+    Bool.and(Nat.is_eq(option, 2n), any_paid(rows)),
+    Bool.and(Bool.not(Nat.is_eq(option, 1n)), any_sum(settles)))
+
+def by_option(+option: Nat, ans: Ans, cf: Cfg, facts: Facts, rd: Readings, rows: +List<Row>, +settles: +List<Settle>, st: Setting, show: Bool) -> Out:
+  over_schedule(ans, cf, facts, rd, option, Bool.and(any_part(settles), Bool.not(Nat.is_eq(option, 1n))), rows, settles, st, show)
+
+def scheduled_cf(+cf: Cfg, +facts: Facts, +rd: Readings, +rows: +List<Row>, +settles: +List<Settle>, st: Setting, show: Bool) -> Out:
+  by_option(option_of(rows, settles, redress_of(facts)), assess_cf(cf, facts, rd), cf, facts, rd, rows, settles, st, show)
+
+def scheduled(facts: Facts, rd: Readings, rows: +List<Row>, settles: +List<Settle>, st: Setting, show: Bool) -> Out:
+  scheduled_cf(cfg(), facts, rd, rows, settles, st, show)
