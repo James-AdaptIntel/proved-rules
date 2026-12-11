@@ -1,0 +1,116 @@
+{
+  "rule": "eu_record_disposition",
+  "about": "Every attempt to find fault with this rule, and what happened. 'changed' means something was changed as a result (the rule, its claims, its examples, its page or its tooling; 'done' says which). 'held' means nothing needed changing, with the reason. 'open' means not yet settled. How to add one: CHALLENGE_PROMPT.md at the top of the repository.",
+  "challenges": [
+    {
+      "id": 1,
+      "date": "2026-12-11",
+      "from": "Claude Fable 5.2 audit (Pass 1 H4, M9, L1, L3)",
+      "using": "claude-fable-5-2",
+      "challenge": "Reg. 354/83 Art. 3 was quoted with an elision omitting Council Regulation No 3 / Euratom Art. 10, EIB Q&A web-page quotes were attributed directly to the 2018 policy PDF, Art. 4(1)(e) had an ellipsis splice, and CELEX 32015/496 was malformed.",
+      "outcome": "changed",
+      "done": "Restored full contiguous verbatim quotations (51/51 verified in check_quotations.py, 0 not_quotations), separated Euratom Art. 3 from institutional classification under Art. 5 / Art. 2(4), relabelled the EIB web page accurately, and fixed CELEX 32015R0496 in README.md and rule.json.",
+      "record": "README.md"
+    },
+    {
+      "id": 2,
+      "date": "2026-12-11",
+      "from": "Claude Fable 5.2 audit (Pass 1 H2, M2, M3; Pass 3 H2)",
+      "using": "claude-fable-5-2",
+      "challenge": "Article 25 (restriction of data-subject rights) was merged into hold_art20_or_25_restriction and cited as a record-preservation basis even on non-personal records outside Art. 2(1).",
+      "outcome": "changed",
+      "done": "Removed Art. 25 from hold flags, renamed input to hold_art20_restriction, made Art. 20 inert on non-personal data in MODEL.bend (proved in all_readings_art20_ignored_without_personal_data), refused hold_art20_restriction when contains_personal_data is false in run_model.mjs, and grounded ECA/OLAF holds in Art. 287(3) TFEU / Financial Regulation / Reg. 883/2013 & Art. 19(3)(b).",
+      "record": "MODEL.bend"
+    },
+    {
+      "id": 3,
+      "date": "2026-12-11",
+      "from": "Claude Fable 5.2 audit (Pass 1 H3, H6; Pass 3 H3)",
+      "using": "claude-fable-5-2",
+      "challenge": "Boolean historical_archive could not distinguish unappraised expired records from appraised non-archival records, and boolean declassification_cleared routed still-classified personal-data archives to redaction while collapsing incomplete Art. 5 review.",
+      "outcome": "changed",
+      "done": "Replaced booleans with tri-state Appraisal (unappraised -> APPRAISAL_REQUIRED, not_selected, selected) and four-way 30-year Clearance (review_pending -> ARCHIVE_REVIEW_REQUIRED, blocked_exception -> ARCHIVE_WITHHOLD_EXCEPTION, partial_redaction_required -> ARCHIVE_PARTIAL_ACCESS_COPY, cleared -> ARCHIVE_OPEN_DEPOSIT_HAEU).",
+      "record": "MODEL.bend"
+    },
+    {
+      "id": 4,
+      "date": "2026-12-11",
+      "from": "Claude Fable 5.2 audit (Pass 1 H1, H5, M8; Pass 2 H1, M1, M5)",
+      "using": "claude-fable-5-2",
+      "challenge": "LAWS.bend proved most properties only at default readings, contained type-level tautologies, allowed archive_wait_for_retention to delay 30-year opening when retention_years > 30, and treated holds blocking 30-year opening and the file-closure clock as unswitchable.",
+      "outcome": "changed",
+      "done": "Added switches for holds_block_public_opening, expiry_requires_erasure, open_file_blocks_archival_opening, and archive_wait_for_retention; guaranteed year-30 opening ahead of archive_wait_for_retention; proved model_matches_full_spec across all 16 switch combinations plus 33 non-vacuous universal claims in Lean (--verdict); expanded mistakes.py to 23/23 caught.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 5,
+      "date": "2026-12-11",
+      "from": "Claude Fable 5.2 audit (Pass 2 H4, M4, L1)",
+      "using": "claude-fable-5-2",
+      "challenge": "run_model.mjs accepted -0, exported unfrozen option objects, lacked Object.hasOwn on VERDICT_MAP, and test_model.py lacked direct run() refusals and large-integer boundary checks up to 2^48-1.",
+      "outcome": "changed",
+      "done": "Deep-froze exports, used Object.create(null) + Object.hasOwn, rejected -0 and invalid non-PD Art. 20 inputs in run_model.mjs, removed silent stdin key stripping, and added 2^24..2^48 boundary and direct run() refusal tests in test_model.py.",
+      "record": "run_model.mjs"
+    },
+    {
+      "id": 6,
+      "date": "2026-12-11",
+      "from": "Claude Fable 5.2 audit (Pass 2 H2, H3, H5, M2, M7, M8; Pass 3 C2, H1, H5, M1)",
+      "using": "claude-fable-5-2",
+      "challenge": "Preview JS attributed laws by verdict label instead of record facts, displayed sidecar hash text without computing WebCrypto SHA-256, coerced blank numeric inputs to 0, joined audit rows by doc_id Map, tested single-switch sensitivity only, and had a fail-open integration snippet.",
+      "outcome": "changed",
+      "done": "Implemented premise-checked lawsForRecord, full 16-combination computeReadingSensitivity, live browser crypto.subtle SHA-256 verification of eu_record_disposition.mjs, strict RFC-4180 CSV/JSON parser without blank-to-0 coercion, index-based table rendering, and a fail-closed try/catch snippet.",
+      "record": "the-rules-site"
+    },
+    {
+      "id": 7,
+      "date": "2026-12-11",
+      "from": "Claude Fable 5.2 audit (Pass 3 C1, H4, H6, M6, M8)",
+      "using": "claude-fable-5-2",
+      "challenge": "Simulated OpenText Shadow Audit overwrote RM scheduled actions with rule verdicts, used US 'spoliation' and statutory 'BREACH' labels, overclaimed in Economic Pillars 2-3, and omitted compiler/wrapper layers from Honest Boundary.",
+      "outcome": "changed",
+      "done": "Modelled OpenText RSI, RM next action, and RM hold objects separately as hold reconciliation; adopted asymmetric operational risk flags; grounded Pillars 1-4 and Art. 66(2)-(4) caps; expanded Honest Boundary across Bend-to-JS compiler, run_model.mjs, and UI heuristics.",
+      "record": "the-rules-site"
+    },
+    {
+      "id": 8,
+      "date": "2026-12-11",
+      "from": "Claude Fable 5.2 audit (Pass 1 L2, L4, L6; Pass 2 L5)",
+      "using": "claude-fable-5-2",
+      "challenge": "Rule metadata and README needed explicit coverage of omitted provisions (Art. 19(1)(b)-(f), Art. 58(2)(d)-(h)/(j), Recital 81, Art. 66(4), Art. 25(4)-(5), Reg. 2015/496 2005 Convention vs 2023 FPA) and updated examples/MCP left-out headings.",
+      "outcome": "changed",
+      "done": "Updated rule.json (not_covered & 11 verdicts), expanded examples.json to 30 synthetic cases, added all omitted provisions under 'What is left out of this first version' in README.md, and verified MCP resource exposure.",
+      "record": "rule.json"
+    },
+    {
+      "id": 9,
+      "date": "2026-12-11",
+      "from": "Claude Fable 5.2 audit (Pass 1 H1 & Open Judgment Calls; Pass 3 Open Judgment Calls #1, #7)",
+      "using": "claude-fable-5-2",
+      "challenge": "Whether operational ECA/OLAF/legal holds should suspend 30-year HAEU opening vs Reg. 354/83 Art. 8(1) copy-deposit and Art. 25(4) archiving derogations, and the direct statutory vs conventional basis of Reg. 354/83 for the EIB.",
+      "outcome": "open",
+      "done": "Exposed holds_block_public_opening switch (default suspend_opening) and documented the Art. 8(1) subpara. 2, Art. 25(4), and 2005 Convention / 2023 FPA questions for EU specialist review.",
+      "record": "README.md"
+    },
+    {
+      "id": 10,
+      "date": "2026-12-11",
+      "from": "Claude Fable 5.2 audit (Pass 1 Open Judgment Calls; Pass 3 Open Judgment Call #3)",
+      "using": "claude-fable-5-2",
+      "challenge": "Whether schedule expiry on non-archival personal data demands proactive erasure (Art. 19(1)(a)) or Recital (20) periodic review, and how Art. 13 de-identification applies to long-term archives.",
+      "outcome": "open",
+      "done": "Exposed expiry_requires_erasure switch (default mandatory_erasure; alt periodic_review emitting REVIEW_PERIODIC_1725) and queued the Art. 13 de-identification point for DPO review.",
+      "record": "README.md"
+    },
+    {
+      "id": 11,
+      "date": "2026-12-11",
+      "from": "Claude Fable 5.2 audit (Pass 1 H5 & Open Judgment Calls; Pass 3 Open Judgment Calls #4, #6)",
+      "using": "claude-fable-5-2",
+      "challenge": "Whether open files block 30-year archival opening (EIB DPS s. 9 vs Reg. 354/83 Art. 1(1) creation clock) and whether closed < 30y selected archives wait for operational retention_years.",
+      "outcome": "open",
+      "done": "Exposed both open_file_blocks_archival_opening and archive_wait_for_retention as formal switches in MODEL.bend and queued defaults for EIB archivist confirmation.",
+      "record": "README.md"
+    }
+  ]
+}

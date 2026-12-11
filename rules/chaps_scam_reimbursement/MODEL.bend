@@ -224,3 +224,63 @@ def back_to_sending(required: Nat, contribution: Nat) -> Nat:
 
 def back_to_victim(recovered: Nat, required: Nat) -> Nat:
   Nat.sub(recovered, required)
+
+# The Faster Payments functions the wrapper asks this module for
+# --------------------------------------------------------------
+
+# A built module exports only the functions of its own file. These are the ones the CHAPS
+# wrapper calls that this rule does not change, and each is the Faster Payments function.
+
+def returned_to_victim(+paid: Bool, +recovered: Nat, required: Nat, +contribution: Nat) -> Nat:
+  F.returned_to_victim(paid, recovered, required, contribution)
+
+def returned_to_sending(+paid: Bool, +recovered: Nat, required: Nat, +contribution: Nat) -> Nat:
+  F.returned_to_sending(paid, recovered, required, contribution)
+
+def returned_to_receiving(paid: Bool, recovered: Nat, contribution: Nat) -> Nat:
+  F.returned_to_receiving(paid, recovered, contribution)
+
+def more_than(actual: Nat, ruled: Nat) -> Nat:
+  F.more_than(actual, ruled)
+
+def less_than(actual: Nat, ruled: Nat) -> Nat:
+  F.less_than(actual, ruled)
+
+def pence_in_a_pound() -> Nat:
+  F.pence_in_a_pound()
+
+def linked_excess_allowed(chosen: Nat) -> Nat:
+  F.linked_excess_allowed(chosen)
+
+def excess_allowed(barred: Bool, maximum_excess: Nat, chosen: Nat) -> Nat:
+  F.excess_allowed(barred, maximum_excess, chosen)
+
+def linked_excess_refused(+chosen: Nat) -> Nat:
+  F.linked_excess_refused(chosen)
+
+def excess_refused(barred: Bool, maximum_excess: Nat, +chosen: Nat) -> Nat:
+  F.excess_refused(barred, maximum_excess, chosen)
+
+def excess_over_the_limit_on(linked: Bool, barred: Bool, maximum_excess: Nat, chosen: Nat) -> Bool:
+  F.excess_over_the_limit_on(linked, barred, maximum_excess, chosen)
+
+def excess_where_barred(barred: Bool, chosen: Nat) -> Bool:
+  F.excess_where_barred(barred, chosen)
+
+def excess_on_a_linked_claim(linked: Bool, chosen: Nat) -> Bool:
+  F.excess_on_a_linked_claim(linked, chosen)
+
+def maximum_left(maximum: Nat, paid_before: Nat, excess_before: Nat) -> Nat:
+  F.maximum_left(maximum, paid_before, excess_before)
+
+def earlier_claims_over_the_maximum(maximum: Nat, paid_before: Nat, excess_before: Nat) -> Bool:
+  F.earlier_claims_over_the_maximum(maximum, paid_before, excess_before)
+
+def earlier_excess_over_the_limit(maximum_excess: Nat, excess_before: Nat) -> Bool:
+  F.earlier_excess_over_the_limit(maximum_excess, excess_before)
+
+def agrees(actual: Nat, ruled: Nat) -> Bool:
+  F.agrees(actual, ruled)
+
+def paid_short(paid: F.Figure, +required: Nat) -> Bool:
+  F.paid_short(paid, required)

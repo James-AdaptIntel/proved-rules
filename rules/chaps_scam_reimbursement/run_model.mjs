@@ -28,17 +28,9 @@
 // this file gives it this rule's model, this rule's way of sharing money recovered after
 // the victim was paid and its answer on a claim made while the victim was paid short, and
 // does no working.
-import built from './chaps_scam_reimbursement.mjs';
+import model from './chaps_scam_reimbursement.mjs';
 import { AFTER, NOT_YET_PAYABLE, claimRunner, commandLine, refuse } from '../app_scam_reimbursement/run_model.mjs';
 export { expand } from '../app_scam_reimbursement/run_model.mjs';
-
-// MODEL.bend is a layer over the Faster Payments model, and the module holds both. The
-// functions of this rule come first; a function this rule does not change is the Faster
-// Payments one.
-const SHARED = '../app_scam_reimbursement/MODEL:';
-const model = new Proxy(built, {
-  get: (module, name) => module[name] ?? module[SHARED + name],
-});
 
 // Money recovered. Before the victim is paid it all goes to the victim (rule 6.2), as under
 // the Faster Payments rules. After, rule 6.3 gives each firm back what it paid and the

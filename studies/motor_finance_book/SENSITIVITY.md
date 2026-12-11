@@ -92,10 +92,10 @@ These open choices are not settings of the rule, so the book cannot measure them
 
 ## The rule version, and running it again
 
-- Rule: `motor_finance_redress`, at commit `6948077e808d56b9024cc939e9ced55d4a6797f4`.
-- Module SHA-256: `70315cd3ebfd025abfde7ce74c6fc820abc431e0ef3ba90c2c7f43efb7e32d3e`.
+- Rule: `motor_finance_redress`, at commit `7506016b84197b8640b28aba95a197d1a04138fe`.
+- Module SHA-256: `55e3b42666e50fdaa27015ea8c1d86e1cc9129e096b3e633adc81ab155daa1d7`.
 - Book: seed 2026, 10,000 agreements.
-- Generated 2026-12-10 with Node v26.15.0.
+- Generated 2026-12-11 with Node v26.15.0.
 - To run it again: `node studies/motor_finance_book/run.mjs --size 10000 --seed 2026`.
-- Time: 14 runs took 31.5 seconds in all, one after another, each split across 32 cores at once. The rules as made took 2.9 seconds, 3,480 agreements a second, so 300,000 agreements like these would take about 1.4 minutes on 32 cores.
-- Machine: AMD EPYC-Milan Processor, 32 cores (32 used), 123 GiB of memory, linux x64.
+- Time: 14 runs took 179.5 seconds in all, one after another, each split across 8 cores at once. The rules as made took 15.5 seconds, 644 agreements a second, so 300,000 agreements like these would take about 7.8 minutes on 8 cores.
+- Machine: Apple M2, 8 cores (8 used), 8 GiB of memory, darwin arm64.

@@ -1,5 +1,5 @@
 {
-  "about": "The sources this rule quotes: the file name each is saved under when it is fetched, the day it was read and the SHA-256 of what was read (of the file for a PDF, of the page's text for a web page). The sources themselves are not kept in this repository. From the top of the repository, python3 check_quotations.py rules/motor_finance_redress fetches them again, checks every quotation against them and says if any has changed.",
+  "about": "The sources this rule quotes: the file name each is saved under when it is fetched, the day it was read and the SHA-256 of what was read (of the file for a PDF, of the text of the page's own content, without the site's menus and footer, for a web page). The sources themselves are not kept in this repository. From the top of the repository, python3 check_quotations.py rules/motor_finance_redress fetches them again, checks every quotation against them and says if any has changed.",
   "not_quotations": [],
   "sources": [
     {
@@ -89,23 +89,23 @@
     {
       "file": "motor-finance-legal-challenge-be-heard-february-2027.html",
       "url": "https://www.fca.org.uk/news/statements/motor-finance-legal-challenge-be-heard-february-2027",
-      "read_on": "2026-12-09",
+      "read_on": "2026-12-11",
       "hash_of": "text",
-      "sha256": "8da4bc82427e8406c4a26eedd9991d8168533d76e06d9dcee57657f40f5e4334"
+      "sha256": "b271dd2488defd14259430349b973c9bf6e1db9534e7051d847cdb9073260743"
     },
     {
       "file": "motor-finance-compensation-scheme-calculation.html",
       "url": "https://www.fca.org.uk/news/statements/motor-finance-compensation-scheme-calculation",
-      "read_on": "2026-12-09",
+      "read_on": "2026-12-11",
       "hash_of": "text",
-      "sha256": "fe4bc80713b5f1b986113d7ca76768c6da4a452ff7c903737172459007790506"
+      "sha256": "0b3e65128645a6e0d45a2ce4330698193e7fd37b68081229bb64a1968ff7f947"
     },
     {
       "file": "motor-finance-settlement-offers.html",
       "url": "https://www.fca.org.uk/firms/information-firms-motor-finance-complaints/settlement-offers",
-      "read_on": "2026-12-09",
+      "read_on": "2026-12-11",
       "hash_of": "text",
-      "sha256": "c6a6fd753b28e74838a4365be6a6e85597b5b2b8d2277a24442a2d14da5a35c5"
+      "sha256": "91c04fed5d3280f747b2d1907aa6d3550558b5be5e401bfbb945b830348a5ab7"
     },
     {
       "file": "motor-finance-further-information-firms.pdf",
@@ -132,8 +132,8 @@
       "file": "uksi-2004-1483.xml",
       "url": "https://www.legislation.gov.uk/uksi/2004/1483/data.xml",
       "hash_of": "text",
-      "read_on": "2026-12-09",
-      "sha256": "7c7ac90820af92c3fd9c8baea37a98cb5e18052bb2c46980fb070cdea8a22a68"
+      "read_on": "2026-12-10",
+      "sha256": "1c5be311ca3afc5a1300a50e088e73cd3de3eba9109f047732463c7da6d91875"
     },
     {
       "file": "uksi-2010-1010-regulation-100.xml",

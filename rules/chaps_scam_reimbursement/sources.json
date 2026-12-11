@@ -1,5 +1,5 @@
 {
- "about": "The sources this rule quotes: the file name each is saved under when it is fetched, the day it was read and the SHA-256 of what was read (of the file for a PDF, of the page's text for a web page). The sources themselves are not kept in this repository. From the top of the repository, python3 check_quotations.py rules/chaps_scam_reimbursement fetches them again, checks every quotation against them and says if any has changed.",
+ "about": "The sources this rule quotes: the file name each is saved under when it is fetched, the day it was read and the SHA-256 of what was read (of the file for a PDF, of the text of the page's own content, without the site's menus and footer, for a web page). The sources themselves are not kept in this repository. From the top of the repository, python3 check_quotations.py rules/chaps_scam_reimbursement fetches them again, checks every quotation against them and says if any has changed.",
  "not_quotations": [],
  "sources": [
   {
@@ -40,9 +40,9 @@
   {
    "file": "psr-app-scams-policy-roadmap.html",
    "url": "https://www.psr.org.uk/our-work/app-scams/app-scams-policy-roadmap/",
-   "read_on": "2026-12-09",
+   "read_on": "2026-12-11",
    "hash_of": "text",
-   "sha256": "5e25c658e2f9ba82fe685d9d8da74d7fbac2042f7845608bb2d32e43db4e436e"
+   "sha256": "1ab9dac6cb70968a0a0a5c5b01c8830921b9f3f1d128514df9007e6e50dd8638"
   }
  ]
 }

@@ -922,7 +922,7 @@ node run_model.mjs examples.json
 
 The first checks every claim, the second rechecks them with a kernel itself proved correct
 in Lean, the third prints the worked examples. After changing `MODEL.bend`, run
-`./build.sh`. Needs [Bend](https://bend-lang.com) 2.0.40 and Node, and Lean 4 for
+`./build.sh`. Needs [Bend](https://bend-lang.com) 2.0.41 and Node, and Lean 4 for
 `--verdict`.
 
 **Speed.** The payment is worked out exactly, with numbers of up to about a thousand digits

@@ -1,31 +1,27 @@
 {
-  "about": "The sources this rule quotes: the file name each is saved under when it is fetched, the day it was read and the SHA-256 of what was read (of the file for a PDF, of the page's text for a web page). The sources themselves are not kept in this repository. From the top of the repository, python3 check_quotations.py rules/carers_allowance_earnings fetches them again, checks every quotation against them and says if any has changed.",
+  "about": "The sources this rule quotes: the file name each is saved under when it is fetched, the day it was read and the SHA-256 of what was read (of the file for a PDF, of the text of the page's own content, without the site's menus and footer, for a web page). The sources themselves are not kept in this repository. From the top of the repository, python3 check_quotations.py rules/carers_allowance_earnings fetches them again, checks every quotation against them and says if any has changed.",
   "not_quotations": [
     "the guide",
     "Proved",
     "Which limit, the week the figure changes",
     "What figure to enter",
     "one_off",
-    "three_months",
-    "a < b",
-    "not b <= a",
-    "a + 1 <= b",
-    "<"
+    "three_months"
   ],
   "sources": [
     {
       "file": "legislation-uksi-1996-2745.html",
       "url": "https://www.legislation.gov.uk/uksi/1996/2745",
       "hash_of": "text",
-      "read_on": "2026-12-09",
-      "sha256": "74e904423f696b702fb2f828b1bbb15e9f93ea89b64fde477eb429fde048c0e5"
+      "read_on": "2026-12-11",
+      "sha256": "0cb9510b922a618a48e361d01d32c4199fcc2f7cdb5be18c32ac22214231e16d"
     },
     {
       "file": "legislation-uksi-1976-409-regulation-8.html",
       "url": "https://www.legislation.gov.uk/uksi/1976/409/regulation/8",
       "hash_of": "text",
-      "read_on": "2026-12-09",
-      "sha256": "a1215fa4ff90edcdea50863e5695c7434c561cdd7123421e4b145d044e793192"
+      "read_on": "2026-12-11",
+      "sha256": "d6d4dc789a98d0c396d76d4abdd403d786cd79df56d2f7972e25c6819f9688ec"
     },
     {
       "file": "dmgch15.pdf",
@@ -38,15 +34,15 @@
       "file": "independent-review-of-carers-allowance-overpayments.html",
       "url": "https://www.gov.uk/government/publications/review-of-carers-allowance-overpayments/independent-review-of-carers-allowance-overpayments",
       "hash_of": "text",
-      "read_on": "2026-12-09",
-      "sha256": "82e75da30242d3bc4f2f34fd8db0dc169fcc3d92787e242011b1bc3277b9489e"
+      "read_on": "2026-12-11",
+      "sha256": "5f43859784dd429a0f2288d399cd2d07f65b17bf5145a969baff3d643e8f3dd0"
     },
     {
       "file": "sayce-review-reassessment-exercise-management-information-to-september-2026.html",
       "url": "https://www.gov.uk/government/publications/sayce-review-into-carers-allowance-earnings-related-overpayments-reassessment-exercise-management-information-to-september-2026/sayce-review-into-carers-allowance-earnings-related-overpayments-reassessment-exercise-management-information-to-september-2026",
       "hash_of": "text",
-      "read_on": "2026-12-09",
-      "sha256": "2aaee59314387fc7ae3105dcbad75dea28007167edbbeff2ed323ccd6b081c27"
+      "read_on": "2026-12-11",
+      "sha256": "13ada5ddba048175a425709ba9a6cd6430e10195434df77cd547b4906d5e4af6"
     }
   ]
 }

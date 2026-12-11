@@ -53,7 +53,7 @@ so. A small rule that is honest about its edges is worth more than a large one t
 
 ### 2. Set up
 
-You need [Bend](https://bend-lang.com) 2.0.40, Node and Python with pytest, and Lean 4.34.0
+You need [Bend](https://bend-lang.com) 2.0.41, Node and Python with pytest, and Lean 4.34.0
 for the second checker. On a Mac:
 
 ```bash
@@ -67,6 +67,23 @@ elan toolchain install leanprover/lean4:v4.34.0
 ```bash
 python3 -m pip install pytest
 ```
+
+#### Getting the right Bend
+
+Homebrew installs the latest Bend and keeps no earlier one, so it may give a newer release
+than the one the modules here were built with. Check with `bend version`. If it does not
+say 2.0.41, run that release from its tag, as the check on GitHub does:
+
+```bash
+brew install bun
+git clone --depth 1 --branch v2.0.41 https://github.com/bendlang/bend.git ~/bend-2.0.41
+mkdir -p ~/bend-2.0.41/bin
+printf '#!/bin/sh\nBEND_NO_TELEMETRY=1 exec "%s" "%s" "$@"\n' "$(brew --prefix bun)/bin/bun" "$HOME/bend-2.0.41/bend2/main.ts" > ~/bend-2.0.41/bin/bend
+chmod +x ~/bend-2.0.41/bin/bend
+export PATH="$HOME/bend-2.0.41/bin:$PATH"
+```
+
+The last line holds for that terminal only. Add it to your shell's profile to keep it.
 
 Then check that the existing rules pass on your machine before you change anything:
 
@@ -282,6 +299,11 @@ and the tally `check.py` prints for your challenge record, and open a pull reque
    We aim for at least two reviews, by people who did not see each other's work first, and
    a reviewed rule stays open to challenge like any other.
 
+Leave any Claude co-author line or "Generated with Claude Code" line out of your commit
+messages and out of the pull request's description: a check refuses them. To be told
+before you push, run `python3 tools/check_commit_messages.py --install` once in your
+clone.
+
 By opening a pull request you agree that your contribution is under the
 [MIT licence](LICENSE), like the rest of the library.
 
@@ -322,6 +344,11 @@ listed in the run's summary as that, and is not reported as a change: some publi
 refuse requests from GitHub's machines, and their documents are checked only when someone
 runs the check with a copy saved by hand. The watch does not replace `review_by`, which is
 the day a person reads the source again whether or not anything has been reported.
+
+For a web page, "the file that was read" means the text of the page's own content: what is
+inside `<main>` (with the title block that the Payment Systems Regulator puts above it), or
+inside `<div id="content">` on legislation.gov.uk. A new menu or footer is not reported. A
+page laid out in neither way is compared whole.
 
 When that issue arrives, or you learn another way that a source has changed, read what
 changed against the rule's page. It is one of three things.

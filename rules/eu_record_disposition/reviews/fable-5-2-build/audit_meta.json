@@ -1,0 +1,53 @@
+{
+  "audit_name": "fable-5-2-build",
+  "date": "2026-12-11",
+  "provider": "anthropic",
+  "model": "claude-fable-5-2",
+  "effort": "high",
+  "max_tokens": 128000,
+  "cached_input_tokens": 188454,
+  "passes": [
+    {
+      "pass": 1,
+      "role": "EU Institutional & Data Protection Legal Auditor",
+      "file": "pass1_legal.md",
+      "stop_reason": "end_turn",
+      "elapsed_seconds": 444.3,
+      "input_tokens": 992,
+      "cache_read_input_tokens": 188454,
+      "output_tokens": 46464,
+      "cost_usd": 2.0173
+    },
+    {
+      "pass": 2,
+      "role": "Formal Verification (Bend 2 / Lean 4) & Security Auditor",
+      "file": "pass2_formal_security.md",
+      "stop_reason": "end_turn",
+      "elapsed_seconds": 651.4,
+      "input_tokens": 911,
+      "cache_creation_input_tokens": 188454,
+      "output_tokens": 64524,
+      "cost_usd": 4.4728
+    },
+    {
+      "pass": 3,
+      "role": "EIB Records Management & OpenText Extended ECM Architect",
+      "file": "pass3_institutional_ux.md",
+      "stop_reason": "end_turn",
+      "elapsed_seconds": 458.1,
+      "input_tokens": 982,
+      "cache_creation_input_tokens": 188454,
+      "output_tokens": 45993,
+      "cost_usd": 3.7321
+    }
+  ],
+  "prior_truncated_attempt": {
+    "pass": 1,
+    "effort": "max",
+    "max_tokens": 64000,
+    "stop_reason": "max_tokens",
+    "elapsed_seconds": 606.6,
+    "cost_usd": 4.4525
+  },
+  "total_cost_usd": 14.6747
+}

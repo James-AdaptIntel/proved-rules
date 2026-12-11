@@ -38,6 +38,7 @@ const LOADS = {
   carers_allowance_earnings: () => import('./rules/carers_allowance_earnings/run_model.mjs').then(module => module.run),
   cdpa_duration: () => import('./rules/cdpa_duration/run_model.mjs').then(module => module.run),
   chaps_scam_reimbursement: () => import('./rules/chaps_scam_reimbursement/run_model.mjs').then(module => module.run),
+  eu_record_disposition: () => import('./rules/eu_record_disposition/run_model.mjs').then(module => module.run),
   motor_finance_redress: () => import('./rules/motor_finance_redress/run_model.mjs').then(module => module.run),
   section_75_cca: () => import('./rules/section_75_cca/run_model.mjs').then(module => module.run),
   uk_transaction_reporting_scope: () => import('./rules/uk_transaction_reporting_scope/run_model.mjs').then(module => module.run),
@@ -248,7 +249,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "eeb1596f4b23b50a304db3c81aff679b7f494ca5ac3e33e620d1582a51414346"
+    "module_sha256": "cb471575edc5286cfb44c6818d6dcad13b38a7cbf1e78a6728cd70b7c55b45d7"
   },
   app_scam_reimbursement: {
     "name": "app_scam_reimbursement",
@@ -923,7 +924,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "0a8337c43e14b1a6a53774ce4c033b0f5d61043c9cf65f65a198679f4762dea4"
+    "module_sha256": "251fa6563d67e8dfe29141046b6c31968231cf84fcacbd514aadd4e02c5108dc"
   },
   app_scam_scope: {
     "name": "app_scam_scope",
@@ -1304,7 +1305,7 @@ const RULES = {
       "module": "run_model.mjs",
       "export": "run"
     },
-    "module_sha256": "1f01412473b3cb0c7f7e267397a26582b58544584426a121d7f3af980d9d19b1"
+    "module_sha256": "43b3ea3912c1d59fa1847eb2c81f4be7f36f09eaab1adaa108c6e8f42e63c5e8"
   },
   carers_allowance_earnings: {
     "name": "carers_allowance_earnings",
@@ -1336,7 +1337,7 @@ const RULES = {
         "url": "https://www.gov.uk/government/publications/sayce-review-into-carers-allowance-earnings-related-overpayments-reassessment-exercise-management-information-to-september-2026/sayce-review-into-carers-allowance-earnings-related-overpayments-reassessment-exercise-management-information-to-september-2026"
       }
     ],
-    "checked_on": "2026-12-08",
+    "checked_on": "2026-12-11",
     "review_by": "2027-04-01",
     "not_covered": [
       "Whether someone qualifies at all, overpayments and recovery, and appeals.",
@@ -1637,7 +1638,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "efe7bd97189d510740f0125f1519de09eb55a949f794039205ca23aad0ecb9ed"
+    "module_sha256": "cf3f4e4e1f1ae2b933fa09f46ac6df2e21f6ea6a331cc3dfe608717fb091abd4"
   },
   cdpa_duration: {
     "name": "cdpa_duration",
@@ -1661,7 +1662,7 @@ const RULES = {
         "url": "https://www.legislation.gov.uk/ukpga/1988/48/section/178"
       }
     ],
-    "checked_on": "2026-12-08",
+    "checked_on": "2026-12-11",
     "review_by": "2027-12-08",
     "not_covered": [
       "Transitional provisions: the current section 12 took effect on 1 January 1996, and older works follow further rules, so do not use this to date a real work.",
@@ -1791,7 +1792,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "a989edb7afad853242489e62659d8aa30efda8093c4d82f425104c299b7f5e7a"
+    "module_sha256": "886f357623f1fcd2c3d16df0059d937fdebd24dc0f16bd69078e048ff2c018d6"
   },
   chaps_scam_reimbursement: {
     "name": "chaps_scam_reimbursement",
@@ -2435,7 +2436,206 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "8f209c6f79c17c04ffe849717d273ce14e113a24504bc7c6a15cc8b5577dcb9e"
+    "module_sha256": "98fc3233d00837ea9c5b8872eefb3efbf5d93cd46c9363236fbf14cff1de171e"
+  },
+  eu_record_disposition: {
+    "name": "eu_record_disposition",
+    "title": "EU and EIB record disposition and hold gating (Regulation (EU) 2018/1725 and EU Historical Archives)",
+    "question": "Should an EU institution's record be held, retained operationally, appraised, held in internal archives, reviewed or restricted at the 30-year opening stage, partially opened, opened for HAEU access, periodically reviewed, mandatorily erased, or disposed of? Runs from explicit record flags and whole-year counts supplied by the caller.",
+    "status": "proved",
+    "reviewed_by": null,
+    "caution": "No EU data protection or archival law specialist has checked this reading yet. This is not legal advice and decides no real record's disposition. It is an independent implementation of published EU law and published EIB public web/statement material, neither used nor endorsed by the EIB. No internal EIB per-document-type retention schedule is embedded: retention_years is supplied explicitly by the caller.",
+    "applies_in": "European Union institutions, bodies, offices and agencies under Regulation (EU) 2018/1725 and Council Regulation (EEC, Euratom) No 354/83 (as amended by Council Regulations (EC, Euratom) No 1700/2003 and (EU) 2015/496), alongside the published EIB Historical Archives information page and Data Protection Statement.",
+    "sources": [
+      {
+        "title": "Regulation (EU) 2018/1725 on the protection of natural persons with regard to the processing of personal data by the Union institutions, bodies, offices and agencies",
+        "url": "https://publications.europa.eu/resource/cellar/999029ee-ed62-11e8-b690-01aa75ed71a1.0006.03/DOC_1"
+      },
+      {
+        "title": "EIB Historical Archives information & Q&A page (describing the February 2018 Policy)",
+        "url": "https://www.eib.org/en/publications/archives/index"
+      },
+      {
+        "title": "EIB Data Protection Statement — EIB Historical Archives",
+        "url": "https://www.eib.org/attachments/strategies/eib-historical-archives-data-protection-statement-en.pdf"
+      },
+      {
+        "title": "Council Regulation (EC, Euratom) No 1700/2003 amending Regulation (EEC, Euratom) No 354/83 on historical archives",
+        "url": "https://publications.europa.eu/resource/cellar/3f977f21-9a14-4a4f-bfa5-8537a9baf7f7.0004.02/DOC_1"
+      },
+      {
+        "title": "Council Regulation (EU) 2015/496 amending Regulation (EEC, Euratom) No 354/83 as regards deposit at the EUI in Florence",
+        "url": "https://publications.europa.eu/resource/cellar/56f10f9b-d2c0-11e4-9de8-01aa75ed71a1.0006.03/DOC_1"
+      }
+    ],
+    "checked_on": "2026-12-11",
+    "review_by": "2027-12-11",
+    "not_covered": [
+      "Internal EIB Group Retention Policy / Directorate Retention Schedules or per-document-type durations; retention_years is supplied explicitly by the caller.",
+      "Whether a record contains personal data (Regulation (EU) 2018/1725 Art. 3(1)), covers only deceased or legal persons (Recital 6), is an unstructured paper file (Art. 2(5), Recital 8), or has been irreversibly anonymised.",
+      "Whether an ECA audit (Art. 287(3) TFEU / Financial Regulation), OLAF investigation (Reg. 883/2013), legal claim, or Article 20 restriction is active in reality; the rule cannot detect an unrecorded hold flag.",
+      "Article 25(1), (4), (5) institutional restriction rules (not a statutory hold mandate; Art. 25(4) permits archiving derogations from Arts. 17, 18, 20-23).",
+      "Other erasure grounds and exceptions (Art. 19(1)(b)-(f), Art. 19(3)(a), (c)), Article 20(2)-(3) processing/lifting notice, Chapter V / Art. 9 transfers, and Art. 13 mandatory de-identification where archival purpose permits.",
+      "Reactive access-to-documents requests under Art. 15(3) TFEU, Regulation (EC) No 1049/2001, Regulation (EC) No 1367/2006, or the EIB Transparency Policy before 30 years.",
+      "The 15-year transfer window to internal historical archives (Reg. 354/83 Art. 7), 25-year/5-year declassification cadence (Art. 5), Art. 8(1) second subparagraph copy-deposit for originals withheld for legal/administrative reasons, and digital vs paper HAEU deposit mechanics (Reg. 2015/496 Annex).",
+      "Calendar dates, sub-year arithmetic, consistency checks between elapsed_years and years_since_archival_origin, and Administrative fine calculations under Art. 66 (Art. 58(2)(d)-(h), (j) order precondition; Art. 66(2)-(3) EUR 25,000-50,000 / EUR 250,000-500,000 caps)."
+    ],
+    "entry": {
+      "module": "run_model.mjs",
+      "export": "run"
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Concrete disposition and hold-gating facts for one institutional record.",
+      "required": [
+        "contains_personal_data",
+        "trigger_closed",
+        "retention_years",
+        "elapsed_years",
+        "hold_eca_audit",
+        "hold_olaf_investigation",
+        "hold_legal_claim",
+        "hold_art20_restriction",
+        "appraisal",
+        "years_since_archival_origin",
+        "clearance"
+      ],
+      "properties": {
+        "contains_personal_data": {
+          "type": "boolean",
+          "description": "True if the record contains personal data of living natural persons within Regulation (EU) 2018/1725 Article 3(1)."
+        },
+        "trigger_closed": {
+          "type": "boolean",
+          "description": "False while the underlying loan, contract, or matter is active; true once the operational closure trigger starting retention_years has occurred."
+        },
+        "retention_years": {
+          "type": "integer",
+          "description": "Scheduled retention period N in whole years from trigger_closed, supplied from the institution's schedule.",
+          "minimum": 0,
+          "maximum": 281474976710655
+        },
+        "elapsed_years": {
+          "type": "integer",
+          "description": "Whole years elapsed since the operational closure trigger event (0 when trigger_closed is false).",
+          "minimum": 0,
+          "maximum": 281474976710655
+        },
+        "hold_eca_audit": {
+          "type": "boolean",
+          "description": "True if a European Court of Auditors audit hold (e.g. under Article 287(3) TFEU / Financial Regulation) is active on the record."
+        },
+        "hold_olaf_investigation": {
+          "type": "boolean",
+          "description": "True if an OLAF or related investigation hold (Regulation (EU, Euratom) No 883/2013) is active on the record."
+        },
+        "hold_legal_claim": {
+          "type": "boolean",
+          "description": "True if a litigation or legal-claim preservation hold is active (Regulation (EU) 2018/1725 Article 19(3)(e) / litigation hold)."
+        },
+        "hold_art20_restriction": {
+          "type": "boolean",
+          "description": "True if processing of personal data is restricted under Regulation (EU) 2018/1725 Article 20 (invalid unless contains_personal_data is true)."
+        },
+        "appraisal": {
+          "type": "string",
+          "enum": [
+            "unappraised",
+            "not_selected",
+            "selected"
+          ],
+          "description": "Archival appraisal status under Reg. 354/83 Art. 7: unappraised, not_selected (operational only), or selected (historical archives)."
+        },
+        "years_since_archival_origin": {
+          "type": "integer",
+          "description": "Whole years elapsed on the 30-year Reg. 354/83 archival clock (from document creation under Art. 1(1), or file closure under EIB DPS s. 9).",
+          "minimum": 0,
+          "maximum": 281474976710655
+        },
+        "clearance": {
+          "type": "string",
+          "enum": [
+            "review_pending",
+            "blocked_exception",
+            "partial_redaction_required",
+            "cleared"
+          ],
+          "description": "30-year opening review status: review_pending (Art. 5 review incomplete), blocked_exception (Arts. 2/3/5 exception), partial_redaction_required (Art. 2(1) access copy), or cleared."
+        },
+        "readings": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Optional reading switches for open legal and policy questions. Omit to use the default readings (the first option of each).",
+          "properties": {
+            "holds_block_public_opening": {
+              "type": "string",
+              "enum": [
+                "suspend_opening",
+                "allow_opening_except_art20"
+              ],
+              "default": "suspend_opening",
+              "description": "Whether operational ECA/OLAF/legal-claim holds also suspend 30-year archival opening (suspend_opening) or only Art. 20 personal-data restrictions do (allow_opening_except_art20)."
+            },
+            "expiry_requires_erasure": {
+              "type": "string",
+              "enum": [
+                "mandatory_erasure",
+                "periodic_review"
+              ],
+              "default": "mandatory_erasure",
+              "description": "Whether schedule expiry on not-selected personal data triggers mandatory Art. 19(1)(a) erasure (mandatory_erasure) or Recital (20) periodic review (periodic_review)."
+            },
+            "open_file_blocks_archival_opening": {
+              "type": "string",
+              "enum": [
+                "require_closure",
+                "creation_date_clock"
+              ],
+              "default": "require_closure",
+              "description": "Whether an active/open file keeps selected 30+ year records in RETAIN_ACTIVE (require_closure) or enters Reg. 354/83 Art. 1(1) 30-year opening (creation_date_clock)."
+            },
+            "archive_wait_for_retention": {
+              "type": "string",
+              "enum": [
+                "immediate_on_closure",
+                "after_retention_window"
+              ],
+              "default": "immediate_on_closure",
+              "description": "Whether closed selected archives aged under 30 enter ARCHIVE_RETAIN_INTERNAL immediately (immediate_on_closure) or remain RETAIN_ACTIVE until retention_years elapses (after_retention_window; never delays 30+ opening)."
+            }
+          }
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The deterministic disposition verdict.",
+      "required": [
+        "verdict"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "HOLD_SUSPEND_DISPOSAL",
+            "RETAIN_ACTIVE",
+            "APPRAISAL_REQUIRED",
+            "ARCHIVE_RETAIN_INTERNAL",
+            "ARCHIVE_REVIEW_REQUIRED",
+            "ARCHIVE_WITHHOLD_EXCEPTION",
+            "ARCHIVE_PARTIAL_ACCESS_COPY",
+            "ARCHIVE_OPEN_DEPOSIT_HAEU",
+            "REVIEW_PERIODIC_1725",
+            "DELETE_REQUIRED_1725",
+            "DISPOSE_STANDARD"
+          ],
+          "description": "One of the eleven mutually exclusive disposition and hold-gating verdicts."
+        }
+      }
+    },
+    "module_sha256": "ef4f1a59b491f7a48dccfb433ff524b2d9d35c4014a11ad0b9409b0f77695d35"
   },
   motor_finance_redress: {
     "name": "motor_finance_redress",
@@ -2531,7 +2731,7 @@ const RULES = {
         "url": "https://www.legislation.gov.uk/uksi/2010/1010/regulation/101/made/data.xml"
       }
     ],
-    "checked_on": "2026-12-09",
+    "checked_on": "2026-12-11",
     "review_by": "2027-03-31",
     "not_covered": [
       "Voluntary termination, repossession and termination by the lender (refused), and a part early settlement under option 2 or 3 (refused).",
@@ -3423,7 +3623,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "70315cd3ebfd025abfde7ce74c6fc820abc431e0ef3ba90c2c7f43efb7e32d3e"
+    "module_sha256": "55e3b42666e50fdaa27015ea8c1d86e1cc9129e096b3e633adc81ab155daa1d7"
   },
   section_75_cca: {
     "name": "section_75_cca",
@@ -3551,7 +3751,7 @@ const RULES = {
         "url": "https://www.legislation.gov.uk/ukpga/1974/39/section/184/data.xml"
       }
     ],
-    "checked_on": "2026-12-09",
+    "checked_on": "2026-12-11",
     "review_by": "2027-06-30",
     "not_covered": [
       "Whether the supplier misrepresented anything or broke the contract. You supply it.",
@@ -3945,7 +4145,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "ed5f7d459421516ed7dd6af1197eb27504b5b96d11e7ff8704357179f1c0a363"
+    "module_sha256": "2b5754ac7323010795ac81a33a7efa5ffc749afb3a8c6d88ace948dd1fa466fd"
   },
   uk_transaction_reporting_scope: {
     "name": "uk_transaction_reporting_scope",

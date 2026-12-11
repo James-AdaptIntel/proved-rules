@@ -449,7 +449,7 @@ runner's own checks, not proved claims.
 
 ## Run it
 
-Needs [Bend](https://bend-lang.com) 2.0.40, Node, and for `--verdict`, Lean 4.
+Needs [Bend](https://bend-lang.com) 2.0.41, Node, and for `--verdict`, Lean 4.
 
 ```bash
 bend PROOF.bend

@@ -2302,7 +2302,7 @@
       "receiving_firm": "Firm A",
       "agrees": false,
       "status": "not_yet_payable",
-      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside the cap: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
       "cap_pence": 45000,
       "more_pence": 2500,
       "less_pence": 0
@@ -4288,7 +4288,7 @@
       "receiving_firm": "Firm A",
       "agrees": false,
       "status": "not_yet_payable",
-      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside the cap: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
       "cap_pence": 45000,
       "more_pence": 5000,
       "less_pence": 0
@@ -4332,7 +4332,7 @@
       "receiving_firm": "Firm A",
       "agrees": false,
       "status": "not_yet_payable",
-      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside the cap: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
       "cap_pence": 45000,
       "more_pence": 0,
       "less_pence": 0
@@ -4376,7 +4376,7 @@
       "receiving_firm": "Firm A",
       "agrees": false,
       "status": "not_yet_payable",
-      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside the cap: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
       "cap_pence": 40000,
       "more_pence": 5000,
       "less_pence": 0
@@ -4423,7 +4423,7 @@
       "receiving_firm": "Firm A",
       "agrees": false,
       "status": "not_yet_payable",
-      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside the cap: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
       "cap_pence": 49999,
       "more_pence": 1,
       "less_pence": 0
@@ -4544,7 +4544,7 @@
       "receiving_firm": "Firm A",
       "agrees": false,
       "status": "not_yet_payable",
-      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside the cap: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
       "cap_pence": 0,
       "more_pence": 27000,
       "less_pence": 0
@@ -4553,7 +4553,7 @@
       "receiving_firm": "Firm B",
       "agrees": false,
       "status": "not_yet_payable",
-      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside the cap: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
       "cap_pence": 0,
       "more_pence": 18000,
       "less_pence": 0
@@ -4611,7 +4611,7 @@
       "receiving_firm": "Firm A",
       "agrees": false,
       "status": "not_yet_payable",
-      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside the cap: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
       "cap_pence": 40000,
       "more_pence": 5000,
       "less_pence": 0
@@ -4620,7 +4620,7 @@
       "receiving_firm": "Firm B",
       "agrees": false,
       "status": "not_yet_payable",
-      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside the cap: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
       "cap_pence": 0,
       "more_pence": 0,
       "less_pence": 0
@@ -4668,7 +4668,7 @@
       "receiving_firm": "Firm A",
       "agrees": false,
       "status": "not_yet_payable",
-      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside the cap: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
       "cap_pence": 20000,
       "more_pence": 5000,
       "less_pence": 0
@@ -4725,7 +4725,7 @@
       "receiving_firm": "Firm A",
       "agrees": false,
       "status": "not_yet_payable",
-      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside the cap: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
       "cap_pence": 27000,
       "more_pence": 0,
       "less_pence": 0
@@ -4734,7 +4734,7 @@
       "receiving_firm": "Firm B",
       "agrees": false,
       "status": "not_yet_payable",
-      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside the cap: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
       "cap_pence": 18000,
       "more_pence": 2000,
       "less_pence": 0
@@ -4791,7 +4791,7 @@
       "receiving_firm": "Firm A",
       "agrees": false,
       "status": "not_yet_payable",
-      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside the cap: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
       "cap_pence": 27000,
       "more_pence": 0,
       "less_pence": 0
@@ -4854,7 +4854,7 @@
       "receiving_firm": "Firm A",
       "agrees": false,
       "status": "not_yet_payable",
-      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside the cap: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
       "cap_pence": 0,
       "more_pence": 2500,
       "less_pence": 0
@@ -4863,7 +4863,7 @@
       "receiving_firm": "Firm B",
       "agrees": false,
       "status": "not_yet_payable",
-      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside the cap: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
       "cap_pence": 0,
       "more_pence": 0,
       "less_pence": 0
@@ -4933,7 +4933,7 @@
       "receiving_firm": "Firm A",
       "agrees": false,
       "status": "not_yet_payable",
-      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside the cap: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
       "cap_pence": 27000,
       "more_pence": 0,
       "less_pence": 0
@@ -4942,7 +4942,7 @@
       "receiving_firm": "Firm B",
       "agrees": false,
       "status": "not_yet_payable",
-      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
+      "reason": "The victim has been paid less than the rules require, so the contribution is not yet payable (rule 5.1). The claim is set beside the cap: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.",
       "cap_pence": 11250,
       "more_pence": 0,
       "less_pence": 0

@@ -45,6 +45,7 @@ a set of regulations.
 | [Buying for the public](#buying-for-the-public) | 0 | 1 |
 | [Travel and trade](#travel-and-trade) | 0 | 3 |
 | [Copyright](#copyright) | 1 | 0 |
+| [EU institutions and records](#eu-institutions-and-records) | 1 | 0 |
 
 Nine more were checked and left off for now, each for a stated reason: see
 [Looked at and left for now](#looked-at-and-left-for-now).
@@ -598,6 +599,13 @@ evidence, such as what was disclosed and any rebuttal, is facts you supply.
 **Proved:** [how long copyright lasts](rules/cdpa_duration/) (section 12 of the Copyright,
 Designs and Patents Act 1988). Sound recordings, films, broadcasts and Crown copyright have
 their own sections and are open to anyone who wants them.
+
+## EU institutions and records
+
+**Proved:** [EU and EIB record disposition and hold gating](rules/eu_record_disposition/)
+(Regulation (EU) 2018/1725, Council Regulation (EEC, Euratom) No 354/83 as amended by
+Regulations (EC, Euratom) No 1700/2003 and (EU) 2015/496, and the EIB Historical Archives
+Policy 2018).
 
 ## Looked at and left for now
 
