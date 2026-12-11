@@ -148,6 +148,27 @@
       "hash_of": "text",
       "read_on": "2026-12-09",
       "sha256": "ede241784b069c16ac0bc0ce95892a349e52c0ec3fd95042ab2911b5a9e13e5d"
+    },
+    {
+      "file": "uksi-2010-1011-made.xml",
+      "url": "https://www.legislation.gov.uk/uksi/2010/1011/made/data.xml",
+      "hash_of": "text",
+      "read_on": "2026-12-11",
+      "sha256": "bc2fde73f96f0c9cbc39a12e13f6aa4b5da022e9c277fd3942a589810c3b554d"
+    },
+    {
+      "file": "uksi-1980-51-made.xml",
+      "url": "https://www.legislation.gov.uk/uksi/1980/51/made/data.xml",
+      "hash_of": "text",
+      "read_on": "2026-12-11",
+      "sha256": "a55b5c634a350f35a2330df3c9c6c6559c9184fc716582abfd5afba6fc2dd13b"
+    },
+    {
+      "file": "uksi-1999-3177-made.xml",
+      "url": "https://www.legislation.gov.uk/uksi/1999/3177/made/data.xml",
+      "hash_of": "text",
+      "read_on": "2026-12-11",
+      "sha256": "421d5a0d3866ad5658f05b3f0e3692a9f4d5b408d4e94e165c0ef78cb273ac51"
     }
   ]
 }

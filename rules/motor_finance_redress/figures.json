@@ -379,7 +379,7 @@
       "quote": "‘Very high commission arrangement’ means an arrangement under which the total amount of commission was at least: (a) 50% of the total charge for credit; and (b) 22.5% of the total amount of credit.",
       "words": "at least",
       "of": "Nat.mul(100n, c)",
-      "no_edges": "The line is a share of another amount in the case, which this check cannot set an input against. A case at exactly 50% and 22.5% can be written; its answer needs the redress and interest worked out, and none has been added."
+      "no_edges": "The line is a share of another amount in the case, which this check cannot set an input against. The cases 'Commission of exactly 50% of the charge for credit and 22.5% of the credit, with a tie', 'A penny more charge for credit, so the commission is a penny short of 50% of it', 'Commission at exactly 50% of the charge for credit but a penny short of 22.5% of the credit' and 'Commission a penny over 50% of the charge for credit and 22.5% of the credit' stand at it, a penny below each line in turn and a penny above both."
     },
     {
       "in": "very_high",
@@ -398,7 +398,7 @@
       "quote": "‘Very high commission arrangement’ means an arrangement under which the total amount of commission was at least: (a) 50% of the total charge for credit; and (b) 22.5% of the total amount of credit.",
       "words": "at least",
       "of": "Nat.mul(1000n, c)",
-      "no_edges": "The line is a share of another amount in the case, which this check cannot set an input against. A case at exactly 50% and 22.5% can be written; its answer needs the redress and interest worked out, and none has been added."
+      "no_edges": "The line is a share of another amount in the case, which this check cannot set an input against. The cases 'Commission of exactly 50% of the charge for credit and 22.5% of the credit, with a tie', 'A penny more charge for credit, so the commission is a penny short of 50% of it', 'Commission at exactly 50% of the charge for credit but a penny short of 22.5% of the credit' and 'Commission a penny over 50% of the charge for credit and 22.5% of the credit' stand at it, a penny below each line in turn and a penny above both."
     },
     {
       "in": "excluded",
@@ -891,9 +891,9 @@
     {"in": "over_schedule", "code": "Nat.is_eq(option, 2n)", "reason": "Reads back the option chosen (traced at option_pick) to report that actual payments given were not used; no figure turns on it."},
     {"in": "over_schedule", "code": "Nat.is_eq(option, 1n)", "reason": "Reads back the option chosen to report that a settlement sum given was not used; no figure turns on it."},
     {"in": "by_option", "code": "Nat.is_eq(option, 1n)", "reason": "The model's own refusal, a reading it states (README reading 18): a part settlement is answered under option 1 only."},
-    {"in": "series", "code": "series(f, 1n+j, Bool.not(off), series_step(st, x, d, Nat.sub(Nat.mul(j, 365n), p), Nat.mul(1n+j, 365n), off, b), x, d, p, b)", "reason": "The terms of the binomial series for the days left over in a first period, (1 + x/d)^(12 x days / 365): 365 is the days of a year, each day a 365th of one (the model's own convention, README reading 17, traced to no passage), and 1n+j moves to the next term."},
+    {"in": "series", "code": "series(f, 1n+j, Bool.not(off), series_step(st, x, d, Nat.sub(Nat.mul(j, 365n), p), Nat.mul(1n+j, 365n), off, b), x, d, p, b)", "reason": "The terms of the binomial series for the days left over in a first period, (1 + x/d)^(12 x days / 365): 365 is the days of a year, each day a 365th of one (the model's own convention, README reading 17: the Total Charge for Credit Regulations' year of 365 days, without their 366 in a leap year), and 1n+j moves to the next term."},
     {"in": "series_close", "code": "bounded(den, muladd(down, Nat.mul(2n, unit), Nil{}, 0n, b), muladd(up, Nat.mul(2n, unit), Nil{}, 0n, b), bits, b)", "reason": "Doubling both sides, because the long division divides by twice its divisor; the result is cut down."},
-    {"in": "day_factor", "code": "value_of(series_close(series(11n, 1n, True{}, series_step(series_one(), x, d, Nat.mul(12n, over), 365n, False{}, b), x, d, Nat.mul(12n, over), b), unit, bits, b))", "reason": "Twelve terms of the series (the first power, then 11 more), the model's own precision; 12 months and 365 days to the year in the exponent 12 x days / 365 (README reading 17, traced to no passage)."},
+    {"in": "day_factor", "code": "value_of(series_close(series(11n, 1n, True{}, series_step(series_one(), x, d, Nat.mul(12n, over), 365n, False{}, b), x, d, Nat.mul(12n, over), b), unit, bits, b))", "reason": "Twelve terms of the series (the first power, then 11 more), the model's own precision; 12 months and 365 days to the year in the exponent 12 x days / 365 (README reading 17: the Total Charge for Credit Regulations' year of 12 months and 365 days, without their 366 in a leap year)."},
     {"in": "months_apart", "code": "Nat.mul(Nat.sub(year_b, year_a), 12n)", "reason": "Calendar arithmetic: twelve months in a year."},
     {"in": "early_factor", "code": "add_months(agree, 1n+w)", "reason": "Calendar arithmetic: the same day a month on, to measure the days of that month."},
     {"in": "place_of", "code": "Nat.add(empty_of(lead), 1n+j)", "reason": "Counting the steps gone: the months with no instalment, and the instalments due, putting back the one the match took off."},

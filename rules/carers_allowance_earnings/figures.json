@@ -217,7 +217,13 @@
     },
     {
       "on_file": "weekly_rate_pence",
-      "not_in_sources": "£86.45, the 2026/27 weekly rate of Carer's Allowance, is on the rule's page but in none of the sources sources.json records; the outside reviews of the code and the design said they could not check it. The rule takes the rate from the caller and does not use this figure."
+      "quote": "Carer’s allowance … £86.45",
+      "figure": "£86.45",
+      "unit": "pence",
+      "set_by": {
+        "instrument": "Social Security Benefits Up-rating Order 2026 (S.I. 2026/148), article 3(1): Schedule 4 to the Social Security Contributions and Benefits Act 1992, Part III, paragraph 4",
+        "date": "2026-04-06"
+      }
     }
   ],
   "allow": [

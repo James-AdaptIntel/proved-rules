@@ -2161,6 +2161,166 @@
       }
     },
     {
+      "name": "Commission of exactly 50% of the charge for credit and 22.5% of the credit, with a tie",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.1.1R(29), 5.4.3R, 5.4.4R and 5.4.34R",
+      "working": "Entered into 14 May 2018: CONRED 5. £6,400 of credit over 60 months at an APR of 15.71%, at which the formula's 60 payments of £154.65 come to £9,279, within £1 of the £9,280 payable. The commission of £1,440 is exactly 50% of the £2,880 charge for credit and exactly 22.5% of the credit: \"at least\" both, so a very high commission arrangement, and a high one. With the tie, neither disclosed, the remedy is commission repayment: the £1,440 with interest from 14 May 2018, £1,976.50. The next three cases stand a penny either side of each line.",
+      "term_months": 60,
+      "total_amount_of_credit_pence": 640000,
+      "total_charge_for_credit_pence": 288000,
+      "commission_pence": 144000,
+      "tied": true,
+      "apr_basis_points": 1571,
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": true,
+        "very_high_commission": true,
+        "relevant_arrangements": [
+          "high_commission",
+          "tied"
+        ],
+        "undisclosed_arrangements": [
+          "high_commission",
+          "tied"
+        ],
+        "unfair_relationship": true,
+        "loss": true,
+        "remedy": "commission_repayment",
+        "commission_repayment_pence": 197650,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": null,
+        "market_adjusted_payment_pence": null,
+        "apr_adjustment_pence": null,
+        "hybrid_formula_pence": null,
+        "caps": null,
+        "redress_pence": 197650,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "A penny more charge for credit, so the commission is a penny short of 50% of it",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.1.1R(9), 5.1.1R(29), 5.4.5R, 5.4.9R to 5.4.16R and 5.4.34R",
+      "working": "Entered into 14 May 2018: CONRED 5. £6,400 of credit over 60 months at an APR of 15.71%, at which the formula's 60 payments of £154.65 come to £9,279, within £1 of the £9,280.02 payable. With a charge for credit of £2,880.02, 50% of it is £1,440.01, a penny more than the £1,440 commission; the commission is still 22.5% of the credit. So it is high (at least 39% and 10%) but not very high, and with the tie the remedy is the hybrid: the APR of 15.71% is above the 2018 5th percentile of 2.92%. The redress is £1,334.23, against £1,976.50 at the line.",
+      "term_months": 60,
+      "total_amount_of_credit_pence": 640000,
+      "total_charge_for_credit_pence": 288002,
+      "commission_pence": 144000,
+      "tied": true,
+      "apr_basis_points": 1571,
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": true,
+        "very_high_commission": false,
+        "relevant_arrangements": [
+          "high_commission",
+          "tied"
+        ],
+        "undisclosed_arrangements": [
+          "high_commission",
+          "tied"
+        ],
+        "unfair_relationship": true,
+        "loss": true,
+        "remedy": "hybrid",
+        "commission_repayment_pence": 197650,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": 15465,
+        "market_adjusted_payment_pence": 14575,
+        "apr_adjustment_pence": 69196,
+        "hybrid_formula_pence": 133423,
+        "caps": {
+          "adjusted_commission_plus_interest_pence": 177885,
+          "adjusted_realised_cost_of_credit_pence": 310058,
+          "total_realised_cost_of_credit_pence": null
+        },
+        "redress_pence": 133423,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "Commission at exactly 50% of the charge for credit but a penny short of 22.5% of the credit",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.1.1R(9), 5.1.1R(29), 5.4.5R, 5.4.9R to 5.4.16R and 5.4.34R",
+      "working": "Entered into 14 May 2018: CONRED 5. £6,400 of credit over 60 months at an APR of 15.71%, at which the formula's 60 payments of £154.65 come to £9,279, within £1 of the £9,279.98 payable. The commission of £1,439.99 is exactly 50% of the £2,879.98 charge for credit, but 22.5% of the £6,400 credit is £1,440, a penny more. Very high needs both, so it is high only, and with the tie the remedy is the hybrid, £1,334.23.",
+      "term_months": 60,
+      "total_amount_of_credit_pence": 640000,
+      "total_charge_for_credit_pence": 287998,
+      "commission_pence": 143999,
+      "tied": true,
+      "apr_basis_points": 1571,
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": true,
+        "very_high_commission": false,
+        "relevant_arrangements": [
+          "high_commission",
+          "tied"
+        ],
+        "undisclosed_arrangements": [
+          "high_commission",
+          "tied"
+        ],
+        "unfair_relationship": true,
+        "loss": true,
+        "remedy": "hybrid",
+        "commission_repayment_pence": 197649,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": 15465,
+        "market_adjusted_payment_pence": 14575,
+        "apr_adjustment_pence": 69196,
+        "hybrid_formula_pence": 133423,
+        "caps": {
+          "adjusted_commission_plus_interest_pence": 177884,
+          "adjusted_realised_cost_of_credit_pence": 310058,
+          "total_realised_cost_of_credit_pence": null
+        },
+        "redress_pence": 133423,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "Commission a penny over 50% of the charge for credit and 22.5% of the credit",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.1.1R(29), 5.4.3R, 5.4.4R and 5.4.34R",
+      "working": "Entered into 14 May 2018: CONRED 5. £6,400 of credit over 60 months at an APR of 15.71%, at which the formula's 60 payments of £154.65 come to £9,279, within £1 of the £9,280 payable. The commission of £1,440.01 is over both lines, so very high, and with the tie the remedy is commission repayment: £1,440.01 with interest from 14 May 2018, £1,976.52.",
+      "term_months": 60,
+      "total_amount_of_credit_pence": 640000,
+      "total_charge_for_credit_pence": 288000,
+      "commission_pence": 144001,
+      "tied": true,
+      "apr_basis_points": 1571,
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": true,
+        "very_high_commission": true,
+        "relevant_arrangements": [
+          "high_commission",
+          "tied"
+        ],
+        "undisclosed_arrangements": [
+          "high_commission",
+          "tied"
+        ],
+        "unfair_relationship": true,
+        "loss": true,
+        "remedy": "commission_repayment",
+        "commission_repayment_pence": 197652,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": null,
+        "market_adjusted_payment_pence": null,
+        "apr_adjustment_pence": null,
+        "hybrid_formula_pence": null,
+        "caps": null,
+        "redress_pence": 197652,
+        "no_figure_because": null
+      }
+    },
+    {
       "name": "Exactly 55% and 26% under the 55% and 26% switch",
       "source": "Volkswagen's statement of grounds, ground 2; FCA Handbook, CONRED 5 (FCA 2026/19), 5.2.19R",
       "working": "Commission of £2,860 is exactly 55% of the £5,200 charge for credit and exactly 26% of the £11,000 credit: a high commission arrangement under this switch. It is the only relevant arrangement, so the hybrid remedy.",

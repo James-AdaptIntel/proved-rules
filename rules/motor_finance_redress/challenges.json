@@ -648,9 +648,9 @@
       "from": "DeepSeek V4.1 Flash, asked to test every assumption, 10 December 2026 (reviews/assumptions-deepseek)",
       "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
       "challenge": "No number in the model is traced to its source in a form a program can read: figures_on_file is empty.",
-      "outcome": "open",
-      "done": "figures_on_file lists figures a caller would otherwise give, and this rule asks for none of them. Tracing every number to its source is a separate change to the library, not yet merged.",
-      "record": "rule.json"
+      "outcome": "changed",
+      "done": "figures.json now traces every number and comparison in the model to a passage or gives a reason, and check_figures.py checks it (pull request 27). figures_on_file stays empty: this rule asks the caller for no figure it holds.",
+      "record": "figures.json"
     },
     {
       "id": 66,
@@ -788,9 +788,9 @@
       "from": "Google Gemini 4 Neon, asked to test every assumption, 10 December 2026 (reviews/assumptions-gemini)",
       "using": "the files as pull request 24 merged them (commit 72f6caf, now b85b517), read over the web; it could not run the code",
       "challenge": "figures_on_file is empty, so no statutory table or constant can be traced from rule.json.",
-      "outcome": "open",
-      "done": "As DeepSeek's finding 6: tracing every number to its source is a separate change to the library, not yet merged.",
-      "record": "rule.json"
+      "outcome": "changed",
+      "done": "figures.json now traces every number and comparison in the model to a passage or gives a reason, and check_figures.py checks it (pull request 27). figures_on_file stays empty: this rule asks the caller for no figure it holds.",
+      "record": "figures.json"
     },
     {
       "id": 80,
@@ -830,6 +830,46 @@
       "challenge": "part_settlement instalment_only lowers some figures, though it counts the whole sum repaid early as a difference.",
       "outcome": "changed",
       "done": "The figures are as readings 18 and 20 have them: the lower-rate side still owes the sum at settlement, and cap 2 nets that off. Reading 18 now says so, with a case: £718.14 against £754.43.",
+      "record": "README.md"
+    },
+    {
+      "id": 84,
+      "date": "2026-12-11",
+      "from": "The authors, reading figures.json before pull request 27 was merged, 11 December 2026",
+      "using": "pull request 27's figures.json for this rule, at commit adcd1d0",
+      "challenge": "The floor of 5.4.12R(2), \"the actual payment made\", is applied to payments still to come on an agreement still running. The page did not say so, and no passage was cited for it.",
+      "outcome": "changed",
+      "done": "Reading 19 now says so, citing paragraph 7.12 of the further information for firms: the agreement is assumed to run to term, so each payment still to come stands for the actual payment made, as it does for cap 3 in reading 15.",
+      "record": "README.md"
+    },
+    {
+      "id": 85,
+      "date": "2026-12-11",
+      "from": "The authors, reading figures.json before pull request 27 was merged, 11 December 2026",
+      "using": "pull request 27's figures.json for this rule, at commit adcd1d0",
+      "challenge": "Two limits are the model's own. A settlement in a period of more than 92 days between instalments is refused, which the page says. A last instalment up to £1 from the others still counts as level, which neither the page nor rule.json said.",
+      "outcome": "changed",
+      "done": "Reading 16, the list of what is refused and rule.json now give the £1, why it is enough for a lender's rounding (at most half a penny an instalment), and that the difference goes into D: a last instalment £1 higher adds £1.52 on the agreement of the Regulations' first example, run to term, and £1.01 is refused. The 92 days stays as the page has it.",
+      "record": "README.md"
+    },
+    {
+      "id": 86,
+      "date": "2026-12-11",
+      "from": "The authors, reading figures.json before pull request 27 was merged, 11 December 2026",
+      "using": "pull request 27's figures.json for this rule, at commit adcd1d0",
+      "challenge": "None of the 153 worked examples stands at the very high commission line, exactly 50% of the charge for credit and 22.5% of the credit.",
+      "outcome": "changed",
+      "done": "Four cases added: at both lines, a penny short of each in turn and a penny over both, with answers from the second program in test_model.py. A penny either side of the line moves the redress between £1,334.23 and £1,976.50.",
+      "record": "examples.json"
+    },
+    {
+      "id": 87,
+      "date": "2026-12-11",
+      "from": "The authors, reading figures.json before pull request 27 was merged, 11 December 2026",
+      "using": "pull request 27's figures.json for this rule, at commit adcd1d0",
+      "challenge": "Counting each day of a first period as a 365th of a year was traced to no passage.",
+      "outcome": "open",
+      "done": "Traced: reading 17 now quotes the Total Charge for Credit Regulations 2010 and 1980. The rule counts as the 2010 Regulations do, but takes a day as a 365th in a leap year too. Counting it as a 366th moves 2 of the 157 worked examples, by 4p and 1p of redress, and no instalment: the second program in test_model.py, with its three day counts set to 366. For agreements before 1 February 2011, the 1980 Regulations count a period of months and days in years and days, which this rule does not do. That is not yet measured.",
       "record": "README.md"
     }
   ]
