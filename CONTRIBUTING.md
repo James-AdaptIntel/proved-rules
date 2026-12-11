@@ -323,6 +323,11 @@ refuse requests from GitHub's machines, and their documents are checked only whe
 runs the check with a copy saved by hand. The watch does not replace `review_by`, which is
 the day a person reads the source again whether or not anything has been reported.
 
+For a web page, "the file that was read" means the text of the page's own content: what is
+inside `<main>` (with the title block that the Payment Systems Regulator puts above it), or
+inside `<div id="content">` on legislation.gov.uk. A new menu or footer is not reported. A
+page laid out in neither way is compared whole.
+
 When that issue arrives, or you learn another way that a source has changed, read what
 changed against the rule's page. It is one of three things.
 

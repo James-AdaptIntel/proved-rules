@@ -1,5 +1,5 @@
 {
-  "about": "The sources this rule quotes: the file name each is saved under when it is fetched, the day it was read and the SHA-256 of what was read (of the file for a PDF, of the page's text for a web page). The sources themselves are not kept in this repository. From the top of the repository, python3 check_quotations.py rules/section_75_cca fetches them again, checks every quotation against them and says if any has changed.",
+  "about": "The sources this rule quotes: the file name each is saved under when it is fetched, the day it was read and the SHA-256 of what was read (of the file for a PDF, of the text of the page's own content, without the site's menus and footer, for a web page). The sources themselves are not kept in this repository. From the top of the repository, python3 check_quotations.py rules/section_75_cca fetches them again, checks every quotation against them and says if any has changed.",
   "not_quotations": [],
   "sources": [
     {
@@ -131,16 +131,16 @@
     {
       "file": "fos-goods-services-bought-credit.html",
       "url": "https://www.financial-ombudsman.org.uk/businesses/complaints-deal/consumer-credit/goods-services-bought-credit",
-      "read_on": "2026-12-09",
+      "read_on": "2026-12-11",
       "hash_of": "text",
-      "sha256": "d18eac178ca953454e3b23db1d1b4bf82640b3b7946da33e5dbb8503b8acd422"
+      "sha256": "2ecd1cdb14b4fe7277996317239a6240596b0d5a2f5c4b99aed4df405d006abb"
     },
     {
       "file": "fos-festival-refunds-not-guaranteed-know-rights-warns-financial-ombudsman-service.html",
       "url": "https://www.financial-ombudsman.org.uk/news/festival-refunds-not-guaranteed-know-rights-warns-financial-ombudsman-service",
-      "read_on": "2026-12-09",
+      "read_on": "2026-12-11",
       "hash_of": "text",
-      "sha256": "d0f31ae566dd18757305a62505f6c1a81f8deb717ee9ad7c4c58e500925290d0"
+      "sha256": "885bd3fd97fc93e4f2faf87c9dfdc0216d4baa4ba8d432e9e34f01f58f70c21f"
     },
     {
       "file": "HM_Treasury_-_Policy_statement_on_reform_of_the_Consumer_Credit_Act_1974.pdf",

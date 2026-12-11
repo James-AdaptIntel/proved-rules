@@ -1,5 +1,5 @@
 {
-  "about": "The sources this rule quotes: the file name each is saved under when it is fetched, the day it was read and the SHA-256 of what was read (of the file for a PDF, of the page's text for a web page). The sources themselves are not kept in this repository. From the top of the repository, python3 check_quotations.py rules/cdpa_duration fetches them again, checks every quotation against them and says if any has changed.",
+  "about": "The sources this rule quotes: the file name each is saved under when it is fetched, the day it was read and the SHA-256 of what was read (of the file for a PDF, of the text of the page's own content, without the site's menus and footer, for a web page). The sources themselves are not kept in this repository. From the top of the repository, python3 check_quotations.py rules/cdpa_duration fetches them again, checks every quotation against them and says if any has changed.",
   "not_quotations": [
     "Expires with 2070",
     "In time",
@@ -25,22 +25,22 @@
       "file": "legislation-ukpga-1988-48-section-12.html",
       "url": "https://www.legislation.gov.uk/ukpga/1988/48/section/12",
       "hash_of": "text",
-      "read_on": "2026-12-09",
-      "sha256": "01609ab4ffc59ab11d80f94ecbe2d82898800343a50667d1c60ac4deb4fb2e79"
+      "read_on": "2026-12-11",
+      "sha256": "61c7fcfab681543b55c8f7313866c7b862d18192b376dfe51c800e7797b5a153"
     },
     {
       "file": "legislation-ukpga-1988-48-section-9.html",
       "url": "https://www.legislation.gov.uk/ukpga/1988/48/section/9",
       "hash_of": "text",
-      "read_on": "2026-12-09",
-      "sha256": "bec7ee3b4dca4994ff4a9724c372ea8db8848636d95edfe64d9c7662628bf396"
+      "read_on": "2026-12-11",
+      "sha256": "915c48e59dbb94225bc511d426c5c2364ac2ffffa5951f9834edb82a17ca0bb7"
     },
     {
       "file": "legislation-ukpga-1988-48-section-178.html",
       "url": "https://www.legislation.gov.uk/ukpga/1988/48/section/178",
       "hash_of": "text",
-      "read_on": "2026-12-09",
-      "sha256": "eb717da941b32691acaace9008112797d7c125f9e52659ddcd38badfd92d0ae0"
+      "read_on": "2026-12-11",
+      "sha256": "f0c33432bd6c04567934c0872d238360c5a89823d514e226852ea86cdaa250fa"
     }
   ]
 }
