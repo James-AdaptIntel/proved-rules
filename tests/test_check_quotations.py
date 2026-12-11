@@ -306,6 +306,15 @@ def test_page_text_drops_script_and_style():
     assert "color: red" not in text
 
 
+def test_page_text_drops_the_tags_inside_a_title():
+    # legislation.gov.uk puts marks inside <Title>. A Python that reads <title> as raw text
+    # would keep them, and the recorded hash of the file would depend on the Python.
+    text = cq.page_text(
+        b'<Title><Addition ChangeId="k">Fees</Addition> and <Strong>charges</Strong></Title>'
+    )
+    assert cq.normalise(text) == "Fees and charges"
+
+
 def test_download(tmp_path, capsys, monkeypatch):
     calls = []
 
