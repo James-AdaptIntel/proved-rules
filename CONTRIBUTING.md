@@ -53,7 +53,7 @@ so. A small rule that is honest about its edges is worth more than a large one t
 
 ### 2. Set up
 
-You need [Bend](https://bend-lang.com) 2.0.40, Node and Python with pytest, and Lean 4.34.0
+You need [Bend](https://bend-lang.com) 2.0.41, Node and Python with pytest, and Lean 4.34.0
 for the second checker. On a Mac:
 
 ```bash
@@ -67,6 +67,23 @@ elan toolchain install leanprover/lean4:v4.34.0
 ```bash
 python3 -m pip install pytest
 ```
+
+#### Getting the right Bend
+
+Homebrew installs the latest Bend and keeps no earlier one, so it may give a newer release
+than the one the modules here were built with. Check with `bend version`. If it does not
+say 2.0.41, run that release from its tag, as the check on GitHub does:
+
+```bash
+brew install bun
+git clone --depth 1 --branch v2.0.41 https://github.com/bendlang/bend.git ~/bend-2.0.41
+mkdir -p ~/bend-2.0.41/bin
+printf '#!/bin/sh\nBEND_NO_TELEMETRY=1 exec "%s" "%s" "$@"\n' "$(brew --prefix bun)/bin/bun" "$HOME/bend-2.0.41/bend2/main.ts" > ~/bend-2.0.41/bin/bend
+chmod +x ~/bend-2.0.41/bin/bend
+export PATH="$HOME/bend-2.0.41/bin:$PATH"
+```
+
+The last line holds for that terminal only. Add it to your shell's profile to keep it.
 
 Then check that the existing rules pass on your machine before you change anything:
 

@@ -389,7 +389,7 @@ claims.
 
 ## Run it
 
-Needs [Bend](https://bend-lang.com) 2.0.40, Node, and for `--verdict`, Lean 4. The proofs
+Needs [Bend](https://bend-lang.com) 2.0.41, Node, and for `--verdict`, Lean 4. The proofs
 use the lemmas and the calendar in [`../../base/`](../../base/), which must sit beside
 `rules/`. The model needs `../../base/DATE.bend`.
 
