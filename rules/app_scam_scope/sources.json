@@ -1,5 +1,5 @@
 {
-  "about": "The sources this rule quotes: the file name each is saved under when it is fetched, the day it was read and the SHA-256 of what was read (of the file for a PDF, of the page's text for a web page). The sources themselves are not kept in this repository. From the top of the repository, python3 check_quotations.py rules/app_scam_scope fetches them again, checks every quotation against them and says if any has changed.",
+  "about": "The sources this rule quotes: the file name each is saved under when it is fetched, the day it was read and the SHA-256 of what was read (of the file for a PDF, of the text of the page's own content, without the site's menus and footer, for a web page). The sources themselves are not kept in this repository. From the top of the repository, python3 check_quotations.py rules/app_scam_scope fetches them again, checks every quotation against them and says if any has changed.",
   "sources": [
     {
       "file": "FPS-Reimbursement-Rules-Schedule-4-v4.0.pdf",
@@ -32,9 +32,9 @@
     {
       "file": "cdrs-page.html",
       "url": "https://www.psr.org.uk/publications/policy-statements/compliance-data-reporting-standards/",
-      "read_on": "2026-12-09",
+      "read_on": "2026-12-11",
       "hash_of": "text",
-      "sha256": "254ff3b26fb646b5ab6f596f6bcc6d0c83197802a586c4b19dd72a51d00d354d"
+      "sha256": "16765b3e2a304fabcd8f596a0d2d2162174aa7a157149c6921e2ea5ecb4f10d6"
     },
     {
       "file": "FPS-Reimbursement-Rules-Compliance-Monitoring-Regime-v6.0.pdf",
@@ -60,23 +60,23 @@
     {
       "file": "psr-policy-clarifications.html",
       "url": "https://www.psr.org.uk/our-work/app-scams/policy-clarifications/",
-      "read_on": "2026-12-09",
+      "read_on": "2026-12-11",
       "hash_of": "text",
-      "sha256": "5fb476b19aa49eced2dd23c9b6b6c70697fe776bae8f145c0ca505eeb68e03d9"
+      "sha256": "547f3a66ca566d4acfd99a2be268acc484a6ab620c7352955e6130fbb66edaad"
     },
     {
       "file": "psr-app-scams-policy-roadmap.html",
       "url": "https://www.psr.org.uk/our-work/app-scams/app-scams-policy-roadmap/",
-      "read_on": "2026-12-09",
+      "read_on": "2026-12-11",
       "hash_of": "text",
-      "sha256": "5e25c658e2f9ba82fe685d9d8da74d7fbac2042f7845608bb2d32e43db4e436e"
+      "sha256": "1ab9dac6cb70968a0a0a5c5b01c8830921b9f3f1d128514df9007e6e50dd8638"
     },
     {
       "file": "dashboard.html",
       "url": "https://www.psr.org.uk/information-for-consumers/app-scams-reimbursement-dashboard/",
-      "read_on": "2026-12-09",
+      "read_on": "2026-12-11",
       "hash_of": "text",
-      "sha256": "2444f4514905d4130585fd78afc653ffa95c071288cb978bd9c19007b5db549f"
+      "sha256": "fcbae0690eec677fb10ceba6c647561196eaaea3a47eea4853366501f7f471b1"
     }
   ],
   "not_quotations": []

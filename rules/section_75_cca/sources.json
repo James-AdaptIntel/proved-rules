@@ -1,5 +1,5 @@
 {
-  "about": "The sources this rule quotes: the file name each is saved under when it is fetched, the day it was read and the SHA-256 of what was read (of the file for a PDF, of the page's text for a web page). The sources themselves are not kept in this repository. From the top of the repository, python3 check_quotations.py rules/section_75_cca fetches them again, checks every quotation against them and says if any has changed.",
+  "about": "The sources this rule quotes: the file name each is saved under when it is fetched, the day it was read and the SHA-256 of what was read (of the file for a PDF, of the text of the page's own content, without the site's menus and footer, for a web page). The sources themselves are not kept in this repository. From the top of the repository, python3 check_quotations.py rules/section_75_cca fetches them again, checks every quotation against them and says if any has changed.",
   "not_quotations": [],
   "sources": [
     {
@@ -12,9 +12,9 @@
     {
       "file": "ukpga-1974-39-section-75A.xml",
       "url": "https://www.legislation.gov.uk/ukpga/1974/39/section/75A/data.xml",
-      "read_on": "2026-12-09",
+      "read_on": "2026-12-10",
       "hash_of": "text",
-      "sha256": "adaaec119c998b257892847de0e709ce6d63a3043051337f2373978aee547c56"
+      "sha256": "6f1f33767ca810d10bdd830f0ea63ccf656a7ed7134687e52002d0555d257ab9"
     },
     {
       "file": "ukpga-1974-39-section-8.xml",
@@ -61,9 +61,9 @@
     {
       "file": "ukpga-1974-39-schedule-3.xml",
       "url": "https://www.legislation.gov.uk/ukpga/1974/39/schedule/3/data.xml",
-      "read_on": "2026-12-09",
+      "read_on": "2026-12-10",
       "hash_of": "text",
-      "sha256": "6b40a8146cb5f835f15126a79ef5429b625c78dbcf5047f5ee708b3b10f0a3b4"
+      "sha256": "69b12742e0be6d6abbce4957c5bb45d42d7dfd6407fadb4bb74269d36c17f588"
     },
     {
       "file": "uksi-1983-1878.xml",
@@ -117,30 +117,30 @@
     {
       "file": "eudr-2014-17-article-46.xml",
       "url": "https://www.legislation.gov.uk/eudr/2014/17/article/46/data.xml",
-      "read_on": "2026-12-09",
+      "read_on": "2026-12-10",
       "hash_of": "text",
-      "sha256": "3cff5264005d0bf9f7e38fcecefc1786ab502abd748bcd6d0d91618955446656"
+      "sha256": "16773e4080797d15838a3b6d2315d3279ee859bf170c513f084a65cf2b7b96d2"
     },
     {
       "file": "ukpga-2023-29-section-1.xml",
       "url": "https://www.legislation.gov.uk/ukpga/2023/29/section/1/data.xml",
-      "read_on": "2026-12-09",
+      "read_on": "2026-12-10",
       "hash_of": "text",
-      "sha256": "969a6ce82517ec6ebee976f69fe4fbd5c47e8de929fef493fd80dd8eacd5f365"
+      "sha256": "d486fbeb80878d1d9e39415aa712592ecc4a5caed9cea98804f4fd8ade6f864f"
     },
     {
       "file": "fos-goods-services-bought-credit.html",
       "url": "https://www.financial-ombudsman.org.uk/businesses/complaints-deal/consumer-credit/goods-services-bought-credit",
-      "read_on": "2026-12-09",
+      "read_on": "2026-12-11",
       "hash_of": "text",
-      "sha256": "d18eac178ca953454e3b23db1d1b4bf82640b3b7946da33e5dbb8503b8acd422"
+      "sha256": "2ecd1cdb14b4fe7277996317239a6240596b0d5a2f5c4b99aed4df405d006abb"
     },
     {
       "file": "fos-festival-refunds-not-guaranteed-know-rights-warns-financial-ombudsman-service.html",
       "url": "https://www.financial-ombudsman.org.uk/news/festival-refunds-not-guaranteed-know-rights-warns-financial-ombudsman-service",
-      "read_on": "2026-12-09",
+      "read_on": "2026-12-11",
       "hash_of": "text",
-      "sha256": "d0f31ae566dd18757305a62505f6c1a81f8deb717ee9ad7c4c58e500925290d0"
+      "sha256": "885bd3fd97fc93e4f2faf87c9dfdc0216d4baa4ba8d432e9e34f01f58f70c21f"
     },
     {
       "file": "HM_Treasury_-_Policy_statement_on_reform_of_the_Consumer_Credit_Act_1974.pdf",
@@ -173,23 +173,23 @@
     {
       "file": "uksi-2001-544-article-60C.xml",
       "url": "https://www.legislation.gov.uk/uksi/2001/544/article/60C/data.xml",
-      "read_on": "2026-12-09",
+      "read_on": "2026-12-10",
       "hash_of": "text",
-      "sha256": "c044943a3adb72300b3f56a9f9831f6e5b1c0241a2a90c009b2daa6a4df7b780"
+      "sha256": "0257a41f2095afa21b4befd6ecf67b4855d9c2f2f5df1e3b3835e7d64ebca994"
     },
     {
       "file": "uksi-2001-544-article-60F.xml",
       "url": "https://www.legislation.gov.uk/uksi/2001/544/article/60F/data.xml",
-      "read_on": "2026-12-09",
+      "read_on": "2026-12-10",
       "hash_of": "text",
-      "sha256": "af58b49ff961c08ef5ab0ed4f2d7e60914e751237e81fdc901e391fd781745a0"
+      "sha256": "52a0aef24b2246a9afe1684311e1c347268c59da7d5d999a3bd1c537e008a9ee"
     },
     {
       "file": "uksi-2025-859.xml",
       "url": "https://www.legislation.gov.uk/uksi/2025/859/data.xml",
-      "read_on": "2026-12-09",
+      "read_on": "2026-12-10",
       "hash_of": "text",
-      "sha256": "0be5a02d5c70b85a8b1b64bd37ce5f79b24e3189f59ab68ff9e3d0a4b2db63aa"
+      "sha256": "2dfc6326a83967ae9c219cd1c6a180fe3ff884336ee0883cec523e89028c6652"
     },
     {
       "file": "ukpga-1967-7-section-2.xml",

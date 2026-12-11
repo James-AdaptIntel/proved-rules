@@ -2,7 +2,7 @@
 # Regenerate the ES module from MODEL.bend and record the hashes the drift test checks.
 # MODEL.bend imports ../../base/DATE.bend, which the module holds too, so that file's hash is
 # recorded as well.
-# Run from anywhere; needs bend on the PATH (built with 2.0.40) (brew install bend).
+# Run from anywhere; needs bend on the PATH (built with 2.0.41: see CONTRIBUTING.md).
 # This checks the proofs but does not recheck them with the Lean-proven kernel, which
 # needs Lean 4: `python3 check.py` at the top of the library does that (bend PROOF.bend
 # --verdict), and rebuilds this module to compare it byte for byte.

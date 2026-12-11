@@ -75,11 +75,12 @@ const f32_round = function f32_round(s) {
 };
 
 const char_new = function char_new(c) {
-  return c < 55296 || c >= 57344 && c <= 1114111 ? String.fromCodePoint(c) : String.fromCharCode(56320, c >>> 22, c >>> 11 & 2047, c & 2047);
+  return c < 55296 ? String.fromCharCode(c) : c >= 57344 && c <= 1114111 ? String.fromCodePoint(c) : String.fromCharCode(56320, c >>> 22, c >>> 11 & 2047, c & 2047);
 };
 
 function char_len(s, at = 0) {
-  return s[at] === "\uDC00" ? 4 : s.codePointAt(at) > 0xFFFF ? 2 : 1;
+  const c = s.codePointAt(at);
+  return c === 0xDC00 ? 4 : c > 0xFFFF ? 2 : 1;
 }
 
 function char_code(s) {
@@ -122,9 +123,9 @@ function array_node(a, b) {
   return a.concat(b);
 }
 
-function array_rmw(a, i, f) {
-  const old = a[i %= a.length];
-  a[i] = f(old);
+function array_swap(a, i, v) {
+  const old = a[i &= a.length - 1];
+  a[i] = v;
   return tup_new(a, old);
 }
 
@@ -748,7 +749,7 @@ function $Nat_is_le(_a_0, _b_0) {
 }
 
 function $Nat_div(_a_0, _b_0) {
-  return $Pair_fst(nat_divmod(_a_0, _b_0));
+  return $Nat_div_go(nat_divmod(_a_0, _b_0));
 }
 
 function $Bool_and(_a_0, _b_0) {
@@ -782,7 +783,7 @@ function $List_append(_xs_0, _ys_0) {
 }
 
 function $Nat_mod(_a_0, _b_0) {
-  return $Pair_snd(nat_divmod(_a_0, _b_0));
+  return $Nat_mod_go(nat_divmod(_a_0, _b_0));
 }
 
 function $List_length(_xs_0) {
@@ -810,9 +811,9 @@ function $Cmp_is_le(_c_0) {
   }
 }
 
-function $Pair_fst(_p_0) {
-  const _a_0 = _p_0["fst"];
-  return _a_0;
+function $Nat_div_go(_p_0) {
+  const _q_0 = _p_0["fst"];
+  return _q_0;
 }
 
 function $Cmp_is_eq(_c_0) {
@@ -823,9 +824,9 @@ function $Cmp_is_eq(_c_0) {
   }
 }
 
-function $Pair_snd(_p_0) {
-  const _b_0 = _p_0["snd"];
-  return _b_0;
+function $Nat_mod_go(_p_0) {
+  const _r_0 = _p_0["snd"];
+  return _r_0;
 }
 
 const $$whole = $whole;

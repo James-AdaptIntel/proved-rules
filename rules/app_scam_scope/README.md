@@ -621,7 +621,7 @@ in scope but not all. These refusals are the wrapper's own checks, not proved cl
 
 ## Run it
 
-Needs [Bend](https://bend-lang.com) 2.0.40, Node, and for `--verdict`, Lean 4. The model
+Needs [Bend](https://bend-lang.com) 2.0.41, Node, and for `--verdict`, Lean 4. The model
 and its proofs stand alone; the Boolean lemmas the proofs need are in `../../base/BOOL.bend`, shared with the other rules, and the `Date` type is in `../../base/DATE.bend`.
 
 ```bash

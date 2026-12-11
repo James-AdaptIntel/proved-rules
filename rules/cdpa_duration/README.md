@@ -332,7 +332,7 @@ reading: a mistake of interpretation written into both the model and the laws pa
 | `run_model.mjs`, `examples.json`, `test_model.py` | Runner, worked examples, and the test that runs them. | |
 | `mistakes.py` | The planted mistakes, which the library's `mutation_check.py` runs. | 70 |
 
-Built with bend 2.0.40, Lean 4.34.0 and Node 26.
+Built with bend 2.0.41, Lean 4.34.0 and Node 26.
 
 ## Outside review
 

@@ -153,7 +153,7 @@ _SHORT = (
     "not yet payable (rule 5.1)."
 )
 _CAPPED = _SHORT + (
-    " The claim is set beside cap_pence: 50% of the lower of what was paid and what "
+    " The claim is set beside the cap: 50% of the lower of what was paid and what "
     "was required (Specific Requirement 1, paragraph 5.12), and no more than the "
     "contribution on full payment."
 )

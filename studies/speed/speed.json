@@ -6,6 +6,14 @@
   "rules": {
     "app_scam_reimbursement": {
       "module_sha256": "0a8337c43e14b1a6a53774ce4c033b0f5d61043c9cf65f65a198679f4762dea4",
+      "same_code_rebuilds": [
+        {
+          "module_sha256": "251fa6563d67e8dfe29141046b6c31968231cf84fcacbd514aadd4e02c5108dc",
+          "bend": "2.0.41",
+          "commit": "7506016",
+          "why": "Every function the rebuilt module still exports runs the same compiled code as the timed 2.0.40 build, apart from the names of Bend's division helpers."
+        }
+      ],
       "cases": {
         "seed": 2026,
         "size": 100000,
@@ -200,6 +208,14 @@
     },
     "app_scam_deadlines": {
       "module_sha256": "eeb1596f4b23b50a304db3c81aff679b7f494ca5ac3e33e620d1582a51414346",
+      "same_code_rebuilds": [
+        {
+          "module_sha256": "cb471575edc5286cfb44c6818d6dcad13b38a7cbf1e78a6728cd70b7c55b45d7",
+          "bend": "2.0.41",
+          "commit": "7506016",
+          "why": "Every function the rebuilt module still exports runs the same compiled code as the timed 2.0.40 build, apart from the names of Bend's division helpers."
+        }
+      ],
       "cases": {
         "seed": 2026,
         "size": 100000,
@@ -286,6 +302,14 @@
     },
     "app_scam_scope": {
       "module_sha256": "1f01412473b3cb0c7f7e267397a26582b58544584426a121d7f3af980d9d19b1",
+      "same_code_rebuilds": [
+        {
+          "module_sha256": "43b3ea3912c1d59fa1847eb2c81f4be7f36f09eaab1adaa108c6e8f42e63c5e8",
+          "bend": "2.0.41",
+          "commit": "7506016",
+          "why": "Every function the rebuilt module still exports runs the same compiled code as the timed 2.0.40 build."
+        }
+      ],
       "cases": {
         "seed": 2026,
         "size": 100000,
@@ -438,6 +462,14 @@
     },
     "section_75_cca": {
       "module_sha256": "ed5f7d459421516ed7dd6af1197eb27504b5b96d11e7ff8704357179f1c0a363",
+      "same_code_rebuilds": [
+        {
+          "module_sha256": "2b5754ac7323010795ac81a33a7efa5ffc749afb3a8c6d88ace948dd1fa466fd",
+          "bend": "2.0.41",
+          "commit": "7506016",
+          "why": "Every function the rebuilt module still exports runs the same compiled code as the timed 2.0.40 build."
+        }
+      ],
       "cases": {
         "seed": 2026,
         "size": 100000,
@@ -615,6 +647,14 @@
     },
     "motor_finance_redress": {
       "module_sha256": "70315cd3ebfd025abfde7ce74c6fc820abc431e0ef3ba90c2c7f43efb7e32d3e",
+      "same_code_rebuilds": [
+        {
+          "module_sha256": "55e3b42666e50fdaa27015ea8c1d86e1cc9129e096b3e633adc81ab155daa1d7",
+          "bend": "2.0.41",
+          "commit": "7506016",
+          "why": "Every function the rebuilt module still exports runs the same compiled code as the timed 2.0.40 build, apart from the names of Bend's division helpers."
+        }
+      ],
       "cases": {
         "seed": 2026,
         "size": 10000,
