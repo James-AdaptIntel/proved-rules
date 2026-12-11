@@ -1,0 +1,50 @@
+name: Check the commit messages
+
+# Claude is not to appear as a contributor to this repository. tools/check_commit_messages.py
+# refuses a Claude co-author or "generated with" line in a commit message or in a pull
+# request's title or description, and a commit made in Claude's name. A squash merge builds
+# its message from the branch's commits, so they are checked while the pull request is open.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  messages:
+    name: commit messages
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The title and description are other people's words: passed as variables, never as script.
+      - name: The pull request's commits and words
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python3 tools/check_commit_messages.py --commits "$BASE..$HEAD" --text-env PR_TITLE PR_BODY
+
+      - name: What was pushed to main
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            range="$BEFORE..$AFTER"
+          else
+            # Nothing to compare with, as after rewritten history: read all of it.
+            range="$AFTER"
+          fi
+          python3 tools/check_commit_messages.py --commits "$range"

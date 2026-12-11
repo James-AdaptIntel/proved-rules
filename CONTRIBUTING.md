@@ -299,6 +299,11 @@ and the tally `check.py` prints for your challenge record, and open a pull reque
    We aim for at least two reviews, by people who did not see each other's work first, and
    a reviewed rule stays open to challenge like any other.
 
+Leave any Claude co-author line or "Generated with Claude Code" line out of your commit
+messages and out of the pull request's description: a check refuses them. To be told
+before you push, run `python3 tools/check_commit_messages.py --install` once in your
+clone.
+
 By opening a pull request you agree that your contribution is under the
 [MIT licence](LICENSE), like the rest of the library.
 
