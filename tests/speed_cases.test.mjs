@@ -6,7 +6,16 @@ import { test } from 'node:test';
 
 import { answerer } from '../lib/batch.mjs';
 
-const RULES = ['app_scam_reimbursement', 'chaps_scam_reimbursement', 'app_scam_deadlines', 'app_scam_scope', 'section_75_cca', 'motor_finance_redress'];
+const RULES = [
+  'app_scam_reimbursement',
+  'chaps_scam_reimbursement',
+  'app_scam_deadlines',
+  'app_scam_scope',
+  'section_75_cca',
+  'motor_finance_redress',
+  'uk_transaction_reporting_scope',
+  'eu_record_disposition',
+];
 const SEED = 41;
 const SIZE = 300;
 
