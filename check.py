@@ -42,9 +42,9 @@ INSTALL = {
 # a rule, but its model is DATE.bend, and it has no built module, rule description, worked
 # examples or front page row.
 BASE = ROOT / "base"
-BASE_REQUIRED = ["DATE.bend", "NAT.bend", "BOOL.bend", "LAWS.bend", "PROOF.bend", "mistakes.py"]
+BASE_REQUIRED = ["DATE.bend", "NAT.bend", "BOOL.bend", "LAWS.bend", "PROOF.bend", "mistakes.py", "figures.json"]
 REQUIRED = ["README.md", "rule.json", "MODEL.bend", "LAWS.bend", "PROOF.bend", "examples.json",
-            "run_model.mjs", "mistakes.py", "test_model.py", "build.sh", "challenges.json"]
+            "run_model.mjs", "mistakes.py", "test_model.py", "build.sh", "challenges.json", "figures.json"]
 OUTCOMES = ("changed", "held", "open")
 # The bend the committed modules were built with (each build.sh says the same).
 BUILT_WITH = "2.0.41"
@@ -340,6 +340,8 @@ def base_steps(base: Path, verdict: bool) -> list[tuple[str, object]]:
     return [
         ("required files", lambda: files_present(base)),
         ("nothing is marked @unsafe", lambda: no_unsafe(base)),
+        ("figures and comparisons trace or have a reason",
+         lambda: run([py, str(ROOT / "check_figures.py"), str(base)], ROOT)),
         ("model checks (bend DATE.bend --check-only)",
          lambda: run(["bend", "DATE.bend", "--check-only"], base)),
         ("lemmas have proofs (bend NAT.bend, bend BOOL.bend)",
@@ -363,6 +365,8 @@ def steps(rule: Path, verdict: bool) -> list[tuple[str, object]]:
         ("required files", lambda: files_present(rule)),
         ("rule description (rule.json)", lambda: rule_description(rule)),
         ("nothing is marked @unsafe", lambda: no_unsafe(rule)),
+        ("figures and comparisons trace to the source",
+         lambda: run([py, str(ROOT / "check_figures.py"), str(rule)], ROOT)),
         ("model checks (bend MODEL.bend --check-only)",
          lambda: run(["bend", "MODEL.bend", "--check-only"], rule)),
         ("claims have proofs (bend PROOF.bend)",
@@ -388,7 +392,7 @@ def sections_for(folders: list[Path], verdict: bool, library: bool) -> list[tupl
 
 
 def step_shows_tally(label: str, detail: str) -> bool:
-    prefixes = ("planted mistakes", "challenge record", "front page counts", "rule description")
+    prefixes = ("figures and comparisons", "planted mistakes", "challenge record", "front page counts", "rule description")
     return label.startswith(prefixes) and bool(detail.strip())
 
 

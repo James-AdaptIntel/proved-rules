@@ -441,8 +441,8 @@ Faster Payments folder, run `./build.sh`.
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 35 cases with the working written out by hand. We
-found no worked example with figures in the CHAPS sources listed above, so all 35 are
+[`examples.json`](examples.json) has 36 cases with the working written out by hand. We
+found no worked example with figures in the CHAPS sources listed above, so all 36 are
 invented claims, each citing the clauses it turns on. They leave the two figures out unless
 a case gives its own. A few, at £85,000 and £100:
 

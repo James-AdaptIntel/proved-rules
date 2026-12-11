@@ -261,6 +261,16 @@
       "outcome": "changed",
       "done": "Right, and reproduced: importing it from node -e with an argument threw ENOENT, and run through a linked copy of the library with --preserve-symlinks-main it printed nothing. Both paths are now resolved inside a try, so a link runs it and a first argument that is not a file means it is not being run. The library's tests/wrappers.test.mjs tests both cases for every rule; on the old wrapper both failed. No answer changes.",
       "record": "tests/wrappers.test.mjs"
+    },
+    {
+      "id": 27,
+      "date": "2026-12-11",
+      "from": "The authors, reading figures.json before pull request 27 was merged, 11 December 2026",
+      "using": "pull request 27's figures.json for this rule, at commit adcd1d0",
+      "challenge": "£86.45, the 2026/27 weekly rate of Carer's Allowance on the rule's page and in its worked examples, is in none of the sources the rule lists.",
+      "outcome": "changed",
+      "done": "The Social Security Benefits Up-rating Order 2026 (S.I. 2026/148), which sets the rate from 6 April 2026, is now a source, and figures.json quotes it.",
+      "record": "figures.json"
     }
   ]
 }

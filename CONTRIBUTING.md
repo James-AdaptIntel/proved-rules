@@ -22,6 +22,7 @@ Each rule is one folder under `rules/`, named in lower case with underscores, ho
 | `LAWS.bend` | Claims about the rule that must hold in every case |
 | `PROOF.bend` | A proof of each claim. It imports the number and Boolean lemmas from `base/`; its own helpers sit above the claim they serve |
 | `examples.json` | Cases worked out by hand from the wording, each with its expected answer |
+| `figures.json` | For each number and comparison in `MODEL.bend`, the words of the source it comes from, or why it does not come from them |
 | `rule.json` | The rule described for programs and AI assistants: the question, the inputs and answer, status, sources and dates |
 | `run_model.mjs` | A small wrapper that passes JSON to the built module and returns its answer, and exports `run(facts)` |
 | `test_model.py` | Runs the worked examples through the built module |
@@ -111,7 +112,8 @@ The existing rules show the shape:
 Put a quotation in double quotation marks and nothing else in them. Where a rule has a
 `sources.json`, `python3 check_quotations.py rules/your_rule` fetches each source again,
 looks for every passage in double quotation marks (in `README.md`, `rule.json`,
-`examples.json` and the comments of the `.bend` files) word for word in the sources, and
+`examples.json` and the comments of the `.bend` files), and every `quote` in `figures.json`,
+word for word in the sources, and
 says if a source has changed since it was read. It needs `pdftotext` for sources that are
 PDFs. If a site refuses the download, save the file yourself and pass the folder with
 `--sources`. Run it with `--record` when you have read the sources, to write the hashes
@@ -147,7 +149,7 @@ the rule carries its own claim with it.
 rules share: `NAT.bend` and `BOOL.bend` (the number and Boolean lemmas the proofs lean on)
 and `DATE.bend` (the `Date` type, the order of dates, the calendar, the day of the week and
 business days counted forward with a list of bank holidays), with its own `LAWS.bend`,
-`PROOF.bend` and `mistakes.py`. Do not write a lemma or a date function again: import them,
+`PROOF.bend`, `mistakes.py` and `figures.json` (step 6). Do not write a lemma or a date function again: import them,
 for example `import ../../base/NAT.bend as N`, `import ../../base/BOOL.bend as B` and
 `import ../../base/DATE.bend as D` in `MODEL.bend`, `LAWS.bend` and `PROOF.bend`. A lemma or
 a function goes into `base/` only when a second rule needs it (or, for the calendar, when
@@ -187,7 +189,115 @@ Use invented cases or ones already public. Do not put a real person's details in
 `run_model.mjs` passes a case to the built module, and `test_model.py` runs them all and
 compares. Copy both from an existing rule and change the names and fields.
 
-### 6. Describe the rule in `rule.json`
+### 6. Trace every number and comparison
+
+A proof shows that the claims follow from the rule. It cannot show that a number in the rule
+is the number in the source: if the claims are written from the same slip as the rule, a
+figure a hundred times too large passes every proof (Michael Bommarito reports
+[a case](https://michaelbommarito.com/blog/compiling-the-law/)). So `figures.json` ties
+each number and each comparison in `MODEL.bend` to the words, and `check_figures.py` refuses a
+rule where they part.
+
+It is a file beside the rule, not marks in the code. The model stays as readable as it was, an
+annotation can quote a long passage or a row of a table, and adding or correcting one does not
+change the model or the module built from it. The cost is that an entry names its place by
+the code itself, as `mistakes.py` does, so a change to that code must change the entry too.
+
+```json
+{
+  "entries": [
+    {
+      "in": "within",
+      "code": "Nat.add(13n, months(year, month))",
+      "quote": "no more than 13 months after",
+      "figure": "13 months",
+      "unit": "months"
+    }
+  ],
+  "allow": [
+    { "in": "months", "code": "Nat.mul(year, 12n)", "reason": "Months in a year, to count months from a date." }
+  ],
+  "helpers": { "before": "<" }
+}
+```
+
+An entry in `entries` has:
+
+| Field | What it holds |
+|---|---|
+| `in`, `code` | The definition in `MODEL.bend`, and the text in it. `code` must stand there once, or as many times as `times` says |
+| `quote` | The passage of the source, whole words as written, or a list of passages. `check_quotations.py` looks each one up in the sources |
+| `figure` | The figure as the source writes it (`£204`, `70 years`, `7 October 2024`, `39%`), or a list of them for a table. The passage must hold it |
+| `unit` | What the code counts in: `pence`, `pounds`, `thousand_pounds`, `millions`, `sum` (thousands, pounds and pence), `days`, `weeks`, `months`, `years`, `count`, `percent`, `tenths`, `hundredths`, `thousandths`, `thousandths_left` (a reduction of 24.2% held as 758), `one_in` (10% held as 10, one part in ten), `date`, `date_from_2000` |
+| `words` | For a comparison, the words that give it (`exceeded`, `not more than`, `at least`). They must be in the passage, whole, and where the comparison is with a figure, said of that figure |
+| `one_more` | `true` where the code holds one more than the source's figure, with `why`: the day after a period's last day, or 2 for "more than once" |
+| `of` | The thing compared, as the code writes it: `exceeded` means that thing is strictly greater |
+| `means`, `why` | The comparison the words give (`<`, `<=`, `>`, `>=`, `==`) and the reason, where the words are not in the checker's table or are read another way here |
+| `in_place_of` | Where the figure compared takes another's place in the source's sentence (a challenger's 55% for the rule's 39%): the figure the words are said of, with `why` |
+| `set_by` | For money and rates, which change by order: the `instrument` and the `date` it takes effect |
+| `edges` or `no_edges` | For a comparison: the worked examples either side of the line, or why there are none (below) |
+| `on_file` | In place of `in` and `code`, the name of a figure in `rule.json`'s `figures_on_file`. Every figure on file needs one |
+| `not_in_sources` | For a figure on file that the rule never uses itself and no listed source gives: where it came from. Every run of the check warns of it |
+
+Every number other than 0 and 1, every comparison, and every `1n+` outside a `case` (one
+added to something, which moves a line by one) needs an entry or a place on the
+`allow` list. The list is for what does not come from the source: calendar arithmetic, the
+workings of a date comparison, a list searched, the number of steps a division takes. Each
+has a `reason`, and is read by whoever reviews the rule. A figure or a line the source states
+does not go there.
+
+Comparisons are the calls `Nat.is_lt`, `is_le`, `is_gt`, `is_ge`, `is_eq`, `min` and `max`.
+A rule's own comparison, such as `before(a, b)`, is named under `helpers` with what it says of
+its first argument against its second, so that each call of it is traced too.
+
+**Code from `base/`.** A rule runs the code it imports, so `base/figures.json` is checked as
+well. `base/` has no source of its own: it has an `allow` list and no `entries`, and
+`python3 check_figures.py base` refuses a number or comparison without a reason in any file
+of `base/` that a `MODEL.bend` imports. In a rule:
+
+- Its comparison helpers are named for you, as your model writes them (`D.earlier(a, b)`,
+  `D.no_later(a, b)`), and each call needs an entry or a place on your `allow` list.
+- A line of `base/` can be what your source says: that a Saturday or Sunday is not a
+  business day. Give an entry for it with `"in": "D.weekend"` and the code as it stands in
+  `base/DATE.bend`. Where `base/figures.json` marks a line `quoted_by_each_user`, every rule
+  that calls its definition, or a function of `base/` that does, must have that entry.
+- A rule's `allow` list cannot name a line of `base/`; the reason belongs in
+  `base/figures.json`.
+
+**Edges.** A comparison taken from the source draws a line, and the line is where rules go
+wrong. `edges` names a worked example at it and one unit below and above:
+
+```json
+"edges": { "field": "price_pence", "below": "a penny under", "at": "exactly £100", "above": "a penny over" }
+```
+
+`field` is where the input stands in a case. The line is the entry's `figure` (in
+`input_unit`, where the case counts in another unit than the code), or, with `base`, another
+input of the same case plus `offset`. The check reads each named case and refuses one that
+does not stand where it says. A side with no case says why: `{"none": "..."}`; a comparison
+with no line to stand either side of says why in `no_edges`. Work each answer out from the
+wording before you run it.
+
+**What the check cannot tell.** It compares what you wrote down with the code and with the
+passage; it does not understand either.
+
+- Whether you quoted the passage that governs that line of the rule.
+- Whether the code counts in the `unit` you named. A figure of £120 compared with a sum still
+  in pence reads the same as one compared with a sum in pounds. The worked examples at the
+  edges are what catch this, because they give the sum as a caller would and run the built
+  rule.
+- Which of two things is the one compared, where neither is a figure.
+- Whether a helper does what you say it does, or an allowed passage is only workings.
+- A comparison with no worked example because the line is not an input of a case.
+
+Those are a person's reading, and `figures.json` is written to be read beside the model.
+
+```bash
+python3 check_figures.py rules/your_rule
+python3 check_figures.py base            # if you changed base/
+```
+
+### 7. Describe the rule in `rule.json`
 
 `rule.json` is how a program, or an AI assistant, learns what your rule is for and what to
 give it. Copy one from an existing rule. It holds the plain question the rule answers, a
@@ -218,7 +328,7 @@ keywords `lib/schema.mjs` enforces, and the check says so if you use another. On
 passes, the rule is a tool for assistants with no other change: `index.mjs` and
 `mcp/server.mjs` find it by its `rule.json`.
 
-### 7. Plant mistakes
+### 8. Plant mistakes
 
 `mistakes.py` holds a list of deliberate errors, `MUTANTS`: a number off by one, a condition
 swapped, a clause dropped. Each gives a name, the text of `MODEL.bend` it replaces, what
@@ -256,7 +366,7 @@ tool said, and fails the check.
 
 Ten is a reasonable floor. Plant the mistakes a tired person would make.
 
-### 8. Have a second model challenge it
+### 9. Have a second model challenge it
 
 Give the source, your `README.md`, the rule and the claims to a model from a different
 maker than the one that drafted them. Ask it where the code departs from the wording, what
@@ -271,7 +381,7 @@ whether it led to a change (`changed`) or the rule stood (`held`). Copy the shap
 existing rule. This is the first page of the record that other people's challenges will be
 added to.
 
-### 9. Build and check
+### 10. Build and check
 
 ```bash
 ./build.sh
@@ -281,12 +391,12 @@ added to.
 python3 check.py rules/your_rule
 ```
 
-`check.py` runs everything: the required files, that `rule.json` describes the rule and fits its worked examples, that nothing is `@unsafe`, both checkers,
+`check.py` runs everything: the required files, that `rule.json` describes the rule and fits its worked examples, that nothing is `@unsafe`, that every number and comparison traces to the source (`check_figures.py`), both checkers,
 that the built module is the one your `MODEL.bend` produces, the worked examples and the
 planted mistakes (`mutation_check.py`), and then the tests for the library and the tool server. If you do not have Lean, add `--no-verdict`; the pull request will run
 the second checker for you.
 
-### 10. Open a pull request
+### 11. Open a pull request
 
 Add a row for your rule to the table in the front page `README.md`, with status "Proved"
 and the tally `check.py` prints for your challenge record, and open a pull request. Then:
@@ -311,6 +421,8 @@ By opening a pull request you agree that your contribution is under the
 
 - The source is public, linked and quoted accurately.
 - Every choice of reading is listed, and what is left out is stated.
+- Every number and comparison traces to the words, or is allowed with a reason, and each line
+  the source draws has worked examples either side of it, or says why not.
 - `python3 check.py rules/your_rule` passes, second checker included.
 - Each planted mistake is caught by the proofs, at the claim it names, and by an example.
 - The review record is there, including the findings you rejected.

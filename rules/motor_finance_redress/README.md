@@ -631,8 +631,15 @@ them written out.
 
     The first period is kept too, counted as reading 17 says. A rounded APR does not repay a
     contract's own payments exactly, so a few pence a month of that difference falls into D.
-    The rule works out level instalments only; for stepped or uneven ones, give the lender's
-    figures. *For a specialist: yes.*
+    The rule works out level instalments only: with what is in `fixed_pence` taken out, every
+    instalment must be the same, except that the last may be up to £1 more or less. That
+    allows for a lender making up on the last instalment what it lost rounding each of the
+    others to the penny: at most half a penny an instalment, 42p over 84 months. The £1 is
+    this rule's own figure, in no source. The contract worked again has every instalment
+    level, the last included, so the pennies by which the last differs go into D: on the
+    agreement of the Regulations' first example, run to term, a last instalment £1 higher adds
+    £1.52 to the APR adjustment, interest included. A last instalment £1.01 off is refused.
+    For stepped or uneven instalments, give the lender's figures. *For a specialist: yes.*
 17. **A settlement figure is regulation 4(1)'s balance** (`part_period`): the credit grown to
     the settlement date, less each earlier payment grown from its own date, at "the periodic
     rate equivalent of the APR/100". That rate is used even for option 3, whose instalments
@@ -650,6 +657,19 @@ them written out.
     in advance, is no time at all. A settlement before the first payment takes the time that
     has gone by: in one of the whole months, its days over that month's days; in the days
     left over, days of 365.
+
+    The rules for working out an APR count time in much the same way, though not exactly.
+    The Consumer Credit (Total Charge for Credit) Regulations 2010 say that "intervals between
+    dates used in the calculations shall be expressed in years or in fractions of a year" and
+    that "a year is assumed to have 365 days (366 days for leap years), 52 weeks or 12 equal
+    months". The 1980 Regulations they replaced say "A period which is not a whole number of
+    calendar months or a whole number of weeks shall be counted in years and days", and, as
+    amended in 1999, "A day may be taken to be either" a 365th of a year "or, if it is a leap
+    year, one three hundred and sixty-sixth part of a year", or 1/365.25 of one. This rule
+    counts as the 2010 Regulations do, but takes every day as a 365th, leap year or not.
+    Under the 1980 Regulations a first period of a month and 14 days would be counted as 45
+    days. CONRED names neither for working a contract again, and which count a lender's
+    system used is a fact of the agreement.
 
     On £10,000 over 48 months at 9.9%, entered into on 14 May 2018, each contract's
     instalment fitted to the APR over its own first period:
@@ -744,7 +764,12 @@ them written out.
     missed payments) exceed market-adjusted payments." A lender that enters a late payment
     against the month it was owed for gets less. The lender says which instalment each
     payment answers. The settlement actually paid is compared with the lower-rate settlement
-    figure the same way. *For a specialist: no, though it can pay more than the loss.*
+    figure the same way. For an agreement still running on the redress date, each payment
+    still to come is taken as made, as the schedule has it: redress is worked out "assuming
+    the agreement runs to term where future scheduled payments need to be reflected"
+    (paragraph 7.12), as cap 3 is in reading 15. So the floor is applied to those payments
+    too, each standing for the actual payment made. *For a specialist: no, though it can pay
+    more than the loss.*
 20. **In cap 2 a difference below nothing stays** (`negative_differential`). 5.4.12R(2) writes
     its floor for the APR adjustment under option 1, and 5.4.20R says nothing, so here a
     payment below the 5th percentile payment takes its shortfall, and the interest on it, from
@@ -885,7 +910,8 @@ month, so D is £384. Half of £800 and £384 together is £592. That is below t
   over 12. After a part settlement the rows may be the contract's or the instalments as
   changed, with the sum repaid early counted in. A larger misfit would go straight into D;
 - a fee paid at signing not less than the credit;
-- instalments that are not level, without `rework` `given`;
+- instalments that are not level, among them a last instalment more than £1 from the others
+  (reading 16), without `rework` `given`;
 - the lender's own figures without `rework` `given`, or `rework` `given` without them;
 - `fixed_pence` above its row's payment, or worth more than the credit in all;
 - a `paid_pence` above 0 without its `paid_date`, or a `paid_date` without `paid_pence`, or
@@ -937,7 +963,7 @@ well, and 110 with the actual payments and the sum paid to settle, so 300,000 ta
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 132 cases. The sources give no worked figure of
+[`examples.json`](examples.json) has 157 cases. The sources give no worked figure of
 redress: the instruments set out the method. PS26/3's one numbered example is a payment
 differential under option 1, and the Schedule to the Early Settlement Regulations works
 settlement figures; both are here. So every figure of redress in the cases was worked out by
@@ -947,13 +973,15 @@ model. That program is in
 formula in exact fractions and against interest summed day by day. Each case's working
 names the rules it applies.
 
-Twenty-three of the cases test a threshold, a date or a table figure that no other case
+Twenty-seven of the cases test a threshold, a date or a table figure that no other case
 reaches:
 - the first day of CONRED 6;
 - credit of £25,000 and £25,000.01 on 5 April 2008, the second also with an adapted
   vehicle, and £30,000 on 6 April 2008;
 - commission of £120 and £120.01 under CONRED 6;
 - exactly 39% and 10%, and 47% with a tie;
+- exactly 50% and 22.5%, with a tie, a penny short of each line in turn and a penny over
+  both: a penny either side of the line moves the redress between £1,334.23 and £1,976.50;
 - exactly 55% and 26%, and 55% with 25.5%, under `55_and_26`;
 - a 5th percentile and a credit limit in a year of each scheme;
 - the first day of the CONRED 6 credit limits;
@@ -968,14 +996,16 @@ where a rebuttal must apply to each. Two show one arrangement disclosed and anot
 the credit (reading 11). Two show an agreement still running on the redress date: with the
 payments to the end of the term, and with only those made so far (reading 15).
 
-Forty-five cases work the payment schedules and early settlement: PS26/3's £100, £80 and £50;
+Fifty-seven cases work the payment schedules and early settlement: PS26/3's £100, £80 and £50;
 the Regulations' first example; one agreement by the formula, from its contract and from its
 actual payments, with and without settlement; a PCP with a balloon; late and caught-up
 payments; a part settlement recorded three ways; cap 2 read both ways; agreements still
 running or settled early; settlement before the first payment and across 29 February; first
 payments on the day of the agreement, 45 days and two months out, with settlements and part
-settlements around them; a settlement figure all but half way between two pence; and the other
-remedies and switches on a schedule. One more shows the working in full.
+settlements around them; a settlement figure all but half way between two pence; the other
+remedies and switches on a schedule; and, on a three-payment agreement, the days and pennies
+either side of where the settlement date, the floor under option 1 and the payments to come
+take effect. One more shows the working in full.
 
 A few of the cases:
 
@@ -986,6 +1016,8 @@ A few of the cases:
 | The facts of *Johnson* as one agreement, redress on 1 June 2027 | Commission repayment | £2,305.26 |
 | The same under `55_and_26` | Hybrid | £1,524.09 |
 | A tie and a very high commission under CONRED 6, 2012 | Commission repayment | £2,325.21 |
+| A tie and commission of exactly 50% of the charge and 22.5% of the credit, 2018 | Commission repayment | £1,976.50 |
+| The same with a penny more charge for credit, so a penny short of 50% | Hybrid | £1,334.23 |
 | An APR exactly at the 2016 5th percentile, 2.90% | Hybrid | £0 |
 | An APR of 2.91% in 2016 | Hybrid | £3.27 |
 | Credit of exactly the 2019 limit, £70,000 | Hybrid | £3,380.06 |

@@ -74,6 +74,10 @@ Work in this order, and stop after step 1 for me to read it.
    `run_model.mjs` (exporting `run(facts)`) and `test_model.py`, following the ones in
    `rules/cdpa_duration/`. Also write `rule.json`, describing the inputs and the answer, the
    status, the sources with links and the dates, as in `rules/cdpa_duration/rule.json`.
+   Then write `figures.json`, as CONTRIBUTING.md sets out: for every number and comparison
+   in `MODEL.bend`, the words of the source it comes from, or why it does not come from
+   them, and worked examples at, below and above each line the source draws. If a number or
+   a comparison does not match the words, tell me; do not shape the entry to fit the code.
 
 6. **Planted mistakes.** Write `mistakes.py` with at least 10 deliberate errors in the
    rule (a number off by one, a condition swapped, a clause dropped), each naming the claim

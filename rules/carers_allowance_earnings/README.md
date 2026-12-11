@@ -316,7 +316,7 @@ After changing `MODEL.bend`, run `./build.sh`.
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 78 cases with answers worked out by hand: the
+[`examples.json`](examples.json) has 92 cases with answers worked out by hand: the
 boundaries, the review's cases and each reading above. A few, at £204 and £86.45:
 
 | Case | Weeks lost | Allowance |
