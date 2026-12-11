@@ -1,0 +1,41 @@
+{
+  "about": "The sources this rule quotes: the file name each is saved under when it is fetched, the day it was read and the SHA-256 of what was read (of the file for a PDF, of the page's text for a web page). The sources themselves are not kept in this repository. From the top of the repository, python3 check_quotations.py rules/eu_record_disposition fetches them again, checks every quotation against them and says if any has changed.",
+  "not_quotations": [],
+  "sources": [
+    {
+      "file": "reg-2018-1725.xhtml",
+      "url": "https://publications.europa.eu/resource/cellar/999029ee-ed62-11e8-b690-01aa75ed71a1.0006.03/DOC_1",
+      "hash_of": "text",
+      "read_on": "2026-12-11",
+      "sha256": "ad4728721d97f8f4df95d07b0d87c7cef6c0e03f0ed06dcbf265f34dc596691c"
+    },
+    {
+      "file": "eib-historical-archives-policy.html",
+      "url": "https://www.eib.org/en/publications/archives/index",
+      "hash_of": "text",
+      "read_on": "2026-12-11",
+      "sha256": "15fc18524f33765aa1f069ec082dad9b13bc93399382c1b7335eee4cf859c73e"
+    },
+    {
+      "file": "eib-historical-archives-data-protection-statement-en.pdf",
+      "url": "https://www.eib.org/attachments/strategies/eib-historical-archives-data-protection-statement-en.pdf",
+      "hash_of": "file",
+      "read_on": "2026-12-11",
+      "sha256": "99a7233014205f4f55ed64fcfb174ba234146f452c8bc87bb8bcede3f198651d"
+    },
+    {
+      "file": "reg-2003-1700.pdf",
+      "url": "https://publications.europa.eu/resource/cellar/3f977f21-9a14-4a4f-bfa5-8537a9baf7f7.0004.02/DOC_1",
+      "hash_of": "file",
+      "read_on": "2026-12-11",
+      "sha256": "deb4971b49377cb713401a6befee6d33cca495335e10da989ea050e2053db206"
+    },
+    {
+      "file": "reg-2015-496.xhtml",
+      "url": "https://publications.europa.eu/resource/cellar/56f10f9b-d2c0-11e4-9de8-01aa75ed71a1.0006.03/DOC_1",
+      "hash_of": "text",
+      "read_on": "2026-12-11",
+      "sha256": "fa84e08be848226bf32b66d893a51634966b005232b933f12f88748a115bdea3"
+    }
+  ]
+}
