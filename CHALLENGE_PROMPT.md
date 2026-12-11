@@ -16,7 +16,7 @@ What to give the model, for the rule you have picked under [`rules/`](rules/):
 Then copy everything below the line and send it.
 
 When it answers,
-[open a challenge](https://github.com/James-AdaptIntel/uk-proved-rules/issues/new?template=challenge-a-reading.md)
+[open a challenge](https://github.com/James-AdaptIntel/proved-rules/issues/new?template=challenge-a-reading.md)
 and paste in what it found. If you can, check its best case yourself first: a model can be
 confidently wrong about what a rule does, and one case you have checked is worth ten you
 have not. If it found nothing, tell us that too, with the cases it tried.

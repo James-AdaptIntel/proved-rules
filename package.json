@@ -1,10 +1,12 @@
 {
-  "name": "uk-proved-rules",
-  "version": "0.2.1",
-  "description": "UK rules written as small programs with machine-checked proofs, callable from code or from an AI assistant over the Model Context Protocol.",
+  "name": "proved-rules",
+  "version": "0.3.0",
+  "description": "UK, EU, and financial/regulatory rules written as small programs with machine-checked proofs, callable from code or from an AI assistant over the Model Context Protocol.",
   "keywords": [
     "uk",
+    "eu",
     "law",
+    "regulation",
     "rules",
     "rules-as-code",
     "formal-verification",
@@ -16,7 +18,7 @@
   "license": "MIT",
   "homepage": "https://provedrules.com",
   "bugs": {
-    "url": "https://github.com/James-AdaptIntel/uk-proved-rules/issues"
+    "url": "https://github.com/James-AdaptIntel/proved-rules/issues"
   },
   "exports": {
     ".": {
@@ -25,7 +27,7 @@
     }
   },
   "bin": {
-    "uk-proved-rules-mcp": "mcp/server.mjs"
+    "proved-rules-mcp": "mcp/server.mjs"
   },
   "engines": {
     "node": ">=18"
@@ -45,7 +47,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/James-AdaptIntel/uk-proved-rules.git"
+    "url": "git+https://github.com/James-AdaptIntel/proved-rules.git"
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs"

@@ -399,14 +399,14 @@ The most useful contributions need no code at all.
 
 - **Try to break a rule.** Give [CHALLENGE_PROMPT.md](CHALLENGE_PROMPT.md) to a model of
   your choice with a rule's page and its source, and
-  [send what it finds](https://github.com/James-AdaptIntel/uk-proved-rules/issues/new?template=challenge-a-reading.md).
+  [send what it finds](https://github.com/James-AdaptIntel/proved-rules/issues/new?template=challenge-a-reading.md).
   A challenge must give a concrete case: the facts, the answer the rule gives, the answer
   the source gives, and the words that say so. Leave out anything that identifies a real
   person.
 - **Challenge a reading.** Every rule lists the readings it takes. If one is wrong, or a
   court or tribunal has said otherwise, open the same kind of issue quoting the words that
   say so.
-- **Suggest a rule.** [Tell us](https://github.com/James-AdaptIntel/uk-proved-rules/issues/new?template=suggest-a-rule.md)
+- **Suggest a rule.** [Tell us](https://github.com/James-AdaptIntel/proved-rules/issues/new?template=suggest-a-rule.md)
   which rule, where it is written, and who is hurt when it is applied wrongly. A few worked
   cases make it much easier for someone to pick up.
 - **Review a rule.** If you are a specialist in an area a rule covers and are willing to

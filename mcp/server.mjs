@@ -26,7 +26,7 @@ const CAPS = 'io.modelcontextprotocol/clientCapabilities';
 const SERVER_INFO = 'io.modelcontextprotocol/serverInfo';
 
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-const serverInfo = { name: 'uk-proved-rules', version };
+const serverInfo = { name: 'proved-rules', version };
 
 const INSTRUCTIONS =
   'These tools work out UK rules from facts the caller supplies. Every answer carries a status and a caution: ' +

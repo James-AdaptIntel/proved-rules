@@ -1,8 +1,8 @@
 # Publishing to npm
 
-The package is `uk-proved-rules` on npm. Once a version is there, anyone can call the rules
-from a program with `npm install uk-proved-rules`, or start the tool server for an AI
-assistant with `npx -y uk-proved-rules`, without going through GitHub.
+The package is `proved-rules` on npm. Once a version is there, anyone can call the rules
+from a program with `npm install proved-rules`, or start the tool server for an AI
+assistant with `npx -y proved-rules`, without going through GitHub.
 
 Every version after the first is published by `.github/workflows/publish.yml` when a tag
 such as `v0.2.0` is pushed. Before anything goes to npm, that workflow checks that:
@@ -38,7 +38,7 @@ already exist. The first version is therefore published by hand.
 4. On npmjs.com, open the package's Settings, then Trusted publishing, and add GitHub Actions
    with:
    - organization or user: `James-AdaptIntel`;
-   - repository: `uk-proved-rules`;
+   - repository: `proved-rules`;
    - workflow filename: `publish.yml`;
    - environment: `npm`.
 
@@ -62,7 +62,7 @@ already exist. The first version is therefore published by hand.
    records which commit 0.1.0 came from. Trusted publishing itself is used for the first
    time with the next version.
 7. Replace the GitHub install lines in `README.md` and `mcp/README.md` with the npm ones
-   (`npm install uk-proved-rules`, `npx -y uk-proved-rules`). Also replace them on the
+   (`npm install proved-rules`, `npx -y proved-rules`). Also replace them on the
    website: The Rules page, its markdown copy and `llms.txt`.
 
 ## Every later version

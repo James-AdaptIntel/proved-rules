@@ -18,7 +18,7 @@ node mcp/server.mjs
 Or from npm:
 
 ```bash
-npx -y uk-proved-rules
+npx -y proved-rules
 ```
 
 Most assistants that support MCP take a configuration like this. The exact place to put it
@@ -27,9 +27,9 @@ depends on the assistant:
 ```json
 {
   "mcpServers": {
-    "uk-proved-rules": {
+    "proved-rules": {
       "command": "npx",
-      "args": ["-y", "uk-proved-rules"]
+      "args": ["-y", "proved-rules"]
     }
   }
 }
@@ -130,8 +130,8 @@ covers:
 
 Each rule also offers three resources: the readings it takes where its source leaves room,
 what it leaves out, and its whole page. Their addresses are
-`uk-proved-rules://rules/<rule>/readings`, `uk-proved-rules://rules/<rule>/left-out` and
-`uk-proved-rules://rules/<rule>/page`. An assistant lists them with `resources/list` and
+`proved-rules://rules/<rule>/readings`, `proved-rules://rules/<rule>/left-out` and
+`proved-rules://rules/<rule>/page`. An assistant lists them with `resources/list` and
 fetches one with `resources/read`, which hands back the text as markdown. They are the
 rule's own page (`rules/<rule>/README.md`) read from the disk beside the server, and
 nothing else: no other file, no web page. A part is offered only if the page has that
