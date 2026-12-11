@@ -173,7 +173,7 @@ const fasterPaymentsShort = (model, { paid, required, claimed, owes, sent, value
   const cap = model['cap_when_short'](paid, required, owes);
   return {
     status: 'not_yet_payable',
-    reason: `${NOT_YET_PAYABLE} The claim is set beside cap_pence: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.`,
+    reason: `${NOT_YET_PAYABLE} The claim is set beside the cap: 50% of the lower of what was paid and what was required (Specific Requirement 1, paragraph 5.12), and no more than the contribution on full payment.`,
     cap_pence: cap,
     more_pence: model['more_than'](claimed, cap),
     less_pence: model['less_than'](claimed, cap),
