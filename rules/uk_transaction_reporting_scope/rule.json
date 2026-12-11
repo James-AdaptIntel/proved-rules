@@ -1,0 +1,198 @@
+{
+  "name": "uk_transaction_reporting_scope",
+  "title": "UK transaction reporting instrument scope (UK MiFIR Art. 26(2) and FCA MAR 14)",
+  "question": "When an investment firm executes an in-scope transaction, is the financial instrument within the scope of UK transaction reporting on that UTC execution date, under which statutory limb, and with what optional, indeterminate, or supervisory-flexibility treatment?",
+  "status": "proved",
+  "reviewed_by": null,
+  "caution": "No financial-markets or regulatory lawyer has checked this reading yet. This is not legal advice and decides no firm's regulatory obligation. Commencement of the MAR 14 instrument-scope changes on 3 April 2028 depends on HM Treasury repealing the statutory UK MiFIR transaction-reporting scope provisions, and legacy EU Level 3 guidance (including ESMA Guidelines section 5.32 on immediate underlyings) will be replaced on 3 April 2028 by the FCA's new Transaction Reporting User Pack (expected by 3 April 2027). All venue, FIRDS, TOTV, EMIR, and asset-class facts are supplied by the caller.",
+  "applies_in": "United Kingdom. Executions from 1 January 2021 onward (under UK MiFIR Article 26(2), PS26/15 supervisory flexibility from 3 August 2026 to 2 April 2028, and FCA Handbook MAR 14 from 3 April 2028).",
+  "sources": [
+    {
+      "title": "Regulation (EU) No 600/2014 (UK MiFIR), Article 26",
+      "url": "https://www.legislation.gov.uk/eur/2014/600/article/26"
+    },
+    {
+      "title": "Regulation (EU) No 600/2014 (UK MiFIR), Article 2(1)",
+      "url": "https://www.legislation.gov.uk/eur/2014/600/article/2"
+    },
+    {
+      "title": "Financial Services and Markets Act 2000 (Regulated Activities) Order 2001 (S.I. 2001/544), Article 89",
+      "url": "https://www.legislation.gov.uk/uksi/2001/544/article/89"
+    },
+    {
+      "title": "FCA Market Watch 65 (September 2020)",
+      "url": "https://www.fca.org.uk/publication/newsletters/market-watch-65.pdf"
+    },
+    {
+      "title": "FCA Market Watch 70 (October 2022)",
+      "url": "https://www.fca.org.uk/publications/newsletters/market-watch-70"
+    },
+    {
+      "title": "FCA Policy Statement PS26/15: Improving the UK transaction reporting regime (August 2026, including FCA 2026/52)",
+      "url": "https://www.fca.org.uk/publication/policy/ps26-15.pdf"
+    },
+    {
+      "title": "FCA Consultation Paper CP26/34: Preparing for the new transaction reporting regime (October 2026, including draft MAR TP 5)",
+      "url": "https://www.fca.org.uk/publication/consultation/cp26-34.pdf"
+    }
+  ],
+  "checked_on": "2026-12-11",
+  "review_by": "2027-04-30",
+  "not_covered": [
+    "Whether the executing entity is an in-scope transaction reporting firm (beyond subject_to_uk_emir for 2026-2028 FX relief).",
+    "Whether an event is a transaction or falls under exclusions in RTS 22 Art. 2(5) or MAR 14.2.4R (SFTs, clearing/settlement, custodial transfers, corporate actions, collateral, or post-trade risk reduction services).",
+    "Conditional single-sided reporting / order transmission (RTS 22 Art. 4 / MAR 14.10) and trading venue operator reporting (Art. 26(5) / MAR 14.8).",
+    "Branch execution attribution under MAR 14.13.26R to 14.13.32G.",
+    "Population of the 65 (RTS 22) or 52 (MAR 14) XML transaction reporting fields or TVTIC rules.",
+    "Live FCA FIRDS lookups or determining whether an OTC derivative matches a FIRDS record under the ESMA 22 May 2017 TOTV opinion or MAR 14.5.4G.",
+    "Calculating the 3-year default / 5-year exceptional back-reporting window (MAR 14.15.4G).",
+    "Executions before 1 January 2021."
+  ],
+  "figures_on_file": [],
+  "entry": {
+    "module": "run_model.mjs",
+    "export": "run"
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "description": "Concrete execution date, firm EMIR/flexibility flags, instrument flags, direct venue/TOTV status, underlying structure, and optional reading switches.",
+    "required": [
+      "trade_date",
+      "subject_to_uk_emir",
+      "uk_emir_reported_same_txn",
+      "direct",
+      "underlying",
+      "instrument_flags",
+      "firds"
+    ],
+    "properties": {
+      "trade_date": {
+        "type": "string",
+        "description": "UTC execution date written YYYY-MM-DD (2021-01-01..2199-12-31)."
+      },
+      "flexibility": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Optional per-area PS26/15 supervisory flexibility switches (effective 2026-08-03 to 2028-04-02; each defaults to false).",
+        "properties": {
+          "eu_only": { "type": "boolean", "default": false, "description": "Apply PS26/15 Table 1 EU-only instrument relief." },
+          "fx": { "type": "boolean", "default": false, "description": "Apply PS26/15 Table 1 FX derivative relief." },
+          "index_over_reporting": { "type": "boolean", "default": false, "description": "Apply PS26/15 Table 1 index over-reporting tolerance." }
+        }
+      },
+      "subject_to_uk_emir": {
+        "type": "boolean",
+        "description": "True if the executing firm is subject to UK EMIR reporting requirements."
+      },
+      "uk_emir_reported_same_txn": {
+        "type": "boolean",
+        "description": "True if UK EMIR data is submitted for this specific transaction (PS26/15 para. 3.13 response)."
+      },
+      "direct": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["traded_or_admitted", "admission_requested", "totv_match"],
+        "description": "Direct venue admission/trading, request for admission, and OTC FIRDS TOTV matching venues.",
+        "properties": {
+          "traded_or_admitted": { "type": "object", "additionalProperties": false, "required": ["uk_trading_venue", "uk_overseas_mtf_otf", "gibraltar_trading_venue", "eu_trading_venue"], "properties": { "uk_trading_venue": { "type": "boolean" }, "uk_overseas_mtf_otf": { "type": "boolean" }, "gibraltar_trading_venue": { "type": "boolean" }, "eu_trading_venue": { "type": "boolean" } } },
+          "admission_requested": { "type": "object", "additionalProperties": false, "required": ["uk_trading_venue", "uk_overseas_mtf_otf", "gibraltar_trading_venue", "eu_trading_venue"], "properties": { "uk_trading_venue": { "type": "boolean" }, "uk_overseas_mtf_otf": { "type": "boolean" }, "gibraltar_trading_venue": { "type": "boolean" }, "eu_trading_venue": { "type": "boolean" } } },
+          "totv_match": { "type": "object", "additionalProperties": false, "required": ["uk_trading_venue", "uk_overseas_mtf_otf", "gibraltar_trading_venue", "eu_trading_venue"], "properties": { "uk_trading_venue": { "type": "boolean" }, "uk_overseas_mtf_otf": { "type": "boolean" }, "gibraltar_trading_venue": { "type": "boolean" }, "eu_trading_venue": { "type": "boolean" } } }
+        }
+      },
+      "underlying": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind"],
+        "description": "Immediate and deeper underlying structure: none, single_chain, instrument_index, or basket.",
+        "properties": {
+          "kind": { "type": "string", "enum": ["none", "single_chain", "instrument_index", "basket"] },
+          "immediate": { "type": "object", "additionalProperties": false, "required": ["uk_trading_venue", "uk_overseas_mtf_otf", "gibraltar_trading_venue", "eu_trading_venue"], "properties": { "uk_trading_venue": { "type": "boolean" }, "uk_overseas_mtf_otf": { "type": "boolean" }, "gibraltar_trading_venue": { "type": "boolean" }, "eu_trading_venue": { "type": "boolean" } } },
+          "deeper": { "type": "array", "maxItems": 20, "items": { "type": "object", "additionalProperties": false, "required": ["uk_trading_venue", "uk_overseas_mtf_otf", "gibraltar_trading_venue", "eu_trading_venue"], "properties": { "uk_trading_venue": { "type": "boolean" }, "uk_overseas_mtf_otf": { "type": "boolean" }, "gibraltar_trading_venue": { "type": "boolean" }, "eu_trading_venue": { "type": "boolean" } } } },
+          "constituents": { "type": "array", "maxItems": 2000, "items": { "type": "object", "additionalProperties": false, "required": ["uk_trading_venue", "uk_overseas_mtf_otf", "gibraltar_trading_venue", "eu_trading_venue"], "properties": { "uk_trading_venue": { "type": "boolean" }, "uk_overseas_mtf_otf": { "type": "boolean" }, "gibraltar_trading_venue": { "type": "boolean" }, "eu_trading_venue": { "type": "boolean" } } } },
+          "constituents_confirmed": { "type": "boolean" }
+        }
+      },
+      "instrument_flags": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["is_fx_derivative", "is_crypto_derivative", "is_article_89_fractional_right", "fractional_ref_venues", "fractional_ref_admission_requested"],
+        "properties": {
+          "is_fx_derivative": { "type": "boolean" },
+          "is_crypto_derivative": { "type": "boolean" },
+          "is_article_89_fractional_right": { "type": "boolean" },
+          "fractional_ref_venues": { "type": "object", "additionalProperties": false, "required": ["uk_trading_venue", "uk_overseas_mtf_otf", "gibraltar_trading_venue", "eu_trading_venue"], "properties": { "uk_trading_venue": { "type": "boolean" }, "uk_overseas_mtf_otf": { "type": "boolean" }, "gibraltar_trading_venue": { "type": "boolean" }, "eu_trading_venue": { "type": "boolean" } } },
+          "fractional_ref_admission_requested": { "type": "object", "additionalProperties": false, "required": ["uk_trading_venue", "uk_overseas_mtf_otf", "gibraltar_trading_venue", "eu_trading_venue"], "properties": { "uk_trading_venue": { "type": "boolean" }, "uk_overseas_mtf_otf": { "type": "boolean" }, "gibraltar_trading_venue": { "type": "boolean" }, "eu_trading_venue": { "type": "boolean" } } }
+        }
+      },
+      "firds": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["instrument_absent_t7", "underlying_or_ref_absent_t7"],
+        "properties": {
+          "instrument_absent_t7": { "type": "boolean" },
+          "underlying_or_ref_absent_t7": { "type": "boolean" }
+        }
+      },
+      "readings": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Optional reading switches corresponding to Readings 3, 5, 6, 7, 9, 10, 11, 12, and 13.",
+        "properties": {
+          "gibraltar_in_2026_flexibility": { "type": "boolean", "default": false },
+          "apply_firds_t7_safe_harbour": { "type": "boolean", "default": true },
+          "mar14_admission_requested_optional": { "type": "boolean", "default": true },
+          "uk_overseas_mtf_otf_pre_2028": { "type": "boolean", "default": false },
+          "pre_2028_fractional_in_scope": { "type": "boolean", "default": false },
+          "mar14_confirmed_zero_index_optional": { "type": "boolean", "default": false },
+          "fx_relief_requires_same_txn_emir": { "type": "boolean", "default": true },
+          "eu_relief_covers_otc_underlyings": { "type": "boolean", "default": false },
+          "eu_relief_blocked_by_other_uk_limb": { "type": "boolean", "default": true }
+        }
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "regime",
+      "status",
+      "basis",
+      "immediate_underlying_only_applied",
+      "uk_emir_fx_gate_triggered"
+    ],
+    "properties": {
+      "regime": { "type": "string", "enum": ["uk_mifir_strict", "uk_mifir_with_flexibility", "mar_14"] },
+      "status": {
+        "type": "string",
+        "enum": [
+          "required",
+          "not_required",
+          "relief_under_supervisory_flexibility",
+          "optional_voluntary_reporting",
+          "optional_under_firds_safe_harbour",
+          "indeterminate_must_confirm",
+          "indeterminate_confirm_or_voluntary_report",
+          "indeterminate_pre2028_fractional"
+        ]
+      },
+      "basis": {
+        "type": "string",
+        "enum": [
+          "limb_a_direct_venue",
+          "limb_a_admission_requested",
+          "limb_a_otc_totv_match",
+          "limb_b_immediate_underlying",
+          "limb_c_index",
+          "limb_c_basket",
+          "limb_d_fractional_right",
+          "excluded_fx_derivative",
+          "out_of_scope"
+        ]
+      },
+      "immediate_underlying_only_applied": { "type": "boolean" },
+      "uk_emir_fx_gate_triggered": { "type": "boolean" }
+    }
+  }
+}

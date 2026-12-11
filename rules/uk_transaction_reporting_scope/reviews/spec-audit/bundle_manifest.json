@@ -1,0 +1,76 @@
+{
+  "bundle_chars": 701021,
+  "estimated_tokens": 175255,
+  "files": [
+    {
+      "label": "spec/uk_transaction_reporting_scope_spec.md",
+      "path": "/Users/james/.gemini/antigravity/brain/9d9c7d2a-2691-46b8-b758-a01e8f6da775/uk_transaction_reporting_scope_spec.md",
+      "bytes": 50345,
+      "chars": 50161,
+      "sha256": "ad6870e8f1e382f43477069731c54e18b7bdf0c8a009a3a2524d7a24d8fc6715"
+    },
+    {
+      "label": "sources/mifir_art26.txt",
+      "path": "/Users/james/.gemini/antigravity/brain/9d9c7d2a-2691-46b8-b758-a01e8f6da775/scratch/mifir_sources/mifir_art26.txt",
+      "bytes": 22840,
+      "chars": 22799,
+      "sha256": "1f194724edab65244a79f82103a09517dab1b0ac5b3247848defe2b5fa1701bd"
+    },
+    {
+      "label": "sources/mifir_art2.txt",
+      "path": "/Users/james/.gemini/antigravity/brain/9d9c7d2a-2691-46b8-b758-a01e8f6da775/scratch/mifir_sources/mifir_art2.txt",
+      "bytes": 40951,
+      "chars": 40538,
+      "sha256": "f84430b775af97357a23070e5c1c35e19277336e764a1bf6120843d6621e474a"
+    },
+    {
+      "label": "sources/rao_art89.txt",
+      "path": "/Users/james/.gemini/antigravity/brain/9d9c7d2a-2691-46b8-b758-a01e8f6da775/scratch/mifir_sources/rao_art89.txt",
+      "bytes": 13475,
+      "chars": 13456,
+      "sha256": "c713b0210712f71d0e26204ba0e9a7fd3a05f0c66d91d8327c936f93faa6dd2a"
+    },
+    {
+      "label": "sources/market_watch_65.txt",
+      "path": "/Users/james/.gemini/antigravity/brain/9d9c7d2a-2691-46b8-b758-a01e8f6da775/scratch/mifir_sources/market_watch_65.txt",
+      "bytes": 15085,
+      "chars": 15006,
+      "sha256": "1e02320a1296eeb9a5ad89ac15645ec3af53844f76dc79a44a31f444131cca75"
+    },
+    {
+      "label": "sources/market_watch_70.txt",
+      "path": "/Users/james/.gemini/antigravity/brain/9d9c7d2a-2691-46b8-b758-a01e8f6da775/scratch/mifir_sources/market_watch_70.txt",
+      "bytes": 19894,
+      "chars": 19863,
+      "sha256": "7a3c43ac8cec6d844c147b7f39d881b30d0969ee49feefa418829e0ab76c09a7"
+    },
+    {
+      "label": "sources/ps26_15.txt",
+      "path": "/Users/james/.gemini/antigravity/brain/9d9c7d2a-2691-46b8-b758-a01e8f6da775/scratch/mifir_sources/ps26_15.txt",
+      "bytes": 336688,
+      "chars": 333780,
+      "sha256": "4ff5e8aabc3c4fa160309b3a918a458213a61e6febcc73721fa775511c63087d"
+    },
+    {
+      "label": "sources/cp26_34.txt",
+      "path": "/Users/james/.gemini/antigravity/brain/9d9c7d2a-2691-46b8-b758-a01e8f6da775/scratch/mifir_sources/cp26_34.txt",
+      "bytes": 167629,
+      "chars": 166571,
+      "sha256": "f8e379962440d5e933f00b6be6e5d01c1414b9b781bca61677cbcc91172f7042"
+    },
+    {
+      "label": "audit/pass1_legal.md",
+      "path": "/Users/james/.gemini/antigravity/brain/9d9c7d2a-2691-46b8-b758-a01e8f6da775/scratch/fable_audit/pass1_legal.md",
+      "bytes": 18604,
+      "chars": 18562,
+      "sha256": "447ee5e080023982d81db94e9fd50ce5beb0526048a1aedb0d35c7ad10a0f80e"
+    },
+    {
+      "label": "audit/pass2_formal_blotter.md",
+      "path": "/Users/james/.gemini/antigravity/brain/9d9c7d2a-2691-46b8-b758-a01e8f6da775/scratch/fable_audit/pass2_formal_blotter.md",
+      "bytes": 19569,
+      "chars": 19426,
+      "sha256": "aebd6b932615141d0233f6bdfb841261fee02793842804b2bbd534ba4bec4c7e"
+    }
+  ]
+}

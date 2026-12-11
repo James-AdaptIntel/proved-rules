@@ -1,0 +1,51 @@
+{
+  "prior_runs": [],
+  "passes": {
+    "1": {
+      "input_tokens": 1115,
+      "cache_creation_input_tokens": 210952,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 53775,
+      "cost_usd": 4.2694,
+      "pass": 1,
+      "name": "UK MiFIR & FCA MAR 14 Legal / Regulatory Auditor",
+      "output_file": "/Users/james/.gemini/antigravity/brain/9d9c7d2a-2691-46b8-b758-a01e8f6da775/scratch/fable_audit/pass1_legal.md",
+      "thinking_file": null,
+      "model": "claude-fable-5-2",
+      "stop_reason": "end_turn",
+      "elapsed_seconds": 510.2,
+      "report_chars": 18562
+    },
+    "2": {
+      "input_tokens": 850,
+      "cache_creation_input_tokens": 210952,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 45381,
+      "cost_usd": 3.9316,
+      "pass": 2,
+      "name": "Formal Spec (Bend 2 / Laws / Mutants) & Mid-Tier Compliance Desk Auditor",
+      "output_file": "/Users/james/.gemini/antigravity/brain/9d9c7d2a-2691-46b8-b758-a01e8f6da775/scratch/fable_audit/pass2_formal_blotter.md",
+      "thinking_file": null,
+      "model": "claude-fable-5-2",
+      "stop_reason": "end_turn",
+      "elapsed_seconds": 461.6,
+      "report_chars": 19426
+    },
+    "3": {
+      "input_tokens": 853,
+      "cache_creation_input_tokens": 252207,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 41982,
+      "cost_usd": 4.2082,
+      "pass": 3,
+      "name": "Confirming Verification Auditor (v2 Spec Pre-Implementation Gate)",
+      "output_file": "/Users/james/.gemini/antigravity/brain/9d9c7d2a-2691-46b8-b758-a01e8f6da775/scratch/fable_audit/pass3_confirm_v2.md",
+      "thinking_file": null,
+      "model": "claude-fable-5-2",
+      "stop_reason": "end_turn",
+      "elapsed_seconds": 391.2,
+      "report_chars": 11623
+    }
+  },
+  "total_cost_usd": 12.4092
+}

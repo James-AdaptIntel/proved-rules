@@ -1,0 +1,1518 @@
+{
+  "about": "Hand-worked cases and malformed-input refusals for UK transaction reporting instrument scope, derived from UK MiFIR Article 26(2) and Article 2(1), RAO Article 89, FCA Market Watch 65 and 70, FCA PS26/15 (including FCA 2026/52), and FCA CP26/34 (extended with post-audit regression cases). Each case inherits defaults with its own facts written over them.",
+  "defaults": {
+    "trade_date": "2026-07-06",
+    "flexibility": {
+      "eu_only": false,
+      "fx": false,
+      "index_over_reporting": false
+    },
+    "subject_to_uk_emir": true,
+    "uk_emir_reported_same_txn": true,
+    "direct": {
+      "traded_or_admitted": {
+        "uk_trading_venue": false,
+        "uk_overseas_mtf_otf": false,
+        "gibraltar_trading_venue": false,
+        "eu_trading_venue": false
+      },
+      "admission_requested": {
+        "uk_trading_venue": false,
+        "uk_overseas_mtf_otf": false,
+        "gibraltar_trading_venue": false,
+        "eu_trading_venue": false
+      },
+      "totv_match": {
+        "uk_trading_venue": false,
+        "uk_overseas_mtf_otf": false,
+        "gibraltar_trading_venue": false,
+        "eu_trading_venue": false
+      }
+    },
+    "underlying": {
+      "kind": "none"
+    },
+    "instrument_flags": {
+      "is_fx_derivative": false,
+      "is_crypto_derivative": false,
+      "is_article_89_fractional_right": false,
+      "fractional_ref_venues": {
+        "uk_trading_venue": false,
+        "uk_overseas_mtf_otf": false,
+        "gibraltar_trading_venue": false,
+        "eu_trading_venue": false
+      },
+      "fractional_ref_admission_requested": {
+        "uk_trading_venue": false,
+        "uk_overseas_mtf_otf": false,
+        "gibraltar_trading_venue": false,
+        "eu_trading_venue": false
+      }
+    },
+    "firds": {
+      "instrument_absent_t7": false,
+      "underlying_or_ref_absent_t7": false
+    }
+  },
+  "cases": [
+    {
+      "name": "Market Watch 65 immediate-underlying example (adapted) on 6 July 2026: off-venue CFD on EU-traded equity option over US share",
+      "source": "UK MiFIR Article 26(2)(b); FCA Market Watch 65, p. 5",
+      "working": "On 2026-07-06, UK MiFIR strict applies. Market Watch 65 p. 5 uses a CFD on an equity option to show that only the immediate underlying is tested; here the option trades on an EU venue and the deeper share on a US venue. EU trading venues qualify pre-2028, so the trade is required under limb (b) with immediate_underlying_only_applied true.",
+      "trade_date": "2026-07-06",
+      "underlying": {
+        "kind": "single_chain",
+        "immediate": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": true
+        },
+        "deeper": [
+          {
+            "uk_trading_venue": false,
+            "uk_overseas_mtf_otf": false,
+            "gibraltar_trading_venue": false,
+            "eu_trading_venue": false
+          }
+        ]
+      },
+      "expect": {
+        "regime": "uk_mifir_strict",
+        "status": "required",
+        "basis": "limb_b_immediate_underlying",
+        "immediate_underlying_only_applied": true,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Same Market Watch 65 CFD (adapted) on 3 April 2028 (MAR 14 commencement): EU-traded equity option is out of scope",
+      "source": "FCA 2026/52 (PS26/15 Appendix 2), Glossary qualifying trading venue and reportable financial instrument(b); Commencement C",
+      "working": "On 2028-04-03, MAR 14 governs. The immediate underlying (EU-traded option) is neither a UK trading venue nor an overseas-firm UK MTF/OTF. With no other matching limb, the CFD is not_required and out_of_scope, and immediate_underlying_only_applied remains true.",
+      "trade_date": "2028-04-03",
+      "underlying": {
+        "kind": "single_chain",
+        "immediate": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": true
+        },
+        "deeper": [
+          {
+            "uk_trading_venue": false,
+            "uk_overseas_mtf_otf": false,
+            "gibraltar_trading_venue": false,
+            "eu_trading_venue": false
+          }
+        ]
+      },
+      "expect": {
+        "regime": "mar_14",
+        "status": "not_required",
+        "basis": "out_of_scope",
+        "immediate_underlying_only_applied": true,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Market Watch 65 inverse trap: off-venue CFD on US-only option over UK-traded share",
+      "source": "FCA Market Watch 65, p. 5",
+      "working": "The immediate underlying (the US-only equity option) is not traded on a UK, Gibraltar, or EU venue. Looking through to the UK-traded share is forbidden by Market Watch 65 p. 5. Therefore not_required and out_of_scope, with immediate_underlying_only_applied true.",
+      "trade_date": "2026-07-06",
+      "underlying": {
+        "kind": "single_chain",
+        "immediate": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "deeper": [
+          {
+            "uk_trading_venue": true,
+            "uk_overseas_mtf_otf": false,
+            "gibraltar_trading_venue": false,
+            "eu_trading_venue": false
+          }
+        ]
+      },
+      "expect": {
+        "regime": "uk_mifir_strict",
+        "status": "not_required",
+        "basis": "out_of_scope",
+        "immediate_underlying_only_applied": true,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Direct UK equity traded on a UK regulated market",
+      "source": "UK MiFIR Article 26(2)(a); FCA 2026/52 reportable financial instrument(a)",
+      "working": "Traded directly on a UK trading venue. Qualifies under limb (a) direct venue as required regardless of underlying or regime.",
+      "trade_date": "2026-07-06",
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": true,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "uk_mifir_strict",
+        "status": "required",
+        "basis": "limb_a_direct_venue",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Boundary before supervisory flexibility: EU-only equity on 2 August 2026 with flexibility requested",
+      "source": "FCA PS26/15 para. 6.13 (implementation period begins 3 August 2026)",
+      "working": "On 2026-08-02, the supervisory flexibility window has not started, so regime is uk_mifir_strict even with flexibility.eu_only true. EU trading venues are strictly in scope, so status is required.",
+      "trade_date": "2026-08-02",
+      "flexibility": {
+        "eu_only": true,
+        "fx": false,
+        "index_over_reporting": false
+      },
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": true
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "uk_mifir_strict",
+        "status": "required",
+        "basis": "limb_a_direct_venue",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "First day of supervisory flexibility: EU-only equity on 3 August 2026",
+      "source": "FCA PS26/15 para. 6.13 and Table 1 (EU-only financial instruments)",
+      "working": "On 2026-08-03 with flexibility.eu_only true, regime is uk_mifir_with_flexibility. There is no continuing UK/Gibraltar nexus and the basis is direct limb (a), so relief_under_supervisory_flexibility applies.",
+      "trade_date": "2026-08-03",
+      "flexibility": {
+        "eu_only": true,
+        "fx": false,
+        "index_over_reporting": false
+      },
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": true
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "uk_mifir_with_flexibility",
+        "status": "relief_under_supervisory_flexibility",
+        "basis": "limb_a_direct_venue",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Last day of supervisory flexibility: EU-only equity on 2 April 2028",
+      "source": "FCA 2026/52 Commencement C; draft MAR TP 5.1.4G (00:00 UTC 3 April 2028)",
+      "working": "2028-04-02 is strictly before 2028-04-03, so uk_mifir_with_flexibility still applies and returns relief_under_supervisory_flexibility.",
+      "trade_date": "2028-04-02",
+      "flexibility": {
+        "eu_only": true,
+        "fx": false,
+        "index_over_reporting": false
+      },
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": true
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "uk_mifir_with_flexibility",
+        "status": "relief_under_supervisory_flexibility",
+        "basis": "limb_a_direct_venue",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Non-EU EEA (Norwegian) share underlying on 15 January 2027 without flexibility",
+      "source": "UK MiFIR Article 2(1)(16B) read with Article 2(1)(62)(e)",
+      "working": "Article 2(1)(62)(e) extends EU regulated market, MTF or OTF to EEA countries, so eu_trading_venue is true. With no flexibility flags enabled, regime is uk_mifir_strict and the CFD on the EEA share is required under limb (b).",
+      "trade_date": "2027-01-15",
+      "underlying": {
+        "kind": "single_chain",
+        "immediate": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": true
+        },
+        "deeper": []
+      },
+      "expect": {
+        "regime": "uk_mifir_strict",
+        "status": "required",
+        "basis": "limb_b_immediate_underlying",
+        "immediate_underlying_only_applied": true,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Dual-listed UK and EU equity during 2026-2028 flexibility stays required",
+      "source": "FCA PS26/15 Table 1 (only tradeable on EU trading venues)",
+      "working": "Because uk_trading_venue is true, the instrument is not only tradeable on EU trading venues. Has continuing UK nexus, so status stays required.",
+      "trade_date": "2027-01-15",
+      "flexibility": {
+        "eu_only": true,
+        "fx": false,
+        "index_over_reporting": false
+      },
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": true,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": true
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "uk_mifir_with_flexibility",
+        "status": "required",
+        "basis": "limb_a_direct_venue",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "UK-venue FX derivative by UK EMIR firm with same-transaction EMIR report in 2027 flexibility",
+      "source": "FCA PS26/15 response after para. 3.13 and Table 1 (FX derivatives)",
+      "working": "During 2026-08-03 to 2028-04-02 with flexibility.fx true, the FX derivative is traded on a UK venue (no EU-only relief) and enters the FX EMIR gate. Both subject_to_uk_emir and uk_emir_reported_same_txn are true, so relief applies with uk_emir_fx_gate_triggered true.",
+      "trade_date": "2027-02-10",
+      "flexibility": {
+        "eu_only": true,
+        "fx": true,
+        "index_over_reporting": false
+      },
+      "subject_to_uk_emir": true,
+      "uk_emir_reported_same_txn": true,
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": true,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "instrument_flags": {
+        "is_fx_derivative": true,
+        "is_crypto_derivative": false,
+        "is_article_89_fractional_right": false,
+        "fractional_ref_venues": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "fractional_ref_admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "uk_mifir_with_flexibility",
+        "status": "relief_under_supervisory_flexibility",
+        "basis": "limb_a_direct_venue",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": true
+      }
+    },
+    {
+      "name": "UK-venue FX derivative by UK EMIR firm acting where uk_emir_reported_same_txn is false (Reading 11 default true)",
+      "source": "FCA PS26/15 response after para. 3.13 (submit UK EMIR data for the same transactions)",
+      "working": "Under Reading 11 default (fx_relief_requires_same_txn_emir true), subject_to_uk_emir alone is not enough when uk_emir_reported_same_txn is false. The EMIR gate is triggered and blocks FX relief, so status is required.",
+      "trade_date": "2027-02-10",
+      "flexibility": {
+        "eu_only": true,
+        "fx": true,
+        "index_over_reporting": false
+      },
+      "subject_to_uk_emir": true,
+      "uk_emir_reported_same_txn": false,
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": true,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "instrument_flags": {
+        "is_fx_derivative": true,
+        "is_crypto_derivative": false,
+        "is_article_89_fractional_right": false,
+        "fractional_ref_venues": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "fractional_ref_admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "uk_mifir_with_flexibility",
+        "status": "required",
+        "basis": "limb_a_direct_venue",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": true
+      }
+    },
+    {
+      "name": "UK-venue FX derivative by non-EMIR UK branch in 2027 flexibility must still be reported",
+      "source": "FCA PS26/15 response after para. 3.13 and Table 1 (Firms which are not subject to UK EMIR reporting requirements)",
+      "working": "subject_to_uk_emir is false (e.g. a UK branch of a third-country firm). It is on a UK venue so EU-only relief does not apply, and the FX EMIR gate blocks relief, returning required with uk_emir_fx_gate_triggered true.",
+      "trade_date": "2027-02-10",
+      "flexibility": {
+        "eu_only": true,
+        "fx": true,
+        "index_over_reporting": false
+      },
+      "subject_to_uk_emir": false,
+      "uk_emir_reported_same_txn": false,
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": true,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "instrument_flags": {
+        "is_fx_derivative": true,
+        "is_crypto_derivative": false,
+        "is_article_89_fractional_right": false,
+        "fractional_ref_venues": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "fractional_ref_admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "uk_mifir_with_flexibility",
+        "status": "required",
+        "basis": "limb_a_direct_venue",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": true
+      }
+    },
+    {
+      "name": "EU-only FX derivative by non-EMIR UK branch in 2027 gets EU-only relief (preempts FX gate)",
+      "source": "FCA PS26/15 Table 1 (EU-only financial instruments row has no EMIR condition)",
+      "working": "The FX derivative is traded only on an EU venue. Table 1's EU-only relief is checked before the FX EMIR gate and carries no EMIR requirement, so it receives relief_under_supervisory_flexibility with uk_emir_fx_gate_triggered false.",
+      "trade_date": "2027-02-10",
+      "flexibility": {
+        "eu_only": true,
+        "fx": true,
+        "index_over_reporting": false
+      },
+      "subject_to_uk_emir": false,
+      "uk_emir_reported_same_txn": false,
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": true
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "instrument_flags": {
+        "is_fx_derivative": true,
+        "is_crypto_derivative": false,
+        "is_article_89_fractional_right": false,
+        "fractional_ref_venues": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "fractional_ref_admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "uk_mifir_with_flexibility",
+        "status": "relief_under_supervisory_flexibility",
+        "basis": "limb_a_direct_venue",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "UK-venue FX derivative on 3 April 2028 (MAR 14) is excluded unconditionally even without UK EMIR",
+      "source": "FCA 2026/52 Glossary reportable financial instrument (currency derivative carve-out)",
+      "working": "From 2028-04-03, currency derivatives are excluded from reportable financial instrument regardless of UK EMIR status. Because it matched UK limb (a) before exclusion, basis is excluded_fx_derivative and status is not_required.",
+      "trade_date": "2028-04-03",
+      "subject_to_uk_emir": false,
+      "uk_emir_reported_same_txn": false,
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": true,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "instrument_flags": {
+        "is_fx_derivative": true,
+        "is_crypto_derivative": false,
+        "is_article_89_fractional_right": false,
+        "fractional_ref_venues": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "fractional_ref_admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "mar_14",
+        "status": "not_required",
+        "basis": "excluded_fx_derivative",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Out-of-scope OTC FX derivative on 3 April 2028 reports out_of_scope rather than excluded_fx_derivative",
+      "source": "FCA 2026/52 Glossary reportable financial instrument",
+      "working": "With no direct, underlying, or fractional match on any qualifying venue, the instrument is already out_of_scope rather than excluded_fx_derivative.",
+      "trade_date": "2028-04-03",
+      "instrument_flags": {
+        "is_fx_derivative": true,
+        "is_crypto_derivative": false,
+        "is_article_89_fractional_right": false,
+        "fractional_ref_venues": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "fractional_ref_admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "mar_14",
+        "status": "not_required",
+        "basis": "out_of_scope",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Cryptoasset derivative (also flagged FX) on UK venue on 3 April 2028 stays required",
+      "source": "FCA PS26/15 response after para. 3.13, p. 12 (does not apply to derivative contracts relating to cryptoassets)",
+      "working": "is_crypto_derivative overrides is_fx_derivative per PS26/15 para. 3.13 response. Under MAR 14 it stays required under limb_a_direct_venue.",
+      "trade_date": "2028-04-03",
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": true,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "instrument_flags": {
+        "is_fx_derivative": true,
+        "is_crypto_derivative": true,
+        "is_article_89_fractional_right": false,
+        "fractional_ref_venues": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "fractional_ref_admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "mar_14",
+        "status": "required",
+        "basis": "limb_a_direct_venue",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "UK equity on UK venue under MAR 14 absent from FIRDS at T+7 returns optional_under_firds_safe_harbour",
+      "source": "FCA 2026/52 MAR 14.5.3G and PS26/15 response after para. 5.14",
+      "working": "On 2028-05-02 under MAR 14, the equity trades on a UK venue and instrument_absent_t7 is true with apply_firds_t7_safe_harbour enabled (default). MAR 14.5.3G gives optional_under_firds_safe_harbour under limb_a_direct_venue.",
+      "trade_date": "2028-05-02",
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": true,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "firds": {
+        "instrument_absent_t7": true,
+        "underlying_or_ref_absent_t7": false
+      },
+      "expect": {
+        "regime": "mar_14",
+        "status": "optional_under_firds_safe_harbour",
+        "basis": "limb_a_direct_venue",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "EU-listed option on a UK share in 2027 flexibility: default Reading 13 keeps it required",
+      "source": "FCA PS26/15 Table 1; Reading 13 (multi-limb UK nexus)",
+      "working": "Under default eu_relief_blocked_by_other_uk_limb true, continuing UK nexus is checked across all matching limbs. Although primary_basis is limb_a_direct_venue (EU), the immediate underlying is on a UK venue, blocking EU-only relief so status remains required.",
+      "trade_date": "2027-01-15",
+      "flexibility": {
+        "eu_only": true,
+        "fx": false,
+        "index_over_reporting": false
+      },
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": true
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "underlying": {
+        "kind": "single_chain",
+        "immediate": {
+          "uk_trading_venue": true,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "deeper": []
+      },
+      "expect": {
+        "regime": "uk_mifir_with_flexibility",
+        "status": "required",
+        "basis": "limb_a_direct_venue",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Off-venue CFD on EU share in 2027 flexibility: default Reading 12 keeps it required",
+      "source": "FCA PS26/15 Table 1; Reading 12 (literal Table 1 scope)",
+      "working": "With default eu_relief_covers_otc_underlyings false, an off-venue CFD qualifying under limb (b) is not tradeable on an EU venue and has no FIRDS Upcoming RCA, so Table 1 relief does not apply and status is required.",
+      "trade_date": "2027-01-15",
+      "flexibility": {
+        "eu_only": true,
+        "fx": false,
+        "index_over_reporting": false
+      },
+      "underlying": {
+        "kind": "single_chain",
+        "immediate": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": true
+        },
+        "deeper": []
+      },
+      "expect": {
+        "regime": "uk_mifir_with_flexibility",
+        "status": "required",
+        "basis": "limb_b_immediate_underlying",
+        "immediate_underlying_only_applied": true,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Gibraltar-only equity in 2027 flexibility stays required under default Reading 3",
+      "source": "UK MiFIR Article 26(2)(a) and (11); FCA PS26/15 Table 1",
+      "working": "With default gibraltar_in_2026_flexibility false, Table 1 covers EU trading venues only, so Gibraltar-only instruments remain required during 2026-2028.",
+      "trade_date": "2027-01-15",
+      "flexibility": {
+        "eu_only": true,
+        "fx": false,
+        "index_over_reporting": false
+      },
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": true,
+          "eu_trading_venue": false
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "uk_mifir_with_flexibility",
+        "status": "required",
+        "basis": "limb_a_direct_venue",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Gibraltar-only equity on 3 April 2028 drops out of scope",
+      "source": "FCA PS26/15 Appendix 1 (Article 26(11) Not restated); FCA 2026/52 Glossary qualifying trading venue",
+      "working": "MAR 14 omits Gibraltar from qualifying trading venue, so a Gibraltar-only instrument is not_required and out_of_scope from 2028-04-03.",
+      "trade_date": "2028-04-03",
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": true,
+          "eu_trading_venue": false
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "mar_14",
+        "status": "not_required",
+        "basis": "out_of_scope",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Overseas-firm MTF/OTF operated from a UK establishment on 3 April 2028 is required",
+      "source": "FCA 2026/52 Glossary qualifying trading venue limb (b)",
+      "working": "qualifying trading venue explicitly includes an MTF or OTF operated by an overseas firm from an establishment in the UK, so it is required under limb_a_direct_venue in MAR 14.",
+      "trade_date": "2028-04-03",
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": true,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "mar_14",
+        "status": "required",
+        "basis": "limb_a_direct_venue",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Confirmed-zero instrument index in 2027 flexibility with index_over_reporting enabled is optional_voluntary_reporting",
+      "source": "FCA PS26/15 Table 1 (index over-reporting supervisory flexibility, 3 August 2026 to 2 April 2028)",
+      "working": "With confirmed constituents containing only third-country venues on 2027-01-15 and flexibility.index_over_reporting set to true, the index contains no qualifying constituent, so index_over_reporting returns optional_voluntary_reporting under out_of_scope.",
+      "trade_date": "2027-01-15",
+      "flexibility": {
+        "eu_only": false,
+        "fx": false,
+        "index_over_reporting": true
+      },
+      "underlying": {
+        "kind": "instrument_index",
+        "constituents": [
+          {
+            "uk_trading_venue": false,
+            "uk_overseas_mtf_otf": false,
+            "gibraltar_trading_venue": false,
+            "eu_trading_venue": false
+          }
+        ],
+        "constituents_confirmed": true
+      },
+      "expect": {
+        "regime": "uk_mifir_with_flexibility",
+        "status": "optional_voluntary_reporting",
+        "basis": "out_of_scope",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Pre-admission request on UK venue under MAR 14 (absent from FIRDS at T+7) is optional under Reading 6 default",
+      "source": "FCA 2026/52 MAR 14.5.5G(1) and MAR 14.14.1R(7); PS26/15 para. 5.29 response",
+      "working": "Only admission_requested qualifies on a UK venue and instrument_absent_t7 is true. Under default mar14_admission_requested_optional true, MAR 14.5.5G(1) makes reporting elective: optional_voluntary_reporting under limb_a_admission_requested.",
+      "trade_date": "2028-05-02",
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "admission_requested": {
+          "uk_trading_venue": true,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "firds": {
+        "instrument_absent_t7": true,
+        "underlying_or_ref_absent_t7": false
+      },
+      "expect": {
+        "regime": "mar_14",
+        "status": "optional_voluntary_reporting",
+        "basis": "limb_a_admission_requested",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Multi-limb MAR 14 strongest status: pre-admission warrant on UK share (underlying in FIRDS) is required",
+      "source": "FCA 2026/52 Glossary reportable financial instrument(a) and (b); MAR 14.5.3G and 14.5.5G(1)",
+      "working": "Limb (a) admission_requested resolves to optional_voluntary_reporting, while limb (b) immediate underlying (UK share in FIRDS, underlying_or_ref_absent_t7 false) resolves to required. Taking the strongest status across all matching limbs gives required under limb_b_immediate_underlying.",
+      "trade_date": "2028-05-02",
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "admission_requested": {
+          "uk_trading_venue": true,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "underlying": {
+        "kind": "single_chain",
+        "immediate": {
+          "uk_trading_venue": true,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "deeper": []
+      },
+      "firds": {
+        "instrument_absent_t7": true,
+        "underlying_or_ref_absent_t7": false
+      },
+      "expect": {
+        "regime": "mar_14",
+        "status": "required",
+        "basis": "limb_b_immediate_underlying",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "OTC derivative matching UK FIRDS TOTV record in MAR 14 stays required even if OTC ISIN flagged absent",
+      "source": "FCA 2026/52 MAR 14.5.4G(1)-(2)",
+      "working": "A TOTV match against a UK FIRDS record presupposes an eligible FIRDS match, so limb_a_otc_totv_match is always required under MAR 14.",
+      "trade_date": "2028-05-02",
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": true,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "firds": {
+        "instrument_absent_t7": true,
+        "underlying_or_ref_absent_t7": true
+      },
+      "expect": {
+        "regime": "mar_14",
+        "status": "required",
+        "basis": "limb_a_otc_totv_match",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "MAR 14 T+7 FIRDS safe harbour on limb (b) CFD uses underlying_or_ref_absent_t7, not instrument_absent_t7",
+      "source": "FCA 2026/52 MAR 14.5.3G; PS26/15 response after para. 5.14",
+      "working": "The OTC CFD itself is absent from FIRDS (instrument_absent_t7 true), while its UK equity underlying is in FIRDS (underlying_or_ref_absent_t7 false). Limb (b) checks underlying_or_ref_absent_t7, so status remains required.",
+      "trade_date": "2028-05-10",
+      "underlying": {
+        "kind": "single_chain",
+        "immediate": {
+          "uk_trading_venue": true,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "deeper": []
+      },
+      "firds": {
+        "instrument_absent_t7": true,
+        "underlying_or_ref_absent_t7": false
+      },
+      "expect": {
+        "regime": "mar_14",
+        "status": "required",
+        "basis": "limb_b_immediate_underlying",
+        "immediate_underlying_only_applied": true,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Unconfirmed instrument index under strict UK MiFIR cannot return not_required",
+      "source": "UK MiFIR Article 26(2)(c); FCA Market Watch 65, p. 4",
+      "working": "With constituents_confirmed false and no known qualifying constituent under uk_mifir_strict, the firm must determine composition and cannot treat the instrument as not_required: indeterminate_must_confirm.",
+      "trade_date": "2026-07-06",
+      "underlying": {
+        "kind": "instrument_index",
+        "constituents": [],
+        "constituents_confirmed": false
+      },
+      "expect": {
+        "regime": "uk_mifir_strict",
+        "status": "indeterminate_must_confirm",
+        "basis": "out_of_scope",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Unconfirmed instrument index under MAR 14 returns indeterminate_confirm_or_voluntary_report",
+      "source": "FCA 2026/52 MAR 14.5.5G(3); FCA Market Watch 65, p. 4",
+      "working": "With constituents_confirmed false under MAR 14 and no known qualifying constituent, MAR 14.5.5G(3) allows voluntary reporting as an alternative to confirming constituents, so status is indeterminate_confirm_or_voluntary_report.",
+      "trade_date": "2028-05-02",
+      "underlying": {
+        "kind": "instrument_index",
+        "constituents": [],
+        "constituents_confirmed": false
+      },
+      "expect": {
+        "regime": "mar_14",
+        "status": "indeterminate_confirm_or_voluntary_report",
+        "basis": "out_of_scope",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Basket with one UK constituent among non-qualifying constituents under MAR 14 is required",
+      "source": "FCA 2026/52 Glossary reportable financial instrument(c); MAR 14.13.23R(1)",
+      "working": "At least one constituent of the basket is traded on a UK trading venue, so the basket derivative is required under limb_c_basket.",
+      "trade_date": "2028-05-02",
+      "underlying": {
+        "kind": "basket",
+        "constituents": [
+          {
+            "uk_trading_venue": false,
+            "uk_overseas_mtf_otf": false,
+            "gibraltar_trading_venue": false,
+            "eu_trading_venue": false
+          },
+          {
+            "uk_trading_venue": true,
+            "uk_overseas_mtf_otf": false,
+            "gibraltar_trading_venue": false,
+            "eu_trading_venue": false
+          }
+        ]
+      },
+      "expect": {
+        "regime": "mar_14",
+        "status": "required",
+        "basis": "limb_c_basket",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Confirmed-zero instrument index under MAR 14 default Reading 10 returns not_required",
+      "source": "FCA 2026/52 MAR 14.5.5G(3) and MAR 14.14.1R(7)",
+      "working": "Under default mar14_confirmed_zero_index_optional false, MAR 14.5.5G(3) applies only where the firm has not confirmed constituents. A confirmed-zero index returns not_required under out_of_scope.",
+      "trade_date": "2028-05-02",
+      "underlying": {
+        "kind": "instrument_index",
+        "constituents": [
+          {
+            "uk_trading_venue": false,
+            "uk_overseas_mtf_otf": false,
+            "gibraltar_trading_venue": false,
+            "eu_trading_venue": true
+          }
+        ],
+        "constituents_confirmed": true
+      },
+      "expect": {
+        "regime": "mar_14",
+        "status": "not_required",
+        "basis": "out_of_scope",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Art. 89 fractional right over UK share before 3 April 2028 is indeterminate under default Reading 9",
+      "source": "FCA PS26/15 paras. 3.34-3.36",
+      "working": "Before 2028-04-03 with pre_2028_fractional_in_scope false, PS26/15 notes divergent pre-2028 reporting practices without a bright-line rule, so status is indeterminate_pre2028_fractional.",
+      "trade_date": "2027-01-15",
+      "instrument_flags": {
+        "is_fx_derivative": false,
+        "is_crypto_derivative": false,
+        "is_article_89_fractional_right": true,
+        "fractional_ref_venues": {
+          "uk_trading_venue": true,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "fractional_ref_admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "uk_mifir_strict",
+        "status": "indeterminate_pre2028_fractional",
+        "basis": "limb_d_fractional_right",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Art. 89 fractional right over UK share on 3 April 2028 uses referenced instrument's FIRDS record (required)",
+      "source": "FCA 2026/52 Glossary reportable financial instrument(d); MAR 14.5.3G",
+      "working": "From 2028-04-03, limb (d) explicitly covers the Art. 89 right over a UK-venue share. Although the fractional wrapper itself has no FIRDS record (instrument_absent_t7 true), the referenced UK share is in FIRDS (underlying_or_ref_absent_t7 false), so status is required under limb_d_fractional_right.",
+      "trade_date": "2028-04-03",
+      "instrument_flags": {
+        "is_fx_derivative": false,
+        "is_crypto_derivative": false,
+        "is_article_89_fractional_right": true,
+        "fractional_ref_venues": {
+          "uk_trading_venue": true,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "fractional_ref_admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "firds": {
+        "instrument_absent_t7": true,
+        "underlying_or_ref_absent_t7": false
+      },
+      "expect": {
+        "regime": "mar_14",
+        "status": "required",
+        "basis": "limb_d_fractional_right",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Overseas-firm MTF/OTF operated from a UK establishment on 15 January 2027 is not_required under default Reading 7",
+      "source": "UK MiFIR Article 2(1)(14A), (15A), (16A) (head office in the United Kingdom); FCA 2026/52 Glossary qualifying trading venue(b)",
+      "working": "With default uk_overseas_mtf_otf_pre_2028 false, UK MiFIR Article 2(1)(14A) and (15A) require a UK MTF/OTF operator to have its head office in the United Kingdom, so an overseas-firm UK establishment MTF/OTF does not qualify pre-2028 (not_required / out_of_scope).",
+      "trade_date": "2027-01-15",
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": true,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "uk_mifir_strict",
+        "status": "not_required",
+        "basis": "out_of_scope",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Gibraltar equity during 2027 flexibility with gibraltar_in_2026_flexibility enabled receives EU-only relief (Reading 3)",
+      "source": "FCA PS26/15 Table 1 (EU-only supervisory flexibility via non-GB Upcoming RCA reading)",
+      "working": "With flexibility.eu_only true and readings.gibraltar_in_2026_flexibility true on 2027-01-15, cont_qualifies treats Gibraltar as relieved alongside EU venues, returning relief_under_supervisory_flexibility.",
+      "trade_date": "2027-01-15",
+      "flexibility": {
+        "eu_only": true,
+        "fx": false,
+        "index_over_reporting": false
+      },
+      "readings": {
+        "gibraltar_in_2026_flexibility": true
+      },
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": true,
+          "eu_trading_venue": false
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "uk_mifir_with_flexibility",
+        "status": "relief_under_supervisory_flexibility",
+        "basis": "limb_a_direct_venue",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Unconfirmed EU-constituent index in 2027 flexibility remains required even when eu_relief_covers_otc_underlyings is true (Reading 12 guard)",
+      "source": "FCA PS26/15 Table 1 (index unconfirmed-constituent guard)",
+      "working": "Even when flexibility.eu_only and readings.eu_relief_covers_otc_underlyings are both true, an unconfirmed instrument_index (constituents_confirmed false) is excluded from EU-only OTC relief and stays required under limb_c_index.",
+      "trade_date": "2027-01-15",
+      "flexibility": {
+        "eu_only": true,
+        "fx": false,
+        "index_over_reporting": false
+      },
+      "readings": {
+        "eu_relief_covers_otc_underlyings": true,
+        "eu_relief_blocked_by_other_uk_limb": false
+      },
+      "underlying": {
+        "kind": "instrument_index",
+        "constituents": [
+          {
+            "uk_trading_venue": false,
+            "uk_overseas_mtf_otf": false,
+            "gibraltar_trading_venue": false,
+            "eu_trading_venue": true
+          }
+        ],
+        "constituents_confirmed": false
+      },
+      "expect": {
+        "regime": "uk_mifir_with_flexibility",
+        "status": "required",
+        "basis": "limb_c_index",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "EU-listed derivative on unconfirmed index in 2027 flexibility stays required under Reading 13 default",
+      "source": "FCA PS26/15 Table 1 and Market Watch 65, p. 4",
+      "working": "With eu_only flexibility on 2027-01-15 and an EU direct listing over an unconfirmed instrument_index (constituents_confirmed false), Reading 13 default (eu_relief_blocked_by_other_uk_limb true) blocks EU-only relief because UK constituents cannot be ruled out, returning required under limb_a_direct_venue.",
+      "trade_date": "2027-01-15",
+      "flexibility": {
+        "eu_only": true,
+        "fx": false,
+        "index_over_reporting": false
+      },
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": true
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "underlying": {
+        "kind": "instrument_index",
+        "constituents": [],
+        "constituents_confirmed": false
+      },
+      "expect": {
+        "regime": "uk_mifir_with_flexibility",
+        "status": "required",
+        "basis": "limb_a_direct_venue",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "EU-listed equity also traded on overseas-firm UK MTF receives EU-only relief when Reading 7 is false",
+      "source": "UK MiFIR Article 2(1)(14A), (15A), (16A) and FCA PS26/15 Table 1",
+      "working": "With uk_overseas_mtf_otf_pre_2028 false (Reading 7 default), an overseas-firm UK MTF/OTF is not a UK venue pre-2028 for either strict scope or continuing nexus, so an equity traded on both EU and uk_overseas_mtf_otf receives relief_under_supervisory_flexibility.",
+      "trade_date": "2027-01-15",
+      "flexibility": {
+        "eu_only": true,
+        "fx": false,
+        "index_over_reporting": false
+      },
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": true,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": true
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "uk_mifir_with_flexibility",
+        "status": "relief_under_supervisory_flexibility",
+        "basis": "limb_a_direct_venue",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    }
+  ],
+  "refusals": [
+    {
+      "name": "Trade date before 2021-01-01 (pre-IP-completion wording)",
+      "reason": "UK MiFIR Article 26(2) UK, Gibraltar or EU trading venue wording applies from IP completion day; dates before 2021-01-01 are outside the rule's scope.",
+      "trade_date": "2020-12-30"
+    },
+    {
+      "name": "Impossible calendar date (29 February 2026, non-leap year)",
+      "reason": "2026 is not a leap year, so 2026-02-29 is not a real day of the calendar.",
+      "trade_date": "2026-02-29"
+    },
+    {
+      "name": "Single-chain underlying missing immediate venues object",
+      "reason": "When underlying.kind is single_chain, underlying.immediate must be provided.",
+      "underlying": {
+        "kind": "single_chain",
+        "deeper": []
+      }
+    },
+    {
+      "name": "Instrument index missing constituents_confirmed boolean",
+      "reason": "When underlying.kind is instrument_index, constituents and constituents_confirmed must both be provided.",
+      "underlying": {
+        "kind": "instrument_index",
+        "constituents": []
+      }
+    },
+    {
+      "name": "Unknown venue key inside direct.traded_or_admitted",
+      "reason": "additionalProperties is false on Venues; unexpected venue flags must be refused rather than silently ignored.",
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false,
+          "third_country_venue": true
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      }
+    },
+    {
+      "name": "Non-boolean flexibility flag",
+      "reason": "flexibility.eu_only must be boolean true or false.",
+      "flexibility": {
+        "eu_only": "yes",
+        "fx": false,
+        "index_over_reporting": false
+      }
+    }
+  ]
+}

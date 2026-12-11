@@ -1,0 +1,138 @@
+{
+  "created_at_utc": "2026-12-11T17:08:18+00:00",
+  "provider": "anthropic",
+  "requested_model": "claude-fable-5-2",
+  "auditor_maker": "anthropic",
+  "builder_maker": "google",
+  "allow_same_maker": false,
+  "passes": 2,
+  "estimate": {
+    "estimated_input_tokens": 263748,
+    "estimated_output_tokens_ceiling": 24000,
+    "estimated_usd": 3.8052
+  },
+  "files": [
+    {
+      "path": "/Users/james/Documents/uk-law-proofs-mifir/rules/uk_transaction_reporting_scope/MODEL.bend",
+      "bytes": 20039,
+      "chars": 20039,
+      "sha256": "5f754ac6c2a52f894dbf9d025639bfeef39d56f9dd00d546ecd81788eedd8102"
+    },
+    {
+      "path": "/Users/james/Documents/uk-law-proofs-mifir/rules/uk_transaction_reporting_scope/LAWS.bend",
+      "bytes": 49677,
+      "chars": 49677,
+      "sha256": "48210454cc47268c0606485ef22b396caf6873832793fe596acc03ae1a152c17"
+    },
+    {
+      "path": "/Users/james/Documents/uk-law-proofs-mifir/rules/uk_transaction_reporting_scope/PROOF.bend",
+      "bytes": 200295,
+      "chars": 200295,
+      "sha256": "5bcf5b96bff4e4e77a4596f110a08daed7474821ecf07368dc90e10e28eba316"
+    },
+    {
+      "path": "/Users/james/Documents/uk-law-proofs-mifir/rules/uk_transaction_reporting_scope/oracle.py",
+      "bytes": 24239,
+      "chars": 24239,
+      "sha256": "a43cebd8594acbcedd0768894c947268d07d4368176270da72ede3334703ae42"
+    },
+    {
+      "path": "/Users/james/Documents/uk-law-proofs-mifir/rules/uk_transaction_reporting_scope/differential.py",
+      "bytes": 15954,
+      "chars": 15954,
+      "sha256": "3557f85f2b2bc7a01f3c946051ff27e0db64af9bd84dbb6334cc7a5d3d12f0e9"
+    },
+    {
+      "path": "/Users/james/Documents/uk-law-proofs-mifir/rules/uk_transaction_reporting_scope/mistakes.py",
+      "bytes": 10290,
+      "chars": 10290,
+      "sha256": "b053f64ad8118af4f0c2ab153f516abd40babf2534f42a7ff4a14b224f7ac4d0"
+    },
+    {
+      "path": "/Users/james/Documents/uk-law-proofs-mifir/rules/uk_transaction_reporting_scope/run_model.mjs",
+      "bytes": 13942,
+      "chars": 13942,
+      "sha256": "6b015ca57e60b7b7d3aaae8ebbd1963a3e936bc52f56ee355d12b265042db348"
+    },
+    {
+      "path": "/Users/james/Documents/uk-law-proofs-mifir/rules/uk_transaction_reporting_scope/rule.json",
+      "bytes": 12359,
+      "chars": 12359,
+      "sha256": "d4e0b344e376dd338888087dfb64d40498e3d630d9d40f252be529b0d435aa9a"
+    },
+    {
+      "path": "/Users/james/Documents/uk-law-proofs-mifir/rules/uk_transaction_reporting_scope/examples.json",
+      "bytes": 55102,
+      "chars": 55102,
+      "sha256": "87ef7c7f323ffe25a7d6959127fb29ce273692fc3864a8d46b965efe87c1d0d8"
+    },
+    {
+      "path": "/Users/james/Documents/uk-law-proofs-mifir/rules/uk_transaction_reporting_scope/README.md",
+      "bytes": 34154,
+      "chars": 34126,
+      "sha256": "19162bbec31c62993a1ae01a81a3cbf85deeca26ff926f4608744f8ca5e03dd7"
+    }
+  ],
+  "sources": [
+    {
+      "file": "mifir-art26.html",
+      "url": "https://www.legislation.gov.uk/eur/2014/600/article/26",
+      "hash_of": "text",
+      "expected_sha256": "f52b5cc00e7c29bb1bad7b44b1b766235a8c63d30eb12a6164507c38309bdd2b",
+      "raw_sha256": "d03411837965e8047e03c36e21fb963d344780b6453f931926fa9e6ea4258886",
+      "chars": 22771
+    },
+    {
+      "file": "mifir-art2.html",
+      "url": "https://www.legislation.gov.uk/eur/2014/600/article/2",
+      "hash_of": "text",
+      "expected_sha256": "006e07a1f9bf405edfe004f90fd224f0d481b91aab6595d1d1ce71608cc4f04a",
+      "raw_sha256": "c095a7b8c27799571fcb920b01ec8c2f9ad45fe24a4668a20cef7b9242e08e96",
+      "chars": 40346
+    },
+    {
+      "file": "rao-art89.html",
+      "url": "https://www.legislation.gov.uk/uksi/2001/544/article/89",
+      "hash_of": "text",
+      "expected_sha256": "84f26a54660924222838bcab462a45b01bfb61165ab0e6b2eb11586ba58ed0c7",
+      "raw_sha256": "e5ba187a8a1c45eee37570e74466466bc21becda7c37889a96e356c3fd9a68fe",
+      "chars": 13417
+    },
+    {
+      "file": "market-watch-65.pdf",
+      "url": "https://www.fca.org.uk/publication/newsletters/market-watch-65.pdf",
+      "hash_of": "file",
+      "expected_sha256": "2fb7f143d938b936f1f2bc5bb070c1182e18fb40307e69d1a51b818c05f6ee81",
+      "raw_sha256": "2fb7f143d938b936f1f2bc5bb070c1182e18fb40307e69d1a51b818c05f6ee81",
+      "chars": 15007
+    },
+    {
+      "file": "market-watch-70.html",
+      "url": "https://www.fca.org.uk/publications/newsletters/market-watch-70",
+      "hash_of": "text",
+      "expected_sha256": "d0fb00a3a98ba31d9a988ce6e86a62b7417793fd0eaa3a892d1f6e43f6b6bbd0",
+      "raw_sha256": "b4f1a8aa271067d6677a2901799c7f2f3d91bf8baf1fdb422ba30572c57d516b",
+      "chars": 20263
+    },
+    {
+      "file": "ps26-15.pdf",
+      "url": "https://www.fca.org.uk/publication/policy/ps26-15.pdf",
+      "hash_of": "file",
+      "expected_sha256": "8181ffeebaa1439dadb68a5e2d43e5bf081d810d48156bb6af4339117fd6fe74",
+      "raw_sha256": "8181ffeebaa1439dadb68a5e2d43e5bf081d810d48156bb6af4339117fd6fe74",
+      "chars": 333537
+    },
+    {
+      "file": "cp26-34.pdf",
+      "url": "https://www.fca.org.uk/publication/consultation/cp26-34.pdf",
+      "hash_of": "file",
+      "expected_sha256": "c8cd5c6ad4799adfdd8b6856886db58350c98298291456ace87317f3d7867a8f",
+      "raw_sha256": "c8cd5c6ad4799adfdd8b6856886db58350c98298291456ace87317f3d7867a8f",
+      "chars": 166305
+    }
+  ],
+  "api_models_reported": {
+    "1": "claude-fable-5-2",
+    "2": "claude-fable-5-2"
+  }
+}

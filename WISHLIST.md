@@ -41,7 +41,7 @@ a set of regulations.
 | [Education](#education) | 0 | 2 |
 | [Pay and work](#pay-and-work) | 0 | 5 |
 | [Councils](#councils) | 0 | 2 |
-| [Money and consumer rights](#money-and-consumer-rights) | 6 | 3 |
+| [Money and consumer rights](#money-and-consumer-rights) | 7 | 3 |
 | [Buying for the public](#buying-for-the-public) | 0 | 1 |
 | [Travel and trade](#travel-and-trade) | 0 | 3 |
 | [Copyright](#copyright) | 1 | 0 |
@@ -464,6 +464,8 @@ firm's five business days, with the published bank holidays on file.
 is a Consumer, whether each payment is an FPS APP scam payment between relevant accounts
 made on or after 7 October 2024, whether the claim is rejected or goes on to be assessed,
 and the reason codes of the regulator's reporting standard for each refusal.
+
+**Proved:** [UK transaction reporting instrument scope](rules/uk_transaction_reporting_scope/): whether executing a financial instrument falls within UK MiFIR Article 26(2), PS26/15 supervisory flexibility (`2026-08-03` to `2028-04-02`), or FCA `MAR 14` (from `2028-04-03`), across direct venues, admission requests, OTC TOTV matches, immediate underlyings, indices, baskets, and RAO Article 89 fractional rights.
 
 Still open to anyone who wants them: claims that mix CHAPS and Faster Payments payments,
 and money recovered in the cases the rules do not settle.

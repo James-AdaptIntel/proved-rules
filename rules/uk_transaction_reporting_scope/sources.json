@@ -1,0 +1,55 @@
+{
+  "about": "The sources this rule quotes: the file name each is saved under when it is fetched, the day it was read and the SHA-256 of what was read (of the file for a PDF, of the page's text for a web page). The sources themselves are not kept in this repository. From the top of the repository, python3 check_quotations.py rules/uk_transaction_reporting_scope fetches them again, checks every quotation against them and says if any has changed.",
+  "not_quotations": [],
+  "sources": [
+    {
+      "file": "mifir-art26.html",
+      "url": "https://www.legislation.gov.uk/eur/2014/600/article/26",
+      "hash_of": "text",
+      "read_on": "2026-12-11",
+      "sha256": "f52b5cc00e7c29bb1bad7b44b1b766235a8c63d30eb12a6164507c38309bdd2b"
+    },
+    {
+      "file": "mifir-art2.html",
+      "url": "https://www.legislation.gov.uk/eur/2014/600/article/2",
+      "hash_of": "text",
+      "read_on": "2026-12-11",
+      "sha256": "006e07a1f9bf405edfe004f90fd224f0d481b91aab6595d1d1ce71608cc4f04a"
+    },
+    {
+      "file": "rao-art89.html",
+      "url": "https://www.legislation.gov.uk/uksi/2001/544/article/89",
+      "hash_of": "text",
+      "read_on": "2026-12-11",
+      "sha256": "84f26a54660924222838bcab462a45b01bfb61165ab0e6b2eb11586ba58ed0c7"
+    },
+    {
+      "file": "market-watch-65.pdf",
+      "url": "https://www.fca.org.uk/publication/newsletters/market-watch-65.pdf",
+      "hash_of": "file",
+      "read_on": "2026-12-11",
+      "sha256": "2fb7f143d938b936f1f2bc5bb070c1182e18fb40307e69d1a51b818c05f6ee81"
+    },
+    {
+      "file": "market-watch-70.html",
+      "url": "https://www.fca.org.uk/publications/newsletters/market-watch-70",
+      "hash_of": "text",
+      "read_on": "2026-12-11",
+      "sha256": "d0fb00a3a98ba31d9a988ce6e86a62b7417793fd0eaa3a892d1f6e43f6b6bbd0"
+    },
+    {
+      "file": "ps26-15.pdf",
+      "url": "https://www.fca.org.uk/publication/policy/ps26-15.pdf",
+      "hash_of": "file",
+      "read_on": "2026-12-11",
+      "sha256": "8181ffeebaa1439dadb68a5e2d43e5bf081d810d48156bb6af4339117fd6fe74"
+    },
+    {
+      "file": "cp26-34.pdf",
+      "url": "https://www.fca.org.uk/publication/consultation/cp26-34.pdf",
+      "hash_of": "file",
+      "read_on": "2026-12-11",
+      "sha256": "c8cd5c6ad4799adfdd8b6856886db58350c98298291456ace87317f3d7867a8f"
+    }
+  ]
+}

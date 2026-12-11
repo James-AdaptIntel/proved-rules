@@ -108,6 +108,7 @@ what this library is for.
 | [Is a push payment scam claim covered at all?](rules/app_scam_scope/) | Money and consumer rights | Pay.UK's Faster Payments reimbursement rules (Schedule 4), rules 3.2 and 3.10 and section 10, Specific Direction 20, and the regulator's Compliance Data Reporting Standard, metric 2.3 | 106 claims proved (91 for every case, 15 single cases), 35 worked examples, 46 planted mistakes all refused | [52 challenges: 51 changed, 1 held](rules/app_scam_scope/challenges.json) | Proved |
 | [Is the lender liable too? Purchases on a credit card or a loan](rules/section_75_cca/) | Money and consumer rights | Sections 75 and 75A of the Consumer Credit Act 1974 | 124 claims proved (94 for every case, 30 single cases), 44 worked examples, 50 planted mistakes all refused | [48 challenges: 42 changed, 3 held, 3 open](rules/section_75_cca/challenges.json) | Proved |
 | [Motor finance commission redress, with the Upper Tribunal's choices as switches](rules/motor_finance_redress/) | Money and consumer rights | The FCA Handbook, CONRED 5 and CONRED 6 (instruments FCA 2026/19 and FCA 2026/20), most of it suspended by the Upper Tribunal | 312 claims proved (207 for every case, 105 single cases), 132 worked examples, 152 planted mistakes all refused | [83 challenges: 72 changed, 8 held, 3 open](rules/motor_finance_redress/challenges.json) | Proved |
+| [UK transaction reporting instrument scope (UK MiFIR Art. 26(2) and FCA MAR 14)](rules/uk_transaction_reporting_scope/) | Money and consumer rights | Regulation (EU) No 600/2014 (UK MiFIR), Article 26(2), FCA PS26/15, and FCA Handbook MAR 14 (from 3 April 2028) | 59 claims proved (37 for every case, 22 single cases), 38 worked examples, 27 planted mistakes all refused | [9 challenges: 7 changed, 2 held](rules/uk_transaction_reporting_scope/challenges.json) | Proved |
 
 **Challenged** counts every attempt to find fault with the rule, and what came of it:
 "changed" means something was put right as a result, "held" means the rule stood, and
@@ -193,7 +194,7 @@ its source.
 | Education | 0 | 2 |
 | Pay and work | 0 | 5 |
 | Councils | 0 | 2 |
-| Money and consumer rights | 6 | 3 |
+| Money and consumer rights | 7 | 3 |
 | Buying for the public | 0 | 1 |
 | Travel and trade | 0 | 3 |
 | Copyright | 1 | 0 |
@@ -329,7 +330,7 @@ before it is merged.
    rule: 69 years for 70, a month taken as four weeks, averaging without the conditions
    the regulation sets, an excess taken before the maximum. Every one must be refused by
    the proofs, must break the proof of the claim it names when that proof is checked on
-   its own, and must change at least one worked example. All 462 are. That the named claim
+   its own, and must change at least one worked example. All 489 are. That the named claim
    is false, and not only that its proof no longer checks, is a person's reading.
 5. **An outside review.** A second model, from a different maker, read each rule against
    its source and looked for where the two part. Its findings, including the ones that were

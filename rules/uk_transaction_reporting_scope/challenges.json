@@ -1,0 +1,98 @@
+{
+  "rule": "uk_transaction_reporting_scope",
+  "about": "Every attempt to find fault with this rule, and what happened. 'changed' means something was changed as a result (the rule, its claims, its examples, its page or its tooling; 'done' says which). 'held' means nothing needed changing, with the reason. 'open' means not yet settled.",
+  "challenges": [
+    {
+      "id": 1,
+      "date": "2026-12-11",
+      "from": "Claude Fable 5.2 audit (Pass 1 C1, M1, M4; Pass 2 C1, M1)",
+      "using": "claude-fable-5-2",
+      "challenge": "MAR 14 instrument scope cannot resolve from first-true limb alone because MAR 14.5.3G / 14.5.5G(1) FIRDS safe harbour and voluntary admission-requested reporting interact across co-occurring limbs, and limb (d) references the underlying limb (a) FIRDS record.",
+      "outcome": "changed",
+      "done": "Implemented multi-limb MAR 14 status resolution ranking strongest active limb (required > optional_voluntary_reporting > optional_under_firds_safe_harbour), kept limb_a_otc_totv_match exempt from FIRDS suppression, routed limb (d) to underlying_or_ref_absent_t7, and proved mar14_multi_limb_strongest_status and firds_t7_limb_d_uses_ref_flag.",
+      "record": "MODEL.bend"
+    },
+    {
+      "id": 2,
+      "date": "2026-12-11",
+      "from": "Claude Fable 5.2 audit (Pass 1 H1, H2, H3; Pass 2 H1)",
+      "using": "claude-fable-5-2",
+      "challenge": "FCA 2026/52 Glossary splits UK MTF/OTF into head-office venues (limb a) and overseas-firm UK-branch MTFs/OTFs (limb b), adds RAO Art. 89 fractional rights as limb (d), and PS26/15 + MAR 14 extend OTC TOTV matching to EU/UK statutory evolution from ESMA 2017.",
+      "outcome": "changed",
+      "done": "Modelled four-way Venues (uk_trading_venue, uk_overseas_mtf_otf, gibraltar_trading_venue, eu_trading_venue), added uk_overseas_mtf_otf_pre_2028 and pre_2028_fractional_in_scope switches, and mapped Art. 89 fractional rights into limb_d_fractional_right (indeterminate_pre2028_fractional pre-2028 by default).",
+      "record": "MODEL.bend"
+    },
+    {
+      "id": 3,
+      "date": "2026-12-11",
+      "from": "Claude Fable 5.2 audit (Pass 1 H4, H5, H6; Pass 2 H2, H3)",
+      "using": "claude-fable-5-2",
+      "challenge": "PS26/15 supervisory flexibility requires modeling FX UK EMIR gate asymmetry (per-transaction vs firm-level), crypto-derivative override, EU-only relief preemption of UK-branch FX relief, multi-limb UK nexus blocking, OTC-on-EU-underlying relief, and unconfirmed vs confirmed-zero index divergence.",
+      "outcome": "changed",
+      "done": "Added readings switches 3, 10, 11, 12, and 13, implemented four-way index/basket distinction (unconfirmed index, confirmed-zero index, confirmed-zero basket, CP26/34 optional switch), and proved all interaction theorems in LAWS.bend.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 4,
+      "date": "2026-12-11",
+      "from": "Claude Fable 5.2 audit (Pass 1 L1..L7; Pass 2 M2..M4; Pass 3 R1..R8)",
+      "using": "claude-fable-5-2",
+      "challenge": "Exact primary quotations, trade_date bounds, constituent array limits, and blotter schema risk mismatch or non-browser portability if Node built-ins or unverified paraphrases enter the specification or runner.",
+      "outcome": "changed",
+      "done": "Verified primary quotes with check_quotations.py, standardized trade_date bounds to 2021-01-01..2199-12-31, made run_model.mjs browser-safe without static node: imports, deduplicated constituents losslessly up to 16 masks, and defined the 29-column mifir_blotter pipeline.",
+      "record": "run_model.mjs"
+    },
+    {
+      "id": 5,
+      "date": "2026-12-11",
+      "from": "Independent oracle cross-check (oracle.py vs MODEL.bend)",
+      "using": "builder-oracle-cross-check",
+      "challenge": "Whether an unconfirmed instrument_index with active fx_carveout under mar_14 yields excluded_fx_derivative or out_of_scope, and whether fractional_ref continuing nexus applies pre-2028 when pre_2028_fractional_in_scope is false.",
+      "outcome": "held",
+      "done": "Kept MODEL.bend unchanged and aligned oracle.py and README.md Readings 12 and 13.",
+      "reason": "MODEL.bend and proved Law 16 fix out-of-scope precedence first so an unconfirmed index under mar_14 returns status=not_required and basis=out_of_scope (FX carve-out applies only when the instrument is otherwise in scope), and Reading 13 gates pre-2028 fractional_ref continuing nexus on pre_2028_fractional_in_scope=true; oracle.py and README.md were aligned.",
+      "record": "README.md"
+    },
+    {
+      "id": 6,
+      "date": "2026-12-11",
+      "from": "Post-build audit (claude-fable-5-2, Pass 1 V3 & Pass 2 V1)",
+      "using": "claude-fable-5-2",
+      "challenge": "An EU-listed derivative on an unconfirmed instrument_index under default Reading 13 (eu_relief_blocked_by_other_uk_limb=true) received EU-only relief because continuing_nexus_all checked only listed constituents.",
+      "outcome": "changed",
+      "done": "Updated continuing_nexus_all in MODEL.bend and oracle.py so an unconfirmed instrument_index blocks EU-only relief when eu_relief_blocked_by_other_uk_limb is true, and added Law 30, mutant, and worked example.",
+      "record": "MODEL.bend"
+    },
+    {
+      "id": 7,
+      "date": "2026-12-11",
+      "from": "Post-build audit (claude-fable-5-2, Pass 1 V6)",
+      "using": "claude-fable-5-2",
+      "challenge": "cont_qualifies hardcoded use_os=true so uk_overseas_mtf_otf counted as UK nexus blocking EU-only relief even when uk_overseas_mtf_otf_pre_2028=false.",
+      "outcome": "changed",
+      "done": "Threaded uk_overseas_mtf_otf_pre_2028 through cont_qualifies in MODEL.bend and _has_unrelieved_nexus_pre2028 in oracle.py, updated PROOF.bend and README.md Reading 7, and added Law 31, mutant, and worked example.",
+      "record": "MODEL.bend"
+    },
+    {
+      "id": 8,
+      "date": "2026-12-11",
+      "from": "Post-build audit (claude-fable-5-2, Pass 1 slips & Pass 2 F1/F4/F7/D1/D3)",
+      "using": "claude-fable-5-2",
+      "challenge": "Missing positive law/example/mutant for optional_under_firds_safe_harbour, duplicate confirmed-zero example, Reading 4/9/Claims prose attributions, Mutant 9 trailing comma, and differential corpus skew.",
+      "outcome": "changed",
+      "done": "Added Law 29 (firds_t7_safe_harbour_positive), mutant, and worked example; deduplicated examples.json; fixed Reading 4/9/Claims prose in README.md; fixed Mutant 9 comma; and expanded differential.py date/malformed/2000-item coverage.",
+      "record": "LAWS.bend"
+    },
+    {
+      "id": 9,
+      "date": "2026-12-11",
+      "from": "Post-build audit (claude-fable-5-2, Pass 1 V1/V2/V4/V7/V8/R1/R2 & Pass 2 V2/R1/R2)",
+      "using": "claude-fable-5-2",
+      "challenge": "Post-2028 HM Treasury repeal assumption (V1), 2026-07-31 T+1 submission boundary (V2), rule.json missing oneOf/pattern (R1), and unused/contradictory field acceptance (R2).",
+      "outcome": "held",
+      "done": "Verified lib/schema.mjs intentionally excludes oneOf/pattern so run_model.mjs enforces them via RangeError/RuleInputError; documented Reading 4 2026-07-31 edge and HM Treasury repeal dependency in README.md and rule.json caution.",
+      "reason": "lib/schema.mjs restricts supported keywords intentionally (runtime RangeError maps to RuleInputError); post-2028 HM Treasury repeal, 2026-07-31 execution-date axis, Reading 6/8/EEA boundaries, and ignored unused fields are documented scope choices in README.md and rule.json.",
+      "record": "README.md"
+    }
+  ]
+}

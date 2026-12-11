@@ -1,0 +1,29 @@
+{
+  "provider": "anthropic",
+  "requested_model": "claude-fable-5-2",
+  "passes": {
+    "1": {
+      "input_tokens": 896,
+      "cache_creation_input_tokens": 433299,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 57153,
+      "model": "claude-fable-5-2",
+      "stop_reason": "end_turn",
+      "elapsed_seconds": 552.4,
+      "report_chars": 20307,
+      "cost_usd": 6.6263
+    },
+    "2": {
+      "input_tokens": 1012,
+      "cache_creation_input_tokens": 433299,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 54829,
+      "model": "claude-fable-5-2",
+      "stop_reason": "end_turn",
+      "elapsed_seconds": 532.6,
+      "report_chars": 15264,
+      "cost_usd": 6.5342
+    }
+  },
+  "total_cost_usd": 13.1605
+}
