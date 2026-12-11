@@ -53,15 +53,36 @@ jobs:
         with:
           python-version: "3.12"
 
-      # Homebrew is on the runner image but not on its PATH.
-      - name: Install bend
+      # Bend is held at 2.0.40, the version the library's modules are built with. Taking the
+      # latest let a new release fail every pull request whatever it changed: 2.0.41, out on
+      # 10 December 2026, rejects the proof of Nat.div_mod in base/NAT.bend. Lifting the pin
+      # waits on the library being made to pass on a later release; change BUILT_WITH in
+      # check.py with it.
+      #
+      # Homebrew keeps no earlier version, so the release is fetched itself and run as
+      # Homebrew's formula runs it, on the bun that the last passing run used. Each file must
+      # have the SHA-256 published for it (in Homebrew's formula for bend 2.0.40, and on
+      # bun's release page); a different file stops the run here.
+      - name: Install bend 2.0.40, and the bun that runs it
         id: bend
+        env:
+          BEND_SHA256: 69461d93f626bf73e0e90bb4d85f6117a4ee2cdb70b2c9c0957e5000ca541cc6
+          BUN_SHA256: 94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb
         run: |
-          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-          brew install bend
-          echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
-          echo "version=$(bend version | tr -c 'A-Za-z0-9.\n' '-')" >> "$GITHUB_OUTPUT"
-          bend version
+          mkdir "$RUNNER_TEMP/pinned"
+          cd "$RUNNER_TEMP/pinned"
+          curl -sSfL -o bend.tar.gz https://github.com/bendlang/bend/archive/refs/tags/v2.0.40.tar.gz
+          curl -sSfL -o bun.zip https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64.zip
+          printf '%s  %s\n' "$BEND_SHA256" bend.tar.gz "$BUN_SHA256" bun.zip | sha256sum --check --strict
+          mkdir bend bin
+          tar -C bend --strip-components=1 -xzf bend.tar.gz
+          unzip -q bun.zip
+          printf '#!/bin/sh\nBEND_NO_TELEMETRY=1 exec "%s" "%s" "$@"\n' "$PWD/bun-linux-x64/bun" "$PWD/bend/bend2/main.ts" > bin/bend
+          chmod +x bin/bend
+          echo "$PWD/bin" >> "$GITHUB_PATH"
+          version="$(bin/bend version)"
+          echo "$version"
+          echo "version=$(echo "$version" | tr -c 'A-Za-z0-9.\n' '-')" >> "$GITHUB_OUTPUT"
 
       - name: Install Lean 4.34.0 for the kernel verdict
         run: |
