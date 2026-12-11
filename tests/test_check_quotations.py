@@ -306,6 +306,83 @@ def test_page_text_drops_script_and_style():
     assert "color: red" not in text
 
 
+def test_page_text_drops_the_tags_inside_a_title():
+    # legislation.gov.uk puts marks inside <Title>. A Python that reads <title> as raw text
+    # would keep them, and the recorded hash of the file would depend on the Python.
+    text = cq.page_text(
+        b'<Title><Addition ChangeId="k">Fees</Addition> and <Strong>charges</Strong></Title>'
+    )
+    assert cq.normalise(text) == "Fees and charges"
+
+
+# A page laid out as the sources are. FCA, Financial Ombudsman Service and GOV.UK pages use
+# <main>; legislation.gov.uk uses <div id="content">; the Payment Systems Regulator puts a
+# title block above <main>. In each, {words} and {more} are the page's own.
+LAYOUTS = {
+    "main": (
+        "<header>{menu}</header><main><div><p>{words}</p></div><p>{more}</p></main>"
+        "<footer>{footer}</footer>"
+    ),
+    "content div": (
+        '<div id="header">{menu}</div><div id="content"><div><p>{words}</p></div><p>{more}</p></div>'
+        '<div id="footer">{footer}</div>'
+    ),
+    "title banner": (
+        '<header>{menu}</header><div class="m-banner__content"><h1>{words}</h1></div>'
+        '<main id="main"><p>{more}</p></main><footer>{footer}</footer>'
+    ),
+}
+
+
+def laid_out(layout, **changed):
+    parts = {
+        "menu": "Report a scam",
+        "words": "The victim must be reimbursed",
+        "more": "Fees apply on request",
+        "footer": "All rights reserved",
+        **changed,
+    }
+    return LAYOUTS[layout].format(**parts).encode("utf-8")
+
+
+@pytest.mark.parametrize("layout", LAYOUTS)
+def test_a_new_menu_or_footer_is_not_a_change_but_new_wording_is(tmp_path, capsys, layout):
+    # A quotation is looked for in the whole page, so one from the footer is still found.
+    readme = 'It says "The victim must be reimbursed", "Fees apply" and "All rights".\n'
+    rule = make_rule(tmp_path, readme=readme, record=bare_record())
+    sources = make_sources(tmp_path, laid_out(layout))
+    assert run(rule, sources, "--record") == 0
+    assert "3 quotations: 3 found, 0 not found" in capsys.readouterr().out
+
+    page = sources / "page.html"
+    page.write_bytes(laid_out(layout, menu="How to report a scam"))
+    assert run(rule, sources) == 0
+    assert f"ok       page.html  (read {today()})" in capsys.readouterr().out
+    page.write_bytes(laid_out(layout, footer="Every right kept"))
+    assert run(rule, sources) == 1  # the footer's quotation has gone; the page has not changed
+    out = capsys.readouterr().out
+    assert f"ok       page.html  (read {today()})" in out
+    assert 'not found in the sources read  README.md:1  "All rights"' in out
+
+    for changed in (
+        {"words": "The victim must be reimbursed in part"},
+        {"more": "Fees apply on request, from 2027"},
+    ):
+        page.write_bytes(laid_out(layout, **changed))
+        assert run(rule, sources) == 1
+        assert f"CHANGED since it was read on {today()}: page.html" in capsys.readouterr().out
+
+
+def test_a_page_with_nothing_in_main_is_hashed_whole():
+    assert cq.normalise(cq.content_text(b"<main> </main><p>Fees</p>")) == "Fees"
+
+
+def test_an_xml_source_is_hashed_whole(tmp_path):
+    path = tmp_path / "act.xml"
+    path.write_bytes(b'<Act><Title>Fees</Title><main>and</main><div id="content">charges</div></Act>')
+    assert cq.source_hash(path, "text") == hashlib.sha256(b"Fees and charges").hexdigest()
+
+
 def test_download(tmp_path, capsys, monkeypatch):
     calls = []
 
