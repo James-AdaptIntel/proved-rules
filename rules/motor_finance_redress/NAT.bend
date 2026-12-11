@@ -608,7 +608,7 @@ law Nat.divmod_go_sum:
   for +r: Nat
   for +bp: Nat
   for e: {Nat.add(m, r) == bp : Nat}
-  {Nat.add(Nat.mul(Pair.fst(Nat, Nat, Nat.divmod.go(n, m, d, r)), 1n+bp), Pair.snd(Nat, Nat, Nat.divmod.go(n, m, d, r)))
+  {Nat.add(Nat.mul(Nat.div.go(Nat.divmod.go(n, m, d, r)), 1n+bp), Nat.mod.go(Nat.divmod.go(n, m, d, r)))
     == Nat.add(Nat.mul(d, 1n+bp), Nat.add(r, n)) : Nat}
 
 def Nat.divmod_go_sum(n, m, d, r, bp, e):
@@ -621,17 +621,17 @@ def Nat.divmod_go_sum(n, m, d, r, bp, e):
         case 0n:
           +e = e
           %Equal.sym(Nat, r, bp, e) :
-            {Nat.add(Nat.mul(Pair.fst(Nat, Nat, Nat.divmod.go(np, r, 1n+d, 0n)), 1n+bp), Pair.snd(Nat, Nat, Nat.divmod.go(np, r, 1n+d, 0n)))
+            {Nat.add(Nat.mul(Nat.div.go(Nat.divmod.go(np, r, 1n+d, 0n)), 1n+bp), Nat.mod.go(Nat.divmod.go(np, r, 1n+d, 0n)))
               == Nat.add(Nat.mul(d, 1n+bp), Nat.add(_, 1n+np)) : Nat}
           Equal.trans(Nat,
-            Nat.add(Nat.mul(Pair.fst(Nat, Nat, Nat.divmod.go(np, r, 1n+d, 0n)), 1n+bp), Pair.snd(Nat, Nat, Nat.divmod.go(np, r, 1n+d, 0n))),
+            Nat.add(Nat.mul(Nat.div.go(Nat.divmod.go(np, r, 1n+d, 0n)), 1n+bp), Nat.mod.go(Nat.divmod.go(np, r, 1n+d, 0n))),
             1n+Nat.add(Nat.add(bp, Nat.mul(d, 1n+bp)), np),
             Nat.add(Nat.mul(d, 1n+bp), Nat.add(bp, 1n+np)),
             Nat.divmod_go_sum(np, r, 1n+d, 0n, bp, Equal.trans(Nat, Nat.add(r, 0n), r, bp, Nat.add_zero_r(r), e)),
             Nat.div_shuffle(Nat.mul(d, 1n+bp), bp, np))
         case 1n+mp:
           %Equal.sym(Nat, Nat.add(r, 1n+np), 1n+Nat.add(r, np), Nat.add_succ_r(r, np)) :
-            {Nat.add(Nat.mul(Pair.fst(Nat, Nat, Nat.divmod.go(np, mp, d, 1n+r)), 1n+bp), Pair.snd(Nat, Nat, Nat.divmod.go(np, mp, d, 1n+r)))
+            {Nat.add(Nat.mul(Nat.div.go(Nat.divmod.go(np, mp, d, 1n+r)), 1n+bp), Nat.mod.go(Nat.divmod.go(np, mp, d, 1n+r)))
               == Nat.add(Nat.mul(d, 1n+bp), _) : Nat}
           Nat.divmod_go_sum(np, mp, d, 1n+r, bp, Equal.trans(Nat, Nat.add(mp, 1n+r), 1n+Nat.add(mp, r), bp, Nat.add_succ_r(mp, r), e))
 
@@ -643,7 +643,7 @@ law Nat.divmod_go_rem:
   for +r: Nat
   for +bp: Nat
   for e: {Nat.add(m, r) == bp : Nat}
-  {Nat.is_le(Pair.snd(Nat, Nat, Nat.divmod.go(n, m, d, r)), bp) == True{} : Bool}
+  {Nat.is_le(Nat.mod.go(Nat.divmod.go(n, m, d, r)), bp) == True{} : Bool}
 
 def Nat.divmod_go_rem(n, m, d, r, bp, e):
   match n:
