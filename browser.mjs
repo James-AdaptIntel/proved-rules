@@ -1335,7 +1335,7 @@ const RULES = {
         "url": "https://www.gov.uk/government/publications/sayce-review-into-carers-allowance-earnings-related-overpayments-reassessment-exercise-management-information-to-september-2026/sayce-review-into-carers-allowance-earnings-related-overpayments-reassessment-exercise-management-information-to-september-2026"
       }
     ],
-    "checked_on": "2026-12-08",
+    "checked_on": "2026-12-11",
     "review_by": "2027-04-01",
     "not_covered": [
       "Whether someone qualifies at all, overpayments and recovery, and appeals.",
@@ -1660,7 +1660,7 @@ const RULES = {
         "url": "https://www.legislation.gov.uk/ukpga/1988/48/section/178"
       }
     ],
-    "checked_on": "2026-12-08",
+    "checked_on": "2026-12-11",
     "review_by": "2027-12-08",
     "not_covered": [
       "Transitional provisions: the current section 12 took effect on 1 January 1996, and older works follow further rules, so do not use this to date a real work.",
@@ -2530,7 +2530,7 @@ const RULES = {
         "url": "https://www.legislation.gov.uk/uksi/2010/1010/regulation/101/made/data.xml"
       }
     ],
-    "checked_on": "2026-12-10",
+    "checked_on": "2026-12-11",
     "review_by": "2027-03-31",
     "not_covered": [
       "Voluntary termination, repossession and termination by the lender (refused), and a part early settlement under option 2 or 3 (refused).",
@@ -3550,7 +3550,7 @@ const RULES = {
         "url": "https://www.legislation.gov.uk/ukpga/1974/39/section/184/data.xml"
       }
     ],
-    "checked_on": "2026-12-10",
+    "checked_on": "2026-12-11",
     "review_by": "2027-06-30",
     "not_covered": [
       "Whether the supplier misrepresented anything or broke the contract. You supply it.",

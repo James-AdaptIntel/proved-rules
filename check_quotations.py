@@ -12,8 +12,10 @@
 
 Every passage in double quotation marks in the rule's files is a quotation from one of the
 rule's sources, named in RULE_DIR/sources.json. Each one must be found, word for word, in a
-source, and each source must still be the file that was read. Exit 0 when every quotation is
-found and no source has changed; 1 otherwise; 2 for a usage error or a broken sources.json.
+source, and each source must still be the file that was read. For a web page, what must not
+have changed is the text of its own content (see content_text): a new menu or footer is not
+a change. Quotations are looked for in the whole page. Exit 0 when every quotation is found
+and no source has changed; 1 otherwise; 2 for a usage error or a broken sources.json.
 
 --watch is what the weekly workflow runs (.github/workflows/watch-sources.yml). Its report
 keeps two things apart: what needs a person (a source that has changed, a quotation no
@@ -42,6 +44,7 @@ import urllib.request
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
+from typing import Callable
 
 USER_AGENT = "Mozilla/5.0 (compatible; check_quotations)"
 DROPPED_TAGS = ("script", "style", "noscript")
@@ -88,12 +91,20 @@ def normalise(text: str) -> str:
 
 
 class _PageText(HTMLParser):
-    """Collects the text of a page, keeping a space where each tag was."""
+    """Collects the text of a page, keeping a space where each tag was. Given `wanted`, it
+    collects only what is inside the elements that `wanted` picks out."""
 
-    def __init__(self) -> None:
+    def __init__(self, wanted: Callable[[str, dict], bool] | None = None) -> None:
         super().__init__(convert_charrefs=True)
         self.parts: list[str] = []
         self.skipping = 0
+        self.wanted = wanted
+        self.element = ""  # the name of the picked element we are inside
+        self.depth = 0  # how many elements of that name are open, counting it
+
+    def keep(self, text: str) -> None:
+        if self.wanted is None or self.depth:
+            self.parts.append(text)
 
     def set_cdata_mode(self, elem: str, **options: bool) -> None:
         """Read only script and style as raw text, whichever Python runs this.
@@ -104,27 +115,58 @@ class _PageText(HTMLParser):
         if elem in ("script", "style"):
             super().set_cdata_mode(elem, **options)
 
-    def handle_starttag(self, tag: str, attrs: object) -> None:
+    def handle_starttag(self, tag: str, attrs: list) -> None:
         if tag in DROPPED_TAGS:
             self.skipping += 1
-        self.parts.append(" ")
+        if self.depth:
+            self.depth += tag == self.element
+        elif self.wanted and self.wanted(tag, dict(attrs)):
+            self.element, self.depth = tag, 1
+        self.keep(" ")
 
     def handle_endtag(self, tag: str) -> None:
         if tag in DROPPED_TAGS and self.skipping:
             self.skipping -= 1
-        self.parts.append(" ")
+        self.keep(" ")
+        if self.depth and tag == self.element:
+            self.depth -= 1
 
     def handle_data(self, data: str) -> None:
         if not self.skipping:
-            self.parts.append(data)
+            self.keep(data)
 
 
-def page_text(raw: bytes) -> str:
+def page_text(raw: bytes, wanted: Callable[[str, dict], bool] | None = None) -> str:
     """The text of a web page: tags to spaces, entities unescaped, script and style dropped."""
-    parser = _PageText()
+    parser = _PageText(wanted)
     parser.feed(raw.decode("utf-8", errors="replace"))
     parser.close()
     return "".join(parser.parts)
+
+
+def is_main(tag: str, attrs: dict) -> bool:
+    return tag == "main"
+
+
+def is_title_banner(tag: str, attrs: dict) -> bool:
+    """The Payment Systems Regulator's title block, which sits above <main>: the heading
+    and, for a publication, its date, its size and the link to it."""
+    return "m-banner__content" in (attrs.get("class") or "").split()
+
+
+def is_content_div(tag: str, attrs: dict) -> bool:
+    return tag == "div" and attrs.get("id") == "content"
+
+
+def content_text(raw: bytes) -> str:
+    """The text of a web page's own content, without the site's menus and footer: what is
+    inside <main>, with the title block where a site puts that above it; on a page with no
+    <main> (legislation.gov.uk), what is inside <div id="content">; and the whole page
+    where there is neither."""
+    main = page_text(raw, is_main)
+    if main.strip():
+        return page_text(raw, is_title_banner) + main
+    return page_text(raw, is_content_div).strip() or page_text(raw)
 
 
 def pdf_texts(path: Path) -> list[str]:
@@ -149,10 +191,12 @@ def source_texts(path: Path) -> list[str]:
 
 
 def source_hash(path: Path, hash_of: str) -> str:
-    """The SHA-256 of a source's bytes, or of its normalised text for a web page."""
+    """The SHA-256 of a source's bytes, or of its normalised text. For a web page that is the
+    text of its own content, so that a new menu or footer is not taken for a change."""
     raw = path.read_bytes()
     if hash_of == "text":
-        return hashlib.sha256(normalise(page_text(raw)).encode("utf-8")).hexdigest()
+        read = content_text if path.suffix.lower() in (".html", ".htm") else page_text
+        return hashlib.sha256(normalise(read(raw)).encode("utf-8")).hexdigest()
     return hashlib.sha256(raw).hexdigest()
 
 
