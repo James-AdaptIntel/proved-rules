@@ -247,7 +247,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "eeb1596f4b23b50a304db3c81aff679b7f494ca5ac3e33e620d1582a51414346"
+    "module_sha256": "cb471575edc5286cfb44c6818d6dcad13b38a7cbf1e78a6728cd70b7c55b45d7"
   },
   app_scam_reimbursement: {
     "name": "app_scam_reimbursement",
@@ -922,7 +922,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "0a8337c43e14b1a6a53774ce4c033b0f5d61043c9cf65f65a198679f4762dea4"
+    "module_sha256": "251fa6563d67e8dfe29141046b6c31968231cf84fcacbd514aadd4e02c5108dc"
   },
   app_scam_scope: {
     "name": "app_scam_scope",
@@ -1303,7 +1303,7 @@ const RULES = {
       "module": "run_model.mjs",
       "export": "run"
     },
-    "module_sha256": "1f01412473b3cb0c7f7e267397a26582b58544584426a121d7f3af980d9d19b1"
+    "module_sha256": "43b3ea3912c1d59fa1847eb2c81f4be7f36f09eaab1adaa108c6e8f42e63c5e8"
   },
   carers_allowance_earnings: {
     "name": "carers_allowance_earnings",
@@ -1636,7 +1636,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "efe7bd97189d510740f0125f1519de09eb55a949f794039205ca23aad0ecb9ed"
+    "module_sha256": "cf3f4e4e1f1ae2b933fa09f46ac6df2e21f6ea6a331cc3dfe608717fb091abd4"
   },
   cdpa_duration: {
     "name": "cdpa_duration",
@@ -1790,7 +1790,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "a989edb7afad853242489e62659d8aa30efda8093c4d82f425104c299b7f5e7a"
+    "module_sha256": "886f357623f1fcd2c3d16df0059d937fdebd24dc0f16bd69078e048ff2c018d6"
   },
   chaps_scam_reimbursement: {
     "name": "chaps_scam_reimbursement",
@@ -2434,7 +2434,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "8f209c6f79c17c04ffe849717d273ce14e113a24504bc7c6a15cc8b5577dcb9e"
+    "module_sha256": "98fc3233d00837ea9c5b8872eefb3efbf5d93cd46c9363236fbf14cff1de171e"
   },
   motor_finance_redress: {
     "name": "motor_finance_redress",
@@ -3422,7 +3422,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "70315cd3ebfd025abfde7ce74c6fc820abc431e0ef3ba90c2c7f43efb7e32d3e"
+    "module_sha256": "55e3b42666e50fdaa27015ea8c1d86e1cc9129e096b3e633adc81ab155daa1d7"
   },
   section_75_cca: {
     "name": "section_75_cca",
@@ -3944,7 +3944,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "ed5f7d459421516ed7dd6af1197eb27504b5b96d11e7ff8704357179f1c0a363"
+    "module_sha256": "2b5754ac7323010795ac81a33a7efa5ffc749afb3a8c6d88ace948dd1fa466fd"
   },
 };
 

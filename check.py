@@ -14,6 +14,7 @@
     python3 check.py --counts                 print each rule's figures as JSON, and check nothing
 
 Needs bend, node and pytest: brew install bend node; python3 -m pip install pytest
+(brew gives the latest bend; CONTRIBUTING.md says how to get the one named below)
 """
 
 from __future__ import annotations
@@ -46,7 +47,7 @@ REQUIRED = ["README.md", "rule.json", "MODEL.bend", "LAWS.bend", "PROOF.bend", "
             "run_model.mjs", "mistakes.py", "test_model.py", "build.sh", "challenges.json"]
 OUTCOMES = ("changed", "held", "open")
 # The bend the committed modules were built with (each build.sh says the same).
-BUILT_WITH = "2.0.40"
+BUILT_WITH = "2.0.41"
 # Seconds. A step that runs longer is stopped and reported as failed, by name.
 STEP_LIMIT = 900
 TOO_LONG = f"did not finish within {STEP_LIMIT // 60} minutes, so it was stopped"
@@ -427,7 +428,8 @@ def main() -> int:
     print(f"Checking with {using or 'bend (it did not report a version)'}")
     if BUILT_WITH not in using.split():
         print(f"WARNING: the modules in this library were built with bend {BUILT_WITH}. Another version may "
-              "build a different module, which the step on the built module will then report.")
+              "build a different module, which the step on the built module will then report. "
+              f"CONTRIBUTING.md says how to get {BUILT_WITH}.")
 
     if args.library_only:
         folders = []

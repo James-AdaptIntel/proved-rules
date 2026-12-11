@@ -345,12 +345,15 @@ not checked that week, not as changed.
 
 ## Run it yourself
 
-You need [Bend](https://bend-lang.com) 2.0.40, Node and Python with pytest. For the second
+You need [Bend](https://bend-lang.com) 2.0.41, Node and Python with pytest. For the second
 checker you also need Lean 4.34.0. On a Mac:
 
 ```bash
 brew install bend node elan-init
 ```
+
+Homebrew installs the latest Bend and keeps no earlier one. If `bend version` does not say
+2.0.41, [get that release](CONTRIBUTING.md#getting-the-right-bend).
 
 ```bash
 elan toolchain install leanprover/lean4:v4.34.0

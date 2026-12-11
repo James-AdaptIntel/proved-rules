@@ -419,7 +419,7 @@ proved claims.
 
 ## Run it
 
-Needs [Bend](https://bend-lang.com) 2.0.40, Node, and for `--verdict`, Lean 4. The folder
+Needs [Bend](https://bend-lang.com) 2.0.41, Node, and for `--verdict`, Lean 4. The folder
 [`../app_scam_reimbursement`](../app_scam_reimbursement/) must sit beside this one: the
 model, the claims and the proofs import it.
 
