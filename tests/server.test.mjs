@@ -43,7 +43,7 @@ test('legacy flow: initialize, initialized, list, call, ping', async () => {
   const init = byId(replies, 0).result; // id 0 must be answered
   assert.equal(init.protocolVersion, '2025-06-18');
   assert.deepEqual(init.capabilities, { tools: {}, resources: {} });
-  assert.equal(init.serverInfo.name, 'uk-proved-rules');
+  assert.equal(init.serverInfo.name, 'proved-rules');
   assert.match(init.instructions, /not legal or other advice/);
   assert.deepEqual(byId(replies, 1).result, {});
   const tools = byId(replies, 2).result;
@@ -124,7 +124,7 @@ test('modern flow: discover, list, call, each stateless and fully described', as
   assert.equal(call.resultType, 'complete');
   assert.equal(call.isError, false);
   for (const result of [discover, listed, call]) {
-    assert.deepEqual(result._meta['io.modelcontextprotocol/serverInfo'].name, 'uk-proved-rules');
+    assert.deepEqual(result._meta['io.modelcontextprotocol/serverInfo'].name, 'proved-rules');
   }
 });
 
@@ -350,7 +350,7 @@ test('resources/list, modern: wrapped and cached, same uris as legacy', async ()
   assert.equal(modern.ttlMs >= 0, true);
   assert.equal(modern.cacheScope, 'public');
   assert.equal(modern.nextCursor, undefined);
-  assert.deepEqual(modern._meta['io.modelcontextprotocol/serverInfo'].name, 'uk-proved-rules');
+  assert.deepEqual(modern._meta['io.modelcontextprotocol/serverInfo'].name, 'proved-rules');
   assert.deepEqual(modern.resources.map(r => r.uri), legacy.resources.map(r => r.uri));
 });
 

@@ -1,6 +1,6 @@
 // One way to call any rule in this library.
 //
-//   import { list, describe, run } from 'uk-proved-rules';
+//   import { list, describe, run } from 'proved-rules';
 //   const answer = await run('cdpa_duration', facts);
 //
 // This file is for Node: it reads each rule's rule.json and recorded hash from disk, and

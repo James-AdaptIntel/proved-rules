@@ -1,20 +1,20 @@
 # The Rules
 
-**Britain's written rules, turned into machine-proved software, ready for the AI era.**
+**Written UK, EU and financial regulatory rules, turned into machine-proved software, ready for the AI era.**
 
 Every year, billions of pounds are mispaid, disputed or wasted because the rules in Acts,
 regulations and contracts drift apart from the guidance, spreadsheets and software that
 apply them. As AI assistants enter public and financial life, asking a language model to
 guess the law makes that problem worse.
 
-The Rules turns written UK rules into tiny, machine-checked, open-source modules that run
+The Rules turns written UK, EU and regulatory rules into tiny, machine-checked, open-source modules that run
 anywhere: in a browser, across millions of records, inside enterprise test suites, or
 behind any AI assistant. Each rule is written as a small program, with statements about
 that program proved by machine, and built into a plain JavaScript file anyone can run.
 
 **The AI handles the conversation. The proved rule decides.**
 
-It starts with eight rules: three pieces of law, four on one regulator's scheme for reimbursing the victims of payment scams, and one on another regulator's scheme of redress for motor finance. Law is the first
+It starts with ten rules: UK statutory and benefit law, payment-scam reimbursement schemes, FCA motor finance redress, EU institution record disposition, and UK MiFIR transaction reporting scope. Law is the first
 example, not the limit: the same method fits any written rule that decides an outcome for
 people, such as a benefit regulation, a compensation scheme, a planning limit or a pay
 calculation. The library is meant to grow,
@@ -153,8 +153,8 @@ help, and only one of them needs code.
   check, and the same check runs on every pull request.
 - **If you know a subject** (law, welfare advice, planning, payroll, any field with written
   rules): you do not need to read code. Read the list of readings on a rule's page and
-  [say where one is wrong](https://github.com/James-AdaptIntel/uk-proved-rules/issues/new?template=challenge-a-reading.md),
-  or [suggest a rule](https://github.com/James-AdaptIntel/uk-proved-rules/issues/new?template=suggest-a-rule.md)
+  [say where one is wrong](https://github.com/James-AdaptIntel/proved-rules/issues/new?template=challenge-a-reading.md),
+  or [suggest a rule](https://github.com/James-AdaptIntel/proved-rules/issues/new?template=suggest-a-rule.md)
   that is worth doing.
 - **If you run an advice service, a charity or a product:** take the built modules and use
   them. See [Using the rules](#using-the-rules).
@@ -168,7 +168,7 @@ above shows the count.
 
 To add to it, give [CHALLENGE_PROMPT.md](CHALLENGE_PROMPT.md) to any capable model along
 with a rule's page and its source, and
-[send us what it finds](https://github.com/James-AdaptIntel/uk-proved-rules/issues/new?template=challenge-a-reading.md).
+[send us what it finds](https://github.com/James-AdaptIntel/proved-rules/issues/new?template=challenge-a-reading.md).
 One condition keeps this useful: a challenge must give a concrete case. The facts, the
 answer the rule gives, the answer the source gives, and the words of the source that say
 so.
@@ -292,7 +292,7 @@ So the proofs here are one of four kinds of check, and each covers what the othe
 |---|---|---|
 | Proofs | The rule keeps every claim made about it, in every case | `LAWS.bend`, `PROOF.bend` |
 | Worked examples and planted mistakes | The answers at the edges are the ones the words give, and the claims are strong enough to catch real errors | `examples.json`, `mistakes.py` |
-| Listed readings, with outside review | The words were read the right way | each rule's `README.md`; [reviewers wanted](https://github.com/James-AdaptIntel/uk-proved-rules/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22+Wanted) |
+| Listed readings, with outside review | The words were read the right way | each rule's `README.md`; [reviewers wanted](https://github.com/James-AdaptIntel/proved-rules/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22+Wanted) |
 | Challenges | Anyone can still show a rule is wrong, reviewed or not | each rule's `challenges.json` |
 
 A rule is only as good as the weakest of the four. The proofs are the part a machine can
@@ -401,8 +401,10 @@ kilobytes each. Each rule folder also holds a `rule.json`: for
 [CHAPS scams](rules/chaps_scam_reimbursement/rule.json),
 [the scam time limits](rules/app_scam_deadlines/rule.json),
 [whether a scam claim is covered](rules/app_scam_scope/rule.json),
-[card and loan purchases](rules/section_75_cca/rule.json) and
-[motor finance redress](rules/motor_finance_redress/rule.json). It says in plain words
+[card and loan purchases](rules/section_75_cca/rule.json),
+[motor finance redress](rules/motor_finance_redress/rule.json),
+[EU and EIB record disposition](rules/eu_record_disposition/rule.json) and
+[UK MiFIR transaction reporting scope](rules/uk_transaction_reporting_scope/rule.json). It says in plain words
 what the rule answers, what facts it needs, what it hands back, how far it can be trusted
 and when its source was last read. `index.mjs` at the top of the repository calls any rule
 the same way and keeps that information with the answer, and `browser.mjs` does the same
@@ -421,11 +423,11 @@ saying in its caution which rule follows it. See
 Install it from npm:
 
 ```bash
-npm install uk-proved-rules
+npm install proved-rules
 ```
 
 ```js
-import { run } from 'uk-proved-rules';
+import { run } from 'proved-rules';
 
 const facts = {
   work: { computer_generated: false, made: 1990, available: null, uk_origin: true, origin_term: null },
@@ -454,7 +456,7 @@ build step. A bundler has not been tried, and would have to be told to leave `no
 `node:url` alone: each rule's wrapper asks for them only when run from the command line.
 
 ```js
-import { run } from './uk-proved-rules/browser.mjs';
+import { run } from './proved-rules/browser.mjs';
 ```
 
 ### How fast they run
@@ -472,7 +474,7 @@ tool per rule. The server speaks protocol revision 2026-07-28 and the earlier re
 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05. Start it with:
 
 ```bash
-npx -y uk-proved-rules
+npx -y proved-rules
 ```
 
 or, from a clone of this repository, `node mcp/server.mjs`. Most assistants take a
@@ -481,9 +483,9 @@ configuration like this:
 ```json
 {
   "mcpServers": {
-    "uk-proved-rules": {
+    "proved-rules": {
       "command": "npx",
-      "args": ["-y", "uk-proved-rules"]
+      "args": ["-y", "proved-rules"]
     }
   }
 }

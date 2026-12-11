@@ -7,7 +7,7 @@ piece becomes one folder under [`rules/`](rules/).
 **How to use it.** Pick a piece, open an issue saying you are taking it, and put its name and
 its link into [STARTER_PROMPT.md](STARTER_PROMPT.md).
 [CONTRIBUTING.md](CONTRIBUTING.md) has the steps. Do not see your area?
-[Suggest a rule](https://github.com/James-AdaptIntel/uk-proved-rules/issues/new?template=suggest-a-rule.md).
+[Suggest a rule](https://github.com/James-AdaptIntel/proved-rules/issues/new?template=suggest-a-rule.md).
 
 **How it is ordered.** Tracks come roughly in order of how many people, or how much money,
 the rules in them touch, on the figures given. That is a judgement and you are welcome to
@@ -611,7 +611,7 @@ Policy 2018).
 
 These were suggested and checked against their sources on 8 December 2026. Each was left
 off the list for the reason given. If you think a piece of one can be cut out cleanly,
-[say so in an issue](https://github.com/James-AdaptIntel/uk-proved-rules/issues/new?template=suggest-a-rule.md).
+[say so in an issue](https://github.com/James-AdaptIntel/proved-rules/issues/new?template=suggest-a-rule.md).
 
 | Rule | Where it is written | Why it was left |
 |---|---|---|
