@@ -498,8 +498,8 @@ function makeSyntheticRawRow(i, rng) {
     '2026-07-06T14:22:10Z',
     '2026-08-03T09:05:00Z',
     '2026-09-15T11:30:00Z',
-    '2027-02-20T16:40:00Z',
-    '2028-04-02T15:55:00Z',
+    '2027-02-19T16:40:00Z',
+    '2028-03-31T15:55:00Z',
   ];
   const trade_timestamp_utc = datePool[Math.floor(rng() * datePool.length)];
   const entity_id = i % 9 === 0 ? 'UKBR-02' : 'UKLE-01';
@@ -531,8 +531,8 @@ function makeSyntheticRawRow(i, rng) {
     totv_test_basis: 'none',
     underlying_kind: 'none',
     immediate_venues: 'none',
-    ultimate_venues: 'unknown',
-    constituent_venues: '',
+    ultimate_venues: 'none',
+    constituent_venues: 'none',
     index_constituents_confirmed: '',
     fractional_ref_venues: 'none',
     fractional_ref_admission_requested_venues: 'none',
@@ -543,29 +543,29 @@ function makeSyntheticRawRow(i, rng) {
   if (u < 0.04) {
     // Non-reportable lifecycle event (custody/SFT/CSSR).
     row.event_in_scope = 'false';
-    row.reporting_outcome = 'not_submitted';
+    row.reporting_outcome = rng() < 0.25 ? 'accepted' : 'not_submitted';
   } else if (u < 0.14) {
     // MW65 blind spot: off-venue CFD on EU equity option over US share (not submitted / rejected).
     row.asset_class = 'cfd';
     row.cfi_code = 'JCEIXS';
-    row.execution_mic = 'XOFF';
+    row.execution_mic = 'XXXX';
     row.direct_venues = 'none';
     row.underlying_kind = 'single_chain';
     row.immediate_venues = 'eu';
     row.ultimate_venues = 'none';
     row.reporting_outcome = rng() < 0.8 ? 'not_submitted' : 'rejected';
-    row.upcoming_rca = 'DE';
+    row.upcoming_rca = '';
   } else if (u < 0.22) {
     // MW65 inverse trap: off-venue CFD on US option over UK share (wrongly reported & accepted).
     row.asset_class = 'cfd';
     row.cfi_code = 'JCEIXS';
-    row.execution_mic = 'XOFF';
+    row.execution_mic = 'XXXX';
     row.direct_venues = 'none';
     row.underlying_kind = 'single_chain';
     row.immediate_venues = 'none';
     row.ultimate_venues = 'uk';
     row.reporting_outcome = 'accepted';
-    row.upcoming_rca = 'GB';
+    row.upcoming_rca = '';
   } else if (u < 0.32) {
     // EU-only equity / bond (dropping out under EU flexibility & MAR 14).
     row.execution_mic = 'XETR';
@@ -578,12 +578,13 @@ function makeSyntheticRawRow(i, rng) {
     }
   } else if (u < 0.37) {
     // Gibraltar-only instrument.
+    row.execution_mic = 'XGIB';
     row.direct_venues = 'gibraltar';
     row.upcoming_rca = 'GI';
   } else if (u < 0.45) {
     // EU-listed option on UK share (triggers Reading 13 basis vs relief split).
     row.asset_class = 'option';
-    row.cfi_code = 'OPAFXS';
+    row.cfi_code = 'OCASPS';
     row.execution_mic = 'XEUR';
     row.direct_venues = 'eu';
     row.underlying_kind = 'single_chain';
@@ -594,8 +595,9 @@ function makeSyntheticRawRow(i, rng) {
     // FX derivative (split between UK EMIR relieved vs UK-branch / non-EMIR red flag).
     row.asset_class = 'fx_deriv';
     row.cfi_code = 'JFEFFP';
+    row.execution_mic = 'XMTF';
     row.is_fx_derivative = 'true';
-    row.direct_venues = firm_type === 'uk_branch_non_emir' ? 'uk' : 'uk';
+    row.direct_venues = 'uk';
     if (rng() < 0.3) row.uk_emir_reported_same_txn = 'false';
   } else if (u < 0.61) {
     // Cryptoasset derivative (never FX-relieved).
@@ -609,18 +611,22 @@ function makeSyntheticRawRow(i, rng) {
     row.asset_class = 'fractional';
     row.is_article_89_fractional_right = 'true';
     row.direct_venues = 'none';
-    row.execution_mic = 'XOFF';
+    row.execution_mic = 'XXXX';
+    row.upcoming_rca = '';
     row.fractional_ref_venues = 'uk';
     row.reporting_outcome = rng() < 0.5 ? 'not_submitted' : 'accepted';
   } else if (u < 0.72) {
     // UK overseas MTF/OTF trade (Reading 7).
+    row.execution_mic = 'XMTF';
     row.direct_venues = 'uk_overseas_mtf_otf';
   } else if (u < 0.78) {
     // Index / basket derivatives (confirmed, confirmed-zero, unconfirmed, ESMA TOTV).
     row.asset_class = 'future';
+    row.cfi_code = 'FFICSX';
     row.underlying_kind = 'instrument_index';
     row.direct_venues = 'none';
-    row.execution_mic = 'XOFF';
+    row.execution_mic = 'XXXX';
+    row.upcoming_rca = '';
     const sub = rng();
     if (sub < 0.4) {
       row.constituent_venues = 'uk;eu|eu';
@@ -636,8 +642,10 @@ function makeSyntheticRawRow(i, rng) {
   } else if (u < 0.84) {
     // OTC derivative on EU share (Reading 12) + legacy esma_2017 TOTV match on UK.
     row.asset_class = 'swap';
+    row.cfi_code = 'SRXXPX';
     row.direct_venues = 'none';
-    row.execution_mic = 'XOFF';
+    row.execution_mic = 'XXXX';
+    row.upcoming_rca = '';
     row.totv_match_venues = 'uk';
     row.totv_test_basis = 'esma_2017';
     row.underlying_kind = 'single_chain';
@@ -652,7 +660,9 @@ function makeSyntheticRawRow(i, rng) {
       row.instrument_firds_absent_t7 = 'true';
     } else {
       row.asset_class = 'cfd';
-      row.execution_mic = 'XOFF';
+      row.cfi_code = 'JCEIXS';
+      row.execution_mic = 'XXXX';
+      row.upcoming_rca = '';
       row.underlying_kind = 'single_chain';
       row.immediate_venues = 'uk';
       row.ultimate_venues = 'uk';
