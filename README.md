@@ -1,11 +1,13 @@
-# The Rules
-
-**Written UK, EU and financial regulatory rules, compiled into machine-proved, dependency-free JavaScript modules and an MCP server.**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
+  <img alt="The Rules — Written UK, EU and financial regulatory rules, machine-proved for software and AI" src="assets/hero-dark.svg" width="100%">
+</picture>
 
 [![Check the proofs](https://github.com/James-AdaptIntel/proved-rules/actions/workflows/check.yml/badge.svg)](https://github.com/James-AdaptIntel/proved-rules/actions/workflows/check.yml)
 [![npm version](https://img.shields.io/npm/v/proved-rules)](https://www.npmjs.com/package/proved-rules)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Try live](https://img.shields.io/badge/try_live-provedrules.com-0f766e)](https://provedrules.com/)
+[![Try live](https://img.shields.io/badge/try_live-provedrules.com-2563eb)](https://provedrules.com/)
 
 [Library](#the-library) · [Quickstart](#quickstart) · [How it works](#how-it-works) · [Studies](#studies--benchmarks) · [Contribute](#contribute) · [Why this exists](docs/why.md)
 
