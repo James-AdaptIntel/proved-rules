@@ -8,29 +8,29 @@
     "rented": true,
     "line": "AMD EPYC-Milan Processor, 32 cores, 123 GiB of memory, linux x64, a rented server"
   },
-  "generated": "2026-12-10T15:33:52.864Z",
+  "generated": "2026-12-12T00:14:06.917Z",
   "node": "v26.15.0",
-  "rule_commit": "6948077e808d56b9024cc939e9ced55d4a6797f4",
+  "rule_commit": "616197ced13eba8c65ff7f209e5d19fc19bf16a4",
   "rule_tree_clean": true,
   "rules": {
     "app_scam_reimbursement": {
-      "module_sha256": "0a8337c43e14b1a6a53774ce4c033b0f5d61043c9cf65f65a198679f4762dea4",
+      "module_sha256": "251fa6563d67e8dfe29141046b6c31968231cf84fcacbd514aadd4e02c5108dc",
       "seed": 2026,
       "size": 100000,
-      "generated": "2026-12-10T15:28:08.171Z",
-      "notes": "Load average over the last minute at the start: 1.03; other node and claude processes running: 0.",
-      "load_average_1m": 1.03,
+      "generated": "2026-12-12T00:08:11.465Z",
+      "notes": "Load average over the last minute at the start: 0.41; other node and claude processes running: 0.",
+      "load_average_1m": 0.41,
       "other_processes": 0,
       "one_core": {
         "cores_used": 1,
-        "seconds": 8.617,
-        "cases_a_second": 11605,
-        "per_1000000_seconds": 86
+        "seconds": 8.864,
+        "cases_a_second": 11282,
+        "per_1000000_seconds": 89
       },
       "all_cores": {
         "cores_used": 32,
-        "seconds": 0.854,
-        "cases_a_second": 117118,
+        "seconds": 0.886,
+        "cases_a_second": 112901,
         "per_1000000_seconds": 9
       },
       "answered": 100000,
@@ -38,23 +38,23 @@
       "errors": 0
     },
     "chaps_scam_reimbursement": {
-      "module_sha256": "8f209c6f79c17c04ffe849717d273ce14e113a24504bc7c6a15cc8b5577dcb9e",
+      "module_sha256": "98fc3233d00837ea9c5b8872eefb3efbf5d93cd46c9363236fbf14cff1de171e",
       "seed": 2026,
       "size": 100000,
-      "generated": "2026-12-10T15:28:17.103Z",
-      "notes": "Load average over the last minute at the start: 1.03; other node and claude processes running: 0.",
-      "load_average_1m": 1.03,
+      "generated": "2026-12-12T00:08:20.441Z",
+      "notes": "Load average over the last minute at the start: 0.41; other node and claude processes running: 0.",
+      "load_average_1m": 0.41,
       "other_processes": 0,
       "one_core": {
         "cores_used": 1,
-        "seconds": 6.646,
-        "cases_a_second": 15046,
-        "per_1000000_seconds": 66
+        "seconds": 6.713,
+        "cases_a_second": 14896,
+        "per_1000000_seconds": 67
       },
       "all_cores": {
         "cores_used": 32,
-        "seconds": 0.838,
-        "cases_a_second": 119331,
+        "seconds": 0.788,
+        "cases_a_second": 126842,
         "per_1000000_seconds": 8
       },
       "answered": 100000,
@@ -62,47 +62,47 @@
       "errors": 0
     },
     "app_scam_deadlines": {
-      "module_sha256": "eeb1596f4b23b50a304db3c81aff679b7f494ca5ac3e33e620d1582a51414346",
+      "module_sha256": "cb471575edc5286cfb44c6818d6dcad13b38a7cbf1e78a6728cd70b7c55b45d7",
       "seed": 2026,
       "size": 100000,
-      "generated": "2026-12-10T15:33:02.497Z",
-      "notes": "Load average over the last minute at the start: 1.03; other node and claude processes running: 0.",
-      "load_average_1m": 1.03,
+      "generated": "2026-12-12T00:13:10.751Z",
+      "notes": "Load average over the last minute at the start: 0.41; other node and claude processes running: 0.",
+      "load_average_1m": 0.41,
       "other_processes": 0,
       "one_core": {
         "cores_used": 1,
-        "seconds": 269.758,
-        "cases_a_second": 371,
-        "per_1000000_seconds": 2698
+        "seconds": 274.455,
+        "cases_a_second": 364,
+        "per_1000000_seconds": 2745
       },
       "all_cores": {
         "cores_used": 32,
-        "seconds": 14.677,
-        "cases_a_second": 6814,
-        "per_1000000_seconds": 147
+        "seconds": 14.911,
+        "cases_a_second": 6706,
+        "per_1000000_seconds": 149
       },
       "answered": 100000,
       "refused": 0,
       "errors": 0
     },
     "app_scam_scope": {
-      "module_sha256": "1f01412473b3cb0c7f7e267397a26582b58544584426a121d7f3af980d9d19b1",
+      "module_sha256": "43b3ea3912c1d59fa1847eb2c81f4be7f36f09eaab1adaa108c6e8f42e63c5e8",
       "seed": 2026,
       "size": 100000,
-      "generated": "2026-12-10T15:33:07.286Z",
-      "notes": "Load average over the last minute at the start: 1.03; other node and claude processes running: 0.",
-      "load_average_1m": 1.03,
+      "generated": "2026-12-12T00:13:15.606Z",
+      "notes": "Load average over the last minute at the start: 0.41; other node and claude processes running: 0.",
+      "load_average_1m": 0.41,
       "other_processes": 0,
       "one_core": {
         "cores_used": 1,
-        "seconds": 2.518,
-        "cases_a_second": 39720,
-        "per_1000000_seconds": 25
+        "seconds": 2.596,
+        "cases_a_second": 38520,
+        "per_1000000_seconds": 26
       },
       "all_cores": {
         "cores_used": 32,
-        "seconds": 0.502,
-        "cases_a_second": 199338,
+        "seconds": 0.47,
+        "cases_a_second": 212812,
         "per_1000000_seconds": 5
       },
       "answered": 100000,
@@ -110,23 +110,23 @@
       "errors": 0
     },
     "section_75_cca": {
-      "module_sha256": "ed5f7d459421516ed7dd6af1197eb27504b5b96d11e7ff8704357179f1c0a363",
+      "module_sha256": "2b5754ac7323010795ac81a33a7efa5ffc749afb3a8c6d88ace948dd1fa466fd",
       "seed": 2026,
       "size": 100000,
-      "generated": "2026-12-10T15:33:10.528Z",
-      "notes": "Load average over the last minute at the start: 1.03; other node and claude processes running: 0.",
-      "load_average_1m": 1.03,
+      "generated": "2026-12-12T00:13:18.855Z",
+      "notes": "Load average over the last minute at the start: 0.41; other node and claude processes running: 0.",
+      "load_average_1m": 0.41,
       "other_processes": 0,
       "one_core": {
         "cores_used": 1,
-        "seconds": 1.718,
-        "cases_a_second": 58216,
+        "seconds": 1.702,
+        "cases_a_second": 58766,
         "per_1000000_seconds": 17
       },
       "all_cores": {
         "cores_used": 32,
-        "seconds": 0.393,
-        "cases_a_second": 254699,
+        "seconds": 0.405,
+        "cases_a_second": 246630,
         "per_1000000_seconds": 4
       },
       "answered": 100000,
@@ -134,27 +134,75 @@
       "errors": 0
     },
     "motor_finance_redress": {
-      "module_sha256": "70315cd3ebfd025abfde7ce74c6fc820abc431e0ef3ba90c2c7f43efb7e32d3e",
+      "module_sha256": "55e3b42666e50fdaa27015ea8c1d86e1cc9129e096b3e633adc81ab155daa1d7",
       "seed": 2026,
       "size": 10000,
-      "generated": "2026-12-10T15:33:52.749Z",
-      "notes": "Load average over the last minute at the start: 1.03; other node and claude processes running: 0.",
-      "load_average_1m": 1.03,
+      "generated": "2026-12-12T00:14:01.052Z",
+      "notes": "Load average over the last minute at the start: 0.41; other node and claude processes running: 0.",
+      "load_average_1m": 0.41,
       "other_processes": 0,
       "one_core": {
         "cores_used": 1,
-        "seconds": 38.592,
+        "seconds": 38.622,
         "cases_a_second": 259,
-        "per_1000000_seconds": 3859
+        "per_1000000_seconds": 3862
       },
       "all_cores": {
         "cores_used": 32,
-        "seconds": 2.923,
-        "cases_a_second": 3421,
-        "per_1000000_seconds": 292
+        "seconds": 2.837,
+        "cases_a_second": 3525,
+        "per_1000000_seconds": 284
       },
       "answered": 9500,
       "refused": 500,
+      "errors": 0
+    },
+    "uk_transaction_reporting_scope": {
+      "module_sha256": "b15a8a67ab59c210be3286305a61db309b529d0b27110a0c608a73b6ae351811",
+      "seed": 2026,
+      "size": 100000,
+      "generated": "2026-12-12T00:14:05.265Z",
+      "notes": "Load average over the last minute at the start: 0.41; other node and claude processes running: 0.",
+      "load_average_1m": 0.41,
+      "other_processes": 0,
+      "one_core": {
+        "cores_used": 1,
+        "seconds": 1.988,
+        "cases_a_second": 50300,
+        "per_1000000_seconds": 20
+      },
+      "all_cores": {
+        "cores_used": 32,
+        "seconds": 0.406,
+        "cases_a_second": 246547,
+        "per_1000000_seconds": 4
+      },
+      "answered": 100000,
+      "refused": 0,
+      "errors": 0
+    },
+    "eu_record_disposition": {
+      "module_sha256": "ef4f1a59b491f7a48dccfb433ff524b2d9d35c4014a11ad0b9409b0f77695d35",
+      "seed": 2026,
+      "size": 100000,
+      "generated": "2026-12-12T00:14:06.791Z",
+      "notes": "Load average over the last minute at the start: 0.41; other node and claude processes running: 0.",
+      "load_average_1m": 0.41,
+      "other_processes": 0,
+      "one_core": {
+        "cores_used": 1,
+        "seconds": 0.759,
+        "cases_a_second": 131715,
+        "per_1000000_seconds": 8
+      },
+      "all_cores": {
+        "cores_used": 32,
+        "seconds": 0.28,
+        "cases_a_second": 356883,
+        "per_1000000_seconds": 3
+      },
+      "answered": 100000,
+      "refused": 0,
       "errors": 0
     }
   }
