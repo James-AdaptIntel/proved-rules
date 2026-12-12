@@ -222,3 +222,61 @@ test('4-panel scanner detects MW65 traps, FX EMIR gate, ESMA TOTV warning, exclu
   assert.ok(exCsv.includes('mw65_inverse_over_reporting'));
   assert.ok(exCsv.includes('esma_2017_totv_retest_needed_for_mar14'));
 });
+
+test('Regression: relieved UK-EMIR FX does not trigger red_flag_non_emir_fx and optional index transition does not increment dropping_out_total', async t => {
+  const tmp = mkdtempSync(join(tmpdir(), 'mifir-regression-test-'));
+  t.after(() => rmSync(tmp, { recursive: true, force: true }));
+
+  const rows = [
+    // 1. Relieved UK-EMIR FX derivative on UK venue (gate triggered, but passed -> relief_under_supervisory_flexibility)
+    validateAndNormalizeRow(
+      makeRawRow({
+        trade_id: 'T-FX-RELIEVED',
+        trade_timestamp_utc: '2026-09-01T12:00:00Z',
+        firm_type: 'uk_mifid_emir',
+        uk_emir_reported_same_txn: 'true',
+        asset_class: 'fx_deriv',
+        is_fx_derivative: 'true',
+        direct_venues: 'uk',
+      }),
+      0,
+    ),
+    // 2. Confirmed-zero instrument index: optional_voluntary_reporting in Panel 2 -> not_required on MAR 14
+    validateAndNormalizeRow(
+      makeRawRow({
+        trade_id: 'T-INDEX-ZERO',
+        trade_timestamp_utc: '2026-09-01T12:00:00Z',
+        asset_class: 'swap',
+        execution_mic: 'XOFF',
+        upcoming_rca: '',
+        direct_venues: 'none',
+        underlying_kind: 'instrument_index',
+        constituent_venues: 'none',
+        index_constituents_confirmed: 'true',
+      }),
+      1,
+    ),
+  ];
+
+  const csvPath = join(tmp, 'blotter.csv');
+  const { writeFileSync } = await import('node:fs');
+  writeFileSync(csvPath, serializeBlotterCsv(rows), 'utf8');
+
+  const { report, summaryMd } = await runBlotterScan({
+    synthetic: false,
+    csv: csvPath,
+    asOf: '2026-09-01',
+    flexEuOnly: false,
+    flexFx: false,
+    flexIndexOverReporting: false,
+    cores: 1,
+  });
+
+  assert.equal(report.panel2.relieved_fx, 1);
+  assert.equal(report.panel2.red_flag_non_emir_fx, 0);
+  assert.equal(report.panel2.relieved_index_voluntary, 1);
+  assert.equal(report.panel3.dropping_out_fx, 1);
+  assert.equal(report.panel3.dropping_out_total, 1);
+  assert.equal(report.panel3.dropping_out_eu_only, 0);
+  assert.ok(summaryMd.includes('FX derivatives (not cryptoasset derivatives): 1'));
+});

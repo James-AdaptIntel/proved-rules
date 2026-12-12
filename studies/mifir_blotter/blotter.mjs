@@ -733,8 +733,9 @@ export function analyzeEvaluatedRows(
   rows,
   rowSpecs,
   answerByKey,
-  { asOfDate = DEFAULT_AS_OF_DATE } = {},
+  { asOfDate = DEFAULT_AS_OF_DATE, readings = DEFAULT_READINGS } = {},
 ) {
+  const effectiveReadings = { ...DEFAULT_READINGS, ...(readings ?? {}) };
   const excludedEvents = rows.filter(r => !r.event_in_scope).length;
   const inScopeCount = rows.length - excludedEvents;
 
@@ -827,8 +828,15 @@ export function analyzeEvaluatedRows(
       rowExceptions.push(isMw65Inverse ? 'mw65_inverse_over_reporting' : 'over_reporting_waste');
     }
 
-    if (row.upcoming_rca) {
-      if (a1.status === 'required' && row.upcoming_rca !== 'GB') {
+    if (row.upcoming_rca && hasAnyVenue(row.direct_venues)) {
+      const otherUkLimbUnderMar14 = a1.regime === 'mar_14' && a1.status === 'required';
+      const otherUkLimbUnderReading13 =
+        a1Flex &&
+        a1Flex.status === 'required' &&
+        effectiveReadings.eu_relief_blocked_by_other_uk_limb &&
+        !(row.direct_venues.gibraltar_trading_venue && !effectiveReadings.gibraltar_in_2026_flexibility) &&
+        !row.is_fx_derivative;
+      if (a1.status === 'required' && row.upcoming_rca !== 'GB' && (otherUkLimbUnderMar14 || otherUkLimbUnderReading13)) {
         panel1.upcoming_rca_discrepancies += 1;
         rowExceptions.push('upcoming_rca_mismatch');
       } else if (a1.status === 'not_required' && row.upcoming_rca === 'GB') {
@@ -853,7 +861,7 @@ export function analyzeEvaluatedRows(
     } else if (a2.status === 'optional_voluntary_reporting' && a2Strict.status === 'not_required') {
       panel2.relieved_index_voluntary += 1;
     }
-    if (a2.uk_emir_fx_gate_triggered) {
+    if (a2.uk_emir_fx_gate_triggered && a2.status === 'required') {
       panel2.red_flag_non_emir_fx += 1;
       rowExceptions.push('fx_emir_gate_red_flag');
     }
@@ -862,7 +870,7 @@ export function analyzeEvaluatedRows(
     }
 
     // Panel 3
-    const p2InScope = a2.status !== 'not_required';
+    const p2InScope = a2.status === 'required' || a2.status === 'relief_under_supervisory_flexibility';
     if (p2InScope && a3.status === 'not_required') {
       panel3.dropping_out_total += 1;
       if (row.is_fx_derivative && !row.is_crypto_derivative && a3.basis === 'excluded_fx_derivative') {
@@ -961,7 +969,7 @@ export function formatSummaryMd(report, meta = {}) {
     `- Remaining required under flexibility: ${panel2.still_required_total}`,
     '',
     `## Panel 3 — 3 April 2028 MAR 14 Transition Delta (${panel2.as_of_date} -> ${panel3.target_date})`,
-    `- Dropping out of scope: **${panel3.dropping_out_total}** (EU-only: ${panel3.dropping_out_eu_only}, Gibraltar-only: ${panel3.dropping_out_gibraltar}, OTC FX: ${panel3.dropping_out_fx})`,
+    `- Dropping out of scope: **${panel3.dropping_out_total}** (EU-only: ${panel3.dropping_out_eu_only}, Gibraltar-only: ${panel3.dropping_out_gibraltar}, FX derivatives (not cryptoasset derivatives): ${panel3.dropping_out_fx})`,
     `- Art. 89 fractional rights clarified to Limb D required: ${panel3.fractional_clarified}`,
     `- UK overseas MTF/OTF entering scope: ${panel3.overseas_mtf_entered}`,
     `- EU-listed option on UK share basis shift (Limb A -> Limb B): ${panel3.eu_opt_uk_share_basis_shift}`,
