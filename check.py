@@ -129,6 +129,15 @@ def tally(challenges: list[dict]) -> str:
     return text + (f", {count['open']} open" if count["open"] else "")
 
 
+def _front_page_cells(rule: Path) -> list[list[str]]:
+    needle = f"(rules/{rule.name}/)"
+    rows = []
+    for line in (ROOT / "README.md").read_text().splitlines():
+        if line.startswith("|") and needle in line:
+            rows.append([cell.strip() for cell in line.split("|")])
+    return rows
+
+
 def challenge_record(rule: Path) -> tuple[bool, str]:
     # The record must be well formed, and the front page must show the tally it gives.
     record = json.loads((rule / "challenges.json").read_text())
@@ -148,9 +157,13 @@ def challenge_record(rule: Path) -> tuple[bool, str]:
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", entry["date"]):
             return False, f"{where}: date must be YYYY-MM-DD"
     want = tally(challenges)
-    row = [line for line in (ROOT / "README.md").read_text().splitlines() if f"(rules/{rule.name}/)" in line]
-    if not any(want in line for line in row):
-        return False, f'the front page row for this rule must say "{want}"'
+    open_count = sum(c.get("outcome") == "open" for c in challenges)
+    expected_cell = f"[{len(challenges)}](rules/{rule.name}/challenges.json)"
+    if open_count:
+        expected_cell += f" *({open_count} open)*"
+    rows = _front_page_cells(rule)
+    if not any(len(cells) >= 8 and cells[7] == expected_cell for cells in rows):
+        return False, f'the front page row for this rule must have Challenges "{expected_cell}" (tally: {want})'
     return True, want
 
 
@@ -199,21 +212,19 @@ def planted_mistakes(rule: Path) -> int:
 
 
 def front_page_counts(rule: Path) -> tuple[bool, str]:
-    # The front page must give what the files hold: how many claims there are, which of them
-    # hold in every case and which are about a single case, how many worked examples the
-    # rule has and how many mistakes are planted.
+    # The front page must give what the files hold: how many claims there are, how many worked
+    # examples the rule has and how many mistakes are planted.
     general, single = claim_counts((rule / "LAWS.bend").read_text())
     total = general + single
     cases = len(json.loads((rule / "examples.json").read_text())["cases"])
     planted = planted_mistakes(rule)
     split = claims_text(general, single)
-    row = [line for line in (ROOT / "README.md").read_text().splitlines() if f"(rules/{rule.name}/)" in line]
+    rows = _front_page_cells(rule)
     want = f"{total} claims: {split}; {cases} worked examples; {planted} planted mistakes"
-    if not any(split in line and re.search(rf"\b{total} (?:formal )?claims\b", line)
-               and re.search(rf"\b{cases} worked examples\b", line)
-               and re.search(rf"\b{planted} planted mistakes\b", line) for line in row):
-        return False, (f'the front page row for this rule must give "{total} claims" (or "{total} formal claims"), '
-                       f'"{split}", "{cases} worked examples" and "{planted} planted mistakes"')
+    if not any(len(cells) >= 8 and cells[4] == str(total) and cells[5] == str(cases)
+               and cells[6] == str(planted) for cells in rows):
+        return False, (f'the front page row for this rule must give Claims "{total}", '
+                       f'Examples "{cases}", and Mutants "{planted}"')
     return True, want
 
 
@@ -298,7 +309,9 @@ def track_counts(readme: Path, wishlist: Path, rules: Path) -> tuple[bool, str]:
             if row:
                 tracks[(row.group(1) or row.group(2)).strip()] = int(row.group(3))
         if not tracks:
-            problems.append(f"{page.name} has no table of tracks")
+            if page == wishlist:
+                problems.append(f"{page.name} has no table of tracks")
+            continue
         for track, proved in tracks.items():
             if proved != areas.get(track, 0):
                 problems.append(f'{page.name}: the track "{track}" says {proved} proved, '

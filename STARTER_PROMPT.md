@@ -12,7 +12,7 @@ Copy everything below the line, fill in the three parts in square brackets, and 
 
 ---
 
-I want to add a new rule to this repository, which is a library of UK rules written in
+I want to add a new rule to this repository, which is a library of UK, EU and regulatory rules written in
 Bend 2 with machine-checked proofs. Read `CONTRIBUTING.md` and the whole of
 `rules/cdpa_duration/` before you do anything: that folder is the pattern to follow.
 

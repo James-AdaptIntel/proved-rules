@@ -1,6 +1,6 @@
 # Rules worth doing next
 
-A list of UK rules that would be worth writing down and proving, grouped into tracks. Each
+A list of UK, EU and regulatory rules that would be worth writing down and proving, grouped into tracks. Each
 track is a large system broken into pieces small enough for one person to finish, and each
 piece becomes one folder under [`rules/`](rules/).
 
@@ -25,7 +25,7 @@ often every April, and whoever builds a rule must read them from the source on t
 **Already has a calculator?** Some of these do. That is not a reason to skip them: a proved
 rule is a part other software can call, with its readings listed, and something an existing
 calculator can be tested against (see
-[Infrastructure, not another web calculator](README.md#infrastructure-not-another-web-calculator)). Where we looked and found no
+[Infrastructure, not another web calculator](docs/why.md#infrastructure-not-another-web-calculator)). Where we looked and found no
 official one, we say where we looked. We have not tested anyone else's calculator and say
 nothing here about how good any of them is.
 

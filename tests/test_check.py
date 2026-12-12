@@ -388,13 +388,18 @@ def entry(position, **changes):
     return base
 
 
-def make_record(tmp_path, monkeypatch, challenges, row_text=None, rule_field="made_up"):
+def make_record(tmp_path, monkeypatch, challenges, cell_text=None, rule_field="made_up"):
     rule = tmp_path / "rules" / "made_up"
     rule.mkdir(parents=True)
     (rule / "challenges.json").write_text(
         json.dumps({"rule": rule_field, "challenges": challenges}))
-    row_text = check.tally(challenges) if row_text is None else row_text
-    (tmp_path / "README.md").write_text(f"| [made up](rules/made_up/) | {row_text} |\n")
+    if cell_text is None:
+        open_count = sum(c.get("outcome") == "open" for c in challenges)
+        cell_text = f"[{len(challenges)}](rules/made_up/challenges.json)"
+        if open_count:
+            cell_text += f" *({open_count} open)*"
+    (tmp_path / "README.md").write_text(
+        f"| [made up](rules/made_up/) | Area | Source | 1 | 1 | 1 | {cell_text} |\n")
     monkeypatch.setattr(check, "ROOT", tmp_path)
     return rule
 
@@ -441,7 +446,7 @@ def test_challenge_record_fails_on_a_date_not_in_the_form(tmp_path, monkeypatch,
 def test_challenge_record_fails_on_a_missing_field(tmp_path, monkeypatch):
     broken = entry(1)
     del broken["using"]
-    rule = make_record(tmp_path, monkeypatch, [broken], row_text="1 challenges: 0 changed, 0 held")
+    rule = make_record(tmp_path, monkeypatch, [broken], cell_text="[1](rules/made_up/challenges.json)")
     ok, message = check.challenge_record(rule)
     assert not ok
     assert "using is missing" in message
@@ -455,10 +460,19 @@ def test_challenge_record_fails_on_an_outcome_not_allowed(tmp_path, monkeypatch)
 
 
 def test_challenge_record_fails_when_the_front_page_has_another_tally(tmp_path, monkeypatch):
-    rule = make_record(tmp_path, monkeypatch, [entry(1)], row_text="9 challenges: 9 changed, 0 held")
+    rule = make_record(tmp_path, monkeypatch, [entry(1)], cell_text="[9](rules/made_up/challenges.json)")
     ok, message = check.challenge_record(rule)
     assert not ok
+    assert "[1](rules/made_up/challenges.json)" in message
     assert "1 challenges: 0 changed, 1 held" in message
+
+
+def test_challenge_record_fails_when_open_count_differs_on_front_page(tmp_path, monkeypatch):
+    rule = make_record(tmp_path, monkeypatch, [entry(1, outcome="open", done="")],
+                       cell_text="[1](rules/made_up/challenges.json)")
+    ok, message = check.challenge_record(rule)
+    assert not ok
+    assert "[1](rules/made_up/challenges.json) *(1 open)*" in message
 
 
 def test_challenge_record_fails_when_the_rule_name_is_wrong(tmp_path, monkeypatch):
@@ -510,17 +524,20 @@ law single_three:
 """
 
 
-def make_front_page(tmp_path, monkeypatch, laws_text, cases, row_text=None, planted=3):
+def make_front_page(tmp_path, monkeypatch, laws_text, cases, planted=3,
+                    claims_col=None, examples_col=None, mutants_col=None, full_row=None):
     rule = tmp_path / "rules" / "made_up"
     rule.mkdir(parents=True)
     (rule / "LAWS.bend").write_text(laws_text)
     (rule / "examples.json").write_text(json.dumps({"cases": [{"case": n} for n in range(cases)]}))
     (rule / "mistakes.py").write_text(f"MUTANTS = {list(range(planted))!r}\n")
-    if row_text is None:
-        general, single = check.claim_counts(laws_text)
-        row_text = (f"{general + single} claims: {check.claims_text(general, single)}; {cases} worked examples, "
-                    f"{planted} planted mistakes all refused")
-    (tmp_path / "README.md").write_text(f"| [made up](rules/made_up/) | {row_text} |\n")
+    general, single = check.claim_counts(laws_text)
+    if full_row is None:
+        c = str(general + single) if claims_col is None else str(claims_col)
+        e = str(cases) if examples_col is None else str(examples_col)
+        m = str(planted) if mutants_col is None else str(mutants_col)
+        full_row = f"| [made up](rules/made_up/) | Area | Source | {c} | {e} | {m} | [0](rules/made_up/challenges.json) |"
+    (tmp_path / "README.md").write_text(full_row + "\n")
     monkeypatch.setattr(check, "ROOT", tmp_path)
     return rule
 
@@ -550,49 +567,36 @@ def test_front_page_counts_passes_and_returns_the_split(tmp_path, monkeypatch):
     assert message == "5 claims: 2 for every case, 3 single cases; 4 worked examples; 3 planted mistakes"
 
 
-def test_front_page_counts_fails_when_the_split_is_wrong(tmp_path, monkeypatch):
+def test_front_page_counts_fails_when_the_row_is_malformed(tmp_path, monkeypatch):
     rule = make_front_page(tmp_path, monkeypatch, FRONT_LAWS, 4,
-                           row_text="5 claims: 3 for every case, 2 single cases; 4 worked examples, 3 planted mistakes")
+                           full_row="| [made up](rules/made_up/) | Area | 5 |")
     ok, message = check.front_page_counts(rule)
     assert not ok
     assert "the front page row for this rule must give" in message
-    assert "2 for every case, 3 single cases" in message
 
 
 def test_front_page_counts_fails_when_the_total_is_wrong(tmp_path, monkeypatch):
-    # A number ending in the right digits must not do: 126 claims is not 26 claims.
+    # A number ending in the right digits must not do: 126 is not 26.
     laws = "".join(f"law single_{n}:\n  {{{n}n == {n}n : Nat}}\n\n" for n in range(26))
-    rule = make_front_page(tmp_path, monkeypatch, laws, 2,
-                           row_text="126 claims: 0 for every case, 26 single cases; 2 worked examples, "
-                                    "3 planted mistakes")
+    rule = make_front_page(tmp_path, monkeypatch, laws, 2, claims_col=126)
     ok, message = check.front_page_counts(rule)
     assert not ok
-    assert '"26 claims" (or "26 formal claims")' in message
+    assert 'Claims "26"' in message
 
 
 def test_front_page_counts_fails_when_the_number_of_worked_examples_is_wrong(tmp_path, monkeypatch):
-    rule = make_front_page(tmp_path, monkeypatch, FRONT_LAWS, 4,
-                           row_text="5 claims: 2 for every case, 3 single cases; 9 worked examples, 3 planted mistakes")
+    rule = make_front_page(tmp_path, monkeypatch, FRONT_LAWS, 4, examples_col=9)
     ok, message = check.front_page_counts(rule)
     assert not ok
-    assert "4 worked examples" in message
+    assert 'Examples "4"' in message
 
 
 def test_front_page_counts_fails_when_the_number_of_planted_mistakes_is_wrong(tmp_path, monkeypatch):
-    # 13 planted mistakes on the page must not do for 3 in the file.
-    rule = make_front_page(tmp_path, monkeypatch, FRONT_LAWS, 4,
-                           row_text="5 claims: 2 for every case, 3 single cases; 4 worked examples, 13 planted mistakes")
+    # 13 on the page must not do for 3 in the file.
+    rule = make_front_page(tmp_path, monkeypatch, FRONT_LAWS, 4, mutants_col=13)
     ok, message = check.front_page_counts(rule)
     assert not ok
-    assert "3 planted mistakes" in message
-
-
-def test_front_page_counts_accepts_formal_claims(tmp_path, monkeypatch):
-    rule = make_front_page(tmp_path, monkeypatch, FRONT_LAWS, 4,
-                           row_text="5 formal claims: 2 for every case, 3 single cases; 4 worked examples, "
-                                    "3 planted mistakes")
-    ok, message = check.front_page_counts(rule)
-    assert ok, message
+    assert 'Mutants "3"' in message
 
 
 @pytest.mark.parametrize("rule", RULE_NAMES)
@@ -602,9 +606,21 @@ def test_front_page_counts_passes_on_the_real_front_page(rule):
 
 
 def test_the_front_page_total_of_planted_mistakes_is_the_sum_over_the_rules():
-    # The front page says of the planted mistakes "All N are" refused: N is every rule's count added up.
-    planted = sum(check.planted_mistakes(ROOT / "rules" / rule) for rule in RULE_NAMES)
-    assert f"All {planted} are." in (ROOT / "README.md").read_text()
+    # The front page Total row and body text match the sums across all rules.
+    counts = [check.rule_counts(ROOT / "rules" / rule) for rule in RULE_NAMES]
+    claims = sum(c["claims"] for c in counts)
+    examples = sum(c["examples"] for c in counts)
+    planted = sum(c["mistakes"] for c in counts)
+    challenges = sum(c["challenges"] for c in counts)
+    readme_text = (ROOT / "README.md").read_text()
+    total_rows = [line for line in readme_text.splitlines() if line.startswith(f"| **Total ({len(RULE_NAMES)} rules)** |")]
+    assert len(total_rows) == 1
+    cells = [cell.strip() for cell in total_rows[0].split("|")]
+    assert cells[4] == f"**{claims:,}**"
+    assert cells[5] == f"**{examples:,}**"
+    assert cells[6] == f"**{planted:,}**"
+    assert cells[7] == f"**{challenges:,}**"
+    assert f"all {planted} refused" in readme_text
 
 
 # ---- proofs_hold -------------------------------------------------------------------------
@@ -1232,7 +1248,7 @@ def test_track_counts_pass_on_the_library_as_it_is():
     assert ok, detail
 
 
-def make_pages(tmp_path, front_track="| Money | 2 | 4 |", wish_track="| [Money](#money) | 2 | 4 |"):
+def make_pages(tmp_path, front_tracks="", wish_track="| [Money](#money) | 2 | 4 |"):
     rules = tmp_path / "rules"
     for name in ("one", "two"):
         (rules / name).mkdir(parents=True)
@@ -1240,8 +1256,8 @@ def make_pages(tmp_path, front_track="| Money | 2 | 4 |", wish_track="| [Money](
     readme = tmp_path / "README.md"
     readme.write_text(
         "| Rule | Area | What |\n|---|---|---|\n"
-        "| [One](rules/one/) | Money | x |\n| [Two](rules/two/) | Money | x |\n\n"
-        f"| Track | Proved | Wanted |\n|---|---|---|\n{front_track}\n| Tax | 0 | 3 |\n")
+        "| [One](rules/one/) | Money | x |\n| [Two](rules/two/) | Money | x |\n"
+        + (f"\n| Track | Proved | Wanted |\n|---|---|---|\n{front_tracks}\n" if front_tracks else ""))
     wishlist = tmp_path / "WISHLIST.md"
     wishlist.write_text(f"| Track | Proved | Wanted |\n|---|---|---|\n{wish_track}\n| [Tax](#tax) | 0 | 3 |\n")
     return readme, wishlist, rules
@@ -1253,8 +1269,8 @@ def test_track_counts_pass_when_each_track_counts_its_rules(tmp_path):
     assert detail == "Money 2"
 
 
-def test_track_counts_fail_when_the_front_page_undercounts_a_track(tmp_path):
-    ok, detail = check.track_counts(*make_pages(tmp_path, front_track="| Money | 1 | 4 |"))
+def test_track_counts_fail_when_an_optional_front_page_table_undercounts_a_track(tmp_path):
+    ok, detail = check.track_counts(*make_pages(tmp_path, front_tracks="| Money | 1 | 4 |\n| Tax | 0 | 3 |"))
     assert not ok
     assert 'README.md: the track "Money" says 1 proved, where the library table has 2' in detail
 
@@ -1275,9 +1291,9 @@ def test_track_counts_fail_when_a_rule_has_no_row(tmp_path):
 
 
 def test_track_counts_fail_when_an_area_is_not_a_track(tmp_path):
-    ok, detail = check.track_counts(*make_pages(tmp_path, front_track="| Spending | 0 | 4 |"))
+    ok, detail = check.track_counts(*make_pages(tmp_path, wish_track="| [Spending](#spending) | 0 | 4 |"))
     assert not ok
-    assert 'README.md: the library\'s area "Money" is not a track in its table' in detail
+    assert 'WISHLIST.md: the library\'s area "Money" is not a track in its table' in detail
 
 
 # ---- one rule, or only the library -----------------------------------------------------

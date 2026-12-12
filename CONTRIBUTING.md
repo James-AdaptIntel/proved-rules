@@ -1,6 +1,6 @@
 # How to add a rule
 
-This library holds UK rules written as small programs, with statements about each one
+This library holds UK, EU and financial regulatory rules written as small programs, with statements about each one
 proved by machine. The rules already here are listed on the [front page](README.md). This
 page is how to add the next rule, whether it is law or not: a benefit regulation, a
 compensation scheme, a planning limit, a pay calculation, a published policy.
@@ -45,7 +45,7 @@ Start with one section, one schedule or one scheme, where:
 - the facts it needs are concrete: dates, amounts, counts, yes or no;
 - getting it wrong costs someone time or money.
 
-The front page has [a list of rules worth doing](README.md#rules-worth-doing-next). Open an
+[a list of rules worth doing](WISHLIST.md). Open an
 issue to say which one you are taking, so two people do not do the same work.
 
 Leave things out on the first pass, such as transitional provisions and rare cases, and say
@@ -288,8 +288,7 @@ the second checker for you.
 
 ### 10. Open a pull request
 
-Add a row for your rule to the table in the front page `README.md`, with status "Proved"
-and the tally `check.py` prints for your challenge record, and open a pull request. Then:
+Add a row for your rule to the library table in the front page `README.md` (with its Area matching a track in [WISHLIST.md](WISHLIST.md), Source, Claims, Examples, Mutants, and Challenges link) and update the `Total` row, then open a pull request. Then:
 
 1. The same `check.py` runs automatically. Nothing is merged until it passes.
 2. A maintainer reads the readings, the claims in plain words and the review record. Expect
