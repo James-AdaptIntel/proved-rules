@@ -280,3 +280,95 @@ test('Regression: relieved UK-EMIR FX does not trigger red_flag_non_emir_fx and 
   assert.equal(report.panel3.dropping_out_eu_only, 0);
   assert.ok(summaryMd.includes('FX derivatives (not cryptoasset derivatives): 1'));
 });
+
+test('Regression: impossible calendar date and empty constituent pipe segment throw RangeError', () => {
+  assert.throws(
+    () => validateAndNormalizeRow(makeRawRow({ trade_timestamp_utc: '2026-02-30T12:00:00Z' })),
+    RangeError,
+  );
+  assert.throws(
+    () => parseConstituents('uk|', 'constituent_venues'),
+    RangeError,
+  );
+  assert.throws(
+    () => parseConstituents('uk||eu', 'constituent_venues'),
+    RangeError,
+  );
+});
+
+test('Regression: excluded-event over-reports and RCA discrepancy split (V1/V2)', async t => {
+  const tmp = mkdtempSync(join(tmpdir(), 'mifir-v1-v2-test-'));
+  t.after(() => rmSync(tmp, { recursive: true, force: true }));
+
+  const rows = [
+    // 1. Excluded non-reportable event wrongly accepted -> excluded_event_over_reports = 1
+    validateAndNormalizeRow(
+      makeRawRow({
+        trade_id: 'T-EXCL-ACCEPTED',
+        event_in_scope: 'false',
+        reporting_outcome: 'accepted',
+      }),
+      0,
+    ),
+    // 2. Excluded non-reportable event not submitted -> not counted as over-report
+    validateAndNormalizeRow(
+      makeRawRow({
+        trade_id: 'T-EXCL-NONE',
+        event_in_scope: 'false',
+        reporting_outcome: 'not_submitted',
+      }),
+      1,
+    ),
+    // 3. Post-MAR14 EU-only equity with upcoming_rca = GB -> not_required && RCA=GB -> upcoming_rca_gb_not_required (NOT upcoming_rca_discrepancies)
+    validateAndNormalizeRow(
+      makeRawRow({
+        trade_id: 'T-RCA-GB-NOT-REQ',
+        trade_timestamp_utc: '2028-04-10T12:00:00Z',
+        direct_venues: 'eu',
+        upcoming_rca: 'GB',
+        reporting_outcome: 'not_submitted',
+      }),
+      2,
+    ),
+    // 4. EU-listed option on UK share with upcoming_rca = DE -> required && RCA != GB && hasUkNexus -> upcoming_rca_discrepancies = 1
+    validateAndNormalizeRow(
+      makeRawRow({
+        trade_id: 'T-RCA-NON-GB-NEXUS',
+        trade_timestamp_utc: '2026-07-06T12:00:00Z',
+        asset_class: 'option',
+        direct_venues: 'eu',
+        underlying_kind: 'single_chain',
+        immediate_venues: 'uk',
+        ultimate_venues: 'uk',
+        upcoming_rca: 'DE',
+      }),
+      3,
+    ),
+  ];
+
+  const csvPath = join(tmp, 'blotter.csv');
+  const { writeFileSync } = await import('node:fs');
+  writeFileSync(csvPath, serializeBlotterCsv(rows), 'utf8');
+
+  const { report, summaryMd, exceptionsCsv } = await runBlotterScan({
+    synthetic: false,
+    csv: csvPath,
+    asOf: '2026-09-01',
+    flexEuOnly: false,
+    flexFx: false,
+    flexIndexOverReporting: false,
+    cores: 1,
+  });
+
+  assert.equal(report.panel1.excluded_non_reportable_events, 2);
+  assert.equal(report.panel1.excluded_event_over_reports, 1);
+  assert.equal(report.panel1.upcoming_rca_discrepancies, 1);
+  assert.equal(report.panel1.upcoming_rca_gb_not_required, 1);
+  assert.ok(exceptionsCsv.includes('excluded_event_over_report'));
+  assert.ok(exceptionsCsv.includes('upcoming_rca_non_gb_uk_nexus'));
+  assert.ok(exceptionsCsv.includes('upcoming_rca_gb_not_required'));
+  assert.ok(summaryMd.includes('`reviewed_by: null`'));
+  assert.ok(summaryMd.includes('PS26/15 para 6.13 non-correction for pre-3 Aug 2026 periods is not modelled'));
+  assert.ok(summaryMd.includes('FIRDS Upcoming RCA != GB with UK nexus'));
+  assert.ok(summaryMd.includes('upcoming_rca_gb_not_required'));
+});

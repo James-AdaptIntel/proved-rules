@@ -151,6 +151,9 @@ function extractTradeDate(isoUtc) {
     throw new RangeError(`trade_timestamp_utc rejected before 2020-12-31T23:00:00Z: "${isoUtc}"`);
   }
   const tradeDate = new Date(ms).toISOString().slice(0, 10);
+  if (tradeDate !== s.slice(0, 10)) {
+    throw new RangeError(`trade_timestamp_utc invalid calendar date: "${isoUtc}"`);
+  }
   if (tradeDate < MIN_TRADE_DATE || tradeDate > MAX_TRADE_DATE) {
     throw new RangeError(`Extracted UTC trade_date ${tradeDate} outside ${MIN_TRADE_DATE}..${MAX_TRADE_DATE}`);
   }
@@ -163,6 +166,9 @@ export function parseConstituents(raw, fieldName) {
   const deduped = [];
   const seen = new Set();
   for (const seg of s.split('|')) {
+    if (!seg.trim()) {
+      throw new RangeError(`${fieldName}: empty pipe segment in "${raw}"`);
+    }
     const v = parseVenueSet(seg, fieldName);
     const mask = venuesMask(v);
     if (!seen.has(mask)) {
@@ -578,7 +584,7 @@ function makeSyntheticRawRow(i, rng) {
     }
   } else if (u < 0.37) {
     // Gibraltar-only instrument.
-    row.execution_mic = 'XGIB';
+    row.execution_mic = 'GSXL';
     row.direct_venues = 'gibraltar';
     row.upcoming_rca = 'GI';
   } else if (u < 0.45) {
@@ -595,7 +601,7 @@ function makeSyntheticRawRow(i, rng) {
     // FX derivative (split between UK EMIR relieved vs UK-branch / non-EMIR red flag).
     row.asset_class = 'fx_deriv';
     row.cfi_code = 'JFEFFP';
-    row.execution_mic = 'XMTF';
+    row.execution_mic = 'XUKM';
     row.is_fx_derivative = 'true';
     row.direct_venues = 'uk';
     if (rng() < 0.3) row.uk_emir_reported_same_txn = 'false';
@@ -617,8 +623,9 @@ function makeSyntheticRawRow(i, rng) {
     row.reporting_outcome = rng() < 0.5 ? 'not_submitted' : 'accepted';
   } else if (u < 0.72) {
     // UK overseas MTF/OTF trade (Reading 7).
-    row.execution_mic = 'XMTF';
+    row.execution_mic = 'XOVM';
     row.direct_venues = 'uk_overseas_mtf_otf';
+    row.upcoming_rca = '';
   } else if (u < 0.78) {
     // Index / basket derivatives (confirmed, confirmed-zero, unconfirmed, ESMA TOTV).
     row.asset_class = 'future';
@@ -658,6 +665,7 @@ function makeSyntheticRawRow(i, rng) {
     if (rng() < 0.5) {
       row.direct_admission_requested_venues = 'uk';
       row.instrument_firds_absent_t7 = 'true';
+      row.upcoming_rca = '';
     } else {
       row.asset_class = 'cfd';
       row.cfi_code = 'JCEIXS';
@@ -743,15 +751,15 @@ export function analyzeEvaluatedRows(
   rows,
   rowSpecs,
   answerByKey,
-  { asOfDate = DEFAULT_AS_OF_DATE, readings = DEFAULT_READINGS } = {},
+  { asOfDate = DEFAULT_AS_OF_DATE } = {},
 ) {
-  const effectiveReadings = { ...DEFAULT_READINGS, ...(readings ?? {}) };
   const excludedEvents = rows.filter(r => !r.event_in_scope).length;
   const inScopeCount = rows.length - excludedEvents;
 
   const panel1 = {
     in_scope_events: inScopeCount,
     excluded_non_reportable_events: excludedEvents,
+    excluded_event_over_reports: 0,
     outcome_counts: { accepted: 0, rejected: 0, not_submitted: 0, pending_t1: 0 },
     firds_t7_pending: 0,
     flex_window_ps26_15_eligible: 0,
@@ -760,6 +768,7 @@ export function analyzeEvaluatedRows(
     over_reporting_waste: 0,
     mw65_inverse_traps: 0,
     upcoming_rca_discrepancies: 0,
+    upcoming_rca_gb_not_required: 0,
     optional_or_indeterminate: 0,
   };
 
@@ -770,6 +779,8 @@ export function analyzeEvaluatedRows(
     relieved_fx: 0,
     relieved_index_voluntary: 0,
     red_flag_non_emir_fx: 0,
+    red_flag_non_emir_branch_fx: 0,
+    red_flag_emir_unreported_fx: 0,
     red_flag_crypto_in_scope: 0,
     still_required_total: 0,
   };
@@ -779,6 +790,7 @@ export function analyzeEvaluatedRows(
     target_date: MAR14_COMMENCEMENT_DATE,
     dropping_out_total: 0,
     dropping_out_eu_only: 0,
+    dropping_out_otc_on_eu: 0,
     dropping_out_gibraltar: 0,
     dropping_out_fx: 0,
     fractional_clarified: 0,
@@ -798,8 +810,29 @@ export function analyzeEvaluatedRows(
   const exceptions = [];
 
   for (const spec of rowSpecs) {
-    if (!spec.inScope) continue;
     const row = rows[spec.idx];
+    if (!spec.inScope) {
+      if (row.reporting_outcome === 'accepted' || row.reporting_outcome === 'pending_t1') {
+        panel1.excluded_event_over_reports += 1;
+        exceptions.push({
+          trade_id: row.trade_id,
+          trade_date: row.trade_date,
+          entity_id: row.entity_id,
+          firm_type: row.firm_type,
+          instrument_isin: row.instrument_isin,
+          asset_class: row.asset_class,
+          reporting_outcome: row.reporting_outcome,
+          p1_status: 'excluded_event',
+          p1_basis: 'excluded_event_over_report',
+          p2_status: 'excluded_event',
+          p3_status: 'excluded_event',
+          p3_basis: 'excluded_event_over_report',
+          exception_types: 'excluded_event_over_report',
+          tags: row.tags.join(';'),
+        });
+      }
+      continue;
+    }
     const a1 = answerByKey.get(spec.p1Key);
     const a1Flex = spec.p1FlexCheckKey ? answerByKey.get(spec.p1FlexCheckKey) : null;
     const a2 = answerByKey.get(spec.p2Key);
@@ -811,7 +844,7 @@ export function analyzeEvaluatedRows(
     if (a1Flex && a1.status === 'required' && a1Flex.status === 'relief_under_supervisory_flexibility') {
       panel1.flex_window_ps26_15_eligible += 1;
     }
-    if (a1.status === 'optional_voluntary_reporting' || a1.status === 'optional_under_firds_safe_harbour' || a1.status === 'indeterminate_pre2028_fractional') {
+    if (a1.status.startsWith('optional') || a1.status.startsWith('indeterminate')) {
       panel1.optional_or_indeterminate += 1;
     }
 
@@ -839,19 +872,17 @@ export function analyzeEvaluatedRows(
     }
 
     if (row.upcoming_rca && hasAnyVenue(row.direct_venues)) {
-      const otherUkLimbUnderMar14 = a1.regime === 'mar_14' && a1.status === 'required';
-      const otherUkLimbUnderReading13 =
-        a1Flex &&
-        a1Flex.status === 'required' &&
-        effectiveReadings.eu_relief_blocked_by_other_uk_limb &&
-        !(row.direct_venues.gibraltar_trading_venue && !effectiveReadings.gibraltar_in_2026_flexibility) &&
-        !row.is_fx_derivative;
-      if (a1.status === 'required' && row.upcoming_rca !== 'GB' && (otherUkLimbUnderMar14 || otherUkLimbUnderReading13)) {
+      const hasUkNexus =
+        row.direct_venues.uk_trading_venue ||
+        row.direct_venues.uk_overseas_mtf_otf ||
+        row.immediate_venues.uk_trading_venue ||
+        row.immediate_venues.uk_overseas_mtf_otf;
+      if (a1.status === 'required' && row.upcoming_rca !== 'GB' && hasUkNexus) {
         panel1.upcoming_rca_discrepancies += 1;
-        rowExceptions.push('upcoming_rca_mismatch');
+        rowExceptions.push('upcoming_rca_non_gb_uk_nexus');
       } else if (a1.status === 'not_required' && row.upcoming_rca === 'GB') {
-        panel1.upcoming_rca_discrepancies += 1;
-        rowExceptions.push('upcoming_rca_mismatch');
+        panel1.upcoming_rca_gb_not_required += 1;
+        rowExceptions.push('upcoming_rca_gb_not_required');
       }
     }
 
@@ -873,6 +904,11 @@ export function analyzeEvaluatedRows(
     }
     if (a2.uk_emir_fx_gate_triggered && a2.status === 'required') {
       panel2.red_flag_non_emir_fx += 1;
+      if (!row.subject_to_uk_emir) {
+        panel2.red_flag_non_emir_branch_fx += 1;
+      } else if (!row.uk_emir_reported_same_txn) {
+        panel2.red_flag_emir_unreported_fx += 1;
+      }
       rowExceptions.push('fx_emir_gate_red_flag');
     }
     if (row.is_crypto_derivative && a2.status === 'required') {
@@ -887,6 +923,8 @@ export function analyzeEvaluatedRows(
         panel3.dropping_out_fx += 1;
       } else if (row.direct_venues.gibraltar_trading_venue && !row.direct_venues.uk_trading_venue && !row.direct_venues.eu_trading_venue) {
         panel3.dropping_out_gibraltar += 1;
+      } else if (!hasAnyVenue(row.direct_venues)) {
+        panel3.dropping_out_otc_on_eu += 1;
       } else {
         panel3.dropping_out_eu_only += 1;
       }
@@ -959,6 +997,7 @@ export function formatSummaryMd(report, meta = {}) {
   const lines = [
     '# UK MiFIR Transaction Reporting Blotter Audit',
     '',
+    '- **Governance & status:** `reviewed_by: null` — open MIT rule; not lawyer-reviewed, not legal advice, and not a regulatory attestation or Skilled Person report.',
     `- **Total rows scanned:** ${report.total_rows} (in-scope events: ${panel1.in_scope_events}; excluded non-reportable events: ${panel1.excluded_non_reportable_events})`,
     `- **Projection as-of date:** ${panel2.as_of_date} | **MAR 14 target date:** ${panel3.target_date}`,
     ...(meta.seconds !== undefined ? [`- **Parallel evaluation:** ${meta.cores} worker(s), ${meta.seconds.toFixed(2)}s`] : []),
@@ -967,19 +1006,21 @@ export function formatSummaryMd(report, meta = {}) {
     `- Outcomes (in-scope): accepted=${panel1.outcome_counts.accepted}, rejected=${panel1.outcome_counts.rejected}, not_submitted=${panel1.outcome_counts.not_submitted}, pending_t1=${panel1.outcome_counts.pending_t1}`,
     `- Under-reporting blind spots (required & not_submitted/rejected): **${panel1.under_reporting_blind_spots}** (MW65 chain blind spots: ${panel1.mw65_blind_spots})`,
     `- Over-reporting waste (not_required & accepted): **${panel1.over_reporting_waste}** (MW65 inverse traps: ${panel1.mw65_inverse_traps})`,
-    `- Upcoming RCA field discrepancies: **${panel1.upcoming_rca_discrepancies}**`,
-    `- Post-3 Aug 2026 rows eligible for supervisory flexibility (PS26/15 para 6.13 non-correction applies to prior periods): ${panel1.flex_window_ps26_15_eligible}`,
+    `- Excluded non-reportable events with accepted/pending report (excluded_event_over_reports): **${panel1.excluded_event_over_reports}**`,
+    `- FIRDS Upcoming RCA != GB with UK nexus (informational): **${panel1.upcoming_rca_discrepancies}** | FIRDS Upcoming RCA = GB when not required (upcoming_rca_gb_not_required): **${panel1.upcoming_rca_gb_not_required}**`,
+    `- Optional or indeterminate verdicts (optional_or_indeterminate): **${panel1.optional_or_indeterminate}**`,
+    `- Post-3 Aug 2026 rows eligible for supervisory flexibility (PS26/15 para 6.13 non-correction for pre-3 Aug 2026 periods is not modelled): ${panel1.flex_window_ps26_15_eligible}`,
     `- FIRDS T+7 unknown inputs mapped conservatively (firds_t7_pending): ${panel1.firds_t7_pending}`,
     '',
     `## Panel 2 — Supervisory Flexibility Window (${panel2.as_of_date})`,
     `- Switchable off (relief_under_supervisory_flexibility): **${panel2.relieved_total}** (EU-only: ${panel2.relieved_eu_only}, UK EMIR FX: ${panel2.relieved_fx})`,
     `- Confirmed-zero index voluntary over-reporting switch active: ${panel2.relieved_index_voluntary}`,
-    `- Red flags — non-EMIR / missing-EMIR FX staying required: **${panel2.red_flag_non_emir_fx}**`,
+    `- Red flags — non-EMIR / missing-EMIR FX staying required: **${panel2.red_flag_non_emir_fx}** (non-EMIR branch: ${panel2.red_flag_non_emir_branch_fx}, EMIR same-txn unreported: ${panel2.red_flag_emir_unreported_fx})`,
     `- Red flags — cryptoasset derivatives staying required: **${panel2.red_flag_crypto_in_scope}**`,
     `- Remaining required under flexibility: ${panel2.still_required_total}`,
     '',
     `## Panel 3 — 3 April 2028 MAR 14 Transition Delta (${panel2.as_of_date} -> ${panel3.target_date})`,
-    `- Dropping out of scope: **${panel3.dropping_out_total}** (EU-only: ${panel3.dropping_out_eu_only}, Gibraltar-only: ${panel3.dropping_out_gibraltar}, FX derivatives (not cryptoasset derivatives): ${panel3.dropping_out_fx})`,
+    `- Dropping out of scope: **${panel3.dropping_out_total}** (Direct EU-only: ${panel3.dropping_out_eu_only}, OTC on EU underlyings: ${panel3.dropping_out_otc_on_eu}, Gibraltar-only: ${panel3.dropping_out_gibraltar}, FX derivatives (not cryptoasset derivatives): ${panel3.dropping_out_fx})`,
     `- Art. 89 fractional rights clarified to Limb D required: ${panel3.fractional_clarified}`,
     `- UK overseas MTF/OTF entering scope: ${panel3.overseas_mtf_entered}`,
     `- EU-listed option on UK share basis shift (Limb A -> Limb B): ${panel3.eu_opt_uk_share_basis_shift}`,
