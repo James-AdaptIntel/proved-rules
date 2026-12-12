@@ -167,7 +167,7 @@ Fifty-nine formal properties in `LAWS.bend` are proved against `MODEL.bend` in `
 
 ## Run it
 
-From this folder (built with Bend 2.0.40, Lean 4.34.0, Node, and Python 3.12 with pytest):
+From this folder (built with Bend 2.0.41, Lean 4.34.0, Node, and Python 3.12 with pytest):
 
 ```bash
 bend PROOF.bend

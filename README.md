@@ -7,18 +7,22 @@ regulations and contracts drift apart from the guidance, spreadsheets and softwa
 apply them. As AI assistants enter public and financial life, asking a language model to
 guess the law makes that problem worse.
 
-The Rules turns written UK, EU and regulatory rules into tiny, machine-checked, open-source modules that run
-anywhere: in a browser, across millions of records, inside enterprise test suites, or
-behind any AI assistant. Each rule is written as a small program, with statements about
-that program proved by machine, and built into a plain JavaScript file anyone can run.
+The Rules turns written UK, EU and regulatory rules into small, dependency-free,
+machine-checked modules that run anywhere: in a browser, locally across millions of
+records, inside enterprise test suites, or behind any AI assistant. Each rule is written
+as a small program with switchable legal readings where the wording leaves room for
+interpretation, with claims about that program proved by machine, and built into a plain
+JavaScript file anyone can run.
 
 **The AI handles the conversation. The proved rule decides.**
 
-It starts with ten rules: UK statutory and benefit law, payment-scam reimbursement schemes, FCA motor finance redress, EU institution record disposition, and UK MiFIR transaction reporting scope. Law is the first
-example, not the limit: the same method fits any written rule that decides an outcome for
-people, such as a benefit regulation, a compensation scheme, a planning limit or a pay
-calculation. The library is meant to grow,
-and [anyone can add to it](#add-to-it).
+The open library holds ten rules — 1,079 claims proved, 541 worked examples, and 512
+planted mistakes all refused — across UK statutory and benefit law, payment-scam
+reimbursement schemes, FCA motor finance redress, EU institution record disposition, and
+UK MiFIR / FCA MAR 14 transaction reporting scope. Law is the first example, not the
+limit: the same method fits any written rule that decides an outcome for people, such as
+a benefit regulation, a compensation scheme, a planning limit or a pay calculation. The
+library is meant to grow, and [anyone can add to it](#add-to-it).
 
 ## Not "the law in Lean"
 
@@ -56,10 +60,12 @@ guidance, developer ticket, hand-coded logic, stale deployment. Here, the loop i
 
 - **Written from the source.** Each rule starts from the legislation or the scheme itself,
   not a summary of it, and quotes it. Every choice of reading is listed in plain English
-  where it can be disputed, with what the other reading would give where it can.
+  where it can be disputed, with what the other reading would give where it can. Where
+  statute, FCA guidance or pending appeals admit more than one reading, the rule exposes
+  each grey area as an explicit typed switch rather than burying a guess in code.
 - **Machine-proved and rechecked.** Every claim is proved in Bend 2, rechecked by a small
   kernel itself proved correct in Lean, and stress-tested against deliberate planted
-  mistakes: 485 across the library, all refused. See [How it is checked](#how-it-is-checked).
+  mistakes: 512 across the library, all refused. See [How it is checked](#how-it-is-checked).
 - **Hash-pinned.** Each built JavaScript module is tied by SHA-256 to the model it was
   built from, `index.mjs` refuses a module that does not match, and every answer carries
   the rule's status, caution, sources and review date.
@@ -90,8 +96,10 @@ and a reference oracle.
   law changes.
 - **Find everyone affected, fast.** When an error surfaces, run the rule across historical
   records in seconds rather than reviewing case by case for years.
-- **Show the spread, not a guess.** Where the law leaves discretion, a rule can show every
-  permitted option and how far apart the answers are, as the Carer's Allowance rule does.
+- **Show the spread, not a guess.** Where the law leaves discretion or open legal
+  readings, a rule exposes the options as switches so counsel or an organisation can run
+  whole-book what-if checks and see how far apart the answers are, as the Carer's
+  Allowance, motor finance, EU record disposition and UK MiFIR rules do.
 
 The calculators on our pages are there to show the rules working. The rule underneath is
 what this library is for.
@@ -128,14 +136,17 @@ asking for reviewers.
 Each rule has its own page in plain words: the wording of the source, what has been proved
 beside it, the choices of reading that were made, and what is left out.
 
-These can be tried in a browser, with nothing to install, at
-[The Rules](https://provedrules.com/), which also sets out the case
-for the method:
+These can be tried in a browser, with nothing to install and zero data leaving your
+machine, at [provedrules.com](https://provedrules.com/) (see also
+[the open library](https://provedrules.com/library) and
+[how each rule is written, proved and checked](https://provedrules.com/method)):
 
+- [UK MiFIR & FCA MAR 14: whole-book blotter audit and 9 legal readings](https://provedrules.com/uk-transaction-reporting-scope) — and the [4-stage reporting pipeline walkthrough](https://provedrules.com/uk-transaction-reporting-pipeline).
+- [Motor finance commission redress (CONRED 5 and 6)](https://provedrules.com/motor-finance), with seven Upper Tribunal switches and a 10,000-agreement synthetic book.
+- [Push payment scams: Faster Payments and CHAPS reimbursement, time limits and reconciliation](https://provedrules.com/app-scams).
+- [EU and EIB record disposition and hold gating](https://provedrules.com/eu-record-disposition), with 4 switchable readings and OpenText Extended ECM RM reconciliation.
+- [Carer's Allowance weekly earnings limit](https://provedrules.com/carers-allowance).
 - [When copyright ends](https://provedrules.com/copyright).
-- [Carer's Allowance and earnings: check the weeks yourself](https://provedrules.com/carers-allowance).
-- [Payment scams: what the victim is paid, and by when](https://provedrules.com/app-scams),
-  for the Faster Payments rule and the time limits. The CHAPS rule has no form there.
 
 Nothing here is legal advice, and nothing here decides anyone's case.
 
@@ -298,6 +309,78 @@ So the proofs here are one of four kinds of check, and each covers what the othe
 A rule is only as good as the weakest of the four. The proofs are the part a machine can
 finish; the readings are the part only people can, and they stay open.
 
+## UK MiFIR & FCA MAR 14 transaction reporting
+
+The [UK transaction reporting scope rule](rules/uk_transaction_reporting_scope/) checks
+whether a financial instrument falls within UK transaction reporting on a given UTC
+execution date across three periods: current UK MiFIR Article 26(2), temporary FCA
+PS26/15 supervisory relief (3 August 2026 to 2 April 2028), and the 3 April 2028 FCA
+Handbook MAR 14 cutover (assuming HM Treasury repeals statutory UK MiFIR Article 26(2)).
+It exposes **9 switchable legal readings** over 59 proved claims, 38 worked examples and
+27 planted mistakes, all refused (`reviewed_by: null`, not legal advice).
+
+### 4-panel whole-book blotter audit
+
+Both the [browser workspace](https://provedrules.com/uk-transaction-reporting-scope) and
+the local multi-core runner [`studies/mifir_blotter/run.mjs`](studies/mifir_blotter/run.mjs)
+audit a normalised 31-column trade blotter CSV (or a seeded synthetic book) with zero
+trade-data egress, producing four panels (plus `exceptions.csv` and `summary.md`):
+
+1. **Panel 1 — Live reconciliation (UTC execution date):** Compares what UK rules require
+   against what was reported to an ARM or the FCA, surfacing missed reports (such as Market
+   Watch 65 multi-layer immediate-underlying blind spots), unnecessary reports (such as
+   deep-underlying traps), excluded non-reportable events (such as repos/SFTs), missing
+   reference data, and FCA FIRDS `Upcoming RCA` / T+7 flags. On the 10,000-trade synthetic
+   book (`seed 2026`, planted rates rather than market prevalence): `995` missed reports
+   (all MW65 chains), `1,510` unnecessary reports (`810` deep-underlying traps), and `126`
+   excluded events still reported.
+2. **Panel 2 — Temporary FCA relief (PS26/15, 3 Aug 2026–2 Apr 2028):** Separates trades
+   eligible for supervisory flexibility (`1,633` / `17.0%`: `990` EU-only and `643` UK EMIR
+   FX) from FX and crypto red flags that must still be reported (`403` FX trades without
+   UK EMIR cover — `133` non-EMIR UK branch and `270` EMIR same-trade match missing — plus
+   `554` cryptoasset derivatives).
+3. **Panel 3 — 3 April 2028 cutover (MAR 14):** Replays the same book onto `2028-04-03`:
+   `3,516` trades leave scope (EU-only, Gibraltar-only and FX derivatives), `816` EU-listed
+   options on UK shares stay reportable under a shifted legal trigger (Limb A → Limb B via
+   the underlying UK share — FCA FIRDS tags `54,590` Eurex options on UK shares such as HSBC,
+   Diageo and Rio Tinto as `DE` rather than `GB`, so filtering on FCA country code alone
+   silently drops reportable trades), and `812` legacy ESMA 2017 OTC TOTV rows require
+   re-testing under MAR 14.5.4G.
+4. **Panel 4 — 9 legal readings sensitivity:** Flips each of the 9 unresolved readings live
+   to show exact trade-count changes across Panels 1–3 before briefing external counsel.
+
+Run the blotter audit locally across all CPU cores:
+
+```bash
+node studies/mifir_blotter/run.mjs --synthetic --size 10000 --seed 2026 --cores all
+node studies/mifir_blotter/run.mjs --csv your_blotter.csv --cores all --out out/
+```
+
+### 4-stage reporting pipeline and proved boundary
+
+The [4-stage pipeline walkthrough](https://provedrules.com/uk-transaction-reporting-pipeline)
+shows how raw trading and reference data flow into the proved scope rule and where the
+formal proof boundary sits:
+
+- **Stage 1 — Extracts & reference data** *(deterministic, not proved)*: OMS/FIX trade
+  extracts, entity master, FCA/ESMA FIRDS snapshots, and a dated MIC register dropping
+  systematic internaliser (SI) firm MIC rows per Market Watch 70.
+- **Stage 2 — Completeness & excluded events** *(deterministic, tested, not proved)*:
+  Tri-state enrichment (`true` / `false` / `unknown`) halts at `enrichment_incomplete` when
+  a required lookup is missing instead of silently returning `not_required`, and screens out
+  non-reportable events such as commercial repos under RTS 22 Art. 2(5)(a) / MAR 14.2.4R(1).
+- **Stage 3 — Instrument scope** *(proved model `uk_transaction_reporting_scope.mjs` via
+  tested JS wrapper `run_model.mjs`)*: Evaluates normalised facts side by side on the
+  execution date and projected onto `2028-04-03` under the active legal readings.
+- **Stage 4 — Reconciliation** *(deterministic, tested, not proved)*: Reconciles all 9 scope
+  states (the 8 kernel statuses plus Stage 2's `enrichment_incomplete`, alongside
+  `excluded_sft_pre_kernel`) against ARM or FCA report status (`accepted`, `pending`,
+  `rejected`, `no_report_found`).
+
+What the open MIT rule leaves out (entity exemptions beyond UK EMIR status, full RTS 22 /
+MAR 14.2.4R event exclusions, CSSR/branch attribution, populating the 65/52 XML report fields,
+and live OMS/FIRDS/EMIR connectors) is listed in [`rules/uk_transaction_reporting_scope/rule.json`](rules/uk_transaction_reporting_scope/rule.json).
+
 ## What writing it down brought out
 
 Nobody set out to find these. They fell out of stating the law exactly. Each follows from
@@ -315,6 +398,20 @@ the reading taken, and a court or tribunal might read the words differently.
 - **Averaging is a real choice with a real spread.** One ten-week pay history, averaged in
   the ways the regulation allows, loses anything from no weeks to five. Averaging can save
   weeks and it can cost them.
+- **UK MiFIR & MAR 14:** Immediate-underlying blind spots (Market Watch 65), non-EMIR UK
+  branches and cryptoasset derivatives staying reportable during PS26/15 relief, and
+  EU-listed options on UK shares shifting from Limb A to Limb B on 3 April 2028 even when
+  FCA FIRDS carries a non-GB country code (such as `54,590` Eurex options on UK shares tagged
+  `DE`).
+- **Motor finance redress:** On 10,000 synthetic agreements (`studies/motor_finance_book/`),
+  individual Upper Tribunal switches move total redress from £9.57m down to £5.24m (−45.2%)
+  or up to £14.94m (+56.2%).
+- **CHAPS vs Faster Payments:** On identical findings, CHAPS has Firm B pay £24,950 against
+  £10,612.50 while the victim receives £49,900 rather than £84,900.
+- **EU and EIB record disposition:** An expired KYC record under an unsynced OLAF or ECA hold
+  returns `HOLD_SUSPEND_DISPOSAL` instead of destruction; without a hold, expired personal
+  data returns `DELETE_REQUIRED_1725` before AI indexing (or `REVIEW_PERIODIC_1725` under
+  Reading 4).
 
 The rule pages give the working for each.
 
@@ -340,11 +437,16 @@ before it is merged.
    The code that runs these checks, and the code you call, was reviewed the same way: that
    record is in [`reviews/`](reviews/).
 
-Those checks run when a rule changes. A source can change when nothing here has, so once a
-week a scheduled check fetches every source a rule quotes and looks for each quotation in
-it, word for word. A source that is no longer the file that was read, or a quotation that
-is no longer found, opens an issue. A publisher that refuses the request is reported as
-not checked that week, not as changed.
+Those checks run when a rule changes. The Bend 2 and Lean 4 proofs cover `MODEL.bend`
+against `LAWS.bend` over normalised facts; the generated JavaScript is verified by worked
+examples and parity tests, while the hand-written JS wrappers (`run_model.mjs`),
+batch/blotter runners and upstream or downstream pipeline stages are deterministic and
+tested rather than formally proved.
+
+A source can change when nothing here has, so once a week a scheduled check fetches every
+source a rule quotes and looks for each quotation in it, word for word. A source that is no
+longer the file that was read, or a quotation that is no longer found, opens an issue. A
+publisher that refuses the request is reported as not checked that week, not as changed.
 
 ## Run it yourself
 
@@ -393,7 +495,7 @@ node run_model.mjs examples.json
 Each rule ships as a plain JavaScript module (`cdpa_duration.mjs`,
 `carers_allowance_earnings.mjs`, `app_scam_reimbursement.mjs` and so on), built by Bend from
 `MODEL.bend`. The modules have no
-dependencies, need no key or server, and run in a browser or in Node. They are 14 to 54
+dependencies, need no key or server, and run in a browser or in Node. They are 11 to 135
 kilobytes each. Each rule folder also holds a `rule.json`: for
 [copyright](rules/cdpa_duration/rule.json),
 [Carer's Allowance](rules/carers_allowance_earnings/rule.json),
@@ -459,13 +561,33 @@ build step. A bundler has not been tried, and would have to be told to leave `no
 import { run } from './proved-rules/browser.mjs';
 ```
 
+To stream JSONL records across a whole file locally, use [`lib/batch.mjs`](lib/batch.mjs)
+(or the multi-core runners in [`studies/mifir_blotter/run.mjs`](studies/mifir_blotter/run.mjs)
+and [`studies/motor_finance_book/run.mjs`](studies/motor_finance_book/run.mjs)):
+
+```bash
+node lib/batch.mjs uk_transaction_reporting_scope < records.jsonl
+```
+
 ### How fast they run
 
 `node benchmark.mjs` times the first two rules on your machine. On an Apple M2 desktop it put a
 million made-up works through the copyright rule in under a second, and assessed 100,000
-Carer's Allowance claims, 1.1 million benefit weeks, in about two seconds. The records are
-made up: the works are generated, and the claims are the rule's 78 worked examples
-repeated.
+Carer's Allowance claims, 1.1 million benefit weeks, in about two seconds.
+
+On a 32-core server (`studies/speed/speed.json`), measured across all eight benchmarked rules
+using `lib/batch.mjs` on synthetic normalised cases, throughput ranges from 3 seconds to 4.7
+minutes per million records on all 32 vCPUs:
+
+- **`uk_transaction_reporting_scope`:** `50,300` synthetic normalised rows a second on one
+  vCPU (about 4 seconds per million on all 32 vCPUs).
+- **`eu_record_disposition`:** `131,715` a second on one vCPU (about 3 seconds per million on
+  all 32 vCPUs).
+- **`motor_finance_redress`:** `259` a second on one vCPU (about 4.7 minutes per million on
+  all 32 vCPUs).
+
+These figures time running the compiled rule on synthetic normalised inputs — not extracting
+or joining upstream OMS, FCA FIRDS, UK EMIR or records-management data.
 
 ### Give the rules to an AI assistant
 
@@ -532,11 +654,17 @@ specialist review, [get in touch](https://provedrules.com/contact).
 
 ## Sources
 
-Statute and regulation text is from legislation.gov.uk
-([section 12](https://www.legislation.gov.uk/ukpga/1988/48/section/12),
-[the 1976 Regulations](https://www.legislation.gov.uk/uksi/1976/409/regulation/8),
-[the 1996 Regulations](https://www.legislation.gov.uk/uksi/1996/2745)), read 8 December
-2026. Contains public sector information licensed under the
-[Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
-The MIT licence covers the code and the commentary, not the quoted legislation or
-guidance.
+Each rule's `README.md` and `sources.json` list every source it uses, the link to it, the
+date it was last read and the SHA-256 hash of what was read:
+
+- UK legislation and government guidance from `legislation.gov.uk` is Crown copyright,
+  licensed under the
+  [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+- Verbatim quotations from Financial Conduct Authority (FCA) Handbook instruments and FCA
+  publications (including `PS26/15`, `CP26/34`, Market Watch 65 and 70, `FCA 2026/52`,
+  `CONRED 5`, `CONRED 6`, and `PS26/3`) are FCA copyright (see [`NOTICE`](NOTICE)).
+- EU legislation (`EUR-Lex`), Pay.UK, Bank of England and European Investment Bank (EIB)
+  published materials are cited in their respective rule folders.
+
+The MIT licence covers the code and the commentary, not the quoted legislation, FCA materials
+or third-party scheme rules.
