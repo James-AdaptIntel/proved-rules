@@ -460,7 +460,7 @@ def stream_firds_zip(
         with zf.open(xml_name, "r") as raw_stream:
             hstream = HashingStream(raw_stream)
             for _, elem in ET.iterparse(hstream, events=("end",)):
-                if elem.tag == f"{AUTH_NS}RptPrd":
+                if elem.tag == f"{AUTH_NS}RptgPrd":
                     dt_txt = elem.findtext(f"{AUTH_NS}Dt")
                     if dt_txt:
                         rpt_date_seen = dt_txt.strip()
@@ -607,9 +607,9 @@ def stream_firds_zip(
     if obs_batch:
         _flush_observations(conn, obs_batch)
 
-    if rpt_date_seen and rpt_date_seen != snapshot_date:
+    if rpt_date_seen != snapshot_date:
         raise RuntimeError(
-            f"{fname}: expected RptPrd Dt {snapshot_date}, observed {rpt_date_seen}"
+            f"{fname}: expected RptgPrd Dt {snapshot_date}, observed {rpt_date_seen!r}"
         )
 
     source_url = (
@@ -1224,33 +1224,44 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
         matrix_rows,
     )
 
-    # 4. Stratified Random Sample for Adjudication across distinct underlying ISINs
+    # 4. Stratified Random Sample for Inspection across distinct underlying ISINs
     rng = random.Random(SAMPLE_SEED)
-    spot_checked_underlyings = {
-        "GB0002374006",
-        "DE000A40ZVV0",
-        "GB00BP6MXD84",
-        "NL0010273215",
-        "DE0007030009",
-        "DE000A0S9GB0",
-        "FR0000121667",
-        "FR0000121014",
-    }
     underlying_summary = conn.execute(
         """
-        WITH opt_agg AS (
+        WITH eligible_options AS (
+            SELECT
+                id,
+                underlying_isin,
+                option_isin,
+                full_name,
+                option_rca
+            FROM firds_options
+            WHERE option_mic = 'XEUR'
+              AND underlying_kind = 'single_isin'
+              AND COALESCE(TRIM(option_rca), '') NOT IN ('', 'GB')
+        ),
+        opt_agg AS (
             SELECT
                 underlying_isin,
                 COUNT(*) AS option_record_count,
                 COUNT(DISTINCT option_isin) AS distinct_option_isins,
                 GROUP_CONCAT(DISTINCT COALESCE(option_rca, '')) AS option_rcas,
-                MIN(option_isin) AS sample_option_isin,
-                MIN(full_name) AS sample_option_full_name
-            FROM firds_options
-            WHERE option_mic = 'XEUR'
-              AND underlying_kind = 'single_isin'
-              AND COALESCE(TRIM(option_rca), '') NOT IN ('', 'GB')
+                MIN(option_isin) AS sample_option_isin
+            FROM eligible_options
             GROUP BY underlying_isin
+        ),
+        representative_options AS (
+            SELECT
+                oa.*,
+                (
+                    SELECT eo.full_name
+                    FROM eligible_options eo
+                    WHERE eo.underlying_isin = oa.underlying_isin
+                      AND eo.option_isin = oa.sample_option_isin
+                    ORDER BY eo.id
+                    LIMIT 1
+                ) AS sample_option_full_name
+            FROM opt_agg oa
         )
         SELECT
             oa.underlying_isin,
@@ -1306,7 +1317,7 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
                   AND v.active_on_snapshot = 1
                   AND COALESCE(m.country_code, '') <> 'GB'
             ), '') AS active_non_uk_mics
-        FROM opt_agg oa
+        FROM representative_options oa
         ORDER BY oa.underlying_isin ASC
         """
     ).fetchall()
@@ -1362,22 +1373,43 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             "nonGB_confirmed_uk_rmkt",
             "nonGB_confirmed_uk_mltf_only",
         )
-        stratum_role = "confirmed_positive_test" if is_positive else "negative_stratum_control"
+        stratum_role = "positive_inspection_stratum" if is_positive else "negative_or_unresolved_control"
         for r in chosen:
             (
                 uisin, prefix, rec_cnt, opt_cnt, rcas, s_oisin, s_oname,
                 ac_files, uname, ucfi, rmkt_mics, mltf_mics, si_nspd, non_uk
             ) = r
+            matched_row = conn.execute(
+                """
+                SELECT 1
+                FROM firds_options
+                WHERE option_mic = 'XEUR'
+                  AND underlying_kind = 'single_isin'
+                  AND COALESCE(TRIM(option_rca), '') NOT IN ('', 'GB')
+                  AND underlying_isin = ?
+                  AND option_isin = ?
+                  AND full_name = ?
+                LIMIT 1
+                """,
+                (uisin, s_oisin, s_oname),
+            ).fetchone()
+            if not matched_row:
+                raise AssertionError(
+                    f"Sample option pair mismatch for {uisin}: ({s_oisin}, {s_oname!r})"
+                )
+            if uisin == "GB0002374006":
+                if s_oisin != "DE000F1P2C22" or s_oname != "GNS SI 20261218 PS AM C 1400 0":
+                    raise AssertionError(
+                        f"Diageo representative option mismatch: ({s_oisin}, {s_oname!r})"
+                    )
             non_uk_trimmed = ",".join(non_uk.split(",")[:8]) if non_uk else ""
             if is_positive:
-                consistency_check = "pass_uk_venue_present" if (rmkt_mics or mltf_mics) else "fail_unexpected_empty"
+                consistency_check = "sqlite_uk_mic_present" if (rmkt_mics or mltf_mics) else "sqlite_unexpected_empty"
             elif stratum_name == "nonGB_unconfirmed_uk":
-                consistency_check = "pass_no_uk_venue_confirmed"
+                consistency_check = "sqlite_no_uk_mic"
             else:
-                consistency_check = "pass_unresolved_ecfd"
+                consistency_check = "sqlite_unresolved_ecfd"
             evidence_src = "sqlite_dated_venue_audit_2026-12-12"
-            if uisin in spot_checked_underlyings:
-                evidence_src += "+raw_xml_spot_check_8of8"
             sampled_rows.append(
                 (
                     SAMPLE_SEED,
@@ -1422,13 +1454,50 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             "excluded_uk_si_nspd_mics",
             "active_non_uk_mics_sample",
             "stratum_role",
-            "automated_consistency_check",
+            "sqlite_internal_consistency",
             "evidence_source",
         ],
         sampled_rows,
     )
 
+    # 4a. Active Confirmed Option RCA Distribution (478,111 active options / 631 underlyings across 11 RCAs)
+    active_confirmed_rca_rows = conn.execute(
+        """
+        SELECT
+            COALESCE(o.option_rca, '') AS option_rca,
+            COUNT(*) AS active_option_isins,
+            COUNT(DISTINCT o.underlying_isin) AS distinct_underlying_isins
+        FROM firds_options o
+        WHERE o.option_mic = 'XEUR'
+          AND o.active_on_snapshot = 1
+          AND o.underlying_kind = 'single_isin'
+          AND COALESCE(TRIM(o.option_rca), '') NOT IN ('', 'GB')
+          AND EXISTS (
+              SELECT 1 FROM instrument_venue_observations v
+              JOIN iso_mics m ON m.mic = v.venue_mic
+              WHERE v.instrument_isin = o.underlying_isin
+                AND v.active_on_snapshot = 1
+                AND m.is_uk_qualifying = 1
+          )
+          AND NOT EXISTS (
+              SELECT 1 FROM firds_options o2
+              JOIN iso_mics m2 ON m2.mic = o2.option_mic
+              WHERE o2.option_isin = o.option_isin
+                AND o2.active_on_snapshot = 1
+                AND m2.is_uk_qualifying = 1
+          )
+        GROUP BY o.option_rca
+        ORDER BY active_option_isins DESC, option_rca ASC
+        """
+    ).fetchall()
+    write_csv(
+        results_dir / "active_confirmed_rca_distribution.csv",
+        ["option_rca", "active_option_isins", "distinct_underlying_isins"],
+        active_confirmed_rca_rows,
+    )
+
     # 4b. Segment-level UK MTF/OTF Venue Concentration & Leave-One-Venue-Out Sensitivity
+    # Omit ISO 10383 market_name / legal_entity_name text strings so MIT CSV carries MIC codes only.
     venue_rows = conn.execute(
         """
         WITH target_base AS (
@@ -1488,8 +1557,6 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             uvm.venue_mic,
             m.operating_mic,
             m.market_category_code,
-            m.market_name,
-            m.legal_entity_name,
             COUNT(DISTINCT uvm.underlying_isin) AS active_underlyings,
             SUM(uc.active_opt_cnt) AS active_option_isins,
             SUM(CASE WHEN uvc.uk_mic_count = 1 THEN 1 ELSE 0 END) AS sole_mic_underlyings,
@@ -1501,7 +1568,7 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
         JOIN und_counts uc ON uc.underlying_isin = uvm.underlying_isin
         JOIN und_venue_cnt uvc ON uvc.underlying_isin = uvm.underlying_isin
         JOIN und_op_cnt uoc ON uoc.underlying_isin = uvm.underlying_isin
-        GROUP BY uvm.venue_mic, m.operating_mic, m.market_category_code, m.market_name, m.legal_entity_name
+        GROUP BY uvm.venue_mic, m.operating_mic, m.market_category_code
         ORDER BY active_option_isins DESC, active_underlyings DESC, uvm.venue_mic ASC
         """
     ).fetchall()
@@ -1512,8 +1579,6 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             "venue_mic",
             "operating_mic",
             "market_category_code",
-            "market_name",
-            "legal_entity_name",
             "active_underlyings",
             "active_option_isins",
             "sole_mic_underlyings",
@@ -1580,7 +1645,9 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             COUNT(DISTINCT uom.underlying_isin) AS active_underlyings,
             SUM(uc.active_opt_cnt) AS active_option_isins,
             SUM(CASE WHEN uoc.op_mic_count = 1 THEN 1 ELSE 0 END) AS sole_operator_underlyings,
-            SUM(CASE WHEN uoc.op_mic_count = 1 THEN uc.active_opt_cnt ELSE 0 END) AS sole_operator_option_isins
+            SUM(CASE WHEN uoc.op_mic_count = 1 THEN uc.active_opt_cnt ELSE 0 END) AS sole_operator_option_isins,
+            '' AS population_underlyings,
+            '' AS population_option_isins
         FROM und_op_mics uom
         JOIN und_counts uc ON uc.underlying_isin = uom.underlying_isin
         JOIN und_op_cnt uoc ON uoc.underlying_isin = uom.underlying_isin
@@ -1593,6 +1660,8 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             'all_631_underlyings_5plus_ops' AS metric_key,
             SUM(CASE WHEN uoc.op_mic_count >= 5 THEN 1 ELSE 0 END),
             SUM(CASE WHEN uoc.op_mic_count >= 5 THEN uc.active_opt_cnt ELSE 0 END),
+            '',
+            '',
             COUNT(*),
             SUM(uc.active_opt_cnt)
         FROM und_counts uc
@@ -1605,6 +1674,8 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             'non_rmkt_563_underlyings_5plus_ops' AS metric_key,
             SUM(CASE WHEN uoc.op_mic_count >= 5 THEN 1 ELSE 0 END),
             SUM(CASE WHEN uoc.op_mic_count >= 5 THEN uc.active_opt_cnt ELSE 0 END),
+            '',
+            '',
             COUNT(*),
             SUM(uc.active_opt_cnt)
         FROM und_counts uc
@@ -1624,6 +1695,8 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             "active_option_isins",
             "sole_operator_underlyings",
             "sole_operator_option_isins",
+            "population_underlyings",
+            "population_option_isins",
         ],
         op_mic_rows,
     )
@@ -1634,15 +1707,23 @@ def _verify_against_manifest(
     actual: dict,
     expected_by_name: dict[str, dict],
     manifest_path: Path,
+    require_xml: bool,
 ) -> None:
-    """Fail closed if computed archive/XML bytes or SHA-256 diverge from manifests/sources.json."""
+    """Fail closed if computed archive/XML bytes, SHA-256, or parsed counts diverge from manifests/sources.json."""
     expected = expected_by_name.get(label)
     if expected is None:
         raise SystemExit(f"Manifest entry missing in {manifest_path}: {label!r}")
-    for field in ("archive_bytes", "archive_sha256", "xml_bytes", "xml_sha256"):
+    required_fields = ["archive_bytes", "archive_sha256", "records_parsed", "records_rejected"]
+    if require_xml:
+        required_fields.extend(["xml_bytes", "xml_sha256"])
+    for field in required_fields:
         exp_val = expected.get(field)
         act_val = actual.get(field)
-        if exp_val is not None and act_val != exp_val:
+        if exp_val is None:
+            raise SystemExit(
+                f"Manifest missing required field {field!r} for {label!r} in {manifest_path}."
+            )
+        if act_val != exp_val:
             raise SystemExit(
                 f"Manifest verification FAILED for {label} ({field}): "
                 f"expected={exp_val!r}, observed={act_val!r}. "
@@ -1700,6 +1781,19 @@ def main() -> None:
             if key:
                 expected_by_name[key] = item
 
+    required_keys = {"ISO10383_MIC.csv", *FIRDS_TARGET_FILES}
+    if not args.skip_db and not args.write_manifest:
+        if not manifest_path.exists() or not expected_by_name:
+            raise SystemExit(
+                f"Missing or empty source manifest {manifest_path}. "
+                f"Run with --write-manifest only when intentionally creating a new baseline."
+            )
+        missing_keys = sorted(required_keys - set(expected_by_name))
+        if missing_keys:
+            raise SystemExit(
+                f"Manifest {manifest_path} is incomplete; missing keys: {missing_keys}"
+            )
+
     if not args.skip_db:
         all_cached = all(
             (args.cache_dir / f).exists() and (args.cache_dir / f).stat().st_size > 0
@@ -1728,8 +1822,10 @@ def main() -> None:
             args.cache_dir / "ISO10383_MIC.csv",
             retrieval_meta["ISO10383_MIC.csv"],
         )
-        if expected_by_name and not args.write_manifest:
-            _verify_against_manifest("ISO10383_MIC.csv", mic_entry, expected_by_name, manifest_path)
+        if not args.write_manifest:
+            _verify_against_manifest(
+                "ISO10383_MIC.csv", mic_entry, expected_by_name, manifest_path, require_xml=False
+            )
         manifest_entries.append(mic_entry)
 
         for fname in FIRDS_TARGET_FILES:
@@ -1740,8 +1836,10 @@ def main() -> None:
                 retrieval_meta[fname],
                 args.snapshot_date,
             )
-            if expected_by_name and not args.write_manifest:
-                _verify_against_manifest(fname, prov, expected_by_name, manifest_path)
+            if not args.write_manifest:
+                _verify_against_manifest(
+                    fname, prov, expected_by_name, manifest_path, require_xml=True
+                )
             manifest_entries.append(prov)
             print(
                 f"Parsed {fname}: parsed={prov['records_parsed']:,} "
@@ -1750,7 +1848,7 @@ def main() -> None:
 
         create_indexes(conn)
 
-        if args.write_manifest or not manifest_path.exists():
+        if args.write_manifest:
             manifest_path.parent.mkdir(parents=True, exist_ok=True)
             manifest_doc = {
                 "snapshot_date": args.snapshot_date,
@@ -1761,6 +1859,10 @@ def main() -> None:
             manifest_path.write_text(json.dumps(manifest_doc, indent=2) + "\n", encoding="utf-8")
             print(f"Wrote manifest to {manifest_path}")
     else:
+        print(
+            "[WARN] --skip-db exports CSVs from existing SQLite without re-verifying "
+            "source archives against manifests/sources.json"
+        )
         conn = sqlite3.connect(str(db_path))
 
     export_results(conn, args.out_dir)

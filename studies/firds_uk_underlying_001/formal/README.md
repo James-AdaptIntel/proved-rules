@@ -8,12 +8,12 @@ The proof depends only on Bend's built-in `Base` library and runs from any worki
 
 ## Real-World Counterexample Grounding (`FCA FIRDS 2026-12-12`)
 
-The theorem is instantiated directly on two verified active `XEUR` single-instrument equity options from the `2026-12-12` FCA FIRDS snapshot (Gate 2):
+The theorem is instantiated directly on two verified active `XEUR` single-instrument equity options from the `2026-12-12` FCA FIRDS snapshot (Gate 2). Both contracts expired on `2026-12-18`; all regime comparisons (`2026-01-15`, `2026-12-12`, and prospective `2028-04-03`+) hold these selected `2026-12-12` instrument relationships constant as policy counterfactuals rather than asserting contract availability on each simulated date. Note also that `inst_a()` and `inst_b()` are manually encoded empirical witnesses inside `rca_insufficiency.bend` rather than values imported through a formally verified XML extraction pipeline.
 
-| Symbol | Option ISIN | FIRDS Name | Option Venue (`TradgVnRltdAttrbts/Id`) | `Upcoming RCA` | Immediate Underlying (`Sngl/ISIN`) | Underlying Active UK Venues | MAR 14 Scope (`2028-04-03`+) |
-|---|---|---|---|---|---|---|---|
-| `inst_a` | `DE000F1P2C22` | `GNS SI 20261218 PS AM C 1400 0` | `XEUR` (`DE`, `RMKT`) | `DE` | `GB0002374006` (Diageo plc) | `XLON` (`RMKT`) + 27 UK `MLTF`s | **`InScope`** (Limb `(b)`) |
-| `inst_b` | `DE000C6JPUT0` | `CEC SI 20261218 PS AM C 2.40 0` | `XEUR` (`DE`, `RMKT`) | `DE` | `DE000A40ZVV0` (Ceconomy AG) | `0` UK venues (`XEMA` `DE`, `TWEM` `NL` only) | **`OutOfScope`** |
+| Symbol | Option ISIN | FIRDS Name | Expiry | Option Venue (`TradgVnRltdAttrbts/Id`) | `Upcoming RCA` | Immediate Underlying (`Sngl/ISIN`) | Underlying Active UK Venues | Prospective MAR 14 Scope (`2028-04-03`+) |
+|---|---|---|---|---|---|---|---|---|
+| `inst_a` | `DE000F1P2C22` | `GNS SI 20261218 PS AM C 1400 0` | `2026-12-18` | `XEUR` (`DE`, `RMKT`) | `DE` | `GB0002374006` (Diageo plc) | `XLON` (`RMKT`) + 27 UK `MLTF`s | **`InScope`** (Limb `(b)`) |
+| `inst_b` | `DE000C6JPUT0` | `CEC SI 20261218 PS AM C 2.40 0` | `2026-12-18` | `XEUR` (`DE`, `RMKT`) | `DE` | `DE000A40ZVV0` (Ceconomy AG) | `0` UK venues (`XEMA` `DE`, `TWEM` `NL` only) | **`OutOfScope`** |
 
 ## Proved Laws
 
@@ -35,7 +35,7 @@ The theorem is instantiated directly on two verified active `XEUR` single-instru
 
 ## Machine Verification
 
-Verified with `bend 2.0.40` from `studies/firds_uk_underlying_001/`:
+Verified with `bend 2.0.41` from `studies/firds_uk_underlying_001/`:
 
 ### 1. Type-check & execute (`bend formal/rca_insufficiency.bend`)
 - **Exit code:** `0`

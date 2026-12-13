@@ -60,21 +60,24 @@ def is_active_on_date(
     return 1
 
 
-def load_uk_mics(csv_path: Path) -> tuple[set[str], set[str]]:
+def load_uk_mics(csv_path: Path) -> tuple[set[str], set[str], dict[str, str]]:
     rmkt_mics: set[str] = set()
     mltf_otfs_mics: set[str] = set()
+    mic_country: dict[str, str] = {}
     with csv_path.open("r", encoding="utf-8-sig", newline="") as f:
         for row in csv.DictReader(f):
             mic = (row.get("MIC") or "").strip()
             cc = (row.get("ISO COUNTRY CODE (ISO 3166)") or "").strip()
             status = (row.get("STATUS") or "").strip().upper()
             cat = (row.get("MARKET CATEGORY CODE") or "").strip().upper()
+            if mic:
+                mic_country[mic] = cc
             if mic and cc == "GB" and status == "ACTIVE":
                 if cat == "RMKT":
                     rmkt_mics.add(mic)
                 elif cat in ("MLTF", "OTFS"):
                     mltf_otfs_mics.add(mic)
-    return rmkt_mics, mltf_otfs_mics
+    return rmkt_mics, mltf_otfs_mics, mic_country
 
 
 def scan_zip_xml(
@@ -83,13 +86,20 @@ def scan_zip_xml(
     target_und_isins: set[str],
     uk_rmkt: set[str],
     uk_mltf_otfs: set[str],
+    mic_country: dict[str, str],
     snapshot_date: str,
-) -> tuple[dict[str, dict], dict[str, dict[str, set[str]]]]:
+) -> tuple[dict[str, dict], dict[str, dict]]:
     options_found: dict[str, dict] = {}
-    und_mics: dict[str, dict[str, set[str]]] = {
-        u: {"rmkt": set(), "mltf_otfs": set()} for u in target_und_isins
+    und_obs: dict[str, dict] = {
+        u: {
+            "source_files": set(),
+            "total_obs": 0,
+            "rmkt": set(),
+            "mltf_otfs": set(),
+            "active_non_uk_mics": set(),
+        }
+        for u in target_und_isins
     }
-    uk_all = uk_rmkt | uk_mltf_otfs
 
     with zipfile.ZipFile(zip_path, "r") as zf:
         xml_names = [n for n in zf.namelist() if n.lower().endswith(".xml")]
@@ -133,18 +143,23 @@ def scan_zip_xml(
                         "expiry_date": xpry or "",
                         "active_on_snapshot": is_active_on_date(frst, term, p_fr, p_to, snapshot_date),
                     }
-                if isin in target_und_isins and mic in uk_all:
+                if isin in target_und_isins:
                     frst = parse_iso_date(elem.findtext(f"{AUTH_NS}TradgVnRltdAttrbts/{AUTH_NS}FrstTradDt"))
                     term = parse_iso_date(elem.findtext(f"{AUTH_NS}TradgVnRltdAttrbts/{AUTH_NS}TermntnDt"))
                     p_fr = parse_iso_date(elem.findtext(f"{AUTH_NS}TechAttrbts/{AUTH_NS}PblctnPrd/{AUTH_NS}FrDt"))
                     p_to = parse_iso_date(elem.findtext(f"{AUTH_NS}TechAttrbts/{AUTH_NS}PblctnPrd/{AUTH_NS}ToDt"))
+                    entry = und_obs[isin]
+                    entry["source_files"].add(zip_path.name)
+                    entry["total_obs"] += 1
                     if is_active_on_date(frst, term, p_fr, p_to, snapshot_date) == 1:
                         if mic in uk_rmkt:
-                            und_mics[isin]["rmkt"].add(mic)
-                        else:
-                            und_mics[isin]["mltf_otfs"].add(mic)
+                            entry["rmkt"].add(mic)
+                        elif mic in uk_mltf_otfs:
+                            entry["mltf_otfs"].add(mic)
+                        if mic_country.get(mic, "") != "GB":
+                            entry["active_non_uk_mics"].add(f"{mic}({mic_country.get(mic, '?')})")
                 elem.clear()
-    return options_found, und_mics
+    return options_found, und_obs
 
 
 def main() -> None:
@@ -172,15 +187,15 @@ def main() -> None:
         if not p.exists():
             raise SystemExit(f"Missing required cache artefact: {p}")
 
-    uk_rmkt, uk_mltf_otfs = load_uk_mics(mic_csv)
+    uk_rmkt, uk_mltf_otfs, mic_country = load_uk_mics(mic_csv)
     target_opt_isins = {t[0] for t in TARGET_OPTIONS}
     target_und_isins = {t[1] for t in TARGET_OPTIONS}
 
     xml_opts: dict[str, dict] = {}
     for oz in opt_zips:
-        found, _ = scan_zip_xml(oz, target_opt_isins, set(), uk_rmkt, uk_mltf_otfs, SNAPSHOT_DATE)
+        found, _ = scan_zip_xml(oz, target_opt_isins, set(), uk_rmkt, uk_mltf_otfs, mic_country, SNAPSHOT_DATE)
         xml_opts.update(found)
-    _, xml_und_mics = scan_zip_xml(eq_zip, set(), target_und_isins, uk_rmkt, uk_mltf_otfs, SNAPSHOT_DATE)
+    _, xml_und_obs = scan_zip_xml(eq_zip, set(), target_und_isins, uk_rmkt, uk_mltf_otfs, mic_country, SNAPSHOT_DATE)
 
     conn = sqlite3.connect(str(db_path))
     rows_out: list[list[object]] = []
@@ -228,10 +243,39 @@ def main() -> None:
             "SELECT DISTINCT source_file FROM instrument_venue_observations WHERE instrument_isin = ?",
             (xo["underlying_isin"],),
         ).fetchall()
-        und_files = ",".join(sorted(r[0] for r in db_und_file))
+        db_und_files = ",".join(sorted(r[0] for r in db_und_file))
+        db_non_uk = sorted(
+            r[0] for r in conn.execute(
+                """
+                SELECT DISTINCT v.venue_mic || '(' || COALESCE(m.country_code, '?') || ')'
+                FROM instrument_venue_observations v
+                LEFT JOIN iso_mics m ON m.mic = v.venue_mic
+                WHERE v.instrument_isin = ? AND v.active_on_snapshot = 1
+                  AND COALESCE(m.country_code, '') <> 'GB'
+                """,
+                (xo["underlying_isin"],),
+            ).fetchall()
+        )
+        db_total_obs = conn.execute(
+            "SELECT COUNT(*) FROM instrument_venue_observations WHERE instrument_isin = ?",
+            (xo["underlying_isin"],),
+        ).fetchone()[0]
 
-        xml_rmkt = sorted(xml_und_mics[xo["underlying_isin"]]["rmkt"])
-        xml_mltf = sorted(xml_und_mics[xo["underlying_isin"]]["mltf_otfs"])
+        und_entry = xml_und_obs[xo["underlying_isin"]]
+        xml_rmkt = sorted(und_entry["rmkt"])
+        xml_mltf = sorted(und_entry["mltf_otfs"])
+        xml_non_uk = sorted(und_entry["active_non_uk_mics"])
+        xml_und_files = ",".join(sorted(und_entry["source_files"]))
+        xml_total_obs = und_entry["total_obs"]
+
+        if xml_total_obs == 0:
+            raise SystemExit(f"Raw XML encountered 0 observations for underlying {xo['underlying_isin']}")
+        if xo["underlying_isin"] == "DE000A40ZVV0":
+            if xml_rmkt or xml_mltf or xml_non_uk != ["TWEM(NL)", "XEMA(DE)"]:
+                raise SystemExit(
+                    f"Ceconomy negative control mismatch: uk={xml_rmkt+xml_mltf}, non_uk={xml_non_uk}"
+                )
+
         match = (
             tuple(db_opt) == (
                 xo["source_file"],
@@ -247,6 +291,9 @@ def main() -> None:
             and xo["underlying_isin"] == expected_und
             and db_rmkt == xml_rmkt
             and db_mltf == xml_mltf
+            and db_non_uk == xml_non_uk
+            and db_und_files == xml_und_files
+            and db_total_obs == xml_total_obs
         )
         if not match:
             all_matched = False
@@ -262,10 +309,12 @@ def main() -> None:
             xo["underlying_isin"],
             label,
             xo["source_file"],
-            und_files,
+            xml_und_files,
+            xml_total_obs,
             len(xml_rmkt) + len(xml_mltf),
             ",".join(xml_rmkt),
             ",".join(xml_mltf),
+            ",".join(xml_non_uk),
             "true" if match else "false",
         ])
 
@@ -284,9 +333,11 @@ def main() -> None:
         "underlying_label",
         "option_source_file",
         "underlying_source_files",
+        "raw_xml_total_obs",
         "active_uk_mic_count",
         "active_uk_rmkt_mics",
         "active_uk_mltf_otfs_mics",
+        "raw_xml_active_non_uk_mics",
         "sqlite_match",
     ]
     with out_path.open("w", newline="", encoding="utf-8") as f:

@@ -30,6 +30,12 @@ const UK_AND_EU_VENUES = Object.freeze({
   eu_trading_venue: true,
 });
 
+const EXPECTED_DIGESTS = Object.freeze({
+  module_sha256: '39b92dce4548185aec60636f8f9cca5b418ae0c0f8a3fdab91acd68429f8bfac',
+  wrapper_sha256: 'aa53cf32e564bad3ab3bf8b27337b58fd0e2c6ec9e2968b38508d42bf205ed1a',
+  rule_json_sha256: '27e0738ef4d10e2e0e628c60debc27bfc0549f477fdd37142e1645e00da420c7',
+});
+
 // Verified real-world Gate 2 FIRDS instruments (2026-12-12 snapshot)
 const INSTRUMENTS = [
   {
@@ -40,7 +46,7 @@ const INSTRUMENTS = [
     expiry_date: '2026-12-18',
     termntn_date: '2026-12-18',
     horizon_class: 'static_counterfactual_expires_2026_12_18',
-    survives_mar14: false,
+    recorded_dates_ge_2028_04_03: false,
     underlying_isin: 'GB0002374006',
     underlying_name: 'Diageo plc',
     underlying_uk_venues_summary: 'XLON (RMKT) + 27 UK MLTFs',
@@ -63,7 +69,7 @@ const INSTRUMENTS = [
     expiry_date: '2026-12-18',
     termntn_date: '2026-12-18',
     horizon_class: 'static_counterfactual_expires_2026_12_18',
-    survives_mar14: false,
+    recorded_dates_ge_2028_04_03: false,
     underlying_isin: 'DE000A40ZVV0',
     underlying_name: 'Ceconomy AG',
     underlying_uk_venues_summary: '0 UK venues (XEMA DE RMKT + TWEM NL MLTF)',
@@ -85,8 +91,8 @@ const INSTRUMENTS = [
     upcoming_rca: 'NL',
     expiry_date: '2030-12-20',
     termntn_date: '2030-12-20',
-    horizon_class: 'surviving_contract_post_2028_04_03',
-    survives_mar14: true,
+    horizon_class: 'recorded_dates_on_or_after_2028_04_03',
+    recorded_dates_ge_2028_04_03: true,
     underlying_isin: 'GB00BP6MXD84',
     underlying_name: 'Shell plc',
     underlying_uk_venues_summary: 'XLON (RMKT) + IOED (OTFS) + 28 UK MLTFs',
@@ -246,6 +252,13 @@ function csvEscape(v) {
 
 async function main() {
   const ruleMeta = describe('uk_transaction_reporting_scope');
+  for (const [key, expected] of Object.entries(EXPECTED_DIGESTS)) {
+    if (ruleMeta[key] !== expected) {
+      throw new Error(
+        `Research Note 001 kernel mismatch: ${key}; expected ${expected}, observed ${ruleMeta[key]}`
+      );
+    }
+  }
   const readingSwitches = Object.fromEntries(
     Object.entries(ruleMeta.input.properties.readings.properties).map(([k, v]) => [k, v.default])
   );
@@ -284,7 +297,7 @@ async function main() {
           upcoming_rca: inst.upcoming_rca,
           expiry_date: inst.expiry_date,
           horizon_class: inst.horizon_class,
-          survives_mar14: inst.survives_mar14,
+          recorded_dates_ge_2028_04_03: inst.recorded_dates_ge_2028_04_03,
           underlying_isin: inst.underlying_isin,
           underlying_name: inst.underlying_name,
           regime_key: reg.regime_key,
@@ -359,7 +372,7 @@ async function main() {
           upcoming_rca: inst.upcoming_rca,
           expiry_date: inst.expiry_date,
           horizon_class: inst.horizon_class,
-          survives_mar14: inst.survives_mar14,
+          recorded_dates_ge_2028_04_03: inst.recorded_dates_ge_2028_04_03,
           underlying_isin: inst.underlying_isin,
           underlying_name: inst.underlying_name,
           regime_key: reg.regime_key,
@@ -386,6 +399,16 @@ async function main() {
   const output = {
     generated_at_utc: generatedAtUtc,
     snapshot_date: '2026-12-12',
+    methodology_disclosure: {
+      total_scenario_rows: methodMatrix.length + firdsMatrix.length,
+      kernel_backed_scenario_rows: methodMatrix.filter(r => r.engine === 'proved_rules_kernel').length + firdsMatrix.length,
+      non_kernel_shortcut_rows: methodMatrix.filter(r => r.engine === 'non_kernel_shortcut').length,
+      total_kernel_invocations: 83,
+      distinct_firds_availability_kernel_evaluations: 16,
+      stage2_note: 'Stage 2 completeness states (complete, enrichment_incomplete, complete_within_t7, enrichment_incomplete_after_t7) are stipulated FIRDS-availability scenarios rather than an end-to-end production enrichment pipeline or working-day deadline calculator.',
+      duplicate_input_note: 'At the kernel boolean input level, both_present and within_t7 both set {instrument_absent_t7:false, underlying_or_ref_absent_t7:false}, and both_absent and after_t7 both set {instrument_absent_t7:true, underlying_or_ref_absent_t7:true}; thus the 24 FIRDS-availability rows represent 16 distinct Stage 3 kernel evaluations.',
+      constant_snapshot_note: 'All regime comparisons hold the selected 2026-12-12 FIRDS instrument relationships constant as policy counterfactuals, rather than asserting execution availability on each simulated trade date.',
+    },
     rule_metadata: {
       name: ruleMeta.name,
       title: ruleMeta.title,
@@ -413,7 +436,7 @@ async function main() {
     'upcoming_rca',
     'expiry_date',
     'horizon_class',
-    'survives_mar14',
+    'recorded_dates_ge_2028_04_03',
     'underlying_isin',
     'regime_key',
     'trade_date',

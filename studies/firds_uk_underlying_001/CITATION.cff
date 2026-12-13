@@ -10,9 +10,9 @@ abstract: >-
   non_kernel_shortcut country-code baselines) evaluating UK MiFIR, PS26/15 supervisory
   flexibility, and prospective FCA MAR 14 scope (including the open interpretive question
   under MAR 14.5.3G T+7 when a derivative row leaves FIRDS). Code, formal proof, and derived
-  numerical outputs are licensed under MIT (ISO 10383 market/entity metadata remains
-  subject to ISO 10383 terms); paper text and PDF are licensed under CC BY 4.0. Raw FCA FIRDS
-  and ISO 10383 source archives are excluded; cryptographic SHA-256 manifests and
+  numerical outputs are licensed under MIT (ISO 10383 descriptive market/entity text strings
+  are omitted from derived concentration CSVs); paper text and PDF are licensed under CC BY 4.0.
+  Raw FCA FIRDS and ISO 10383 source archives are excluded; cryptographic SHA-256 manifests and
   verification scripts are in manifests/sources.json and scripts/firds_verify.py. Rule
   review status: reviewed_by: null (pending independent external counsel review).
 authors:

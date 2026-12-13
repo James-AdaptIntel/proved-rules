@@ -169,7 +169,7 @@ SELECT '02_xeur_options',
 FROM temp_xeur_funnel
 
 UNION ALL
-SELECT '03_xeur_single_isin_denominator',
+SELECT '03a_xeur_explicit_single_isin',
        COUNT(*),
        SUM(active_on_snapshot),
        COUNT(DISTINCT underlying_isin),
@@ -178,7 +178,7 @@ FROM temp_xeur_funnel
 WHERE underlying_kind = 'single_isin'
 
 UNION ALL
-SELECT '04_xeur_single_isin_nongb_rca',
+SELECT '05_xeur_single_isin_nongb_rca',
        COUNT(*),
        SUM(active_on_snapshot),
        COUNT(DISTINCT underlying_isin),
@@ -233,7 +233,7 @@ WHERE underlying_kind = 'single_isin'
   AND opt_direct_uk = 0
 
 UNION ALL
-SELECT '09_independent_uk_underlying_nexus_active',
+SELECT '09_independent_uk_underlying_nexus_active_options',
        SUM(active_on_snapshot),
        SUM(active_on_snapshot),
        COUNT(DISTINCT CASE WHEN active_on_snapshot = 1 THEN underlying_isin END),
@@ -348,8 +348,6 @@ SELECT
     uvm.venue_mic,
     m.operating_mic,
     m.market_category_code,
-    m.market_name,
-    m.legal_entity_name,
     COUNT(DISTINCT uvm.underlying_isin) AS active_underlyings,
     SUM(uc.active_opt_cnt) AS active_option_isins,
     SUM(CASE WHEN uvc.uk_mic_count = 1 THEN 1 ELSE 0 END) AS sole_mic_underlyings,
@@ -361,7 +359,7 @@ JOIN iso_mics m ON m.mic = uvm.venue_mic
 JOIN und_counts uc ON uc.underlying_isin = uvm.underlying_isin
 JOIN und_venue_cnt uvc ON uvc.underlying_isin = uvm.underlying_isin
 JOIN und_op_cnt uoc ON uoc.underlying_isin = uvm.underlying_isin
-GROUP BY uvm.venue_mic, m.operating_mic, m.market_category_code, m.market_name, m.legal_entity_name
+GROUP BY uvm.venue_mic, m.operating_mic, m.market_category_code
 ORDER BY active_option_isins DESC, active_underlyings DESC, uvm.venue_mic ASC;
 
 -- ============================================================================
@@ -408,7 +406,9 @@ SELECT
     COUNT(DISTINCT uom.underlying_isin) AS active_underlyings,
     SUM(uc.active_opt_cnt) AS active_option_isins,
     SUM(CASE WHEN uoc.op_mic_count = 1 THEN 1 ELSE 0 END) AS sole_operator_underlyings,
-    SUM(CASE WHEN uoc.op_mic_count = 1 THEN uc.active_opt_cnt ELSE 0 END) AS sole_operator_option_isins
+    SUM(CASE WHEN uoc.op_mic_count = 1 THEN uc.active_opt_cnt ELSE 0 END) AS sole_operator_option_isins,
+    '' AS population_underlyings,
+    '' AS population_option_isins
 FROM und_op_mics uom
 JOIN und_counts uc ON uc.underlying_isin = uom.underlying_isin
 JOIN und_op_cnt uoc ON uoc.underlying_isin = uom.underlying_isin
@@ -421,6 +421,8 @@ SELECT
     'all_631_underlyings_5plus_ops' AS metric_key,
     SUM(CASE WHEN uoc.op_mic_count >= 5 THEN 1 ELSE 0 END),
     SUM(CASE WHEN uoc.op_mic_count >= 5 THEN uc.active_opt_cnt ELSE 0 END),
+    '',
+    '',
     COUNT(*),
     SUM(uc.active_opt_cnt)
 FROM und_counts uc
@@ -433,6 +435,8 @@ SELECT
     'non_rmkt_563_underlyings_5plus_ops' AS metric_key,
     SUM(CASE WHEN uoc.op_mic_count >= 5 THEN 1 ELSE 0 END),
     SUM(CASE WHEN uoc.op_mic_count >= 5 THEN uc.active_opt_cnt ELSE 0 END),
+    '',
+    '',
     COUNT(*),
     SUM(uc.active_opt_cnt)
 FROM und_counts uc
@@ -516,3 +520,124 @@ WHERE underlying_kind = 'single_isin'
   AND COALESCE(TRIM(option_rca), '') NOT IN ('', 'GB')
 GROUP BY prefix_bucket, venue_bucket
 ORDER BY prefix_bucket ASC, venue_bucket ASC;
+
+-- ============================================================================
+-- 7. Supplemental Published Figure Checks (RCA Split, Prefixes, Operator Histogram,
+--    FTSE/MSCI Indices, Excluded SINT/NSPD Counts, and Snapshot Expiry/TermntnDt Audit)
+-- ============================================================================
+
+-- 7a. 11-Authority RCA split of the 478,111 active confirmed options & 631 underlyings
+--     (Matches results/active_confirmed_rca_distribution.csv)
+SELECT
+    '7a_active_confirmed_rca' AS check_id,
+    COALESCE(option_rca, '') AS option_rca,
+    COUNT(*) AS active_option_isins,
+    COUNT(DISTINCT underlying_isin) AS distinct_underlying_isins
+FROM temp_xeur_funnel
+WHERE underlying_kind = 'single_isin'
+  AND COALESCE(TRIM(option_rca), '') NOT IN ('', 'GB')
+  AND und_uk_qual = 1
+  AND opt_direct_uk = 0
+  AND active_on_snapshot = 1
+GROUP BY option_rca
+ORDER BY active_option_isins DESC, option_rca ASC;
+
+-- 7b. Non-GB-prefix UK-RMKT options by underlying ISIN country prefix (IE/JE/ES/FR/LU/XS)
+SELECT
+    '7b_nongb_prefix_uk_rmkt' AS check_id,
+    SUBSTR(underlying_isin, 1, 2) AS isin_prefix,
+    COUNT(*) AS total_option_records,
+    SUM(CASE WHEN active_on_snapshot = 1 THEN 1 ELSE 0 END) AS active_option_isins,
+    COUNT(DISTINCT underlying_isin) AS distinct_underlying_isins
+FROM temp_xeur_funnel
+WHERE underlying_kind = 'single_isin'
+  AND COALESCE(TRIM(option_rca), '') NOT IN ('', 'GB')
+  AND underlying_isin NOT LIKE 'GB%'
+  AND und_uk_rmkt = 1
+GROUP BY SUBSTR(underlying_isin, 1, 2)
+ORDER BY total_option_records DESC, isin_prefix ASC;
+
+-- 7c. Distinct qualifying UK operating-MIC count distribution across 631 confirmed underlyings
+--     (Reproduces 320 on 7 operators and 254 on 8-12 operators)
+WITH confirmed_unds AS (
+    SELECT DISTINCT underlying_isin
+    FROM temp_xeur_funnel
+    WHERE underlying_kind = 'single_isin'
+      AND COALESCE(TRIM(option_rca), '') NOT IN ('', 'GB')
+      AND und_uk_qual = 1
+      AND opt_direct_uk = 0
+      AND active_on_snapshot = 1
+),
+op_cnts AS (
+    SELECT cu.underlying_isin, COUNT(DISTINCT m.operating_mic) AS op_mic_count
+    FROM confirmed_unds cu
+    JOIN instrument_venue_observations v ON v.instrument_isin = cu.underlying_isin AND v.active_on_snapshot = 1
+    JOIN iso_mics m ON m.mic = v.venue_mic AND m.is_uk_qualifying = 1
+    GROUP BY cu.underlying_isin
+)
+SELECT
+    '7c_operator_histogram' AS check_id,
+    op_mic_count,
+    COUNT(*) AS distinct_underlyings
+FROM op_cnts
+GROUP BY op_mic_count
+ORDER BY op_mic_count ASC;
+
+-- 7d. Gate 1 GB-prefixed single_index decomposition (FTSE 100 vs MSCI across 23 indices)
+SELECT
+    '7d_gb_prefix_index_split' AS check_id,
+    CASE
+        WHEN UPPER(COALESCE(underlying_index_name, '')) LIKE '%FTSE%' THEN 'FTSE'
+        WHEN UPPER(COALESCE(underlying_index_name, '')) LIKE '%MSCI%' THEN 'MSCI'
+        ELSE 'OTHER'
+    END AS index_family,
+    COUNT(*) AS record_count,
+    COUNT(DISTINCT underlying_isin) AS distinct_index_isins
+FROM firds_options
+WHERE option_mic = 'XEUR'
+  AND underlying_kind = 'single_index'
+  AND underlying_isin LIKE 'GB%'
+GROUP BY index_family
+ORDER BY record_count DESC;
+
+-- 7e. Excluded UK SINT & NSPD active observations on XEUR single_isin underlyings & 0 sole reliance check
+SELECT
+    '7e_excluded_uk_si_nspd' AS check_id,
+    m.market_category_code,
+    COUNT(*) AS active_venue_observations,
+    COUNT(DISTINCT v.instrument_isin) AS distinct_underlyings,
+    (
+        SELECT COUNT(DISTINCT tf.underlying_isin)
+        FROM temp_xeur_funnel tf
+        WHERE tf.underlying_kind = 'single_isin'
+          AND COALESCE(TRIM(tf.option_rca), '') NOT IN ('', 'GB')
+          AND tf.active_on_snapshot = 1
+          AND tf.und_uk_qual = 0
+          AND EXISTS (
+              SELECT 1 FROM instrument_venue_observations v2
+              JOIN iso_mics m2 ON m2.mic = v2.venue_mic
+              WHERE v2.instrument_isin = tf.underlying_isin
+                AND v2.active_on_snapshot = 1
+                AND (m2.is_uk_si = 1 OR m2.is_uk_nspd = 1)
+          )
+    ) AS underlyings_relying_exclusively_on_si_or_nspd
+FROM instrument_venue_observations v
+JOIN iso_mics m ON m.mic = v.venue_mic
+WHERE v.active_on_snapshot = 1
+  AND (m.is_uk_si = 1 OR m.is_uk_nspd = 1)
+  AND v.instrument_isin IN (
+      SELECT DISTINCT underlying_isin
+      FROM temp_xeur_funnel
+      WHERE underlying_kind = 'single_isin'
+        AND COALESCE(TRIM(option_rca), '') NOT IN ('', 'GB')
+  )
+GROUP BY m.market_category_code
+ORDER BY active_venue_observations DESC;
+
+-- 7f. Full XEUR expiry (< 2026-12-12) and active single_isin NULL TermntnDt audit (all 525,584 rows)
+SELECT
+    '7f_xeur_date_integrity' AS check_id,
+    (SELECT COUNT(*) FROM temp_xeur_funnel WHERE expiry_date IS NOT NULL AND TRIM(expiry_date) != '' AND expiry_date < '2026-12-12') AS xeur_all_past_expiry_2026_12_12,
+    (SELECT COUNT(*) FROM temp_xeur_funnel WHERE active_on_snapshot = 1 AND underlying_kind = 'single_isin' AND (termntn_date IS NULL OR TRIM(termntn_date) = '')) AS active_single_isin_null_termntn_date,
+    (SELECT COUNT(*) FROM temp_xeur_funnel WHERE active_on_snapshot = 1 AND underlying_kind = 'single_isin' AND (expiry_date IS NULL OR TRIM(expiry_date) = '')) AS active_single_isin_null_expiry_date,
+    (SELECT COUNT(*) FROM temp_xeur_funnel WHERE active_on_snapshot = 1 AND underlying_kind = 'single_isin' AND expiry_date < '2026-12-12') AS active_single_isin_past_expiry;
