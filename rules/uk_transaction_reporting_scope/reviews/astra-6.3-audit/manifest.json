@@ -1,0 +1,276 @@
+{
+  "created_at_utc": "2026-12-13T01:02:48.859919+00:00",
+  "provider": "openrouter",
+  "model": "openai/gpt-6.3-astra",
+  "reasoning": {
+    "effort": "high"
+  },
+  "max_tokens": 64000,
+  "passes": {
+    "1": {
+      "name": "UK MiFIR & FCA MAR 14 Legal, Formal Specification, Oracle, Schema & Mutation Auditor",
+      "scratch_bundle_path": "/Users/james/.gemini/antigravity/brain/354343c6-8749-4ddb-bba8-9ce6f5e1c23b/scratch/astra-6.3-audit/bundle_pass1.txt",
+      "prompt_file": "pass1_prompt.md",
+      "output_file": "pass1_rule_legal_formal.md",
+      "bundle_bytes": 906895,
+      "bundle_chars": 901868,
+      "estimated_tokens": 225467,
+      "prompt_chars": 3631,
+      "files": [
+        {
+          "label": "proved-rules/rules/uk_transaction_reporting_scope/MODEL.bend",
+          "path": "/Users/james/code/proved-rules/rules/uk_transaction_reporting_scope/MODEL.bend",
+          "bytes": 20479,
+          "chars": 20478,
+          "sha256": "2e91c5e23a4df0d3fc2e862fe45b36b7e28c6b9ef6310ac49b548983bd6821b4"
+        },
+        {
+          "label": "proved-rules/rules/uk_transaction_reporting_scope/LAWS.bend",
+          "path": "/Users/james/code/proved-rules/rules/uk_transaction_reporting_scope/LAWS.bend",
+          "bytes": 52659,
+          "chars": 52658,
+          "sha256": "752e97d91a377d1afb1e0d2da109a957cec2262a252f8f151e4dd62b2e73043d"
+        },
+        {
+          "label": "proved-rules/rules/uk_transaction_reporting_scope/oracle.py",
+          "path": "/Users/james/code/proved-rules/rules/uk_transaction_reporting_scope/oracle.py",
+          "bytes": 24498,
+          "chars": 24497,
+          "sha256": "f25904cb22285ee3963f036385f74272007d09ad41edae9edf7b7c945411c5dc"
+        },
+        {
+          "label": "proved-rules/rules/uk_transaction_reporting_scope/differential.py",
+          "path": "/Users/james/code/proved-rules/rules/uk_transaction_reporting_scope/differential.py",
+          "bytes": 16677,
+          "chars": 16676,
+          "sha256": "a94441264901de411c74756f6943b37419eae35891946b4b989bf31273b6d3eb"
+        },
+        {
+          "label": "proved-rules/rules/uk_transaction_reporting_scope/mistakes.py",
+          "path": "/Users/james/code/proved-rules/rules/uk_transaction_reporting_scope/mistakes.py",
+          "bytes": 11542,
+          "chars": 11541,
+          "sha256": "71f9e91aa2b4d380baffd7badcc149f3b378c86d4993702bb4931efe8a666341"
+        },
+        {
+          "label": "proved-rules/rules/uk_transaction_reporting_scope/run_model.mjs",
+          "path": "/Users/james/code/proved-rules/rules/uk_transaction_reporting_scope/run_model.mjs",
+          "bytes": 13942,
+          "chars": 13941,
+          "sha256": "6b015ca57e60b7b7d3aaae8ebbd1963a3e936bc52f56ee355d12b265042db348"
+        },
+        {
+          "label": "proved-rules/rules/uk_transaction_reporting_scope/rule.json",
+          "path": "/Users/james/code/proved-rules/rules/uk_transaction_reporting_scope/rule.json",
+          "bytes": 14110,
+          "chars": 14109,
+          "sha256": "74c231f2d686566308e2e8f539f91f0f930df8a5362cddee107b5cada646e738"
+        },
+        {
+          "label": "proved-rules/rules/uk_transaction_reporting_scope/examples.json",
+          "path": "/Users/james/code/proved-rules/rules/uk_transaction_reporting_scope/examples.json",
+          "bytes": 58559,
+          "chars": 58558,
+          "sha256": "33de66715d081c456c7bff9f050d5723653591fa63b0a60da22e1a8c3b6e3dd6"
+        },
+        {
+          "label": "proved-rules/rules/uk_transaction_reporting_scope/sources.json",
+          "path": "/Users/james/code/proved-rules/rules/uk_transaction_reporting_scope/sources.json",
+          "bytes": 2313,
+          "chars": 2312,
+          "sha256": "3cff810a4178918da39d2c83adc3e63acd54d2ab2b728e54e8347899240cad28"
+        },
+        {
+          "label": "proved-rules/rules/uk_transaction_reporting_scope/README.md",
+          "path": "/Users/james/code/proved-rules/rules/uk_transaction_reporting_scope/README.md",
+          "bytes": 34998,
+          "chars": 34965,
+          "sha256": "e0ba60ca1fa32dbb1bfe879aa8193ac1b344cd72ed366e6918586c9daea59dc0"
+        },
+        {
+          "label": "proved-rules/rules/uk_transaction_reporting_scope/challenges.json",
+          "path": "/Users/james/code/proved-rules/rules/uk_transaction_reporting_scope/challenges.json",
+          "bytes": 7557,
+          "chars": 7556,
+          "sha256": "ba281456e7dbd2a339d6fe6c0e6c237e3e16bd5625cd816300e8513d5ac89685"
+        },
+        {
+          "label": "proved-rules/rules/uk_transaction_reporting_scope/test_model.py",
+          "path": "/Users/james/code/proved-rules/rules/uk_transaction_reporting_scope/test_model.py",
+          "bytes": 5537,
+          "chars": 5536,
+          "sha256": "5538d49921f58d652c5364a5bfea9bc6feb77e3f351eff2b6b0b882ab6725b3d"
+        },
+        {
+          "label": "proved-rules/base/DATE.bend",
+          "path": "/Users/james/code/proved-rules/base/DATE.bend",
+          "bytes": 8861,
+          "chars": 8860,
+          "sha256": "0f43eaa9cce724a42a890eafb39c99d7d3f0b800d35dcbbbdad353f5f2e9350d"
+        },
+        {
+          "label": "proved-rules/base/BOOL.bend",
+          "path": "/Users/james/code/proved-rules/base/BOOL.bend",
+          "bytes": 5061,
+          "chars": 5060,
+          "sha256": "8f0cfd746fe453f6ef5422a420e9f870159f17a615d1dd2ffc35e7f0c0df2ec8"
+        },
+        {
+          "label": "proved-rules/lib/schema.mjs",
+          "path": "/Users/james/code/proved-rules/lib/schema.mjs",
+          "bytes": 10066,
+          "chars": 10065,
+          "sha256": "6bcc337e674a9ba8a2f597383f8319b863023e03cfad79734827f38039658333"
+        },
+        {
+          "label": "primary_sources_part_b",
+          "path": "/Users/james/code/proved-rules/rules/uk_transaction_reporting_scope/reviews/build-audit-confirm/bundle.txt",
+          "slice_marker": "## PART B: PRIMARY SOURCES",
+          "bytes": 617828,
+          "chars": 612833,
+          "sha256": "c846885788147350e12a73e1e34eb597019523c1312e08ce9597cb0a2c557e40",
+          "sources_verified": [
+            "mifir-art26.html",
+            "mifir-art2.html",
+            "rao-art89.html",
+            "market-watch-65.pdf",
+            "market-watch-70.html",
+            "ps26-15.pdf",
+            "cp26-34.pdf"
+          ]
+        }
+      ]
+    },
+    "2": {
+      "name": "MiFIR Blotter Study, MAR 14 Reporting Pipeline & Web Calculator Engineering/Compliance Auditor",
+      "scratch_bundle_path": "/Users/james/.gemini/antigravity/brain/354343c6-8749-4ddb-bba8-9ce6f5e1c23b/scratch/astra-6.3-audit/bundle_pass2.txt",
+      "prompt_file": "pass2_prompt.md",
+      "output_file": "pass2_blotter_pipeline_site.md",
+      "bundle_bytes": 558024,
+      "bundle_chars": 557791,
+      "estimated_tokens": 139448,
+      "prompt_chars": 3092,
+      "files": [
+        {
+          "label": "proved-rules/rules/uk_transaction_reporting_scope/MODEL.bend",
+          "path": "/Users/james/code/proved-rules/rules/uk_transaction_reporting_scope/MODEL.bend",
+          "bytes": 20479,
+          "chars": 20478,
+          "sha256": "2e91c5e23a4df0d3fc2e862fe45b36b7e28c6b9ef6310ac49b548983bd6821b4"
+        },
+        {
+          "label": "proved-rules/rules/uk_transaction_reporting_scope/run_model.mjs",
+          "path": "/Users/james/code/proved-rules/rules/uk_transaction_reporting_scope/run_model.mjs",
+          "bytes": 13942,
+          "chars": 13941,
+          "sha256": "6b015ca57e60b7b7d3aaae8ebbd1963a3e936bc52f56ee355d12b265042db348"
+        },
+        {
+          "label": "proved-rules/rules/uk_transaction_reporting_scope/README.md",
+          "path": "/Users/james/code/proved-rules/rules/uk_transaction_reporting_scope/README.md",
+          "bytes": 34998,
+          "chars": 34965,
+          "sha256": "e0ba60ca1fa32dbb1bfe879aa8193ac1b344cd72ed366e6918586c9daea59dc0"
+        },
+        {
+          "label": "proved-rules/studies/mifir_blotter/blotter.mjs",
+          "path": "/Users/james/code/proved-rules/studies/mifir_blotter/blotter.mjs",
+          "bytes": 42461,
+          "chars": 42446,
+          "sha256": "244adf967f95098bab47c7c8a4dfebdd18d88bf51b05961515b7d7f3a36631f2"
+        },
+        {
+          "label": "proved-rules/studies/mifir_blotter/run.mjs",
+          "path": "/Users/james/code/proved-rules/studies/mifir_blotter/run.mjs",
+          "bytes": 5998,
+          "chars": 5997,
+          "sha256": "10a3ebbf76e731d45a21679610fb928b0ae0371c6fb16ee2e3eae09d6c27137b"
+        },
+        {
+          "label": "proved-rules/studies/mifir_blotter/README.md",
+          "path": "/Users/james/code/proved-rules/studies/mifir_blotter/README.md",
+          "bytes": 5557,
+          "chars": 5523,
+          "sha256": "e36b4317a71142a82bf035f9b517c7f744d4ca81deaf0b7bb6b48b8003610a3a"
+        },
+        {
+          "label": "proved-rules/tests/mifir_blotter.test.mjs",
+          "path": "/Users/james/code/proved-rules/tests/mifir_blotter.test.mjs",
+          "bytes": 12981,
+          "chars": 12980,
+          "sha256": "9b7471910a018bd44ef9902c2cc791ac7cf8bb3ac34be3bb42bf3e4999d0e640"
+        },
+        {
+          "label": "the-rules-site/src/calculators/uk-transaction-reporting-scope/blotter-engine.mjs",
+          "path": "/Users/james/code/the-rules-site/src/calculators/uk-transaction-reporting-scope/blotter-engine.mjs",
+          "bytes": 104831,
+          "chars": 104775,
+          "sha256": "c76614b34e9fb637c2b562ce8011cd7630eb2443f787784327f8d1304ed830ab"
+        },
+        {
+          "label": "the-rules-site/src/calculators/uk-transaction-reporting-scope/uk-transaction-reporting-scope.js",
+          "path": "/Users/james/code/the-rules-site/src/calculators/uk-transaction-reporting-scope/uk-transaction-reporting-scope.js",
+          "bytes": 55928,
+          "chars": 55917,
+          "sha256": "2a566dfe5508b9768a3da5c8f49916e541f8e0ce529013ff0122d6e3d0d1959f"
+        },
+        {
+          "label": "the-rules-site/src/calculators/uk-transaction-reporting-scope/uk-transaction-reporting-scope.css",
+          "path": "/Users/james/code/the-rules-site/src/calculators/uk-transaction-reporting-scope/uk-transaction-reporting-scope.css",
+          "bytes": 15614,
+          "chars": 15613,
+          "sha256": "244630fab249cf55a8568a0170d23bac1d8e6b62c5b2c19f5d995fc1d5f18878"
+        },
+        {
+          "label": "the-rules-site/src/pages/uk-transaction-reporting-scope.html",
+          "path": "/Users/james/code/the-rules-site/src/pages/uk-transaction-reporting-scope.html",
+          "bytes": 36001,
+          "chars": 35998,
+          "sha256": "6d806fda18f658a0f7d27666218d53650d8f488a0ce94bbd893e5acbe068b0c8"
+        },
+        {
+          "label": "the-rules-site/tests/uk-transaction-reporting-scope.test.mjs",
+          "path": "/Users/james/code/the-rules-site/tests/uk-transaction-reporting-scope.test.mjs",
+          "bytes": 32334,
+          "chars": 32329,
+          "sha256": "036d6e81f668e4ae18d5dca9581aa6d09a5ed8dba6ead1e41f47e9f35d3dd1e1"
+        },
+        {
+          "label": "the-rules-site/src/calculators/uk-transaction-reporting-pipeline/pipeline-engine.mjs",
+          "path": "/Users/james/code/the-rules-site/src/calculators/uk-transaction-reporting-pipeline/pipeline-engine.mjs",
+          "bytes": 38264,
+          "chars": 38241,
+          "sha256": "ff7264b5dac0999b11d8121e8aefa54278c140076ab44565e92c1165a8903b74"
+        },
+        {
+          "label": "the-rules-site/src/calculators/uk-transaction-reporting-pipeline/pipeline.js",
+          "path": "/Users/james/code/the-rules-site/src/calculators/uk-transaction-reporting-pipeline/pipeline.js",
+          "bytes": 45098,
+          "chars": 45046,
+          "sha256": "fce6031cee5009efe40ab8276563a4a5f128afeedafb31be5b71d08c0abebb47"
+        },
+        {
+          "label": "the-rules-site/src/calculators/uk-transaction-reporting-pipeline/pipeline.css",
+          "path": "/Users/james/code/the-rules-site/src/calculators/uk-transaction-reporting-pipeline/pipeline.css",
+          "bytes": 14962,
+          "chars": 14961,
+          "sha256": "d5982e2e4733e75f10d767869f9474a6124dd86f78d2c092bad3f9c9a36e08b5"
+        },
+        {
+          "label": "the-rules-site/src/pages/uk-transaction-reporting-pipeline.html",
+          "path": "/Users/james/code/the-rules-site/src/pages/uk-transaction-reporting-pipeline.html",
+          "bytes": 39618,
+          "chars": 39613,
+          "sha256": "557f8c61ba32c741079f805de41b2ee0a604a11859dd634e5a5ae2b81d02c31d"
+        },
+        {
+          "label": "the-rules-site/tests/uk-transaction-reporting-pipeline.test.mjs",
+          "path": "/Users/james/code/the-rules-site/tests/uk-transaction-reporting-pipeline.test.mjs",
+          "bytes": 36146,
+          "chars": 36139,
+          "sha256": "c10f06da129090df44640131b03265a8e2c4fcfe9112f0ea0af0c65d98c10efc"
+        }
+      ]
+    }
+  }
+}

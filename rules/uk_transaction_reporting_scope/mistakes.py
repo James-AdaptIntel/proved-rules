@@ -49,14 +49,14 @@ MUTANTS: list[tuple[str, str, str, str]] = [
     ),
     (
         "suppress limb_a_otc_totv_match via FIRDS T+7 safe harbour in MAR 14",
-        "          Bool.and(m_a_req, Bool.not(Bool.and(adm_opt, inst_abs))),\n          m_a_totv,",
-        "          Bool.and(m_a_req, Bool.not(Bool.and(adm_opt, inst_abs))),\n          Bool.and(m_a_totv, Bool.not(Bool.and(firds_safe, inst_abs))),",
+        "          Bool.and(Bool.and(m_a_req, Bool.not(m_a_dir)), Bool.not(Bool.and(adm_opt, inst_abs))),\n          m_a_totv,",
+        "          Bool.and(Bool.and(m_a_req, Bool.not(m_a_dir)), Bool.not(Bool.and(adm_opt, inst_abs))),\n          Bool.and(m_a_totv, Bool.not(Bool.and(firds_safe, inst_abs))),",
         "totv_match_positive_uk",
     ),
     (
         "ignore mar14_admission_requested_optional switch in resolve_mar14_in_scope",
-        "          Bool.and(m_a_req, Bool.not(Bool.and(adm_opt, inst_abs))),\n          m_a_totv,\n          Bool.and(m_b, Bool.not(Bool.and(firds_safe, ref_abs))),\n          Bool.and(m_c_idx, Bool.not(Bool.and(firds_safe, ref_abs))),\n          Bool.and(m_c_bsk, Bool.not(Bool.and(firds_safe, ref_abs))),\n          Bool.and(m_d, Bool.not(Bool.and(firds_safe, ref_abs)))\n        ),\n        Bool.and(m_a_req, Bool.and(adm_opt, inst_abs)),",
-        "          Bool.and(m_a_req, Bool.not(Bool.and(firds_safe, inst_abs))),\n          m_a_totv,\n          Bool.and(m_b, Bool.not(Bool.and(firds_safe, ref_abs))),\n          Bool.and(m_c_idx, Bool.not(Bool.and(firds_safe, ref_abs))),\n          Bool.and(m_c_bsk, Bool.not(Bool.and(firds_safe, ref_abs))),\n          Bool.and(m_d, Bool.not(Bool.and(firds_safe, ref_abs)))\n        ),\n        False{},",
+        "          Bool.and(Bool.and(m_a_req, Bool.not(m_a_dir)), Bool.not(Bool.and(adm_opt, inst_abs))),\n          m_a_totv,\n          Bool.and(m_b, Bool.not(Bool.and(firds_safe, ref_abs))),\n          Bool.and(m_c_idx, Bool.not(Bool.and(firds_safe, ref_abs))),\n          Bool.and(m_c_bsk, Bool.not(Bool.and(firds_safe, ref_abs))),\n          Bool.and(m_d, Bool.not(Bool.and(firds_safe, ref_abs)))\n        ),\n        unconf_idx,\n        Bool.and(Bool.and(m_a_req, Bool.not(m_a_dir)), Bool.and(adm_opt, inst_abs)),",
+        "          Bool.and(Bool.and(m_a_req, Bool.not(m_a_dir)), Bool.not(Bool.and(firds_safe, inst_abs))),\n          m_a_totv,\n          Bool.and(m_b, Bool.not(Bool.and(firds_safe, ref_abs))),\n          Bool.and(m_c_idx, Bool.not(Bool.and(firds_safe, ref_abs))),\n          Bool.and(m_c_bsk, Bool.not(Bool.and(firds_safe, ref_abs))),\n          Bool.and(m_d, Bool.not(Bool.and(firds_safe, ref_abs)))\n        ),\n        unconf_idx,\n        False{},",
         "admission_requested_mar14_optional_flip",
     ),
     (
@@ -67,14 +67,14 @@ MUTANTS: list[tuple[str, str, str, str]] = [
     ),
     (
         "use instrument_absent_t7 instead of underlying_or_ref_absent_t7 on limb (d)",
-        "          Bool.and(m_d, Bool.not(Bool.and(firds_safe, ref_abs)))\n        ),\n        Bool.and(m_a_req,",
-        "          Bool.and(m_d, Bool.not(Bool.and(firds_safe, inst_abs)))\n        ),\n        Bool.and(m_a_req,",
+        "          Bool.and(m_d, Bool.not(Bool.and(firds_safe, ref_abs)))\n        ),\n        unconf_idx,\n        Bool.and(Bool.and(m_a_req,",
+        "          Bool.and(m_d, Bool.not(Bool.and(firds_safe, inst_abs)))\n        ),\n        unconf_idx,\n        Bool.and(Bool.and(m_a_req,",
         "firds_t7_limb_d_uses_ref_flag",
     ),
     (
-        "drop strongest-status ranking when adm_opt triggers voluntary admission reporting alongside active limb (b)",
-        "      match vol_a_req:\n        case True{}:\n          Assessment{regime, OptionalVoluntaryReporting{}, LimbAAdmissionRequested{}, imm_only, False{}}\n        case False{}:\n          Assessment{regime, OptionalUnderFirdsSafeHarbour{}, primary_basis, imm_only, False{}}\n    case _:\n      Assessment{regime, Required{}, req_basis, imm_only, False{}}",
-        "      match vol_a_req:\n        case True{}:\n          Assessment{regime, OptionalVoluntaryReporting{}, LimbAAdmissionRequested{}, imm_only, False{}}\n        case False{}:\n          Assessment{regime, OptionalUnderFirdsSafeHarbour{}, primary_basis, imm_only, False{}}\n    case _:\n      Assessment{regime, OptionalUnderFirdsSafeHarbour{}, req_basis, imm_only, False{}}",
+        "let vol_a_req pre-empt active required limb in mar14_non_fx_pick",
+        "def mar14_non_fx_pick(regime: Regime, primary_basis: Basis, req_basis: Basis, unconf_idx: Bool, vol_a_req: Bool, imm_only: Bool) -> Assessment:\n  match req_basis:\n    case OutOfScope{}:\n      match unconf_idx:\n        case True{}:\n          Assessment{regime, IndeterminateConfirmOrVoluntaryReport{}, primary_basis, imm_only, False{}}\n        case False{}:\n          match vol_a_req:\n            case True{}:\n              Assessment{regime, OptionalVoluntaryReporting{}, LimbAAdmissionRequested{}, imm_only, False{}}\n            case False{}:\n              Assessment{regime, OptionalUnderFirdsSafeHarbour{}, primary_basis, imm_only, False{}}\n    case _:\n      Assessment{regime, Required{}, req_basis, imm_only, False{}}",
+        "def mar14_non_fx_pick(regime: Regime, primary_basis: Basis, req_basis: Basis, unconf_idx: Bool, vol_a_req: Bool, imm_only: Bool) -> Assessment:\n  match req_basis unconf_idx vol_a_req:\n    case OutOfScope{} True{} _:\n      Assessment{regime, IndeterminateConfirmOrVoluntaryReport{}, primary_basis, imm_only, False{}}\n    case OutOfScope{} False{} True{}:\n      Assessment{regime, OptionalVoluntaryReporting{}, LimbAAdmissionRequested{}, imm_only, False{}}\n    case OutOfScope{} False{} False{}:\n      Assessment{regime, OptionalUnderFirdsSafeHarbour{}, primary_basis, imm_only, False{}}\n    case _ _ True{}:\n      Assessment{regime, OptionalVoluntaryReporting{}, LimbAAdmissionRequested{}, imm_only, False{}}\n    case _ _ False{}:\n      Assessment{regime, Required{}, req_basis, imm_only, False{}}",
         "mar14_multi_limb_strongest_status",
     ),
     (
@@ -103,14 +103,14 @@ MUTANTS: list[tuple[str, str, str, str]] = [
     ),
     (
         "allow EU-only relief for OTC derivatives regardless of eu_relief_covers_otc_underlyings",
-        "Bool.or(is_direct_or_totv_basis(primary_basis), Bool.and(eu_otc, Bool.not(Bool.and(is_index_basis(primary_basis), underlying_index_unconfirmed(u)))))",
-        "Bool.or(is_direct_or_totv_basis(primary_basis), Bool.not(Bool.and(is_index_basis(primary_basis), underlying_index_unconfirmed(u))))",
+        "              Bool.and(\n                eu_otc,\n                Bool.and(\n                  is_otc_underlying_basis(primary_basis),\n                  Bool.not(Bool.and(is_index_basis(primary_basis), underlying_index_unconfirmed(u)))\n                )\n              )",
+        "              Bool.and(\n                is_otc_underlying_basis(primary_basis),\n                Bool.not(Bool.and(is_index_basis(primary_basis), underlying_index_unconfirmed(u)))\n              )",
         "eu_relief_otc_switch_and_unconfirmed_index_guard",
     ),
     (
         "allow EU-only relief for unconfirmed instrument index when eu_otc is enabled",
-        "Bool.and(eu_otc, Bool.not(Bool.and(is_index_basis(primary_basis), underlying_index_unconfirmed(u))))",
-        "eu_otc",
+        "                Bool.and(\n                  is_otc_underlying_basis(primary_basis),\n                  Bool.not(Bool.and(is_index_basis(primary_basis), underlying_index_unconfirmed(u)))\n                )",
+        "                is_otc_underlying_basis(primary_basis)",
         "eu_relief_otc_switch_and_unconfirmed_index_guard",
     ),
     (
@@ -151,8 +151,8 @@ MUTANTS: list[tuple[str, str, str, str]] = [
     ),
     (
         "return required instead of optional_under_firds_safe_harbour in mar14_non_fx_pick",
-        "        case False{}:\n          Assessment{regime, OptionalUnderFirdsSafeHarbour{}, primary_basis, imm_only, False{}}",
-        "        case False{}:\n          Assessment{regime, Required{}, primary_basis, imm_only, False{}}",
+        "            case False{}:\n              Assessment{regime, OptionalUnderFirdsSafeHarbour{}, primary_basis, imm_only, False{}}",
+        "            case False{}:\n              Assessment{regime, Required{}, primary_basis, imm_only, False{}}",
         "firds_t7_safe_harbour_positive",
     ),
     (
@@ -166,5 +166,59 @@ MUTANTS: list[tuple[str, str, str, str]] = [
         "def cont_qualifies(gib_flex: Bool, os_pre28: Bool, v: Venues) -> Bool:\n  venue_matches(os_pre28, Bool.not(gib_flex), False{}, v)",
         "def cont_qualifies(gib_flex: Bool, os_pre28: Bool, v: Venues) -> Bool:\n  venue_matches(True{}, Bool.not(gib_flex), False{}, v)",
         "cont_qualifies_respects_reading_7",
+    ),
+    (
+        "grant EU-only relief to request-only LimbAAdmissionRequested in is_direct_or_totv_basis",
+        "def is_direct_or_totv_basis(b: Basis) -> Bool:\n  match b:\n    case LimbADirectVenue{}:\n      True{}\n    case LimbAOtcTotvMatch{}:\n      True{}\n    case _:\n      False{}",
+        "def is_direct_or_totv_basis(b: Basis) -> Bool:\n  match b:\n    case LimbADirectVenue{}:\n      True{}\n    case LimbAAdmissionRequested{}:\n      True{}\n    case LimbAOtcTotvMatch{}:\n      True{}\n    case _:\n      False{}",
+        "eu_admission_requested_not_relieved",
+    ),
+    (
+        "ignore unconf_idx when MAR 14 optional limbs match in mar14_non_fx_pick",
+        "      match unconf_idx:\n        case True{}:\n          Assessment{regime, IndeterminateConfirmOrVoluntaryReport{}, primary_basis, imm_only, False{}}\n        case False{}:\n          match vol_a_req:\n            case True{}:\n              Assessment{regime, OptionalVoluntaryReporting{}, LimbAAdmissionRequested{}, imm_only, False{}}\n            case False{}:\n              Assessment{regime, OptionalUnderFirdsSafeHarbour{}, primary_basis, imm_only, False{}}",
+        "      match vol_a_req:\n        case True{}:\n          Assessment{regime, OptionalVoluntaryReporting{}, LimbAAdmissionRequested{}, imm_only, False{}}\n        case False{}:\n          Assessment{regime, OptionalUnderFirdsSafeHarbour{}, primary_basis, imm_only, False{}}",
+        "mar14_unconfirmed_index_dominates_optional_limbs",
+    ),
+    (
+        "allow historical admission request to trigger voluntary reporting when already admitted",
+        "          Bool.and(Bool.and(m_a_req, Bool.not(m_a_dir)), Bool.not(Bool.and(adm_opt, inst_abs))),\n          m_a_totv,\n          Bool.and(m_b, Bool.not(Bool.and(firds_safe, ref_abs))),\n          Bool.and(m_c_idx, Bool.not(Bool.and(firds_safe, ref_abs))),\n          Bool.and(m_c_bsk, Bool.not(Bool.and(firds_safe, ref_abs))),\n          Bool.and(m_d, Bool.not(Bool.and(firds_safe, ref_abs)))\n        ),\n        unconf_idx,\n        Bool.and(Bool.and(m_a_req, Bool.not(m_a_dir)), Bool.and(adm_opt, inst_abs)),",
+        "          Bool.and(m_a_req, Bool.not(Bool.and(adm_opt, inst_abs))),\n          m_a_totv,\n          Bool.and(m_b, Bool.not(Bool.and(firds_safe, ref_abs))),\n          Bool.and(m_c_idx, Bool.not(Bool.and(firds_safe, ref_abs))),\n          Bool.and(m_c_bsk, Bool.not(Bool.and(firds_safe, ref_abs))),\n          Bool.and(m_d, Bool.not(Bool.and(firds_safe, ref_abs)))\n        ),\n        unconf_idx,\n        Bool.and(m_a_req, Bool.and(adm_opt, inst_abs)),",
+        "mar14_admitted_instrument_ignores_historical_admission_request",
+    ),
+    (
+        "extend OTC EU-only relief to LimbDFractionalRight in is_otc_underlying_basis",
+        "def is_otc_underlying_basis(b: Basis) -> Bool:\n  match b:\n    case LimbBImmediateUnderlying{}:\n      True{}\n    case LimbCIndex{}:\n      True{}\n    case LimbCBasket{}:\n      True{}\n    case _:\n      False{}",
+        "def is_otc_underlying_basis(b: Basis) -> Bool:\n  match b:\n    case LimbBImmediateUnderlying{}:\n      True{}\n    case LimbCIndex{}:\n      True{}\n    case LimbCBasket{}:\n      True{}\n    case LimbDFractionalRight{}:\n      True{}\n    case _:\n      False{}",
+        "eu_otc_relief_excludes_limb_d_fractional",
+    ),
+    (
+        "drop FIRDS T+7 suppression on limb (b) in resolve_mar14_in_scope",
+        "          Bool.and(m_b, Bool.not(Bool.and(firds_safe, ref_abs))),",
+        "          m_b,",
+        "firds_t7_limb_b_safe_harbour",
+    ),
+    (
+        "drop FIRDS T+7 suppression on limb (c) index in resolve_mar14_in_scope",
+        "          Bool.and(m_c_idx, Bool.not(Bool.and(firds_safe, ref_abs))),",
+        "          m_c_idx,",
+        "firds_t7_limb_c_index_safe_harbour",
+    ),
+    (
+        "drop FIRDS T+7 suppression on limb (c) basket in resolve_mar14_in_scope",
+        "          Bool.and(m_c_bsk, Bool.not(Bool.and(firds_safe, ref_abs))),",
+        "          m_c_bsk,",
+        "firds_t7_limb_c_basket_safe_harbour",
+    ),
+    (
+        "drop FIRDS T+7 suppression on limb (d) in resolve_mar14_in_scope",
+        "          Bool.and(m_d, Bool.not(Bool.and(firds_safe, ref_abs)))\n        ),",
+        "          m_d\n        ),",
+        "firds_t7_limb_d_safe_harbour",
+    ),
+    (
+        "return primary_basis instead of req_basis for Required in mar14_non_fx_pick",
+        "    case _:\n      Assessment{regime, Required{}, req_basis, imm_only, False{}}",
+        "    case _:\n      Assessment{regime, Required{}, primary_basis, imm_only, False{}}",
+        "mar14_multi_limb_strongest_basis",
     ),
 ]

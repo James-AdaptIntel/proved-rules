@@ -133,6 +133,13 @@ def status_is_ind_conf_vol(st: M.Status) -> Bool:
     case _:
       False{}
 
+def status_is_optional_firds(st: M.Status) -> Bool:
+  match st:
+    case M.OptionalUnderFirdsSafeHarbour{}:
+      True{}
+    case _:
+      False{}
+
 def basis_is_totv(b: M.Basis) -> Bool:
   match b:
     case M.LimbAOtcTotvMatch{}:
@@ -143,6 +150,13 @@ def basis_is_totv(b: M.Basis) -> Bool:
 def basis_is_out_of_scope(b: M.Basis) -> Bool:
   match b:
     case M.OutOfScope{}:
+      True{}
+    case _:
+      False{}
+
+def basis_is_limb_b(b: M.Basis) -> Bool:
+  match b:
+    case M.LimbBImmediateUnderlying{}:
       True{}
     case _:
       False{}
@@ -1116,3 +1130,208 @@ law cont_qualifies_respects_reading_7:
     status_is_relief(assess_status(M.assess(M.Case{M.Context{D.Date{2027n, 1n, 15n}, M.Flexibility{True{}, False{}, False{}}, True{}, True{}, M.Readings{False{}, True{}, True{}, False{}, False{}, False{}, True{}, False{}, True{}}}, non_frac_flags(False{}, False{}), M.DirectStatus{M.Venues{False{}, True{}, False{}, True{}}, empty_venues(), empty_venues()}, M.NoUnderlying{}, M.FirdsAbsence{False{}, False{}}}))),
     status_is_required(assess_status(M.assess(M.Case{M.Context{D.Date{2027n, 1n, 15n}, M.Flexibility{True{}, False{}, False{}}, True{}, True{}, M.Readings{False{}, True{}, True{}, True{}, False{}, False{}, True{}, False{}, True{}}}, non_frac_flags(False{}, False{}), M.DirectStatus{M.Venues{False{}, True{}, False{}, True{}}, empty_venues(), empty_venues()}, M.NoUnderlying{}, M.FirdsAbsence{False{}, False{}}})))
   ) == True{} : Bool}
+
+# Law 32: EU admission-request-only stays required under flexibility (P1-1)
+# ------------------------------------------------------------------------
+
+law eu_admission_requested_not_relieved:
+  for +td: D.Date
+  for +h1: {D.no_later(flex_date_lit(), td) == True{} : Bool}
+  for +h2: {D.earlier(td, mar14_date_lit()) == True{} : Bool}
+  for +f_fx: Bool
+  for +f_idx: Bool
+  for +subj: Bool
+  for +same: Bool
+  for +r: M.Readings
+  for +crypto: Bool
+  for +firds: M.FirdsAbsence
+  {M.assess(M.Case{M.Context{td, M.Flexibility{True{}, f_fx, f_idx}, subj, same, r}, non_frac_flags(False{}, crypto), M.DirectStatus{empty_venues(), eu_venues(), empty_venues()}, M.NoUnderlying{}, firds}) == M.Assessment{M.UkMiFirWithFlexibility{}, M.Required{}, M.LimbAAdmissionRequested{}, False{}, False{}} : M.Assessment}
+
+# Law 33: Unconfirmed index dominates optional MAR 14 limbs (P1-2)
+# ----------------------------------------------------------------
+
+law mar14_unconfirmed_index_dominates_optional_limbs:
+  for +td: D.Date
+  for +h: {D.no_later(mar14_date_lit(), td) == True{} : Bool}
+  for +flex: M.Flexibility
+  for +subj: Bool
+  for +same: Bool
+  for +gib_f: Bool
+  for +os_pre: Bool
+  for +frac_pre: Bool
+  for +zero_idx: Bool
+  for +fx_same: Bool
+  for +eu_otc: Bool
+  for +eu_blk: Bool
+  for +crypto: Bool
+  for +ref_abs: Bool
+  {Bool.and(
+    status_is_ind_conf_vol(assess_status(M.assess(M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, True{}, os_pre, frac_pre, zero_idx, fx_same, eu_otc, eu_blk}}, non_frac_flags(False{}, crypto), M.DirectStatus{uk_venues(), empty_venues(), empty_venues()}, M.InstrumentIndex{M.VNil{}, False{}}, M.FirdsAbsence{True{}, ref_abs}}))),
+    status_is_ind_conf_vol(assess_status(M.assess(M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, True{}, os_pre, frac_pre, zero_idx, fx_same, eu_otc, eu_blk}}, non_frac_flags(False{}, crypto), M.DirectStatus{empty_venues(), uk_venues(), empty_venues()}, M.InstrumentIndex{M.VNil{}, False{}}, M.FirdsAbsence{True{}, ref_abs}})))
+  ) == True{} : Bool}
+
+# Law 34: Admitted instrument ignores historical admission request (P1-4)
+# -----------------------------------------------------------------------
+
+law mar14_admitted_instrument_ignores_historical_admission_request:
+  for +td: D.Date
+  for +h: {D.no_later(mar14_date_lit(), td) == True{} : Bool}
+  for +flex: M.Flexibility
+  for +subj: Bool
+  for +same: Bool
+  for +gib_f: Bool
+  for +adm_opt: Bool
+  for +os_pre: Bool
+  for +frac_pre: Bool
+  for +zero_idx: Bool
+  for +fx_same: Bool
+  for +eu_otc: Bool
+  for +eu_blk: Bool
+  for +crypto: Bool
+  for +ref_abs: Bool
+  {Bool.and(
+    status_is_optional_firds(assess_status(M.assess(M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, adm_opt, os_pre, frac_pre, zero_idx, fx_same, eu_otc, eu_blk}}, non_frac_flags(False{}, crypto), M.DirectStatus{uk_venues(), uk_venues(), empty_venues()}, M.NoUnderlying{}, M.FirdsAbsence{True{}, ref_abs}}))),
+    status_is_required(assess_status(M.assess(M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, False{}, adm_opt, os_pre, frac_pre, zero_idx, fx_same, eu_otc, eu_blk}}, non_frac_flags(False{}, crypto), M.DirectStatus{uk_venues(), uk_venues(), empty_venues()}, M.NoUnderlying{}, M.FirdsAbsence{True{}, ref_abs}})))
+  ) == True{} : Bool}
+
+# Law 35: OTC EU-only relief switch excludes Art. 89 fractional rights (P1-10)
+# --------------------------------------------------------------------------
+
+law eu_otc_relief_excludes_limb_d_fractional:
+  for +td: D.Date
+  for +h1: {D.no_later(flex_date_lit(), td) == True{} : Bool}
+  for +h2: {D.earlier(td, mar14_date_lit()) == True{} : Bool}
+  for +f_fx: Bool
+  for +f_idx: Bool
+  for +subj: Bool
+  for +same: Bool
+  for +gib_f: Bool
+  for +firds_safe: Bool
+  for +adm_opt: Bool
+  for +os_pre: Bool
+  for +zero_idx: Bool
+  for +fx_same: Bool
+  for +eu_otc: Bool
+  for +eu_blk: Bool
+  for +crypto: Bool
+  for +firds: M.FirdsAbsence
+  {M.assess(M.Case{M.Context{td, M.Flexibility{True{}, f_fx, f_idx}, subj, same, M.Readings{gib_f, firds_safe, adm_opt, os_pre, True{}, zero_idx, fx_same, eu_otc, eu_blk}}, M.InstrumentFlags{False{}, crypto, True{}, eu_venues(), empty_venues()}, empty_direct(), M.NoUnderlying{}, firds}) == M.Assessment{M.UkMiFirWithFlexibility{}, M.Required{}, M.LimbDFractionalRight{}, False{}, False{}} : M.Assessment}
+
+# Law 36: FIRDS T+7 safe harbour positive across limbs (b), (c), and (d) (P1-R6)
+# ------------------------------------------------------------------------------
+
+law firds_t7_limb_b_safe_harbour:
+  for +td: D.Date
+  for +h: {D.no_later(mar14_date_lit(), td) == True{} : Bool}
+  for +flex: M.Flexibility
+  for +subj: Bool
+  for +same: Bool
+  for +gib_f: Bool
+  for +adm_opt: Bool
+  for +op: Bool
+  for +fp: Bool
+  for +zi: Bool
+  for +fxs: Bool
+  for +eo: Bool
+  for +eb: Bool
+  for +crypto: Bool
+  for +deeper: M.VenueList
+  for +inst_abs: Bool
+  {Bool.and(
+    status_is_optional_firds(assess_status(M.assess(M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, adm_opt, op, fp, zi, fxs, eo, eb}}, non_frac_flags(False{}, crypto), empty_direct(), M.SingleChain{uk_venues(), deeper}, M.FirdsAbsence{inst_abs, True{}}}))),
+    status_is_required(assess_status(M.assess(M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, False{}, adm_opt, op, fp, zi, fxs, eo, eb}}, non_frac_flags(False{}, crypto), empty_direct(), M.SingleChain{uk_venues(), deeper}, M.FirdsAbsence{inst_abs, True{}}})))
+  ) == True{} : Bool}
+
+law firds_t7_limb_c_index_safe_harbour:
+  for +td: D.Date
+  for +h: {D.no_later(mar14_date_lit(), td) == True{} : Bool}
+  for +flex: M.Flexibility
+  for +subj: Bool
+  for +same: Bool
+  for +gib_f: Bool
+  for +adm_opt: Bool
+  for +op: Bool
+  for +fp: Bool
+  for +zi: Bool
+  for +fxs: Bool
+  for +eo: Bool
+  for +eb: Bool
+  for +crypto: Bool
+  for +cs: M.VenueList
+  for +inst_abs: Bool
+  {Bool.and(
+    status_is_optional_firds(assess_status(M.assess(M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, adm_opt, op, fp, zi, fxs, eo, eb}}, non_frac_flags(False{}, crypto), empty_direct(), M.InstrumentIndex{M.VCons{uk_venues(), cs}, True{}}, M.FirdsAbsence{inst_abs, True{}}}))),
+    status_is_required(assess_status(M.assess(M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, False{}, adm_opt, op, fp, zi, fxs, eo, eb}}, non_frac_flags(False{}, crypto), empty_direct(), M.InstrumentIndex{M.VCons{uk_venues(), cs}, True{}}, M.FirdsAbsence{inst_abs, True{}}})))
+  ) == True{} : Bool}
+
+law firds_t7_limb_c_basket_safe_harbour:
+  for +td: D.Date
+  for +h: {D.no_later(mar14_date_lit(), td) == True{} : Bool}
+  for +flex: M.Flexibility
+  for +subj: Bool
+  for +same: Bool
+  for +gib_f: Bool
+  for +adm_opt: Bool
+  for +op: Bool
+  for +fp: Bool
+  for +zi: Bool
+  for +fxs: Bool
+  for +eo: Bool
+  for +eb: Bool
+  for +crypto: Bool
+  for +cs: M.VenueList
+  for +inst_abs: Bool
+  {Bool.and(
+    status_is_optional_firds(assess_status(M.assess(M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, adm_opt, op, fp, zi, fxs, eo, eb}}, non_frac_flags(False{}, crypto), empty_direct(), M.Basket{M.VCons{uk_venues(), cs}}, M.FirdsAbsence{inst_abs, True{}}}))),
+    status_is_required(assess_status(M.assess(M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, False{}, adm_opt, op, fp, zi, fxs, eo, eb}}, non_frac_flags(False{}, crypto), empty_direct(), M.Basket{M.VCons{uk_venues(), cs}}, M.FirdsAbsence{inst_abs, True{}}})))
+  ) == True{} : Bool}
+
+law firds_t7_limb_d_safe_harbour:
+  for +td: D.Date
+  for +h: {D.no_later(mar14_date_lit(), td) == True{} : Bool}
+  for +flex: M.Flexibility
+  for +subj: Bool
+  for +same: Bool
+  for +gib_f: Bool
+  for +adm_opt: Bool
+  for +op: Bool
+  for +fp: Bool
+  for +zi: Bool
+  for +fxs: Bool
+  for +eo: Bool
+  for +eb: Bool
+  for +crypto: Bool
+  for +inst_abs: Bool
+  {Bool.and(
+    status_is_optional_firds(assess_status(M.assess(M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, adm_opt, op, fp, zi, fxs, eo, eb}}, M.InstrumentFlags{False{}, crypto, True{}, uk_venues(), empty_venues()}, empty_direct(), M.NoUnderlying{}, M.FirdsAbsence{inst_abs, True{}}}))),
+    status_is_required(assess_status(M.assess(M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, False{}, adm_opt, op, fp, zi, fxs, eo, eb}}, M.InstrumentFlags{False{}, crypto, True{}, uk_venues(), empty_venues()}, empty_direct(), M.NoUnderlying{}, M.FirdsAbsence{inst_abs, True{}}})))
+  ) == True{} : Bool}
+
+# Law 37: MAR 14 multi-limb winning basis and second-position index check (P1-R5, P1-R8)
+# --------------------------------------------------------------------------------------
+
+law mar14_multi_limb_strongest_basis:
+  for +td: D.Date
+  for +h: {D.no_later(mar14_date_lit(), td) == True{} : Bool}
+  for +flex: M.Flexibility
+  for +subj: Bool
+  for +same: Bool
+  for +gib_f: Bool
+  for +adm_opt: Bool
+  for +op: Bool
+  for +fp: Bool
+  for +zi: Bool
+  for +fxs: Bool
+  for +eo: Bool
+  for +eb: Bool
+  for +firds_safe: Bool
+  for +crypto: Bool
+  for +deeper: M.VenueList
+  for +ref_abs: Bool
+  {Bool.and(
+    basis_is_limb_b(assess_basis(M.assess(M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, adm_opt, op, fp, zi, fxs, eo, eb}}, non_frac_flags(False{}, crypto), M.DirectStatus{uk_venues(), empty_venues(), empty_venues()}, M.SingleChain{uk_venues(), deeper}, M.FirdsAbsence{True{}, False{}}}))),
+    basis_is_totv(assess_basis(M.assess(M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, firds_safe, True{}, op, fp, zi, fxs, eo, eb}}, non_frac_flags(False{}, crypto), M.DirectStatus{empty_venues(), uk_venues(), uk_venues()}, M.NoUnderlying{}, M.FirdsAbsence{True{}, ref_abs}})))
+  ) == True{} : Bool}
+
+law limb_c_index_second_position_positive:
+  {M.assess(M.Case{M.Context{D.Date{2028n, 4n, 3n}, no_flex(), True{}, True{}, M.default_readings()}, non_frac_flags(False{}, False{}), empty_direct(), M.InstrumentIndex{M.VCons{eu_venues(), M.VCons{uk_venues(), M.VNil{}}}, True{}}, M.FirdsAbsence{False{}, False{}}}) == M.Assessment{M.Mar14{}, M.Required{}, M.LimbCIndex{}, False{}, False{}} : M.Assessment}

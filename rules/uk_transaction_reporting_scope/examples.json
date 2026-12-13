@@ -1451,6 +1451,280 @@
         "immediate_underlying_only_applied": false,
         "uk_emir_fx_gate_triggered": false
       }
+    },
+    {
+      "name": "EU admission request alone during 2027 flexibility stays required (not relieved under Table 1)",
+      "source": "UK MiFIR Article 26(2)(a); PS26/15 Chapter 6 Table 1",
+      "working": "During 2026-08-03..2028-04-02 with flexibility.eu_only true, an instrument with only an EU admission request (not yet admitted or tradeable anywhere) does not qualify for EU-only Table 1 relief and remains required under limb_a_admission_requested.",
+      "trade_date": "2027-01-15",
+      "flexibility": {
+        "eu_only": true,
+        "fx": false,
+        "index_over_reporting": false
+      },
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": true
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "uk_mifir_with_flexibility",
+        "status": "required",
+        "basis": "limb_a_admission_requested",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Pre-admission UK index warrant with unconfirmed index under MAR 14 stays indeterminate_confirm_or_voluntary_report",
+      "source": "FCA 2026/52 Glossary limb (c); MAR 14.5.5G(1) and (3); CP26/34 Appendix 2 Example 11",
+      "working": "On 2028-05-02 under MAR 14, an optional admission-requested limb (absent from FIRDS at T+7) cannot hide an unresolved instrument_index (constituents_confirmed false), so the strongest-obligation status is indeterminate_confirm_or_voluntary_report.",
+      "trade_date": "2028-05-02",
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "admission_requested": {
+          "uk_trading_venue": true,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "underlying": {
+        "kind": "instrument_index",
+        "constituents": [],
+        "constituents_confirmed": false
+      },
+      "firds": {
+        "instrument_absent_t7": true,
+        "underlying_or_ref_absent_t7": false
+      },
+      "expect": {
+        "regime": "mar_14",
+        "status": "indeterminate_confirm_or_voluntary_report",
+        "basis": "limb_a_admission_requested",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Already-admitted UK instrument under MAR 14 ignores historical admission request when absent from FIRDS at T+7",
+      "source": "FCA 2026/52 MAR 14.5.3G and MAR 14.5.5G(1); PS26/15 response after para. 5.29",
+      "working": "When direct.traded_or_admitted is already true on a UK venue under MAR 14, the instrument is no longer pre-admission, so MAR 14.5.5G(1) voluntary admission treatment does not apply and FIRDS T+7 absence resolves to optional_under_firds_safe_harbour under limb_a_direct_venue.",
+      "trade_date": "2028-05-02",
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": true,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "admission_requested": {
+          "uk_trading_venue": true,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "firds": {
+        "instrument_absent_t7": true,
+        "underlying_or_ref_absent_t7": false
+      },
+      "expect": {
+        "regime": "mar_14",
+        "status": "optional_under_firds_safe_harbour",
+        "basis": "limb_a_direct_venue",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Art. 89 fractional right over EU share in 2027 flexibility stays required even with OTC EU-relief switch enabled",
+      "source": "PS26/15 Chapter 6 Table 1 and para. 3.36",
+      "working": "With pre_2028_fractional_in_scope true and eu_relief_covers_otc_underlyings true, OTC EU relief covers limbs (b)/(c) only and does not extend to limb (d) Art. 89 fractional rights, so status stays required.",
+      "trade_date": "2027-01-15",
+      "flexibility": {
+        "eu_only": true,
+        "fx": false,
+        "index_over_reporting": false
+      },
+      "readings": {
+        "pre_2028_fractional_in_scope": true,
+        "eu_relief_covers_otc_underlyings": true
+      },
+      "instrument_flags": {
+        "is_fx_derivative": false,
+        "is_crypto_derivative": false,
+        "is_article_89_fractional_right": true,
+        "fractional_ref_venues": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": true
+        },
+        "fractional_ref_admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "uk_mifir_with_flexibility",
+        "status": "required",
+        "basis": "limb_d_fractional_right",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "MAR 14 T+7 FIRDS safe harbour on limb (d) fractional right when referenced UK share is absent from FIRDS",
+      "source": "FCA 2026/52 Glossary limb (d) and MAR 14.5.3G",
+      "working": "On 2028-05-02 under MAR 14, an Art. 89 fractional right over a UK-traded share whose referenced share is absent from FCA FIRDS at T+7 (underlying_or_ref_absent_t7 true) returns optional_under_firds_safe_harbour under limb_d_fractional_right.",
+      "trade_date": "2028-05-02",
+      "instrument_flags": {
+        "is_fx_derivative": false,
+        "is_crypto_derivative": false,
+        "is_article_89_fractional_right": true,
+        "fractional_ref_venues": {
+          "uk_trading_venue": true,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "fractional_ref_admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "firds": {
+        "instrument_absent_t7": false,
+        "underlying_or_ref_absent_t7": true
+      },
+      "expect": {
+        "regime": "mar_14",
+        "status": "optional_under_firds_safe_harbour",
+        "basis": "limb_d_fractional_right",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "MAR 14 T+7 FIRDS safe harbour on limb (b) CFD when immediate underlying is absent from FIRDS",
+      "source": "FCA 2026/52 Glossary limb (b) and MAR 14.5.3G",
+      "working": "On 2028-05-02 under MAR 14, an off-venue CFD on a UK share whose immediate underlying is absent from FCA FIRDS at T+7 (underlying_or_ref_absent_t7 true) returns optional_under_firds_safe_harbour under limb_b_immediate_underlying.",
+      "trade_date": "2028-05-02",
+      "underlying": {
+        "kind": "single_chain",
+        "immediate": {
+          "uk_trading_venue": true,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "deeper": []
+      },
+      "firds": {
+        "instrument_absent_t7": false,
+        "underlying_or_ref_absent_t7": true
+      },
+      "expect": {
+        "regime": "mar_14",
+        "status": "optional_under_firds_safe_harbour",
+        "basis": "limb_b_immediate_underlying",
+        "immediate_underlying_only_applied": true,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "MAR 14 T+7 FIRDS safe harbour on limb (c) confirmed index when qualifying UK constituent is absent from FIRDS",
+      "source": "FCA 2026/52 Glossary limb (c) and MAR 14.5.3G",
+      "working": "On 2028-05-02 under MAR 14, an off-venue index derivative with confirmed constituents including a UK venue where underlying_or_ref_absent_t7 is true returns optional_under_firds_safe_harbour under limb_c_index.",
+      "trade_date": "2028-05-02",
+      "underlying": {
+        "kind": "instrument_index",
+        "constituents": [
+          {
+            "uk_trading_venue": true,
+            "uk_overseas_mtf_otf": false,
+            "gibraltar_trading_venue": false,
+            "eu_trading_venue": false
+          }
+        ],
+        "constituents_confirmed": true
+      },
+      "firds": {
+        "instrument_absent_t7": false,
+        "underlying_or_ref_absent_t7": true
+      },
+      "expect": {
+        "regime": "mar_14",
+        "status": "optional_under_firds_safe_harbour",
+        "basis": "limb_c_index",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "MAR 14 T+7 FIRDS safe harbour on limb (c) basket when qualifying UK constituent is absent from FIRDS",
+      "source": "FCA 2026/52 Glossary limb (c) and MAR 14.5.3G",
+      "working": "On 2028-05-02 under MAR 14, an off-venue basket derivative with a qualifying UK constituent where underlying_or_ref_absent_t7 is true returns optional_under_firds_safe_harbour under limb_c_basket.",
+      "trade_date": "2028-05-02",
+      "underlying": {
+        "kind": "basket",
+        "constituents": [
+          {
+            "uk_trading_venue": true,
+            "uk_overseas_mtf_otf": false,
+            "gibraltar_trading_venue": false,
+            "eu_trading_venue": false
+          }
+        ]
+      },
+      "firds": {
+        "instrument_absent_t7": false,
+        "underlying_or_ref_absent_t7": true
+      },
+      "expect": {
+        "regime": "mar_14",
+        "status": "optional_under_firds_safe_harbour",
+        "basis": "limb_c_basket",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
     }
   ],
   "refusals": [

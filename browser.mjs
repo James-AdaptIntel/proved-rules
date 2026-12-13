@@ -4172,7 +4172,7 @@ const RULES = {
     "question": "When an investment firm executes an in-scope transaction, is the financial instrument within the scope of UK transaction reporting on that UTC execution date, under which statutory limb, and with what optional, indeterminate, or supervisory-flexibility treatment?",
     "status": "proved",
     "reviewed_by": null,
-    "caution": "No financial-markets or regulatory lawyer has checked this reading yet. This is not legal advice and decides no firm's regulatory obligation. Commencement of the MAR 14 instrument-scope changes on 3 April 2028 depends on HM Treasury repealing the statutory UK MiFIR transaction-reporting scope provisions, and legacy EU Level 3 guidance (including ESMA Guidelines section 5.32 on immediate underlyings) will be replaced on 3 April 2028 by the FCA's new Transaction Reporting User Pack (expected by 3 April 2027). All venue, FIRDS, TOTV, EMIR, and asset-class facts are supplied by the caller.",
+    "caution": "No financial-markets or regulatory lawyer has checked this reading yet. This is not legal advice and decides no firm's regulatory obligation. FCA 2026/52 commences unconditionally on 3 April 2028, and the model assumes HM Treasury will repeal the overlapping statutory UK MiFIR transaction-reporting scope provisions ahead of that date so MAR 14 acts as the replacement scope regime; legacy EU Level 3 guidance (including ESMA Guidelines section 5.32 on immediate underlyings) will be withdrawn on 3 April 2028 and replaced by the FCA's new Transaction Reporting User Pack (expected by 3 April 2027). All venue, FIRDS, TOTV, EMIR, and asset-class facts are supplied by the caller.",
     "applies_in": "United Kingdom. Executions from 1 January 2021 onward (under UK MiFIR Article 26(2), PS26/15 supervisory flexibility from 3 August 2026 to 2 April 2028, and FCA Handbook MAR 14 from 3 April 2028).",
     "sources": [
       {
@@ -4204,7 +4204,7 @@ const RULES = {
         "url": "https://www.fca.org.uk/publication/consultation/cp26-34.pdf"
       }
     ],
-    "checked_on": "2026-12-11",
+    "checked_on": "2026-12-13",
     "review_by": "2027-04-30",
     "not_covered": [
       "Whether the executing entity is an in-scope transaction reporting firm (beyond subject_to_uk_emir for 2026-2028 FX relief).",
@@ -4803,9 +4803,9 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "b15a8a67ab59c210be3286305a61db309b529d0b27110a0c608a73b6ae351811",
-    "wrapper_sha256": "6b015ca57e60b7b7d3aaae8ebbd1963a3e936bc52f56ee355d12b265042db348",
-    "rule_json_sha256": "74c231f2d686566308e2e8f539f91f0f930df8a5362cddee107b5cada646e738"
+    "module_sha256": "907fec8d21eb5f95f3db9f4d0687e2d1b5c558601456b503ebafa0e3fab1954b",
+    "wrapper_sha256": "aa53cf32e564bad3ab3bf8b27337b58fd0e2c6ec9e2968b38508d42bf205ed1a",
+    "rule_json_sha256": "27e0738ef4d10e2e0e628c60debc27bfc0549f477fdd37142e1645e00da420c7"
   },
 };
 

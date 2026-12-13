@@ -164,8 +164,8 @@ function toVenueList(arr, path, maxItems, dedup) {
   return list;
 }
 
-function toOptionalBoolMap(raw, defaults, keys, path) {
-  if (raw === undefined) {
+function toOptionalBoolMap(raw, defaults, keys, path, isPresent = false) {
+  if (!isPresent && raw === undefined) {
     return { ...defaults };
   }
   if (!isPlainObject(raw)) {
@@ -260,8 +260,20 @@ export function decide(facts) {
   );
 
   const tradeDate = parseTradeDate(facts.trade_date);
-  const flex = toOptionalBoolMap(facts.flexibility, DEFAULT_FLEXIBILITY, FLEX_KEYS, 'flexibility');
-  const readings = toOptionalBoolMap(facts.readings, DEFAULT_READINGS, READING_KEYS, 'readings');
+  const flex = toOptionalBoolMap(
+    facts.flexibility,
+    DEFAULT_FLEXIBILITY,
+    FLEX_KEYS,
+    'flexibility',
+    Object.hasOwn(facts, 'flexibility')
+  );
+  const readings = toOptionalBoolMap(
+    facts.readings,
+    DEFAULT_READINGS,
+    READING_KEYS,
+    'readings',
+    Object.hasOwn(facts, 'readings')
+  );
   const subjectToUkEmir = assertBool(facts.subject_to_uk_emir, 'subject_to_uk_emir');
   const ukEmirSameTxn = assertBool(facts.uk_emir_reported_same_txn, 'uk_emir_reported_same_txn');
 
@@ -328,10 +340,13 @@ export function run(facts) {
 const DOC_KEYS = new Set(['name', 'source', 'working', 'expect', 'expect_error', 'expect_refusal', 'reason', 'why', 'note', 'error']);
 
 function stripDocKeys(defaults, item) {
-  const out = { ...defaults };
+  const out = structuredClone(defaults);
   for (const [k, v] of Object.entries(item)) {
-    if (!DOC_KEYS.has(k)) {
-      out[k] = v;
+    if (DOC_KEYS.has(k)) continue;
+    if (isPlainObject(v) && isPlainObject(out[k]) && k !== 'underlying') {
+      out[k] = { ...out[k], ...structuredClone(v) };
+    } else {
+      out[k] = structuredClone(v);
     }
   }
   return out;

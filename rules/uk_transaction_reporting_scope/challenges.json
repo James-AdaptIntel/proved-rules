@@ -91,7 +91,48 @@
       "challenge": "Post-2028 HM Treasury repeal assumption (V1), 2026-07-31 T+1 submission boundary (V2), rule.json missing oneOf/pattern (R1), and unused/contradictory field acceptance (R2).",
       "outcome": "held",
       "done": "Verified lib/schema.mjs intentionally excludes oneOf/pattern so run_model.mjs enforces them via RangeError/RuleInputError; documented Reading 4 2026-07-31 edge and HM Treasury repeal dependency in README.md and rule.json caution.",
-      "reason": "lib/schema.mjs restricts supported keywords intentionally (runtime RangeError maps to RuleInputError); post-2028 HM Treasury repeal, 2026-07-31 execution-date axis, Reading 6/8/EEA boundaries, and ignored unused fields are documented scope choices in README.md and rule.json.",
+      "reason": "lib/schema.mjs restricts supported keywords intentionally (runtime RangeError maps to RuleInputError; further hardened in Challenge 11 for sparse arrays); post-2028 HM Treasury repeal, 2026-07-31 execution-date axis, Reading 6/8/EEA boundaries, and ignored unused fields are documented scope choices in README.md and rule.json.",
+      "record": "README.md"
+    },
+    {
+      "id": 10,
+      "date": "2026-12-13",
+      "from": "Astra 6.3 independent audit (Pass 1 P1-1, P1-2, P1-4, P1-10, P1-11, P1-12, P1-13)",
+      "using": "openai/gpt-6.3-astra",
+      "challenge": "EU-only PS26/15 flexibility must not relieve EU admission-requested instruments (P1-1) or Art. 89 fractional rights under Reading 12 (P1-10); MAR 14 unconfirmed index dominates optional limbs when required basis is out_of_scope (P1-2); already-admitted instruments ignore historical admission requests for voluntary reporting (P1-4); Reading 7/9 provenance and docs required tightening (P1-11..P1-13).",
+      "outcome": "changed",
+      "done": "Fixed MODEL.bend and oracle.py for P1-1, P1-2, P1-4, P1-10; updated proofs and added 10 new theorems (69 claims total) in LAWS.bend and PROOF.bend; rebuilt uk_transaction_reporting_scope.mjs and browser.mjs; added 8 examples (46 total) and 9 mutants (36 total); updated README.md and rule.json.",
+      "record": "MODEL.bend"
+    },
+    {
+      "id": 11,
+      "date": "2026-12-13",
+      "from": "Astra 6.3 independent audit (Pass 1 P1-R1..P1-R10 verification and harness)",
+      "using": "openai/gpt-6.3-astra",
+      "challenge": "Sparse-array holes bypassed schema checks (P1-R10), run_model.mjs treated own undefined properties inconsistently and shallow-stripped doc keys (P1-R2, P1-R10), Mutant 11 duplicated another mutant (P1-R5), differential.py padded duplicates into 2,000 malformed cases and broadly caught Exceptions (P1-R3, P1-R4), and test_model.py dropped 'reason' doc key (P1-R1..P1-R10).",
+      "outcome": "changed",
+      "done": "Fixed lib/schema.mjs sparse-array loop, run_model.mjs Object.hasOwn checks and nested stripDocKeys, repaired MUTANTS[11], replaced malformed padding in differential.py with 2,000 distinct schema-path mutations and narrow ValueError/explicit refusal assertions, and strengthened test_model.py.",
+      "record": "differential.py"
+    },
+    {
+      "id": 12,
+      "date": "2026-12-13",
+      "from": "Astra 6.3 independent audit (Pass 2 P2-1..P2-24, P2-S1..P2-S8, P2-O4, P2-O7)",
+      "using": "openai/gpt-6.3-astra",
+      "challenge": "MiFIR blotter CLI, web calculator, and MAR 14 pipeline showed Panel 2/3 classification heuristics vs kernel EMIR gate (P2-4), non-exclusive Panel 3 dropout buckets (P2-5), loose option basis-shift matching (P2-6), indeterminate conflated with relieved_or_optional (P2-7), Reading 7 wording (P2-8), split export state (P2-2), missing fref_req UI (P2-19), unconfirmed-index preset error (P2-24), and pipeline FX-gate/pre-kernel SFT/expiry disclosures (P2-9, P2-10, P2-13, P2-21).",
+      "outcome": "changed",
+      "done": "Remediated studies/mifir_blotter/blotter.mjs and run.mjs (factCacheKey, regime pruning, CSV/tri-state parity, --readings-json, strict validation, Panel 1-4 metrics) plus the-rules-site Scope Calculator and MAR 14 Pipeline UI/engines, and added cross-repo parity tests.",
+      "record": "studies/mifir_blotter/blotter.mjs"
+    },
+    {
+      "id": 13,
+      "date": "2026-12-13",
+      "from": "Astra 6.3 independent audit (Pass 1 P1-3, P1-5..P1-9 scope boundaries)",
+      "using": "openai/gpt-6.3-astra",
+      "challenge": "Whether to model mixed-index/basket classification ambiguity (P1-3), FIRDS positive/negative per-limb suppression edge (P1-6), EU-only relief FX preemption option (P1-7), Article 89 counterparty/event attributes (P1-8), and MAR 14 index constituent minimum count (P1-9) inside the statutory instrument-scope kernel.",
+      "outcome": "held",
+      "done": "Preserved the focused instrument-scope boundary and expanded explicit disclosures in README.md and rule.json.",
+      "reason": "Each item reflects either a stated normative legal reading (FX preemption under PS26/15 Table 1, per-limb FIRDS statutory reading), an upstream reference/event-scope distinction outside statutory instrument scope (EU-only four-venue universe, Art. 89 issuer event rules, index classification), or an explicitly documented modelling assumption in README.md and rule.json.",
       "record": "README.md"
     }
   ]

@@ -54,7 +54,7 @@ export const PANEL_4_READINGS = Object.freeze([
   { id: 'Reading 3', key: 'gibraltar_in_2026_flexibility', baseline: false, alt: true, label: 'Gibraltar included in 2026 EU-only flexibility' },
   { id: 'Reading 5', key: 'apply_firds_t7_safe_harbour', baseline: true, alt: false, label: 'FIRDS T+7 safe harbour applied in MAR 14' },
   { id: 'Reading 6', key: 'mar14_admission_requested_optional', baseline: true, alt: false, label: 'MAR 14 admission-requested FIRDS absence voluntary' },
-  { id: 'Reading 7', key: 'uk_overseas_mtf_otf_pre_2028', baseline: false, alt: true, label: 'UK-firm overseas MTF/OTF treated as UK venue pre-2028' },
+  { id: 'Reading 7', key: 'uk_overseas_mtf_otf_pre_2028', baseline: false, alt: true, label: 'MTFs/OTFs operated by overseas firms from a UK establishment treated as UK venue pre-2028' },
   { id: 'Reading 9', key: 'pre_2028_fractional_in_scope', baseline: false, alt: true, label: 'Art. 89 fractional rights in scope pre-2028' },
   { id: 'Reading 10', key: 'mar14_confirmed_zero_index_optional', baseline: false, alt: true, label: 'Confirmed-zero MAR 14 index treated as voluntary optional' },
   { id: 'Reading 11', key: 'fx_relief_requires_same_txn_emir', baseline: true, alt: false, label: 'FX flexibility requires same-transaction UK EMIR report' },
@@ -64,6 +64,31 @@ export const PANEL_4_READINGS = Object.freeze([
 
 const VALID_FIRM_TYPES = new Set(['uk_mifid_emir', 'uk_branch_non_emir']);
 const VALID_OUTCOMES = new Set(['accepted', 'rejected', 'not_submitted', 'pending_t1']);
+const OUTCOME_ALIASES = Object.freeze({
+  no_report_found: 'not_submitted',
+  pending: 'pending_t1',
+});
+const CORE_VENUE_COLUMNS = Object.freeze([
+  'direct_venues',
+  'immediate_venues',
+  'ultimate_venues',
+  'totv_match_venues',
+  'constituent_venues',
+]);
+const REQUIRED_CSV_COLUMNS = Object.freeze([
+  'trade_id',
+  'trade_timestamp_utc',
+  'entity_id',
+  'firm_type',
+  'event_in_scope',
+  'reporting_outcome',
+  'uk_emir_reported_same_txn',
+  'is_fx_derivative',
+  'is_crypto_derivative',
+  'underlying_kind',
+  ...CORE_VENUE_COLUMNS,
+]);
+const ISIN_RE = /^[A-Z]{2}[A-Z0-9]{9}[0-9]$/;
 const VALID_ASSET_CLASSES = new Set([
   'equity', 'bond', 'adr_gdr', 'convertible', 'cfd', 'option', 'future',
   'swap', 'fx_deriv', 'crypto_deriv', 'fractional', 'rate_benchmark', 'other',
@@ -71,6 +96,30 @@ const VALID_ASSET_CLASSES = new Set([
 const VALID_TOTV_BASIS = new Set(['esma_2017', 'mar_14_5_4g', 'none']);
 const VALID_UNDERLYING_KINDS = new Set(['none', 'single_chain', 'instrument_index', 'basket']);
 const VENUE_TOKENS = new Set(['uk', 'uk_overseas_mtf_otf', 'gibraltar', 'eu', 'none']);
+const READING_KEYS_BY_ORDER = Object.freeze([
+  'gibraltar_in_2026_flexibility',
+  'apply_firds_t7_safe_harbour',
+  'mar14_admission_requested_optional',
+  'uk_overseas_mtf_otf_pre_2028',
+  'pre_2028_fractional_in_scope',
+  'mar14_confirmed_zero_index_optional',
+  'fx_relief_requires_same_txn_emir',
+  'eu_relief_covers_otc_underlyings',
+  'eu_relief_blocked_by_other_uk_limb',
+]);
+const MAR14_ONLY_READINGS = new Set([
+  'apply_firds_t7_safe_harbour',
+  'mar14_admission_requested_optional',
+  'mar14_confirmed_zero_index_optional',
+]);
+const PRE2028_ONLY_READINGS = new Set([
+  'gibraltar_in_2026_flexibility',
+  'uk_overseas_mtf_otf_pre_2028',
+  'pre_2028_fractional_in_scope',
+  'fx_relief_requires_same_txn_emir',
+  'eu_relief_covers_otc_underlyings',
+  'eu_relief_blocked_by_other_uk_limb',
+]);
 
 export function emptyVenues() {
   return {
@@ -106,6 +155,17 @@ export function formatVenues(v) {
   return parts.length > 0 ? parts.join(';') : 'none';
 }
 
+function parseTriVenueSet(raw, fieldName) {
+  const s = (raw ?? '').trim().toLowerCase();
+  if (s === 'unknown') return { venues: emptyVenues(), unknown: true };
+  if (!s || s === 'none') return { venues: emptyVenues(), unknown: false };
+  const tokens = s.split(';').map(t => t.trim()).filter(Boolean);
+  if (tokens.includes('unknown')) {
+    throw new RangeError(`${fieldName}: "unknown" cannot be combined with venue tokens ("${raw}")`);
+  }
+  return { venues: parseVenueSet(raw, fieldName), unknown: false };
+}
+
 export function parseVenueSet(raw, fieldName) {
   const s = (raw ?? '').trim().toLowerCase();
   if (!s || s === 'none') return emptyVenues();
@@ -128,6 +188,14 @@ function parseBoolString(raw, fieldName, { defaultVal = null } = {}) {
   if (s === 'true') return true;
   if (s === 'false') return false;
   throw new RangeError(`${fieldName}: expected true/false, got "${raw}"`);
+}
+
+function parseTriBoolString(raw, fieldName) {
+  const s = (raw ?? '').trim().toLowerCase();
+  if (s === 'true') return { value: true, unknown: false };
+  if (s === 'false') return { value: false, unknown: false };
+  if (s === 'unknown') return { value: false, unknown: true };
+  throw new RangeError(`${fieldName}: expected true/false/unknown, got "${raw}"`);
 }
 
 function parseFirdsFlag(raw, fieldName) {
@@ -160,6 +228,16 @@ function extractTradeDate(isoUtc) {
   return tradeDate;
 }
 
+function parseTriConstituents(raw, fieldName) {
+  const s = (raw ?? '').trim().toLowerCase();
+  if (s === 'unknown') return { list: [], unknown: true };
+  const segs = s.split('|').map(t => t.trim());
+  if (segs.includes('unknown')) {
+    throw new RangeError(`${fieldName}: "unknown" cannot be combined with constituent segments ("${raw}")`);
+  }
+  return { list: parseConstituents(raw, fieldName), unknown: false };
+}
+
 export function parseConstituents(raw, fieldName) {
   const s = (raw ?? '').trim();
   if (!s || s.toLowerCase() === 'none') return [];
@@ -180,7 +258,7 @@ export function parseConstituents(raw, fieldName) {
 }
 
 function formatConstituents(list) {
-  if (!list || list.length === 0) return '';
+  if (!list || list.length === 0) return 'none';
   return list.map(formatVenues).join('|');
 }
 
@@ -244,6 +322,9 @@ export function validateAndNormalizeRow(rawObj, rowIndex = 0) {
   };
 
   const trade_id = reqStr('trade_id');
+  if (!/^[\w.:/-]{1,64}$/.test(trade_id)) {
+    throw new RangeError(`${prefix}.trade_id invalid format: "${trade_id}"`);
+  }
   const trade_timestamp_utc = reqStr('trade_timestamp_utc');
   const trade_date = extractTradeDate(trade_timestamp_utc);
   const entity_id = reqStr('entity_id');
@@ -253,15 +334,32 @@ export function validateAndNormalizeRow(rawObj, rowIndex = 0) {
   }
 
   const event_in_scope = parseBoolString(rawObj.event_in_scope, `${prefix}.event_in_scope`);
-  const reporting_outcome = reqStr('reporting_outcome').toLowerCase();
+  const rawOutcome = reqStr('reporting_outcome').toLowerCase();
+  const reporting_outcome = OUTCOME_ALIASES[rawOutcome] ?? rawOutcome;
   if (!VALID_OUTCOMES.has(reporting_outcome)) {
-    throw new RangeError(`${prefix}.reporting_outcome invalid: "${reporting_outcome}"`);
+    throw new RangeError(`${prefix}.reporting_outcome invalid: "${rawOutcome}"`);
   }
 
-  const uk_emir_reported_same_txn = parseBoolString(
+  const ukEmirTri = parseTriBoolString(
     rawObj.uk_emir_reported_same_txn,
     `${prefix}.uk_emir_reported_same_txn`,
   );
+  const uk_emir_reported_same_txn = ukEmirTri.value;
+
+  const instrument_isin = (rawObj.instrument_isin ?? '').trim().toUpperCase();
+  if (instrument_isin && !ISIN_RE.test(instrument_isin)) {
+    throw new RangeError(`${prefix}.instrument_isin invalid ISIN: "${rawObj.instrument_isin}"`);
+  }
+  const rawUnderlyingIsin = (rawObj.underlying_isin ?? '').trim();
+  const underlying_isin =
+    rawUnderlyingIsin && rawUnderlyingIsin.toLowerCase() !== 'none'
+      ? rawUnderlyingIsin.toUpperCase()
+      : rawUnderlyingIsin.toLowerCase() === 'none'
+        ? 'none'
+        : '';
+  if (underlying_isin && underlying_isin !== 'none' && !ISIN_RE.test(underlying_isin)) {
+    throw new RangeError(`${prefix}.underlying_isin invalid ISIN: "${rawObj.underlying_isin}"`);
+  }
 
   const rawAsset = (rawObj.asset_class ?? '').trim().toLowerCase();
   const asset_class = rawAsset || 'other';
@@ -293,34 +391,52 @@ export function validateAndNormalizeRow(rawObj, rowIndex = 0) {
     throw new RangeError(`${prefix}.totv_test_basis invalid: "${totv_test_basis}"`);
   }
 
-  const direct_venues = parseVenueSet(rawObj.direct_venues ?? '', `${prefix}.direct_venues`);
-  const direct_admission_requested_venues = parseVenueSet(
+  for (const col of CORE_VENUE_COLUMNS) {
+    const val = (rawObj[col] ?? '').trim();
+    if (!val) {
+      throw new RangeError(`${prefix}.${col} cannot be blank (use "none", venue tokens, or "unknown")`);
+    }
+  }
+
+  const directTri = parseTriVenueSet(rawObj.direct_venues ?? '', `${prefix}.direct_venues`);
+  const directReqTri = parseTriVenueSet(
     rawObj.direct_admission_requested_venues ?? '',
     `${prefix}.direct_admission_requested_venues`,
   );
-  const totv_match_venues = parseVenueSet(rawObj.totv_match_venues ?? '', `${prefix}.totv_match_venues`);
+  const totvTri = parseTriVenueSet(rawObj.totv_match_venues ?? '', `${prefix}.totv_match_venues`);
 
-  const immediate_venues = parseVenueSet(rawObj.immediate_venues ?? '', `${prefix}.immediate_venues`);
+  const immediateTri = parseTriVenueSet(rawObj.immediate_venues ?? '', `${prefix}.immediate_venues`);
   const ultRaw = (rawObj.ultimate_venues ?? '').trim().toLowerCase();
   const ultimate_unknown = !ultRaw || ultRaw === 'unknown';
   const ultimate_venues = ultimate_unknown
     ? emptyVenues()
     : parseVenueSet(ultRaw, `${prefix}.ultimate_venues`);
 
-  const constituent_venues = parseConstituents(rawObj.constituent_venues ?? '', `${prefix}.constituent_venues`);
-  const index_constituents_confirmed =
+  const constituentTri = parseTriConstituents(rawObj.constituent_venues ?? '', `${prefix}.constituent_venues`);
+  const idxConfirmedTri =
     underlying_kind === 'instrument_index'
-      ? parseBoolString(rawObj.index_constituents_confirmed, `${prefix}.index_constituents_confirmed`)
-      : false;
+      ? parseTriBoolString(rawObj.index_constituents_confirmed, `${prefix}.index_constituents_confirmed`)
+      : { value: false, unknown: false };
 
-  const fractional_ref_venues = parseVenueSet(
+  const fracRefTri = parseTriVenueSet(
     rawObj.fractional_ref_venues ?? '',
     `${prefix}.fractional_ref_venues`,
   );
-  const fractional_ref_admission_requested_venues = parseVenueSet(
+  const fracRefReqTri = parseTriVenueSet(
     rawObj.fractional_ref_admission_requested_venues ?? '',
     `${prefix}.fractional_ref_admission_requested_venues`,
   );
+
+  const enrichment_unknown_fields = [];
+  if (ukEmirTri.unknown) enrichment_unknown_fields.push('uk_emir_reported_same_txn');
+  if (directTri.unknown) enrichment_unknown_fields.push('direct_venues');
+  if (directReqTri.unknown) enrichment_unknown_fields.push('direct_admission_requested_venues');
+  if (totvTri.unknown) enrichment_unknown_fields.push('totv_match_venues');
+  if (immediateTri.unknown) enrichment_unknown_fields.push('immediate_venues');
+  if (constituentTri.unknown) enrichment_unknown_fields.push('constituent_venues');
+  if (idxConfirmedTri.unknown) enrichment_unknown_fields.push('index_constituents_confirmed');
+  if (fracRefTri.unknown) enrichment_unknown_fields.push('fractional_ref_venues');
+  if (fracRefReqTri.unknown) enrichment_unknown_fields.push('fractional_ref_admission_requested_venues');
 
   const instFirds = parseFirdsFlag(rawObj.instrument_firds_absent_t7, `${prefix}.instrument_firds_absent_t7`);
   const refFirds = parseFirdsFlag(rawObj.underlying_or_ref_absent_t7, `${prefix}.underlying_or_ref_absent_t7`);
@@ -336,30 +452,41 @@ export function validateAndNormalizeRow(rawObj, rowIndex = 0) {
     subject_to_uk_emir: firm_type === 'uk_mifid_emir',
     event_in_scope,
     package_id: (rawObj.package_id ?? '').trim(),
-    instrument_isin: (rawObj.instrument_isin ?? '').trim(),
-    underlying_isin: (rawObj.underlying_isin ?? '').trim(),
+    instrument_isin,
+    underlying_isin,
     cfi_code: (rawObj.cfi_code ?? '').trim(),
     execution_mic: (rawObj.execution_mic ?? '').trim(),
     upcoming_rca: (rawObj.upcoming_rca ?? '').trim().toUpperCase(),
     firds_snapshot_date: (rawObj.firds_snapshot_date ?? '').trim(),
     reporting_outcome,
     uk_emir_reported_same_txn,
+    uk_emir_unknown: ukEmirTri.unknown,
     asset_class,
     is_fx_derivative,
     is_crypto_derivative,
     is_article_89_fractional_right,
-    direct_venues,
-    direct_admission_requested_venues,
-    totv_match_venues,
+    direct_venues: directTri.venues,
+    direct_venues_unknown: directTri.unknown,
+    direct_admission_requested_venues: directReqTri.venues,
+    direct_admission_requested_unknown: directReqTri.unknown,
+    totv_match_venues: totvTri.venues,
+    totv_match_unknown: totvTri.unknown,
     totv_test_basis,
     underlying_kind,
-    immediate_venues,
+    immediate_venues: immediateTri.venues,
+    immediate_venues_unknown: immediateTri.unknown,
     ultimate_unknown,
     ultimate_venues,
-    constituent_venues,
-    index_constituents_confirmed,
-    fractional_ref_venues,
-    fractional_ref_admission_requested_venues,
+    constituent_venues: constituentTri.list,
+    constituent_venues_unknown: constituentTri.unknown,
+    index_constituents_confirmed: idxConfirmedTri.value,
+    index_constituents_confirmed_unknown: idxConfirmedTri.unknown,
+    fractional_ref_venues: fracRefTri.venues,
+    fractional_ref_venues_unknown: fracRefTri.unknown,
+    fractional_ref_admission_requested_venues: fracRefReqTri.venues,
+    fractional_ref_admission_requested_unknown: fracRefReqTri.unknown,
+    enrichment_unknown_fields,
+    enrichment_incomplete: enrichment_unknown_fields.length > 0,
     instrument_firds_absent_t7: instFirds.absent,
     underlying_or_ref_absent_t7: refFirds.absent,
     instrument_firds_raw: instFirds.pending ? 'unknown' : String(instFirds.absent),
@@ -372,9 +499,22 @@ export function parseBlotterCsv(csvText) {
   const rawRows = parseCsvRowsRaw(csvText);
   if (rawRows.length === 0) throw new RangeError('Empty CSV blotter');
   const header = rawRows[0].map(h => h.trim());
-  const missingCols = ['trade_id', 'trade_timestamp_utc', 'entity_id', 'firm_type', 'event_in_scope', 'reporting_outcome', 'uk_emir_reported_same_txn', 'is_fx_derivative', 'is_crypto_derivative', 'direct_venues', 'underlying_kind'].filter(
-    col => !header.includes(col),
-  );
+  const seenHeaders = new Set();
+  const duplicateHeaders = [];
+  const unknownHeaders = [];
+  const allowedHeaders = new Set(CSV_COLUMNS);
+  for (const h of header) {
+    if (seenHeaders.has(h)) duplicateHeaders.push(h);
+    seenHeaders.add(h);
+    if (!allowedHeaders.has(h)) unknownHeaders.push(h);
+  }
+  if (duplicateHeaders.length > 0) {
+    throw new RangeError(`Duplicate CSV header column(s): ${duplicateHeaders.join(', ')}`);
+  }
+  if (unknownHeaders.length > 0) {
+    throw new RangeError(`Unrecognized CSV header column(s): ${unknownHeaders.join(', ')}`);
+  }
+  const missingCols = REQUIRED_CSV_COLUMNS.filter(col => !seenHeaders.has(col));
   if (missingCols.length > 0) {
     throw new RangeError(`Missing required CSV columns: ${missingCols.join(', ')}`);
   }
@@ -411,22 +551,29 @@ export function serializeBlotterCsv(rows) {
       upcoming_rca: r.upcoming_rca ?? '',
       firds_snapshot_date: r.firds_snapshot_date ?? '',
       reporting_outcome: r.reporting_outcome,
-      uk_emir_reported_same_txn: r.uk_emir_reported_same_txn,
+      uk_emir_reported_same_txn: r.uk_emir_unknown ? 'unknown' : r.uk_emir_reported_same_txn,
       asset_class: r.asset_class ?? 'other',
       is_fx_derivative: r.is_fx_derivative,
       is_crypto_derivative: r.is_crypto_derivative,
       is_article_89_fractional_right: r.is_article_89_fractional_right,
-      direct_venues: formatVenues(r.direct_venues),
-      direct_admission_requested_venues: formatVenues(r.direct_admission_requested_venues),
-      totv_match_venues: formatVenues(r.totv_match_venues),
+      direct_venues: r.direct_venues_unknown ? 'unknown' : formatVenues(r.direct_venues),
+      direct_admission_requested_venues: r.direct_admission_requested_unknown ? 'unknown' : formatVenues(r.direct_admission_requested_venues),
+      totv_match_venues: r.totv_match_unknown ? 'unknown' : formatVenues(r.totv_match_venues),
       totv_test_basis: r.totv_test_basis ?? 'none',
       underlying_kind: r.underlying_kind,
-      immediate_venues: formatVenues(r.immediate_venues),
+      immediate_venues: r.immediate_venues_unknown ? 'unknown' : formatVenues(r.immediate_venues),
       ultimate_venues: r.ultimate_unknown ? 'unknown' : formatVenues(r.ultimate_venues),
-      constituent_venues: formatConstituents(r.constituent_venues),
-      index_constituents_confirmed: r.underlying_kind === 'instrument_index' ? String(r.index_constituents_confirmed) : '',
-      fractional_ref_venues: formatVenues(r.fractional_ref_venues),
-      fractional_ref_admission_requested_venues: formatVenues(r.fractional_ref_admission_requested_venues),
+      constituent_venues: r.constituent_venues_unknown ? 'unknown' : formatConstituents(r.constituent_venues),
+      index_constituents_confirmed:
+        r.underlying_kind === 'instrument_index'
+          ? r.index_constituents_confirmed_unknown
+            ? 'unknown'
+            : String(r.index_constituents_confirmed)
+          : '',
+      fractional_ref_venues: r.fractional_ref_venues_unknown ? 'unknown' : formatVenues(r.fractional_ref_venues),
+      fractional_ref_admission_requested_venues: r.fractional_ref_admission_requested_unknown
+        ? 'unknown'
+        : formatVenues(r.fractional_ref_admission_requested_venues),
       instrument_firds_absent_t7: r.instrument_firds_raw ?? String(r.instrument_firds_absent_t7),
       underlying_or_ref_absent_t7: r.underlying_firds_raw ?? String(r.underlying_or_ref_absent_t7),
     };
@@ -694,12 +841,100 @@ export function generateSyntheticBlotter(size = 1000, seed = 2026) {
   return rows;
 }
 
-function isPre2028StrictQualifying(venues, tradeDate) {
+function isPre2028StrictQualifying(venues, tradeDate, readings = DEFAULT_READINGS) {
   if (!hasAnyVenue(venues)) return false;
   if (tradeDate >= MAR14_COMMENCEMENT_DATE) {
     return venues.uk_trading_venue || venues.uk_overseas_mtf_otf;
   }
-  return venues.uk_trading_venue || venues.gibraltar_trading_venue || venues.eu_trading_venue;
+  return (
+    venues.uk_trading_venue ||
+    venues.gibraltar_trading_venue ||
+    venues.eu_trading_venue ||
+    (Boolean(readings?.uk_overseas_mtf_otf_pre_2028) && venues.uk_overseas_mtf_otf)
+  );
+}
+
+export function factCacheKey(facts) {
+  const flex = facts.flexibility ?? DEFAULT_FLEXIBILITY;
+  const flexMask =
+    (flex.eu_only ? 1 : 0) |
+    (flex.fx ? 2 : 0) |
+    (flex.index_over_reporting ? 4 : 0);
+
+  const readings = facts.readings ?? DEFAULT_READINGS;
+  let readingsMask = 0;
+  for (let i = 0; i < READING_KEYS_BY_ORDER.length; i++) {
+    const k = READING_KEYS_BY_ORDER[i];
+    const val = Object.hasOwn(readings, k) ? Boolean(readings[k]) : Boolean(DEFAULT_READINGS[k]);
+    if (val) readingsMask |= 1 << i;
+  }
+
+  const flags = facts.instrument_flags ?? {};
+  const firds = facts.firds ?? {};
+  const flagsMask =
+    (facts.subject_to_uk_emir ? 1 : 0) |
+    (facts.uk_emir_reported_same_txn ? 2 : 0) |
+    (flags.is_fx_derivative ? 4 : 0) |
+    (flags.is_crypto_derivative ? 8 : 0) |
+    (flags.is_article_89_fractional_right ? 16 : 0) |
+    (firds.instrument_absent_t7 ? 32 : 0) |
+    (firds.underlying_or_ref_absent_t7 ? 64 : 0);
+
+  const direct = facts.direct ?? {};
+  const vKey =
+    `${venuesMask(direct.traded_or_admitted ?? emptyVenues())},` +
+    `${venuesMask(direct.admission_requested ?? emptyVenues())},` +
+    `${venuesMask(direct.totv_match ?? emptyVenues())},` +
+    `${venuesMask(flags.fractional_ref_venues ?? emptyVenues())},` +
+    `${venuesMask(flags.fractional_ref_admission_requested ?? emptyVenues())}`;
+
+  const u = facts.underlying ?? { kind: 'none' };
+  let uKey;
+  if (u.kind === 'none') {
+    uKey = 'N';
+  } else if (u.kind === 'single_chain') {
+    const deeper = Array.isArray(u.deeper) ? u.deeper.map(venuesMask).join('.') : '';
+    uKey = `S:${venuesMask(u.immediate ?? emptyVenues())}:${deeper}`;
+  } else if (u.kind === 'instrument_index') {
+    const cList = Array.isArray(u.constituents) ? u.constituents.map(venuesMask).join('.') : '';
+    uKey = `I:${u.constituents_confirmed ? 1 : 0}:${cList}`;
+  } else {
+    const cList = Array.isArray(u.constituents) ? u.constituents.map(venuesMask).join('.') : '';
+    uKey = `B:${cList}`;
+  }
+
+  return `${facts.trade_date}|${flexMask}|${readingsMask}|${flagsMask}|${vKey}|${uKey}`;
+}
+
+export function isReadingRelevantForRegime(readingKey, tradeDate) {
+  if (tradeDate >= MAR14_COMMENCEMENT_DATE) {
+    return !PRE2028_ONLY_READINGS.has(readingKey);
+  }
+  return !MAR14_ONLY_READINGS.has(readingKey);
+}
+
+export function collectFactualUkNexus(row, readings = DEFAULT_READINGS) {
+  const allowOverseas =
+    row.trade_date >= MAR14_COMMENCEMENT_DATE || Boolean(readings?.uk_overseas_mtf_otf_pre_2028);
+  const venueHasUk = v => Boolean(v && (v.uk_trading_venue || (allowOverseas && v.uk_overseas_mtf_otf)));
+  if (venueHasUk(row.direct_venues)) return true;
+  if (venueHasUk(row.direct_admission_requested_venues)) return true;
+  if (venueHasUk(row.totv_match_venues)) return true;
+  if (row.underlying_kind === 'single_chain' && venueHasUk(row.immediate_venues)) return true;
+  if (
+    (row.underlying_kind === 'instrument_index' || row.underlying_kind === 'basket') &&
+    Array.isArray(row.constituent_venues) &&
+    row.constituent_venues.some(venueHasUk)
+  ) {
+    return true;
+  }
+  if (
+    row.is_article_89_fractional_right &&
+    (venueHasUk(row.fractional_ref_venues) || venueHasUk(row.fractional_ref_admission_requested_venues))
+  ) {
+    return true;
+  }
+  return false;
 }
 
 export function buildEvaluationRequests(
@@ -708,11 +943,14 @@ export function buildEvaluationRequests(
     asOfDate = DEFAULT_AS_OF_DATE,
     panel1Flexibility = { ...DEFAULT_FLEXIBILITY },
     panel2Flexibility = { eu_only: true, fx: true, index_over_reporting: true },
+    readings = DEFAULT_READINGS,
+    prunePanel4 = true,
   } = {},
 ) {
-  const uniqueFacts = new Map(); // canonical JSON -> facts
+  const effectiveReadings = { ...DEFAULT_READINGS, ...(readings ?? {}) };
+  const uniqueFacts = new Map(); // canonical key -> facts
   const register = facts => {
-    const key = JSON.stringify(facts);
+    const key = factCacheKey(facts);
     if (!uniqueFacts.has(key)) uniqueFacts.set(key, facts);
     return key;
   };
@@ -721,27 +959,45 @@ export function buildEvaluationRequests(
   for (let idx = 0; idx < rows.length; idx++) {
     const row = rows[idx];
     if (!row.event_in_scope) {
-      rowSpecs.push({ idx, inScope: false });
+      rowSpecs.push({ idx, inScope: false, enrichmentIncomplete: false });
       continue;
     }
-    const p1Key = register(rowToFacts(row, { flexibility: panel1Flexibility }));
+    if (row.enrichment_incomplete) {
+      rowSpecs.push({ idx, inScope: true, enrichmentIncomplete: true });
+      continue;
+    }
+    const p1Key = register(rowToFacts(row, { flexibility: panel1Flexibility, readings: effectiveReadings }));
     const p1FlexCheckKey =
       row.trade_date >= FLEX_WINDOW_START && row.trade_date <= FLEX_WINDOW_END
-        ? register(rowToFacts(row, { flexibility: { eu_only: true, fx: true, index_over_reporting: true } }))
+        ? register(
+            rowToFacts(row, {
+              flexibility: { eu_only: true, fx: true, index_over_reporting: true },
+              readings: effectiveReadings,
+            }),
+          )
         : null;
-    const p2Key = register(rowToFacts(row, { tradeDate: asOfDate, flexibility: panel2Flexibility }));
-    const p2StrictKey = register(rowToFacts(row, { tradeDate: asOfDate, flexibility: DEFAULT_FLEXIBILITY }));
-    const p3Key = register(rowToFacts(row, { tradeDate: MAR14_COMMENCEMENT_DATE, flexibility: DEFAULT_FLEXIBILITY }));
+    const p2Key = register(rowToFacts(row, { tradeDate: asOfDate, flexibility: panel2Flexibility, readings: effectiveReadings }));
+    const p2StrictKey = register(rowToFacts(row, { tradeDate: asOfDate, flexibility: DEFAULT_FLEXIBILITY, readings: effectiveReadings }));
+    const p3Key = register(
+      rowToFacts(row, { tradeDate: MAR14_COMMENCEMENT_DATE, flexibility: DEFAULT_FLEXIBILITY, readings: effectiveReadings }),
+    );
 
     const p4Keys = {};
     for (const r of PANEL_4_READINGS) {
-      p4Keys[r.key] = {
-        asOf: register(rowToFacts(row, { tradeDate: asOfDate, flexibility: panel2Flexibility, readings: { [r.key]: r.alt } })),
-        mar14: register(rowToFacts(row, { tradeDate: MAR14_COMMENCEMENT_DATE, flexibility: DEFAULT_FLEXIBILITY, readings: { [r.key]: r.alt } })),
-      };
+      const altVal = !effectiveReadings[r.key];
+      const toggledReadings = { ...effectiveReadings, [r.key]: altVal };
+      const asOfKey =
+        prunePanel4 && !isReadingRelevantForRegime(r.key, asOfDate)
+          ? p2Key
+          : register(rowToFacts(row, { tradeDate: asOfDate, flexibility: panel2Flexibility, readings: toggledReadings }));
+      const mar14Key =
+        prunePanel4 && !isReadingRelevantForRegime(r.key, MAR14_COMMENCEMENT_DATE)
+          ? p3Key
+          : register(rowToFacts(row, { tradeDate: MAR14_COMMENCEMENT_DATE, flexibility: DEFAULT_FLEXIBILITY, readings: toggledReadings }));
+      p4Keys[r.key] = { asOf: asOfKey, mar14: mar14Key };
     }
 
-    rowSpecs.push({ idx, inScope: true, p1Key, p1FlexCheckKey, p2Key, p2StrictKey, p3Key, p4Keys });
+    rowSpecs.push({ idx, inScope: true, enrichmentIncomplete: false, p1Key, p1FlexCheckKey, p2Key, p2StrictKey, p3Key, p4Keys });
   }
 
   return { uniqueFacts, rowSpecs };
@@ -751,8 +1007,13 @@ export function analyzeEvaluatedRows(
   rows,
   rowSpecs,
   answerByKey,
-  { asOfDate = DEFAULT_AS_OF_DATE } = {},
+  {
+    asOfDate = DEFAULT_AS_OF_DATE,
+    readings = DEFAULT_READINGS,
+    panel1Flexibility = { ...DEFAULT_FLEXIBILITY },
+  } = {},
 ) {
+  const effectiveReadings = { ...DEFAULT_READINGS, ...(readings ?? {}) };
   const excludedEvents = rows.filter(r => !r.event_in_scope).length;
   const inScopeCount = rows.length - excludedEvents;
 
@@ -760,16 +1021,19 @@ export function analyzeEvaluatedRows(
     in_scope_events: inScopeCount,
     excluded_non_reportable_events: excludedEvents,
     excluded_event_over_reports: 0,
+    enrichment_incomplete: 0,
     outcome_counts: { accepted: 0, rejected: 0, not_submitted: 0, pending_t1: 0 },
     firds_t7_pending: 0,
     flex_window_ps26_15_eligible: 0,
     under_reporting_blind_spots: 0,
+    unrelieved_candidate_missed_reports: 0,
     mw65_blind_spots: 0,
     over_reporting_waste: 0,
     mw65_inverse_traps: 0,
     upcoming_rca_discrepancies: 0,
     upcoming_rca_gb_not_required: 0,
     optional_or_indeterminate: 0,
+    esma_totv_retest_pending: 0,
   };
 
   const panel2 = {
@@ -793,17 +1057,25 @@ export function analyzeEvaluatedRows(
     dropping_out_otc_on_eu: 0,
     dropping_out_gibraltar: 0,
     dropping_out_fx: 0,
+    dropping_out_mixed_other: 0,
     fractional_clarified: 0,
     overseas_mtf_entered: 0,
     eu_opt_uk_share_basis_shift: 0,
+    direct_to_immediate_basis_shift: 0,
     eu_opt_uk_share_relief_to_req: 0,
     esma_2017_mar14_warnings: 0,
   };
 
   const panel4 = PANEL_4_READINGS.map(r => ({
     ...r,
+    from_val: Boolean(effectiveReadings[r.key]),
+    to_val: !effectiveReadings[r.key],
     changed_as_of: 0,
     changed_mar14: 0,
+    status_changed_as_of: 0,
+    status_changed_mar14: 0,
+    basis_only_changed_as_of: 0,
+    basis_only_changed_mar14: 0,
     sample_isins: new Set(),
   }));
 
@@ -823,16 +1095,40 @@ export function analyzeEvaluatedRows(
           asset_class: row.asset_class,
           reporting_outcome: row.reporting_outcome,
           p1_status: 'excluded_event',
-          p1_basis: 'excluded_event_over_report',
+          p1_basis: 'non_reportable_event',
           p2_status: 'excluded_event',
           p3_status: 'excluded_event',
-          p3_basis: 'excluded_event_over_report',
+          p3_basis: 'non_reportable_event',
+          trade_date_flex_status: 'not_applicable',
           exception_types: 'excluded_event_over_report',
           tags: row.tags.join(';'),
         });
       }
       continue;
     }
+
+    if (spec.enrichmentIncomplete) {
+      panel1.enrichment_incomplete += 1;
+      exceptions.push({
+        trade_id: row.trade_id,
+        trade_date: row.trade_date,
+        entity_id: row.entity_id,
+        firm_type: row.firm_type,
+        instrument_isin: row.instrument_isin,
+        asset_class: row.asset_class,
+        reporting_outcome: row.reporting_outcome,
+        p1_status: 'enrichment_incomplete',
+        p1_basis: 'enrichment_incomplete',
+        p2_status: 'enrichment_incomplete',
+        p3_status: 'enrichment_incomplete',
+        p3_basis: 'enrichment_incomplete',
+        trade_date_flex_status: 'not_applicable',
+        exception_types: 'enrichment_incomplete',
+        tags: [...row.tags, ...(row.enrichment_unknown_fields ?? []).map(f => `unknown:${f}`)].join(';'),
+      });
+      continue;
+    }
+
     const a1 = answerByKey.get(spec.p1Key);
     const a1Flex = spec.p1FlexCheckKey ? answerByKey.get(spec.p1FlexCheckKey) : null;
     const a2 = answerByKey.get(spec.p2Key);
@@ -841,22 +1137,33 @@ export function analyzeEvaluatedRows(
 
     panel1.outcome_counts[row.reporting_outcome] += 1;
     if (row.tags.includes('firds_t7_pending')) panel1.firds_t7_pending += 1;
-    if (a1Flex && a1.status === 'required' && a1Flex.status === 'relief_under_supervisory_flexibility') {
+    const isFlexWindowEligible = Boolean(
+      a1Flex && a1.status === 'required' && a1Flex.status === 'relief_under_supervisory_flexibility',
+    );
+    if (isFlexWindowEligible) {
       panel1.flex_window_ps26_15_eligible += 1;
     }
     if (a1.status.startsWith('optional') || a1.status.startsWith('indeterminate')) {
       panel1.optional_or_indeterminate += 1;
     }
 
+    const tradeDateFlexStatus =
+      row.trade_date >= FLEX_WINDOW_START && row.trade_date <= FLEX_WINDOW_END && isFlexWindowEligible
+        ? 'eligible_flex_window'
+        : 'not_applicable';
+
     const rowExceptions = [];
 
     if (a1.status === 'required' && (row.reporting_outcome === 'not_submitted' || row.reporting_outcome === 'rejected')) {
       panel1.under_reporting_blind_spots += 1;
+      if (!isFlexWindowEligible) {
+        panel1.unrelieved_candidate_missed_reports += 1;
+      }
       const isMw65Chain =
         row.underlying_kind === 'single_chain' &&
         a1.basis === 'limb_b_immediate_underlying' &&
         !row.ultimate_unknown &&
-        !isPre2028StrictQualifying(row.ultimate_venues, row.trade_date);
+        !isPre2028StrictQualifying(row.ultimate_venues, row.trade_date, effectiveReadings);
       if (isMw65Chain) panel1.mw65_blind_spots += 1;
       rowExceptions.push(isMw65Chain ? 'mw65_under_reporting_blind_spot' : 'under_reporting_blind_spot');
     }
@@ -864,19 +1171,17 @@ export function analyzeEvaluatedRows(
     if (a1.status === 'not_required' && row.reporting_outcome === 'accepted') {
       panel1.over_reporting_waste += 1;
       const isMw65Inverse =
+        a1.basis === 'out_of_scope' &&
+        a1.immediate_underlying_only_applied &&
         row.underlying_kind === 'single_chain' &&
         !row.ultimate_unknown &&
-        isPre2028StrictQualifying(row.ultimate_venues, row.trade_date);
+        isPre2028StrictQualifying(row.ultimate_venues, row.trade_date, effectiveReadings);
       if (isMw65Inverse) panel1.mw65_inverse_traps += 1;
       rowExceptions.push(isMw65Inverse ? 'mw65_inverse_over_reporting' : 'over_reporting_waste');
     }
 
-    if (row.upcoming_rca && hasAnyVenue(row.direct_venues)) {
-      const hasUkNexus =
-        row.direct_venues.uk_trading_venue ||
-        row.direct_venues.uk_overseas_mtf_otf ||
-        row.immediate_venues.uk_trading_venue ||
-        row.immediate_venues.uk_overseas_mtf_otf;
+    if (row.upcoming_rca) {
+      const hasUkNexus = collectFactualUkNexus(row, effectiveReadings);
       if (a1.status === 'required' && row.upcoming_rca !== 'GB' && hasUkNexus) {
         panel1.upcoming_rca_discrepancies += 1;
         rowExceptions.push('upcoming_rca_non_gb_uk_nexus');
@@ -892,9 +1197,7 @@ export function analyzeEvaluatedRows(
     }
     if (a2.status === 'relief_under_supervisory_flexibility') {
       panel2.relieved_total += 1;
-      if (row.is_fx_derivative && a2Strict.status === 'required' && hasAnyVenue(row.direct_venues) && !row.direct_venues.eu_trading_venue) {
-        panel2.relieved_fx += 1;
-      } else if (row.is_fx_derivative && row.direct_venues.uk_trading_venue) {
+      if (a2.uk_emir_fx_gate_triggered) {
         panel2.relieved_fx += 1;
       } else {
         panel2.relieved_eu_only += 1;
@@ -919,14 +1222,32 @@ export function analyzeEvaluatedRows(
     const p2InScope = a2.status === 'required' || a2.status === 'relief_under_supervisory_flexibility';
     if (p2InScope && a3.status === 'not_required') {
       panel3.dropping_out_total += 1;
+      const hasDirectMain = hasAnyVenue(row.direct_venues);
+      const hasDirectAny =
+        hasDirectMain ||
+        hasAnyVenue(row.direct_admission_requested_venues) ||
+        hasAnyVenue(row.totv_match_venues);
       if (row.is_fx_derivative && !row.is_crypto_derivative && a3.basis === 'excluded_fx_derivative') {
         panel3.dropping_out_fx += 1;
-      } else if (row.direct_venues.gibraltar_trading_venue && !row.direct_venues.uk_trading_venue && !row.direct_venues.eu_trading_venue) {
+      } else if (
+        hasDirectMain &&
+        row.direct_venues.gibraltar_trading_venue &&
+        !row.direct_venues.uk_trading_venue &&
+        !row.direct_venues.eu_trading_venue &&
+        !row.direct_venues.uk_overseas_mtf_otf
+      ) {
         panel3.dropping_out_gibraltar += 1;
-      } else if (!hasAnyVenue(row.direct_venues)) {
+      } else if (!hasDirectAny) {
         panel3.dropping_out_otc_on_eu += 1;
-      } else {
+      } else if (
+        row.direct_venues.eu_trading_venue &&
+        !row.direct_venues.uk_trading_venue &&
+        !row.direct_venues.uk_overseas_mtf_otf &&
+        !row.direct_venues.gibraltar_trading_venue
+      ) {
         panel3.dropping_out_eu_only += 1;
+      } else {
+        panel3.dropping_out_mixed_other += 1;
       }
     }
     if (a2.status === 'indeterminate_pre2028_fractional' && a3.status === 'required' && a3.basis === 'limb_d_fractional_right') {
@@ -936,12 +1257,28 @@ export function analyzeEvaluatedRows(
       panel3.overseas_mtf_entered += 1;
       rowExceptions.push('mar14_uk_overseas_mtf_enters_scope');
     }
-    if (a2.status === 'required' && a2.basis === 'limb_a_direct_venue' && a3.status === 'required' && a3.basis === 'limb_b_immediate_underlying') {
-      panel3.eu_opt_uk_share_basis_shift += 1;
+    if (
+      a2.status === 'required' &&
+      a2.basis === 'limb_a_direct_venue' &&
+      a3.status === 'required' &&
+      a3.basis === 'limb_b_immediate_underlying'
+    ) {
+      panel3.direct_to_immediate_basis_shift += 1;
+      if (
+        row.asset_class === 'option' &&
+        row.direct_venues.eu_trading_venue &&
+        !row.direct_venues.uk_trading_venue &&
+        row.immediate_venues.uk_trading_venue
+      ) {
+        panel3.eu_opt_uk_share_basis_shift += 1;
+      }
     }
     if (a2.status === 'relief_under_supervisory_flexibility' && a3.status === 'required' && a3.basis === 'limb_b_immediate_underlying') {
       panel3.eu_opt_uk_share_relief_to_req += 1;
       rowExceptions.push('mar14_eu_opt_uk_share_relief_resurrects');
+    }
+    if (row.totv_test_basis === 'esma_2017' && (a1.status === 'required' || a3.status === 'required' || hasAnyVenue(row.totv_match_venues))) {
+      panel1.esma_totv_retest_pending += 1;
     }
     if (row.totv_test_basis === 'esma_2017' && (a3.status === 'required' || hasAnyVenue(row.totv_match_venues))) {
       panel3.esma_2017_mar14_warnings += 1;
@@ -953,8 +1290,16 @@ export function analyzeEvaluatedRows(
       const rDef = PANEL_4_READINGS[i];
       const altAsOf = answerByKey.get(spec.p4Keys[rDef.key].asOf);
       const altMar14 = answerByKey.get(spec.p4Keys[rDef.key].mar14);
-      const chAsOf = altAsOf.status !== a2.status || altAsOf.basis !== a2.basis;
-      const chMar14 = altMar14.status !== a3.status || altMar14.basis !== a3.basis;
+      const statusChAsOf = altAsOf.status !== a2.status;
+      const basisOnlyChAsOf = !statusChAsOf && altAsOf.basis !== a2.basis;
+      const statusChMar14 = altMar14.status !== a3.status;
+      const basisOnlyChMar14 = !statusChMar14 && altMar14.basis !== a3.basis;
+      if (statusChAsOf) panel4[i].status_changed_as_of += 1;
+      if (basisOnlyChAsOf) panel4[i].basis_only_changed_as_of += 1;
+      if (statusChMar14) panel4[i].status_changed_mar14 += 1;
+      if (basisOnlyChMar14) panel4[i].basis_only_changed_mar14 += 1;
+      const chAsOf = statusChAsOf || basisOnlyChAsOf;
+      const chMar14 = statusChMar14 || basisOnlyChMar14;
       if (chAsOf) panel4[i].changed_as_of += 1;
       if (chMar14) panel4[i].changed_mar14 += 1;
       if ((chAsOf || chMar14) && panel4[i].sample_isins.size < 5) {
@@ -976,6 +1321,7 @@ export function analyzeEvaluatedRows(
         p2_status: a2.status,
         p3_status: a3.status,
         p3_basis: a3.basis,
+        trade_date_flex_status: tradeDateFlexStatus,
         exception_types: rowExceptions.join(';'),
         tags: row.tags.join(';'),
       });
@@ -984,6 +1330,8 @@ export function analyzeEvaluatedRows(
 
   return {
     total_rows: rows.length,
+    readings: effectiveReadings,
+    panel1_flexibility: { ...DEFAULT_FLEXIBILITY, ...(panel1Flexibility ?? {}) },
     panel1,
     panel2,
     panel3,
@@ -994,44 +1342,53 @@ export function analyzeEvaluatedRows(
 
 export function formatSummaryMd(report, meta = {}) {
   const { panel1, panel2, panel3, panel4 } = report;
+  const readingOverrides = PANEL_4_READINGS.filter(
+    r => report.readings && report.readings[r.key] !== r.baseline,
+  ).map(r => `${r.key}=${report.readings[r.key]}`);
+  const p1Flex = report.panel1_flexibility ?? DEFAULT_FLEXIBILITY;
   const lines = [
     '# UK MiFIR Transaction Reporting Blotter Audit',
     '',
     '- **Governance & status:** `reviewed_by: null` — open MIT rule; not lawyer-reviewed, not legal advice, and not a regulatory attestation or Skilled Person report.',
-    `- **Total rows scanned:** ${report.total_rows} (in-scope events: ${panel1.in_scope_events}; excluded non-reportable events: ${panel1.excluded_non_reportable_events})`,
+    `- **Total rows scanned:** ${report.total_rows} (in-scope events: ${panel1.in_scope_events}; excluded non-reportable events: ${panel1.excluded_non_reportable_events}; held for incomplete enrichment: ${panel1.enrichment_incomplete})`,
     `- **Projection as-of date:** ${panel2.as_of_date} | **MAR 14 target date:** ${panel3.target_date}`,
+    `- **Panel 1 flexibility switches:** eu_only=${p1Flex.eu_only}, fx=${p1Flex.fx}, index_over_reporting=${p1Flex.index_over_reporting} | **Reading overrides:** ${readingOverrides.length > 0 ? readingOverrides.join(', ') : 'none (all defaults)'}`,
     ...(meta.seconds !== undefined ? [`- **Parallel evaluation:** ${meta.cores} worker(s), ${meta.seconds.toFixed(2)}s`] : []),
     '',
     '## Panel 1 — Live Reconciliation (UTC Execution Date)',
-    `- Outcomes (in-scope): accepted=${panel1.outcome_counts.accepted}, rejected=${panel1.outcome_counts.rejected}, not_submitted=${panel1.outcome_counts.not_submitted}, pending_t1=${panel1.outcome_counts.pending_t1}`,
-    `- Under-reporting blind spots (required & not_submitted/rejected): **${panel1.under_reporting_blind_spots}** (MW65 chain blind spots: ${panel1.mw65_blind_spots})`,
-    `- Over-reporting waste (not_required & accepted): **${panel1.over_reporting_waste}** (MW65 inverse traps: ${panel1.mw65_inverse_traps})`,
+    `- Outcomes (in-scope & enrichment-complete): accepted=${panel1.outcome_counts.accepted}, rejected=${panel1.outcome_counts.rejected}, not_submitted=${panel1.outcome_counts.not_submitted}, pending_t1=${panel1.outcome_counts.pending_t1}`,
+    `- Held for incomplete enrichment (` + '`enrichment_incomplete`' + `): **${panel1.enrichment_incomplete}** (unknown tri-state inputs not sent to kernel)`,
+    `- Candidate missed reports (required & not_submitted/rejected): **${panel1.under_reporting_blind_spots}** (unrelieved on trade date: **${panel1.unrelieved_candidate_missed_reports}**, MW65 chain blind spots: ${panel1.mw65_blind_spots})`,
+    `- Candidate over-reports (not_required & accepted): **${panel1.over_reporting_waste}** (MW65 inverse traps: ${panel1.mw65_inverse_traps})`,
     `- Excluded non-reportable events with accepted/pending report (excluded_event_over_reports): **${panel1.excluded_event_over_reports}**`,
     `- FIRDS Upcoming RCA != GB with UK nexus (informational): **${panel1.upcoming_rca_discrepancies}** | FIRDS Upcoming RCA = GB when not required (upcoming_rca_gb_not_required): **${panel1.upcoming_rca_gb_not_required}**`,
     `- Optional or indeterminate verdicts (optional_or_indeterminate): **${panel1.optional_or_indeterminate}**`,
     `- Post-3 Aug 2026 rows eligible for supervisory flexibility (PS26/15 para 6.13 non-correction for pre-3 Aug 2026 periods is not modelled): ${panel1.flex_window_ps26_15_eligible}`,
-    `- FIRDS T+7 unknown inputs mapped conservatively (firds_t7_pending): ${panel1.firds_t7_pending}`,
+    `- FIRDS T+7 unknown inputs mapped conservatively (firds_t7_pending): ${panel1.firds_t7_pending} | Legacy ESMA 2017 TOTV rows needing MAR 14.5.4G re-test: ${panel1.esma_totv_retest_pending}`,
     '',
-    `## Panel 2 — Supervisory Flexibility Window (${panel2.as_of_date})`,
+    `## Panel 2 — Constant-Facts Rule Replay: Supervisory Flexibility Window (${panel2.as_of_date})`,
+    `- *Methodology note:* Constant-facts rule replay projecting each row at \`${panel2.as_of_date}\` without modelling instrument maturity/delisting or mid-life FIRDS updates.`,
     `- Switchable off (relief_under_supervisory_flexibility): **${panel2.relieved_total}** (EU-only: ${panel2.relieved_eu_only}, UK EMIR FX: ${panel2.relieved_fx})`,
     `- Confirmed-zero index voluntary over-reporting switch active: ${panel2.relieved_index_voluntary}`,
     `- Red flags — non-EMIR / missing-EMIR FX staying required: **${panel2.red_flag_non_emir_fx}** (non-EMIR branch: ${panel2.red_flag_non_emir_branch_fx}, EMIR same-txn unreported: ${panel2.red_flag_emir_unreported_fx})`,
     `- Red flags — cryptoasset derivatives staying required: **${panel2.red_flag_crypto_in_scope}**`,
     `- Remaining required under flexibility: ${panel2.still_required_total}`,
     '',
-    `## Panel 3 — 3 April 2028 MAR 14 Transition Delta (${panel2.as_of_date} -> ${panel3.target_date})`,
-    `- Dropping out of scope: **${panel3.dropping_out_total}** (Direct EU-only: ${panel3.dropping_out_eu_only}, OTC on EU underlyings: ${panel3.dropping_out_otc_on_eu}, Gibraltar-only: ${panel3.dropping_out_gibraltar}, FX derivatives (not cryptoasset derivatives): ${panel3.dropping_out_fx})`,
+    `## Panel 3 — Constant-Facts Rule Replay: 3 April 2028 MAR 14 Transition Delta (${panel2.as_of_date} -> ${panel3.target_date})`,
+    `- *Methodology note:* Constant-facts rule replay at \`${panel3.target_date}\`; does not model contract expiry before cutover.`,
+    `- Dropping out of scope: **${panel3.dropping_out_total}** (Direct EU-only: ${panel3.dropping_out_eu_only}, OTC on EU underlyings: ${panel3.dropping_out_otc_on_eu}, Gibraltar-only: ${panel3.dropping_out_gibraltar}, FX derivatives (not cryptoasset derivatives): ${panel3.dropping_out_fx}, Mixed/other: ${panel3.dropping_out_mixed_other})`,
     `- Art. 89 fractional rights clarified to Limb D required: ${panel3.fractional_clarified}`,
     `- UK overseas MTF/OTF entering scope: ${panel3.overseas_mtf_entered}`,
-    `- EU-listed option on UK share basis shift (Limb A -> Limb B): ${panel3.eu_opt_uk_share_basis_shift}`,
+    `- EU-listed option on UK share basis shift (Limb A -> Limb B): ${panel3.eu_opt_uk_share_basis_shift} (all Limb A -> Limb B shifts: ${panel3.direct_to_immediate_basis_shift})`,
     `- EU-listed option on UK share Relief -> Required resurrection (Reading 13=false): ${panel3.eu_opt_uk_share_relief_to_req}`,
     `- Legacy ESMA 2017 TOTV rows requiring MAR 14.5.4G re-test: **${panel3.esma_2017_mar14_warnings}**`,
     '',
     `## Panel 4 — Open-Reading Sensitivity Matrix (${panel2.as_of_date} and ${panel3.target_date})`,
-    '| Reading | Switch | Changed As-Of | Changed MAR 14 | Sample ISINs |',
+    '| Reading | Switch | Changed As-Of (Status / Basis-Only) | Changed MAR 14 (Status / Basis-Only) | Sample ISINs |',
     '|---|---|---:|---:|---|',
     ...panel4.map(
-      r => `| ${r.id} | \`${r.key}\` (${r.baseline} -> ${r.alt}) | ${r.changed_as_of} | ${r.changed_mar14} | ${r.sample_isins.join(', ') || '-'} |`,
+      r =>
+        `| ${r.id} | \`${r.key}\` (${r.from_val} -> ${r.to_val}) | ${r.changed_as_of} (${r.status_changed_as_of} / ${r.basis_only_changed_as_of}) | ${r.changed_mar14} (${r.status_changed_mar14} / ${r.basis_only_changed_mar14}) | ${r.sample_isins.join(', ') || '-'} |`,
     ),
     '',
   ];
@@ -1052,6 +1409,7 @@ export function formatExceptionsCsv(exceptions) {
     'p2_status',
     'p3_status',
     'p3_basis',
+    'trade_date_flex_status',
     'exception_types',
     'tags',
   ];

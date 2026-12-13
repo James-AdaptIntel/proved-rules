@@ -75,12 +75,11 @@ const f32_round = function f32_round(s) {
 };
 
 const char_new = function char_new(c) {
-  return c < 55296 ? String.fromCharCode(c) : c >= 57344 && c <= 1114111 ? String.fromCodePoint(c) : String.fromCharCode(56320, c >>> 22, c >>> 11 & 2047, c & 2047);
+  return c < 55296 || c >= 57344 && c <= 1114111 ? String.fromCodePoint(c) : String.fromCharCode(56320, c >>> 22, c >>> 11 & 2047, c & 2047);
 };
 
 function char_len(s, at = 0) {
-  const c = s.codePointAt(at);
-  return c === 0xDC00 ? 4 : c > 0xFFFF ? 2 : 1;
+  return s[at] === "\uDC00" ? 4 : s.codePointAt(at) > 0xFFFF ? 2 : 1;
 }
 
 function char_code(s) {
@@ -123,9 +122,9 @@ function array_node(a, b) {
   return a.concat(b);
 }
 
-function array_swap(a, i, v) {
-  const old = a[i &= a.length - 1];
-  a[i] = v;
+function array_rmw(a, i, f) {
+  const old = a[i %= a.length];
+  a[i] = f(old);
   return tup_new(a, old);
 }
 
@@ -172,6 +171,230 @@ function io_eff(k, run) {
 }
 // Program
 // =======
+
+function $______base_DATE_next(_weekday_0) {
+  return TAB_0[Math.min(_weekday_0, 6)];
+}
+
+function $______base_DATE_shift(_days_0, _weekday_0) {
+  if (_days_0 == 0) {
+    return _weekday_0;
+  } else {
+    const _fewer_0 = (_days_0 - 1);
+    return $______base_DATE_next($$______base_DATE_shift(_fewer_0, _weekday_0));
+  }
+}
+
+function $______base_DATE_leap(_year_0) {
+  const _x_0 = $$Nat_is_eq($$Nat_mod(_year_0, (400 )), 0);
+  const _x_1 = $$Bool_and($$Nat_is_eq($$Nat_mod(_year_0, 4), 0), $$Bool_not($$Nat_is_eq($$Nat_mod(_year_0, 100), 0)));
+  return (_x_0 || _x_1);
+}
+
+function $______base_DATE_february(_leap_0) {
+  if (_leap_0) {
+    return 29;
+  } else {
+    return 28;
+  }
+}
+
+function $______base_DATE_from_zero(_month_0) {
+  if (_month_0 == 0) {
+    return 0;
+  } else {
+    const _earlier_0 = (_month_0 - 1);
+    return _earlier_0;
+  }
+}
+
+function $______base_DATE_month_length(_month_0, _leap_0) {
+  if (_month_0 == 0) {
+    return 31;
+  } else if (_month_0 == 1) {
+    return $______base_DATE_february(_leap_0);
+  } else if (_month_0 == 2) {
+    return 31;
+  } else if (_month_0 == 3) {
+    return 30;
+  } else if (_month_0 == 4) {
+    return 31;
+  } else if (_month_0 == 5) {
+    return 30;
+  } else if (_month_0 == 6) {
+    return 31;
+  } else if (_month_0 == 7) {
+    return 31;
+  } else if (_month_0 == 8) {
+    return 30;
+  } else if (_month_0 == 9) {
+    return 31;
+  } else if (_month_0 == 10) {
+    return 30;
+  } else {
+    return 31;
+  }
+}
+
+function $______base_DATE_days_before_month(_month_0, _leap_0) {
+  if (_month_0 == 0) {
+    return 0;
+  } else {
+    const _earlier_0 = (_month_0 - 1);
+    const _x_0 = $$______base_DATE_month_length(_earlier_0, _leap_0);
+    const _x_1 = $$______base_DATE_days_before_month(_earlier_0, _leap_0);
+    return nat_chk(_x_0 + _x_1);
+  }
+}
+
+function $______base_DATE_year_shift(_leap_0) {
+  if (_leap_0) {
+    return 2;
+  } else {
+    return 1;
+  }
+}
+
+function $______base_DATE_eve(_years_0) {
+  if (_years_0 == 0) {
+    return 4;
+  } else {
+    const _fewer_0 = (_years_0 - 1);
+    return $______base_DATE_shift($$______base_DATE_year_shift($$______base_DATE_leap(_fewer_0)), $$______base_DATE_eve(_fewer_0));
+  }
+}
+
+function $______base_DATE_weekday(_date_0) {
+  const _year_0 = _date_0["year"];
+  const _month_0 = _date_0["month"];
+  const _day_0 = _date_0["day"];
+  const _x_0 = $$______base_DATE_days_before_month($$______base_DATE_from_zero(_month_0), $$______base_DATE_leap(_year_0));
+  return $______base_DATE_shift(nat_chk(_day_0 + _x_0), $$______base_DATE_eve(_year_0));
+}
+
+function $______base_DATE_roll(_more_days_0, _more_months_0, _year_0, _month_0, _day_0) {
+  if (_more_days_0) {
+    return {$: "Date", "year": _year_0, "month": _month_0, "day": nat_chk(_day_0 + 1)};
+  } else {
+    if (_more_months_0) {
+      return {$: "Date", "year": _year_0, "month": nat_chk(_month_0 + 1), "day": 1};
+    } else {
+      return {$: "Date", "year": nat_chk(_year_0 + 1), "month": 1, "day": 1};
+    }
+  }
+}
+
+function $______base_DATE_tomorrow(_date_0) {
+  const _year_0 = _date_0["year"];
+  const _month_0 = _date_0["month"];
+  const _day_0 = _date_0["day"];
+  const _x_0 = $$______base_DATE_month_length($$______base_DATE_from_zero(_month_0), $$______base_DATE_leap(_year_0));
+  return $______base_DATE_roll((_day_0 < _x_0), (_month_0 < 12), _year_0, _month_0, _day_0);
+}
+
+function $______base_DATE_ahead($0, $1) {
+  for (;;) {
+    {
+      const _days_0 = $0;
+      const _date_0 = $1;
+      if (_days_0 == 0) {
+        return _date_0;
+      } else {
+        const _fewer_0 = (_days_0 - 1);
+        $0 = _fewer_0;
+        $1 = $$______base_DATE_tomorrow(_date_0);
+        continue;
+      }
+    }
+  }
+}
+
+function $______base_DATE_same(_a_0, _b_0) {
+  const _year_a_0 = _a_0["year"];
+  const _month_a_0 = _a_0["month"];
+  const _day_a_0 = _a_0["day"];
+  const _year_b_0 = _b_0["year"];
+  const _month_b_0 = _b_0["month"];
+  const _day_b_0 = _b_0["day"];
+  return $Bool_and($$Nat_is_eq(_year_a_0, _year_b_0), $$Bool_and($$Nat_is_eq(_month_a_0, _month_b_0), $$Nat_is_eq(_day_a_0, _day_b_0)));
+}
+
+function $______base_DATE_earlier(_a_0, _b_0) {
+  const _year_a_0 = _a_0["year"];
+  const _month_a_0 = _a_0["month"];
+  const _day_a_0 = _a_0["day"];
+  const _year_b_0 = _b_0["year"];
+  const _month_b_0 = _b_0["month"];
+  const _day_b_0 = _b_0["day"];
+  const _x_0 = (_month_a_0 < _month_b_0);
+  const _x_1 = $$Bool_and($$Nat_is_eq(_month_a_0, _month_b_0), (_day_a_0 < _day_b_0));
+  const _x_2 = (_year_a_0 < _year_b_0);
+  const _x_3 = $$Bool_and($$Nat_is_eq(_year_a_0, _year_b_0), (_x_0 || _x_1));
+  return (_x_2 || _x_3);
+}
+
+function $______base_DATE_no_later(_a_0, _b_0) {
+  return $Bool_not($$______base_DATE_earlier(_b_0, _a_0));
+}
+
+function $______base_DATE_real(_date_0) {
+  const _year_0 = _date_0["year"];
+  const _month_0 = _date_0["month"];
+  const _day_0 = _date_0["day"];
+  return $Bool_and($$Nat_is_le(1, _month_0), $$Bool_and($$Nat_is_le(_month_0, 12), $$Bool_and($$Nat_is_le(1, _day_0), $$Nat_is_le(_day_0, $$______base_DATE_month_length($$______base_DATE_from_zero(_month_0), $$______base_DATE_leap(_year_0))))));
+}
+
+function $______base_DATE_weekend(_weekday_0) {
+  return $Nat_is_le(5, _weekday_0);
+}
+
+function $______base_DATE_listed(_date_0, _holidays_0) {
+  if (_holidays_0.$ === "Nil") {
+    return false;
+  } else {
+    const _holiday_0 = _holidays_0["head"];
+    const _rest_0 = _holidays_0["tail"];
+    const _x_0 = $$______base_DATE_same(_date_0, _holiday_0);
+    const _x_1 = $$______base_DATE_listed(_date_0, _rest_0);
+    return (_x_0 || _x_1);
+  }
+}
+
+function $______base_DATE_business(_weekday_0, _date_0, _holidays_0) {
+  const _x_0 = $$______base_DATE_weekend(_weekday_0);
+  const _x_1 = $$______base_DATE_listed(_date_0, _holidays_0);
+  return $Bool_not((_x_0 || _x_1));
+}
+
+function $______base_DATE_after(_found_0) {
+  if (_found_0 == 0) {
+    return 0;
+  } else {
+    return nat_chk(_found_0 + 1);
+  }
+}
+
+function $______base_DATE_nth(_flags_0, _wanted_0) {
+  if (_flags_0.$ === "Nil") {
+    return 0;
+  } else {
+    const _t_0 = _flags_0["head"];
+    if (!_t_0) {
+      const _rest_0 = _flags_0["tail"];
+      return $______base_DATE_after($$______base_DATE_nth(_rest_0, _wanted_0));
+    } else {
+      const _rest_1 = _flags_0["tail"];
+      if (_wanted_0 == 0) {
+        return 0;
+      } else if (_wanted_0 == 1) {
+        return 1;
+      } else {
+        const _others_0 = (_wanted_0 - 2);
+        return $______base_DATE_after($$______base_DATE_nth(_rest_1, nat_chk(_others_0 + 1)));
+      }
+    }
+  }
+}
 
 function $default_readings() {
   return {$: "Readings", "gibraltar_in_2026_flexibility": false, "apply_firds_t7_safe_harbour": true, "mar14_admission_requested_optional": true, "uk_overseas_mtf_otf_pre_2028": false, "pre_2028_fractional_in_scope": false, "mar14_confirmed_zero_index_optional": false, "fx_relief_requires_same_txn_emir": true, "eu_relief_covers_otc_underlyings": false, "eu_relief_blocked_by_other_uk_limb": true};
@@ -447,25 +670,29 @@ function $out_of_scope_status(_regime_0, _index_over_0, _zero_idx_opt_0, _fx_car
   }
 }
 
-function $mar14_non_fx_pick(_regime_0, _primary_basis_0, _req_basis_0, _vol_a_req_0, _imm_only_0) {
+function $mar14_non_fx_pick(_regime_0, _primary_basis_0, _req_basis_0, _unconf_idx_0, _vol_a_req_0, _imm_only_0) {
   if (_req_basis_0.$ === "OutOfScope") {
-    if (_vol_a_req_0) {
-      return {$: "Assessment", "regime": _regime_0, "status": {$: "OptionalVoluntaryReporting"}, "basis": {$: "LimbAAdmissionRequested"}, "immediate_underlying_only_applied": _imm_only_0, "uk_emir_fx_gate_triggered": false};
+    if (_unconf_idx_0) {
+      return {$: "Assessment", "regime": _regime_0, "status": {$: "IndeterminateConfirmOrVoluntaryReport"}, "basis": _primary_basis_0, "immediate_underlying_only_applied": _imm_only_0, "uk_emir_fx_gate_triggered": false};
     } else {
-      return {$: "Assessment", "regime": _regime_0, "status": {$: "OptionalUnderFirdsSafeHarbour"}, "basis": _primary_basis_0, "immediate_underlying_only_applied": _imm_only_0, "uk_emir_fx_gate_triggered": false};
+      if (_vol_a_req_0) {
+        return {$: "Assessment", "regime": _regime_0, "status": {$: "OptionalVoluntaryReporting"}, "basis": {$: "LimbAAdmissionRequested"}, "immediate_underlying_only_applied": _imm_only_0, "uk_emir_fx_gate_triggered": false};
+      } else {
+        return {$: "Assessment", "regime": _regime_0, "status": {$: "OptionalUnderFirdsSafeHarbour"}, "basis": _primary_basis_0, "immediate_underlying_only_applied": _imm_only_0, "uk_emir_fx_gate_triggered": false};
+      }
     }
   } else {
     return {$: "Assessment", "regime": _regime_0, "status": {$: "Required"}, "basis": _req_basis_0, "immediate_underlying_only_applied": _imm_only_0, "uk_emir_fx_gate_triggered": false};
   }
 }
 
-function $resolve_mar14_in_scope(_regime_0, _primary_basis_0, _m_a_dir_0, _m_a_req_0, _m_a_totv_0, _m_b_0, _m_c_idx_0, _m_c_bsk_0, _m_d_0, _firds_safe_0, _adm_opt_0, _firds_0, _fx_carveout_0, _imm_only_0) {
+function $resolve_mar14_in_scope(_regime_0, _primary_basis_0, _m_a_dir_0, _m_a_req_0, _m_a_totv_0, _m_b_0, _m_c_idx_0, _m_c_bsk_0, _m_d_0, _firds_safe_0, _adm_opt_0, _firds_0, _fx_carveout_0, _imm_only_0, _unconf_idx_0) {
   const _inst_abs_0 = _firds_0["instrument_absent_t7"];
   const _ref_abs_0 = _firds_0["underlying_or_ref_absent_t7"];
   if (_fx_carveout_0) {
     return {$: "Assessment", "regime": _regime_0, "status": {$: "NotRequired"}, "basis": {$: "ExcludedFxDerivative"}, "immediate_underlying_only_applied": _imm_only_0, "uk_emir_fx_gate_triggered": false};
   } else {
-    return $mar14_non_fx_pick(_regime_0, _primary_basis_0, $$first_true_basis($$Bool_and(_m_a_dir_0, $$Bool_not($$Bool_and(_firds_safe_0, _inst_abs_0))), $$Bool_and(_m_a_req_0, $$Bool_not($$Bool_and(_adm_opt_0, _inst_abs_0))), _m_a_totv_0, $$Bool_and(_m_b_0, $$Bool_not($$Bool_and(_firds_safe_0, _ref_abs_0))), $$Bool_and(_m_c_idx_0, $$Bool_not($$Bool_and(_firds_safe_0, _ref_abs_0))), $$Bool_and(_m_c_bsk_0, $$Bool_not($$Bool_and(_firds_safe_0, _ref_abs_0))), $$Bool_and(_m_d_0, $$Bool_not($$Bool_and(_firds_safe_0, _ref_abs_0)))), $$Bool_and(_m_a_req_0, $$Bool_and(_adm_opt_0, _inst_abs_0)), _imm_only_0);
+    return $mar14_non_fx_pick(_regime_0, _primary_basis_0, $$first_true_basis($$Bool_and(_m_a_dir_0, $$Bool_not($$Bool_and(_firds_safe_0, _inst_abs_0))), $$Bool_and($$Bool_and(_m_a_req_0, $$Bool_not(_m_a_dir_0)), $$Bool_not($$Bool_and(_adm_opt_0, _inst_abs_0))), _m_a_totv_0, $$Bool_and(_m_b_0, $$Bool_not($$Bool_and(_firds_safe_0, _ref_abs_0))), $$Bool_and(_m_c_idx_0, $$Bool_not($$Bool_and(_firds_safe_0, _ref_abs_0))), $$Bool_and(_m_c_bsk_0, $$Bool_not($$Bool_and(_firds_safe_0, _ref_abs_0))), $$Bool_and(_m_d_0, $$Bool_not($$Bool_and(_firds_safe_0, _ref_abs_0)))), _unconf_idx_0, $$Bool_and($$Bool_and(_m_a_req_0, $$Bool_not(_m_a_dir_0)), $$Bool_and(_adm_opt_0, _inst_abs_0)), _imm_only_0);
   }
 }
 
@@ -560,9 +787,19 @@ function $has_continuing_nexus(_eu_blk_0, _gib_flex_0, _os_pre28_0, _frac_pre28_
 function $is_direct_or_totv_basis(_b_0) {
   if (_b_0.$ === "LimbADirectVenue") {
     return true;
-  } else if (_b_0.$ === "LimbAAdmissionRequested") {
-    return true;
   } else if (_b_0.$ === "LimbAOtcTotvMatch") {
+    return true;
+  } else {
+    return false;
+  }
+}
+
+function $is_otc_underlying_basis(_b_0) {
+  if (_b_0.$ === "LimbBImmediateUnderlying") {
+    return true;
+  } else if (_b_0.$ === "LimbCIndex") {
+    return true;
+  } else if (_b_0.$ === "LimbCBasket") {
     return true;
   } else {
     return false;
@@ -611,13 +848,13 @@ function $pick_flex_branch(_primary_basis_0, _frac_pre28_0, _f_eu_0, _f_fx_0, _e
       return {$: "Assessment", "regime": {$: "UkMiFirWithFlexibility"}, "status": {$: "IndeterminatePre2028Fractional"}, "basis": {$: "LimbDFractionalRight"}, "immediate_underlying_only_applied": _imm_only_0, "uk_emir_fx_gate_triggered": false};
     } else {
       const _x_0 = $$is_direct_or_totv_basis({$: "LimbDFractionalRight"});
-      const _x_1 = $$Bool_and(_eu_otc_0, $$Bool_not($$Bool_and($$is_index_basis({$: "LimbDFractionalRight"}), $$underlying_index_unconfirmed(_u_0))));
+      const _x_1 = $$Bool_and(_eu_otc_0, $$Bool_and($$is_otc_underlying_basis({$: "LimbDFractionalRight"}), $$Bool_not($$Bool_and($$is_index_basis({$: "LimbDFractionalRight"}), $$underlying_index_unconfirmed(_u_0)))));
       const _x_2 = $$Bool_not(_fx_same_0);
       return $pick_flex_in_scope({$: "UkMiFirWithFlexibility"}, {$: "LimbDFractionalRight"}, $$Bool_and(_f_eu_0, $$Bool_and($$Bool_not($$has_continuing_nexus(_eu_blk_0, _gib_flex_0, _os_pre28_0, _frac_pre28_0, {$: "LimbDFractionalRight"}, _dir_0, _u_0, _fl_0)), (_x_0 || _x_1))), $$Bool_and(_fx_carveout_0, _f_fx_0), $$Bool_and(_subj_emir_0, (_x_2 || _same_txn_emir_0)), _imm_only_0);
     }
   } else {
     const _x_3 = $$is_direct_or_totv_basis(_primary_basis_0);
-    const _x_4 = $$Bool_and(_eu_otc_0, $$Bool_not($$Bool_and($$is_index_basis(_primary_basis_0), $$underlying_index_unconfirmed(_u_0))));
+    const _x_4 = $$Bool_and(_eu_otc_0, $$Bool_and($$is_otc_underlying_basis(_primary_basis_0), $$Bool_not($$Bool_and($$is_index_basis(_primary_basis_0), $$underlying_index_unconfirmed(_u_0)))));
     const _x_5 = $$Bool_not(_fx_same_0);
     return $pick_flex_in_scope({$: "UkMiFirWithFlexibility"}, _primary_basis_0, $$Bool_and(_f_eu_0, $$Bool_and($$Bool_not($$has_continuing_nexus(_eu_blk_0, _gib_flex_0, _os_pre28_0, _frac_pre28_0, _primary_basis_0, _dir_0, _u_0, _fl_0)), (_x_3 || _x_4))), $$Bool_and(_fx_carveout_0, _f_fx_0), $$Bool_and(_subj_emir_0, (_x_5 || _same_txn_emir_0)), _imm_only_0);
   }
@@ -627,7 +864,7 @@ function $resolve_in_scope(_regime_0, _primary_basis_0, _m_a_dir_0, _m_a_req_0, 
   if (_regime_0.$ === "Mar14") {
     const _firds_safe_0 = _r_0["apply_firds_t7_safe_harbour"];
     const _adm_opt_0 = _r_0["mar14_admission_requested_optional"];
-    return $resolve_mar14_in_scope({$: "Mar14"}, _primary_basis_0, _m_a_dir_0, _m_a_req_0, _m_a_totv_0, _m_b_0, _m_c_idx_0, _m_c_bsk_0, _m_d_0, _firds_safe_0, _adm_opt_0, _firds_0, _fx_carveout_0, _imm_only_0);
+    return $resolve_mar14_in_scope({$: "Mar14"}, _primary_basis_0, _m_a_dir_0, _m_a_req_0, _m_a_totv_0, _m_b_0, _m_c_idx_0, _m_c_bsk_0, _m_d_0, _firds_safe_0, _adm_opt_0, _firds_0, _fx_carveout_0, _imm_only_0, $$underlying_index_unconfirmed(_u_0));
   } else if (_regime_0.$ === "UkMiFirStrict") {
     const _frac_pre28_1 = _r_0["pre_2028_fractional_in_scope"];
     return $pick_strict_in_scope(_primary_basis_0, _frac_pre28_1, _imm_only_0);
@@ -703,8 +940,12 @@ function $assess(_c_0) {
   return $assess_in_regime($$determine_regime(_trade_date_0, _flex_0), {$: "Case", "context": {$: "Context", "trade_date": _trade_date_0, "flexibility": _flex_0, "subject_to_uk_emir": _subj_emir_0, "uk_emir_reported_same_txn": _same_txn_emir_0, "readings": _r_0}, "flags": _fl_0, "direct": _dir_0, "underlying": _u_0, "firds": _firds_0});
 }
 
-function $______base_DATE_no_later(_a_0, _b_0) {
-  return $Bool_not($$______base_DATE_earlier(_b_0, _a_0));
+function $Nat_is_eq(_a_0, _b_0) {
+  return $Cmp_is_eq(cmp_new(_a_0, _b_0));
+}
+
+function $Nat_mod(_a_0, _b_0) {
+  return $Pair_snd(nat_divmod(_a_0, _b_0));
 }
 
 function $Bool_and(_a_0, _b_0) {
@@ -723,22 +964,8 @@ function $Bool_not(_b_0) {
   }
 }
 
-function $______base_DATE_earlier(_a_0, _b_0) {
-  const _year_a_0 = _a_0["year"];
-  const _month_a_0 = _a_0["month"];
-  const _day_a_0 = _a_0["day"];
-  const _year_b_0 = _b_0["year"];
-  const _month_b_0 = _b_0["month"];
-  const _day_b_0 = _b_0["day"];
-  const _x_0 = (_month_a_0 < _month_b_0);
-  const _x_1 = $$Bool_and($$Nat_is_eq(_month_a_0, _month_b_0), (_day_a_0 < _day_b_0));
-  const _x_2 = (_year_a_0 < _year_b_0);
-  const _x_3 = $$Bool_and($$Nat_is_eq(_year_a_0, _year_b_0), (_x_0 || _x_1));
-  return (_x_2 || _x_3);
-}
-
-function $Nat_is_eq(_a_0, _b_0) {
-  return $Cmp_is_eq(cmp_new(_a_0, _b_0));
+function $Nat_is_le(_a_0, _b_0) {
+  return $Cmp_is_le(cmp_new(_a_0, _b_0));
 }
 
 function $Cmp_is_eq(_c_0) {
@@ -749,17 +976,46 @@ function $Cmp_is_eq(_c_0) {
   }
 }
 
+function $Pair_snd(_p_0) {
+  const _b_0 = _p_0["snd"];
+  return _b_0;
+}
+
+function $Cmp_is_le(_c_0) {
+  if (_c_0.$ === "GT") {
+    return false;
+  } else {
+    return true;
+  }
+}
+
+const $$______base_DATE_shift = $______base_DATE_shift;
+const $$Nat_mod = $Nat_mod;
+const $$Nat_is_eq = $Nat_is_eq;
+const $$Bool_not = $Bool_not;
+const $$Bool_and = $Bool_and;
+const $$______base_DATE_month_length = $______base_DATE_month_length;
+const $$______base_DATE_days_before_month = $______base_DATE_days_before_month;
+const $$______base_DATE_leap = $______base_DATE_leap;
+const $$______base_DATE_year_shift = $______base_DATE_year_shift;
+const $$______base_DATE_eve = $______base_DATE_eve;
+const $$______base_DATE_from_zero = $______base_DATE_from_zero;
+const $$______base_DATE_tomorrow = $______base_DATE_tomorrow;
+const $$______base_DATE_earlier = $______base_DATE_earlier;
+const $$Nat_is_le = $Nat_is_le;
+const $$______base_DATE_same = $______base_DATE_same;
+const $$______base_DATE_listed = $______base_DATE_listed;
+const $$______base_DATE_weekend = $______base_DATE_weekend;
+const $$______base_DATE_nth = $______base_DATE_nth;
 const $$mar14_start = $mar14_start;
 const $$______base_DATE_no_later = $______base_DATE_no_later;
 const $$flex_start = $flex_start;
 const $$any_flexibility = $any_flexibility;
-const $$Bool_and = $Bool_and;
 const $$venue_matches = $venue_matches;
 const $$any_venue_matches = $any_venue_matches;
 const $$strict_use_os = $strict_use_os;
 const $$strict_use_gib = $strict_use_gib;
 const $$strict_use_eu = $strict_use_eu;
-const $$Bool_not = $Bool_not;
 const $$strict_qualifies = $strict_qualifies;
 const $$first_true_basis = $first_true_basis;
 const $$cont_qualifies = $cont_qualifies;
@@ -770,6 +1026,7 @@ const $$limb_c_bsk_cont = $limb_c_bsk_cont;
 const $$limb_d_cont = $limb_d_cont;
 const $$has_continuing_nexus = $has_continuing_nexus;
 const $$is_direct_or_totv_basis = $is_direct_or_totv_basis;
+const $$is_otc_underlying_basis = $is_otc_underlying_basis;
 const $$is_index_basis = $is_index_basis;
 const $$underlying_is_index = $underlying_is_index;
 const $$out_of_scope_status = $out_of_scope_status;
@@ -780,8 +1037,29 @@ const $$limb_c_idx_strict = $limb_c_idx_strict;
 const $$limb_c_bsk_strict = $limb_c_bsk_strict;
 const $$limb_d_strict = $limb_d_strict;
 const $$determine_regime = $determine_regime;
-const $$______base_DATE_earlier = $______base_DATE_earlier;
-const $$Nat_is_eq = $Nat_is_eq;export default {
+const TAB_0 = [1, 2, 3, 4, 5, 6, 0];export default {
+  "../../base/DATE:next": run_lib((a0) => run_loop($______base_DATE_next(nat_in(a0))), 1),
+  "../../base/DATE:shift": run_lib((a0,a1) => run_loop($______base_DATE_shift(nat_in(a0),nat_in(a1))), 2),
+  "../../base/DATE:leap": run_lib((a0) => run_loop($______base_DATE_leap(nat_in(a0))), 1),
+  "../../base/DATE:february": run_lib((a0) => run_loop($______base_DATE_february(a0)), 1),
+  "../../base/DATE:from_zero": run_lib((a0) => run_loop($______base_DATE_from_zero(nat_in(a0))), 1),
+  "../../base/DATE:month_length": run_lib((a0,a1) => run_loop($______base_DATE_month_length(nat_in(a0),a1)), 2),
+  "../../base/DATE:days_before_month": run_lib((a0,a1) => run_loop($______base_DATE_days_before_month(nat_in(a0),a1)), 2),
+  "../../base/DATE:year_shift": run_lib((a0) => run_loop($______base_DATE_year_shift(a0)), 1),
+  "../../base/DATE:eve": run_lib((a0) => run_loop($______base_DATE_eve(nat_in(a0))), 1),
+  "../../base/DATE:weekday": run_lib((a0) => run_loop($______base_DATE_weekday(a0)), 1),
+  "../../base/DATE:roll": run_lib((a0,a1,a2,a3,a4) => run_loop($______base_DATE_roll(a0,a1,nat_in(a2),nat_in(a3),nat_in(a4))), 5),
+  "../../base/DATE:tomorrow": run_lib((a0) => run_loop($______base_DATE_tomorrow(a0)), 1),
+  "../../base/DATE:ahead": run_lib((a0,a1) => run_loop($______base_DATE_ahead(nat_in(a0),a1)), 2),
+  "../../base/DATE:same": run_lib((a0,a1) => run_loop($______base_DATE_same(a0,a1)), 2),
+  "../../base/DATE:earlier": run_lib((a0,a1) => run_loop($______base_DATE_earlier(a0,a1)), 2),
+  "../../base/DATE:no_later": run_lib((a0,a1) => run_loop($______base_DATE_no_later(a0,a1)), 2),
+  "../../base/DATE:real": run_lib((a0) => run_loop($______base_DATE_real(a0)), 1),
+  "../../base/DATE:weekend": run_lib((a0) => run_loop($______base_DATE_weekend(nat_in(a0))), 1),
+  "../../base/DATE:listed": run_lib((a0,a1) => run_loop($______base_DATE_listed(a0,a1)), 2),
+  "../../base/DATE:business": run_lib((a0,a1,a2) => run_loop($______base_DATE_business(nat_in(a0),a1,a2)), 3),
+  "../../base/DATE:after": run_lib((a0) => run_loop($______base_DATE_after(nat_in(a0))), 1),
+  "../../base/DATE:nth": run_lib((a0,a1) => run_loop($______base_DATE_nth(a0,nat_in(a1))), 2),
   "default_readings": run_lib(() => run_loop($default_readings()), 0),
   "flex_start": run_lib(() => run_loop($flex_start()), 0),
   "mar14_start": run_lib(() => run_loop($mar14_start()), 0),
@@ -807,8 +1085,8 @@ const $$Nat_is_eq = $Nat_is_eq;export default {
   "limb_c_bsk_strict": run_lib((a0,a1,a2) => run_loop($limb_c_bsk_strict(a0,a1,a2)), 3),
   "limb_d_strict": run_lib((a0,a1,a2) => run_loop($limb_d_strict(a0,a1,a2)), 3),
   "out_of_scope_status": run_lib((a0,a1,a2,a3,a4,a5) => run_loop($out_of_scope_status(a0,a1,a2,a3,a4,a5)), 6),
-  "mar14_non_fx_pick": run_lib((a0,a1,a2,a3,a4) => run_loop($mar14_non_fx_pick(a0,a1,a2,a3,a4)), 5),
-  "resolve_mar14_in_scope": run_lib((a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13) => run_loop($resolve_mar14_in_scope(a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13)), 14),
+  "mar14_non_fx_pick": run_lib((a0,a1,a2,a3,a4,a5) => run_loop($mar14_non_fx_pick(a0,a1,a2,a3,a4,a5)), 6),
+  "resolve_mar14_in_scope": run_lib((a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14) => run_loop($resolve_mar14_in_scope(a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14)), 15),
   "limb_b_cont": run_lib((a0,a1,a2) => run_loop($limb_b_cont(a0,a1,a2)), 3),
   "limb_c_idx_cont": run_lib((a0,a1,a2) => run_loop($limb_c_idx_cont(a0,a1,a2)), 3),
   "limb_c_bsk_cont": run_lib((a0,a1,a2) => run_loop($limb_c_bsk_cont(a0,a1,a2)), 3),
@@ -817,6 +1095,7 @@ const $$Nat_is_eq = $Nat_is_eq;export default {
   "continuing_nexus_all": run_lib((a0,a1,a2,a3,a4,a5) => run_loop($continuing_nexus_all(a0,a1,a2,a3,a4,a5)), 6),
   "has_continuing_nexus": run_lib((a0,a1,a2,a3,a4,a5,a6,a7) => run_loop($has_continuing_nexus(a0,a1,a2,a3,a4,a5,a6,a7)), 8),
   "is_direct_or_totv_basis": run_lib((a0) => run_loop($is_direct_or_totv_basis(a0)), 1),
+  "is_otc_underlying_basis": run_lib((a0) => run_loop($is_otc_underlying_basis(a0)), 1),
   "is_index_basis": run_lib((a0) => run_loop($is_index_basis(a0)), 1),
   "pick_flex_in_scope": run_lib((a0,a1,a2,a3,a4,a5) => run_loop($pick_flex_in_scope(a0,a1,a2,a3,a4,a5)), 6),
   "pick_strict_in_scope": run_lib((a0,a1,a2) => run_loop($pick_strict_in_scope(a0,a1,a2)), 3),

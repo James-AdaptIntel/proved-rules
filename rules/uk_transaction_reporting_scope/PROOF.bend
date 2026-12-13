@@ -386,7 +386,7 @@ law flex_single_chain_cong:
       fe,
       Bool.and(
         Bool.not(M.has_continuing_nexus(eb, gf, op, fp, pb, dir, M.SingleChain{imm, d1}, fl)),
-        Bool.or(M.is_direct_or_totv_basis(pb), Bool.and(eo, True{}))
+        Bool.or(M.is_direct_or_totv_basis(pb), Bool.and(eo, Bool.and(M.is_otc_underlying_basis(pb), True{})))
       )
     ),
     Bool.and(fx_carve, ff),
@@ -399,7 +399,7 @@ law flex_single_chain_cong:
       fe,
       Bool.and(
         Bool.not(M.has_continuing_nexus(eb, gf, op, fp, pb, dir, M.SingleChain{imm, d2}, fl)),
-        Bool.or(M.is_direct_or_totv_basis(pb), Bool.and(eo, True{}))
+        Bool.or(M.is_direct_or_totv_basis(pb), Bool.and(eo, Bool.and(M.is_otc_underlying_basis(pb), True{})))
       )
     ),
     Bool.and(fx_carve, ff),
@@ -418,7 +418,7 @@ def flex_single_chain_cong(pb, fe, ff, subj, same, gf, op, fp, fxs, eo, eb, dir,
         fe,
         Bool.and(
           Bool.not(nx),
-          Bool.or(M.is_direct_or_totv_basis(pb), Bool.and(eo, True{}))
+          Bool.or(M.is_direct_or_totv_basis(pb), Bool.and(eo, Bool.and(M.is_otc_underlying_basis(pb), True{})))
         )
       ),
       Bool.and(fx_carve, ff),
@@ -1052,31 +1052,34 @@ def Laws.mar14_overseas_mtf_otf_witness():
 law mar14_non_fx_pick_regime:
   for pb: M.Basis
   for rb: M.Basis
+  for unconf: Bool
   for vol: Bool
   for imm: Bool
-  {Laws.assess_regime(M.mar14_non_fx_pick(M.Mar14{}, pb, rb, vol, imm)) == M.Mar14{} : M.Regime}
+  {Laws.assess_regime(M.mar14_non_fx_pick(M.Mar14{}, pb, rb, unconf, vol, imm)) == M.Mar14{} : M.Regime}
 
-def mar14_non_fx_pick_regime(pb, rb, vol, imm):
-  match rb vol:
-    case M.OutOfScope{} True{}:
+def mar14_non_fx_pick_regime(pb, rb, unconf, vol, imm):
+  match rb unconf vol:
+    case M.OutOfScope{} True{} _:
       {==}
-    case M.OutOfScope{} False{}:
+    case M.OutOfScope{} False{} True{}:
       {==}
-    case M.LimbADirectVenue{} _:
+    case M.OutOfScope{} False{} False{}:
       {==}
-    case M.LimbAAdmissionRequested{} _:
+    case M.LimbADirectVenue{} _ _:
       {==}
-    case M.LimbAOtcTotvMatch{} _:
+    case M.LimbAAdmissionRequested{} _ _:
       {==}
-    case M.LimbBImmediateUnderlying{} _:
+    case M.LimbAOtcTotvMatch{} _ _:
       {==}
-    case M.LimbCIndex{} _:
+    case M.LimbBImmediateUnderlying{} _ _:
       {==}
-    case M.LimbCBasket{} _:
+    case M.LimbCIndex{} _ _:
       {==}
-    case M.LimbDFractionalRight{} _:
+    case M.LimbCBasket{} _ _:
       {==}
-    case M.ExcludedFxDerivative{} _:
+    case M.LimbDFractionalRight{} _ _:
+      {==}
+    case M.ExcludedFxDerivative{} _ _:
       {==}
 
 law pick_flex_in_scope_regime:
@@ -1099,11 +1102,11 @@ def pick_flex_in_scope_regime(pb, eu, fx, emir, imm):
       {==}
 
 def flex_eu_expr(fe: Bool, eb: Bool, gf: Bool, op: Bool, fp: Bool, +pb: M.Basis, dir: M.DirectStatus, +u: M.Underlying, fl: M.InstrumentFlags, eo: Bool) -> Bool:
-  Bool.and(fe, Bool.and(Bool.not(M.has_continuing_nexus(eb, gf, op, fp, pb, dir, u, fl)), Bool.or(M.is_direct_or_totv_basis(pb), Bool.and(eo, Bool.not(Bool.and(M.is_index_basis(pb), M.underlying_index_unconfirmed(u)))))))
+  Bool.and(fe, Bool.and(Bool.not(M.has_continuing_nexus(eb, gf, op, fp, pb, dir, u, fl)), Bool.or(M.is_direct_or_totv_basis(pb), Bool.and(eo, Bool.and(M.is_otc_underlying_basis(pb), Bool.not(Bool.and(M.is_index_basis(pb), M.underlying_index_unconfirmed(u))))))))
 
 law resolve_mar14_regime:
   for pb: M.Basis
-  for m_a_dir: Bool
+  for +m_a_dir: Bool
   for +m_a_req: Bool
   for m_a_totv: Bool
   for m_b: Bool
@@ -1115,9 +1118,10 @@ law resolve_mar14_regime:
   for firds: M.FirdsAbsence
   for fx_carveout: Bool
   for imm_only: Bool
-  {Laws.assess_regime(M.resolve_mar14_in_scope(M.Mar14{}, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, fs, ao, firds, fx_carveout, imm_only)) == M.Mar14{} : M.Regime}
+  for unconf_idx: Bool
+  {Laws.assess_regime(M.resolve_mar14_in_scope(M.Mar14{}, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, fs, ao, firds, fx_carveout, imm_only, unconf_idx)) == M.Mar14{} : M.Regime}
 
-def resolve_mar14_regime(pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, fs, ao, firds, fx_carveout, imm_only):
+def resolve_mar14_regime(pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, fs, ao, firds, fx_carveout, imm_only, unconf_idx):
   match firds fx_carveout:
     case _ True{}:
       {==}
@@ -1126,14 +1130,15 @@ def resolve_mar14_regime(pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, 
         pb,
         M.first_true_basis(
           Bool.and(m_a_dir, Bool.not(Bool.and(fs, ia))),
-          Bool.and(m_a_req, Bool.not(Bool.and(ao, ia))),
+          Bool.and(Bool.and(m_a_req, Bool.not(m_a_dir)), Bool.not(Bool.and(ao, ia))),
           m_a_totv,
           Bool.and(m_b, Bool.not(Bool.and(fs, ra))),
           Bool.and(m_c_idx, Bool.not(Bool.and(fs, ra))),
           Bool.and(m_c_bsk, Bool.not(Bool.and(fs, ra))),
           Bool.and(m_d, Bool.not(Bool.and(fs, ra)))
         ),
-        Bool.and(m_a_req, Bool.and(ao, ia)),
+        unconf_idx,
+        Bool.and(Bool.and(m_a_req, Bool.not(m_a_dir)), Bool.and(ao, ia)),
         imm_only
       )
 
@@ -1233,7 +1238,7 @@ law resolve_in_scope_regime:
 def resolve_in_scope_regime(reg, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, flex, subj_emir, same_txn_emir, r, dir, u, fl, firds, fx_carveout, imm_only):
   match reg flex r:
     case M.Mar14{} _ M.Readings{gf, fs, ao, op, fp, zi, fxs, eo, eb}:
-      resolve_mar14_regime(pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, fs, ao, firds, fx_carveout, imm_only)
+      resolve_mar14_regime(pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, fs, ao, firds, fx_carveout, imm_only, M.underlying_index_unconfirmed(u))
     case M.UkMiFirStrict{} _ M.Readings{gf, fs, ao, op, fp, zi, fxs, eo, eb}:
       pick_strict_regime(pb, fp, imm_only)
     case M.UkMiFirWithFlexibility{} M.Flexibility{fe, ff, fi} M.Readings{gf, fs, ao, op, fp, zi, fxs, eo, eb}:
@@ -1369,31 +1374,34 @@ def Laws.date_regime_boundary_witnesses():
 law mar14_non_fx_consistent:
   for pb: M.Basis
   for rb: M.Basis
+  for unconf: Bool
   for vol: Bool
   for imm: Bool
-  {Laws.status_is_consistent_with_regime(M.mar14_non_fx_pick(M.Mar14{}, pb, rb, vol, imm)) == True{} : Bool}
+  {Laws.status_is_consistent_with_regime(M.mar14_non_fx_pick(M.Mar14{}, pb, rb, unconf, vol, imm)) == True{} : Bool}
 
-def mar14_non_fx_consistent(pb, rb, vol, imm):
-  match rb vol:
-    case M.OutOfScope{} True{}:
+def mar14_non_fx_consistent(pb, rb, unconf, vol, imm):
+  match rb unconf vol:
+    case M.OutOfScope{} True{} _:
       {==}
-    case M.OutOfScope{} False{}:
+    case M.OutOfScope{} False{} True{}:
       {==}
-    case M.LimbADirectVenue{} _:
+    case M.OutOfScope{} False{} False{}:
       {==}
-    case M.LimbAAdmissionRequested{} _:
+    case M.LimbADirectVenue{} _ _:
       {==}
-    case M.LimbAOtcTotvMatch{} _:
+    case M.LimbAAdmissionRequested{} _ _:
       {==}
-    case M.LimbBImmediateUnderlying{} _:
+    case M.LimbAOtcTotvMatch{} _ _:
       {==}
-    case M.LimbCIndex{} _:
+    case M.LimbBImmediateUnderlying{} _ _:
       {==}
-    case M.LimbCBasket{} _:
+    case M.LimbCIndex{} _ _:
       {==}
-    case M.LimbDFractionalRight{} _:
+    case M.LimbCBasket{} _ _:
       {==}
-    case M.ExcludedFxDerivative{} _:
+    case M.LimbDFractionalRight{} _ _:
+      {==}
+    case M.ExcludedFxDerivative{} _ _:
       {==}
 
 law pick_flex_consistent:
@@ -1456,7 +1464,7 @@ def out_of_scope_consistent(reg, idx_over, zopt, fx_carve, is_idx, unconf, imm):
 
 law resolve_mar14_consistent:
   for pb: M.Basis
-  for m_a_dir: Bool
+  for +m_a_dir: Bool
   for +m_a_req: Bool
   for m_a_totv: Bool
   for m_b: Bool
@@ -1468,9 +1476,10 @@ law resolve_mar14_consistent:
   for firds: M.FirdsAbsence
   for fx_carveout: Bool
   for imm_only: Bool
-  {Laws.status_is_consistent_with_regime(M.resolve_mar14_in_scope(M.Mar14{}, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, fs, ao, firds, fx_carveout, imm_only)) == True{} : Bool}
+  for unconf_idx: Bool
+  {Laws.status_is_consistent_with_regime(M.resolve_mar14_in_scope(M.Mar14{}, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, fs, ao, firds, fx_carveout, imm_only, unconf_idx)) == True{} : Bool}
 
-def resolve_mar14_consistent(pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, fs, ao, firds, fx_carveout, imm_only):
+def resolve_mar14_consistent(pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, fs, ao, firds, fx_carveout, imm_only, unconf_idx):
   match firds fx_carveout:
     case _ True{}:
       {==}
@@ -1479,14 +1488,15 @@ def resolve_mar14_consistent(pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_b
         pb,
         M.first_true_basis(
           Bool.and(m_a_dir, Bool.not(Bool.and(fs, ia))),
-          Bool.and(m_a_req, Bool.not(Bool.and(ao, ia))),
+          Bool.and(Bool.and(m_a_req, Bool.not(m_a_dir)), Bool.not(Bool.and(ao, ia))),
           m_a_totv,
           Bool.and(m_b, Bool.not(Bool.and(fs, ra))),
           Bool.and(m_c_idx, Bool.not(Bool.and(fs, ra))),
           Bool.and(m_c_bsk, Bool.not(Bool.and(fs, ra))),
           Bool.and(m_d, Bool.not(Bool.and(fs, ra)))
         ),
-        Bool.and(m_a_req, Bool.and(ao, ia)),
+        unconf_idx,
+        Bool.and(Bool.and(m_a_req, Bool.not(m_a_dir)), Bool.and(ao, ia)),
         imm_only
       )
 
@@ -1586,7 +1596,7 @@ law resolve_in_scope_consistent:
 def resolve_in_scope_consistent(reg, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, flex, subj_emir, same_txn_emir, r, dir, u, fl, firds, fx_carveout, imm_only):
   match reg flex r:
     case M.Mar14{} _ M.Readings{gf, fs, ao, op, fp, zi, fxs, eo, eb}:
-      resolve_mar14_consistent(pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, fs, ao, firds, fx_carveout, imm_only)
+      resolve_mar14_consistent(pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, fs, ao, firds, fx_carveout, imm_only, M.underlying_index_unconfirmed(u))
     case M.UkMiFirStrict{} _ M.Readings{gf, fs, ao, op, fp, zi, fxs, eo, eb}:
       pick_strict_consistent(pb, fp, imm_only)
     case M.UkMiFirWithFlexibility{} M.Flexibility{fe, ff, fi} M.Readings{gf, fs, ao, op, fp, zi, fxs, eo, eb}:
@@ -1971,169 +1981,193 @@ def Laws.mar14_fx_excluded_witness():
 # Law 17: Crypto-derivative precedence
 # --------------------------------------
 
-def no_fx_mar14_pick(pb: M.Basis, rb: M.Basis, vol: Bool, imm: Bool) -> {Bool.or(Laws.is_excluded_fx_basis(pb), Bool.or(Laws.is_excluded_fx_basis(rb), Bool.and(Bool.not(Laws.is_excluded_fx_basis(Laws.assess_basis(M.mar14_non_fx_pick(M.Mar14{}, pb, rb, vol, imm)))), Bool.not(Laws.assess_fx_gate(M.mar14_non_fx_pick(M.Mar14{}, pb, rb, vol, imm)))))) == True{} : Bool}:
-  match pb rb vol:
-    case M.ExcludedFxDerivative{} _ _:
+law no_fx_mar14_pick:
+  for pb: M.Basis
+  for rb: M.Basis
+  for unconf: Bool
+  for vol: Bool
+  for imm: Bool
+  {Bool.or(Laws.is_excluded_fx_basis(pb), Bool.or(Laws.is_excluded_fx_basis(rb), Bool.and(Bool.not(Laws.is_excluded_fx_basis(Laws.assess_basis(M.mar14_non_fx_pick(M.Mar14{}, pb, rb, unconf, vol, imm)))), Bool.not(Laws.assess_fx_gate(M.mar14_non_fx_pick(M.Mar14{}, pb, rb, unconf, vol, imm)))))) == True{} : Bool}
+
+def no_fx_mar14_pick(pb, rb, unconf, vol, imm):
+  match pb rb unconf vol:
+    case M.ExcludedFxDerivative{} _ _ _:
       {==}
-    case M.OutOfScope{} M.OutOfScope{} True{}:
+    case M.OutOfScope{} M.OutOfScope{} True{} _:
       {==}
-    case M.OutOfScope{} M.OutOfScope{} False{}:
+    case M.OutOfScope{} M.OutOfScope{} False{} True{}:
       {==}
-    case M.OutOfScope{} M.LimbADirectVenue{} _:
+    case M.OutOfScope{} M.OutOfScope{} False{} False{}:
       {==}
-    case M.OutOfScope{} M.LimbAAdmissionRequested{} _:
+    case M.OutOfScope{} M.LimbADirectVenue{} _ _:
       {==}
-    case M.OutOfScope{} M.LimbAOtcTotvMatch{} _:
+    case M.OutOfScope{} M.LimbAAdmissionRequested{} _ _:
       {==}
-    case M.OutOfScope{} M.LimbBImmediateUnderlying{} _:
+    case M.OutOfScope{} M.LimbAOtcTotvMatch{} _ _:
       {==}
-    case M.OutOfScope{} M.LimbCIndex{} _:
+    case M.OutOfScope{} M.LimbBImmediateUnderlying{} _ _:
       {==}
-    case M.OutOfScope{} M.LimbCBasket{} _:
+    case M.OutOfScope{} M.LimbCIndex{} _ _:
       {==}
-    case M.OutOfScope{} M.LimbDFractionalRight{} _:
+    case M.OutOfScope{} M.LimbCBasket{} _ _:
       {==}
-    case M.OutOfScope{} M.ExcludedFxDerivative{} _:
+    case M.OutOfScope{} M.LimbDFractionalRight{} _ _:
       {==}
-    case M.LimbADirectVenue{} M.OutOfScope{} True{}:
+    case M.OutOfScope{} M.ExcludedFxDerivative{} _ _:
       {==}
-    case M.LimbADirectVenue{} M.OutOfScope{} False{}:
+    case M.LimbADirectVenue{} M.OutOfScope{} True{} _:
       {==}
-    case M.LimbADirectVenue{} M.LimbADirectVenue{} _:
+    case M.LimbADirectVenue{} M.OutOfScope{} False{} True{}:
       {==}
-    case M.LimbADirectVenue{} M.LimbAAdmissionRequested{} _:
+    case M.LimbADirectVenue{} M.OutOfScope{} False{} False{}:
       {==}
-    case M.LimbADirectVenue{} M.LimbAOtcTotvMatch{} _:
+    case M.LimbADirectVenue{} M.LimbADirectVenue{} _ _:
       {==}
-    case M.LimbADirectVenue{} M.LimbBImmediateUnderlying{} _:
+    case M.LimbADirectVenue{} M.LimbAAdmissionRequested{} _ _:
       {==}
-    case M.LimbADirectVenue{} M.LimbCIndex{} _:
+    case M.LimbADirectVenue{} M.LimbAOtcTotvMatch{} _ _:
       {==}
-    case M.LimbADirectVenue{} M.LimbCBasket{} _:
+    case M.LimbADirectVenue{} M.LimbBImmediateUnderlying{} _ _:
       {==}
-    case M.LimbADirectVenue{} M.LimbDFractionalRight{} _:
+    case M.LimbADirectVenue{} M.LimbCIndex{} _ _:
       {==}
-    case M.LimbADirectVenue{} M.ExcludedFxDerivative{} _:
+    case M.LimbADirectVenue{} M.LimbCBasket{} _ _:
       {==}
-    case M.LimbAAdmissionRequested{} M.OutOfScope{} True{}:
+    case M.LimbADirectVenue{} M.LimbDFractionalRight{} _ _:
       {==}
-    case M.LimbAAdmissionRequested{} M.OutOfScope{} False{}:
+    case M.LimbADirectVenue{} M.ExcludedFxDerivative{} _ _:
       {==}
-    case M.LimbAAdmissionRequested{} M.LimbADirectVenue{} _:
+    case M.LimbAAdmissionRequested{} M.OutOfScope{} True{} _:
       {==}
-    case M.LimbAAdmissionRequested{} M.LimbAAdmissionRequested{} _:
+    case M.LimbAAdmissionRequested{} M.OutOfScope{} False{} True{}:
       {==}
-    case M.LimbAAdmissionRequested{} M.LimbAOtcTotvMatch{} _:
+    case M.LimbAAdmissionRequested{} M.OutOfScope{} False{} False{}:
       {==}
-    case M.LimbAAdmissionRequested{} M.LimbBImmediateUnderlying{} _:
+    case M.LimbAAdmissionRequested{} M.LimbADirectVenue{} _ _:
       {==}
-    case M.LimbAAdmissionRequested{} M.LimbCIndex{} _:
+    case M.LimbAAdmissionRequested{} M.LimbAAdmissionRequested{} _ _:
       {==}
-    case M.LimbAAdmissionRequested{} M.LimbCBasket{} _:
+    case M.LimbAAdmissionRequested{} M.LimbAOtcTotvMatch{} _ _:
       {==}
-    case M.LimbAAdmissionRequested{} M.LimbDFractionalRight{} _:
+    case M.LimbAAdmissionRequested{} M.LimbBImmediateUnderlying{} _ _:
       {==}
-    case M.LimbAAdmissionRequested{} M.ExcludedFxDerivative{} _:
+    case M.LimbAAdmissionRequested{} M.LimbCIndex{} _ _:
       {==}
-    case M.LimbAOtcTotvMatch{} M.OutOfScope{} True{}:
+    case M.LimbAAdmissionRequested{} M.LimbCBasket{} _ _:
       {==}
-    case M.LimbAOtcTotvMatch{} M.OutOfScope{} False{}:
+    case M.LimbAAdmissionRequested{} M.LimbDFractionalRight{} _ _:
       {==}
-    case M.LimbAOtcTotvMatch{} M.LimbADirectVenue{} _:
+    case M.LimbAAdmissionRequested{} M.ExcludedFxDerivative{} _ _:
       {==}
-    case M.LimbAOtcTotvMatch{} M.LimbAAdmissionRequested{} _:
+    case M.LimbAOtcTotvMatch{} M.OutOfScope{} True{} _:
       {==}
-    case M.LimbAOtcTotvMatch{} M.LimbAOtcTotvMatch{} _:
+    case M.LimbAOtcTotvMatch{} M.OutOfScope{} False{} True{}:
       {==}
-    case M.LimbAOtcTotvMatch{} M.LimbBImmediateUnderlying{} _:
+    case M.LimbAOtcTotvMatch{} M.OutOfScope{} False{} False{}:
       {==}
-    case M.LimbAOtcTotvMatch{} M.LimbCIndex{} _:
+    case M.LimbAOtcTotvMatch{} M.LimbADirectVenue{} _ _:
       {==}
-    case M.LimbAOtcTotvMatch{} M.LimbCBasket{} _:
+    case M.LimbAOtcTotvMatch{} M.LimbAAdmissionRequested{} _ _:
       {==}
-    case M.LimbAOtcTotvMatch{} M.LimbDFractionalRight{} _:
+    case M.LimbAOtcTotvMatch{} M.LimbAOtcTotvMatch{} _ _:
       {==}
-    case M.LimbAOtcTotvMatch{} M.ExcludedFxDerivative{} _:
+    case M.LimbAOtcTotvMatch{} M.LimbBImmediateUnderlying{} _ _:
       {==}
-    case M.LimbBImmediateUnderlying{} M.OutOfScope{} True{}:
+    case M.LimbAOtcTotvMatch{} M.LimbCIndex{} _ _:
       {==}
-    case M.LimbBImmediateUnderlying{} M.OutOfScope{} False{}:
+    case M.LimbAOtcTotvMatch{} M.LimbCBasket{} _ _:
       {==}
-    case M.LimbBImmediateUnderlying{} M.LimbADirectVenue{} _:
+    case M.LimbAOtcTotvMatch{} M.LimbDFractionalRight{} _ _:
       {==}
-    case M.LimbBImmediateUnderlying{} M.LimbAAdmissionRequested{} _:
+    case M.LimbAOtcTotvMatch{} M.ExcludedFxDerivative{} _ _:
       {==}
-    case M.LimbBImmediateUnderlying{} M.LimbAOtcTotvMatch{} _:
+    case M.LimbBImmediateUnderlying{} M.OutOfScope{} True{} _:
       {==}
-    case M.LimbBImmediateUnderlying{} M.LimbBImmediateUnderlying{} _:
+    case M.LimbBImmediateUnderlying{} M.OutOfScope{} False{} True{}:
       {==}
-    case M.LimbBImmediateUnderlying{} M.LimbCIndex{} _:
+    case M.LimbBImmediateUnderlying{} M.OutOfScope{} False{} False{}:
       {==}
-    case M.LimbBImmediateUnderlying{} M.LimbCBasket{} _:
+    case M.LimbBImmediateUnderlying{} M.LimbADirectVenue{} _ _:
       {==}
-    case M.LimbBImmediateUnderlying{} M.LimbDFractionalRight{} _:
+    case M.LimbBImmediateUnderlying{} M.LimbAAdmissionRequested{} _ _:
       {==}
-    case M.LimbBImmediateUnderlying{} M.ExcludedFxDerivative{} _:
+    case M.LimbBImmediateUnderlying{} M.LimbAOtcTotvMatch{} _ _:
       {==}
-    case M.LimbCIndex{} M.OutOfScope{} True{}:
+    case M.LimbBImmediateUnderlying{} M.LimbBImmediateUnderlying{} _ _:
       {==}
-    case M.LimbCIndex{} M.OutOfScope{} False{}:
+    case M.LimbBImmediateUnderlying{} M.LimbCIndex{} _ _:
       {==}
-    case M.LimbCIndex{} M.LimbADirectVenue{} _:
+    case M.LimbBImmediateUnderlying{} M.LimbCBasket{} _ _:
       {==}
-    case M.LimbCIndex{} M.LimbAAdmissionRequested{} _:
+    case M.LimbBImmediateUnderlying{} M.LimbDFractionalRight{} _ _:
       {==}
-    case M.LimbCIndex{} M.LimbAOtcTotvMatch{} _:
+    case M.LimbBImmediateUnderlying{} M.ExcludedFxDerivative{} _ _:
       {==}
-    case M.LimbCIndex{} M.LimbBImmediateUnderlying{} _:
+    case M.LimbCIndex{} M.OutOfScope{} True{} _:
       {==}
-    case M.LimbCIndex{} M.LimbCIndex{} _:
+    case M.LimbCIndex{} M.OutOfScope{} False{} True{}:
       {==}
-    case M.LimbCIndex{} M.LimbCBasket{} _:
+    case M.LimbCIndex{} M.OutOfScope{} False{} False{}:
       {==}
-    case M.LimbCIndex{} M.LimbDFractionalRight{} _:
+    case M.LimbCIndex{} M.LimbADirectVenue{} _ _:
       {==}
-    case M.LimbCIndex{} M.ExcludedFxDerivative{} _:
+    case M.LimbCIndex{} M.LimbAAdmissionRequested{} _ _:
       {==}
-    case M.LimbCBasket{} M.OutOfScope{} True{}:
+    case M.LimbCIndex{} M.LimbAOtcTotvMatch{} _ _:
       {==}
-    case M.LimbCBasket{} M.OutOfScope{} False{}:
+    case M.LimbCIndex{} M.LimbBImmediateUnderlying{} _ _:
       {==}
-    case M.LimbCBasket{} M.LimbADirectVenue{} _:
+    case M.LimbCIndex{} M.LimbCIndex{} _ _:
       {==}
-    case M.LimbCBasket{} M.LimbAAdmissionRequested{} _:
+    case M.LimbCIndex{} M.LimbCBasket{} _ _:
       {==}
-    case M.LimbCBasket{} M.LimbAOtcTotvMatch{} _:
+    case M.LimbCIndex{} M.LimbDFractionalRight{} _ _:
       {==}
-    case M.LimbCBasket{} M.LimbBImmediateUnderlying{} _:
+    case M.LimbCIndex{} M.ExcludedFxDerivative{} _ _:
       {==}
-    case M.LimbCBasket{} M.LimbCIndex{} _:
+    case M.LimbCBasket{} M.OutOfScope{} True{} _:
       {==}
-    case M.LimbCBasket{} M.LimbCBasket{} _:
+    case M.LimbCBasket{} M.OutOfScope{} False{} True{}:
       {==}
-    case M.LimbCBasket{} M.LimbDFractionalRight{} _:
+    case M.LimbCBasket{} M.OutOfScope{} False{} False{}:
       {==}
-    case M.LimbCBasket{} M.ExcludedFxDerivative{} _:
+    case M.LimbCBasket{} M.LimbADirectVenue{} _ _:
       {==}
-    case M.LimbDFractionalRight{} M.OutOfScope{} True{}:
+    case M.LimbCBasket{} M.LimbAAdmissionRequested{} _ _:
       {==}
-    case M.LimbDFractionalRight{} M.OutOfScope{} False{}:
+    case M.LimbCBasket{} M.LimbAOtcTotvMatch{} _ _:
       {==}
-    case M.LimbDFractionalRight{} M.LimbADirectVenue{} _:
+    case M.LimbCBasket{} M.LimbBImmediateUnderlying{} _ _:
       {==}
-    case M.LimbDFractionalRight{} M.LimbAAdmissionRequested{} _:
+    case M.LimbCBasket{} M.LimbCIndex{} _ _:
       {==}
-    case M.LimbDFractionalRight{} M.LimbAOtcTotvMatch{} _:
+    case M.LimbCBasket{} M.LimbCBasket{} _ _:
       {==}
-    case M.LimbDFractionalRight{} M.LimbBImmediateUnderlying{} _:
+    case M.LimbCBasket{} M.LimbDFractionalRight{} _ _:
       {==}
-    case M.LimbDFractionalRight{} M.LimbCIndex{} _:
+    case M.LimbCBasket{} M.ExcludedFxDerivative{} _ _:
       {==}
-    case M.LimbDFractionalRight{} M.LimbCBasket{} _:
+    case M.LimbDFractionalRight{} M.OutOfScope{} True{} _:
       {==}
-    case M.LimbDFractionalRight{} M.LimbDFractionalRight{} _:
+    case M.LimbDFractionalRight{} M.OutOfScope{} False{} True{}:
       {==}
-    case M.LimbDFractionalRight{} M.ExcludedFxDerivative{} _:
+    case M.LimbDFractionalRight{} M.OutOfScope{} False{} False{}:
+      {==}
+    case M.LimbDFractionalRight{} M.LimbADirectVenue{} _ _:
+      {==}
+    case M.LimbDFractionalRight{} M.LimbAAdmissionRequested{} _ _:
+      {==}
+    case M.LimbDFractionalRight{} M.LimbAOtcTotvMatch{} _ _:
+      {==}
+    case M.LimbDFractionalRight{} M.LimbBImmediateUnderlying{} _ _:
+      {==}
+    case M.LimbDFractionalRight{} M.LimbCIndex{} _ _:
+      {==}
+    case M.LimbDFractionalRight{} M.LimbCBasket{} _ _:
+      {==}
+    case M.LimbDFractionalRight{} M.LimbDFractionalRight{} _ _:
+      {==}
+    case M.LimbDFractionalRight{} M.ExcludedFxDerivative{} _ _:
       {==}
 
 def no_fx_flex_pick(pb: M.Basis, eu: Bool, emir: Bool, imm: Bool) -> {Bool.or(Laws.is_excluded_fx_basis(pb), Bool.and(Bool.not(Laws.is_excluded_fx_basis(Laws.assess_basis(M.pick_flex_in_scope(M.UkMiFirWithFlexibility{}, pb, eu, False{}, emir, imm)))), Bool.not(Laws.assess_fx_gate(M.pick_flex_in_scope(M.UkMiFirWithFlexibility{}, pb, eu, False{}, emir, imm))))) == True{} : Bool}:
@@ -2173,28 +2207,42 @@ def no_fx_flex_pick(pb: M.Basis, eu: Bool, emir: Bool, imm: Bool) -> {Bool.or(La
     case M.LimbDFractionalRight{} False{} _:
       {==}
 
-def no_fx_mar14_ft(pb: M.Basis, +b1: Bool, +b2: Bool, +b3: Bool, +b4: Bool, +b5: Bool, +b6: Bool, +b7: Bool, vol: Bool, imm: Bool) -> {Bool.or(Laws.is_excluded_fx_basis(pb), Bool.and(Bool.not(Laws.is_excluded_fx_basis(Laws.assess_basis(M.mar14_non_fx_pick(M.Mar14{}, pb, M.first_true_basis(b1, b2, b3, b4, b5, b6, b7), vol, imm)))), Bool.not(Laws.assess_fx_gate(M.mar14_non_fx_pick(M.Mar14{}, pb, M.first_true_basis(b1, b2, b3, b4, b5, b6, b7), vol, imm))))) == True{} : Bool}:
+law no_fx_mar14_ft:
+  for pb: M.Basis
+  for +b1: Bool
+  for +b2: Bool
+  for +b3: Bool
+  for +b4: Bool
+  for +b5: Bool
+  for +b6: Bool
+  for +b7: Bool
+  for unconf: Bool
+  for vol: Bool
+  for imm: Bool
+  {Bool.or(Laws.is_excluded_fx_basis(pb), Bool.and(Bool.not(Laws.is_excluded_fx_basis(Laws.assess_basis(M.mar14_non_fx_pick(M.Mar14{}, pb, M.first_true_basis(b1, b2, b3, b4, b5, b6, b7), unconf, vol, imm)))), Bool.not(Laws.assess_fx_gate(M.mar14_non_fx_pick(M.Mar14{}, pb, M.first_true_basis(b1, b2, b3, b4, b5, b6, b7), unconf, vol, imm))))) == True{} : Bool}
+
+def no_fx_mar14_ft(pb, b1, b2, b3, b4, b5, b6, b7, unconf, vol, imm):
   match b1 b2 b3 b4 b5 b6 b7:
     case True{} _ _ _ _ _ _:
-      no_fx_mar14_pick(pb, M.LimbADirectVenue{}, vol, imm)
+      no_fx_mar14_pick(pb, M.LimbADirectVenue{}, unconf, vol, imm)
     case False{} True{} _ _ _ _ _:
-      no_fx_mar14_pick(pb, M.LimbAAdmissionRequested{}, vol, imm)
+      no_fx_mar14_pick(pb, M.LimbAAdmissionRequested{}, unconf, vol, imm)
     case False{} False{} True{} _ _ _ _:
-      no_fx_mar14_pick(pb, M.LimbAOtcTotvMatch{}, vol, imm)
+      no_fx_mar14_pick(pb, M.LimbAOtcTotvMatch{}, unconf, vol, imm)
     case False{} False{} False{} True{} _ _ _:
-      no_fx_mar14_pick(pb, M.LimbBImmediateUnderlying{}, vol, imm)
+      no_fx_mar14_pick(pb, M.LimbBImmediateUnderlying{}, unconf, vol, imm)
     case False{} False{} False{} False{} True{} _ _:
-      no_fx_mar14_pick(pb, M.LimbCIndex{}, vol, imm)
+      no_fx_mar14_pick(pb, M.LimbCIndex{}, unconf, vol, imm)
     case False{} False{} False{} False{} False{} True{} _:
-      no_fx_mar14_pick(pb, M.LimbCBasket{}, vol, imm)
+      no_fx_mar14_pick(pb, M.LimbCBasket{}, unconf, vol, imm)
     case False{} False{} False{} False{} False{} False{} True{}:
-      no_fx_mar14_pick(pb, M.LimbDFractionalRight{}, vol, imm)
+      no_fx_mar14_pick(pb, M.LimbDFractionalRight{}, unconf, vol, imm)
     case False{} False{} False{} False{} False{} False{} False{}:
-      no_fx_mar14_pick(pb, M.OutOfScope{}, vol, imm)
+      no_fx_mar14_pick(pb, M.OutOfScope{}, unconf, vol, imm)
 
 law no_fx_resolve_mar14:
   for pb: M.Basis
-  for m_a_dir: Bool
+  for +m_a_dir: Bool
   for +m_a_req: Bool
   for m_a_totv: Bool
   for m_b: Bool
@@ -2205,21 +2253,23 @@ law no_fx_resolve_mar14:
   for +ao: Bool
   for firds: M.FirdsAbsence
   for imm_only: Bool
-  {Bool.or(Laws.is_excluded_fx_basis(pb), Bool.and(Bool.not(Laws.is_excluded_fx_basis(Laws.assess_basis(M.resolve_mar14_in_scope(M.Mar14{}, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, fs, ao, firds, False{}, imm_only)))), Bool.not(Laws.assess_fx_gate(M.resolve_mar14_in_scope(M.Mar14{}, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, fs, ao, firds, False{}, imm_only))))) == True{} : Bool}
+  for unconf_idx: Bool
+  {Bool.or(Laws.is_excluded_fx_basis(pb), Bool.and(Bool.not(Laws.is_excluded_fx_basis(Laws.assess_basis(M.resolve_mar14_in_scope(M.Mar14{}, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, fs, ao, firds, False{}, imm_only, unconf_idx)))), Bool.not(Laws.assess_fx_gate(M.resolve_mar14_in_scope(M.Mar14{}, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, fs, ao, firds, False{}, imm_only, unconf_idx))))) == True{} : Bool}
 
-def no_fx_resolve_mar14(pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, fs, ao, firds, imm_only):
+def no_fx_resolve_mar14(pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, fs, ao, firds, imm_only, unconf_idx):
   match firds:
     case M.FirdsAbsence{+ia, +ra}:
       no_fx_mar14_ft(
         pb,
         Bool.and(m_a_dir, Bool.not(Bool.and(fs, ia))),
-        Bool.and(m_a_req, Bool.not(Bool.and(ao, ia))),
+        Bool.and(Bool.and(m_a_req, Bool.not(m_a_dir)), Bool.not(Bool.and(ao, ia))),
         m_a_totv,
         Bool.and(m_b, Bool.not(Bool.and(fs, ra))),
         Bool.and(m_c_idx, Bool.not(Bool.and(fs, ra))),
         Bool.and(m_c_bsk, Bool.not(Bool.and(fs, ra))),
         Bool.and(m_d, Bool.not(Bool.and(fs, ra))),
-        Bool.and(m_a_req, Bool.and(ao, ia)),
+        unconf_idx,
+        Bool.and(Bool.and(m_a_req, Bool.not(m_a_dir)), Bool.and(ao, ia)),
         imm_only
       )
 
@@ -2293,7 +2343,7 @@ law no_fx_resolve_in_scope:
 def no_fx_resolve_in_scope(reg, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, flex, subj_emir, same_txn_emir, r, dir, u, fl, firds, imm_only):
   match reg flex r:
     case M.Mar14{} _ M.Readings{gf, fs, ao, op, fp, zi, fxs, eo, eb}:
-      no_fx_resolve_mar14(pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, fs, ao, firds, imm_only)
+      no_fx_resolve_mar14(pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, fs, ao, firds, imm_only, M.underlying_index_unconfirmed(u))
     case M.UkMiFirStrict{} _ M.Readings{gf, fs, ao, op, fp, zi, fxs, eo, eb}:
       no_fx_pick_strict(pb, fp, imm_only)
     case M.UkMiFirWithFlexibility{} M.Flexibility{fe, ff, fi} M.Readings{gf, fs, ao, op, fp, zi, fxs, eo, eb}:
@@ -2744,44 +2794,46 @@ def cont_nexus_basket_eq(
     case False{} M.OutOfScope{} _:
       {==}
 
-def basket_pick_flex_branch_eq(
-  +pb: M.Basis,
-  +fp: Bool,
-  fe: Bool,
-  ff: Bool,
-  +eb: Bool,
-  +gf: Bool,
-  +op: Bool,
-  eo: Bool,
-  fxs: Bool,
-  subj: Bool,
-  same: Bool,
-  fx_c: Bool,
-  +dir: M.DirectStatus,
-  +fl: M.InstrumentFlags,
-  +cs1: M.VenueList,
-  +cs2: M.VenueList,
-  h_cont: {M.any_venue_matches(op, Bool.not(gf), False{}, cs1) == M.any_venue_matches(op, Bool.not(gf), False{}, cs2) : Bool},
-  imm: Bool
-) -> {M.pick_flex_branch(pb, fp, fe, ff, eb, gf, op, eo, fxs, subj, same, fx_c, dir, M.Basket{cs1}, fl, imm) == M.pick_flex_branch(pb, fp, fe, ff, eb, gf, op, eo, fxs, subj, same, fx_c, dir, M.Basket{cs2}, fl, imm) : M.Assessment}:
+law basket_pick_flex_branch_eq:
+  for +pb: M.Basis
+  for +fp: Bool
+  for fe: Bool
+  for ff: Bool
+  for +eb: Bool
+  for +gf: Bool
+  for +op: Bool
+  for eo: Bool
+  for fxs: Bool
+  for subj: Bool
+  for same: Bool
+  for fx_c: Bool
+  for +dir: M.DirectStatus
+  for +fl: M.InstrumentFlags
+  for +cs1: M.VenueList
+  for +cs2: M.VenueList
+  for h_cont: {M.any_venue_matches(op, Bool.not(gf), False{}, cs1) == M.any_venue_matches(op, Bool.not(gf), False{}, cs2) : Bool}
+  for imm: Bool
+  {M.pick_flex_branch(pb, fp, fe, ff, eb, gf, op, eo, fxs, subj, same, fx_c, dir, M.Basket{cs1}, fl, imm) == M.pick_flex_branch(pb, fp, fe, ff, eb, gf, op, eo, fxs, subj, same, fx_c, dir, M.Basket{cs2}, fl, imm) : M.Assessment}
+
+def basket_pick_flex_branch_eq(pb, fp, fe, ff, eb, gf, op, eo, fxs, subj, same, fx_c, dir, fl, cs1, cs2, h_cont, imm):
   match pb fp:
     case M.LimbDFractionalRight{} False{}:
       {==}
     case M.LimbDFractionalRight{} True{}:
       %Equal.sym(Bool, M.has_continuing_nexus(eb, gf, op, True{}, M.LimbDFractionalRight{}, dir, M.Basket{cs1}, fl), M.has_continuing_nexus(eb, gf, op, True{}, M.LimbDFractionalRight{}, dir, M.Basket{cs2}, fl), cont_nexus_basket_eq(eb, gf, op, True{}, M.LimbDFractionalRight{}, dir, fl, cs1, cs2, h_cont)) :
-        {M.pick_flex_in_scope(M.UkMiFirWithFlexibility{}, M.LimbDFractionalRight{}, Bool.and(fe, Bool.and(Bool.not(_), Bool.or(False{}, Bool.and(eo, True{})))), Bool.and(fx_c, ff), Bool.and(subj, Bool.or(Bool.not(fxs), same)), imm) == M.pick_flex_branch(M.LimbDFractionalRight{}, True{}, fe, ff, eb, gf, op, eo, fxs, subj, same, fx_c, dir, M.Basket{cs2}, fl, imm) : M.Assessment}
+        {M.pick_flex_in_scope(M.UkMiFirWithFlexibility{}, M.LimbDFractionalRight{}, Bool.and(fe, Bool.and(Bool.not(_), Bool.or(False{}, Bool.and(eo, False{})))), Bool.and(fx_c, ff), Bool.and(subj, Bool.or(Bool.not(fxs), same)), imm) == M.pick_flex_branch(M.LimbDFractionalRight{}, True{}, fe, ff, eb, gf, op, eo, fxs, subj, same, fx_c, dir, M.Basket{cs2}, fl, imm) : M.Assessment}
       {==}
     case M.LimbADirectVenue{} _:
       %Equal.sym(Bool, M.has_continuing_nexus(eb, gf, op, fp, M.LimbADirectVenue{}, dir, M.Basket{cs1}, fl), M.has_continuing_nexus(eb, gf, op, fp, M.LimbADirectVenue{}, dir, M.Basket{cs2}, fl), cont_nexus_basket_eq(eb, gf, op, fp, M.LimbADirectVenue{}, dir, fl, cs1, cs2, h_cont)) :
-        {M.pick_flex_in_scope(M.UkMiFirWithFlexibility{}, M.LimbADirectVenue{}, Bool.and(fe, Bool.and(Bool.not(_), Bool.or(True{}, Bool.and(eo, True{})))), Bool.and(fx_c, ff), Bool.and(subj, Bool.or(Bool.not(fxs), same)), imm) == M.pick_flex_branch(M.LimbADirectVenue{}, fp, fe, ff, eb, gf, op, eo, fxs, subj, same, fx_c, dir, M.Basket{cs2}, fl, imm) : M.Assessment}
+        {M.pick_flex_in_scope(M.UkMiFirWithFlexibility{}, M.LimbADirectVenue{}, Bool.and(fe, Bool.and(Bool.not(_), Bool.or(True{}, Bool.and(eo, False{})))), Bool.and(fx_c, ff), Bool.and(subj, Bool.or(Bool.not(fxs), same)), imm) == M.pick_flex_branch(M.LimbADirectVenue{}, fp, fe, ff, eb, gf, op, eo, fxs, subj, same, fx_c, dir, M.Basket{cs2}, fl, imm) : M.Assessment}
       {==}
     case M.LimbAAdmissionRequested{} _:
       %Equal.sym(Bool, M.has_continuing_nexus(eb, gf, op, fp, M.LimbAAdmissionRequested{}, dir, M.Basket{cs1}, fl), M.has_continuing_nexus(eb, gf, op, fp, M.LimbAAdmissionRequested{}, dir, M.Basket{cs2}, fl), cont_nexus_basket_eq(eb, gf, op, fp, M.LimbAAdmissionRequested{}, dir, fl, cs1, cs2, h_cont)) :
-        {M.pick_flex_in_scope(M.UkMiFirWithFlexibility{}, M.LimbAAdmissionRequested{}, Bool.and(fe, Bool.and(Bool.not(_), Bool.or(True{}, Bool.and(eo, True{})))), Bool.and(fx_c, ff), Bool.and(subj, Bool.or(Bool.not(fxs), same)), imm) == M.pick_flex_branch(M.LimbAAdmissionRequested{}, fp, fe, ff, eb, gf, op, eo, fxs, subj, same, fx_c, dir, M.Basket{cs2}, fl, imm) : M.Assessment}
+        {M.pick_flex_in_scope(M.UkMiFirWithFlexibility{}, M.LimbAAdmissionRequested{}, Bool.and(fe, Bool.and(Bool.not(_), Bool.or(False{}, Bool.and(eo, False{})))), Bool.and(fx_c, ff), Bool.and(subj, Bool.or(Bool.not(fxs), same)), imm) == M.pick_flex_branch(M.LimbAAdmissionRequested{}, fp, fe, ff, eb, gf, op, eo, fxs, subj, same, fx_c, dir, M.Basket{cs2}, fl, imm) : M.Assessment}
       {==}
     case M.LimbAOtcTotvMatch{} _:
       %Equal.sym(Bool, M.has_continuing_nexus(eb, gf, op, fp, M.LimbAOtcTotvMatch{}, dir, M.Basket{cs1}, fl), M.has_continuing_nexus(eb, gf, op, fp, M.LimbAOtcTotvMatch{}, dir, M.Basket{cs2}, fl), cont_nexus_basket_eq(eb, gf, op, fp, M.LimbAOtcTotvMatch{}, dir, fl, cs1, cs2, h_cont)) :
-        {M.pick_flex_in_scope(M.UkMiFirWithFlexibility{}, M.LimbAOtcTotvMatch{}, Bool.and(fe, Bool.and(Bool.not(_), Bool.or(True{}, Bool.and(eo, True{})))), Bool.and(fx_c, ff), Bool.and(subj, Bool.or(Bool.not(fxs), same)), imm) == M.pick_flex_branch(M.LimbAOtcTotvMatch{}, fp, fe, ff, eb, gf, op, eo, fxs, subj, same, fx_c, dir, M.Basket{cs2}, fl, imm) : M.Assessment}
+        {M.pick_flex_in_scope(M.UkMiFirWithFlexibility{}, M.LimbAOtcTotvMatch{}, Bool.and(fe, Bool.and(Bool.not(_), Bool.or(True{}, Bool.and(eo, False{})))), Bool.and(fx_c, ff), Bool.and(subj, Bool.or(Bool.not(fxs), same)), imm) == M.pick_flex_branch(M.LimbAOtcTotvMatch{}, fp, fe, ff, eb, gf, op, eo, fxs, subj, same, fx_c, dir, M.Basket{cs2}, fl, imm) : M.Assessment}
       {==}
     case M.LimbBImmediateUnderlying{} _:
       %Equal.sym(Bool, M.has_continuing_nexus(eb, gf, op, fp, M.LimbBImmediateUnderlying{}, dir, M.Basket{cs1}, fl), M.has_continuing_nexus(eb, gf, op, fp, M.LimbBImmediateUnderlying{}, dir, M.Basket{cs2}, fl), cont_nexus_basket_eq(eb, gf, op, fp, M.LimbBImmediateUnderlying{}, dir, fl, cs1, cs2, h_cont)) :
@@ -2797,47 +2849,49 @@ def basket_pick_flex_branch_eq(
       {==}
     case M.ExcludedFxDerivative{} _:
       %Equal.sym(Bool, M.has_continuing_nexus(eb, gf, op, fp, M.ExcludedFxDerivative{}, dir, M.Basket{cs1}, fl), M.has_continuing_nexus(eb, gf, op, fp, M.ExcludedFxDerivative{}, dir, M.Basket{cs2}, fl), cont_nexus_basket_eq(eb, gf, op, fp, M.ExcludedFxDerivative{}, dir, fl, cs1, cs2, h_cont)) :
-        {M.pick_flex_in_scope(M.UkMiFirWithFlexibility{}, M.ExcludedFxDerivative{}, Bool.and(fe, Bool.and(Bool.not(_), Bool.or(False{}, Bool.and(eo, True{})))), Bool.and(fx_c, ff), Bool.and(subj, Bool.or(Bool.not(fxs), same)), imm) == M.pick_flex_branch(M.ExcludedFxDerivative{}, fp, fe, ff, eb, gf, op, eo, fxs, subj, same, fx_c, dir, M.Basket{cs2}, fl, imm) : M.Assessment}
+        {M.pick_flex_in_scope(M.UkMiFirWithFlexibility{}, M.ExcludedFxDerivative{}, Bool.and(fe, Bool.and(Bool.not(_), Bool.or(False{}, Bool.and(eo, False{})))), Bool.and(fx_c, ff), Bool.and(subj, Bool.or(Bool.not(fxs), same)), imm) == M.pick_flex_branch(M.ExcludedFxDerivative{}, fp, fe, ff, eb, gf, op, eo, fxs, subj, same, fx_c, dir, M.Basket{cs2}, fl, imm) : M.Assessment}
       {==}
     case M.OutOfScope{} _:
       %Equal.sym(Bool, M.has_continuing_nexus(eb, gf, op, fp, M.OutOfScope{}, dir, M.Basket{cs1}, fl), M.has_continuing_nexus(eb, gf, op, fp, M.OutOfScope{}, dir, M.Basket{cs2}, fl), cont_nexus_basket_eq(eb, gf, op, fp, M.OutOfScope{}, dir, fl, cs1, cs2, h_cont)) :
-        {M.pick_flex_in_scope(M.UkMiFirWithFlexibility{}, M.OutOfScope{}, Bool.and(fe, Bool.and(Bool.not(_), Bool.or(False{}, Bool.and(eo, True{})))), Bool.and(fx_c, ff), Bool.and(subj, Bool.or(Bool.not(fxs), same)), imm) == M.pick_flex_branch(M.OutOfScope{}, fp, fe, ff, eb, gf, op, eo, fxs, subj, same, fx_c, dir, M.Basket{cs2}, fl, imm) : M.Assessment}
+        {M.pick_flex_in_scope(M.UkMiFirWithFlexibility{}, M.OutOfScope{}, Bool.and(fe, Bool.and(Bool.not(_), Bool.or(False{}, Bool.and(eo, False{})))), Bool.and(fx_c, ff), Bool.and(subj, Bool.or(Bool.not(fxs), same)), imm) == M.pick_flex_branch(M.OutOfScope{}, fp, fe, ff, eb, gf, op, eo, fxs, subj, same, fx_c, dir, M.Basket{cs2}, fl, imm) : M.Assessment}
       {==}
 
 def basket_pick_strict_eq(pb: M.Basis, fp: Bool, imm: Bool) -> {M.pick_strict_in_scope(pb, fp, imm) == M.pick_strict_in_scope(pb, fp, imm) : M.Assessment}:
   {==}
 
-def basket_resolve_eq(
-  reg: M.Regime,
-  pb: M.Basis,
-  m_a_dir: Bool,
-  m_a_req: Bool,
-  m_a_totv: Bool,
-  m_b: Bool,
-  m_c_idx: Bool,
-  m_c_bsk: Bool,
-  m_d: Bool,
-  flex: M.Flexibility,
-  subj: Bool,
-  same: Bool,
-  +gf: Bool,
-  fs: Bool,
-  ao: Bool,
-  op: Bool,
-  fp: Bool,
-  zi: Bool,
-  fxs: Bool,
-  eo: Bool,
-  eb: Bool,
-  dir: M.DirectStatus,
-  fl: M.InstrumentFlags,
-  firds: M.FirdsAbsence,
-  fx_c: Bool,
-  +cs1: M.VenueList,
-  +cs2: M.VenueList,
-  h_cont: {M.any_venue_matches(op, Bool.not(gf), False{}, cs1) == M.any_venue_matches(op, Bool.not(gf), False{}, cs2) : Bool},
-  imm: Bool
-) -> {M.resolve_in_scope(reg, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, flex, subj, same, M.Readings{gf, fs, ao, op, fp, zi, fxs, eo, eb}, dir, M.Basket{cs1}, fl, firds, fx_c, imm) == M.resolve_in_scope(reg, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, flex, subj, same, M.Readings{gf, fs, ao, op, fp, zi, fxs, eo, eb}, dir, M.Basket{cs2}, fl, firds, fx_c, imm) : M.Assessment}:
+law basket_resolve_eq:
+  for reg: M.Regime
+  for pb: M.Basis
+  for m_a_dir: Bool
+  for m_a_req: Bool
+  for m_a_totv: Bool
+  for m_b: Bool
+  for m_c_idx: Bool
+  for m_c_bsk: Bool
+  for m_d: Bool
+  for flex: M.Flexibility
+  for subj: Bool
+  for same: Bool
+  for +gf: Bool
+  for fs: Bool
+  for ao: Bool
+  for op: Bool
+  for fp: Bool
+  for zi: Bool
+  for fxs: Bool
+  for eo: Bool
+  for eb: Bool
+  for dir: M.DirectStatus
+  for fl: M.InstrumentFlags
+  for firds: M.FirdsAbsence
+  for fx_c: Bool
+  for +cs1: M.VenueList
+  for +cs2: M.VenueList
+  for h_cont: {M.any_venue_matches(op, Bool.not(gf), False{}, cs1) == M.any_venue_matches(op, Bool.not(gf), False{}, cs2) : Bool}
+  for imm: Bool
+  {M.resolve_in_scope(reg, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, flex, subj, same, M.Readings{gf, fs, ao, op, fp, zi, fxs, eo, eb}, dir, M.Basket{cs1}, fl, firds, fx_c, imm) == M.resolve_in_scope(reg, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, flex, subj, same, M.Readings{gf, fs, ao, op, fp, zi, fxs, eo, eb}, dir, M.Basket{cs2}, fl, firds, fx_c, imm) : M.Assessment}
+
+def basket_resolve_eq(reg, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, flex, subj, same, gf, fs, ao, op, fp, zi, fxs, eo, eb, dir, fl, firds, fx_c, cs1, cs2, h_cont, imm):
   match reg flex:
     case M.Mar14{} _:
       {==}
@@ -2846,37 +2900,39 @@ def basket_resolve_eq(
     case M.UkMiFirWithFlexibility{} M.Flexibility{fe, ff, fi}:
       basket_pick_flex_branch_eq(pb, fp, fe, ff, eb, gf, op, eo, fxs, subj, same, fx_c, dir, fl, cs1, cs2, h_cont, imm)
 
-def basket_after_basis_eq(
-  reg: M.Regime,
-  pb: M.Basis,
-  m_a_dir: Bool,
-  m_a_req: Bool,
-  m_a_totv: Bool,
-  m_b: Bool,
-  m_c_idx: Bool,
-  m_c_bsk: Bool,
-  m_d: Bool,
-  flex: M.Flexibility,
-  subj: Bool,
-  same: Bool,
-  +gf: Bool,
-  fs: Bool,
-  ao: Bool,
-  op: Bool,
-  fp: Bool,
-  zi: Bool,
-  fxs: Bool,
-  eo: Bool,
-  eb: Bool,
-  dir: M.DirectStatus,
-  fl: M.InstrumentFlags,
-  firds: M.FirdsAbsence,
-  fx_c: Bool,
-  +cs1: M.VenueList,
-  +cs2: M.VenueList,
-  h_cont: {M.any_venue_matches(op, Bool.not(gf), False{}, cs1) == M.any_venue_matches(op, Bool.not(gf), False{}, cs2) : Bool},
-  imm: Bool
-) -> {M.assess_after_basis(reg, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, flex, subj, same, M.Readings{gf, fs, ao, op, fp, zi, fxs, eo, eb}, dir, M.Basket{cs1}, fl, firds, fx_c, imm) == M.assess_after_basis(reg, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, flex, subj, same, M.Readings{gf, fs, ao, op, fp, zi, fxs, eo, eb}, dir, M.Basket{cs2}, fl, firds, fx_c, imm) : M.Assessment}:
+law basket_after_basis_eq:
+  for reg: M.Regime
+  for pb: M.Basis
+  for m_a_dir: Bool
+  for m_a_req: Bool
+  for m_a_totv: Bool
+  for m_b: Bool
+  for m_c_idx: Bool
+  for m_c_bsk: Bool
+  for m_d: Bool
+  for flex: M.Flexibility
+  for subj: Bool
+  for same: Bool
+  for +gf: Bool
+  for fs: Bool
+  for ao: Bool
+  for op: Bool
+  for fp: Bool
+  for zi: Bool
+  for fxs: Bool
+  for eo: Bool
+  for eb: Bool
+  for dir: M.DirectStatus
+  for fl: M.InstrumentFlags
+  for firds: M.FirdsAbsence
+  for fx_c: Bool
+  for +cs1: M.VenueList
+  for +cs2: M.VenueList
+  for h_cont: {M.any_venue_matches(op, Bool.not(gf), False{}, cs1) == M.any_venue_matches(op, Bool.not(gf), False{}, cs2) : Bool}
+  for imm: Bool
+  {M.assess_after_basis(reg, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, flex, subj, same, M.Readings{gf, fs, ao, op, fp, zi, fxs, eo, eb}, dir, M.Basket{cs1}, fl, firds, fx_c, imm) == M.assess_after_basis(reg, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, flex, subj, same, M.Readings{gf, fs, ao, op, fp, zi, fxs, eo, eb}, dir, M.Basket{cs2}, fl, firds, fx_c, imm) : M.Assessment}
+
+def basket_after_basis_eq(reg, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, flex, subj, same, gf, fs, ao, op, fp, zi, fxs, eo, eb, dir, fl, firds, fx_c, cs1, cs2, h_cont, imm):
   match pb flex:
     case M.OutOfScope{} M.Flexibility{fe, ff, fi}:
       {==}
@@ -3002,9 +3058,9 @@ def basket_flex_basis(pb: M.Basis, eu: Bool, fx: Bool, emir: Bool, imm: Bool) ->
     case False{} False{} _:
       {==}
 
-def basket_uk_mar14_safe(ia: Bool, ao: Bool, +md: Bool, imm: Bool) -> {Laws.assess_basis(M.mar14_non_fx_pick(M.Mar14{}, M.LimbCBasket{}, M.first_true_basis(False{}, False{}, False{}, False{}, False{}, False{}, Bool.and(md, False{})), False{}, imm)) == M.LimbCBasket{} : M.Basis}:
+def basket_uk_mar14_safe(ia: Bool, ao: Bool, +md: Bool, imm: Bool) -> {Laws.assess_basis(M.mar14_non_fx_pick(M.Mar14{}, M.LimbCBasket{}, M.first_true_basis(False{}, False{}, False{}, False{}, False{}, False{}, Bool.and(md, False{})), False{}, False{}, imm)) == M.LimbCBasket{} : M.Basis}:
   %Equal.sym(Bool, Bool.and(md, False{}), False{}, B.Bool.and_false_r(md)) :
-    {Laws.assess_basis(M.mar14_non_fx_pick(M.Mar14{}, M.LimbCBasket{}, M.first_true_basis(False{}, False{}, False{}, False{}, False{}, False{}, _), False{}, imm)) == M.LimbCBasket{} : M.Basis}
+    {Laws.assess_basis(M.mar14_non_fx_pick(M.Mar14{}, M.LimbCBasket{}, M.first_true_basis(False{}, False{}, False{}, False{}, False{}, False{}, _), False{}, False{}, imm)) == M.LimbCBasket{} : M.Basis}
   {==}
 
 law basket_uk_done:
@@ -3500,8 +3556,8 @@ def Laws.firds_t7_limb_b_unaffected_by_instrument_absent(td, h, flex, subj, same
 
 law firds_mar14_fs_false_eq:
   for pb: M.Basis
-  for m_a_dir: Bool
-  for m_a_req: Bool
+  for +m_a_dir: Bool
+  for +m_a_req: Bool
   for m_a_totv: Bool
   for m_b: Bool
   for m_c_idx: Bool
@@ -3514,19 +3570,20 @@ law firds_mar14_fs_false_eq:
   for ra2: Bool
   for fx_c: Bool
   for imm_only: Bool
+  for unconf_idx: Bool
   for eq_adm: {Bool.and(ao, ia1) == Bool.and(ao, ia2) : Bool}
   for eq_req_inv: {Bool.not(Bool.and(ao, ia1)) == Bool.not(Bool.and(ao, ia2)) : Bool}
-  {M.resolve_mar14_in_scope(M.Mar14{}, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, False{}, ao, M.FirdsAbsence{ia1, ra1}, fx_c, imm_only) == M.resolve_mar14_in_scope(M.Mar14{}, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, False{}, ao, M.FirdsAbsence{ia2, ra2}, fx_c, imm_only) : M.Assessment}
+  {M.resolve_mar14_in_scope(M.Mar14{}, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, False{}, ao, M.FirdsAbsence{ia1, ra1}, fx_c, imm_only, unconf_idx) == M.resolve_mar14_in_scope(M.Mar14{}, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, False{}, ao, M.FirdsAbsence{ia2, ra2}, fx_c, imm_only, unconf_idx) : M.Assessment}
 
-def firds_mar14_fs_false_eq(pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, ao, ia1, ra1, ia2, ra2, fx_c, imm_only, eq_adm, eq_req_inv):
+def firds_mar14_fs_false_eq(pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, ao, ia1, ra1, ia2, ra2, fx_c, imm_only, unconf_idx, eq_adm, eq_req_inv):
   match fx_c:
     case True{}:
       {==}
     case False{}:
       %Equal.sym(Bool, Bool.and(ao, ia1), Bool.and(ao, ia2), eq_adm) :
-        {M.mar14_non_fx_pick(M.Mar14{}, pb, M.first_true_basis(Bool.and(m_a_dir, True{}), Bool.and(m_a_req, Bool.not(Bool.and(ao, ia1))), m_a_totv, Bool.and(m_b, True{}), Bool.and(m_c_idx, True{}), Bool.and(m_c_bsk, True{}), Bool.and(m_d, True{})), Bool.and(m_a_req, _), imm_only) == M.mar14_non_fx_pick(M.Mar14{}, pb, M.first_true_basis(Bool.and(m_a_dir, True{}), Bool.and(m_a_req, Bool.not(Bool.and(ao, ia2))), m_a_totv, Bool.and(m_b, True{}), Bool.and(m_c_idx, True{}), Bool.and(m_c_bsk, True{}), Bool.and(m_d, True{})), Bool.and(m_a_req, Bool.and(ao, ia2)), imm_only) : M.Assessment}
+        {M.mar14_non_fx_pick(M.Mar14{}, pb, M.first_true_basis(Bool.and(m_a_dir, True{}), Bool.and(Bool.and(m_a_req, Bool.not(m_a_dir)), Bool.not(Bool.and(ao, ia1))), m_a_totv, Bool.and(m_b, True{}), Bool.and(m_c_idx, True{}), Bool.and(m_c_bsk, True{}), Bool.and(m_d, True{})), unconf_idx, Bool.and(Bool.and(m_a_req, Bool.not(m_a_dir)), _), imm_only) == M.mar14_non_fx_pick(M.Mar14{}, pb, M.first_true_basis(Bool.and(m_a_dir, True{}), Bool.and(Bool.and(m_a_req, Bool.not(m_a_dir)), Bool.not(Bool.and(ao, ia2))), m_a_totv, Bool.and(m_b, True{}), Bool.and(m_c_idx, True{}), Bool.and(m_c_bsk, True{}), Bool.and(m_d, True{})), unconf_idx, Bool.and(Bool.and(m_a_req, Bool.not(m_a_dir)), Bool.and(ao, ia2)), imm_only) : M.Assessment}
       %Equal.sym(Bool, Bool.not(Bool.and(ao, ia1)), Bool.not(Bool.and(ao, ia2)), eq_req_inv) :
-        {M.mar14_non_fx_pick(M.Mar14{}, pb, M.first_true_basis(Bool.and(m_a_dir, True{}), Bool.and(m_a_req, _), m_a_totv, Bool.and(m_b, True{}), Bool.and(m_c_idx, True{}), Bool.and(m_c_bsk, True{}), Bool.and(m_d, True{})), Bool.and(m_a_req, Bool.and(ao, ia2)), imm_only) == M.mar14_non_fx_pick(M.Mar14{}, pb, M.first_true_basis(Bool.and(m_a_dir, True{}), Bool.and(m_a_req, Bool.not(Bool.and(ao, ia2))), m_a_totv, Bool.and(m_b, True{}), Bool.and(m_c_idx, True{}), Bool.and(m_c_bsk, True{}), Bool.and(m_d, True{})), Bool.and(m_a_req, Bool.and(ao, ia2)), imm_only) : M.Assessment}
+        {M.mar14_non_fx_pick(M.Mar14{}, pb, M.first_true_basis(Bool.and(m_a_dir, True{}), Bool.and(Bool.and(m_a_req, Bool.not(m_a_dir)), _), m_a_totv, Bool.and(m_b, True{}), Bool.and(m_c_idx, True{}), Bool.and(m_c_bsk, True{}), Bool.and(m_d, True{})), unconf_idx, Bool.and(Bool.and(m_a_req, Bool.not(m_a_dir)), Bool.and(ao, ia2)), imm_only) == M.mar14_non_fx_pick(M.Mar14{}, pb, M.first_true_basis(Bool.and(m_a_dir, True{}), Bool.and(Bool.and(m_a_req, Bool.not(m_a_dir)), Bool.not(Bool.and(ao, ia2))), m_a_totv, Bool.and(m_b, True{}), Bool.and(m_c_idx, True{}), Bool.and(m_c_bsk, True{}), Bool.and(m_d, True{})), unconf_idx, Bool.and(Bool.and(m_a_req, Bool.not(m_a_dir)), Bool.and(ao, ia2)), imm_only) : M.Assessment}
       {==}
 
 law firds_resolve_fs_false_eq:
@@ -3566,7 +3623,7 @@ law firds_resolve_fs_false_eq:
 def firds_resolve_fs_false_eq(reg, pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, flex, subj, same, gf, ao, op, fp, zi, fxs, eo, eb, dir, u, fl, ia1, ra1, ia2, ra2, fx_c, imm_only, eq_adm, eq_req_inv):
   match reg pb flex fp:
     case M.Mar14{} _ _ _:
-      firds_mar14_fs_false_eq(pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, ao, ia1, ra1, ia2, ra2, fx_c, imm_only, eq_adm, eq_req_inv)
+      firds_mar14_fs_false_eq(pb, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, ao, ia1, ra1, ia2, ra2, fx_c, imm_only, M.underlying_index_unconfirmed(u), eq_adm, eq_req_inv)
     case M.UkMiFirStrict{} M.LimbDFractionalRight{} _ False{}:
       {==}
     case M.UkMiFirStrict{} M.LimbDFractionalRight{} _ True{}:
@@ -3859,4 +3916,339 @@ def Laws.unconfirmed_index_blocks_eu_relief_default():
   {==}
 
 def Laws.cont_qualifies_respects_reading_7():
+  {==}
+
+# Laws 32-37 (Astra 6.3 audit additions)
+# --------------------------------------
+
+law eu_adm_req_flex_body:
+  for td: D.Date
+  for f_fx: Bool
+  for f_idx: Bool
+  for subj: Bool
+  for same: Bool
+  for r: M.Readings
+  for crypto: Bool
+  for firds: M.FirdsAbsence
+  {M.assess_in_regime(M.UkMiFirWithFlexibility{}, M.Case{M.Context{td, M.Flexibility{True{}, f_fx, f_idx}, subj, same, r}, Laws.non_frac_flags(False{}, crypto), M.DirectStatus{Laws.empty_venues(), Laws.eu_venues(), Laws.empty_venues()}, M.NoUnderlying{}, firds}) == M.Assessment{M.UkMiFirWithFlexibility{}, M.Required{}, M.LimbAAdmissionRequested{}, False{}, False{}} : M.Assessment}
+
+law eu_adm_req_flex_done:
+  for subj: Bool
+  for same: Bool
+  for gf: Bool
+  for op: Bool
+  for fp: Bool
+  for fxs: Bool
+  for +eo: Bool
+  for eb: Bool
+  for crypto: Bool
+  {M.pick_flex_in_scope(M.UkMiFirWithFlexibility{}, M.LimbAAdmissionRequested{}, Bool.and(Bool.not(M.has_continuing_nexus(eb, gf, op, fp, M.LimbAAdmissionRequested{}, M.DirectStatus{Laws.empty_venues(), Laws.eu_venues(), Laws.empty_venues()}, M.NoUnderlying{}, M.InstrumentFlags{False{}, crypto, False{}, Laws.empty_venues(), Laws.empty_venues()})), Bool.and(eo, False{})), False{}, Bool.and(subj, Bool.or(Bool.not(fxs), same)), False{}) == M.Assessment{M.UkMiFirWithFlexibility{}, M.Required{}, M.LimbAAdmissionRequested{}, False{}, False{}} : M.Assessment}
+
+def eu_adm_req_flex_done(subj, same, gf, op, fp, fxs, eo, eb, crypto):
+  %Equal.sym(Bool, Bool.and(eo, False{}), False{}, B.Bool.and_false_r(eo)) :
+    {M.pick_flex_in_scope(M.UkMiFirWithFlexibility{}, M.LimbAAdmissionRequested{}, Bool.and(Bool.not(M.has_continuing_nexus(eb, gf, op, fp, M.LimbAAdmissionRequested{}, M.DirectStatus{Laws.empty_venues(), Laws.eu_venues(), Laws.empty_venues()}, M.NoUnderlying{}, M.InstrumentFlags{False{}, crypto, False{}, Laws.empty_venues(), Laws.empty_venues()})), _), False{}, Bool.and(subj, Bool.or(Bool.not(fxs), same)), False{}) == M.Assessment{M.UkMiFirWithFlexibility{}, M.Required{}, M.LimbAAdmissionRequested{}, False{}, False{}} : M.Assessment}
+  %Equal.sym(Bool, Bool.and(Bool.not(M.has_continuing_nexus(eb, gf, op, fp, M.LimbAAdmissionRequested{}, M.DirectStatus{Laws.empty_venues(), Laws.eu_venues(), Laws.empty_venues()}, M.NoUnderlying{}, M.InstrumentFlags{False{}, crypto, False{}, Laws.empty_venues(), Laws.empty_venues()})), False{}), False{}, B.Bool.and_false_r(Bool.not(M.has_continuing_nexus(eb, gf, op, fp, M.LimbAAdmissionRequested{}, M.DirectStatus{Laws.empty_venues(), Laws.eu_venues(), Laws.empty_venues()}, M.NoUnderlying{}, M.InstrumentFlags{False{}, crypto, False{}, Laws.empty_venues(), Laws.empty_venues()})))) :
+    {M.pick_flex_in_scope(M.UkMiFirWithFlexibility{}, M.LimbAAdmissionRequested{}, _, False{}, Bool.and(subj, Bool.or(Bool.not(fxs), same)), False{}) == M.Assessment{M.UkMiFirWithFlexibility{}, M.Required{}, M.LimbAAdmissionRequested{}, False{}, False{}} : M.Assessment}
+  {==}
+
+def eu_adm_req_flex_body(td, f_fx, f_idx, subj, same, r, crypto, firds):
+  match r:
+    case M.Readings{gf, fs, ao, True{}, fp, zi, fxs, eo, eb}:
+      eu_adm_req_flex_done(subj, same, gf, True{}, fp, fxs, eo, eb, crypto)
+    case M.Readings{gf, fs, ao, False{}, fp, zi, fxs, eo, eb}:
+      eu_adm_req_flex_done(subj, same, gf, False{}, fp, fxs, eo, eb, crypto)
+
+def Laws.eu_admission_requested_not_relieved(td, h1, h2, f_fx, f_idx, subj, same, r, crypto, firds):
+  %Equal.sym(M.Regime, M.determine_regime(td, M.Flexibility{True{}, f_fx, f_idx}), M.UkMiFirWithFlexibility{}, determine_regime_in_flex(td, h1, h2, True{}, f_fx, f_idx, {==})) :
+    {M.assess_in_regime(_, M.Case{M.Context{td, M.Flexibility{True{}, f_fx, f_idx}, subj, same, r}, Laws.non_frac_flags(False{}, crypto), M.DirectStatus{Laws.empty_venues(), Laws.eu_venues(), Laws.empty_venues()}, M.NoUnderlying{}, firds}) == M.Assessment{M.UkMiFirWithFlexibility{}, M.Required{}, M.LimbAAdmissionRequested{}, False{}, False{}} : M.Assessment}
+  eu_adm_req_flex_body(td, f_fx, f_idx, subj, same, r, crypto, firds)
+
+law unconf_opt_mar14_body:
+  for td: D.Date
+  for flex: M.Flexibility
+  for subj: Bool
+  for same: Bool
+  for gib_f: Bool
+  for os_pre: Bool
+  for frac_pre: Bool
+  for zero_idx: Bool
+  for fx_same: Bool
+  for eu_otc: Bool
+  for eu_blk: Bool
+  for crypto: Bool
+  for ref_abs: Bool
+  {Bool.and(
+    Laws.status_is_ind_conf_vol(Laws.assess_status(M.assess_in_regime(M.Mar14{}, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, True{}, os_pre, frac_pre, zero_idx, fx_same, eu_otc, eu_blk}}, Laws.non_frac_flags(False{}, crypto), M.DirectStatus{Laws.uk_venues(), Laws.empty_venues(), Laws.empty_venues()}, M.InstrumentIndex{M.VNil{}, False{}}, M.FirdsAbsence{True{}, ref_abs}}))),
+    Laws.status_is_ind_conf_vol(Laws.assess_status(M.assess_in_regime(M.Mar14{}, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, True{}, os_pre, frac_pre, zero_idx, fx_same, eu_otc, eu_blk}}, Laws.non_frac_flags(False{}, crypto), M.DirectStatus{Laws.empty_venues(), Laws.uk_venues(), Laws.empty_venues()}, M.InstrumentIndex{M.VNil{}, False{}}, M.FirdsAbsence{True{}, ref_abs}})))
+  ) == True{} : Bool}
+
+def unconf_opt_mar14_body(td, flex, subj, same, gib_f, os_pre, frac_pre, zero_idx, fx_same, eu_otc, eu_blk, crypto, ref_abs):
+  match flex:
+    case M.Flexibility{fe, ff, fi}:
+      {==}
+
+def Laws.mar14_unconfirmed_index_dominates_optional_limbs(td, h, flex, subj, same, gib_f, os_pre, frac_pre, zero_idx, fx_same, eu_otc, eu_blk, crypto, ref_abs):
+  %Equal.sym(M.Regime, M.determine_regime(td, flex), M.Mar14{}, determine_regime_mar14(td, h, flex)) :
+    {Bool.and(
+      Laws.status_is_ind_conf_vol(Laws.assess_status(M.assess_in_regime(_, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, True{}, os_pre, frac_pre, zero_idx, fx_same, eu_otc, eu_blk}}, Laws.non_frac_flags(False{}, crypto), M.DirectStatus{Laws.uk_venues(), Laws.empty_venues(), Laws.empty_venues()}, M.InstrumentIndex{M.VNil{}, False{}}, M.FirdsAbsence{True{}, ref_abs}}))),
+      Laws.status_is_ind_conf_vol(Laws.assess_status(M.assess_in_regime(_, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, True{}, os_pre, frac_pre, zero_idx, fx_same, eu_otc, eu_blk}}, Laws.non_frac_flags(False{}, crypto), M.DirectStatus{Laws.empty_venues(), Laws.uk_venues(), Laws.empty_venues()}, M.InstrumentIndex{M.VNil{}, False{}}, M.FirdsAbsence{True{}, ref_abs}})))
+    ) == True{} : Bool}
+  unconf_opt_mar14_body(td, flex, subj, same, gib_f, os_pre, frac_pre, zero_idx, fx_same, eu_otc, eu_blk, crypto, ref_abs)
+
+law adm_hist_mar14_body:
+  for td: D.Date
+  for flex: M.Flexibility
+  for subj: Bool
+  for same: Bool
+  for gib_f: Bool
+  for adm_opt: Bool
+  for os_pre: Bool
+  for frac_pre: Bool
+  for zero_idx: Bool
+  for fx_same: Bool
+  for eu_otc: Bool
+  for eu_blk: Bool
+  for crypto: Bool
+  for ref_abs: Bool
+  {Bool.and(
+    Laws.status_is_optional_firds(Laws.assess_status(M.assess_in_regime(M.Mar14{}, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, adm_opt, os_pre, frac_pre, zero_idx, fx_same, eu_otc, eu_blk}}, Laws.non_frac_flags(False{}, crypto), M.DirectStatus{Laws.uk_venues(), Laws.uk_venues(), Laws.empty_venues()}, M.NoUnderlying{}, M.FirdsAbsence{True{}, ref_abs}}))),
+    Laws.status_is_required(Laws.assess_status(M.assess_in_regime(M.Mar14{}, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, False{}, adm_opt, os_pre, frac_pre, zero_idx, fx_same, eu_otc, eu_blk}}, Laws.non_frac_flags(False{}, crypto), M.DirectStatus{Laws.uk_venues(), Laws.uk_venues(), Laws.empty_venues()}, M.NoUnderlying{}, M.FirdsAbsence{True{}, ref_abs}})))
+  ) == True{} : Bool}
+
+def adm_hist_mar14_body(td, flex, subj, same, gib_f, adm_opt, os_pre, frac_pre, zero_idx, fx_same, eu_otc, eu_blk, crypto, ref_abs):
+  match flex adm_opt:
+    case M.Flexibility{fe, ff, fi} True{}:
+      {==}
+    case M.Flexibility{fe, ff, fi} False{}:
+      {==}
+
+def Laws.mar14_admitted_instrument_ignores_historical_admission_request(td, h, flex, subj, same, gib_f, adm_opt, os_pre, frac_pre, zero_idx, fx_same, eu_otc, eu_blk, crypto, ref_abs):
+  %Equal.sym(M.Regime, M.determine_regime(td, flex), M.Mar14{}, determine_regime_mar14(td, h, flex)) :
+    {Bool.and(
+      Laws.status_is_optional_firds(Laws.assess_status(M.assess_in_regime(_, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, adm_opt, os_pre, frac_pre, zero_idx, fx_same, eu_otc, eu_blk}}, Laws.non_frac_flags(False{}, crypto), M.DirectStatus{Laws.uk_venues(), Laws.uk_venues(), Laws.empty_venues()}, M.NoUnderlying{}, M.FirdsAbsence{True{}, ref_abs}}))),
+      Laws.status_is_required(Laws.assess_status(M.assess_in_regime(_, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, False{}, adm_opt, os_pre, frac_pre, zero_idx, fx_same, eu_otc, eu_blk}}, Laws.non_frac_flags(False{}, crypto), M.DirectStatus{Laws.uk_venues(), Laws.uk_venues(), Laws.empty_venues()}, M.NoUnderlying{}, M.FirdsAbsence{True{}, ref_abs}})))
+    ) == True{} : Bool}
+  adm_hist_mar14_body(td, flex, subj, same, gib_f, adm_opt, os_pre, frac_pre, zero_idx, fx_same, eu_otc, eu_blk, crypto, ref_abs)
+
+law eu_otc_frac_flex_body:
+  for td: D.Date
+  for f_fx: Bool
+  for f_idx: Bool
+  for subj: Bool
+  for same: Bool
+  for gib_f: Bool
+  for firds_safe: Bool
+  for adm_opt: Bool
+  for os_pre: Bool
+  for zero_idx: Bool
+  for fx_same: Bool
+  for eu_otc: Bool
+  for eu_blk: Bool
+  for crypto: Bool
+  for firds: M.FirdsAbsence
+  {M.assess_in_regime(M.UkMiFirWithFlexibility{}, M.Case{M.Context{td, M.Flexibility{True{}, f_fx, f_idx}, subj, same, M.Readings{gib_f, firds_safe, adm_opt, os_pre, True{}, zero_idx, fx_same, eu_otc, eu_blk}}, M.InstrumentFlags{False{}, crypto, True{}, Laws.eu_venues(), Laws.empty_venues()}, Laws.empty_direct(), M.NoUnderlying{}, firds}) == M.Assessment{M.UkMiFirWithFlexibility{}, M.Required{}, M.LimbDFractionalRight{}, False{}, False{}} : M.Assessment}
+
+law eu_otc_frac_flex_done:
+  for subj: Bool
+  for same: Bool
+  for gib_f: Bool
+  for os_pre: Bool
+  for fx_same: Bool
+  for +eu_otc: Bool
+  for eu_blk: Bool
+  for crypto: Bool
+  {M.pick_flex_in_scope(M.UkMiFirWithFlexibility{}, M.LimbDFractionalRight{}, Bool.and(Bool.not(M.has_continuing_nexus(eu_blk, gib_f, os_pre, True{}, M.LimbDFractionalRight{}, Laws.empty_direct(), M.NoUnderlying{}, M.InstrumentFlags{False{}, crypto, True{}, Laws.eu_venues(), Laws.empty_venues()})), Bool.and(eu_otc, False{})), False{}, Bool.and(subj, Bool.or(Bool.not(fx_same), same)), False{}) == M.Assessment{M.UkMiFirWithFlexibility{}, M.Required{}, M.LimbDFractionalRight{}, False{}, False{}} : M.Assessment}
+
+def eu_otc_frac_flex_done(subj, same, gib_f, os_pre, fx_same, eu_otc, eu_blk, crypto):
+  %Equal.sym(Bool, Bool.and(eu_otc, False{}), False{}, B.Bool.and_false_r(eu_otc)) :
+    {M.pick_flex_in_scope(M.UkMiFirWithFlexibility{}, M.LimbDFractionalRight{}, Bool.and(Bool.not(M.has_continuing_nexus(eu_blk, gib_f, os_pre, True{}, M.LimbDFractionalRight{}, Laws.empty_direct(), M.NoUnderlying{}, M.InstrumentFlags{False{}, crypto, True{}, Laws.eu_venues(), Laws.empty_venues()})), _), False{}, Bool.and(subj, Bool.or(Bool.not(fx_same), same)), False{}) == M.Assessment{M.UkMiFirWithFlexibility{}, M.Required{}, M.LimbDFractionalRight{}, False{}, False{}} : M.Assessment}
+  %Equal.sym(Bool, Bool.and(Bool.not(M.has_continuing_nexus(eu_blk, gib_f, os_pre, True{}, M.LimbDFractionalRight{}, Laws.empty_direct(), M.NoUnderlying{}, M.InstrumentFlags{False{}, crypto, True{}, Laws.eu_venues(), Laws.empty_venues()})), False{}), False{}, B.Bool.and_false_r(Bool.not(M.has_continuing_nexus(eu_blk, gib_f, os_pre, True{}, M.LimbDFractionalRight{}, Laws.empty_direct(), M.NoUnderlying{}, M.InstrumentFlags{False{}, crypto, True{}, Laws.eu_venues(), Laws.empty_venues()})))) :
+    {M.pick_flex_in_scope(M.UkMiFirWithFlexibility{}, M.LimbDFractionalRight{}, _, False{}, Bool.and(subj, Bool.or(Bool.not(fx_same), same)), False{}) == M.Assessment{M.UkMiFirWithFlexibility{}, M.Required{}, M.LimbDFractionalRight{}, False{}, False{}} : M.Assessment}
+  {==}
+
+def eu_otc_frac_flex_body(td, f_fx, f_idx, subj, same, gib_f, firds_safe, adm_opt, os_pre, zero_idx, fx_same, eu_otc, eu_blk, crypto, firds):
+  match os_pre:
+    case True{}:
+      eu_otc_frac_flex_done(subj, same, gib_f, True{}, fx_same, eu_otc, eu_blk, crypto)
+    case False{}:
+      eu_otc_frac_flex_done(subj, same, gib_f, False{}, fx_same, eu_otc, eu_blk, crypto)
+
+def Laws.eu_otc_relief_excludes_limb_d_fractional(td, h1, h2, f_fx, f_idx, subj, same, gib_f, firds_safe, adm_opt, os_pre, zero_idx, fx_same, eu_otc, eu_blk, crypto, firds):
+  %Equal.sym(M.Regime, M.determine_regime(td, M.Flexibility{True{}, f_fx, f_idx}), M.UkMiFirWithFlexibility{}, determine_regime_in_flex(td, h1, h2, True{}, f_fx, f_idx, {==})) :
+    {M.assess_in_regime(_, M.Case{M.Context{td, M.Flexibility{True{}, f_fx, f_idx}, subj, same, M.Readings{gib_f, firds_safe, adm_opt, os_pre, True{}, zero_idx, fx_same, eu_otc, eu_blk}}, M.InstrumentFlags{False{}, crypto, True{}, Laws.eu_venues(), Laws.empty_venues()}, Laws.empty_direct(), M.NoUnderlying{}, firds}) == M.Assessment{M.UkMiFirWithFlexibility{}, M.Required{}, M.LimbDFractionalRight{}, False{}, False{}} : M.Assessment}
+  eu_otc_frac_flex_body(td, f_fx, f_idx, subj, same, gib_f, firds_safe, adm_opt, os_pre, zero_idx, fx_same, eu_otc, eu_blk, crypto, firds)
+
+law firds_limb_b_sh_body:
+  for td: D.Date
+  for flex: M.Flexibility
+  for subj: Bool
+  for same: Bool
+  for gib_f: Bool
+  for adm_opt: Bool
+  for op: Bool
+  for fp: Bool
+  for zi: Bool
+  for fxs: Bool
+  for eo: Bool
+  for eb: Bool
+  for crypto: Bool
+  for deeper: M.VenueList
+  for inst_abs: Bool
+  {Bool.and(
+    Laws.status_is_optional_firds(Laws.assess_status(M.assess_in_regime(M.Mar14{}, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, adm_opt, op, fp, zi, fxs, eo, eb}}, Laws.non_frac_flags(False{}, crypto), Laws.empty_direct(), M.SingleChain{Laws.uk_venues(), deeper}, M.FirdsAbsence{inst_abs, True{}}}))),
+    Laws.status_is_required(Laws.assess_status(M.assess_in_regime(M.Mar14{}, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, False{}, adm_opt, op, fp, zi, fxs, eo, eb}}, Laws.non_frac_flags(False{}, crypto), Laws.empty_direct(), M.SingleChain{Laws.uk_venues(), deeper}, M.FirdsAbsence{inst_abs, True{}}})))
+  ) == True{} : Bool}
+
+def firds_limb_b_sh_body(td, flex, subj, same, gib_f, adm_opt, op, fp, zi, fxs, eo, eb, crypto, deeper, inst_abs):
+  match flex:
+    case M.Flexibility{fe, ff, fi}:
+      {==}
+
+def Laws.firds_t7_limb_b_safe_harbour(td, h, flex, subj, same, gib_f, adm_opt, op, fp, zi, fxs, eo, eb, crypto, deeper, inst_abs):
+  %Equal.sym(M.Regime, M.determine_regime(td, flex), M.Mar14{}, determine_regime_mar14(td, h, flex)) :
+    {Bool.and(
+      Laws.status_is_optional_firds(Laws.assess_status(M.assess_in_regime(_, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, adm_opt, op, fp, zi, fxs, eo, eb}}, Laws.non_frac_flags(False{}, crypto), Laws.empty_direct(), M.SingleChain{Laws.uk_venues(), deeper}, M.FirdsAbsence{inst_abs, True{}}}))),
+      Laws.status_is_required(Laws.assess_status(M.assess_in_regime(_, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, False{}, adm_opt, op, fp, zi, fxs, eo, eb}}, Laws.non_frac_flags(False{}, crypto), Laws.empty_direct(), M.SingleChain{Laws.uk_venues(), deeper}, M.FirdsAbsence{inst_abs, True{}}})))
+    ) == True{} : Bool}
+  firds_limb_b_sh_body(td, flex, subj, same, gib_f, adm_opt, op, fp, zi, fxs, eo, eb, crypto, deeper, inst_abs)
+
+law firds_limb_c_idx_sh_body:
+  for td: D.Date
+  for flex: M.Flexibility
+  for subj: Bool
+  for same: Bool
+  for gib_f: Bool
+  for adm_opt: Bool
+  for op: Bool
+  for fp: Bool
+  for zi: Bool
+  for fxs: Bool
+  for eo: Bool
+  for eb: Bool
+  for crypto: Bool
+  for cs: M.VenueList
+  for inst_abs: Bool
+  {Bool.and(
+    Laws.status_is_optional_firds(Laws.assess_status(M.assess_in_regime(M.Mar14{}, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, adm_opt, op, fp, zi, fxs, eo, eb}}, Laws.non_frac_flags(False{}, crypto), Laws.empty_direct(), M.InstrumentIndex{M.VCons{Laws.uk_venues(), cs}, True{}}, M.FirdsAbsence{inst_abs, True{}}}))),
+    Laws.status_is_required(Laws.assess_status(M.assess_in_regime(M.Mar14{}, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, False{}, adm_opt, op, fp, zi, fxs, eo, eb}}, Laws.non_frac_flags(False{}, crypto), Laws.empty_direct(), M.InstrumentIndex{M.VCons{Laws.uk_venues(), cs}, True{}}, M.FirdsAbsence{inst_abs, True{}}})))
+  ) == True{} : Bool}
+
+def firds_limb_c_idx_sh_body(td, flex, subj, same, gib_f, adm_opt, op, fp, zi, fxs, eo, eb, crypto, cs, inst_abs):
+  match flex:
+    case M.Flexibility{fe, ff, fi}:
+      {==}
+
+def Laws.firds_t7_limb_c_index_safe_harbour(td, h, flex, subj, same, gib_f, adm_opt, op, fp, zi, fxs, eo, eb, crypto, cs, inst_abs):
+  %Equal.sym(M.Regime, M.determine_regime(td, flex), M.Mar14{}, determine_regime_mar14(td, h, flex)) :
+    {Bool.and(
+      Laws.status_is_optional_firds(Laws.assess_status(M.assess_in_regime(_, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, adm_opt, op, fp, zi, fxs, eo, eb}}, Laws.non_frac_flags(False{}, crypto), Laws.empty_direct(), M.InstrumentIndex{M.VCons{Laws.uk_venues(), cs}, True{}}, M.FirdsAbsence{inst_abs, True{}}}))),
+      Laws.status_is_required(Laws.assess_status(M.assess_in_regime(_, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, False{}, adm_opt, op, fp, zi, fxs, eo, eb}}, Laws.non_frac_flags(False{}, crypto), Laws.empty_direct(), M.InstrumentIndex{M.VCons{Laws.uk_venues(), cs}, True{}}, M.FirdsAbsence{inst_abs, True{}}})))
+    ) == True{} : Bool}
+  firds_limb_c_idx_sh_body(td, flex, subj, same, gib_f, adm_opt, op, fp, zi, fxs, eo, eb, crypto, cs, inst_abs)
+
+law firds_limb_c_bsk_sh_body:
+  for td: D.Date
+  for flex: M.Flexibility
+  for subj: Bool
+  for same: Bool
+  for gib_f: Bool
+  for adm_opt: Bool
+  for op: Bool
+  for fp: Bool
+  for zi: Bool
+  for fxs: Bool
+  for eo: Bool
+  for eb: Bool
+  for crypto: Bool
+  for cs: M.VenueList
+  for inst_abs: Bool
+  {Bool.and(
+    Laws.status_is_optional_firds(Laws.assess_status(M.assess_in_regime(M.Mar14{}, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, adm_opt, op, fp, zi, fxs, eo, eb}}, Laws.non_frac_flags(False{}, crypto), Laws.empty_direct(), M.Basket{M.VCons{Laws.uk_venues(), cs}}, M.FirdsAbsence{inst_abs, True{}}}))),
+    Laws.status_is_required(Laws.assess_status(M.assess_in_regime(M.Mar14{}, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, False{}, adm_opt, op, fp, zi, fxs, eo, eb}}, Laws.non_frac_flags(False{}, crypto), Laws.empty_direct(), M.Basket{M.VCons{Laws.uk_venues(), cs}}, M.FirdsAbsence{inst_abs, True{}}})))
+  ) == True{} : Bool}
+
+def firds_limb_c_bsk_sh_body(td, flex, subj, same, gib_f, adm_opt, op, fp, zi, fxs, eo, eb, crypto, cs, inst_abs):
+  match flex:
+    case M.Flexibility{fe, ff, fi}:
+      {==}
+
+def Laws.firds_t7_limb_c_basket_safe_harbour(td, h, flex, subj, same, gib_f, adm_opt, op, fp, zi, fxs, eo, eb, crypto, cs, inst_abs):
+  %Equal.sym(M.Regime, M.determine_regime(td, flex), M.Mar14{}, determine_regime_mar14(td, h, flex)) :
+    {Bool.and(
+      Laws.status_is_optional_firds(Laws.assess_status(M.assess_in_regime(_, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, adm_opt, op, fp, zi, fxs, eo, eb}}, Laws.non_frac_flags(False{}, crypto), Laws.empty_direct(), M.Basket{M.VCons{Laws.uk_venues(), cs}}, M.FirdsAbsence{inst_abs, True{}}}))),
+      Laws.status_is_required(Laws.assess_status(M.assess_in_regime(_, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, False{}, adm_opt, op, fp, zi, fxs, eo, eb}}, Laws.non_frac_flags(False{}, crypto), Laws.empty_direct(), M.Basket{M.VCons{Laws.uk_venues(), cs}}, M.FirdsAbsence{inst_abs, True{}}})))
+    ) == True{} : Bool}
+  firds_limb_c_bsk_sh_body(td, flex, subj, same, gib_f, adm_opt, op, fp, zi, fxs, eo, eb, crypto, cs, inst_abs)
+
+law firds_limb_d_sh_body:
+  for td: D.Date
+  for flex: M.Flexibility
+  for subj: Bool
+  for same: Bool
+  for gib_f: Bool
+  for adm_opt: Bool
+  for op: Bool
+  for fp: Bool
+  for zi: Bool
+  for fxs: Bool
+  for eo: Bool
+  for eb: Bool
+  for crypto: Bool
+  for inst_abs: Bool
+  {Bool.and(
+    Laws.status_is_optional_firds(Laws.assess_status(M.assess_in_regime(M.Mar14{}, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, adm_opt, op, fp, zi, fxs, eo, eb}}, M.InstrumentFlags{False{}, crypto, True{}, Laws.uk_venues(), Laws.empty_venues()}, Laws.empty_direct(), M.NoUnderlying{}, M.FirdsAbsence{inst_abs, True{}}}))),
+    Laws.status_is_required(Laws.assess_status(M.assess_in_regime(M.Mar14{}, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, False{}, adm_opt, op, fp, zi, fxs, eo, eb}}, M.InstrumentFlags{False{}, crypto, True{}, Laws.uk_venues(), Laws.empty_venues()}, Laws.empty_direct(), M.NoUnderlying{}, M.FirdsAbsence{inst_abs, True{}}})))
+  ) == True{} : Bool}
+
+def firds_limb_d_sh_body(td, flex, subj, same, gib_f, adm_opt, op, fp, zi, fxs, eo, eb, crypto, inst_abs):
+  match flex:
+    case M.Flexibility{fe, ff, fi}:
+      {==}
+
+def Laws.firds_t7_limb_d_safe_harbour(td, h, flex, subj, same, gib_f, adm_opt, op, fp, zi, fxs, eo, eb, crypto, inst_abs):
+  %Equal.sym(M.Regime, M.determine_regime(td, flex), M.Mar14{}, determine_regime_mar14(td, h, flex)) :
+    {Bool.and(
+      Laws.status_is_optional_firds(Laws.assess_status(M.assess_in_regime(_, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, adm_opt, op, fp, zi, fxs, eo, eb}}, M.InstrumentFlags{False{}, crypto, True{}, Laws.uk_venues(), Laws.empty_venues()}, Laws.empty_direct(), M.NoUnderlying{}, M.FirdsAbsence{inst_abs, True{}}}))),
+      Laws.status_is_required(Laws.assess_status(M.assess_in_regime(_, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, False{}, adm_opt, op, fp, zi, fxs, eo, eb}}, M.InstrumentFlags{False{}, crypto, True{}, Laws.uk_venues(), Laws.empty_venues()}, Laws.empty_direct(), M.NoUnderlying{}, M.FirdsAbsence{inst_abs, True{}}})))
+    ) == True{} : Bool}
+  firds_limb_d_sh_body(td, flex, subj, same, gib_f, adm_opt, op, fp, zi, fxs, eo, eb, crypto, inst_abs)
+
+law mar14_multi_basis_body:
+  for td: D.Date
+  for flex: M.Flexibility
+  for subj: Bool
+  for same: Bool
+  for gib_f: Bool
+  for adm_opt: Bool
+  for op: Bool
+  for fp: Bool
+  for zi: Bool
+  for fxs: Bool
+  for eo: Bool
+  for eb: Bool
+  for firds_safe: Bool
+  for crypto: Bool
+  for deeper: M.VenueList
+  for ref_abs: Bool
+  {Bool.and(
+    Laws.basis_is_limb_b(Laws.assess_basis(M.assess_in_regime(M.Mar14{}, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, adm_opt, op, fp, zi, fxs, eo, eb}}, Laws.non_frac_flags(False{}, crypto), M.DirectStatus{Laws.uk_venues(), Laws.empty_venues(), Laws.empty_venues()}, M.SingleChain{Laws.uk_venues(), deeper}, M.FirdsAbsence{True{}, False{}}}))),
+    Laws.basis_is_totv(Laws.assess_basis(M.assess_in_regime(M.Mar14{}, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, firds_safe, True{}, op, fp, zi, fxs, eo, eb}}, Laws.non_frac_flags(False{}, crypto), M.DirectStatus{Laws.empty_venues(), Laws.uk_venues(), Laws.uk_venues()}, M.NoUnderlying{}, M.FirdsAbsence{True{}, ref_abs}})))
+  ) == True{} : Bool}
+
+def mar14_multi_basis_body(td, flex, subj, same, gib_f, adm_opt, op, fp, zi, fxs, eo, eb, firds_safe, crypto, deeper, ref_abs):
+  match flex firds_safe ref_abs:
+    case M.Flexibility{fe, ff, fi} True{} _:
+      {==}
+    case M.Flexibility{fe, ff, fi} False{} _:
+      {==}
+
+def Laws.mar14_multi_limb_strongest_basis(td, h, flex, subj, same, gib_f, adm_opt, op, fp, zi, fxs, eo, eb, firds_safe, crypto, deeper, ref_abs):
+  %Equal.sym(M.Regime, M.determine_regime(td, flex), M.Mar14{}, determine_regime_mar14(td, h, flex)) :
+    {Bool.and(
+      Laws.basis_is_limb_b(Laws.assess_basis(M.assess_in_regime(_, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, True{}, adm_opt, op, fp, zi, fxs, eo, eb}}, Laws.non_frac_flags(False{}, crypto), M.DirectStatus{Laws.uk_venues(), Laws.empty_venues(), Laws.empty_venues()}, M.SingleChain{Laws.uk_venues(), deeper}, M.FirdsAbsence{True{}, False{}}}))),
+      Laws.basis_is_totv(Laws.assess_basis(M.assess_in_regime(_, M.Case{M.Context{td, flex, subj, same, M.Readings{gib_f, firds_safe, True{}, op, fp, zi, fxs, eo, eb}}, Laws.non_frac_flags(False{}, crypto), M.DirectStatus{Laws.empty_venues(), Laws.uk_venues(), Laws.uk_venues()}, M.NoUnderlying{}, M.FirdsAbsence{True{}, ref_abs}})))
+    ) == True{} : Bool}
+  mar14_multi_basis_body(td, flex, subj, same, gib_f, adm_opt, op, fp, zi, fxs, eo, eb, firds_safe, crypto, deeper, ref_abs)
+
+def Laws.limb_c_index_second_position_positive():
   {==}

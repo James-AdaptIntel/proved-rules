@@ -323,21 +323,25 @@ def out_of_scope_status(regime: Regime, index_over: Bool, zero_idx_opt: Bool, fx
 # Branch A: MAR 14 resolution (strongest status across all matching limbs)
 # ------------------------------------------------------------------------
 
-def mar14_non_fx_pick(regime: Regime, primary_basis: Basis, req_basis: Basis, vol_a_req: Bool, imm_only: Bool) -> Assessment:
+def mar14_non_fx_pick(regime: Regime, primary_basis: Basis, req_basis: Basis, unconf_idx: Bool, vol_a_req: Bool, imm_only: Bool) -> Assessment:
   match req_basis:
     case OutOfScope{}:
-      match vol_a_req:
+      match unconf_idx:
         case True{}:
-          Assessment{regime, OptionalVoluntaryReporting{}, LimbAAdmissionRequested{}, imm_only, False{}}
+          Assessment{regime, IndeterminateConfirmOrVoluntaryReport{}, primary_basis, imm_only, False{}}
         case False{}:
-          Assessment{regime, OptionalUnderFirdsSafeHarbour{}, primary_basis, imm_only, False{}}
+          match vol_a_req:
+            case True{}:
+              Assessment{regime, OptionalVoluntaryReporting{}, LimbAAdmissionRequested{}, imm_only, False{}}
+            case False{}:
+              Assessment{regime, OptionalUnderFirdsSafeHarbour{}, primary_basis, imm_only, False{}}
     case _:
       Assessment{regime, Required{}, req_basis, imm_only, False{}}
 
 def resolve_mar14_in_scope(
   regime: Regime,
   primary_basis: Basis,
-  m_a_dir: Bool,
+  +m_a_dir: Bool,
   +m_a_req: Bool,
   m_a_totv: Bool,
   m_b: Bool,
@@ -348,7 +352,8 @@ def resolve_mar14_in_scope(
   +adm_opt: Bool,
   firds: FirdsAbsence,
   fx_carveout: Bool,
-  imm_only: Bool
+  imm_only: Bool,
+  unconf_idx: Bool
 ) -> Assessment:
   match firds fx_carveout:
     case _ True{}:
@@ -359,14 +364,15 @@ def resolve_mar14_in_scope(
         primary_basis,
         first_true_basis(
           Bool.and(m_a_dir, Bool.not(Bool.and(firds_safe, inst_abs))),
-          Bool.and(m_a_req, Bool.not(Bool.and(adm_opt, inst_abs))),
+          Bool.and(Bool.and(m_a_req, Bool.not(m_a_dir)), Bool.not(Bool.and(adm_opt, inst_abs))),
           m_a_totv,
           Bool.and(m_b, Bool.not(Bool.and(firds_safe, ref_abs))),
           Bool.and(m_c_idx, Bool.not(Bool.and(firds_safe, ref_abs))),
           Bool.and(m_c_bsk, Bool.not(Bool.and(firds_safe, ref_abs))),
           Bool.and(m_d, Bool.not(Bool.and(firds_safe, ref_abs)))
         ),
-        Bool.and(m_a_req, Bool.and(adm_opt, inst_abs)),
+        unconf_idx,
+        Bool.and(Bool.and(m_a_req, Bool.not(m_a_dir)), Bool.and(adm_opt, inst_abs)),
         imm_only
       )
 
@@ -446,9 +452,18 @@ def is_direct_or_totv_basis(b: Basis) -> Bool:
   match b:
     case LimbADirectVenue{}:
       True{}
-    case LimbAAdmissionRequested{}:
-      True{}
     case LimbAOtcTotvMatch{}:
+      True{}
+    case _:
+      False{}
+
+def is_otc_underlying_basis(b: Basis) -> Bool:
+  match b:
+    case LimbBImmediateUnderlying{}:
+      True{}
+    case LimbCIndex{}:
+      True{}
+    case LimbCBasket{}:
       True{}
     case _:
       False{}
@@ -517,7 +532,16 @@ def pick_flex_branch(
           f_eu,
           Bool.and(
             Bool.not(has_continuing_nexus(eu_blk, gib_flex, os_pre28, frac_pre28, primary_basis, dir, u, fl)),
-            Bool.or(is_direct_or_totv_basis(primary_basis), Bool.and(eu_otc, Bool.not(Bool.and(is_index_basis(primary_basis), underlying_index_unconfirmed(u)))))
+            Bool.or(
+              is_direct_or_totv_basis(primary_basis),
+              Bool.and(
+                eu_otc,
+                Bool.and(
+                  is_otc_underlying_basis(primary_basis),
+                  Bool.not(Bool.and(is_index_basis(primary_basis), underlying_index_unconfirmed(u)))
+                )
+              )
+            )
           )
         ),
         Bool.and(fx_carveout, f_fx),
@@ -548,7 +572,7 @@ def resolve_in_scope(
 ) -> Assessment:
   match regime flex r:
     case Mar14{} _ Readings{gib_flex, firds_safe, adm_opt, os_pre28, frac_pre28, zero_idx_opt, fx_same, eu_otc, eu_blk}:
-      resolve_mar14_in_scope(Mar14{}, primary_basis, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, firds_safe, adm_opt, firds, fx_carveout, imm_only)
+      resolve_mar14_in_scope(Mar14{}, primary_basis, m_a_dir, m_a_req, m_a_totv, m_b, m_c_idx, m_c_bsk, m_d, firds_safe, adm_opt, firds, fx_carveout, imm_only, underlying_index_unconfirmed(u))
     case UkMiFirStrict{} _ Readings{gib_flex, firds_safe, adm_opt, os_pre28, frac_pre28, zero_idx_opt, fx_same, eu_otc, eu_blk}:
       pick_strict_in_scope(primary_basis, frac_pre28, imm_only)
     case UkMiFirWithFlexibility{} Flexibility{f_eu, f_fx, f_idx} Readings{gib_flex, firds_safe, adm_opt, os_pre28, frac_pre28, zero_idx_opt, fx_same, eu_otc, eu_blk}:

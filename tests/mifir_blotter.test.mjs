@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -7,6 +8,10 @@ import { test } from 'node:test';
 import {
   CSV_COLUMNS,
   PANEL_4_READINGS,
+  analyzeEvaluatedRows,
+  buildEvaluationRequests,
+  collectFactualUkNexus,
+  factCacheKey,
   generateSyntheticBlotter,
   parseBlotterCsv,
   parseConstituents,
@@ -14,7 +19,8 @@ import {
   serializeBlotterCsv,
   validateAndNormalizeRow,
 } from '../studies/mifir_blotter/blotter.mjs';
-import { runBlotterScan } from '../studies/mifir_blotter/run.mjs';
+import { parseArgs, runBlotterScan } from '../studies/mifir_blotter/run.mjs';
+import { run as runModel } from '../rules/uk_transaction_reporting_scope/run_model.mjs';
 
 function makeRawRow(overrides = {}) {
   return {
@@ -43,7 +49,7 @@ function makeRawRow(overrides = {}) {
     underlying_kind: 'none',
     immediate_venues: 'none',
     ultimate_venues: 'unknown',
-    constituent_venues: '',
+    constituent_venues: 'none',
     index_constituents_confirmed: '',
     fractional_ref_venues: 'none',
     fractional_ref_admission_requested_venues: 'none',
@@ -371,4 +377,335 @@ test('Regression: excluded-event over-reports and RCA discrepancy split (V1/V2)'
   assert.ok(summaryMd.includes('PS26/15 para 6.13 non-correction for pre-3 Aug 2026 periods is not modelled'));
   assert.ok(summaryMd.includes('FIRDS Upcoming RCA != GB with UK nexus'));
   assert.ok(summaryMd.includes('upcoming_rca_gb_not_required'));
+});
+
+test('Astra P2-1 & P2-18: strict CSV header/ISIN/none validation and tri-state enrichment holding', async t => {
+  const tmp = mkdtempSync(join(tmpdir(), 'mifir-p2-18-'));
+  t.after(() => rmSync(tmp, { recursive: true, force: true }));
+
+  // Outcome aliases & canonical none constituent round-trip
+  const aliased = validateAndNormalizeRow(
+    makeRawRow({
+      trade_id: 'T-ALIAS-1',
+      reporting_outcome: 'no_report_found',
+      constituent_venues: 'none',
+    }),
+  );
+  assert.equal(aliased.reporting_outcome, 'not_submitted');
+  const serialized = serializeBlotterCsv([aliased]);
+  const lines = serialized.trim().split('\n');
+  const idxConst = lines[0].split(',').indexOf('constituent_venues');
+  assert.equal(lines[1].split(',')[idxConst], 'none');
+  assert.throws(() => validateAndNormalizeRow(makeRawRow({ direct_venues: '' })), RangeError);
+
+  const pendingAlias = validateAndNormalizeRow(makeRawRow({ reporting_outcome: 'pending' }));
+  assert.equal(pendingAlias.reporting_outcome, 'pending_t1');
+
+  // Invalid ISIN rejected
+  assert.throws(() => validateAndNormalizeRow(makeRawRow({ instrument_isin: 'NOT_AN_ISIN' })), RangeError);
+  assert.throws(() => validateAndNormalizeRow(makeRawRow({ underlying_isin: '12345' })), RangeError);
+
+  // Duplicate and unrecognized CSV headers rejected
+  const headerLine = lines[0];
+  assert.throws(() => parseBlotterCsv(`${headerLine},trade_id\n${lines[1]},x\n`), /Duplicate CSV header/);
+  assert.throws(() => parseBlotterCsv(`${headerLine},extra_col\n${lines[1]},x\n`), /Unrecognized CSV header/);
+
+  // Missing required venue column (direct_venues) rejected
+  const colIdx = lines[0].split(',').indexOf('direct_venues');
+  const missingColCsv = `${lines[0]}\n${lines[1]}`
+    .split('\n')
+    .map(l => {
+      const cells = l.split(',');
+      cells.splice(colIdx, 1);
+      return cells.join(',');
+    })
+    .join('\n');
+  assert.throws(() => parseBlotterCsv(missingColCsv), /Missing required CSV columns/);
+
+  // Tri-state enrichment_incomplete holding (P2-1): unknown direct_venues / emir / constituent excludes from kernel,
+  // while ultimate_venues='unknown' stays informational and evaluates normally.
+  const rows = [
+    validateAndNormalizeRow(makeRawRow({ trade_id: 'T-UNK-DIR', direct_venues: 'unknown', reporting_outcome: 'accepted' }), 0),
+    validateAndNormalizeRow(makeRawRow({ trade_id: 'T-UNK-EMIR', uk_emir_reported_same_txn: 'unknown', reporting_outcome: 'not_submitted' }), 1),
+    validateAndNormalizeRow(
+      makeRawRow({
+        trade_id: 'T-UNK-ULT',
+        direct_venues: 'none',
+        underlying_kind: 'single_chain',
+        immediate_venues: 'eu',
+        ultimate_venues: 'unknown',
+        reporting_outcome: 'not_submitted',
+        upcoming_rca: '',
+      }),
+      2,
+    ),
+  ];
+  assert.equal(rows[0].enrichment_incomplete, true);
+  assert.deepEqual(rows[0].enrichment_unknown_fields, ['direct_venues']);
+  assert.equal(rows[1].enrichment_incomplete, true);
+  assert.deepEqual(rows[1].enrichment_unknown_fields, ['uk_emir_reported_same_txn']);
+  assert.equal(rows[2].enrichment_incomplete, false);
+
+  const csvPath = join(tmp, 'unk.csv');
+  writeFileSync(csvPath, serializeBlotterCsv(rows), 'utf8');
+  const reparsed = parseBlotterCsv(readFileSync(csvPath, 'utf8'));
+  assert.equal(reparsed[0].enrichment_incomplete, true);
+  assert.equal(reparsed[1].enrichment_incomplete, true);
+
+  const { report, exceptionsCsv, summaryMd } = await runBlotterScan({
+    synthetic: false,
+    csv: csvPath,
+    asOf: '2026-09-01',
+    cores: 1,
+  });
+  assert.equal(report.panel1.enrichment_incomplete, 2);
+  assert.equal(report.panel1.under_reporting_blind_spots, 1);
+  assert.ok(exceptionsCsv.includes('enrichment_incomplete'));
+  assert.ok(exceptionsCsv.includes('unknown:direct_venues'));
+  assert.ok(exceptionsCsv.includes('trade_date_flex_status'));
+  assert.ok(summaryMd.includes('Held for incomplete enrichment'));
+  assert.ok(summaryMd.includes('Constant-Facts Rule Replay'));
+});
+
+test('Astra P2-3, P2-5, P2-6, P2-12, P2-14, P2-15, P2-16 analytics accuracy', async t => {
+  const tmp = mkdtempSync(join(tmpdir(), 'mifir-p2-metrics-'));
+  t.after(() => rmSync(tmp, { recursive: true, force: true }));
+
+  const rows = [
+    // 1. Pre-window required & not_submitted (unrelieved_candidate_missed_reports = 1)
+    validateAndNormalizeRow(
+      makeRawRow({
+        trade_id: 'T-UNREL-1',
+        trade_timestamp_utc: '2026-07-06T12:00:00Z',
+        reporting_outcome: 'not_submitted',
+        direct_venues: 'eu',
+        upcoming_rca: 'DE',
+      }),
+      0,
+    ),
+    // 2. In-window EU equity required under strict P1 & not_submitted (flex eligible on trade date -> NOT unrelieved)
+    validateAndNormalizeRow(
+      makeRawRow({
+        trade_id: 'T-FLEXELIG-2',
+        trade_timestamp_utc: '2026-09-01T12:00:00Z',
+        reporting_outcome: 'not_submitted',
+        direct_venues: 'eu',
+        upcoming_rca: 'DE',
+      }),
+      1,
+    ),
+    // 3. EU option on UK share -> triggers eu_opt_uk_share_basis_shift AND direct_to_immediate_basis_shift
+    // Plus Reading 13 basis-only change (still required under alt Reading 13? Actually relief under Reading 13=false -> status change!)
+    validateAndNormalizeRow(
+      makeRawRow({
+        trade_id: 'T-EUOPT-UK-3',
+        trade_timestamp_utc: '2026-09-01T12:00:00Z',
+        asset_class: 'option',
+        execution_mic: 'XEUR',
+        direct_venues: 'eu',
+        underlying_kind: 'single_chain',
+        immediate_venues: 'uk',
+        ultimate_venues: 'uk',
+        upcoming_rca: 'DE',
+        reporting_outcome: 'not_submitted',
+      }),
+      2,
+    ),
+    // 4. EU swap (not option!) on UK share -> increments direct_to_immediate_basis_shift ONLY, NOT eu_opt_uk_share_basis_shift
+    validateAndNormalizeRow(
+      makeRawRow({
+        trade_id: 'T-EUSWAP-UK-4',
+        trade_timestamp_utc: '2026-09-01T12:00:00Z',
+        asset_class: 'swap',
+        execution_mic: 'XEUR',
+        direct_venues: 'eu',
+        underlying_kind: 'single_chain',
+        immediate_venues: 'uk',
+        ultimate_venues: 'uk',
+        upcoming_rca: 'DE',
+        reporting_outcome: 'accepted',
+      }),
+      3,
+    ),
+    // 5. OTC with EU direct_admission_requested + legacy ESMA 2017 TOTV -> Panel 3 dropping_out_mixed_other (not otc_on_eu) & esma_totv_retest_pending
+    validateAndNormalizeRow(
+      makeRawRow({
+        trade_id: 'T-ADMREQ-ESMA-5',
+        trade_timestamp_utc: '2026-09-01T12:00:00Z',
+        asset_class: 'swap',
+        execution_mic: 'XXXX',
+        direct_venues: 'none',
+        direct_admission_requested_venues: 'eu',
+        totv_match_venues: 'eu',
+        totv_test_basis: 'esma_2017',
+        upcoming_rca: '',
+        reporting_outcome: 'accepted',
+      }),
+      4,
+    ),
+    // 6. MW65 inverse trap gated by basis === 'out_of_scope' && immediate_underlying_only_applied
+    // (Off-venue CFD on US option -> UK share; out of scope pre-2028)
+    validateAndNormalizeRow(
+      makeRawRow({
+        trade_id: 'T-MW65-INV-6',
+        trade_timestamp_utc: '2026-09-01T12:00:00Z',
+        asset_class: 'cfd',
+        execution_mic: 'XXXX',
+        direct_venues: 'none',
+        underlying_kind: 'single_chain',
+        immediate_venues: 'none',
+        ultimate_venues: 'uk_overseas_mtf_otf',
+        upcoming_rca: '',
+        reporting_outcome: 'accepted',
+      }),
+      5,
+    ),
+    // 7. OTC derivative on UK-constituent index with non-GB upcoming_rca (tests collectFactualUkNexus across constituents)
+    validateAndNormalizeRow(
+      makeRawRow({
+        trade_id: 'T-IDX-UK-NEXUS-7',
+        trade_timestamp_utc: '2026-09-01T12:00:00Z',
+        asset_class: 'future',
+        direct_venues: 'none',
+        underlying_kind: 'instrument_index',
+        constituent_venues: 'uk',
+        index_constituents_confirmed: 'true',
+        immediate_venues: 'uk', // ignored when underlying_kind !== 'single_chain'
+        upcoming_rca: 'DE',
+        reporting_outcome: 'accepted',
+      }),
+      6,
+    ),
+  ];
+
+  // Test collectFactualUkNexus directly for P2-14
+  const staleImmRow = validateAndNormalizeRow(
+    makeRawRow({
+      trade_id: 'T-STALE-IMM',
+      direct_venues: 'eu',
+      underlying_kind: 'none',
+      immediate_venues: 'uk',
+    }),
+  );
+  assert.equal(collectFactualUkNexus(staleImmRow), false);
+  assert.equal(collectFactualUkNexus(rows[6]), true);
+  assert.equal(collectFactualUkNexus(rows[5], { uk_overseas_mtf_otf_pre_2028: true }), false); // ultimate_venues is not a limb!
+
+  const csvPath = join(tmp, 'metrics.csv');
+  writeFileSync(csvPath, serializeBlotterCsv(rows), 'utf8');
+
+  const baseScan = await runBlotterScan({
+    synthetic: false,
+    csv: csvPath,
+    asOf: '2026-09-01',
+    cores: 1,
+  });
+
+  // T-UNREL-1 (pre-window) + T-EUOPT-UK-3 (unrelieved even in flex window) => 2 unrelieved of 3 blind spots
+  assert.equal(baseScan.report.panel1.under_reporting_blind_spots, 3);
+  assert.equal(baseScan.report.panel1.unrelieved_candidate_missed_reports, 2);
+  assert.equal(baseScan.report.panel1.esma_totv_retest_pending, 1);
+  assert.equal(baseScan.report.panel1.upcoming_rca_discrepancies, 3); // T-EUOPT-UK-3, T-EUSWAP-UK-4, T-IDX-UK-NEXUS-7
+  // With Reading 7 false, uk_overseas_mtf_otf on ultimate_venues does NOT count as strict qualifying => mw65_inverse_traps = 0
+  assert.equal(baseScan.report.panel1.mw65_inverse_traps, 0);
+
+  // With Reading 7 true, T-MW65-INV-6 becomes mw65_inverse_traps = 1
+  const r7Scan = await runBlotterScan({
+    synthetic: false,
+    csv: csvPath,
+    asOf: '2026-09-01',
+    readings: { uk_overseas_mtf_otf_pre_2028: true },
+    cores: 1,
+  });
+  assert.equal(r7Scan.report.panel1.mw65_inverse_traps, 1);
+  assert.match(r7Scan.summaryMd, /uk_overseas_mtf_otf_pre_2028=true/);
+
+  // P2-6 strict eu_opt_uk_share_basis_shift vs direct_to_immediate_basis_shift
+  assert.equal(baseScan.report.panel3.direct_to_immediate_basis_shift, 2);
+  assert.equal(baseScan.report.panel3.eu_opt_uk_share_basis_shift, 1);
+
+  // P2-5 dropping_out buckets sum strictly to dropping_out_total
+  const p3 = baseScan.report.panel3;
+  assert.equal(
+    p3.dropping_out_fx +
+      p3.dropping_out_gibraltar +
+      p3.dropping_out_otc_on_eu +
+      p3.dropping_out_eu_only +
+      p3.dropping_out_mixed_other,
+    p3.dropping_out_total,
+  );
+  assert.equal(p3.dropping_out_mixed_other, 1); // T-ADMREQ-ESMA-5
+
+  // P2-16: status_changed + basis_only_changed == changed
+  for (const r of baseScan.report.panel4) {
+    assert.equal(r.status_changed_as_of + r.basis_only_changed_as_of, r.changed_as_of);
+    assert.equal(r.status_changed_mar14 + r.basis_only_changed_mar14, r.changed_mar14);
+  }
+});
+
+test('Astra P2-O4 & P2-S1: pruned Panel 4 matches unpruned evaluation identically and factCacheKey distinguishes all readings', () => {
+  const rows = generateSyntheticBlotter(200, 2026);
+  const pruned = buildEvaluationRequests(rows, { asOfDate: '2026-09-01', prunePanel4: true });
+  const unpruned = buildEvaluationRequests(rows, { asOfDate: '2026-09-01', prunePanel4: false });
+
+  assert.ok(pruned.uniqueFacts.size < unpruned.uniqueFacts.size, 'pruning should shrink unique fact vectors');
+
+  const answersPruned = new Map();
+  for (const [k, f] of pruned.uniqueFacts.entries()) answersPruned.set(k, runModel(f));
+  const answersUnpruned = new Map();
+  for (const [k, f] of unpruned.uniqueFacts.entries()) answersUnpruned.set(k, runModel(f));
+
+  const r1 = analyzeEvaluatedRows(rows, pruned.rowSpecs, answersPruned, { asOfDate: '2026-09-01' });
+  const r2 = analyzeEvaluatedRows(rows, unpruned.rowSpecs, answersUnpruned, { asOfDate: '2026-09-01' });
+  assert.deepEqual(r1, r2);
+
+  // Reading 7 label check (P2-8)
+  const r7 = PANEL_4_READINGS.find(r => r.key === 'uk_overseas_mtf_otf_pre_2028');
+  assert.ok(r7.label.includes('MTFs/OTFs operated by overseas firms from a UK establishment'));
+
+  // factCacheKey varies on every single reading bit
+  const baseFacts = rowToFacts(rows[0]);
+  const baseKey = factCacheKey(baseFacts);
+  for (const r of PANEL_4_READINGS) {
+    const altFacts = { ...baseFacts, readings: { ...baseFacts.readings, [r.key]: !baseFacts.readings[r.key] } };
+    assert.notEqual(factCacheKey(altFacts), baseKey);
+  }
+});
+
+test('Astra P2-17 & P2-O7: CLI validation rejects conflicting/malformed args and applies --readings-json', t => {
+  const tmp = mkdtempSync(join(tmpdir(), 'mifir-cli-opts-'));
+  t.after(() => rmSync(tmp, { recursive: true, force: true }));
+
+  assert.throws(() => parseArgs(['node', 'run.mjs', '--synthetic', '--csv', 'a.csv']), /not both/);
+  assert.throws(() => parseArgs(['node', 'run.mjs', '--synthetic', '--size', '10abc']), /expected integer/);
+  assert.throws(() => parseArgs(['node', 'run.mjs', '--synthetic', '--as-of', '2026-02-30']), /valid calendar date/);
+  assert.throws(() => parseArgs(['node', 'run.mjs', '--synthetic', '--readings-json', '{"unknown_key":true}']), /unknown reading key/);
+
+  const excludedOnlyCsv = join(tmp, 'excluded.csv');
+  const row = validateAndNormalizeRow(makeRawRow({ trade_id: 'T-EXCL-ONLY', event_in_scope: 'false', reporting_outcome: 'not_submitted' }));
+  writeFileSync(excludedOnlyCsv, serializeBlotterCsv([row]), 'utf8');
+
+  // Even on all-excluded rows, invalid asOf must fail
+  assert.throws(
+    () => execFileSync('node', ['studies/mifir_blotter/run.mjs', '--csv', excludedOnlyCsv, '--as-of', '2026-02-30']),
+    /valid calendar date/,
+  );
+
+  // Valid --readings-json succeeds via CLI
+  const outMd = execFileSync(
+    'node',
+    [
+      'studies/mifir_blotter/run.mjs',
+      '--synthetic',
+      '--size',
+      '50',
+      '--seed',
+      '2026',
+      '--readings-json',
+      '{"uk_overseas_mtf_otf_pre_2028":true}',
+    ],
+    { encoding: 'utf8' },
+  );
+  assert.match(outMd, /uk_overseas_mtf_otf_pre_2028=true/);
+  assert.match(outMd, /`uk_overseas_mtf_otf_pre_2028` \(true -> false\)/);
 });

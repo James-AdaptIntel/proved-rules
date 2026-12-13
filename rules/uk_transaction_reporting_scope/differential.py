@@ -82,7 +82,7 @@ def random_underlying(rng: random.Random) -> dict:
     if kind == "instrument_index":
         n = rng.choice((0, 1, 2, 16, 25)) if rng.random() < 0.25 else rng.randint(0, 6)
         confirmed = rng.choice((True, False))
-        # Also sample 17+ distinct combinations / empty lists cleanly.
+        # Also sample all 16 distinct venue masks and empty lists cleanly.
         constituents = [random_venues(rng, sparse=False) for _ in range(n)]
         return {
             "kind": "instrument_index",
@@ -126,10 +126,13 @@ def generate_valid_case(rng: random.Random) -> dict:
     return facts
 
 
+DOC_KEYS = {"name", "source", "working", "expect", "expect_error", "expect_refusal", "reason", "why", "note", "error"}
+
+
 def merge_facts(defaults: dict, case: dict) -> dict:
     out = copy.deepcopy(defaults)
     for k, v in case.items():
-        if k in {"name", "source", "working", "expect", "note", "why"}:
+        if k in DOC_KEYS:
             continue
         if isinstance(v, dict) and isinstance(out.get(k), dict):
             if k == "underlying":
@@ -239,8 +242,11 @@ def generate_targeted_malformed_cases() -> list:
         {"kind": "unknown_kind"},
         {"kind": 42},
         {"kind": "none", "extra": 1},
+        {"kind": "none", "constituents": []},
+        {"kind": "none", "immediate": empty_venues()},
         {"kind": "single_chain"},
         {"kind": "single_chain", "immediate": empty_venues(), "extra": 1},
+        {"kind": "single_chain", "immediate": empty_venues(), "constituents": []},
         {"kind": "single_chain", "immediate": empty_venues(), "deeper": "not-list"},
         {"kind": "single_chain", "immediate": empty_venues(), "deeper": [empty_venues()] * 21},
         {"kind": "single_chain", "immediate": empty_venues(), "deeper": ["bad"]},
@@ -250,10 +256,12 @@ def generate_targeted_malformed_cases() -> list:
         {"kind": "instrument_index", "constituents": ["bad"], "constituents_confirmed": True},
         {"kind": "instrument_index", "constituents": [empty_venues()] * 2001, "constituents_confirmed": True},
         {"kind": "instrument_index", "constituents": [], "constituents_confirmed": "yes"},
+        {"kind": "instrument_index", "constituents": [], "constituents_confirmed": True, "deeper": []},
         {"kind": "instrument_index", "constituents": [], "constituents_confirmed": True, "extra": 1},
         {"kind": "basket"},
         {"kind": "basket", "constituents": [empty_venues()] * 2001},
         {"kind": "basket", "constituents": ["bad"]},
+        {"kind": "basket", "constituents": [], "constituents_confirmed": False},
         {"kind": "basket", "constituents": [], "extra": 1},
     ):
         c = base()
@@ -292,12 +300,86 @@ def generate_targeted_malformed_cases() -> list:
     return bad
 
 
-def generate_malformed_cases(rng: random.Random, count: int) -> list:
+def _mutate_invalid_case(rng: random.Random) -> dict:
+    c = generate_valid_case(rng)
+    c.setdefault("flexibility", {k: False for k in FLEX_KEYS})
+    c.setdefault("readings", dict(oracle._READINGS_DEFAULTS))
+    kind = rng.randrange(9)
+    if kind == 0:
+        bad_dates = (
+            f"{rng.randint(1990, 2020):04d}-{rng.randint(1, 12):02d}-{rng.randint(1, 28):02d}",
+            f"{rng.randint(2200, 2299):04d}-{rng.randint(1, 12):02d}-{rng.randint(1, 28):02d}",
+            f"{rng.choice((2021, 2022, 2023, 2025, 2026, 2027, 2100))}-02-29",
+            f"{rng.randint(2021, 2035):04d}-{rng.choice((4, 6, 9, 11)):02d}-31",
+            f"{rng.randint(2021, 2035):04d}-{rng.randint(13, 19):02d}-{rng.randint(1, 28):02d}",
+        )
+        c["trade_date"] = rng.choice(bad_dates)
+    elif kind == 1:
+        del c[rng.choice(sorted(oracle._TOP_REQUIRED))]
+    elif kind == 2:
+        c[f"extra_top_{rng.randint(1, 9999)}"] = rng.choice((True, 1, "x", None))
+    elif kind == 3:
+        bkey = rng.choice(("subject_to_uk_emir", "uk_emir_reported_same_txn"))
+        c[bkey] = rng.choice((0, 1, "true", "false", None, []))
+    elif kind == 4:
+        dkey = rng.choice(("traded_or_admitted", "admission_requested", "totv_match"))
+        vkey = rng.choice(VENUE_KEYS)
+        if rng.random() < 0.5:
+            c["direct"][dkey][vkey] = rng.choice((0, 1, "yes", None))
+        else:
+            c["direct"][dkey][f"bad_venue_{rng.randint(1, 999)}"] = True
+    elif kind == 5:
+        ukind = rng.choice(("none", "single_chain", "instrument_index", "basket"))
+        if ukind == "none":
+            c["underlying"] = {"kind": "none", rng.choice(("immediate", "deeper", "constituents", "constituents_confirmed")): []}
+        elif ukind == "single_chain":
+            c["underlying"] = rng.choice((
+                {"kind": "single_chain"},
+                {"kind": "single_chain", "immediate": empty_venues(), "constituents": []},
+                {"kind": "single_chain", "immediate": empty_venues(), "deeper": [empty_venues()] * 21},
+            ))
+        elif ukind == "instrument_index":
+            c["underlying"] = rng.choice((
+                {"kind": "instrument_index", "constituents": []},
+                {"kind": "instrument_index", "constituents": [], "constituents_confirmed": True, "deeper": []},
+                {"kind": "instrument_index", "constituents": [], "constituents_confirmed": rng.choice(("true", 1, None))},
+            ))
+        else:
+            c["underlying"] = rng.choice((
+                {"kind": "basket"},
+                {"kind": "basket", "constituents": [], "constituents_confirmed": False},
+                {"kind": "basket", "constituents": [], "immediate": empty_venues()},
+            ))
+    elif kind == 6:
+        ik = rng.choice(("is_fx_derivative", "is_crypto_derivative", "is_article_89_fractional_right"))
+        c["instrument_flags"][ik] = rng.choice((0, 1, "false", None))
+    elif kind == 7:
+        fk = rng.choice(("instrument_absent_t7", "underlying_or_ref_absent_t7"))
+        c["firds"][fk] = rng.choice((0, 1, "true", None))
+    else:
+        opt = rng.choice(("flexibility", "readings"))
+        sub = rng.choice(list(c[opt].keys()))
+        if rng.random() < 0.5:
+            c[opt][sub] = rng.choice((0, 1, "true", None))
+        else:
+            c[opt][f"bad_opt_{rng.randint(1, 999)}"] = True
+    return c
+
+
+def generate_malformed_cases(rng: random.Random, count: int) -> tuple[list, int]:
     cases = generate_targeted_malformed_cases()
+    seen = {json.dumps(x, sort_keys=True) for x in cases}
+    attempts = 0
+    while len(cases) < count and attempts < count * 20:
+        attempts += 1
+        cand = _mutate_invalid_case(rng)
+        sig = json.dumps(cand, sort_keys=True)
+        if sig not in seen:
+            seen.add(sig)
+            cases.append(cand)
     while len(cases) < count:
-        template = copy.deepcopy(rng.choice(cases[:80]))
-        cases.append(template)
-    return cases[:count]
+        cases.append(copy.deepcopy(rng.choice(cases)))
+    return cases[:count], len(seen)
 
 
 def run_batch_subprocess(payloads: list[dict], allow_nonzero: bool = False) -> list[dict]:
@@ -417,7 +499,7 @@ def main() -> int:
         return 1
 
     # Ensure batch rejections and oracle exceptions agree across malformed inputs.
-    malformed_cases = generate_malformed_cases(rng, MALFORMED_COUNT)
+    malformed_cases, unique_malformed_count = generate_malformed_cases(rng, MALFORMED_COUNT)
     malformed_payloads = [
         ({**facts, "id": f"bad:{i}"} if isinstance(facts, dict) else facts)
         for i, facts in enumerate(malformed_cases)
@@ -429,13 +511,13 @@ def main() -> int:
             oracle.evaluate(facts)
             malformed_failures.append((i, "oracle failed to raise", facts))
             continue
-        except (ValueError, KeyError, TypeError):
+        except ValueError:
             pass
-        if ("refused" not in rec and "error" not in rec) or "answer" in rec:
-            malformed_failures.append((i, "batch failed to refuse", rec))
+        if not isinstance(rec.get("refused"), list) or not rec["refused"] or "answer" in rec:
+            malformed_failures.append((i, "batch failed to refuse explicitly", rec))
 
     print(
-        f"Malformed cases checked: {len(malformed_cases)}; "
+        f"Malformed cases checked: {len(malformed_cases)} ({unique_malformed_count} distinct); "
         f"failures: {len(malformed_failures)}"
     )
     if malformed_failures:
@@ -443,7 +525,7 @@ def main() -> int:
             print("MALFORMED FAILURE:", mf)
         return 1
 
-    # Confirm all 27 mutants flip at least one valid answer vs oracle.evaluate.
+    # Confirm all mutants flip at least one valid answer vs oracle.evaluate.
     probe_cases = [
         (facts, oracle.evaluate(facts)) for _, facts in valid_cases[: min(160, len(valid_cases))]
     ]

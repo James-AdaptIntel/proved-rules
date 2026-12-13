@@ -33,10 +33,10 @@ All 10 rules are **Proved** (Bend 2 + Lean 4 kernel) and open for specialist rev
 | [Section 75 lender liability](rules/section_75_cca/) | Money and consumer rights | CCA 1974, ss. 75 & 75A | 124 | 44 | 50 | [48](rules/section_75_cca/challenges.json) *(3 open)* |
 | [Motor finance redress](rules/motor_finance_redress/) · [Try ↗](https://provedrules.com/motor-finance) | Money and consumer rights | FCA CONRED 5 & 6 | 312 | 132 | 152 | [83](rules/motor_finance_redress/challenges.json) *(3 open)* |
 | [EU / EIB record disposition](rules/eu_record_disposition/) · [Try ↗](https://provedrules.com/eu-record-disposition) | EU institutions and records | Reg. (EU) 2018/1725 & 354/83 | 34 | 30 | 23 | [11](rules/eu_record_disposition/challenges.json) *(3 open)* |
-| [UK MiFIR / FCA MAR 14 scope](rules/uk_transaction_reporting_scope/) · [Try ↗](https://provedrules.com/uk-transaction-reporting-scope) | Money and consumer rights | UK MiFIR Art. 26(2), PS26/15, MAR 14 | 59 | 38 | 27 | [9](rules/uk_transaction_reporting_scope/challenges.json) |
-| **Total (10 rules)** | | | **1,079** | **541** | **512** | **385** |
+| [UK MiFIR / FCA MAR 14 scope](rules/uk_transaction_reporting_scope/) · [Try ↗](https://provedrules.com/uk-transaction-reporting-scope) | Money and consumer rights | UK MiFIR Art. 26(2), PS26/15, MAR 14 | 69 | 46 | 36 | [13](rules/uk_transaction_reporting_scope/challenges.json) |
+| **Total (10 rules)** | | | **1,089** | **549** | **521** | **389** |
 
-- **Claims / Examples / Mutants:** `LAWS.bend` claims proved for every case or single cases, hand-worked `examples.json` edge cases, and deliberate `mistakes.py` errors (all 512 refused by both the proofs and examples).
+- **Claims / Examples / Mutants:** `LAWS.bend` claims proved for every case or single cases, hand-worked `examples.json` edge cases, and deliberate `mistakes.py` errors (all 521 refused by both the proofs and examples).
 - **Challenges & Review:** Every attempt to break a rule is logged in its `challenges.json`. **Proved** means all automated checks pass; **Reviewed** is earned once an independent specialist checks the listed readings (none yet — see open issues).
 
 ## Quickstart

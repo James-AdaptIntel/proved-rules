@@ -342,11 +342,12 @@ def _evaluate_mar14(norm: dict[str, Any]) -> dict[str, Any]:
         matches.append(("limb_a_direct_venue", st))
 
     if direct_admission_ok:
-        if inst_absent and readings["mar14_admission_requested_optional"]:
+        pre_adm_req = not direct_traded_ok
+        if pre_adm_req and inst_absent and readings["mar14_admission_requested_optional"]:
             st = "optional_voluntary_reporting"
-        else:
-            st = "required"
-        matches.append(("limb_a_admission_requested", st))
+            matches.append(("limb_a_admission_requested", st))
+        elif pre_adm_req:
+            matches.append(("limb_a_admission_requested", "required"))
 
     if direct_totv_ok:
         matches.append(("limb_a_otc_totv_match", "required"))
@@ -404,6 +405,20 @@ def _evaluate_mar14(norm: dict[str, Any]) -> dict[str, Any]:
         best_basis, best_status = max(
             matches, key=lambda item: _MAR14_STATUS_RANK[item[1]]
         )
+        if (
+            best_status != "required"
+            and underlying["kind"] == "instrument_index"
+            and not underlying["constituents_confirmed"]
+        ):
+            # P1-2: Unresolved index uncertainty dominates optional MAR 14 limbs,
+            # keeping the primary basis (first matching limb in canonical order).
+            return {
+                "regime": "mar_14",
+                "status": "indeterminate_confirm_or_voluntary_report",
+                "basis": matches[0][0],
+                "immediate_underlying_only_applied": immediate_only_applied,
+                "uk_emir_fx_gate_triggered": False,
+            }
         return {
             "regime": "mar_14",
             "status": best_status,
@@ -449,11 +464,16 @@ def _eu_only_relief_applies(
     flags = norm["instrument_flags"]
     readings = norm["readings"]
 
-    # Reading 12: off-venue limb (b)/(c)/(d) eligibility
+    # P1-1 & P1-10: Admission-requested-only and Art. 89 fractional rights are excluded
+    # from EU-only relief; Reading 12 covers OTC limbs (b)/(c) only.
+    if primary_basis in {
+        "limb_a_admission_requested",
+        "limb_d_fractional_right",
+    }:
+        return False
     if primary_basis in {
         "limb_b_immediate_underlying",
         "limb_c_basket",
-        "limb_d_fractional_right",
     }:
         if not readings["eu_relief_covers_otc_underlyings"]:
             return False

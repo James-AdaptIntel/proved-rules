@@ -1,0 +1,82 @@
+{
+  "completed_at_utc": "2026-12-13T01:06:21.041184+00:00",
+  "provider": "openrouter",
+  "model": "openai/gpt-6.3-astra",
+  "reasoning": {
+    "effort": "high"
+  },
+  "max_tokens": 64000,
+  "total_cost_usd": 4.847528,
+  "passes": {
+    "1": {
+      "pass": 1,
+      "name": "UK MiFIR & FCA MAR 14 Legal, Formal Specification, Oracle, Schema & Mutation Auditor",
+      "requested_model": "openai/gpt-6.3-astra",
+      "returned_model": "openai/gpt-6.3-astra",
+      "finish_reason": "stop",
+      "elapsed_seconds": 212.18,
+      "report_chars": 48439,
+      "reasoning_chars": 0,
+      "output_file": "/Users/james/code/proved-rules/rules/uk_transaction_reporting_scope/reviews/astra-6.3-audit/pass1_rule_legal_formal.md",
+      "reasoning_file": null,
+      "usage": {
+        "prompt_tokens": 221192,
+        "completion_tokens": 14309,
+        "total_tokens": 235501,
+        "cost": 2.784274,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 221189,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 2.784274,
+          "upstream_inference_prompt_cost": 2.211914,
+          "upstream_inference_completions_cost": 0.57236
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3018,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    "2": {
+      "pass": 2,
+      "name": "MiFIR Blotter Study, MAR 14 Reporting Pipeline & Web Calculator Engineering/Compliance Auditor",
+      "requested_model": "openai/gpt-6.3-astra",
+      "returned_model": "openai/gpt-6.3-astra",
+      "finish_reason": "stop",
+      "elapsed_seconds": 206.92,
+      "report_chars": 47437,
+      "reasoning_chars": 0,
+      "output_file": "/Users/james/code/proved-rules/rules/uk_transaction_reporting_scope/reviews/astra-6.3-audit/pass2_blotter_pipeline_site.md",
+      "reasoning_file": null,
+      "usage": {
+        "prompt_tokens": 156610,
+        "completion_tokens": 12429,
+        "total_tokens": 169039,
+        "cost": 2.063254,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 156607,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 2.063254,
+          "upstream_inference_prompt_cost": 1.566094,
+          "upstream_inference_completions_cost": 0.49716
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1796,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    }
+  }
+}
