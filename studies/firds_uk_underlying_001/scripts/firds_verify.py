@@ -48,6 +48,9 @@ ISIN_RE = re.compile(r"^[A-Z]{2}[A-Z0-9]{9}[0-9]$")
 
 QUALIFYING_MIC_CATEGORIES = frozenset({"RMKT", "MLTF", "OTFS"})
 SAMPLE_SEED = 20261212
+ALLOWED_DOWNLOAD_HOSTS = frozenset({"data.fca.org.uk", "www.iso20022.org"})
+MAX_FIRDS_XML_BYTES = 2_000_000_000
+NUMERIC_CELL_RE = re.compile(r"^-?\d+(?:\.\d+)?$")
 
 
 def sha256_file(path: Path) -> tuple[int, str]:
@@ -122,7 +125,7 @@ def load_or_fetch_files(
     do_fetch: bool,
 ) -> dict[str, str]:
     """Ensure all required FIRDS ZIPs and ISO MIC CSV exist in cache_dir."""
-    cache_dir.mkdir(parents=True, exist_ok=True)
+    cache_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     meta_path = cache_dir / "retrieval_metadata.json"
     retrieval_meta: dict[str, str] = {}
     if meta_path.exists():
@@ -135,6 +138,9 @@ def load_or_fetch_files(
         targets.append((fname, url))
 
     for fname, url in targets:
+        parsed_url = urllib.parse.urlparse(url)
+        if parsed_url.scheme != "https" or (parsed_url.hostname or "").lower() not in ALLOWED_DOWNLOAD_HOSTS:
+            raise ValueError(f"Refusing unexpected download URL for {fname}: {url!r}")
         dest = cache_dir / fname
         if not dest.exists() or dest.stat().st_size == 0:
             if not do_fetch:
@@ -142,7 +148,21 @@ def load_or_fetch_files(
                     f"Missing cached file {dest}. Re-run with --fetch to download from {url}."
                 )
             subprocess.run(
-                ["curl", "-sSL", "--fail", "-o", str(dest), url],
+                [
+                    "curl",
+                    "-sSL",
+                    "--fail",
+                    "--proto",
+                    "=https",
+                    "--proto-redir",
+                    "=https",
+                    "--max-time",
+                    "120",
+                    "-o",
+                    str(dest),
+                    "--",
+                    url,
+                ],
                 check=True,
             )
             retrieval_meta[fname] = dt.datetime.now(dt.timezone.utc).strftime(
@@ -431,6 +451,12 @@ def stream_firds_zip(
         if len(xml_members) != 1:
             raise RuntimeError(f"{fname}: expected 1 XML member, got {xml_members}")
         xml_name = xml_members[0]
+        if zf.getinfo(xml_name).file_size > MAX_FIRDS_XML_BYTES:
+            raise ValueError(f"{fname}: refusing XML member exceeding {MAX_FIRDS_XML_BYTES} bytes")
+        with zf.open(xml_name, "r") as head_check:
+            head_bytes = head_check.read(4096)
+        if b"<!DOCTYPE" in head_bytes or b"<!ENTITY" in head_bytes:
+            raise ValueError(f"{fname}: refusing XML with DTD or entity declarations")
         with zf.open(xml_name, "r") as raw_stream:
             hstream = HashingStream(raw_stream)
             for _, elem in ET.iterparse(hstream, events=("end",)):
@@ -726,12 +752,21 @@ def create_indexes(conn: sqlite3.Connection) -> None:
     conn.commit()
 
 
+def safe_csv_cell(value: object) -> object:
+    if value is None or isinstance(value, (int, float)):
+        return value
+    s = str(value)
+    if s and (s[0] in ("\t", "\r") or (s.lstrip(" \t\r")[:1] in ("=", "+", "-", "@") and not NUMERIC_CELL_RE.match(s))):
+        return f"'{s}"
+    return s
+
+
 def write_csv(path: Path, headers: list[str], rows: list[tuple]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(headers)
-        w.writerows(rows)
+        w.writerows([safe_csv_cell(cell) for cell in row] for row in rows)
 
 
 def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
@@ -1331,7 +1366,7 @@ def main() -> None:
     parser.add_argument(
         "--cache-dir",
         type=Path,
-        default=Path("/tmp/firds_20261212"),
+        default=Path.home() / ".cache" / "proved-rules" / "firds_20261212",
         help="External cache directory for raw FIRDS ZIPs, ISO MIC CSV, and SQLite DB (must be outside git).",
     )
     parser.add_argument(
@@ -1352,6 +1387,11 @@ def main() -> None:
         help="Skip rebuilding SQLite from XML and only re-export CSV results from existing DB.",
     )
     args = parser.parse_args()
+
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.snapshot_date):
+        raise SystemExit(f"Invalid --snapshot-date format (expected YYYY-MM-DD): {args.snapshot_date!r}")
+    dt.date.fromisoformat(args.snapshot_date)
+    args.cache_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
 
     db_path = args.cache_dir / f"firds_{args.snapshot_date.replace('-', '')}.sqlite"
 

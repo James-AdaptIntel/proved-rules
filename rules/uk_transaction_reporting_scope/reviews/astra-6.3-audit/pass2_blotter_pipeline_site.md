@@ -1089,7 +1089,7 @@ The existing test fixture defaults `constituent_venues` to blank and `ultimate_v
 
 ```js
 readFileSync(
-  '/Users/james/Documents/uk-law-proofs/rules/uk_transaction_reporting_scope/uk_transaction_reporting_scope.mjs'
+  '<local-checkout>/rules/uk_transaction_reporting_scope/uk_transaction_reporting_scope.mjs'
 );
 ```
 

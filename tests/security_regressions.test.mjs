@@ -167,3 +167,63 @@ test('carers_allowance_earnings expand() bounds repeat.times and CLI stdin valid
   const parsed = JSON.parse(got.stdout);
   assert.match(parsed[0].refused ?? '', /unexpected_key/);
 });
+
+test('validate() enforces MAX_PROBLEMS across combinators and exits oneOf early; snapshot() handles combinator getters and deep objects safely', async () => {
+  const { validate } = await import('../lib/schema.mjs');
+  const { answerFrom, dayOf } = await import('../lib/envelope.mjs');
+  const { assertSafeEntryModule } = await import('../index.mjs');
+
+  assert.throws(() => assertSafeEntryModule('../evil.mjs'), /Unsafe rule\.entry\.module/);
+  assert.equal(assertSafeEntryModule('run_model.mjs'), 'run_model.mjs');
+
+  // >100 array problems must short-circuit before oneOf / anyOf / not / if
+  let notProbe = 0;
+  const manySchema = {
+    type: 'object',
+    properties: {
+      items: { type: 'array', items: { type: 'integer', minimum: 10 } },
+    },
+    oneOf: [
+      { type: 'object' },
+      { properties: { items: { type: 'array' } } },
+      { get type() { notProbe += 1; return 'object'; } },
+    ],
+    if: { get type() { notProbe += 1; return 'object'; } },
+    then: { type: 'object' },
+  };
+  const problems = validate(manySchema, { items: Array.from({ length: 120 }, () => 1) });
+  assert.equal(problems.at(-1), 'too many problems; remaining checks skipped');
+  assert.equal(notProbe, 0, 'oneOf/if skipped once MAX_PROBLEMS is exceeded');
+
+  // Combinator properties must be snapshotted once (no getter TOCTOU)
+  let reads = 0;
+  const combinatorRule = {
+    name: 'test_comb',
+    title: 'Test',
+    status: 'proved',
+    reviewed_by: null,
+    caution: 'caution',
+    sources: [],
+    applies_in: 'UK',
+    checked_on: '2026-01-01',
+    review_by: '2027-01-01',
+    not_covered: '',
+    module_sha256: '0'.repeat(64),
+    input: {
+      type: 'object',
+      allOf: [{ properties: { x: { type: 'integer' } } }],
+    },
+    output: { type: 'integer' },
+  };
+  const factsWithGetter = {};
+  Object.defineProperty(factsWithGetter, 'x', {
+    enumerable: true,
+    get() {
+      reads += 1;
+      return reads === 1 ? 1 : -1;
+    },
+  });
+  const ans = await answerFrom('test_comb', combinatorRule, factsWithGetter, dayOf('2026-06-01'), async () => input => input.x);
+  assert.equal(reads, 1);
+  assert.equal(ans.answer, 1);
+});

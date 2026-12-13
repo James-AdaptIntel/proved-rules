@@ -5,9 +5,8 @@
 - **Model:** OpenRouter `openai/gpt-6.3-astra` (`reasoning.effort = "high"`, `max_tokens = 64000`)
 - **Completed at:** `2026-12-13T01:06:21.041184+00:00`
 - **Artifacts:**
-  - [`pass1_rule_legal_formal.md`](pass1_rule_legal_formal.md) — Pass 1: Legal, Formal Specification, Oracle, Schema & Mutation Audit (`48,439` chars; `221,192` prompt / `14,309` completion / `3,018` reasoning tokens; `finish_reason: "stop"`; `212.18s`; `$2.784274`)
-  - [`pass2_blotter_pipeline_site.md`](pass2_blotter_pipeline_site.md) — Pass 2: MiFIR Blotter Study, MAR 14 Reporting Pipeline & Web Calculator Audit (`47,437` chars; `156,610` prompt / `12,429` completion / `1,796` reasoning tokens; `finish_reason: "stop"`; `206.92s`; `$2.063254`)
-  - [`usage.json`](usage.json) & [`manifest.json`](manifest.json) — Combined API cost: `$4.847528`
+  - [`pass1_rule_legal_formal.md`](pass1_rule_legal_formal.md) — Pass 1: Legal, Formal Specification, Oracle, Schema & Mutation Audit
+  - [`pass2_blotter_pipeline_site.md`](pass2_blotter_pipeline_site.md) — Pass 2: MiFIR Blotter Study, MAR 14 Reporting Pipeline & Web Calculator Audit
 
 ---
 

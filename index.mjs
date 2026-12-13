@@ -52,14 +52,22 @@ function moduleHash(folder, name) {
   return recorded;
 }
 
+export function assertSafeEntryModule(modName) {
+  if (typeof modName !== 'string' || !/^[a-z][a-z0-9_]*\.mjs$/.test(modName)) {
+    throw new Error(`Unsafe rule.entry.module ${JSON.stringify(modName)}`);
+  }
+  return modName;
+}
+
 export function describe(name) {
   const folder = known(name);
   const ruleBytes = readFileSync(`${folder}rule.json`);
   const rule = JSON.parse(ruleBytes.toString('utf8'));
+  const entryModule = assertSafeEntryModule(rule?.entry?.module);
   return {
     ...rule,
     module_sha256: moduleHash(folder, name),
-    wrapper_sha256: sha256(readFileSync(`${folder}${rule.entry.module}`)),
+    wrapper_sha256: sha256(readFileSync(`${folder}${entryModule}`)),
     rule_json_sha256: sha256(ruleBytes),
   };
 }

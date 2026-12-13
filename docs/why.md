@@ -43,7 +43,7 @@ guidance, developer ticket, hand-coded logic, stale deployment. Here, the loop i
   each grey area as an explicit typed switch rather than burying a guess in code.
 - **Machine-proved and rechecked.** Every claim is proved in Bend 2, rechecked by a small
   kernel itself proved correct in Lean, and stress-tested against deliberate planted
-  mistakes: 512 across the library, all refused. See [How it works](../README.md#how-it-works).
+  mistakes: 521 across the library, all refused. See [How it works](../README.md#how-it-works).
 - **Hash-pinned.** Each built JavaScript module is tied by SHA-256 to the model it was
   built from, `index.mjs` refuses a module that does not match, and every answer carries
   the rule's status, caution, sources and review date.

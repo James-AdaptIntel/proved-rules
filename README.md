@@ -107,7 +107,7 @@ flowchart LR
 | Verification layer | What it checks | Where it lives |
 |---|---|---|
 | **Machine proofs** | Every claim in `LAWS.bend` holds across all inputs or specified cases, rechecked by Lean 4 | `MODEL.bend`, `LAWS.bend`, `PROOF.bend`, `base/` |
-| **Worked examples & mutants** | Edge-case answers match the text; deliberate mistakes break the named proof and fail an example (all 512 refused) | `examples.json`, `mistakes.py` |
+| **Worked examples & mutants** | Edge-case answers match the text; deliberate mistakes break the named proof and fail an example (all 521 refused) | `examples.json`, `mistakes.py` |
 | **Listed readings & review** | Plain-English choices where wording is ambiguous, challenged by a second model | Each rule's `README.md`, `reviews/`, `challenges.json` |
 | **Weekly quotation watch** | Scheduled check verifies every quoted passage word-for-word against its live source | `check_quotations.py`, `sources.json` |
 
