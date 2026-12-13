@@ -13,10 +13,13 @@ import {
   classifyProjectionEvidenceStatus,
   collectFactualUkNexus,
   createCsvRecordFeeder,
+  escapeCsvCell,
+  escapeMdCell,
   factCacheKey,
   formatEnrichmentHoldsCsv,
   formatProjectionRetestsCsv,
   formatReadingDifferencesCsv,
+  formatSummaryMd,
   generateSyntheticBlotter,
   parseBlotterCsv,
   parseConstituents,
@@ -838,4 +841,64 @@ test('Astra P2-O2 & P2-O3: collectDecisionRecords and classifyProjectionEvidence
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test('CSV export neutralizes formula triggers and summary.md escapes Markdown table breakout payloads', async t => {
+  const tmp = mkdtempSync(join(tmpdir(), 'mifir-sec-test-'));
+  t.after(() => rmSync(tmp, { recursive: true, force: true }));
+
+  assert.equal(escapeCsvCell('=1+1'), "'=1+1");
+  assert.equal(escapeCsvCell('\t=1'), "'\t=1");
+  assert.equal(escapeCsvCell('-2+3'), "'-2+3");
+  const escapedMd = escapeMdCell('GB00MDINJ01 | col2\n\n### Injected\n![x](https://evil.example/px.png)');
+  assert.ok(!escapedMd.includes('\n'), 'escapeMdCell must flatten newlines');
+  assert.ok(escapedMd.includes('\\|'), 'escapeMdCell must escape pipes');
+  assert.ok(escapedMd.includes('\\!\\['), 'escapeMdCell must escape image syntax');
+
+  const row = validateAndNormalizeRow(
+    makeRawRow({
+      trade_id: 'T-SEC-1',
+      entity_id: "=cmd|'/C calc'!A0",
+      instrument_isin: '',
+      package_id: '@SUM(1+1)',
+      asset_class: 'option',
+      direct_venues: 'eu',
+      underlying_kind: 'single_chain',
+      immediate_venues: 'uk',
+      ultimate_venues: 'uk',
+      reporting_outcome: 'not_submitted',
+    }),
+    0,
+  );
+
+  const csvPath = join(tmp, 'in.csv');
+  const exportPath = join(tmp, 'export.csv');
+  const outDir = join(tmp, 'out');
+  writeFileSync(csvPath, serializeBlotterCsv([row]), 'utf8');
+
+  const { report } = await runBlotterScan({
+    synthetic: false,
+    csv: csvPath,
+    asOf: '2026-09-01',
+    flexEuOnly: false,
+    flexFx: false,
+    flexIndexOverReporting: false,
+    cores: 1,
+    outDir,
+    exportCsv: exportPath,
+  });
+
+  const exceptionsCsvFile = readFileSync(join(outDir, 'exceptions.csv'), 'utf8');
+  const exportedCsv = readFileSync(exportPath, 'utf8');
+  for (const csv of [exceptionsCsvFile, exportedCsv]) {
+    assert.ok(csv.includes('T-SEC-1'));
+    assert.ok(csv.includes("'=cmd|'/C calc'!A0"), 'entity_id formula trigger must be neutralized');
+  }
+  assert.ok(exportedCsv.includes("'@SUM(1+1)"), 'package_id formula trigger must be neutralized');
+
+  // Also test formatSummaryMd directly against unvalidated sample_isins
+  report.panel4[0].sample_isins = ['GB00MDINJ01 | col2\n\n### Injected\n![x](https://evil.example/px.png)'];
+  const summaryMd = formatSummaryMd(report);
+  assert.ok(!summaryMd.includes('\n### Injected'), 'Markdown heading breakout must be neutralized');
+  assert.ok(!summaryMd.includes('![x]('), 'Markdown image tag must be escaped');
 });

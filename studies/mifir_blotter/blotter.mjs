@@ -379,8 +379,12 @@ export function createCsvRecordFeeder({ onHeader = null, onRow = null } = {}) {
 
 export function escapeCsvCell(value) {
   const s = value === null || value === undefined ? '' : String(value);
-  if (/[",\r\n]/.test(s)) return `"${s.replaceAll('"', '""')}"`;
-  return s;
+  return /^[\t\r ]*[=+\-@]|^[\t\r]/.test(s)
+    ? (() => {
+        const safe = `'${s}`;
+        return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
+      })()
+    : (/[",\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s);
 }
 
 export function validateAndNormalizeRow(rawObj, rowIndex = 0) {
@@ -1557,6 +1561,14 @@ export function analyzeEvaluatedRows(rows, rowSpecs, answerByKey, opts = {}) {
   return agg.finalize();
 }
 
+export function escapeMdCell(value) {
+  const s = value === null || value === undefined ? '' : String(value);
+  return s
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/[\x00-\x1f\x7f]/g, '')
+    .replace(/[\\|`[\]()<>*_#!]/g, '\\$&');
+}
+
 export function formatSummaryMd(report, meta = {}) {
   const { panel1, panel2, panel3, panel4 } = report;
   const readingOverrides = PANEL_4_READINGS.filter(
@@ -1605,7 +1617,7 @@ export function formatSummaryMd(report, meta = {}) {
     '|---|---|---:|---:|---|',
     ...panel4.map(
       r =>
-        `| ${r.id} | \`${r.key}\` (${r.from_val} -> ${r.to_val}) | ${r.changed_as_of} (${r.status_changed_as_of} / ${r.basis_only_changed_as_of}) | ${r.changed_mar14} (${r.status_changed_mar14} / ${r.basis_only_changed_mar14}) | ${r.sample_isins.join(', ') || '-'} |`,
+        `| ${r.id} | \`${r.key}\` (${r.from_val} -> ${r.to_val}) | ${r.changed_as_of} (${r.status_changed_as_of} / ${r.basis_only_changed_as_of}) | ${r.changed_mar14} (${r.status_changed_mar14} / ${r.basis_only_changed_mar14}) | ${r.sample_isins.map(escapeMdCell).join(', ') || '-'} |`,
     ),
     '',
   ];

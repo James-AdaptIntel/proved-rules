@@ -146,3 +146,22 @@ test('pattern, format date, const, and conditional combinators validate and chec
   no(conditional, { kind: 'x', a: 1, b: 2 }, 'b: is not allowed here');
   no(conditional, { kind: 'y' }, 'b: is required');
 });
+
+test('maxItems short-circuits element validation and problems list is bounded', () => {
+  const arrSchema = { type: 'array', maxItems: 2, items: { type: 'object', required: ['a', 'b'], properties: { a: { type: 'integer' }, b: { type: 'integer' } } } };
+  const hugeBad = Array.from({ length: 5000 }, () => ({}));
+  const overMax = validate(arrSchema, hugeBad);
+  assert.equal(overMax.length, 1);
+  assert.match(overMax[0], /may have at most 2 items/);
+
+  const manySchema = { type: 'array', items: { type: 'integer' } };
+  const manyBad = Array.from({ length: 500 }, () => 'x');
+  const capped = validate(manySchema, manyBad);
+  assert.equal(capped.length, 101);
+  assert.match(capped[100], /too many problems/);
+
+  // Sparse array hole is validated as undefined rather than skipped
+  const sparse = [];
+  sparse.length = 2;
+  no(manySchema, sparse, '[0]: expected integer');
+});

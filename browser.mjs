@@ -459,6 +459,7 @@ const RULES = {
         },
         "claimed_from_receiving_firms_pence": {
           "type": "array",
+          "maxItems": 1000,
           "description": "Optional. What the sending firm actually claimed from each receiving firm, to be set beside what the rules give. If given, it must name every receiving firm of the claim exactly once. Give paid_to_victim_pence as well: without it each claim is compared as if the victim had been paid in full.",
           "items": {
             "type": "object",
@@ -928,8 +929,8 @@ const RULES = {
       }
     },
     "module_sha256": "251fa6563d67e8dfe29141046b6c31968231cf84fcacbd514aadd4e02c5108dc",
-    "wrapper_sha256": "ba5787b067e40717cce655e9000c9c49a71dcf187f075472caf7427977e131c7",
-    "rule_json_sha256": "183281aa85b7f33b78f9f9726c003ff66c493a3af8bbf08db67222e20da5c436"
+    "wrapper_sha256": "10d876615723633e17938a52335a8f1f8f20abceb389383e010aed2dd36558b3",
+    "rule_json_sha256": "87467d317bff20f501923ffe1748985f5556f151baa9bf6be9e63c99c9095195"
   },
   app_scam_scope: {
     "name": "app_scam_scope",
@@ -1646,7 +1647,7 @@ const RULES = {
       }
     },
     "module_sha256": "cf3f4e4e1f1ae2b933fa09f46ac6df2e21f6ea6a331cc3dfe608717fb091abd4",
-    "wrapper_sha256": "d9498117882dc47ad6c6827558cf127cefa891c10d1e3da224c93b30287ecce4",
+    "wrapper_sha256": "34d2f976ccaa2033869e5806355e1a79126af453b243c108a2c2c720826defc6",
     "rule_json_sha256": "0f9674bcf3571757157913638ef0d0a648ac409901006b5b4691352757d45993"
   },
   cdpa_duration: {
@@ -1986,6 +1987,7 @@ const RULES = {
         },
         "claimed_from_receiving_firms_pence": {
           "type": "array",
+          "maxItems": 1000,
           "description": "Optional. What the sending firm actually claimed from each receiving firm, to be set beside what the rules give. If given, it must name every receiving firm of the claim exactly once. Give paid_to_victim_pence as well: without it each claim is compared as if the victim had been paid in full.",
           "items": {
             "type": "object",
@@ -2449,7 +2451,7 @@ const RULES = {
     },
     "module_sha256": "98fc3233d00837ea9c5b8872eefb3efbf5d93cd46c9363236fbf14cff1de171e",
     "wrapper_sha256": "ce39a9e9c8cb3a3c6c9c9860b1fb6932aedd6d6a8a59847318c0bea656b9ce4d",
-    "rule_json_sha256": "e115b52dbc880bcd83fb41550057b5c0b5271406e77c260adb0370f66a7bfcbc"
+    "rule_json_sha256": "6860e89532e2658e85291e2ab9c7bd7bffe93a093103a4eaa8982d6b4573f8f9"
   },
   eu_record_disposition: {
     "name": "eu_record_disposition",
@@ -3639,7 +3641,7 @@ const RULES = {
       }
     },
     "module_sha256": "55e3b42666e50fdaa27015ea8c1d86e1cc9129e096b3e633adc81ab155daa1d7",
-    "wrapper_sha256": "869089249f7532366e3b4f00bde07dcf0e5742fa48ee7f34dc00785064164cbd",
+    "wrapper_sha256": "91facd4ed008dceb4fc13717b8bf5d72a0a0ad84ffdf32b82cb8cc30228e0b56",
     "rule_json_sha256": "13913bca18b8ac2ea86482de4446a0bbfa83d9202961183f07ad9b195aea65ce"
   },
   section_75_cca: {

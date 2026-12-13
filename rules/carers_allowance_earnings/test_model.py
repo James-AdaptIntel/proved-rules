@@ -54,10 +54,27 @@ def test_module_matches_the_committed_bend_source() -> None:
         )
 
 
+def _expand_example(case: dict[str, object], input_keys: set[str]) -> dict[str, object]:
+    pays: list[dict[str, object]] = []
+    for raw_pay in case["pays"]:  # type: ignore[attr-defined]
+        pay = dict(raw_pay)
+        repeat = pay.pop("repeat", {"times": 1, "every": 0})
+        for i in range(repeat["times"]):
+            item = {**pay, "due": pay["due"] + i * repeat["every"]}
+            if "next" in pay:
+                item["next"] = pay["next"] + i * repeat["every"]
+            pays.append(item)
+    return {k: v for k, v in {**case, "pays": pays}.items() if k in input_keys}
+
+
 def test_worked_examples_give_the_hand_worked_answers() -> None:
     doc = json.loads((MODEL_DIR / "examples.json").read_text())
+    rule = json.loads((MODEL_DIR / "rule.json").read_text())
+    input_keys = set(rule["input"]["properties"].keys())
     cases = [{**doc["defaults"], **case} for case in doc["cases"]]
-    answers = json.loads(_node([str(MODEL_DIR / "run_model.mjs")], json.dumps(cases)))
+    payloads = [_expand_example(case, input_keys) for case in cases]
+    rows = json.loads(_node([str(MODEL_DIR / "run_model.mjs")], json.dumps(payloads)))
+    answers = [row["answer"] for row in rows]
     got = {
         case["name"]: {
             "caught_weeks": [

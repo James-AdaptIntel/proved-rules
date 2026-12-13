@@ -223,19 +223,43 @@ function judged(input) {
   };
 }
 
+const isPlain = v => typeof v === 'object' && v !== null && !Array.isArray(v);
+
 // examples.json writes a payment repeated at a fixed interval once:
 // {..., "repeat": {"times": n, "every": weeks}}.
-export function expand({ pays, ...rest }) {
-  return {
-    ...rest,
-    pays: pays.flatMap(({ repeat = { times: 1, every: 0 }, ...p }) =>
-      Array.from({ length: repeat.times }, (_, i) => ({
+export function expand(input) {
+  if (!isPlain(input)) refuse('case must be an object');
+  const { pays, ...rest } = input;
+  if (!Array.isArray(pays)) refuse('pays must be a list');
+  if (pays.length > MOST) refuse(`pays may hold at most ${MOST} entries`);
+  const expanded = [];
+  for (let i = 0; i < pays.length; i += 1) {
+    const entry = pays[i];
+    if (!isPlain(entry)) refuse(`pays[${i}] must be an object`);
+    const { repeat, ...p } = entry;
+    let times = 1;
+    let every = 0;
+    if (repeat !== undefined) {
+      if (!isPlain(repeat)) refuse(`pays[${i}].repeat must be an object`);
+      if (!Number.isSafeInteger(repeat.times) || repeat.times < 0 || repeat.times > MOST) {
+        refuse(`pays[${i}].repeat.times must be a whole number from 0 to ${MOST}`);
+      }
+      if (!Number.isSafeInteger(repeat.every)) {
+        refuse(`pays[${i}].repeat.every must be a whole number`);
+      }
+      times = repeat.times;
+      every = repeat.every;
+    }
+    if (expanded.length + times > MOST) refuse(`pays may hold at most ${MOST} entries`);
+    for (let k = 0; k < times; k += 1) {
+      expanded.push({
         ...p,
-        due: p.due + i * repeat.every,
-        ...(p.next === undefined ? {} : { next: p.next + i * repeat.every }),
-      })),
-    ),
-  };
+        due: p.due + k * every,
+        ...(p.next === undefined ? {} : { next: p.next + k * every }),
+      });
+    }
+  }
+  return { ...rest, pays: expanded };
 }
 
 // A worked example also carries its name, expected answer, working and source.
@@ -264,7 +288,14 @@ if (globalThis.process?.argv?.[1]) {
       }
     } else {
       const cases = JSON.parse(readFileSync(0, 'utf8'));
-      process.stdout.write(JSON.stringify(cases.map(c => assess(keep(expand(c))))));
+      process.stdout.write(JSON.stringify(cases.map(facts => {
+        try {
+          return { answer: assess(facts) };
+        } catch (error) {
+          if (error instanceof RangeError) return { refused: error.message };
+          throw error;
+        }
+      })));
     }
   }
 }
