@@ -1,0 +1,5 @@
+prefix_bucket,venue_bucket,record_count,distinct_option_isins,distinct_underlying_isins,active_option_records,records_with_uk_rmkt_underlying
+GB_prefix,confirmed_qualifying_uk_venue,19890,19890,37,19595,19890
+non_GB_prefix,confirmed_qualifying_uk_venue,464851,464851,594,458516,26239
+non_GB_prefix,resolved_no_qualifying_uk_venue,31162,31162,246,28748,0
+non_GB_prefix,unresolved_not_in_firds_ecfd,19426,19426,35,18725,0

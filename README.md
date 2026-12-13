@@ -141,6 +141,7 @@ Whole-book synthetic audits and throughput benchmarks live under [`studies/`](st
 | Study | Scope | Headline result | Link |
 |---|---|---|---|
 | **UK MiFIR & FCA MAR 14 blotter** | 10,000-trade synthetic blotter (`seed 2026`), 4-stage pipeline, 9 reading switches | `995` MW65 missed reports, `1,510` unnecessary reports, `816` EU-listed UK-share options shifting Limb A → Limb B on 3 Apr 2028 | [studies/mifir_blotter](studies/mifir_blotter/README.md) · [Walkthrough ↗](https://provedrules.com/uk-transaction-reporting-pipeline) |
+| **FCA FIRDS UK underlyings (`2026-12-12`)** | `5,136,685` FCA FIRDS records + `2,893` ISO MICs | `64,584` `GB%` decomposed (`19,890` single + `44,198` index + `496` basket); `478,111` active `XEUR` options across `631` UK-traded underlyings (`95.9%` non-`GB`) | [studies/firds_uk_underlying_001](studies/firds_uk_underlying_001/README.md) · [Research Note 001 ↗](https://provedrules.com/research/firds-uk-underlyings) |
 | **Motor finance redress book** | 10,000 synthetic CONRED 5 & 6 agreements across Upper Tribunal switches | Individual switches move total redress from £9.57m down to £5.24m (−45.2%) or up to £14.94m (+56.2%) | [studies/motor_finance_book](studies/motor_finance_book/SENSITIVITY.md) |
 | **32-core batch speed** | `lib/batch.mjs` on synthetic normalised JSONL inputs across 8 benchmarked rules | 3s–4.7m per 1M rows on 32 vCPUs (`50,300/s` MiFIR, `131,715/s` EU disposition, `259/s` motor finance on 1 vCPU) | [studies/speed/speed.json](studies/speed/speed.json) |
 

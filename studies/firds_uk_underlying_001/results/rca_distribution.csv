@@ -1,0 +1,13 @@
+scope_slice,option_rca,record_count,option_count,underlying_count
+all_gb_underlying_paths,DE,54590,54590,52
+all_gb_underlying_paths,NL,5458,5458,3
+all_gb_underlying_paths,FR,3346,3346,4
+all_gb_underlying_paths,IT,1166,1166,1
+all_gb_underlying_paths,SE,24,24,1
+basket,NL,496,496,0
+single_index,DE,44198,44198,24
+single_isin,DE,10392,10392,28
+single_isin,NL,4962,4962,3
+single_isin,FR,3346,3346,4
+single_isin,IT,1166,1166,1
+single_isin,SE,24,24,1

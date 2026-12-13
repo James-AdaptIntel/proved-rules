@@ -1,0 +1,18 @@
+stage_id,description,record_count,distinct_option_isins,distinct_underlying_isins
+01_all_firds_options,All FULINS_O option records in 2026-12-12 snapshot,1762170,1762170,4524
+02_xeur_options,Option records traded/admitted on Eurex (TradgVnRltdAttrbts/Id = XEUR),669019,669019,1050
+02b_xeur_active_on_snapshot,XEUR options active on 2026-12-12 (FrstTradDt <= 2026-12-12 <= TermntnDt),655918,655918,1034
+03a_xeur_explicit_single_isin,XEUR options with explicit single-instrument underlying ISIN (UndrlygInstrm/Sngl/ISIN),535329,535329,912
+03b_xeur_explicit_index_isin,XEUR options with single-index ISIN (UndrlygInstrm/Sngl/Indx/ISIN; Limb (c)),130830,130830,138
+03c_xeur_basket_underlying,XEUR options with basket underlying (UndrlygInstrm/Bskt; Limb (c)),2538,2538,0
+04a_xeur_gb_prefix_all_paths,"XEUR options with GB-prefixed ISIN across any UndrlygInstrm path (reproduces 64,584)",64584,64584,61
+04b_xeur_gb_prefix_single_isin,XEUR options with GB-prefixed single-instrument underlying ISIN (Sngl/ISIN),19890,19890,37
+05_xeur_single_isin_nongb_rca,XEUR single-instrument underlying options with non-GB Upcoming RCA,535329,535329,912
+05b_xeur_gb_single_isin_nongb_rca,XEUR GB-prefixed single-instrument underlying options with non-GB Upcoming RCA,19890,19890,37
+06_underlying_resolved_in_firds_ecfd,XEUR non-GB-RCA single-instrument options whose underlying resolves in FIRDS (E/C/F/D),515903,515903,877
+07_active_qualifying_uk_venue_confirmed,"Resolved underlyings with active qualifying UK venue (RMKT/MLTF/OTFS, excl. SINT/NSPD) on 2026-12-12",484741,484741,631
+07b_active_uk_rmkt_only_confirmed,"Subset: active UK Regulated Market (RMKT, e.g. XLON/AQSE) confirmed on 2026-12-12",46129,46129,68
+08_no_direct_uk_venue_for_option,Stage 7 options with NO direct qualifying UK venue for the option ISIN itself in FULINS_O,484741,484741,631
+09_independent_uk_underlying_nexus_active_options,Independent UK underlying nexus (Stage 8 AND option active on 2026-12-12),478111,478111,631
+10a_resolved_unconfirmed_no_qualifying_uk_venue,Underlying resolved in FIRDS E/C/F/D but NO active qualifying UK venue on 2026-12-12,31162,31162,246
+10b_unresolved_not_in_firds_ecfd,Unresolved / insufficient info: explicit single_isin underlying absent from FIRDS E/C/F/D,19426,19426,35

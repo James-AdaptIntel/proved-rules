@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you cite or reproduce this research note, its standalone SQL/Python scripts, or its Bend 2 formal proof, please cite it using the metadata below."
+type: software
+title: "Proved Rules Empirical Research Note 001: Beyond Upcoming RCA: Cross-Jurisdictional Underlying Exposure in FCA FIRDS"
+abstract: >-
+  Empirical analysis of the 2026-12-12 FCA FIRDS FULINS snapshot (5,136,685 RefData records,
+  0 parse rejections) joined to the ISO 10383 MIC register (2,893 MICs), paired with a
+  machine-checked Bend 2 formal insufficiency proof and 60 executed kernel counterfactuals
+  evaluating UK MiFIR, PS26/15 supervisory flexibility, and prospective FCA MAR 14 scope.
+  Analysis code, SQL scripts, Bend 2 proof, and note text are MIT-licensed; raw FCA FIRDS
+  and ISO 10383 source data remain governed by their respective publisher terms and are not
+  redistributed.
+authors:
+  - family-names: "Adaptive Intelligence"
+    given-names: "James"
+    affiliation: "Adaptive Intelligence / Proved Rules"
+version: "1.0.0"
+date-released: "2026-12-13"
+license: "MIT"
+repository-code: "https://github.com/James-AdaptIntel/proved-rules"
+url: "https://provedrules.com/research/firds-uk-underlyings"
+keywords:
+  - "FCA FIRDS"
+  - "UK MiFIR"
+  - "FCA MAR 14"
+  - "PS26/15"
+  - "CP26/34"
+  - "transaction reporting"
+  - "reference data"
+  - "formal verification"
+  - "Bend 2"
+notes: >-
+  Code, formal proof, and text are licensed under MIT. Raw FCA FIRDS XML archives
+  (https://www.fca.org.uk/markets/transaction-reporting/instrument-reference-data) and
+  ISO 10383 MIC register (https://www.iso20022.org/market-identifier-codes) remain subject
+  to their respective source terms and are excluded from this repository; cryptographic
+  SHA-256 manifests and acquisition commands are provided in manifests/sources.json and
+  scripts/firds_verify.py. Rule review status: reviewed_by: null (pending independent legal
+  review).
