@@ -13,7 +13,7 @@ The theorem is instantiated directly on two verified active `XEUR` single-instru
 | Symbol | Option ISIN | FIRDS Name | Expiry | Option Venue (`TradgVnRltdAttrbts/Id`) | `Upcoming RCA` | Immediate Underlying (`Sngl/ISIN`) | Underlying Active UK Venues | Prospective MAR 14 Scope (`2028-04-03`+) |
 |---|---|---|---|---|---|---|---|---|
 | `inst_a` | `DE000F1P2C22` | `GNS SI 20261218 PS AM C 1400 0` | `2026-12-18` | `XEUR` (`DE`, `RMKT`) | `DE` | `GB0002374006` (Diageo plc) | `XLON` (`RMKT`) + 27 UK `MLTF`s | **`InScope`** (Limb `(b)`) |
-| `inst_b` | `DE000C6JPUT0` | `CEC SI 20261218 PS AM C 2.40 0` | `2026-12-18` | `XEUR` (`DE`, `RMKT`) | `DE` | `DE000A40ZVV0` (Ceconomy AG) | `0` UK venues (`XEMA` `DE`, `TWEM` `NL` only) | **`OutOfScope`** |
+| `inst_b` | `DE000C6JPUT0` | `CEC SI 20261218 PS AM C 2.40 0` | `2026-12-18` | `XEUR` (`DE`, `RMKT`) | `DE` | `DE000A40ZVV0` (Ceconomy AG tendered-shares line; ordinary share `DE0007257503` trades on UK MTFs) | `0` UK venues (`XEMA` `DE`, `TWEM` `NL` only) | **`OutOfScope`** |
 
 ## Proved Laws
 

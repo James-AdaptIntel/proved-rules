@@ -7,7 +7,7 @@
 #       GB0002374006 (Diageo plc, active-on-snapshot observations on XLON + 27 UK MTF segment MICs).
 #   - inst_b = DE000C6JPUT0 ("CEC SI 20261218 PS AM C 2.40 0"):
 #       RlvntCmptntAuthrty = DE, traded on XEUR (EU RMKT), immediate underlying
-#       DE000A40ZVV0 (Ceconomy AG, active only on XEMA [DE] and TWEM [NL], 0 UK venues).
+#       DE000A40ZVV0 (Ceconomy AG tendered-shares line "CECONOMY AG z.Verkauf eing. Inhaber-Aktien", distinct from ordinary share DE0007257503; active only on XEMA [DE] and TWEM [NL], 0 UK venues).
 #
 # Under relationship-aware FCA MAR 14 scope (commencing 2028-04-03), inst_a is
 # InScope (Limb (b) immediate underlying on qualifying UK venues) whereas inst_b
@@ -82,7 +82,7 @@ def inst_a() -> Instrument:
     Venues{True{}, False{}, False{}, True{}}
   }
 
-# DE000C6JPUT0 (Ceconomy option on XEUR, RCA = DE, underlying DE000A40ZVV0 on XEMA/TWEM only)
+# DE000C6JPUT0 (Ceconomy option on XEUR, RCA = DE, underlying tendered-shares line DE000A40ZVV0 on XEMA/TWEM only)
 def inst_b() -> Instrument:
   Instrument{
     DE{},
