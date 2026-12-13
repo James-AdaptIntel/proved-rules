@@ -69,6 +69,8 @@
     "properties": {
       "trade_date": {
         "type": "string",
+        "format": "date",
+        "pattern": "^(?:20(?:2[1-9]|[3-9]\\d)|21\\d{2})-\\d{2}-\\d{2}$",
         "description": "UTC execution date written YYYY-MM-DD (2021-01-01..2199-12-31)."
       },
       "flexibility": {
@@ -111,7 +113,51 @@
           "deeper": { "type": "array", "maxItems": 20, "items": { "type": "object", "additionalProperties": false, "required": ["uk_trading_venue", "uk_overseas_mtf_otf", "gibraltar_trading_venue", "eu_trading_venue"], "properties": { "uk_trading_venue": { "type": "boolean" }, "uk_overseas_mtf_otf": { "type": "boolean" }, "gibraltar_trading_venue": { "type": "boolean" }, "eu_trading_venue": { "type": "boolean" } } } },
           "constituents": { "type": "array", "maxItems": 2000, "items": { "type": "object", "additionalProperties": false, "required": ["uk_trading_venue", "uk_overseas_mtf_otf", "gibraltar_trading_venue", "eu_trading_venue"], "properties": { "uk_trading_venue": { "type": "boolean" }, "uk_overseas_mtf_otf": { "type": "boolean" }, "gibraltar_trading_venue": { "type": "boolean" }, "eu_trading_venue": { "type": "boolean" } } } },
           "constituents_confirmed": { "type": "boolean" }
-        }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "kind": { "enum": ["none"] } }, "required": ["kind"] },
+            "then": {
+              "allOf": [
+                { "not": { "required": ["immediate"] } },
+                { "not": { "required": ["deeper"] } },
+                { "not": { "required": ["constituents"] } },
+                { "not": { "required": ["constituents_confirmed"] } }
+              ]
+            }
+          },
+          {
+            "if": { "properties": { "kind": { "enum": ["single_chain"] } }, "required": ["kind"] },
+            "then": {
+              "required": ["immediate"],
+              "allOf": [
+                { "not": { "required": ["constituents"] } },
+                { "not": { "required": ["constituents_confirmed"] } }
+              ]
+            }
+          },
+          {
+            "if": { "properties": { "kind": { "enum": ["instrument_index"] } }, "required": ["kind"] },
+            "then": {
+              "required": ["constituents", "constituents_confirmed"],
+              "allOf": [
+                { "not": { "required": ["immediate"] } },
+                { "not": { "required": ["deeper"] } }
+              ]
+            }
+          },
+          {
+            "if": { "properties": { "kind": { "enum": ["basket"] } }, "required": ["kind"] },
+            "then": {
+              "required": ["constituents"],
+              "allOf": [
+                { "not": { "required": ["immediate"] } },
+                { "not": { "required": ["deeper"] } },
+                { "not": { "required": ["constituents_confirmed"] } }
+              ]
+            }
+          }
+        ]
       },
       "instrument_flags": {
         "type": "object",

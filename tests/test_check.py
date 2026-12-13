@@ -725,6 +725,16 @@ def test_the_browser_entry_step_fails_when_a_built_module_is_not_the_one_recorde
     assert "not the file its recorded hash names" in message
 
 
+def test_the_browser_entry_step_fails_when_a_wrapper_changes(tmp_path, monkeypatch):
+    copy = copy_of_the_library(tmp_path)
+    monkeypatch.setattr(check, "ROOT", copy)
+    with (copy / "rules" / "cdpa_duration" / "run_model.mjs").open("a") as handle:
+        handle.write("// wrapper changed after browser.mjs was generated\n")
+    ok, message = browser_step()()
+    assert not ok
+    assert "browser.mjs is not what" in message
+
+
 # ---- run ---------------------------------------------------------------------------------
 
 

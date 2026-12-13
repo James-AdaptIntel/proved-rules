@@ -88,10 +88,10 @@ test('the root is called $ in a problem', () => {
 });
 
 test('checkSchema flags keywords outside the subset', () => {
-  assert.match(checkSchema({ type: 'string', pattern: '^a' })[0], /"pattern" is not supported/);
-  assert.match(checkSchema({ oneOf: [{ type: 'string' }] })[0], /"oneOf"/);
-  const nested = checkSchema({ type: 'object', properties: { a: { type: 'array', items: { format: 'date' } } } });
-  assert.match(nested[0], /^a\[\]: keyword "format"/);
+  assert.match(checkSchema({ type: 'string', minLength: 1 })[0], /"minLength" is not supported/);
+  assert.match(checkSchema({ $ref: '#/defs/a' })[0], /"\$ref"/);
+  const nested = checkSchema({ type: 'object', properties: { a: { type: 'array', items: { multipleOf: 2 } } } });
+  assert.match(nested[0], /^a\[\]: keyword "multipleOf"/);
 });
 
 test('checkSchema flags malformed supported keywords', () => {
@@ -113,4 +113,36 @@ test('enum accepts its plain options and nothing else', () => {
   const schema = { enum: ['a', 1, null] };
   for (const value of ['a', 1, null]) ok(schema, value);
   for (const value of ['b', 2, '1', {}]) no(schema, value, 'must be one of');
+});
+
+test('pattern, format date, const, and conditional combinators validate and checkSchema', () => {
+  const dateSchema = { type: 'string', format: 'date', pattern: '^(?:20(?:2[1-9]|[3-9]\\d)|21\\d{2})-\\d{2}-\\d{2}$' };
+  assert.deepEqual(checkSchema(dateSchema), []);
+  ok(dateSchema, '2024-02-29');
+  ok(dateSchema, '2199-12-31');
+  no(dateSchema, '2020-12-31', 'must match pattern');
+  no(dateSchema, '2200-01-01', 'must match pattern');
+  no(dateSchema, '2025-02-29', 'real calendar date');
+  no(dateSchema, '06/07/2026', 'must match pattern');
+
+  assert.ok(checkSchema({ type: 'string', format: 'email' }).some(p => p.includes('"format"')));
+  assert.ok(checkSchema({ type: 'string', pattern: '[' }).some(p => p.includes('"pattern"')));
+  assert.ok(checkSchema({ then: { type: 'string' } }).some(p => p.includes('"then"')));
+
+  const conditional = {
+    type: 'object',
+    properties: { kind: { type: 'string' }, a: { type: 'integer' }, b: { type: 'integer' } },
+    required: ['kind'],
+    allOf: [{
+      if: { properties: { kind: { const: 'x' } }, required: ['kind'] },
+      then: { required: ['a'], not: { required: ['b'] } },
+      else: { required: ['b'] },
+    }],
+  };
+  assert.deepEqual(checkSchema(conditional), []);
+  ok(conditional, { kind: 'x', a: 1 });
+  ok(conditional, { kind: 'y', b: 2 });
+  no(conditional, { kind: 'x' }, 'a: is required');
+  no(conditional, { kind: 'x', a: 1, b: 2 }, 'b: is not allowed here');
+  no(conditional, { kind: 'y' }, 'b: is required');
 });

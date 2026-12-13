@@ -3,10 +3,12 @@
 //   import { list, describe, run } from 'proved-rules';
 //   const answer = await run('cdpa_duration', facts);
 //
-// This file is for Node: it reads each rule's rule.json and recorded hash from disk, and
-// hashes each built module before it is run. browser.mjs is the same three calls for a
-// browser, generated from the same files, without that last check. Both wrap an answer
-// with lib/envelope.mjs, so the same rule and facts get the same answer from either.
+// This file is for Node: it reads each rule's rule.json, entry wrapper and recorded module hash
+// from disk, verifies the built module against its recorded hash before running it, and attaches
+// SHA-256 digests for the built module (module_sha256), entry wrapper (wrapper_sha256), and
+// rule.json (rule_json_sha256). browser.mjs is the same three calls for a browser, generated from
+// the same files with build-time digests embedded, without runtime disk hashing. Both wrap an
+// answer with lib/envelope.mjs, so the same rule and facts get the same answer from either.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -16,6 +18,7 @@ import { answerFrom, dayOf } from './lib/envelope.mjs';
 export { RuleInputError, statusSentence } from './lib/envelope.mjs';
 
 const RULES = fileURLToPath(new URL('./rules/', import.meta.url));
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
 export function list() {
   return readdirSync(RULES, { withFileTypes: true })
@@ -34,15 +37,15 @@ function known(name) {
 
 // The hash of the built module as it is on disk, which must be the one recorded for it (the
 // value check.py's module_is_current reads). A module that has been changed since it was
-// checked is refused here. The hash covers the module built from MODEL.bend and nothing
-// else: not run_model.mjs and not rule.json.
+// checked is refused here. The .sha256 file pins the Bend-built module and its .bend sources;
+// wrapper_sha256 and rule_json_sha256 in describe() expose the live wrapper and rule.json hashes.
 function moduleHash(folder, name) {
   const module = `${name}.mjs`;
   const lines = readFileSync(`${folder}${module}.sha256`, 'utf8').split('\n').map(line => line.trimEnd());
   const line = lines.find(each => each.slice(66) === module);
   if (line === undefined) throw new Error(`${module}.sha256 has no line for ${module}`);
   const recorded = line.slice(0, 64);
-  const onDisk = createHash('sha256').update(readFileSync(`${folder}${module}`)).digest('hex');
+  const onDisk = sha256(readFileSync(`${folder}${module}`));
   if (onDisk !== recorded) {
     throw new Error(`${module} is not the file its recorded hash names (${module}.sha256), so it is not the module that was checked. Restore it, or rebuild it with rules/${name}/build.sh.`);
   }
@@ -51,8 +54,14 @@ function moduleHash(folder, name) {
 
 export function describe(name) {
   const folder = known(name);
-  const rule = JSON.parse(readFileSync(`${folder}rule.json`, 'utf8'));
-  return { ...rule, module_sha256: moduleHash(folder, name) };
+  const ruleBytes = readFileSync(`${folder}rule.json`);
+  const rule = JSON.parse(ruleBytes.toString('utf8'));
+  return {
+    ...rule,
+    module_sha256: moduleHash(folder, name),
+    wrapper_sha256: sha256(readFileSync(`${folder}${rule.entry.module}`)),
+    rule_json_sha256: sha256(ruleBytes),
+  };
 }
 
 export async function run(name, facts, { today } = {}) {

@@ -30,15 +30,24 @@ trade-data egress, producing four panels (plus `exceptions.csv` and `summary.md`
    FX) from FX and crypto red flags that must still be reported (`403` FX trades without
    UK EMIR cover — `133` non-EMIR UK branch and `270` EMIR same-trade match missing — plus
    `554` cryptoasset derivatives).
-3. **Panel 3 — 3 April 2028 cutover (MAR 14):** Replays the same book onto `2028-04-03`:
-   `3,516` trades leave scope (EU-only, Gibraltar-only and FX derivatives), `816` EU-listed
-   options on UK shares stay reportable under a shifted legal trigger (Limb A → Limb B via
-   the underlying UK share — FCA FIRDS tags `54,590` Eurex options on UK shares such as HSBC,
-   Diageo and Rio Tinto as `DE` rather than `GB`, so filtering on FCA country code alone
-   silently drops reportable trades), and `812` legacy ESMA 2017 OTC TOTV rows require
-   re-testing under MAR 14.5.4G.
+3. **Panel 3 — 3 April 2028 cutover (MAR 14):** Replays the same synthetic book onto
+   `2028-04-03`: `3,516` trades leave scope (EU-only, Gibraltar-only and FX derivatives),
+   `816` synthetic EU-listed options on UK shares stay reportable under a shifted legal
+   trigger (Limb A → Limb B via the underlying UK share), and `812` legacy ESMA 2017 OTC
+   TOTV rows require re-testing under MAR 14.5.4G.
 4. **Panel 4 — 9 legal readings sensitivity:** Flips each of the 9 unresolved readings live
    to show exact trade-count changes across Panels 1–3 before briefing external counsel.
+
+Separately from the synthetic `seed 2026` book above, inspection of the FCA FIRDS
+reference-data snapshot (`FULINS_O_20261212_01of02` / `02of02`) found `64,584` `XEUR`
+option **candidate reference-data records** carrying a `GB`-prefixed underlying ISIN
+(including contracts referencing UK shares such as HSBC, Diageo and Rio Tinto), of which
+`54,590` carry `RlvntCmptntAuthrty = DE` (`5,458` `NL`, `3,346` `FR`, `1,166` `IT`, `24`
+`SE`) and `0` carry `GB`. Filtering solely on FCA `Upcoming RCA = GB` therefore drops all
+such candidate contracts; however, those counts reflect candidate reference-data records
+only — a `GB`-prefixed underlying ISIN does **not** by itself establish an active
+qualifying UK trading venue relationship or a reportable trade without dated underlying
+venue resolution.
 
 Run the blotter audit locally across all CPU cores (from the repository root):
 

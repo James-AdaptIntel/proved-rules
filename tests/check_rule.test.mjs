@@ -50,10 +50,10 @@ test('a rule.json whose name is not the folder name is refused', () => {
 
 test('an input schema with an unsupported keyword is refused and the keyword is named', () => {
   const { status, output } = checkCopy(copy => editJson(copy, 'rule.json', v => {
-    v.input.properties.work.properties.made.pattern = 'x';
+    v.input.properties.work.properties.made.multipleOf = 2;
   }));
   assert.equal(status, 1);
-  assert.match(output, /"pattern"/);
+  assert.match(output, /"multipleOf"/);
 });
 
 test('a rule.json that is not valid JSON is refused', () => {

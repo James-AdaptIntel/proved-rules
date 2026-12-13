@@ -16,13 +16,14 @@
 // (RuleInputError if they do not fit), the answer against its output description, and the
 // review date. Every answer carries the rule's status, caution, sources and review date.
 //
-// What it does not check: that the module being run is the one that was checked. index.mjs
-// hashes each built module on disk and refuses one that does not match its recorded hash.
-// A browser cannot read the file it has loaded, so here module_sha256 is the hash recorded
-// when this file was generated, and nothing compares it with the module the page was
-// served. It is only as good as the copy of this library the page was given: serve these
-// files unchanged from a commit that passed check.py, which holds this file to the rule
-// descriptions and each built module to its hash.
+// What it does not check: that the files being run are the ones that were checked. index.mjs
+// hashes each built module on disk against its .sha256 record and computes live wrapper_sha256
+// and rule_json_sha256 digests. A browser cannot read the files it has loaded, so here
+// module_sha256, wrapper_sha256, and rule_json_sha256 are the digests recorded when this file
+// was generated, and nothing compares them with the files the page was served. It is only as
+// good as the copy of this library the page was given: serve these files unchanged from a commit
+// that passed check.py, which holds this file to rule.json, run_model.mjs, and each built
+// module to its recorded hash.
 //
 // Nothing this file loads needs Node. Each rule's run_model.mjs asks for node:fs and
 // node:url only in its command-line part, behind a test for process.argv that a browser
@@ -249,7 +250,9 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "cb471575edc5286cfb44c6818d6dcad13b38a7cbf1e78a6728cd70b7c55b45d7"
+    "module_sha256": "cb471575edc5286cfb44c6818d6dcad13b38a7cbf1e78a6728cd70b7c55b45d7",
+    "wrapper_sha256": "69351e48a0ed588e1bf43434a2cdd31812a52d7fce7a7e2d7f9726289767c898",
+    "rule_json_sha256": "6d745c73d80667027e46f99afbb5e545117fd804b6cb42f5f76e966eda594d26"
   },
   app_scam_reimbursement: {
     "name": "app_scam_reimbursement",
@@ -924,7 +927,9 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "251fa6563d67e8dfe29141046b6c31968231cf84fcacbd514aadd4e02c5108dc"
+    "module_sha256": "251fa6563d67e8dfe29141046b6c31968231cf84fcacbd514aadd4e02c5108dc",
+    "wrapper_sha256": "ba5787b067e40717cce655e9000c9c49a71dcf187f075472caf7427977e131c7",
+    "rule_json_sha256": "183281aa85b7f33b78f9f9726c003ff66c493a3af8bbf08db67222e20da5c436"
   },
   app_scam_scope: {
     "name": "app_scam_scope",
@@ -1305,7 +1310,9 @@ const RULES = {
       "module": "run_model.mjs",
       "export": "run"
     },
-    "module_sha256": "43b3ea3912c1d59fa1847eb2c81f4be7f36f09eaab1adaa108c6e8f42e63c5e8"
+    "module_sha256": "43b3ea3912c1d59fa1847eb2c81f4be7f36f09eaab1adaa108c6e8f42e63c5e8",
+    "wrapper_sha256": "e394a996f1b8be1b3425bb39a7aff1db6d54f1aa4638bc76f7c25aedfb95d83a",
+    "rule_json_sha256": "040ba1256efa24dd9a194b55304c93eb61aa5fac410cad6cf9029ea5a14c5498"
   },
   carers_allowance_earnings: {
     "name": "carers_allowance_earnings",
@@ -1638,7 +1645,9 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "cf3f4e4e1f1ae2b933fa09f46ac6df2e21f6ea6a331cc3dfe608717fb091abd4"
+    "module_sha256": "cf3f4e4e1f1ae2b933fa09f46ac6df2e21f6ea6a331cc3dfe608717fb091abd4",
+    "wrapper_sha256": "d9498117882dc47ad6c6827558cf127cefa891c10d1e3da224c93b30287ecce4",
+    "rule_json_sha256": "0f9674bcf3571757157913638ef0d0a648ac409901006b5b4691352757d45993"
   },
   cdpa_duration: {
     "name": "cdpa_duration",
@@ -1792,7 +1801,9 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "886f357623f1fcd2c3d16df0059d937fdebd24dc0f16bd69078e048ff2c018d6"
+    "module_sha256": "886f357623f1fcd2c3d16df0059d937fdebd24dc0f16bd69078e048ff2c018d6",
+    "wrapper_sha256": "3c39d28a63f513ca549048fb31f5320cd2727518c8600854fe92a7d5bc3fb159",
+    "rule_json_sha256": "eb3366f88adb642d2e3cad4d9680a61cb3434dc58e258091a8930e7db04c4500"
   },
   chaps_scam_reimbursement: {
     "name": "chaps_scam_reimbursement",
@@ -2436,7 +2447,9 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "98fc3233d00837ea9c5b8872eefb3efbf5d93cd46c9363236fbf14cff1de171e"
+    "module_sha256": "98fc3233d00837ea9c5b8872eefb3efbf5d93cd46c9363236fbf14cff1de171e",
+    "wrapper_sha256": "ce39a9e9c8cb3a3c6c9c9860b1fb6932aedd6d6a8a59847318c0bea656b9ce4d",
+    "rule_json_sha256": "e115b52dbc880bcd83fb41550057b5c0b5271406e77c260adb0370f66a7bfcbc"
   },
   eu_record_disposition: {
     "name": "eu_record_disposition",
@@ -2635,7 +2648,9 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "ef4f1a59b491f7a48dccfb433ff524b2d9d35c4014a11ad0b9409b0f77695d35"
+    "module_sha256": "ef4f1a59b491f7a48dccfb433ff524b2d9d35c4014a11ad0b9409b0f77695d35",
+    "wrapper_sha256": "4c927fb2b4769e0cd057870ca29e6b02ecaa658db7e5171616e6cf12bfe49b8c",
+    "rule_json_sha256": "832963356fba539285f79b7b5688f04a99130f27e2a67806a615eb841d9b6490"
   },
   motor_finance_redress: {
     "name": "motor_finance_redress",
@@ -3623,7 +3638,9 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "55e3b42666e50fdaa27015ea8c1d86e1cc9129e096b3e633adc81ab155daa1d7"
+    "module_sha256": "55e3b42666e50fdaa27015ea8c1d86e1cc9129e096b3e633adc81ab155daa1d7",
+    "wrapper_sha256": "869089249f7532366e3b4f00bde07dcf0e5742fa48ee7f34dc00785064164cbd",
+    "rule_json_sha256": "13913bca18b8ac2ea86482de4446a0bbfa83d9202961183f07ad9b195aea65ce"
   },
   section_75_cca: {
     "name": "section_75_cca",
@@ -4145,7 +4162,9 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "2b5754ac7323010795ac81a33a7efa5ffc749afb3a8c6d88ace948dd1fa466fd"
+    "module_sha256": "2b5754ac7323010795ac81a33a7efa5ffc749afb3a8c6d88ace948dd1fa466fd",
+    "wrapper_sha256": "a2e7abb3d615d44fb3e6a6b541e672e6db5612d017cc7d57e7537f44680deb10",
+    "rule_json_sha256": "0e0a840d7f8a1de41c64d873e00979debf2d0cd54bff04bfbb86506e77067be4"
   },
   uk_transaction_reporting_scope: {
     "name": "uk_transaction_reporting_scope",
@@ -4218,6 +4237,8 @@ const RULES = {
       "properties": {
         "trade_date": {
           "type": "string",
+          "format": "date",
+          "pattern": "^(?:20(?:2[1-9]|[3-9]\\d)|21\\d{2})-\\d{2}-\\d{2}$",
           "description": "UTC execution date written YYYY-MM-DD (2021-01-01..2199-12-31)."
         },
         "flexibility": {
@@ -4434,7 +4455,168 @@ const RULES = {
             "constituents_confirmed": {
               "type": "boolean"
             }
-          }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "none"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "allOf": [
+                  {
+                    "not": {
+                      "required": [
+                        "immediate"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "deeper"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "constituents"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "constituents_confirmed"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "single_chain"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "required": [
+                  "immediate"
+                ],
+                "allOf": [
+                  {
+                    "not": {
+                      "required": [
+                        "constituents"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "constituents_confirmed"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "instrument_index"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "required": [
+                  "constituents",
+                  "constituents_confirmed"
+                ],
+                "allOf": [
+                  {
+                    "not": {
+                      "required": [
+                        "immediate"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "deeper"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "basket"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "required": [
+                  "constituents"
+                ],
+                "allOf": [
+                  {
+                    "not": {
+                      "required": [
+                        "immediate"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "deeper"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "constituents_confirmed"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
         },
         "instrument_flags": {
           "type": "object",
@@ -4621,7 +4803,9 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "b15a8a67ab59c210be3286305a61db309b529d0b27110a0c608a73b6ae351811"
+    "module_sha256": "b15a8a67ab59c210be3286305a61db309b529d0b27110a0c608a73b6ae351811",
+    "wrapper_sha256": "6b015ca57e60b7b7d3aaae8ebbd1963a3e936bc52f56ee355d12b265042db348",
+    "rule_json_sha256": "74c231f2d686566308e2e8f539f91f0f930df8a5362cddee107b5cada646e738"
   },
 };
 

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Regenerate the ES module from MODEL.bend and record the hashes the drift test checks.
-# Run from anywhere; needs bend on the PATH (built with 2.0.40) (brew install bend).
+# Run from anywhere; needs bend on the PATH (built with 2.0.41: see CONTRIBUTING.md).
 set -eu
 cd "$(dirname "$0")"
 bend MODEL.bend --check-only
