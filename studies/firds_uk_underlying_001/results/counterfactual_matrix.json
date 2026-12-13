@@ -6,10 +6,14 @@
     "kernel_backed_scenario_rows": 51,
     "non_kernel_shortcut_rows": 9,
     "total_kernel_invocations": 83,
-    "distinct_firds_availability_kernel_evaluations": 16,
+    "distinct_firds_availability_instrument_regime_states": 16,
+    "distinct_firds_availability_primary_kernel_inputs": 8,
+    "distinct_firds_availability_all_kernel_inputs": 17,
     "stage2_note": "Stage 2 completeness states (complete, enrichment_incomplete, complete_within_t7, enrichment_incomplete_after_t7) are stipulated FIRDS-availability scenarios rather than an end-to-end production enrichment pipeline or working-day deadline calculator.",
-    "duplicate_input_note": "At the kernel boolean input level, both_present and within_t7 both set {instrument_absent_t7:false, underlying_or_ref_absent_t7:false}, and both_absent and after_t7 both set {instrument_absent_t7:true, underlying_or_ref_absent_t7:true}; thus the 24 FIRDS-availability rows represent 16 distinct Stage 3 kernel evaluations.",
-    "constant_snapshot_note": "All regime comparisons hold the selected 2026-12-12 FIRDS instrument relationships constant as policy counterfactuals, rather than asserting execution availability on each simulated trade date."
+    "duplicate_input_note": "The 24 FIRDS-availability scenario rows represent 16 distinct instrument x regime x FIRDS-state combinations and 8 distinct primary Stage 3 kernel input configurations. Diageo and Shell are separate empirical witnesses but share identical scope-relevant venue boolean inputs. Including degraded-path (6) and Reading 5-off (3) sensitivity evaluations, the availability experiment exercises 17 distinct kernel input objects.",
+    "constant_snapshot_note": "All regime comparisons hold the selected 2026-12-12 FIRDS instrument relationships constant as policy counterfactuals, rather than asserting execution availability on each simulated trade date.",
+    "hm_treasury_repeal_note": "Prospective MAR 14 regime-transition counterfactuals assume that overlapping statutory UK MiFIR transaction-reporting scope provisions are repealed or displaced by 3 April 2028 (matching rule.json caution).",
+    "saturday_trade_date_note": "2026-12-12 is a Saturday used as the snapshot-aligned PS26/15 counterfactual date."
   },
   "rule_metadata": {
     "name": "uk_transaction_reporting_scope",

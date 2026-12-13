@@ -600,9 +600,10 @@ WHERE option_mic = 'XEUR'
 GROUP BY index_family
 ORDER BY record_count DESC;
 
--- 7e. Excluded UK SINT & NSPD active observations on XEUR single_isin underlyings & 0 sole reliance check
+-- 7e. Excluded UK SINT & NSPD active observations (per MIC & category) & 0 sole reliance check across all 912 underlyings
 SELECT
     '7e_excluded_uk_si_nspd' AS check_id,
+    v.venue_mic,
     m.market_category_code,
     COUNT(*) AS active_venue_observations,
     COUNT(DISTINCT v.instrument_isin) AS distinct_underlyings,
@@ -611,16 +612,14 @@ SELECT
         FROM temp_xeur_funnel tf
         WHERE tf.underlying_kind = 'single_isin'
           AND COALESCE(TRIM(tf.option_rca), '') NOT IN ('', 'GB')
-          AND tf.active_on_snapshot = 1
           AND tf.und_uk_qual = 0
           AND EXISTS (
               SELECT 1 FROM instrument_venue_observations v2
               JOIN iso_mics m2 ON m2.mic = v2.venue_mic
               WHERE v2.instrument_isin = tf.underlying_isin
-                AND v2.active_on_snapshot = 1
                 AND (m2.is_uk_si = 1 OR m2.is_uk_nspd = 1)
           )
-    ) AS underlyings_relying_exclusively_on_si_or_nspd
+    ) AS all_912_underlyings_relying_solely_on_si_nspd_or_inactive
 FROM instrument_venue_observations v
 JOIN iso_mics m ON m.mic = v.venue_mic
 WHERE v.active_on_snapshot = 1
@@ -631,13 +630,55 @@ WHERE v.active_on_snapshot = 1
       WHERE underlying_kind = 'single_isin'
         AND COALESCE(TRIM(option_rca), '') NOT IN ('', 'GB')
   )
-GROUP BY m.market_category_code
-ORDER BY active_venue_observations DESC;
+GROUP BY v.venue_mic, m.market_category_code
+ORDER BY active_venue_observations DESC, v.venue_mic ASC;
 
--- 7f. Full XEUR expiry (< 2026-12-12) and active single_isin NULL TermntnDt audit (all 525,584 rows)
+-- 7f. Full XEUR expiry (< 2026-12-12) all vs inactive, and active single_isin NULL TermntnDt audit (all 525,584 rows)
 SELECT
     '7f_xeur_date_integrity' AS check_id,
     (SELECT COUNT(*) FROM temp_xeur_funnel WHERE expiry_date IS NOT NULL AND TRIM(expiry_date) != '' AND expiry_date < '2026-12-12') AS xeur_all_past_expiry_2026_12_12,
+    (SELECT COUNT(*) FROM temp_xeur_funnel WHERE active_on_snapshot = 0 AND expiry_date IS NOT NULL AND TRIM(expiry_date) != '' AND expiry_date < '2026-12-12') AS xeur_inactive_past_expiry_2026_12_12,
     (SELECT COUNT(*) FROM temp_xeur_funnel WHERE active_on_snapshot = 1 AND underlying_kind = 'single_isin' AND (termntn_date IS NULL OR TRIM(termntn_date) = '')) AS active_single_isin_null_termntn_date,
     (SELECT COUNT(*) FROM temp_xeur_funnel WHERE active_on_snapshot = 1 AND underlying_kind = 'single_isin' AND (expiry_date IS NULL OR TRIM(expiry_date) = '')) AS active_single_isin_null_expiry_date,
     (SELECT COUNT(*) FROM temp_xeur_funnel WHERE active_on_snapshot = 1 AND underlying_kind = 'single_isin' AND expiry_date < '2026-12-12') AS active_single_isin_past_expiry;
+
+-- 7g. Confirmed underlyings with open-ended (TermntnDt IS NULL) qualifying UK observations
+WITH confirmed AS (
+    SELECT DISTINCT underlying_isin
+    FROM temp_xeur_funnel
+    WHERE underlying_kind = 'single_isin'
+      AND COALESCE(TRIM(option_rca), '') NOT IN ('', 'GB')
+      AND active_on_snapshot = 1
+      AND und_uk_qual = 1
+      AND opt_direct_uk = 0
+)
+SELECT
+    '7g_open_ended_uk_obs' AS check_id,
+    COUNT(*) AS confirmed_underlyings,
+    SUM(CASE WHEN EXISTS (
+        SELECT 1
+        FROM instrument_venue_observations v
+        JOIN iso_mics m ON m.mic = v.venue_mic
+        WHERE v.instrument_isin = c.underlying_isin
+          AND v.active_on_snapshot = 1
+          AND m.is_uk_qualifying = 1
+          AND v.termntn_date IS NULL
+    ) THEN 1 ELSE 0 END) AS open_ended_underlyings
+FROM confirmed c;
+
+-- 7h. Recorded-date 3 April 2028 survival screen decomposed by underlying ISIN prefix
+SELECT
+    '7h_survival_screen_by_prefix' AS check_id,
+    CASE WHEN underlying_isin LIKE 'GB%' THEN 'GB' ELSE 'non_GB' END AS prefix_bucket,
+    COUNT(DISTINCT option_isin) AS option_isins,
+    COUNT(DISTINCT underlying_isin) AS underlying_isins
+FROM temp_xeur_funnel
+WHERE underlying_kind = 'single_isin'
+  AND COALESCE(TRIM(option_rca), '') NOT IN ('', 'GB')
+  AND active_on_snapshot = 1
+  AND und_uk_qual = 1
+  AND opt_direct_uk = 0
+  AND termntn_date >= '2028-04-03'
+  AND expiry_date >= '2028-04-03'
+GROUP BY prefix_bucket
+ORDER BY prefix_bucket ASC;

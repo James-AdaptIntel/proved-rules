@@ -1326,7 +1326,7 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
         "GB_confirmed_uk": [],
         "GB_unconfirmed_uk": [],
         "nonGB_confirmed_uk_rmkt": [],
-        "nonGB_confirmed_uk_mltf_only": [],
+        "nonGB_confirmed_uk_mltf_otfs_without_rmkt": [],
         "nonGB_unconfirmed_uk": [],
         "unresolved_not_in_ecfd": [],
     }
@@ -1350,7 +1350,7 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
         elif (not is_gb) and has_rmkt:
             strata["nonGB_confirmed_uk_rmkt"].append(row)
         elif (not is_gb) and has_mltf:
-            strata["nonGB_confirmed_uk_mltf_only"].append(row)
+            strata["nonGB_confirmed_uk_mltf_otfs_without_rmkt"].append(row)
         else:
             strata["nonGB_unconfirmed_uk"].append(row)
 
@@ -1358,7 +1358,7 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
         "GB_confirmed_uk": 12,
         "GB_unconfirmed_uk": 5,
         "nonGB_confirmed_uk_rmkt": 10,
-        "nonGB_confirmed_uk_mltf_only": 8,
+        "nonGB_confirmed_uk_mltf_otfs_without_rmkt": 8,
         "nonGB_unconfirmed_uk": 5,
         "unresolved_not_in_ecfd": 5,
     }
@@ -1371,7 +1371,7 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
         is_positive = stratum_name in (
             "GB_confirmed_uk",
             "nonGB_confirmed_uk_rmkt",
-            "nonGB_confirmed_uk_mltf_only",
+            "nonGB_confirmed_uk_mltf_otfs_without_rmkt",
         )
         stratum_role = "positive_inspection_stratum" if is_positive else "negative_or_unresolved_control"
         for r in chosen:
@@ -1405,7 +1405,7 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             non_uk_trimmed = ",".join(non_uk.split(",")[:8]) if non_uk else ""
             if is_positive:
                 consistency_check = "sqlite_uk_mic_present" if (rmkt_mics or mltf_mics) else "sqlite_unexpected_empty"
-            elif stratum_name == "nonGB_unconfirmed_uk":
+            elif stratum_name in ("GB_unconfirmed_uk", "nonGB_unconfirmed_uk"):
                 consistency_check = "sqlite_no_uk_mic"
             else:
                 consistency_check = "sqlite_unresolved_ecfd"
@@ -1814,50 +1814,61 @@ def main() -> None:
             }
 
         retrieval_meta = load_or_fetch_files(args.cache_dir, catalogue, args.fetch)
-        conn = init_db(db_path)
-        manifest_entries: list[dict] = []
+        tmp_db_path = db_path.with_suffix(".sqlite.tmp")
+        conn = init_db(tmp_db_path)
+        try:
+            manifest_entries: list[dict] = []
 
-        mic_entry = load_iso_mics(
-            conn,
-            args.cache_dir / "ISO10383_MIC.csv",
-            retrieval_meta["ISO10383_MIC.csv"],
-        )
-        if not args.write_manifest:
-            _verify_against_manifest(
-                "ISO10383_MIC.csv", mic_entry, expected_by_name, manifest_path, require_xml=False
-            )
-        manifest_entries.append(mic_entry)
-
-        for fname in FIRDS_TARGET_FILES:
-            prov = stream_firds_zip(
+            mic_entry = load_iso_mics(
                 conn,
-                args.cache_dir / fname,
-                catalogue.get(fname),
-                retrieval_meta[fname],
-                args.snapshot_date,
+                args.cache_dir / "ISO10383_MIC.csv",
+                retrieval_meta["ISO10383_MIC.csv"],
             )
             if not args.write_manifest:
                 _verify_against_manifest(
-                    fname, prov, expected_by_name, manifest_path, require_xml=True
+                    "ISO10383_MIC.csv", mic_entry, expected_by_name, manifest_path, require_xml=False
                 )
-            manifest_entries.append(prov)
-            print(
-                f"Parsed {fname}: parsed={prov['records_parsed']:,} "
-                f"rejected={prov['records_rejected']:,} xml_sha256={prov['xml_sha256'][:12]}..."
-            )
+            manifest_entries.append(mic_entry)
 
-        create_indexes(conn)
+            for fname in FIRDS_TARGET_FILES:
+                prov = stream_firds_zip(
+                    conn,
+                    args.cache_dir / fname,
+                    catalogue.get(fname),
+                    retrieval_meta[fname],
+                    args.snapshot_date,
+                )
+                if not args.write_manifest:
+                    _verify_against_manifest(
+                        fname, prov, expected_by_name, manifest_path, require_xml=True
+                    )
+                manifest_entries.append(prov)
+                print(
+                    f"Parsed {fname}: parsed={prov['records_parsed']:,} "
+                    f"rejected={prov['records_rejected']:,} xml_sha256={prov['xml_sha256'][:12]}..."
+                )
 
-        if args.write_manifest:
-            manifest_path.parent.mkdir(parents=True, exist_ok=True)
-            manifest_doc = {
-                "snapshot_date": args.snapshot_date,
-                "generated_at_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                "fca_catalogue_api": FCA_API_BASE,
-                "sources": manifest_entries,
-            }
-            manifest_path.write_text(json.dumps(manifest_doc, indent=2) + "\n", encoding="utf-8")
-            print(f"Wrote manifest to {manifest_path}")
+            create_indexes(conn)
+            conn.commit()
+            conn.close()
+            tmp_db_path.replace(db_path)
+            conn = sqlite3.connect(str(db_path))
+
+            if args.write_manifest:
+                manifest_path.parent.mkdir(parents=True, exist_ok=True)
+                manifest_doc = {
+                    "snapshot_date": args.snapshot_date,
+                    "generated_at_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "fca_catalogue_api": FCA_API_BASE,
+                    "sources": manifest_entries,
+                }
+                manifest_path.write_text(json.dumps(manifest_doc, indent=2) + "\n", encoding="utf-8")
+                print(f"Wrote manifest to {manifest_path}")
+        except BaseException:
+            conn.close()
+            if tmp_db_path.exists():
+                tmp_db_path.unlink()
+            raise
     else:
         print(
             "[WARN] --skip-db exports CSVs from existing SQLite without re-verifying "

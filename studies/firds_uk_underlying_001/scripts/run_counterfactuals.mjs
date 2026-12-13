@@ -263,6 +263,12 @@ async function main() {
     Object.entries(ruleMeta.input.properties.readings.properties).map(([k, v]) => [k, v.default])
   );
 
+  let totalKernelInvocations = 0;
+  const invokeKernel = async (facts) => {
+    totalKernelInvocations += 1;
+    return run('uk_transaction_reporting_scope', facts, { today: '2026-12-13' });
+  };
+
   const methodMatrix = [];
   for (const inst of INSTRUMENTS) {
     for (const reg of REGIMES) {
@@ -286,7 +292,7 @@ async function main() {
             firds: { instrument_absent_t7: false, underlying_or_ref_absent_t7: false },
             readings: readingsUsed,
           });
-          const res = await run('uk_transaction_reporting_scope', facts, { today: '2026-12-13' });
+          const res = await invokeKernel(facts);
           answer = res.answer;
         }
 
@@ -324,10 +330,20 @@ async function main() {
   const firdsInstruments = INSTRUMENTS.filter(i => i.option_isin === 'DE000F1P2C22' || i.option_isin === 'DE000F3CNNG6');
   const firdsRegimes = REGIMES.filter(r => r.regime_key === 'ps26_15_flexibility' || r.regime_key === 'mar_14');
   const firdsMatrix = [];
+  const availInstRegimeStates = new Set();
+  const availPrimaryInputs = new Set();
+  const availAllInputs = new Set();
 
   for (const inst of firdsInstruments) {
     for (const reg of firdsRegimes) {
       for (const sc of FIRDS_SCENARIOS) {
+        availInstRegimeStates.add(JSON.stringify([
+          inst.option_isin,
+          reg.regime_key,
+          sc.firds.instrument_absent_t7,
+          sc.firds.underlying_or_ref_absent_t7,
+        ]));
+
         // Stage 3 kernel evaluated with full underlying structure (external/cached link known)
         const knownFacts = baseFacts({
           trade_date: reg.trade_date,
@@ -336,7 +352,10 @@ async function main() {
           underlying: inst.underlying_full,
           firds: sc.firds,
         });
-        const knownRes = await run('uk_transaction_reporting_scope', knownFacts, { today: '2026-12-13' });
+        const knownKey = JSON.stringify(knownFacts);
+        availPrimaryInputs.add(knownKey);
+        availAllInputs.add(knownKey);
+        const knownRes = await invokeKernel(knownFacts);
 
         // Degraded FIRDS-only pipeline path when Stage 2 cannot resolve underlying (underlying=none)
         const firdsOnlyUnderlying = (sc.scenario_key === 'both_present' || sc.scenario_key === 'within_t7')
@@ -349,7 +368,8 @@ async function main() {
           underlying: firdsOnlyUnderlying,
           firds: sc.firds,
         });
-        const degradedRes = await run('uk_transaction_reporting_scope', degradedFacts, { today: '2026-12-13' });
+        availAllInputs.add(JSON.stringify(degradedFacts));
+        const degradedRes = await invokeKernel(degradedFacts);
 
         // Reading 5 sensitivity under MAR 14 (apply_firds_t7_safe_harbour: false)
         let reading5OffAnswer = null;
@@ -362,7 +382,8 @@ async function main() {
             firds: sc.firds,
             readings: { apply_firds_t7_safe_harbour: false },
           });
-          reading5OffAnswer = (await run('uk_transaction_reporting_scope', r5Facts, { today: '2026-12-13' })).answer;
+          availAllInputs.add(JSON.stringify(r5Facts));
+          reading5OffAnswer = (await invokeKernel(r5Facts)).answer;
         }
 
         firdsMatrix.push({
@@ -403,11 +424,15 @@ async function main() {
       total_scenario_rows: methodMatrix.length + firdsMatrix.length,
       kernel_backed_scenario_rows: methodMatrix.filter(r => r.engine === 'proved_rules_kernel').length + firdsMatrix.length,
       non_kernel_shortcut_rows: methodMatrix.filter(r => r.engine === 'non_kernel_shortcut').length,
-      total_kernel_invocations: 83,
-      distinct_firds_availability_kernel_evaluations: 16,
+      total_kernel_invocations: totalKernelInvocations,
+      distinct_firds_availability_instrument_regime_states: availInstRegimeStates.size,
+      distinct_firds_availability_primary_kernel_inputs: availPrimaryInputs.size,
+      distinct_firds_availability_all_kernel_inputs: availAllInputs.size,
       stage2_note: 'Stage 2 completeness states (complete, enrichment_incomplete, complete_within_t7, enrichment_incomplete_after_t7) are stipulated FIRDS-availability scenarios rather than an end-to-end production enrichment pipeline or working-day deadline calculator.',
-      duplicate_input_note: 'At the kernel boolean input level, both_present and within_t7 both set {instrument_absent_t7:false, underlying_or_ref_absent_t7:false}, and both_absent and after_t7 both set {instrument_absent_t7:true, underlying_or_ref_absent_t7:true}; thus the 24 FIRDS-availability rows represent 16 distinct Stage 3 kernel evaluations.',
+      duplicate_input_note: 'The 24 FIRDS-availability scenario rows represent 16 distinct instrument x regime x FIRDS-state combinations and 8 distinct primary Stage 3 kernel input configurations. Diageo and Shell are separate empirical witnesses but share identical scope-relevant venue boolean inputs. Including degraded-path (6) and Reading 5-off (3) sensitivity evaluations, the availability experiment exercises 17 distinct kernel input objects.',
       constant_snapshot_note: 'All regime comparisons hold the selected 2026-12-12 FIRDS instrument relationships constant as policy counterfactuals, rather than asserting execution availability on each simulated trade date.',
+      hm_treasury_repeal_note: 'Prospective MAR 14 regime-transition counterfactuals assume that overlapping statutory UK MiFIR transaction-reporting scope provisions are repealed or displaced by 3 April 2028 (matching rule.json caution).',
+      saturday_trade_date_note: '2026-12-12 is a Saturday used as the snapshot-aligned PS26/15 counterfactual date.',
     },
     rule_metadata: {
       name: ruleMeta.name,
