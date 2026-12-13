@@ -382,8 +382,9 @@ async function main() {
     }
   }
 
+  const generatedAtUtc = process.env.PROVED_RULES_TIMESTAMP || new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
   const output = {
-    generated_at_utc: '2026-12-13T01:50:00Z',
+    generated_at_utc: generatedAtUtc,
     snapshot_date: '2026-12-12',
     rule_metadata: {
       name: ruleMeta.name,

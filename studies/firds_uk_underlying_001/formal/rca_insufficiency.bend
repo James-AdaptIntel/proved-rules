@@ -4,7 +4,7 @@
 # FCA FIRDS snapshot (Gate 2 verified):
 #   - inst_a = DE000F1P2C22 ("GNS SI 20261218 PS AM C 1400 0"):
 #       RlvntCmptntAuthrty = DE, traded on XEUR (EU RMKT), immediate underlying
-#       GB0002374006 (Diageo plc, active on XLON + 27 UK MTFs).
+#       GB0002374006 (Diageo plc, active-on-snapshot observations on XLON + 27 UK MTF segment MICs).
 #   - inst_b = DE000C6JPUT0 ("CEC SI 20261218 PS AM C 2.40 0"):
 #       RlvntCmptntAuthrty = DE, traded on XEUR (EU RMKT), immediate underlying
 #       DE000A40ZVV0 (Ceconomy AG, active only on XEMA [DE] and TWEM [NL], 0 UK venues).

@@ -1,14 +1,15 @@
 -- Standalone SQL crosscheck for FCA FIRDS 2026-12-12 (Research Note 001, Gates 1-2 + Hardening)
--- Designed for SQLite DB built by scripts/firds_verify.py (/tmp/firds_20261212/firds_20261212.sqlite).
+-- Designed for SQLite DB built by scripts/firds_verify.py (~/.cache/proved-rules/firds_20261212/firds_20261212.sqlite).
 -- Uses EXISTS subqueries / pre-aggregated CTEs so 1-to-many venue observations never inflate option counts.
 --
 -- Note on verification scope:
 --   This script verifies the SQLite aggregation and venue joins directly inside the generated DB.
---   Full end-to-end replication from raw FCA FIRDS XML archives runs `python3 scripts/firds_verify.py --fetch`
---   or parses the FULINS_* ZIP/XML archives directly with `xml.etree.ElementTree`.
+--   Full end-to-end replication from raw FCA FIRDS XML archives runs `python3 scripts/firds_verify.py`
+--   (verifying cached files against `manifests/sources.json`, or `--fetch` to download missing files)
+--   and `python3 scripts/spot_check_xml.py` directly on the `FULINS_*.zip` files.
 --
 -- Usage:
---   sqlite3 -header -column /tmp/firds_20261212/firds_20261212.sqlite < studies/firds_uk_underlying_001/sql/crosscheck.sql
+--   sqlite3 -header -column ~/.cache/proved-rules/firds_20261212/firds_20261212.sqlite < studies/firds_uk_underlying_001/sql/crosscheck.sql
 
 -- ============================================================================
 -- 0. SQL Hardening: Explicit Zero-Filled 3-Way option_rca Split & 4-Way Kind
@@ -187,7 +188,7 @@ WHERE underlying_kind = 'single_isin'
   AND COALESCE(TRIM(option_rca), '') NOT IN ('', 'GB')
 
 UNION ALL
-SELECT '05_underlying_resolved_in_firds_ecfd',
+SELECT '06_underlying_resolved_in_firds_ecfd',
        COUNT(*),
        SUM(active_on_snapshot),
        COUNT(DISTINCT underlying_isin),
@@ -198,7 +199,7 @@ WHERE underlying_kind = 'single_isin'
   AND und_in_ecfd = 1
 
 UNION ALL
-SELECT '06_active_qualifying_uk_venue_confirmed',
+SELECT '07_active_qualifying_uk_venue_confirmed',
        COUNT(*),
        SUM(active_on_snapshot),
        COUNT(DISTINCT underlying_isin),
@@ -209,7 +210,7 @@ WHERE underlying_kind = 'single_isin'
   AND und_uk_qual = 1
 
 UNION ALL
-SELECT '06b_subset_active_uk_rmkt_only_confirmed',
+SELECT '07b_active_uk_rmkt_only_confirmed',
        COUNT(*),
        SUM(active_on_snapshot),
        COUNT(DISTINCT underlying_isin),
@@ -220,7 +221,7 @@ WHERE underlying_kind = 'single_isin'
   AND und_uk_rmkt = 1
 
 UNION ALL
-SELECT '07_no_direct_uk_venue_for_option',
+SELECT '08_no_direct_uk_venue_for_option',
        COUNT(*),
        SUM(active_on_snapshot),
        COUNT(DISTINCT underlying_isin),
@@ -348,6 +349,7 @@ SELECT
     m.operating_mic,
     m.market_category_code,
     m.market_name,
+    m.legal_entity_name,
     COUNT(DISTINCT uvm.underlying_isin) AS active_underlyings,
     SUM(uc.active_opt_cnt) AS active_option_isins,
     SUM(CASE WHEN uvc.uk_mic_count = 1 THEN 1 ELSE 0 END) AS sole_mic_underlyings,
@@ -359,7 +361,7 @@ JOIN iso_mics m ON m.mic = uvm.venue_mic
 JOIN und_counts uc ON uc.underlying_isin = uvm.underlying_isin
 JOIN und_venue_cnt uvc ON uvc.underlying_isin = uvm.underlying_isin
 JOIN und_op_cnt uoc ON uoc.underlying_isin = uvm.underlying_isin
-GROUP BY uvm.venue_mic, m.operating_mic, m.market_category_code, m.market_name
+GROUP BY uvm.venue_mic, m.operating_mic, m.market_category_code, m.market_name, m.legal_entity_name
 ORDER BY active_option_isins DESC, active_underlyings DESC, uvm.venue_mic ASC;
 
 -- ============================================================================

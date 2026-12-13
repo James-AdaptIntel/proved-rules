@@ -1,23 +1,34 @@
 cff-version: 1.2.0
 message: "If you cite or reproduce this research note, its standalone SQL/Python scripts, or its Bend 2 formal proof, please cite it using the metadata below."
 type: software
-title: "Proved Rules Empirical Research Note 001: Beyond Upcoming RCA: Cross-Jurisdictional Underlying Exposure in FCA FIRDS"
+title: "Proved Rules Empirical Research Note 001: Beyond Upcoming RCA — Cross-Jurisdictional Underlying Exposure in FCA FIRDS"
 abstract: >-
   Empirical analysis of 8 selected 2026-12-12 FCA FIRDS FULINS archives (O, E, C, F, D;
   5,136,685 RefData records, 0 parse rejections) joined to the ISO 10383 MIC register
   (2,893 MICs), paired with a machine-checked Bend 2 formal insufficiency proof and 60
   counterfactual scenario rows (51 kernel-backed in uk_transaction_reporting_scope and 9
-  non-kernel country-code baselines) evaluating UK MiFIR, PS26/15 supervisory flexibility,
-  and prospective FCA MAR 14 scope (including the open interpretive question under MAR 14.5.3G
-  T+7 when a derivative row leaves FIRDS). Analysis code, SQL scripts, Bend 2 proof, and text
-  are MIT-licensed; raw FCA FIRDS and ISO 10383 source data remain governed by their
-  respective publisher terms and are not redistributed.
+  non_kernel_shortcut country-code baselines) evaluating UK MiFIR, PS26/15 supervisory
+  flexibility, and prospective FCA MAR 14 scope (including the open interpretive question
+  under MAR 14.5.3G T+7 when a derivative row leaves FIRDS). Code, formal proof, and derived
+  numerical outputs are licensed under MIT (ISO 10383 market/entity metadata remains
+  subject to ISO 10383 terms); paper text and PDF are licensed under CC BY 4.0. Raw FCA FIRDS
+  and ISO 10383 source archives are excluded; cryptographic SHA-256 manifests and
+  verification scripts are in manifests/sources.json and scripts/firds_verify.py. Rule
+  review status: reviewed_by: null (pending independent external counsel review).
 authors:
   - family-names: "Nash"
     given-names: "James"
     affiliation: "Proved Rules"
 version: "1.0.0"
 date-released: "2026-12-13"
+doi: "10.5281/zenodo.25153156"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25153156"
+    description: "Zenodo deposit DOI"
+  - type: url
+    value: "https://provedrules.com/research/firds-uk-underlyings"
+    description: "Interactive explorer and companion web publication"
 license: "MIT"
 repository-code: "https://github.com/James-AdaptIntel/proved-rules"
 url: "https://provedrules.com/research/firds-uk-underlyings"
@@ -31,11 +42,17 @@ keywords:
   - "reference data"
   - "formal verification"
   - "Bend 2"
-notes: >-
-  Code, formal proof, and text are licensed under MIT. Raw FCA FIRDS XML archives
-  (https://www.fca.org.uk/markets/transaction-reporting/instrument-reference-data) and
-  ISO 10383 MIC register (https://www.iso20022.org/market-identifier-codes) remain subject
-  to their respective source terms and are excluded from this repository; cryptographic
-  SHA-256 manifests and acquisition commands are provided in manifests/sources.json and
-  scripts/firds_verify.py. Rule review status: reviewed_by: null (pending independent legal
-  review).
+preferred-citation:
+  type: report
+  title: "Proved Rules Empirical Research Note 001: Beyond Upcoming RCA — Cross-Jurisdictional Underlying Exposure in FCA FIRDS"
+  authors:
+    - family-names: "Nash"
+      given-names: "James"
+      affiliation: "Proved Rules"
+  doi: "10.5281/zenodo.25153156"
+  url: "https://provedrules.com/research/firds-uk-underlyings"
+  year: 2026
+  month: 12
+  license: "CC-BY-4.0"
+  institution:
+    name: "Proved Rules"

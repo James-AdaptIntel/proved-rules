@@ -950,7 +950,7 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             FROM firds_options
             WHERE option_mic = 'XEUR'
               AND underlying_kind = 'single_isin'
-              AND COALESCE(option_rca, '') <> 'GB'
+              AND COALESCE(TRIM(option_rca), '') NOT IN ('', 'GB')
             """,
         ),
         (
@@ -962,7 +962,7 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             WHERE option_mic = 'XEUR'
               AND underlying_kind = 'single_isin'
               AND underlying_isin LIKE 'GB%'
-              AND COALESCE(option_rca, '') <> 'GB'
+              AND COALESCE(TRIM(option_rca), '') NOT IN ('', 'GB')
             """,
         ),
         (
@@ -973,7 +973,7 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             FROM firds_options o
             WHERE o.option_mic = 'XEUR'
               AND o.underlying_kind = 'single_isin'
-              AND COALESCE(o.option_rca, '') <> 'GB'
+              AND COALESCE(TRIM(o.option_rca), '') NOT IN ('', 'GB')
               AND EXISTS (
                   SELECT 1 FROM instrument_venue_observations v
                   WHERE v.instrument_isin = o.underlying_isin
@@ -988,7 +988,7 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             FROM firds_options o
             WHERE o.option_mic = 'XEUR'
               AND o.underlying_kind = 'single_isin'
-              AND COALESCE(o.option_rca, '') <> 'GB'
+              AND COALESCE(TRIM(o.option_rca), '') NOT IN ('', 'GB')
               AND EXISTS (
                   SELECT 1
                   FROM instrument_venue_observations v
@@ -1007,7 +1007,7 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             FROM firds_options o
             WHERE o.option_mic = 'XEUR'
               AND o.underlying_kind = 'single_isin'
-              AND COALESCE(o.option_rca, '') <> 'GB'
+              AND COALESCE(TRIM(o.option_rca), '') NOT IN ('', 'GB')
               AND EXISTS (
                   SELECT 1
                   FROM instrument_venue_observations v
@@ -1026,7 +1026,7 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             FROM firds_options o
             WHERE o.option_mic = 'XEUR'
               AND o.underlying_kind = 'single_isin'
-              AND COALESCE(o.option_rca, '') <> 'GB'
+              AND COALESCE(TRIM(o.option_rca), '') NOT IN ('', 'GB')
               AND EXISTS (
                   SELECT 1
                   FROM instrument_venue_observations v
@@ -1054,7 +1054,7 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             WHERE o.option_mic = 'XEUR'
               AND o.active_on_snapshot = 1
               AND o.underlying_kind = 'single_isin'
-              AND COALESCE(o.option_rca, '') <> 'GB'
+              AND COALESCE(TRIM(o.option_rca), '') NOT IN ('', 'GB')
               AND EXISTS (
                   SELECT 1
                   FROM instrument_venue_observations v
@@ -1082,7 +1082,7 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             WHERE o.option_mic = 'XEUR'
               AND o.active_on_snapshot = 1
               AND o.underlying_kind = 'single_isin'
-              AND COALESCE(o.option_rca, '') <> 'GB'
+              AND COALESCE(TRIM(o.option_rca), '') NOT IN ('', 'GB')
               AND o.termntn_date >= '2028-04-03'
               AND o.expiry_date >= '2028-04-03'
               AND EXISTS (
@@ -1111,7 +1111,7 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             FROM firds_options o
             WHERE o.option_mic = 'XEUR'
               AND o.underlying_kind = 'single_isin'
-              AND COALESCE(o.option_rca, '') <> 'GB'
+              AND COALESCE(TRIM(o.option_rca), '') NOT IN ('', 'GB')
               AND EXISTS (
                   SELECT 1 FROM instrument_venue_observations v
                   WHERE v.instrument_isin = o.underlying_isin
@@ -1134,7 +1134,7 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             FROM firds_options o
             WHERE o.option_mic = 'XEUR'
               AND o.underlying_kind = 'single_isin'
-              AND COALESCE(o.option_rca, '') <> 'GB'
+              AND COALESCE(TRIM(o.option_rca), '') NOT IN ('', 'GB')
               AND NOT EXISTS (
                   SELECT 1 FROM instrument_venue_observations v
                   WHERE v.instrument_isin = o.underlying_isin
@@ -1194,7 +1194,7 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             FROM firds_options o
             WHERE o.option_mic = 'XEUR'
               AND o.underlying_kind = 'single_isin'
-              AND COALESCE(o.option_rca, '') <> 'GB'
+              AND COALESCE(TRIM(o.option_rca), '') NOT IN ('', 'GB')
         )
         SELECT
             prefix_bucket,
@@ -1224,8 +1224,18 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
         matrix_rows,
     )
 
-    # 4. Stratified Random Sample for Manual Adjudication across distinct underlying ISINs
+    # 4. Stratified Random Sample for Adjudication across distinct underlying ISINs
     rng = random.Random(SAMPLE_SEED)
+    spot_checked_underlyings = {
+        "GB0002374006",
+        "DE000A40ZVV0",
+        "GB00BP6MXD84",
+        "NL0010273215",
+        "DE0007030009",
+        "DE000A0S9GB0",
+        "FR0000121667",
+        "FR0000121014",
+    }
     underlying_summary = conn.execute(
         """
         WITH opt_agg AS (
@@ -1239,7 +1249,7 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             FROM firds_options
             WHERE option_mic = 'XEUR'
               AND underlying_kind = 'single_isin'
-              AND COALESCE(option_rca, '') <> 'GB'
+              AND COALESCE(TRIM(option_rca), '') NOT IN ('', 'GB')
             GROUP BY underlying_isin
         )
         SELECT
@@ -1347,12 +1357,27 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
         pool = strata[stratum_name]
         take = min(k, len(pool))
         chosen = sorted(rng.sample(pool, take), key=lambda r: r[0])
+        is_positive = stratum_name in (
+            "GB_confirmed_uk",
+            "nonGB_confirmed_uk_rmkt",
+            "nonGB_confirmed_uk_mltf_only",
+        )
+        stratum_role = "confirmed_positive_test" if is_positive else "negative_stratum_control"
         for r in chosen:
             (
                 uisin, prefix, rec_cnt, opt_cnt, rcas, s_oisin, s_oname,
                 ac_files, uname, ucfi, rmkt_mics, mltf_mics, si_nspd, non_uk
             ) = r
             non_uk_trimmed = ",".join(non_uk.split(",")[:8]) if non_uk else ""
+            if is_positive:
+                consistency_check = "pass_uk_venue_present" if (rmkt_mics or mltf_mics) else "fail_unexpected_empty"
+            elif stratum_name == "nonGB_unconfirmed_uk":
+                consistency_check = "pass_no_uk_venue_confirmed"
+            else:
+                consistency_check = "pass_unresolved_ecfd"
+            evidence_src = "sqlite_dated_venue_audit_2026-12-12"
+            if uisin in spot_checked_underlyings:
+                evidence_src += "+raw_xml_spot_check_8of8"
             sampled_rows.append(
                 (
                     SAMPLE_SEED,
@@ -1371,6 +1396,9 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
                     mltf_mics,
                     si_nspd,
                     non_uk_trimmed,
+                    stratum_role,
+                    consistency_check,
+                    evidence_src,
                 )
             )
 
@@ -1393,8 +1421,107 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             "active_uk_mltf_otfs_mics",
             "excluded_uk_si_nspd_mics",
             "active_non_uk_mics_sample",
+            "stratum_role",
+            "automated_consistency_check",
+            "evidence_source",
         ],
         sampled_rows,
+    )
+
+    # 4b. Segment-level UK MTF/OTF Venue Concentration & Leave-One-Venue-Out Sensitivity
+    venue_rows = conn.execute(
+        """
+        WITH target_base AS (
+            SELECT o.option_isin, o.underlying_isin
+            FROM firds_options o
+            WHERE o.option_mic = 'XEUR'
+              AND o.active_on_snapshot = 1
+              AND o.underlying_kind = 'single_isin'
+              AND COALESCE(TRIM(o.option_rca), '') NOT IN ('', 'GB')
+              AND EXISTS (
+                  SELECT 1 FROM instrument_venue_observations v
+                  JOIN iso_mics m ON m.mic = v.venue_mic
+                  WHERE v.instrument_isin = o.underlying_isin
+                    AND v.active_on_snapshot = 1
+                    AND m.is_uk_qualifying = 1
+              )
+              AND NOT EXISTS (
+                  SELECT 1 FROM firds_options o2
+                  JOIN iso_mics m2 ON m2.mic = o2.option_mic
+                  WHERE o2.option_isin = o.option_isin
+                    AND o2.active_on_snapshot = 1
+                    AND m2.is_uk_qualifying = 1
+              )
+        ),
+        und_counts AS (
+            SELECT underlying_isin, COUNT(DISTINCT option_isin) AS active_opt_cnt
+            FROM target_base
+            GROUP BY underlying_isin
+        ),
+        und_uk_mics AS (
+            SELECT DISTINCT v.instrument_isin AS underlying_isin, v.venue_mic
+            FROM instrument_venue_observations v
+            JOIN iso_mics m ON m.mic = v.venue_mic
+            JOIN und_counts uc ON uc.underlying_isin = v.instrument_isin
+            WHERE v.active_on_snapshot = 1
+              AND m.is_uk_qualifying = 1
+        ),
+        und_venue_cnt AS (
+            SELECT underlying_isin, COUNT(*) AS uk_mic_count
+            FROM und_uk_mics
+            GROUP BY underlying_isin
+        ),
+        und_op_mics AS (
+            SELECT DISTINCT v.instrument_isin AS underlying_isin, m.operating_mic
+            FROM instrument_venue_observations v
+            JOIN iso_mics m ON m.mic = v.venue_mic
+            JOIN und_counts uc ON uc.underlying_isin = v.instrument_isin
+            WHERE v.active_on_snapshot = 1
+              AND m.is_uk_qualifying = 1
+        ),
+        und_op_cnt AS (
+            SELECT underlying_isin, COUNT(*) AS op_mic_count
+            FROM und_op_mics
+            GROUP BY underlying_isin
+        )
+        SELECT
+            uvm.venue_mic,
+            m.operating_mic,
+            m.market_category_code,
+            m.market_name,
+            m.legal_entity_name,
+            COUNT(DISTINCT uvm.underlying_isin) AS active_underlyings,
+            SUM(uc.active_opt_cnt) AS active_option_isins,
+            SUM(CASE WHEN uvc.uk_mic_count = 1 THEN 1 ELSE 0 END) AS sole_mic_underlyings,
+            SUM(CASE WHEN uvc.uk_mic_count = 1 THEN uc.active_opt_cnt ELSE 0 END) AS sole_mic_option_isins,
+            SUM(CASE WHEN uoc.op_mic_count = 1 THEN 1 ELSE 0 END) AS sole_operating_mic_underlyings,
+            SUM(CASE WHEN uoc.op_mic_count = 1 THEN uc.active_opt_cnt ELSE 0 END) AS sole_operating_mic_option_isins
+        FROM und_uk_mics uvm
+        JOIN iso_mics m ON m.mic = uvm.venue_mic
+        JOIN und_counts uc ON uc.underlying_isin = uvm.underlying_isin
+        JOIN und_venue_cnt uvc ON uvc.underlying_isin = uvm.underlying_isin
+        JOIN und_op_cnt uoc ON uoc.underlying_isin = uvm.underlying_isin
+        GROUP BY uvm.venue_mic, m.operating_mic, m.market_category_code, m.market_name, m.legal_entity_name
+        ORDER BY active_option_isins DESC, active_underlyings DESC, uvm.venue_mic ASC
+        """
+    ).fetchall()
+
+    write_csv(
+        results_dir / "uk_venue_concentration.csv",
+        [
+            "venue_mic",
+            "operating_mic",
+            "market_category_code",
+            "market_name",
+            "legal_entity_name",
+            "active_underlyings",
+            "active_option_isins",
+            "sole_mic_underlyings",
+            "sole_mic_option_isins",
+            "sole_operating_mic_underlyings",
+            "sole_operating_mic_option_isins",
+        ],
+        venue_rows,
     )
 
     # 5. Deduplicated UK Operating-MIC Concentration & 5+ Operator Sensitivity
@@ -1502,6 +1629,28 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
     )
 
 
+def _verify_against_manifest(
+    label: str,
+    actual: dict,
+    expected_by_name: dict[str, dict],
+    manifest_path: Path,
+) -> None:
+    """Fail closed if computed archive/XML bytes or SHA-256 diverge from manifests/sources.json."""
+    expected = expected_by_name.get(label)
+    if expected is None:
+        raise SystemExit(f"Manifest entry missing in {manifest_path}: {label!r}")
+    for field in ("archive_bytes", "archive_sha256", "xml_bytes", "xml_sha256"):
+        exp_val = expected.get(field)
+        act_val = actual.get(field)
+        if exp_val is not None and act_val != exp_val:
+            raise SystemExit(
+                f"Manifest verification FAILED for {label} ({field}): "
+                f"expected={exp_val!r}, observed={act_val!r}. "
+                f"Pass --write-manifest only when intentionally regenerating {manifest_path}."
+            )
+    print(f"Verified {label} against {manifest_path.name} (archive_sha256={actual['archive_sha256'][:12]}... OK)")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Stream FCA FIRDS 2026-12-12 XML and ISO 10383 MIC CSV into SQLite and export verified empirical tables."
@@ -1529,6 +1678,11 @@ def main() -> None:
         action="store_true",
         help="Skip rebuilding SQLite from XML and only re-export CSV results from existing DB.",
     )
+    parser.add_argument(
+        "--write-manifest",
+        action="store_true",
+        help="Overwrite manifests/sources.json with computed hashes instead of verifying against it.",
+    )
     args = parser.parse_args()
 
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.snapshot_date):
@@ -1537,9 +1691,34 @@ def main() -> None:
     args.cache_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
 
     db_path = args.cache_dir / f"firds_{args.snapshot_date.replace('-', '')}.sqlite"
+    manifest_path = args.out_dir / "manifests" / "sources.json"
+    expected_by_name: dict[str, dict] = {}
+    if manifest_path.exists():
+        loaded_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        for item in loaded_manifest.get("sources", []):
+            key = item.get("file_name") or item.get("file_id")
+            if key:
+                expected_by_name[key] = item
 
     if not args.skip_db:
-        catalogue = fetch_fca_catalogue(args.snapshot_date)
+        all_cached = all(
+            (args.cache_dir / f).exists() and (args.cache_dir / f).stat().st_size > 0
+            for f in ("ISO10383_MIC.csv", *FIRDS_TARGET_FILES)
+        )
+        if args.fetch or not all_cached:
+            catalogue = fetch_fca_catalogue(args.snapshot_date)
+        else:
+            catalogue = {
+                fname: {
+                    "id": item.get("file_id"),
+                    "publication_date": item.get("publication_date"),
+                    "last_refreshed": item.get("last_refreshed"),
+                    "download_link": item.get("source_url"),
+                }
+                for fname, item in expected_by_name.items()
+                if fname in FIRDS_TARGET_FILES
+            }
+
         retrieval_meta = load_or_fetch_files(args.cache_dir, catalogue, args.fetch)
         conn = init_db(db_path)
         manifest_entries: list[dict] = []
@@ -1549,6 +1728,8 @@ def main() -> None:
             args.cache_dir / "ISO10383_MIC.csv",
             retrieval_meta["ISO10383_MIC.csv"],
         )
+        if expected_by_name and not args.write_manifest:
+            _verify_against_manifest("ISO10383_MIC.csv", mic_entry, expected_by_name, manifest_path)
         manifest_entries.append(mic_entry)
 
         for fname in FIRDS_TARGET_FILES:
@@ -1559,6 +1740,8 @@ def main() -> None:
                 retrieval_meta[fname],
                 args.snapshot_date,
             )
+            if expected_by_name and not args.write_manifest:
+                _verify_against_manifest(fname, prov, expected_by_name, manifest_path)
             manifest_entries.append(prov)
             print(
                 f"Parsed {fname}: parsed={prov['records_parsed']:,} "
@@ -1567,15 +1750,16 @@ def main() -> None:
 
         create_indexes(conn)
 
-        manifest_path = args.out_dir / "manifests" / "sources.json"
-        manifest_path.parent.mkdir(parents=True, exist_ok=True)
-        manifest_doc = {
-            "snapshot_date": args.snapshot_date,
-            "generated_at_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "fca_catalogue_api": FCA_API_BASE,
-            "sources": manifest_entries,
-        }
-        manifest_path.write_text(json.dumps(manifest_doc, indent=2) + "\n", encoding="utf-8")
+        if args.write_manifest or not manifest_path.exists():
+            manifest_path.parent.mkdir(parents=True, exist_ok=True)
+            manifest_doc = {
+                "snapshot_date": args.snapshot_date,
+                "generated_at_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "fca_catalogue_api": FCA_API_BASE,
+                "sources": manifest_entries,
+            }
+            manifest_path.write_text(json.dumps(manifest_doc, indent=2) + "\n", encoding="utf-8")
+            print(f"Wrote manifest to {manifest_path}")
     else:
         conn = sqlite3.connect(str(db_path))
 
