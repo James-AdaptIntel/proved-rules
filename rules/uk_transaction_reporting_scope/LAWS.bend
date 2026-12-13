@@ -1335,3 +1335,6 @@ law mar14_multi_limb_strongest_basis:
 
 law limb_c_index_second_position_positive:
   {M.assess(M.Case{M.Context{D.Date{2028n, 4n, 3n}, no_flex(), True{}, True{}, M.default_readings()}, non_frac_flags(False{}, False{}), empty_direct(), M.InstrumentIndex{M.VCons{eu_venues(), M.VCons{uk_venues(), M.VNil{}}}, True{}}, M.FirdsAbsence{False{}, False{}}}) == M.Assessment{M.Mar14{}, M.Required{}, M.LimbCIndex{}, False{}, False{}} : M.Assessment}
+
+law default_readings_values:
+  {M.default_readings() == M.Readings{False{}, True{}, True{}, False{}, False{}, False{}, True{}, False{}, True{}} : M.Readings}

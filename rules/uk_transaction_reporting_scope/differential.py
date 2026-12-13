@@ -30,8 +30,24 @@ VENUE_KEYS = (
     "gibraltar_trading_venue",
     "eu_trading_venue",
 )
-READING_KEYS = tuple(oracle._READINGS_DEFAULTS.keys())
-FLEX_KEYS = tuple(oracle._FLEX_DEFAULTS.keys())
+RULE_SCHEMA = json.loads((HERE / "rule.json").read_text(encoding="utf-8"))["input"]["properties"]
+READING_DEFAULTS = {
+    k: bool(spec["default"])
+    for k, spec in RULE_SCHEMA["readings"]["properties"].items()
+}
+FLEX_DEFAULTS = {
+    k: bool(spec.get("default", False))
+    for k, spec in RULE_SCHEMA["flexibility"]["properties"].items()
+}
+READING_KEYS = tuple(READING_DEFAULTS.keys())
+FLEX_KEYS = tuple(FLEX_DEFAULTS.keys())
+
+assert READING_DEFAULTS == oracle._READINGS_DEFAULTS, (
+    f"oracle._READINGS_DEFAULTS drifted from rule.json: {oracle._READINGS_DEFAULTS} != {READING_DEFAULTS}"
+)
+assert FLEX_DEFAULTS == oracle._FLEX_DEFAULTS, (
+    f"oracle._FLEX_DEFAULTS drifted from rule.json: {oracle._FLEX_DEFAULTS} != {FLEX_DEFAULTS}"
+)
 BOUNDARY_DATES = (
     "2021-01-01",
     "2024-02-29",
@@ -147,8 +163,8 @@ def merge_facts(defaults: dict, case: dict) -> dict:
 def make_base_valid_fact() -> dict:
     return {
         "trade_date": "2027-06-01",
-        "flexibility": {k: False for k in FLEX_KEYS},
-        "readings": dict(oracle._READINGS_DEFAULTS),
+        "flexibility": dict(FLEX_DEFAULTS),
+        "readings": dict(READING_DEFAULTS),
         "subject_to_uk_emir": False,
         "uk_emir_reported_same_txn": False,
         "direct": {
@@ -302,8 +318,8 @@ def generate_targeted_malformed_cases() -> list:
 
 def _mutate_invalid_case(rng: random.Random) -> dict:
     c = generate_valid_case(rng)
-    c.setdefault("flexibility", {k: False for k in FLEX_KEYS})
-    c.setdefault("readings", dict(oracle._READINGS_DEFAULTS))
+    c.setdefault("flexibility", dict(FLEX_DEFAULTS))
+    c.setdefault("readings", dict(READING_DEFAULTS))
     kind = rng.randrange(9)
     if kind == 0:
         bad_dates = (
@@ -525,7 +541,9 @@ def main() -> int:
             print("MALFORMED FAILURE:", mf)
         return 1
 
-    # Confirm all mutants flip at least one valid answer vs oracle.evaluate.
+    # Confirm all mutants flip at least one valid answer vs oracle.evaluate,
+    # and report whether killed by worked examples, differential cases, or both.
+    example_count = sum(1 for src, _ in valid_cases if src.startswith("example:"))
     probe_cases = [
         (facts, oracle.evaluate(facts)) for _, facts in valid_cases[: min(160, len(valid_cases))]
     ]
@@ -534,7 +552,14 @@ def main() -> int:
             pool.map(lambda m: eval_mutant(m, probe_cases), mistakes.MUTANTS)
         )
     surviving = [r for r in kill_results if not r[1]]
-    print(f"Mutants killed by differential probe: {len(kill_results) - len(surviving)}/{len(kill_results)}")
+    killed_by_examples = sum(
+        1 for _, killed, detail in kill_results
+        if killed and detail.startswith("killed at case ") and int(detail.split()[3]) < example_count
+    )
+    print(
+        f"Mutants killed by differential probe: {len(kill_results) - len(surviving)}/{len(kill_results)} "
+        f"(first-hit on worked examples: {killed_by_examples}, on generated cases: {len(kill_results) - len(surviving) - killed_by_examples})"
+    )
     if surviving:
         for s in surviving:
             print("SURVIVING MUTANT:", s)

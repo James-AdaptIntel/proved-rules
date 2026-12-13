@@ -3,7 +3,17 @@
  * Evaluates unique blotter fact vectors via ../parallel.mjs (`runBatch`).
  */
 
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { once } from 'node:events';
+import {
+  createReadStream,
+  createWriteStream,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { availableParallelism, cpus, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,13 +21,23 @@ import { fileURLToPath } from 'node:url';
 import { runBatch } from '../parallel.mjs';
 import { DEFAULT_READINGS } from '../../rules/uk_transaction_reporting_scope/run_model.mjs';
 import {
+  CSV_COLUMNS,
   DEFAULT_AS_OF_DATE,
-  analyzeEvaluatedRows,
+  ENRICHMENT_HOLDS_CSV_COLS,
+  EXCEPTIONS_CSV_COLS,
+  MAR14_COMMENCEMENT_DATE,
+  PROJECTION_RETESTS_CSV_COLS,
+  READING_DIFFERENCES_CSV_COLS,
   buildEvaluationRequests,
+  createCsvRecordFeeder,
+  createOnlineAggregator,
+  createSyntheticBlotterStream,
+  formatCsvRows,
+  formatEnrichmentHoldsCsv,
   formatExceptionsCsv,
+  formatProjectionRetestsCsv,
+  formatReadingDifferencesCsv,
   formatSummaryMd,
-  generateSyntheticBlotter,
-  parseBlotterCsv,
   serializeBlotterCsv,
 } from './blotter.mjs';
 
@@ -173,19 +193,40 @@ export function parseArgs(argv) {
   return opts;
 }
 
+const DEFAULT_CHUNK_SIZE = 2000;
+const DEFAULT_MAX_FACT_CACHE = 50000;
+
+function setBoundedCache(cache, key, value, maxSize) {
+  if (cache.has(key)) {
+    cache.delete(key);
+  } else if (cache.size >= maxSize) {
+    const oldestKey = cache.keys().next().value;
+    if (oldestKey !== undefined) cache.delete(oldestKey);
+  }
+  cache.set(key, value);
+}
+
+async function writeChunk(stream, text) {
+  if (!text) return;
+  if (!stream.write(text)) {
+    await once(stream, 'drain');
+  }
+}
+
+function closeStream(stream) {
+  return new Promise((resolveStream, rejectStream) => {
+    stream.on('error', rejectStream);
+    stream.end(resolveStream);
+  });
+}
+
 export async function runBlotterScan(opts) {
   const asOfDate = validateCalendarDate(opts.asOf ?? DEFAULT_AS_OF_DATE, '--as-of');
   const effectiveReadings = opts.readings
     ? normalizeReadingsOverrides(opts.readings)
     : { ...DEFAULT_READINGS };
-
-  const rows = opts.synthetic
-    ? generateSyntheticBlotter(opts.size, opts.seed)
-    : parseBlotterCsv(readFileSync(resolve(opts.csv), 'utf8'));
-
-  if (opts.exportCsv) {
-    writeFileSync(resolve(opts.exportCsv), serializeBlotterCsv(rows), 'utf8');
-  }
+  const chunkSize = Math.max(1, opts.chunkSize ?? DEFAULT_CHUNK_SIZE);
+  const maxFactCache = Math.max(1, opts.maxFactCache ?? DEFAULT_MAX_FACT_CACHE);
 
   const panel1Flexibility = {
     eu_only: Boolean(opts.flexEuOnly),
@@ -193,33 +234,92 @@ export async function runBlotterScan(opts) {
     index_over_reporting: Boolean(opts.flexIndexOverReporting),
   };
 
-  const { uniqueFacts, rowSpecs } = buildEvaluationRequests(rows, {
+  const streamExports = Boolean(opts.outDir) && opts.streamExports !== false;
+  const aggregator = createOnlineAggregator({
     asOfDate,
-    panel1Flexibility,
     readings: effectiveReadings,
+    panel1Flexibility,
+    collectDecisionRecords: Boolean(opts.collectDecisionRecords),
+    streamExports,
   });
 
-  const keys = [...uniqueFacts.keys()];
   const answerByKey = new Map();
-  let batchMeta = { seconds: 0, cores: opts.cores ?? 1 };
+  let totalSeconds = 0;
+  let exportStream = null;
+  let exportHeaderWritten = false;
+  let outStreams = null;
+  const outDirResolved = opts.outDir ? resolve(opts.outDir) : null;
 
-  if (keys.length > 0) {
-    const scratch = mkdtempSync(join(tmpdir(), 'mifir-blotter-'));
-    try {
-      const inJsonl = join(scratch, 'in.jsonl');
-      const outJsonl = join(scratch, 'out.jsonl');
-      const payload = keys
+  if (opts.exportCsv) {
+    exportStream = createWriteStream(resolve(opts.exportCsv), { encoding: 'utf8' });
+    await writeChunk(exportStream, `${CSV_COLUMNS.join(',')}\n`);
+    exportHeaderWritten = true;
+  }
+
+  if (outDirResolved) {
+    mkdirSync(outDirResolved, { recursive: true });
+    outStreams = {
+      exceptions: createWriteStream(join(outDirResolved, 'exceptions.csv'), { encoding: 'utf8' }),
+      readingDifferences: createWriteStream(join(outDirResolved, 'reading-differences.csv'), { encoding: 'utf8' }),
+      enrichmentHolds: createWriteStream(join(outDirResolved, 'enrichment-holds.csv'), { encoding: 'utf8' }),
+      projectionRetests: createWriteStream(join(outDirResolved, 'projection-retests.csv'), { encoding: 'utf8' }),
+    };
+    await writeChunk(outStreams.exceptions, `${EXCEPTIONS_CSV_COLS.join(',')}\n`);
+    await writeChunk(outStreams.readingDifferences, `${READING_DIFFERENCES_CSV_COLS.join(',')}\n`);
+    await writeChunk(outStreams.enrichmentHolds, `${ENRICHMENT_HOLDS_CSV_COLS.join(',')}\n`);
+    await writeChunk(outStreams.projectionRetests, `${PROJECTION_RETESTS_CSV_COLS.join(',')}\n`);
+  }
+
+  const scratch = mkdtempSync(join(tmpdir(), 'mifir-blotter-'));
+  let chunkIndex = 0;
+
+  async function processChunk(chunkRows) {
+    if (chunkRows.length === 0) return;
+    if (exportStream) {
+      const fullCsv = serializeBlotterCsv(chunkRows);
+      const bodyStart = fullCsv.indexOf('\n');
+      if (bodyStart !== -1 && bodyStart + 1 < fullCsv.length) {
+        await writeChunk(exportStream, fullCsv.slice(bodyStart + 1));
+      } else if (!exportHeaderWritten) {
+        await writeChunk(exportStream, fullCsv);
+        exportHeaderWritten = true;
+      }
+    }
+
+    const { uniqueFacts, rowSpecs } = buildEvaluationRequests(chunkRows, {
+      asOfDate,
+      panel1Flexibility,
+      readings: effectiveReadings,
+    });
+
+    const missingKeys = [];
+    const chunkAnswers = new Map();
+    for (const k of uniqueFacts.keys()) {
+      const cached = answerByKey.get(k);
+      if (cached !== undefined) {
+        chunkAnswers.set(k, cached);
+      } else {
+        missingKeys.push(k);
+      }
+    }
+
+    if (missingKeys.length > 0) {
+      const inJsonl = join(scratch, `in-${chunkIndex}.jsonl`);
+      const outJsonl = join(scratch, `out-${chunkIndex}.jsonl`);
+      chunkIndex += 1;
+      const payload = missingKeys
         .map((k, idx) => JSON.stringify({ ...uniqueFacts.get(k), id: String(idx) }))
         .join('\n');
       writeFileSync(inJsonl, `${payload}\n`, 'utf8');
 
-      batchMeta = await runBatch('uk_transaction_reporting_scope', inJsonl, outJsonl, {
+      const chunkMeta = await runBatch('uk_transaction_reporting_scope', inJsonl, outJsonl, {
         cores: opts.cores,
       });
+      totalSeconds += chunkMeta.seconds;
 
       const outLines = readFileSync(outJsonl, 'utf8').split('\n').filter(Boolean);
-      if (outLines.length !== keys.length) {
-        throw new Error(`Expected ${keys.length} batch results, got ${outLines.length}`);
+      if (outLines.length !== missingKeys.length) {
+        throw new Error(`Expected ${missingKeys.length} batch results, got ${outLines.length}`);
       }
       for (const line of outLines) {
         const rec = JSON.parse(line);
@@ -227,29 +327,126 @@ export async function runBlotterScan(opts) {
           throw new Error(`Batch refused/errored on record ${rec.id}: ${JSON.stringify(rec)}`);
         }
         const keyIdx = Number.parseInt(rec.id, 10);
-        answerByKey.set(keys[keyIdx], rec.answer);
+        const key = missingKeys[keyIdx];
+        chunkAnswers.set(key, rec.answer);
+        setBoundedCache(answerByKey, key, rec.answer, maxFactCache);
       }
-    } finally {
-      rmSync(scratch, { recursive: true, force: true });
+    }
+
+    const chunkExports = aggregator.ingestChunk(chunkRows, rowSpecs, chunkAnswers);
+    if (outStreams) {
+      await writeChunk(
+        outStreams.exceptions,
+        formatCsvRows(chunkExports.chunkExceptions, EXCEPTIONS_CSV_COLS, { includeHeader: false }),
+      );
+      await writeChunk(
+        outStreams.readingDifferences,
+        formatCsvRows(chunkExports.chunkReadingDiffs, READING_DIFFERENCES_CSV_COLS, { includeHeader: false }),
+      );
+      await writeChunk(
+        outStreams.enrichmentHolds,
+        formatCsvRows(chunkExports.chunkEnrichmentHolds, ENRICHMENT_HOLDS_CSV_COLS, { includeHeader: false }),
+      );
+      await writeChunk(
+        outStreams.projectionRetests,
+        formatCsvRows(chunkExports.chunkProjectionRetests, PROJECTION_RETESTS_CSV_COLS, { includeHeader: false }),
+      );
     }
   }
 
-  const report = analyzeEvaluatedRows(rows, rowSpecs, answerByKey, {
-    asOfDate,
-    readings: effectiveReadings,
-    panel1Flexibility,
-  });
-  const summaryMd = formatSummaryMd(report, batchMeta);
-  const exceptionsCsv = formatExceptionsCsv(report.exceptions);
-
-  if (opts.outDir) {
-    const out = resolve(opts.outDir);
-    mkdirSync(out, { recursive: true });
-    writeFileSync(join(out, 'summary.md'), summaryMd, 'utf8');
-    writeFileSync(join(out, 'exceptions.csv'), exceptionsCsv, 'utf8');
+  try {
+    if (opts.synthetic) {
+      const stream = createSyntheticBlotterStream(opts.size, opts.seed);
+      while (true) {
+        const chunk = stream.nextChunk(chunkSize);
+        if (chunk.length === 0) break;
+        await processChunk(chunk);
+      }
+    } else {
+      let pendingRows = [];
+      const feeder = createCsvRecordFeeder({
+        onRow(normalized) {
+          pendingRows.push(normalized);
+        },
+      });
+      const readStream = createReadStream(resolve(opts.csv), {
+        encoding: 'utf8',
+        highWaterMark: 64 * 1024,
+      });
+      for await (const textChunk of readStream) {
+        feeder.push(textChunk);
+        if (pendingRows.length >= chunkSize) {
+          const toProcess = pendingRows;
+          pendingRows = [];
+          await processChunk(toProcess);
+        }
+      }
+      feeder.flush();
+      if (pendingRows.length > 0) {
+        await processChunk(pendingRows);
+      }
+    }
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+    if (exportStream) await closeStream(exportStream);
+    if (outStreams) {
+      await Promise.all([
+        closeStream(outStreams.exceptions),
+        closeStream(outStreams.readingDifferences),
+        closeStream(outStreams.enrichmentHolds),
+        closeStream(outStreams.projectionRetests),
+      ]);
+    }
   }
 
-  return { report, summaryMd, exceptionsCsv, batchMeta };
+  const batchMeta = { seconds: totalSeconds, cores: opts.cores ?? 1 };
+  const report = aggregator.finalize();
+  const summaryMd = formatSummaryMd(report, batchMeta);
+  const exceptionsCsv = streamExports ? null : formatExceptionsCsv(report.exceptions);
+  const readingDifferencesCsv = streamExports ? null : formatReadingDifferencesCsv(report.reading_differences);
+  const enrichmentHoldsCsv = streamExports ? null : formatEnrichmentHoldsCsv(report.enrichment_holds);
+  const projectionRetestsCsv = streamExports ? null : formatProjectionRetestsCsv(report.projection_retests);
+
+  const generatedAt = new Date().toISOString();
+  const manifestJson = {
+    schema_version: '1.0',
+    run_id: `blotter-${generatedAt.replace(/[:.]/g, '-')}`,
+    generated_at_utc: generatedAt,
+    input_mode: opts.synthetic ? 'synthetic' : 'csv',
+    ...(opts.synthetic ? { size: opts.size, seed: opts.seed } : { csv: resolve(opts.csv) }),
+    as_of_date: asOfDate,
+    target_date: MAR14_COMMENCEMENT_DATE,
+    panel1_flexibility: panel1Flexibility,
+    readings: effectiveReadings,
+    total_rows: report.total_rows,
+    panel1: report.panel1,
+    panel2: report.panel2,
+    panel3: report.panel3,
+    exports: [
+      'summary.md',
+      'exceptions.csv',
+      'reading-differences.csv',
+      'enrichment-holds.csv',
+      'projection-retests.csv',
+      'manifest.json',
+    ],
+  };
+
+  if (outDirResolved) {
+    writeFileSync(join(outDirResolved, 'summary.md'), summaryMd, 'utf8');
+    writeFileSync(join(outDirResolved, 'manifest.json'), `${JSON.stringify(manifestJson, null, 2)}\n`, 'utf8');
+  }
+
+  return {
+    report,
+    summaryMd,
+    exceptionsCsv,
+    readingDifferencesCsv,
+    enrichmentHoldsCsv,
+    projectionRetestsCsv,
+    manifestJson,
+    batchMeta,
+  };
 }
 
 const isMain = (() => {

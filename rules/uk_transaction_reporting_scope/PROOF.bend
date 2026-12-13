@@ -4252,3 +4252,6 @@ def Laws.mar14_multi_limb_strongest_basis(td, h, flex, subj, same, gib_f, adm_op
 
 def Laws.limb_c_index_second_position_positive():
   {==}
+
+def Laws.default_readings_values():
+  {==}

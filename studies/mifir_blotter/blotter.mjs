@@ -262,49 +262,119 @@ function formatConstituents(list) {
   return list.map(formatVenues).join('|');
 }
 
-function parseCsvRowsRaw(text) {
-  const rows = [];
+function validateCsvHeader(rawHeader) {
+  const header = rawHeader.map(h => h.trim());
+  const seenHeaders = new Set();
+  const duplicateHeaders = [];
+  const unknownHeaders = [];
+  const allowedHeaders = new Set(CSV_COLUMNS);
+  for (const h of header) {
+    if (seenHeaders.has(h)) duplicateHeaders.push(h);
+    seenHeaders.add(h);
+    if (!allowedHeaders.has(h)) unknownHeaders.push(h);
+  }
+  if (duplicateHeaders.length > 0) {
+    throw new RangeError(`Duplicate CSV header column(s): ${duplicateHeaders.join(', ')}`);
+  }
+  if (unknownHeaders.length > 0) {
+    throw new RangeError(`Unrecognized CSV header column(s): ${unknownHeaders.join(', ')}`);
+  }
+  const missingCols = REQUIRED_CSV_COLUMNS.filter(col => !seenHeaders.has(col));
+  if (missingCols.length > 0) {
+    throw new RangeError(`Missing required CSV columns: ${missingCols.join(', ')}`);
+  }
+  return header;
+}
+
+export function createCsvRecordFeeder({ onHeader = null, onRow = null } = {}) {
+  let started = false;
   let row = [];
   let cell = '';
   let inQuotes = false;
-  const src = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
-  for (let i = 0; i < src.length; i++) {
-    const ch = src[i];
-    if (inQuotes) {
-      if (ch === '"') {
-        if (src[i + 1] === '"') {
-          cell += '"';
-          i++;
-        } else {
+  let pendingQuote = false;
+  let pendingCr = false;
+  let header = null;
+  let rowIndex = 0;
+
+  function emitRow(cells) {
+    if (!header) {
+      header = validateCsvHeader(cells);
+      if (onHeader) onHeader(header);
+      return;
+    }
+    rowIndex++;
+    if (cells.length !== header.length) {
+      throw new RangeError(`CSV row ${rowIndex} has ${cells.length} columns; expected ${header.length}`);
+    }
+    const obj = {};
+    for (let c = 0; c < header.length; c++) {
+      obj[header[c]] = cells[c];
+    }
+    const normalized = validateAndNormalizeRow(obj, rowIndex);
+    if (onRow) onRow(normalized, rowIndex);
+  }
+
+  function finishRow() {
+    row.push(cell);
+    if (row.some(x => x !== '')) emitRow(row);
+    row = [];
+    cell = '';
+  }
+
+  return {
+    push(chunk) {
+      if (!chunk || chunk.length === 0) return;
+      let src = chunk;
+      if (!started) {
+        started = true;
+        if (src.charCodeAt(0) === 0xfeff) src = src.slice(1);
+      }
+      for (let i = 0; i < src.length; i++) {
+        const ch = src[i];
+        if (pendingCr) {
+          pendingCr = false;
+          if (ch === '\n') continue;
+        }
+        if (pendingQuote) {
+          pendingQuote = false;
+          if (ch === '"') {
+            cell += '"';
+            continue;
+          }
           inQuotes = false;
         }
-      } else {
-        cell += ch;
+        if (inQuotes) {
+          if (ch === '"') {
+            pendingQuote = true;
+          } else {
+            cell += ch;
+          }
+        } else if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ',') {
+          row.push(cell);
+          cell = '';
+        } else if (ch === '\r') {
+          pendingCr = true;
+          finishRow();
+        } else if (ch === '\n') {
+          finishRow();
+        } else {
+          cell += ch;
+        }
       }
-    } else if (ch === '"') {
-      inQuotes = true;
-    } else if (ch === ',') {
-      row.push(cell);
-      cell = '';
-    } else if (ch === '\r') {
-      if (src[i + 1] === '\n') i++;
-      row.push(cell);
-      if (row.some(x => x !== '')) rows.push(row);
-      row = [];
-      cell = '';
-    } else if (ch === '\n') {
-      row.push(cell);
-      if (row.some(x => x !== '')) rows.push(row);
-      row = [];
-      cell = '';
-    } else {
-      cell += ch;
-    }
-  }
-  if (inQuotes) throw new RangeError('Unterminated quoted string in CSV');
-  row.push(cell);
-  if (row.some(x => x !== '')) rows.push(row);
-  return rows;
+    },
+    flush() {
+      if (pendingQuote) {
+        pendingQuote = false;
+        inQuotes = false;
+      }
+      if (inQuotes) throw new RangeError('Unterminated quoted string in CSV');
+      finishRow();
+      if (!header) throw new RangeError('Empty CSV blotter');
+      return { header, rowCount: rowIndex };
+    },
+  };
 }
 
 export function escapeCsvCell(value) {
@@ -496,41 +566,14 @@ export function validateAndNormalizeRow(rawObj, rowIndex = 0) {
 }
 
 export function parseBlotterCsv(csvText) {
-  const rawRows = parseCsvRowsRaw(csvText);
-  if (rawRows.length === 0) throw new RangeError('Empty CSV blotter');
-  const header = rawRows[0].map(h => h.trim());
-  const seenHeaders = new Set();
-  const duplicateHeaders = [];
-  const unknownHeaders = [];
-  const allowedHeaders = new Set(CSV_COLUMNS);
-  for (const h of header) {
-    if (seenHeaders.has(h)) duplicateHeaders.push(h);
-    seenHeaders.add(h);
-    if (!allowedHeaders.has(h)) unknownHeaders.push(h);
-  }
-  if (duplicateHeaders.length > 0) {
-    throw new RangeError(`Duplicate CSV header column(s): ${duplicateHeaders.join(', ')}`);
-  }
-  if (unknownHeaders.length > 0) {
-    throw new RangeError(`Unrecognized CSV header column(s): ${unknownHeaders.join(', ')}`);
-  }
-  const missingCols = REQUIRED_CSV_COLUMNS.filter(col => !seenHeaders.has(col));
-  if (missingCols.length > 0) {
-    throw new RangeError(`Missing required CSV columns: ${missingCols.join(', ')}`);
-  }
-
   const out = [];
-  for (let i = 1; i < rawRows.length; i++) {
-    const cells = rawRows[i];
-    if (cells.length !== header.length) {
-      throw new RangeError(`CSV row ${i} has ${cells.length} columns; expected ${header.length}`);
-    }
-    const obj = {};
-    for (let c = 0; c < header.length; c++) {
-      obj[header[c]] = cells[c];
-    }
-    out.push(validateAndNormalizeRow(obj, i));
-  }
+  const feeder = createCsvRecordFeeder({
+    onRow(normalized) {
+      out.push(normalized);
+    },
+  });
+  feeder.push(csvText);
+  feeder.flush();
   return out;
 }
 
@@ -832,13 +875,23 @@ function makeSyntheticRawRow(i, rng) {
   return row;
 }
 
-export function generateSyntheticBlotter(size = 1000, seed = 2026) {
+export function createSyntheticBlotterStream(size = 1000, seed = 2026) {
   const rng = makeRng(seed);
-  const rows = [];
-  for (let i = 0; i < size; i++) {
-    rows.push(validateAndNormalizeRow(makeSyntheticRawRow(i, rng), i));
-  }
-  return rows;
+  let i = 0;
+  return {
+    nextChunk(limit = 2000) {
+      const rows = [];
+      const end = Math.min(size, i + limit);
+      for (; i < end; i++) {
+        rows.push(validateAndNormalizeRow(makeSyntheticRawRow(i, rng), i));
+      }
+      return rows;
+    },
+  };
+}
+
+export function generateSyntheticBlotter(size = 1000, seed = 2026) {
+  return createSyntheticBlotterStream(size, seed).nextChunk(size);
 }
 
 function isPre2028StrictQualifying(venues, tradeDate, readings = DEFAULT_READINGS) {
@@ -1003,23 +1056,29 @@ export function buildEvaluationRequests(
   return { uniqueFacts, rowSpecs };
 }
 
-export function analyzeEvaluatedRows(
-  rows,
-  rowSpecs,
-  answerByKey,
-  {
-    asOfDate = DEFAULT_AS_OF_DATE,
-    readings = DEFAULT_READINGS,
-    panel1Flexibility = { ...DEFAULT_FLEXIBILITY },
-  } = {},
-) {
+export function classifyProjectionEvidenceStatus(row, a1, a2, a3) {
+  if (row.enrichment_incomplete) return 'enrichment_incomplete';
+  if (!row.event_in_scope) return 'excluded_event';
+  if (row.totv_test_basis === 'esma_2017' && (a3?.status === 'required' || hasAnyVenue(row.totv_match_venues))) {
+    return 'legacy_totv_retest_required';
+  }
+  if (row.tags.includes('firds_t7_pending')) return 'firds_t7_pending';
+  return 'constant_facts_replay';
+}
+
+export function createOnlineAggregator({
+  asOfDate = DEFAULT_AS_OF_DATE,
+  readings = DEFAULT_READINGS,
+  panel1Flexibility = { ...DEFAULT_FLEXIBILITY },
+  collectDecisionRecords = false,
+  streamExports = false,
+} = {}) {
   const effectiveReadings = { ...DEFAULT_READINGS, ...(readings ?? {}) };
-  const excludedEvents = rows.filter(r => !r.event_in_scope).length;
-  const inScopeCount = rows.length - excludedEvents;
+  let totalRows = 0;
 
   const panel1 = {
-    in_scope_events: inScopeCount,
-    excluded_non_reportable_events: excludedEvents,
+    in_scope_events: 0,
+    excluded_non_reportable_events: 0,
     excluded_event_over_reports: 0,
     enrichment_incomplete: 0,
     outcome_counts: { accepted: 0, rejected: 0, not_submitted: 0, pending_t1: 0 },
@@ -1080,13 +1139,75 @@ export function analyzeEvaluatedRows(
   }));
 
   const exceptions = [];
+  const readingDifferences = [];
+  const enrichmentHolds = [];
+  const projectionRetests = [];
+  const decisionRecords = [];
 
-  for (const spec of rowSpecs) {
-    const row = rows[spec.idx];
-    if (!spec.inScope) {
-      if (row.reporting_outcome === 'accepted' || row.reporting_outcome === 'pending_t1') {
-        panel1.excluded_event_over_reports += 1;
-        exceptions.push({
+  function ingestChunk(chunkRows, chunkSpecs, answerByKey) {
+    const chunkExceptions = [];
+    const chunkReadingDiffs = [];
+    const chunkEnrichmentHolds = [];
+    const chunkProjectionRetests = [];
+    totalRows += chunkRows.length;
+
+    for (const spec of chunkSpecs) {
+      const row = chunkRows[spec.idx];
+      if (!spec.inScope) {
+        panel1.excluded_non_reportable_events += 1;
+        if (row.reporting_outcome === 'accepted' || row.reporting_outcome === 'pending_t1') {
+          panel1.excluded_event_over_reports += 1;
+          const ex = {
+            trade_id: row.trade_id,
+            trade_date: row.trade_date,
+            entity_id: row.entity_id,
+            firm_type: row.firm_type,
+            instrument_isin: row.instrument_isin,
+            asset_class: row.asset_class,
+            reporting_outcome: row.reporting_outcome,
+            p1_status: 'excluded_event',
+            p1_basis: 'non_reportable_event',
+            p2_status: 'excluded_event',
+            p3_status: 'excluded_event',
+            p3_basis: 'non_reportable_event',
+            trade_date_flex_status: 'not_applicable',
+            exception_types: 'excluded_event_over_report',
+            tags: row.tags.join(';'),
+          };
+          chunkExceptions.push(ex);
+          if (!streamExports) exceptions.push(ex);
+        }
+        if (collectDecisionRecords) {
+          decisionRecords.push({
+            trade_id: row.trade_id,
+            enrichment_status: 'complete',
+            unknown_fields: [],
+            event_decision: 'excluded_event',
+            execution_strict: null,
+            execution_flexible: null,
+            projection_as_of: null,
+            projection_mar14: null,
+            projection_evidence_status: 'excluded_event',
+            relief_route: 'none',
+            reconciliation_status:
+              row.reporting_outcome === 'accepted' || row.reporting_outcome === 'pending_t1'
+                ? 'excluded_event_over_report'
+                : 'aligned',
+            exception_codes:
+              row.reporting_outcome === 'accepted' || row.reporting_outcome === 'pending_t1'
+                ? ['excluded_event_over_report']
+                : [],
+            active_readings: effectiveReadings,
+          });
+        }
+        continue;
+      }
+
+      panel1.in_scope_events += 1;
+
+      if (spec.enrichmentIncomplete) {
+        panel1.enrichment_incomplete += 1;
+        const ex = {
           trade_id: row.trade_id,
           trade_date: row.trade_date,
           entity_id: row.entity_id,
@@ -1094,250 +1215,346 @@ export function analyzeEvaluatedRows(
           instrument_isin: row.instrument_isin,
           asset_class: row.asset_class,
           reporting_outcome: row.reporting_outcome,
-          p1_status: 'excluded_event',
-          p1_basis: 'non_reportable_event',
-          p2_status: 'excluded_event',
-          p3_status: 'excluded_event',
-          p3_basis: 'non_reportable_event',
+          p1_status: 'enrichment_incomplete',
+          p1_basis: 'enrichment_incomplete',
+          p2_status: 'enrichment_incomplete',
+          p3_status: 'enrichment_incomplete',
+          p3_basis: 'enrichment_incomplete',
           trade_date_flex_status: 'not_applicable',
-          exception_types: 'excluded_event_over_report',
+          exception_types: 'enrichment_incomplete',
+          tags: [...row.tags, ...(row.enrichment_unknown_fields ?? []).map(f => `unknown:${f}`)].join(';'),
+        };
+        const hold = {
+          trade_id: row.trade_id,
+          trade_date: row.trade_date,
+          entity_id: row.entity_id,
+          firm_type: row.firm_type,
+          instrument_isin: row.instrument_isin,
+          asset_class: row.asset_class,
+          reporting_outcome: row.reporting_outcome,
+          unknown_fields: (row.enrichment_unknown_fields ?? []).join(';'),
+        };
+        chunkExceptions.push(ex);
+        chunkEnrichmentHolds.push(hold);
+        if (!streamExports) {
+          exceptions.push(ex);
+          enrichmentHolds.push(hold);
+        }
+        if (collectDecisionRecords) {
+          decisionRecords.push({
+            trade_id: row.trade_id,
+            enrichment_status: 'enrichment_incomplete',
+            unknown_fields: [...(row.enrichment_unknown_fields ?? [])],
+            event_decision: 'held_enrichment_incomplete',
+            execution_strict: null,
+            execution_flexible: null,
+            projection_as_of: null,
+            projection_mar14: null,
+            projection_evidence_status: 'enrichment_incomplete',
+            relief_route: 'none',
+            reconciliation_status: 'hold_enrichment_incomplete',
+            exception_codes: ['enrichment_incomplete'],
+            active_readings: effectiveReadings,
+          });
+        }
+        continue;
+      }
+
+      const a1 = answerByKey.get(spec.p1Key);
+      const a1Flex = spec.p1FlexCheckKey ? answerByKey.get(spec.p1FlexCheckKey) : null;
+      const a2 = answerByKey.get(spec.p2Key);
+      const a2Strict = answerByKey.get(spec.p2StrictKey);
+      const a3 = answerByKey.get(spec.p3Key);
+
+      panel1.outcome_counts[row.reporting_outcome] += 1;
+      if (row.tags.includes('firds_t7_pending')) panel1.firds_t7_pending += 1;
+      const isFlexWindowEligible = Boolean(
+        a1Flex && a1.status === 'required' && a1Flex.status === 'relief_under_supervisory_flexibility',
+      );
+      if (isFlexWindowEligible) {
+        panel1.flex_window_ps26_15_eligible += 1;
+      }
+      if (a1.status.startsWith('optional') || a1.status.startsWith('indeterminate')) {
+        panel1.optional_or_indeterminate += 1;
+      }
+
+      const tradeDateFlexStatus =
+        row.trade_date >= FLEX_WINDOW_START && row.trade_date <= FLEX_WINDOW_END && isFlexWindowEligible
+          ? 'eligible_flex_window'
+          : 'not_applicable';
+
+      const rowExceptions = [];
+
+      if (a1.status === 'required' && (row.reporting_outcome === 'not_submitted' || row.reporting_outcome === 'rejected')) {
+        panel1.under_reporting_blind_spots += 1;
+        if (!isFlexWindowEligible) {
+          panel1.unrelieved_candidate_missed_reports += 1;
+        }
+        const isMw65Chain =
+          row.underlying_kind === 'single_chain' &&
+          a1.basis === 'limb_b_immediate_underlying' &&
+          !row.ultimate_unknown &&
+          !isPre2028StrictQualifying(row.ultimate_venues, row.trade_date, effectiveReadings);
+        if (isMw65Chain) panel1.mw65_blind_spots += 1;
+        rowExceptions.push(isMw65Chain ? 'mw65_under_reporting_blind_spot' : 'under_reporting_blind_spot');
+      }
+
+      if (a1.status === 'not_required' && row.reporting_outcome === 'accepted') {
+        panel1.over_reporting_waste += 1;
+        const isMw65Inverse =
+          a1.basis === 'out_of_scope' &&
+          a1.immediate_underlying_only_applied &&
+          row.underlying_kind === 'single_chain' &&
+          !row.ultimate_unknown &&
+          isPre2028StrictQualifying(row.ultimate_venues, row.trade_date, effectiveReadings);
+        if (isMw65Inverse) panel1.mw65_inverse_traps += 1;
+        rowExceptions.push(isMw65Inverse ? 'mw65_inverse_over_reporting' : 'over_reporting_waste');
+      }
+
+      if (row.upcoming_rca) {
+        const hasUkNexus = collectFactualUkNexus(row, effectiveReadings);
+        if (a1.status === 'required' && row.upcoming_rca !== 'GB' && hasUkNexus) {
+          panel1.upcoming_rca_discrepancies += 1;
+          rowExceptions.push('upcoming_rca_non_gb_uk_nexus');
+        } else if (a1.status === 'not_required' && row.upcoming_rca === 'GB') {
+          panel1.upcoming_rca_gb_not_required += 1;
+          rowExceptions.push('upcoming_rca_gb_not_required');
+        }
+      }
+
+      // Panel 2
+      let reliefRoute = 'none';
+      if (a2.status === 'required') {
+        panel2.still_required_total += 1;
+      }
+      if (a2.status === 'relief_under_supervisory_flexibility') {
+        panel2.relieved_total += 1;
+        if (a2.uk_emir_fx_gate_triggered) {
+          panel2.relieved_fx += 1;
+          reliefRoute = 'fx_emir';
+        } else {
+          panel2.relieved_eu_only += 1;
+          reliefRoute = 'eu_only';
+        }
+      } else if (a2.status === 'optional_voluntary_reporting' && a2Strict.status === 'not_required') {
+        panel2.relieved_index_voluntary += 1;
+        reliefRoute = 'index_voluntary';
+      }
+      if (a2.uk_emir_fx_gate_triggered && a2.status === 'required') {
+        panel2.red_flag_non_emir_fx += 1;
+        if (!row.subject_to_uk_emir) {
+          panel2.red_flag_non_emir_branch_fx += 1;
+        } else if (!row.uk_emir_reported_same_txn) {
+          panel2.red_flag_emir_unreported_fx += 1;
+        }
+        rowExceptions.push('fx_emir_gate_red_flag');
+      }
+      if (row.is_crypto_derivative && a2.status === 'required') {
+        panel2.red_flag_crypto_in_scope += 1;
+      }
+
+      // Panel 3
+      const p2InScope = a2.status === 'required' || a2.status === 'relief_under_supervisory_flexibility';
+      if (p2InScope && a3.status === 'not_required') {
+        panel3.dropping_out_total += 1;
+        const hasDirectMain = hasAnyVenue(row.direct_venues);
+        const hasDirectAny =
+          hasDirectMain ||
+          hasAnyVenue(row.direct_admission_requested_venues) ||
+          hasAnyVenue(row.totv_match_venues);
+        if (row.is_fx_derivative && !row.is_crypto_derivative && a3.basis === 'excluded_fx_derivative') {
+          panel3.dropping_out_fx += 1;
+        } else if (
+          hasDirectMain &&
+          row.direct_venues.gibraltar_trading_venue &&
+          !row.direct_venues.uk_trading_venue &&
+          !row.direct_venues.eu_trading_venue &&
+          !row.direct_venues.uk_overseas_mtf_otf
+        ) {
+          panel3.dropping_out_gibraltar += 1;
+        } else if (!hasDirectAny) {
+          panel3.dropping_out_otc_on_eu += 1;
+        } else if (
+          row.direct_venues.eu_trading_venue &&
+          !row.direct_venues.uk_trading_venue &&
+          !row.direct_venues.uk_overseas_mtf_otf &&
+          !row.direct_venues.gibraltar_trading_venue
+        ) {
+          panel3.dropping_out_eu_only += 1;
+        } else {
+          panel3.dropping_out_mixed_other += 1;
+        }
+      }
+      if (a2.status === 'indeterminate_pre2028_fractional' && a3.status === 'required' && a3.basis === 'limb_d_fractional_right') {
+        panel3.fractional_clarified += 1;
+      }
+      if (a2.status === 'not_required' && a3.status === 'required' && row.direct_venues.uk_overseas_mtf_otf) {
+        panel3.overseas_mtf_entered += 1;
+        rowExceptions.push('mar14_uk_overseas_mtf_enters_scope');
+      }
+      if (
+        a2.status === 'required' &&
+        a2.basis === 'limb_a_direct_venue' &&
+        a3.status === 'required' &&
+        a3.basis === 'limb_b_immediate_underlying'
+      ) {
+        panel3.direct_to_immediate_basis_shift += 1;
+        if (
+          row.asset_class === 'option' &&
+          row.direct_venues.eu_trading_venue &&
+          !row.direct_venues.uk_trading_venue &&
+          row.immediate_venues.uk_trading_venue
+        ) {
+          panel3.eu_opt_uk_share_basis_shift += 1;
+        }
+      }
+      if (a2.status === 'relief_under_supervisory_flexibility' && a3.status === 'required' && a3.basis === 'limb_b_immediate_underlying') {
+        panel3.eu_opt_uk_share_relief_to_req += 1;
+        rowExceptions.push('mar14_eu_opt_uk_share_relief_resurrects');
+      }
+      if (row.totv_test_basis === 'esma_2017' && (a1.status === 'required' || a3.status === 'required' || hasAnyVenue(row.totv_match_venues))) {
+        panel1.esma_totv_retest_pending += 1;
+      }
+      const needsTotvRetest = row.totv_test_basis === 'esma_2017' && (a3.status === 'required' || hasAnyVenue(row.totv_match_venues));
+      if (needsTotvRetest) {
+        panel3.esma_2017_mar14_warnings += 1;
+        rowExceptions.push('esma_2017_totv_retest_needed_for_mar14');
+      }
+
+      const projectionEvidenceStatus = classifyProjectionEvidenceStatus(row, a1, a2, a3);
+      if (needsTotvRetest || row.tags.includes('firds_t7_pending')) {
+        const retestRec = {
+          trade_id: row.trade_id,
+          trade_date: row.trade_date,
+          entity_id: row.entity_id,
+          instrument_isin: row.instrument_isin,
+          evidence_reason: projectionEvidenceStatus,
+          totv_test_basis: row.totv_test_basis,
+          p1_status: a1.status,
+          p3_status: a3.status,
+          p3_basis: a3.basis,
+        };
+        chunkProjectionRetests.push(retestRec);
+        if (!streamExports) projectionRetests.push(retestRec);
+      }
+
+      // Panel 4
+      for (let i = 0; i < PANEL_4_READINGS.length; i++) {
+        const rDef = PANEL_4_READINGS[i];
+        const altAsOf = answerByKey.get(spec.p4Keys[rDef.key].asOf);
+        const altMar14 = answerByKey.get(spec.p4Keys[rDef.key].mar14);
+        const statusChAsOf = altAsOf.status !== a2.status;
+        const basisOnlyChAsOf = !statusChAsOf && altAsOf.basis !== a2.basis;
+        const statusChMar14 = altMar14.status !== a3.status;
+        const basisOnlyChMar14 = !statusChMar14 && altMar14.basis !== a3.basis;
+        if (statusChAsOf) panel4[i].status_changed_as_of += 1;
+        if (basisOnlyChAsOf) panel4[i].basis_only_changed_as_of += 1;
+        if (statusChMar14) panel4[i].status_changed_mar14 += 1;
+        if (basisOnlyChMar14) panel4[i].basis_only_changed_mar14 += 1;
+        const chAsOf = statusChAsOf || basisOnlyChAsOf;
+        const chMar14 = statusChMar14 || basisOnlyChMar14;
+        if (chAsOf) panel4[i].changed_as_of += 1;
+        if (chMar14) panel4[i].changed_mar14 += 1;
+        if ((chAsOf || chMar14) && panel4[i].sample_isins.size < 5) {
+          panel4[i].sample_isins.add(row.instrument_isin || row.trade_id);
+        }
+        if (chAsOf || chMar14) {
+          const diffRec = {
+            trade_id: row.trade_id,
+            trade_date: row.trade_date,
+            entity_id: row.entity_id,
+            instrument_isin: row.instrument_isin,
+            reading_id: rDef.id,
+            reading_key: rDef.key,
+            from_val: Boolean(effectiveReadings[rDef.key]),
+            to_val: !effectiveReadings[rDef.key],
+            as_of_from_status: a2.status,
+            as_of_to_status: altAsOf.status,
+            as_of_from_basis: a2.basis,
+            as_of_to_basis: altAsOf.basis,
+            mar14_from_status: a3.status,
+            mar14_to_status: altMar14.status,
+            mar14_from_basis: a3.basis,
+            mar14_to_basis: altMar14.basis,
+          };
+          chunkReadingDiffs.push(diffRec);
+          if (!streamExports) readingDifferences.push(diffRec);
+        }
+      }
+
+      if (rowExceptions.length > 0) {
+        const ex = {
+          trade_id: row.trade_id,
+          trade_date: row.trade_date,
+          entity_id: row.entity_id,
+          firm_type: row.firm_type,
+          instrument_isin: row.instrument_isin,
+          asset_class: row.asset_class,
+          reporting_outcome: row.reporting_outcome,
+          p1_status: a1.status,
+          p1_basis: a1.basis,
+          p2_status: a2.status,
+          p3_status: a3.status,
+          p3_basis: a3.basis,
+          trade_date_flex_status: tradeDateFlexStatus,
+          exception_types: rowExceptions.join(';'),
           tags: row.tags.join(';'),
+        };
+        chunkExceptions.push(ex);
+        if (!streamExports) exceptions.push(ex);
+      }
+
+      if (collectDecisionRecords) {
+        decisionRecords.push({
+          trade_id: row.trade_id,
+          enrichment_status: 'complete',
+          unknown_fields: [],
+          event_decision: 'in_scope',
+          execution_strict: a1,
+          execution_flexible: a1Flex,
+          projection_as_of: a2,
+          projection_mar14: a3,
+          projection_evidence_status: projectionEvidenceStatus,
+          relief_route: reliefRoute,
+          reconciliation_status: rowExceptions[0] ?? 'aligned',
+          exception_codes: rowExceptions,
+          active_readings: effectiveReadings,
         });
       }
-      continue;
     }
 
-    if (spec.enrichmentIncomplete) {
-      panel1.enrichment_incomplete += 1;
-      exceptions.push({
-        trade_id: row.trade_id,
-        trade_date: row.trade_date,
-        entity_id: row.entity_id,
-        firm_type: row.firm_type,
-        instrument_isin: row.instrument_isin,
-        asset_class: row.asset_class,
-        reporting_outcome: row.reporting_outcome,
-        p1_status: 'enrichment_incomplete',
-        p1_basis: 'enrichment_incomplete',
-        p2_status: 'enrichment_incomplete',
-        p3_status: 'enrichment_incomplete',
-        p3_basis: 'enrichment_incomplete',
-        trade_date_flex_status: 'not_applicable',
-        exception_types: 'enrichment_incomplete',
-        tags: [...row.tags, ...(row.enrichment_unknown_fields ?? []).map(f => `unknown:${f}`)].join(';'),
-      });
-      continue;
-    }
-
-    const a1 = answerByKey.get(spec.p1Key);
-    const a1Flex = spec.p1FlexCheckKey ? answerByKey.get(spec.p1FlexCheckKey) : null;
-    const a2 = answerByKey.get(spec.p2Key);
-    const a2Strict = answerByKey.get(spec.p2StrictKey);
-    const a3 = answerByKey.get(spec.p3Key);
-
-    panel1.outcome_counts[row.reporting_outcome] += 1;
-    if (row.tags.includes('firds_t7_pending')) panel1.firds_t7_pending += 1;
-    const isFlexWindowEligible = Boolean(
-      a1Flex && a1.status === 'required' && a1Flex.status === 'relief_under_supervisory_flexibility',
-    );
-    if (isFlexWindowEligible) {
-      panel1.flex_window_ps26_15_eligible += 1;
-    }
-    if (a1.status.startsWith('optional') || a1.status.startsWith('indeterminate')) {
-      panel1.optional_or_indeterminate += 1;
-    }
-
-    const tradeDateFlexStatus =
-      row.trade_date >= FLEX_WINDOW_START && row.trade_date <= FLEX_WINDOW_END && isFlexWindowEligible
-        ? 'eligible_flex_window'
-        : 'not_applicable';
-
-    const rowExceptions = [];
-
-    if (a1.status === 'required' && (row.reporting_outcome === 'not_submitted' || row.reporting_outcome === 'rejected')) {
-      panel1.under_reporting_blind_spots += 1;
-      if (!isFlexWindowEligible) {
-        panel1.unrelieved_candidate_missed_reports += 1;
-      }
-      const isMw65Chain =
-        row.underlying_kind === 'single_chain' &&
-        a1.basis === 'limb_b_immediate_underlying' &&
-        !row.ultimate_unknown &&
-        !isPre2028StrictQualifying(row.ultimate_venues, row.trade_date, effectiveReadings);
-      if (isMw65Chain) panel1.mw65_blind_spots += 1;
-      rowExceptions.push(isMw65Chain ? 'mw65_under_reporting_blind_spot' : 'under_reporting_blind_spot');
-    }
-
-    if (a1.status === 'not_required' && row.reporting_outcome === 'accepted') {
-      panel1.over_reporting_waste += 1;
-      const isMw65Inverse =
-        a1.basis === 'out_of_scope' &&
-        a1.immediate_underlying_only_applied &&
-        row.underlying_kind === 'single_chain' &&
-        !row.ultimate_unknown &&
-        isPre2028StrictQualifying(row.ultimate_venues, row.trade_date, effectiveReadings);
-      if (isMw65Inverse) panel1.mw65_inverse_traps += 1;
-      rowExceptions.push(isMw65Inverse ? 'mw65_inverse_over_reporting' : 'over_reporting_waste');
-    }
-
-    if (row.upcoming_rca) {
-      const hasUkNexus = collectFactualUkNexus(row, effectiveReadings);
-      if (a1.status === 'required' && row.upcoming_rca !== 'GB' && hasUkNexus) {
-        panel1.upcoming_rca_discrepancies += 1;
-        rowExceptions.push('upcoming_rca_non_gb_uk_nexus');
-      } else if (a1.status === 'not_required' && row.upcoming_rca === 'GB') {
-        panel1.upcoming_rca_gb_not_required += 1;
-        rowExceptions.push('upcoming_rca_gb_not_required');
-      }
-    }
-
-    // Panel 2
-    if (a2.status === 'required') {
-      panel2.still_required_total += 1;
-    }
-    if (a2.status === 'relief_under_supervisory_flexibility') {
-      panel2.relieved_total += 1;
-      if (a2.uk_emir_fx_gate_triggered) {
-        panel2.relieved_fx += 1;
-      } else {
-        panel2.relieved_eu_only += 1;
-      }
-    } else if (a2.status === 'optional_voluntary_reporting' && a2Strict.status === 'not_required') {
-      panel2.relieved_index_voluntary += 1;
-    }
-    if (a2.uk_emir_fx_gate_triggered && a2.status === 'required') {
-      panel2.red_flag_non_emir_fx += 1;
-      if (!row.subject_to_uk_emir) {
-        panel2.red_flag_non_emir_branch_fx += 1;
-      } else if (!row.uk_emir_reported_same_txn) {
-        panel2.red_flag_emir_unreported_fx += 1;
-      }
-      rowExceptions.push('fx_emir_gate_red_flag');
-    }
-    if (row.is_crypto_derivative && a2.status === 'required') {
-      panel2.red_flag_crypto_in_scope += 1;
-    }
-
-    // Panel 3
-    const p2InScope = a2.status === 'required' || a2.status === 'relief_under_supervisory_flexibility';
-    if (p2InScope && a3.status === 'not_required') {
-      panel3.dropping_out_total += 1;
-      const hasDirectMain = hasAnyVenue(row.direct_venues);
-      const hasDirectAny =
-        hasDirectMain ||
-        hasAnyVenue(row.direct_admission_requested_venues) ||
-        hasAnyVenue(row.totv_match_venues);
-      if (row.is_fx_derivative && !row.is_crypto_derivative && a3.basis === 'excluded_fx_derivative') {
-        panel3.dropping_out_fx += 1;
-      } else if (
-        hasDirectMain &&
-        row.direct_venues.gibraltar_trading_venue &&
-        !row.direct_venues.uk_trading_venue &&
-        !row.direct_venues.eu_trading_venue &&
-        !row.direct_venues.uk_overseas_mtf_otf
-      ) {
-        panel3.dropping_out_gibraltar += 1;
-      } else if (!hasDirectAny) {
-        panel3.dropping_out_otc_on_eu += 1;
-      } else if (
-        row.direct_venues.eu_trading_venue &&
-        !row.direct_venues.uk_trading_venue &&
-        !row.direct_venues.uk_overseas_mtf_otf &&
-        !row.direct_venues.gibraltar_trading_venue
-      ) {
-        panel3.dropping_out_eu_only += 1;
-      } else {
-        panel3.dropping_out_mixed_other += 1;
-      }
-    }
-    if (a2.status === 'indeterminate_pre2028_fractional' && a3.status === 'required' && a3.basis === 'limb_d_fractional_right') {
-      panel3.fractional_clarified += 1;
-    }
-    if (a2.status === 'not_required' && a3.status === 'required' && row.direct_venues.uk_overseas_mtf_otf) {
-      panel3.overseas_mtf_entered += 1;
-      rowExceptions.push('mar14_uk_overseas_mtf_enters_scope');
-    }
-    if (
-      a2.status === 'required' &&
-      a2.basis === 'limb_a_direct_venue' &&
-      a3.status === 'required' &&
-      a3.basis === 'limb_b_immediate_underlying'
-    ) {
-      panel3.direct_to_immediate_basis_shift += 1;
-      if (
-        row.asset_class === 'option' &&
-        row.direct_venues.eu_trading_venue &&
-        !row.direct_venues.uk_trading_venue &&
-        row.immediate_venues.uk_trading_venue
-      ) {
-        panel3.eu_opt_uk_share_basis_shift += 1;
-      }
-    }
-    if (a2.status === 'relief_under_supervisory_flexibility' && a3.status === 'required' && a3.basis === 'limb_b_immediate_underlying') {
-      panel3.eu_opt_uk_share_relief_to_req += 1;
-      rowExceptions.push('mar14_eu_opt_uk_share_relief_resurrects');
-    }
-    if (row.totv_test_basis === 'esma_2017' && (a1.status === 'required' || a3.status === 'required' || hasAnyVenue(row.totv_match_venues))) {
-      panel1.esma_totv_retest_pending += 1;
-    }
-    if (row.totv_test_basis === 'esma_2017' && (a3.status === 'required' || hasAnyVenue(row.totv_match_venues))) {
-      panel3.esma_2017_mar14_warnings += 1;
-      rowExceptions.push('esma_2017_totv_retest_needed_for_mar14');
-    }
-
-    // Panel 4
-    for (let i = 0; i < PANEL_4_READINGS.length; i++) {
-      const rDef = PANEL_4_READINGS[i];
-      const altAsOf = answerByKey.get(spec.p4Keys[rDef.key].asOf);
-      const altMar14 = answerByKey.get(spec.p4Keys[rDef.key].mar14);
-      const statusChAsOf = altAsOf.status !== a2.status;
-      const basisOnlyChAsOf = !statusChAsOf && altAsOf.basis !== a2.basis;
-      const statusChMar14 = altMar14.status !== a3.status;
-      const basisOnlyChMar14 = !statusChMar14 && altMar14.basis !== a3.basis;
-      if (statusChAsOf) panel4[i].status_changed_as_of += 1;
-      if (basisOnlyChAsOf) panel4[i].basis_only_changed_as_of += 1;
-      if (statusChMar14) panel4[i].status_changed_mar14 += 1;
-      if (basisOnlyChMar14) panel4[i].basis_only_changed_mar14 += 1;
-      const chAsOf = statusChAsOf || basisOnlyChAsOf;
-      const chMar14 = statusChMar14 || basisOnlyChMar14;
-      if (chAsOf) panel4[i].changed_as_of += 1;
-      if (chMar14) panel4[i].changed_mar14 += 1;
-      if ((chAsOf || chMar14) && panel4[i].sample_isins.size < 5) {
-        panel4[i].sample_isins.add(row.instrument_isin || row.trade_id);
-      }
-    }
-
-    if (rowExceptions.length > 0) {
-      exceptions.push({
-        trade_id: row.trade_id,
-        trade_date: row.trade_date,
-        entity_id: row.entity_id,
-        firm_type: row.firm_type,
-        instrument_isin: row.instrument_isin,
-        asset_class: row.asset_class,
-        reporting_outcome: row.reporting_outcome,
-        p1_status: a1.status,
-        p1_basis: a1.basis,
-        p2_status: a2.status,
-        p3_status: a3.status,
-        p3_basis: a3.basis,
-        trade_date_flex_status: tradeDateFlexStatus,
-        exception_types: rowExceptions.join(';'),
-        tags: row.tags.join(';'),
-      });
-    }
+    return {
+      chunkExceptions,
+      chunkReadingDiffs,
+      chunkEnrichmentHolds,
+      chunkProjectionRetests,
+    };
   }
 
-  return {
-    total_rows: rows.length,
-    readings: effectiveReadings,
-    panel1_flexibility: { ...DEFAULT_FLEXIBILITY, ...(panel1Flexibility ?? {}) },
-    panel1,
-    panel2,
-    panel3,
-    panel4: panel4.map(entry => ({ ...entry, sample_isins: [...entry.sample_isins] })),
-    exceptions,
-  };
+  function finalize() {
+    return {
+      total_rows: totalRows,
+      readings: effectiveReadings,
+      panel1_flexibility: { ...DEFAULT_FLEXIBILITY, ...(panel1Flexibility ?? {}) },
+      panel1,
+      panel2,
+      panel3,
+      panel4: panel4.map(entry => ({ ...entry, sample_isins: [...entry.sample_isins] })),
+      exceptions,
+      reading_differences: readingDifferences,
+      enrichment_holds: enrichmentHolds,
+      projection_retests: projectionRetests,
+      ...(collectDecisionRecords ? { decision_records: decisionRecords } : {}),
+    };
+  }
+
+  return { ingestChunk, finalize };
+}
+
+export function analyzeEvaluatedRows(rows, rowSpecs, answerByKey, opts = {}) {
+  const agg = createOnlineAggregator(opts);
+  agg.ingestChunk(rows, rowSpecs, answerByKey);
+  return agg.finalize();
 }
 
 export function formatSummaryMd(report, meta = {}) {
@@ -1395,27 +1612,86 @@ export function formatSummaryMd(report, meta = {}) {
   return `${lines.join('\n')}\n`;
 }
 
-export function formatExceptionsCsv(exceptions) {
-  const cols = [
-    'trade_id',
-    'trade_date',
-    'entity_id',
-    'firm_type',
-    'instrument_isin',
-    'asset_class',
-    'reporting_outcome',
-    'p1_status',
-    'p1_basis',
-    'p2_status',
-    'p3_status',
-    'p3_basis',
-    'trade_date_flex_status',
-    'exception_types',
-    'tags',
-  ];
-  const lines = [cols.join(',')];
-  for (const ex of exceptions) {
-    lines.push(cols.map(c => escapeCsvCell(ex[c])).join(','));
+export const EXCEPTIONS_CSV_COLS = Object.freeze([
+  'trade_id',
+  'trade_date',
+  'entity_id',
+  'firm_type',
+  'instrument_isin',
+  'asset_class',
+  'reporting_outcome',
+  'p1_status',
+  'p1_basis',
+  'p2_status',
+  'p3_status',
+  'p3_basis',
+  'trade_date_flex_status',
+  'exception_types',
+  'tags',
+]);
+
+export const READING_DIFFERENCES_CSV_COLS = Object.freeze([
+  'trade_id',
+  'trade_date',
+  'entity_id',
+  'instrument_isin',
+  'reading_id',
+  'reading_key',
+  'from_val',
+  'to_val',
+  'as_of_from_status',
+  'as_of_to_status',
+  'as_of_from_basis',
+  'as_of_to_basis',
+  'mar14_from_status',
+  'mar14_to_status',
+  'mar14_from_basis',
+  'mar14_to_basis',
+]);
+
+export const ENRICHMENT_HOLDS_CSV_COLS = Object.freeze([
+  'trade_id',
+  'trade_date',
+  'entity_id',
+  'firm_type',
+  'instrument_isin',
+  'asset_class',
+  'reporting_outcome',
+  'unknown_fields',
+]);
+
+export const PROJECTION_RETESTS_CSV_COLS = Object.freeze([
+  'trade_id',
+  'trade_date',
+  'entity_id',
+  'instrument_isin',
+  'evidence_reason',
+  'totv_test_basis',
+  'p1_status',
+  'p3_status',
+  'p3_basis',
+]);
+
+export function formatCsvRows(records, cols, { includeHeader = true } = {}) {
+  const lines = includeHeader ? [cols.join(',')] : [];
+  for (const r of records) {
+    lines.push(cols.map(c => escapeCsvCell(r[c])).join(','));
   }
-  return `${lines.join('\n')}\n`;
+  return lines.length > 0 ? `${lines.join('\n')}\n` : '';
+}
+
+export function formatExceptionsCsv(exceptions) {
+  return formatCsvRows(exceptions, EXCEPTIONS_CSV_COLS);
+}
+
+export function formatReadingDifferencesCsv(diffs) {
+  return formatCsvRows(diffs, READING_DIFFERENCES_CSV_COLS);
+}
+
+export function formatEnrichmentHoldsCsv(holds) {
+  return formatCsvRows(holds, ENRICHMENT_HOLDS_CSV_COLS);
+}
+
+export function formatProjectionRetestsCsv(retests) {
+  return formatCsvRows(retests, PROJECTION_RETESTS_CSV_COLS);
 }

@@ -10,8 +10,13 @@ import {
   PANEL_4_READINGS,
   analyzeEvaluatedRows,
   buildEvaluationRequests,
+  classifyProjectionEvidenceStatus,
   collectFactualUkNexus,
+  createCsvRecordFeeder,
   factCacheKey,
+  formatEnrichmentHoldsCsv,
+  formatProjectionRetestsCsv,
+  formatReadingDifferencesCsv,
   generateSyntheticBlotter,
   parseBlotterCsv,
   parseConstituents,
@@ -708,4 +713,129 @@ test('Astra P2-17 & P2-O7: CLI validation rejects conflicting/malformed args and
   );
   assert.match(outMd, /uk_overseas_mtf_otf_pre_2028=true/);
   assert.match(outMd, /`uk_overseas_mtf_otf_pre_2028` \(true -> false\)/);
+});
+
+test('Astra P2-S2: createCsvRecordFeeder handles BOM, chunk-split CRLF, and chunk-split escaped quotes', () => {
+  const rows = [
+    validateAndNormalizeRow(makeRawRow({ trade_id: 'T-STREAM-1', tags: 'a;b' })),
+    validateAndNormalizeRow(makeRawRow({ trade_id: 'T-STREAM-2', reporting_outcome: 'pending_t1', tags: 'x;y' })),
+  ];
+  const csvWithBom = `\ufeff${serializeBlotterCsv(rows).replaceAll('\n', '\r\n')}`;
+  const parsed = [];
+  const feeder = createCsvRecordFeeder({
+    onRow(r) {
+      parsed.push(r);
+    },
+  });
+  // Feed in tiny 7-char chunks to force splits across BOM, CRLF, and cells
+  for (let i = 0; i < csvWithBom.length; i += 7) {
+    feeder.push(csvWithBom.slice(i, i + 7));
+  }
+  const meta = feeder.flush();
+  assert.equal(meta.rowCount, 2);
+  assert.deepEqual(parsed.map(r => r.trade_id), ['T-STREAM-1', 'T-STREAM-2']);
+});
+
+test('Astra P2-S2 & P2-O6: multi-chunk streaming runBlotterScan matches single-chunk results and writes all 6 exports', async () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'mifir-stream-'));
+  try {
+    const outDir = join(tmp, 'out');
+    const single = await runBlotterScan({
+      synthetic: true,
+      size: 60,
+      seed: 2026,
+      asOf: '2026-09-01',
+      chunkSize: 1000,
+      cores: 1,
+    });
+    const streamed = await runBlotterScan({
+      synthetic: true,
+      size: 60,
+      seed: 2026,
+      asOf: '2026-09-01',
+      chunkSize: 13,
+      maxFactCache: 15,
+      cores: 1,
+      outDir,
+    });
+
+    assert.equal(streamed.report.total_rows, 60);
+    assert.deepEqual(streamed.report.panel1, single.report.panel1);
+    assert.deepEqual(streamed.report.panel2, single.report.panel2);
+    assert.deepEqual(streamed.report.panel3, single.report.panel3);
+    assert.deepEqual(streamed.report.panel4, single.report.panel4);
+
+    for (const file of [
+      'summary.md',
+      'exceptions.csv',
+      'reading-differences.csv',
+      'enrichment-holds.csv',
+      'projection-retests.csv',
+      'manifest.json',
+    ]) {
+      assert.equal(existsSync(join(outDir, file)), true, `missing ${file}`);
+    }
+    const manifest = JSON.parse(readFileSync(join(outDir, 'manifest.json'), 'utf8'));
+    assert.equal(manifest.total_rows, 60);
+    assert.equal(manifest.input_mode, 'synthetic');
+    assert.deepEqual(manifest.panel1, streamed.report.panel1);
+
+    // Also verify non-streaming CSV formatters produce valid headers
+    assert.match(single.readingDifferencesCsv, /^trade_id,trade_date,entity_id,instrument_isin,reading_id,/);
+    assert.match(single.enrichmentHoldsCsv, /^trade_id,trade_date,entity_id,firm_type,instrument_isin,/);
+    assert.match(single.projectionRetestsCsv, /^trade_id,trade_date,entity_id,instrument_isin,evidence_reason,/);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('Astra P2-O2 & P2-O3: collectDecisionRecords and classifyProjectionEvidenceStatus capture decision artifacts', async () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'mifir-decisions-'));
+  try {
+    const rows = [
+      validateAndNormalizeRow(
+        makeRawRow({
+          trade_id: 'T-DEC-1',
+          asset_class: 'swap',
+          cfi_code: 'SRXXPX',
+          direct_venues: 'none',
+          execution_mic: 'XXXX',
+          totv_match_venues: 'uk',
+          totv_test_basis: 'esma_2017',
+          underlying_kind: 'single_chain',
+          immediate_venues: 'eu',
+          ultimate_venues: 'eu',
+        }),
+      ),
+      validateAndNormalizeRow(
+        makeRawRow({
+          trade_id: 'T-DEC-2',
+          direct_venues: 'unknown',
+        }),
+      ),
+    ];
+    const csvPath = join(tmp, 'dec.csv');
+    writeFileSync(csvPath, serializeBlotterCsv(rows), 'utf8');
+
+    const { report, enrichmentHoldsCsv, projectionRetestsCsv } = await runBlotterScan({
+      synthetic: false,
+      csv: csvPath,
+      asOf: '2026-09-01',
+      collectDecisionRecords: true,
+      cores: 1,
+    });
+
+    assert.equal(report.decision_records.length, 2);
+    assert.equal(report.decision_records[0].projection_evidence_status, 'legacy_totv_retest_required');
+    assert.equal(report.decision_records[1].enrichment_status, 'enrichment_incomplete');
+    assert.equal(report.decision_records[1].projection_evidence_status, 'enrichment_incomplete');
+    assert.equal(classifyProjectionEvidenceStatus(rows[0], null, null, { status: 'required' }), 'legacy_totv_retest_required');
+    assert.match(enrichmentHoldsCsv, /T-DEC-2/);
+    assert.match(projectionRetestsCsv, /T-DEC-1/);
+    assert.match(formatReadingDifferencesCsv([]), /^trade_id,/);
+    assert.match(formatEnrichmentHoldsCsv([]), /^trade_id,/);
+    assert.match(formatProjectionRetestsCsv([]), /^trade_id,/);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 });
