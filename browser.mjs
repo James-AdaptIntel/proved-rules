@@ -4805,7 +4805,7 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "907fec8d21eb5f95f3db9f4d0687e2d1b5c558601456b503ebafa0e3fab1954b",
+    "module_sha256": "39b92dce4548185aec60636f8f9cca5b418ae0c0f8a3fdab91acd68429f8bfac",
     "wrapper_sha256": "aa53cf32e564bad3ab3bf8b27337b58fd0e2c6ec9e2968b38508d42bf205ed1a",
     "rule_json_sha256": "27e0738ef4d10e2e0e628c60debc27bfc0549f477fdd37142e1645e00da420c7"
   },
