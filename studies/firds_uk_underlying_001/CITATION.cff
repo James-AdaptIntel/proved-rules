@@ -3,17 +3,19 @@ message: "If you cite or reproduce this research note, its standalone SQL/Python
 type: software
 title: "Proved Rules Empirical Research Note 001: Beyond Upcoming RCA: Cross-Jurisdictional Underlying Exposure in FCA FIRDS"
 abstract: >-
-  Empirical analysis of the 2026-12-12 FCA FIRDS FULINS snapshot (5,136,685 RefData records,
-  0 parse rejections) joined to the ISO 10383 MIC register (2,893 MICs), paired with a
-  machine-checked Bend 2 formal insufficiency proof and 60 executed kernel counterfactuals
-  evaluating UK MiFIR, PS26/15 supervisory flexibility, and prospective FCA MAR 14 scope.
-  Analysis code, SQL scripts, Bend 2 proof, and note text are MIT-licensed; raw FCA FIRDS
-  and ISO 10383 source data remain governed by their respective publisher terms and are not
-  redistributed.
+  Empirical analysis of 8 selected 2026-12-12 FCA FIRDS FULINS archives (O, E, C, F, D;
+  5,136,685 RefData records, 0 parse rejections) joined to the ISO 10383 MIC register
+  (2,893 MICs), paired with a machine-checked Bend 2 formal insufficiency proof and 60
+  counterfactual scenario rows (51 kernel-backed in uk_transaction_reporting_scope and 9
+  non-kernel country-code baselines) evaluating UK MiFIR, PS26/15 supervisory flexibility,
+  and prospective FCA MAR 14 scope (including the open interpretive question under MAR 14.5.3G
+  T+7 when a derivative row leaves FIRDS). Analysis code, SQL scripts, Bend 2 proof, and text
+  are MIT-licensed; raw FCA FIRDS and ISO 10383 source data remain governed by their
+  respective publisher terms and are not redistributed.
 authors:
-  - family-names: "Adaptive Intelligence"
+  - family-names: "Nash"
     given-names: "James"
-    affiliation: "Adaptive Intelligence / Proved Rules"
+    affiliation: "Proved Rules"
 version: "1.0.0"
 date-released: "2026-12-13"
 license: "MIT"

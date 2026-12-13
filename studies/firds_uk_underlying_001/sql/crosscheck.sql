@@ -11,41 +11,56 @@
 --   sqlite3 -header -column /tmp/firds_20261212/firds_20261212.sqlite < studies/firds_uk_underlying_001/sql/crosscheck.sql
 
 -- ============================================================================
--- 0. SQL Hardening: Explicit 3-Way option_rca Split (unknown vs GB vs non_GB)
+-- 0. SQL Hardening: Explicit Zero-Filled 3-Way option_rca Split & 4-Way Kind
 -- ============================================================================
+WITH rca_buckets(scope_slice, rca_bucket) AS (
+    VALUES
+        ('0a_xeur_all', 'GB'),
+        ('0a_xeur_all', 'non_GB'),
+        ('0a_xeur_all', 'unknown'),
+        ('0b_xeur_single_isin', 'GB'),
+        ('0b_xeur_single_isin', 'non_GB'),
+        ('0b_xeur_single_isin', 'unknown')
+),
+xeur_tagged AS (
+    SELECT
+        option_isin,
+        underlying_isin,
+        underlying_kind,
+        active_on_snapshot,
+        CASE
+            WHEN option_rca IS NULL OR TRIM(option_rca) = '' THEN 'unknown'
+            WHEN TRIM(option_rca) = 'GB' THEN 'GB'
+            ELSE 'non_GB'
+        END AS rca_bucket
+    FROM firds_options
+    WHERE option_mic = 'XEUR'
+)
 SELECT
-    '0a_xeur_all' AS scope_slice,
-    CASE
-        WHEN option_rca IS NULL OR TRIM(option_rca) = '' THEN 'unknown'
-        WHEN TRIM(option_rca) = 'GB' THEN 'GB'
-        ELSE 'non_GB'
-    END AS rca_bucket,
+    rb.scope_slice,
+    rb.rca_bucket,
+    COALESCE(COUNT(x.option_isin), 0) AS all_records,
+    COUNT(DISTINCT x.option_isin) AS distinct_option_isins,
+    COUNT(DISTINCT CASE WHEN x.active_on_snapshot = 1 THEN x.option_isin END) AS active_option_isins,
+    COUNT(DISTINCT x.underlying_isin) AS distinct_underlying_isins
+FROM rca_buckets rb
+LEFT JOIN xeur_tagged x
+    ON x.rca_bucket = rb.rca_bucket
+   AND (rb.scope_slice = '0a_xeur_all' OR x.underlying_kind = 'single_isin')
+GROUP BY rb.scope_slice, rb.rca_bucket
+ORDER BY rb.scope_slice ASC, rb.rca_bucket ASC;
+
+SELECT
+    '0c_xeur_underlying_kind_all' AS scope_slice,
+    COALESCE(NULLIF(TRIM(underlying_kind), ''), '<missing>') AS underlying_kind,
     COUNT(*) AS all_records,
     COUNT(DISTINCT option_isin) AS distinct_option_isins,
-    SUM(CASE WHEN active_on_snapshot = 1 THEN 1 ELSE 0 END) AS active_option_isins,
+    COUNT(DISTINCT CASE WHEN active_on_snapshot = 1 THEN option_isin END) AS active_option_isins,
     COUNT(DISTINCT underlying_isin) AS distinct_underlying_isins
 FROM firds_options
 WHERE option_mic = 'XEUR'
-GROUP BY rca_bucket
-
-UNION ALL
-
-SELECT
-    '0b_xeur_single_isin' AS scope_slice,
-    CASE
-        WHEN option_rca IS NULL OR TRIM(option_rca) = '' THEN 'unknown'
-        WHEN TRIM(option_rca) = 'GB' THEN 'GB'
-        ELSE 'non_GB'
-    END AS rca_bucket,
-    COUNT(*) AS all_records,
-    COUNT(DISTINCT option_isin) AS distinct_option_isins,
-    SUM(CASE WHEN active_on_snapshot = 1 THEN 1 ELSE 0 END) AS active_option_isins,
-    COUNT(DISTINCT underlying_isin) AS distinct_underlying_isins
-FROM firds_options
-WHERE option_mic = 'XEUR'
-  AND underlying_kind = 'single_isin'
-GROUP BY rca_bucket
-ORDER BY scope_slice ASC, rca_bucket ASC;
+GROUP BY COALESCE(NULLIF(TRIM(underlying_kind), ''), '<missing>')
+ORDER BY all_records DESC;
 
 -- ============================================================================
 -- 1. Gate 1: XEUR + GB% Underlying RCA Distribution (All Paths vs By Kind)
@@ -274,6 +289,7 @@ SELECT
     COUNT(*) AS stage09_active_total,
     SUM(CASE WHEN termntn_date IS NULL OR TRIM(termntn_date) = '' THEN 1 ELSE 0 END) AS missing_termntn_date,
     SUM(CASE WHEN expiry_date IS NULL OR TRIM(expiry_date) = '' THEN 1 ELSE 0 END) AS missing_expiry_date,
+    SUM(CASE WHEN expiry_date < '2026-12-12' THEN 1 ELSE 0 END) AS active_past_expiry,
     SUM(CASE WHEN termntn_date >= '2028-04-03' THEN 1 ELSE 0 END) AS termntn_ge_2028_04_03,
     SUM(CASE WHEN expiry_date >= '2028-04-03' THEN 1 ELSE 0 END) AS expiry_ge_2028_04_03,
     SUM(CASE WHEN termntn_date >= '2028-04-03' AND expiry_date >= '2028-04-03' THEN 1 ELSE 0 END) AS both_ge_2028_04_03,
@@ -347,6 +363,82 @@ GROUP BY uvm.venue_mic, m.operating_mic, m.market_category_code, m.market_name
 ORDER BY active_option_isins DESC, active_underlyings DESC, uvm.venue_mic ASC;
 
 -- ============================================================================
+-- 4b. Deduplicated UK Operating-MIC Union & 5+ Operator Sensitivity
+--     (Matches results/uk_operating_mic_concentration.csv)
+-- ============================================================================
+WITH target_base AS (
+    SELECT o.option_isin, o.underlying_isin,
+           CASE WHEN EXISTS (
+               SELECT 1 FROM instrument_venue_observations v2
+               JOIN iso_mics m2 ON m2.mic = v2.venue_mic
+               WHERE v2.instrument_isin = o.underlying_isin
+                 AND v2.active_on_snapshot = 1
+                 AND m2.is_uk_rmkt = 1
+           ) THEN 1 ELSE 0 END AS has_rmkt
+    FROM temp_xeur_funnel o
+    WHERE o.underlying_kind = 'single_isin'
+      AND COALESCE(TRIM(o.option_rca), '') NOT IN ('', 'GB')
+      AND o.und_uk_qual = 1
+      AND o.opt_direct_uk = 0
+      AND o.active_on_snapshot = 1
+),
+und_counts AS (
+    SELECT underlying_isin, has_rmkt, COUNT(DISTINCT option_isin) AS active_opt_cnt
+    FROM target_base
+    GROUP BY underlying_isin, has_rmkt
+),
+und_op_mics AS (
+    SELECT DISTINCT v.instrument_isin AS underlying_isin, m.operating_mic
+    FROM instrument_venue_observations v
+    JOIN iso_mics m ON m.mic = v.venue_mic
+    JOIN und_counts uc ON uc.underlying_isin = v.instrument_isin
+    WHERE v.active_on_snapshot = 1
+      AND m.is_uk_qualifying = 1
+),
+und_op_cnt AS (
+    SELECT underlying_isin, COUNT(*) AS op_mic_count
+    FROM und_op_mics
+    GROUP BY underlying_isin
+)
+SELECT
+    'operating_mic' AS slice,
+    uom.operating_mic AS metric_key,
+    COUNT(DISTINCT uom.underlying_isin) AS active_underlyings,
+    SUM(uc.active_opt_cnt) AS active_option_isins,
+    SUM(CASE WHEN uoc.op_mic_count = 1 THEN 1 ELSE 0 END) AS sole_operator_underlyings,
+    SUM(CASE WHEN uoc.op_mic_count = 1 THEN uc.active_opt_cnt ELSE 0 END) AS sole_operator_option_isins
+FROM und_op_mics uom
+JOIN und_counts uc ON uc.underlying_isin = uom.underlying_isin
+JOIN und_op_cnt uoc ON uoc.underlying_isin = uom.underlying_isin
+GROUP BY uom.operating_mic
+
+UNION ALL
+
+SELECT
+    'summary_5plus_operators' AS slice,
+    'all_631_underlyings_5plus_ops' AS metric_key,
+    SUM(CASE WHEN uoc.op_mic_count >= 5 THEN 1 ELSE 0 END),
+    SUM(CASE WHEN uoc.op_mic_count >= 5 THEN uc.active_opt_cnt ELSE 0 END),
+    COUNT(*),
+    SUM(uc.active_opt_cnt)
+FROM und_counts uc
+JOIN und_op_cnt uoc ON uoc.underlying_isin = uc.underlying_isin
+
+UNION ALL
+
+SELECT
+    'summary_5plus_operators' AS slice,
+    'non_rmkt_563_underlyings_5plus_ops' AS metric_key,
+    SUM(CASE WHEN uoc.op_mic_count >= 5 THEN 1 ELSE 0 END),
+    SUM(CASE WHEN uoc.op_mic_count >= 5 THEN uc.active_opt_cnt ELSE 0 END),
+    COUNT(*),
+    SUM(uc.active_opt_cnt)
+FROM und_counts uc
+JOIN und_op_cnt uoc ON uoc.underlying_isin = uc.underlying_isin
+WHERE uc.has_rmkt = 0
+ORDER BY slice ASC, active_option_isins DESC, metric_key ASC;
+
+-- ============================================================================
 -- 5. Three-Tier UK Venue Evidence Sensitivity (Stage 09 Active Options)
 -- ============================================================================
 WITH target_base AS (
@@ -372,7 +464,7 @@ und_flags AS (
       AND v.instrument_isin IN (SELECT DISTINCT underlying_isin FROM target_base)
     GROUP BY v.instrument_isin
 )
-SELECT 'Tier1_UK_RMKT_XLON_only' AS evidence_tier,
+SELECT 'Tier1_UK_RMKT_all_observed_XLON' AS evidence_tier,
        COUNT(*) AS active_options,
        COUNT(DISTINCT tb.underlying_isin) AS distinct_underlyings,
        SUM(tb.is_gb_und) AS gb_prefix_options,

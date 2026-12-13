@@ -906,6 +906,15 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             """,
         ),
         (
+            "03d_xeur_other_underlying",
+            "XEUR options without Sngl/ISIN, Sngl/Indx, or Bskt XML underlying structure (reconciles 669,019)",
+            """
+            SELECT COUNT(*), COUNT(DISTINCT option_isin), COUNT(DISTINCT underlying_isin)
+            FROM firds_options
+            WHERE option_mic = 'XEUR' AND underlying_kind = 'other'
+            """,
+        ),
+        (
             "04a_xeur_gb_prefix_all_paths",
             "XEUR options with GB-prefixed ISIN across any UndrlygInstrm path (reproduces 64,584)",
             """
@@ -992,7 +1001,7 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
         ),
         (
             "07b_active_uk_rmkt_only_confirmed",
-            "Subset: active UK Regulated Market (RMKT, e.g. XLON/AQSE) confirmed on 2026-12-12",
+            "Subset: active UK Regulated Market (RMKT, observed XLON) confirmed on 2026-12-12",
             """
             SELECT COUNT(*), COUNT(DISTINCT o.option_isin), COUNT(DISTINCT o.underlying_isin)
             FROM firds_options o
@@ -1046,6 +1055,36 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
               AND o.active_on_snapshot = 1
               AND o.underlying_kind = 'single_isin'
               AND COALESCE(o.option_rca, '') <> 'GB'
+              AND EXISTS (
+                  SELECT 1
+                  FROM instrument_venue_observations v
+                  JOIN iso_mics m ON m.mic = v.venue_mic
+                  WHERE v.instrument_isin = o.underlying_isin
+                    AND v.active_on_snapshot = 1
+                    AND m.is_uk_qualifying = 1
+              )
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM firds_options o2
+                  JOIN iso_mics m2 ON m2.mic = o2.option_mic
+                  WHERE o2.option_isin = o.option_isin
+                    AND o2.active_on_snapshot = 1
+                    AND m2.is_uk_qualifying = 1
+              )
+            """,
+        ),
+        (
+            "09b_recorded_date_2028_04_03_survival_screen",
+            "Stage 09 active options passing recorded-date >= 2028-04-03 screen (TermntnDt & XpryDt)",
+            """
+            SELECT COUNT(*), COUNT(DISTINCT o.option_isin), COUNT(DISTINCT o.underlying_isin)
+            FROM firds_options o
+            WHERE o.option_mic = 'XEUR'
+              AND o.active_on_snapshot = 1
+              AND o.underlying_kind = 'single_isin'
+              AND COALESCE(o.option_rca, '') <> 'GB'
+              AND o.termntn_date >= '2028-04-03'
+              AND o.expiry_date >= '2028-04-03'
               AND EXISTS (
                   SELECT 1
                   FROM instrument_venue_observations v
@@ -1356,6 +1395,110 @@ def export_results(conn: sqlite3.Connection, out_dir: Path) -> None:
             "active_non_uk_mics_sample",
         ],
         sampled_rows,
+    )
+
+    # 5. Deduplicated UK Operating-MIC Concentration & 5+ Operator Sensitivity
+    op_mic_rows = conn.execute(
+        """
+        WITH target_base AS (
+            SELECT o.option_isin, o.underlying_isin,
+                   CASE WHEN EXISTS (
+                       SELECT 1 FROM instrument_venue_observations v2
+                       JOIN iso_mics m2 ON m2.mic = v2.venue_mic
+                       WHERE v2.instrument_isin = o.underlying_isin
+                         AND v2.active_on_snapshot = 1
+                         AND m2.is_uk_rmkt = 1
+                   ) THEN 1 ELSE 0 END AS has_rmkt
+            FROM firds_options o
+            WHERE o.option_mic = 'XEUR'
+              AND o.active_on_snapshot = 1
+              AND o.underlying_kind = 'single_isin'
+              AND COALESCE(TRIM(o.option_rca), '') NOT IN ('', 'GB')
+              AND EXISTS (
+                  SELECT 1 FROM instrument_venue_observations v
+                  JOIN iso_mics m ON m.mic = v.venue_mic
+                  WHERE v.instrument_isin = o.underlying_isin
+                    AND v.active_on_snapshot = 1
+                    AND m.is_uk_qualifying = 1
+              )
+              AND NOT EXISTS (
+                  SELECT 1 FROM firds_options o2
+                  JOIN iso_mics m2 ON m2.mic = o2.option_mic
+                  WHERE o2.option_isin = o.option_isin
+                    AND o2.active_on_snapshot = 1
+                    AND m2.is_uk_qualifying = 1
+              )
+        ),
+        und_counts AS (
+            SELECT underlying_isin, has_rmkt, COUNT(DISTINCT option_isin) AS active_opt_cnt
+            FROM target_base
+            GROUP BY underlying_isin, has_rmkt
+        ),
+        und_op_mics AS (
+            SELECT DISTINCT v.instrument_isin AS underlying_isin, m.operating_mic
+            FROM instrument_venue_observations v
+            JOIN iso_mics m ON m.mic = v.venue_mic
+            JOIN und_counts uc ON uc.underlying_isin = v.instrument_isin
+            WHERE v.active_on_snapshot = 1
+              AND m.is_uk_qualifying = 1
+        ),
+        und_op_cnt AS (
+            SELECT underlying_isin, COUNT(*) AS op_mic_count
+            FROM und_op_mics
+            GROUP BY underlying_isin
+        )
+        SELECT
+            'operating_mic' AS slice,
+            uom.operating_mic AS metric_key,
+            COUNT(DISTINCT uom.underlying_isin) AS active_underlyings,
+            SUM(uc.active_opt_cnt) AS active_option_isins,
+            SUM(CASE WHEN uoc.op_mic_count = 1 THEN 1 ELSE 0 END) AS sole_operator_underlyings,
+            SUM(CASE WHEN uoc.op_mic_count = 1 THEN uc.active_opt_cnt ELSE 0 END) AS sole_operator_option_isins
+        FROM und_op_mics uom
+        JOIN und_counts uc ON uc.underlying_isin = uom.underlying_isin
+        JOIN und_op_cnt uoc ON uoc.underlying_isin = uom.underlying_isin
+        GROUP BY uom.operating_mic
+
+        UNION ALL
+
+        SELECT
+            'summary_5plus_operators' AS slice,
+            'all_631_underlyings_5plus_ops' AS metric_key,
+            SUM(CASE WHEN uoc.op_mic_count >= 5 THEN 1 ELSE 0 END),
+            SUM(CASE WHEN uoc.op_mic_count >= 5 THEN uc.active_opt_cnt ELSE 0 END),
+            COUNT(*),
+            SUM(uc.active_opt_cnt)
+        FROM und_counts uc
+        JOIN und_op_cnt uoc ON uoc.underlying_isin = uc.underlying_isin
+
+        UNION ALL
+
+        SELECT
+            'summary_5plus_operators' AS slice,
+            'non_rmkt_563_underlyings_5plus_ops' AS metric_key,
+            SUM(CASE WHEN uoc.op_mic_count >= 5 THEN 1 ELSE 0 END),
+            SUM(CASE WHEN uoc.op_mic_count >= 5 THEN uc.active_opt_cnt ELSE 0 END),
+            COUNT(*),
+            SUM(uc.active_opt_cnt)
+        FROM und_counts uc
+        JOIN und_op_cnt uoc ON uoc.underlying_isin = uc.underlying_isin
+        WHERE uc.has_rmkt = 0
+
+        ORDER BY slice ASC, active_option_isins DESC, metric_key ASC
+        """
+    ).fetchall()
+
+    write_csv(
+        results_dir / "uk_operating_mic_concentration.csv",
+        [
+            "slice",
+            "metric_key",
+            "active_underlyings",
+            "active_option_isins",
+            "sole_operator_underlyings",
+            "sole_operator_option_isins",
+        ],
+        op_mic_rows,
     )
 
 

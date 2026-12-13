@@ -137,42 +137,53 @@ const FIRDS_SCENARIOS = [
     label: '1. Retained (both derivative and UK underlying in FIRDS)',
     firds: { instrument_absent_t7: false, underlying_or_ref_absent_t7: false },
     stage2_firds_only_status: 'complete',
-    pipeline_note: 'Both option ISIN and underlying ISIN present in FCA FIRDS; Stage 2 resolves underlying venues cleanly.',
+    noteForRegime: () =>
+      'Both option ISIN and underlying ISIN present in FCA FIRDS; Stage 2 resolves underlying venues cleanly.',
   },
   {
     scenario_key: 'derivative_absent',
     label: '2. EU derivative removed from FIRDS, UK underlying retained (CP26/34 paras 3.13-3.14)',
     firds: { instrument_absent_t7: true, underlying_or_ref_absent_t7: false },
     stage2_firds_only_status: 'enrichment_incomplete',
-    pipeline_note: 'Stage 2 FIRDS-only discovery loses option->underlying link (enrichment_incomplete hold); if underlying ISIN/venues are sourced via exchange/vendor feed, Stage 3 MAR 14 still requires reporting under limb_b_immediate_underlying because underlying_or_ref_absent_t7 is false.',
+    noteForRegime: (regimeKey) => regimeKey === 'ps26_15_flexibility'
+      ? 'PS26/15 transitional regime: Stage 2 FIRDS-only loses option->underlying link (enrichment_incomplete); degraded fallback shifts to relief_under_supervisory_flexibility, whereas external link keeps default Reading 13=true at required (limb_a_direct_venue).'
+      : 'MAR 14 regime: Stage 2 FIRDS-only loses option->underlying link (enrichment_incomplete); if underlying ISIN/venues are known via exchange/vendor feed, Stage 3 returns required under default per-limb Reading 5 (underlying_or_ref_absent_t7=false). Alternative literal MAR 14.5.3G derivative-absence reading remains an open legal question.',
   },
   {
     scenario_key: 'underlying_absent',
     label: '3. Derivative retained in FIRDS, underlying absent',
     firds: { instrument_absent_t7: false, underlying_or_ref_absent_t7: true },
     stage2_firds_only_status: 'enrichment_incomplete',
-    pipeline_note: 'Stage 2 FIRDS-only cannot confirm underlying venues (enrichment_incomplete hold); Stage 3 MAR 14 applies MAR 14.5.3G safe harbour -> optional_under_firds_safe_harbour when apply_firds_t7_safe_harbour=true.',
+    noteForRegime: (regimeKey) => regimeKey === 'ps26_15_flexibility'
+      ? 'PS26/15 transitional regime: MAR 14.5.3G T+7 safe harbour is not in force pre-2028; Stage 2 FIRDS-only halts at enrichment_incomplete and degraded fallback flips to relief_under_supervisory_flexibility, while external link stays required under Reading 13=true.'
+      : 'MAR 14 regime: Stage 2 FIRDS-only halts at enrichment_incomplete; Stage 3 applies MAR 14.5.3G safe harbour -> optional_under_firds_safe_harbour when apply_firds_t7_safe_harbour=true.',
   },
   {
     scenario_key: 'both_absent',
     label: '4. Both derivative and underlying absent from FIRDS',
     firds: { instrument_absent_t7: true, underlying_or_ref_absent_t7: true },
     stage2_firds_only_status: 'enrichment_incomplete',
-    pipeline_note: 'Stage 2 FIRDS-only holds at enrichment_incomplete; Stage 3 MAR 14 returns optional_under_firds_safe_harbour (if underlying venues known externally) or out_of_scope (if degraded to underlying=none).',
+    noteForRegime: (regimeKey) => regimeKey === 'ps26_15_flexibility'
+      ? 'PS26/15 transitional regime: MAR 14.5.3G T+7 safe harbour is not in force pre-2028; Stage 2 FIRDS-only halts at enrichment_incomplete and degraded fallback returns relief_under_supervisory_flexibility, while external link stays required under Reading 13=true.'
+      : 'MAR 14 regime: Stage 2 FIRDS-only holds at enrichment_incomplete; Stage 3 returns optional_under_firds_safe_harbour (if underlying known externally) or out_of_scope (if degraded to underlying=none).',
   },
   {
     scenario_key: 'within_t7',
     label: '5. Reference data arrives within T+7 working days',
     firds: { instrument_absent_t7: false, underlying_or_ref_absent_t7: false },
     stage2_firds_only_status: 'complete_within_t7',
-    pipeline_note: 'Arrival within 7 working days makes instrument_absent_t7=false and underlying_or_ref_absent_t7=false; MAR 14.5.3G safe harbour is unavailable.',
+    noteForRegime: (regimeKey) => regimeKey === 'ps26_15_flexibility'
+      ? 'PS26/15 transitional regime: snapshot data resolved; external/FIRDS link keeps default Reading 13=true at required (limb_a_direct_venue).'
+      : 'MAR 14 regime: arrival within 7 working days makes instrument_absent_t7=false and underlying_or_ref_absent_t7=false; MAR 14.5.3G safe harbour is unavailable.',
   },
   {
     scenario_key: 'after_t7',
     label: '6. Reference data unavailable after T+7 working days',
     firds: { instrument_absent_t7: true, underlying_or_ref_absent_t7: true },
     stage2_firds_only_status: 'enrichment_incomplete_after_t7',
-    pipeline_note: 'Continued absence after T+7 triggers MAR 14.5.3G safe harbour (optional_under_firds_safe_harbour) when apply_firds_t7_safe_harbour=true, vs required when apply_firds_t7_safe_harbour=false.',
+    noteForRegime: (regimeKey) => regimeKey === 'ps26_15_flexibility'
+      ? 'PS26/15 transitional regime: MAR 14.5.3G T+7 safe harbour is not in force pre-2028; Stage 2 halts at enrichment_incomplete_after_t7, degraded fallback flips to relief_under_supervisory_flexibility, and external link remains required under Reading 13=true.'
+      : 'MAR 14 regime: continued absence after T+7 triggers MAR 14.5.3G safe harbour (optional_under_firds_safe_harbour) when apply_firds_t7_safe_harbour=true, vs required when apply_firds_t7_safe_harbour=false.',
   },
 ];
 
@@ -365,7 +376,7 @@ async function main() {
           degraded_firds_only_status: degradedRes.answer.status,
           degraded_firds_only_basis: degradedRes.answer.basis,
           reading5_safe_harbour_off_status: reading5OffAnswer ? reading5OffAnswer.status : '',
-          notes: sc.pipeline_note,
+          notes: sc.noteForRegime(reg.regime_key),
         });
       }
     }

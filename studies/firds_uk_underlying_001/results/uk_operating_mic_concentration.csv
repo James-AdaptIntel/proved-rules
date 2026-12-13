@@ -1,0 +1,17 @@
+slice,metric_key,active_underlyings,active_option_isins,sole_operator_underlyings,sole_operator_option_isins
+operating_mic,BCXE,625,475077,0,0
+operating_mic,AQXE,614,468927,0,0
+operating_mic,TRQX,613,465223,0,0
+operating_mic,SGMX,620,462925,0,0
+operating_mic,XIEL,612,458663,0,0
+operating_mic,XLON,595,457695,0,0
+operating_mic,ICPM,577,445429,1,1016
+operating_mic,VIUK,161,114035,0,0
+operating_mic,MAEL,84,111698,0,0
+operating_mic,OCXL,156,111571,0,0
+operating_mic,IOTF,65,60101,0,0
+operating_mic,BMTF,28,27746,1,694
+operating_mic,AQSE,19,19212,0,0
+operating_mic,TRDE,13,18495,0,0
+summary_5plus_operators,all_631_underlyings_5plus_ops,615,469277,631,478111
+summary_5plus_operators,non_rmkt_563_underlyings_5plus_ops,548,423957,563,432447
