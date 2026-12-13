@@ -59,7 +59,7 @@ console.log(result.answer, result.status, result.caution);
 // { expires_end_of: 2070 } 'proved' '...'
 ```
 
-Every `run(name, facts)` call verifies the module's SHA-256 hash against `rule.json` before executing and returns `answer`, `status`, `caution`, `sources`, review dates, and exclusions (`RuleInputError` on invalid facts). `list()` returns available rule names and `describe(name)` returns a rule's `rule.json`.
+Every `run(name, facts)` call verifies `<rule>.mjs` against its recorded `<rule>.mjs.sha256` before executing and returns `answer`, `status`, `caution`, `sources`, review dates, exclusions, and SHA-256 digests (`module_sha256` for `<rule>.mjs`, `wrapper_sha256` for `run_model.mjs`, and `rule_json_sha256` for `rule.json`; `RuleInputError` on invalid facts). `list()` returns available rule names and `describe(name)` returns a rule's `rule.json` plus those three digests.
 
 ### Give the rules to an AI assistant (MCP)
 
@@ -81,7 +81,7 @@ It runs over stdio with zero data egress, speaks MCP revisions `2024-11-05` thro
 <details>
 <summary>Browser usage &amp; JSONL batch streaming</summary>
 
-In a browser, import `list`, `describe`, and `run` from `browser.mjs` (the package's `browser` export condition). It lazy-loads a rule's `.mjs` only after validating facts, and records the build-time `module_sha256` (serve files unchanged from a passing commit; bundlers should ignore `node:fs` and `node:url`, which are only imported in CLI mode).
+In a browser, import `list`, `describe`, and `run` from `browser.mjs` (the package's `browser` export condition). It lazy-loads a rule's `run_model.mjs` and `<rule>.mjs` only after validating facts, and carries the build-time `module_sha256`, `wrapper_sha256`, and `rule_json_sha256` digests pinned by `check.py` (serve files unchanged from a passing commit; bundlers should ignore `node:fs` and `node:url`, which are only imported in CLI mode).
 
 ```js
 import { run } from './proved-rules/browser.mjs';
@@ -111,7 +111,7 @@ flowchart LR
 | **Listed readings & review** | Plain-English choices where wording is ambiguous, challenged by a second model | Each rule's `README.md`, `reviews/`, `challenges.json` |
 | **Weekly quotation watch** | Scheduled check verifies every quoted passage word-for-word against its live source | `check_quotations.py`, `sources.json` |
 
-A rule's name stays tied to one version of its source. Figure updates (such as annual limits) are supplied as inputs or period entries; legislative text changes become a new rule while keeping the old rule callable with a pointer in its `caution`. For the full argument on why proofs verify readings rather than legal truth, see [Why Proved Rules exists](docs/why.md).
+A rule's name stays tied to one version of its source. Figure updates (such as annual limits) are supplied as inputs or period entries; legislative text changes become a new rule while keeping the old rule callable with a pointer in its `caution`. For the full argument on why proofs verify readings rather than legal truth, see [Why Proved Rules exists](docs/why.md) and the [Assurance boundary](docs/assurance-boundary.md).
 
 <details>
 <summary>Verify locally with Bend 2 and Lean 4</summary>
@@ -149,7 +149,7 @@ Whole-book synthetic audits and throughput benchmarks live under [`studies/`](st
 One shared, checked library is more useful than separate copies:
 
 - **Try to break a rule:** Give [CHALLENGE_PROMPT.md](CHALLENGE_PROMPT.md), a rule's page, and its source to any model, then [submit a concrete counterexample](https://github.com/James-AdaptIntel/proved-rules/issues/new?template=challenge-a-reading.md). Every challenge — whether the rule changes or holds — is logged in `challenges.json`.
-- **Add a rule:** Pick a track from [WISHLIST.md](WISHLIST.md), open an issue to claim it, and follow [CONTRIBUTING.md](CONTRIBUTING.md) with [STARTER_PROMPT.md](STARTER_PROMPT.md). `python3 check.py` runs all checks locally and on every PR.
+- **Add a rule:** Pick a track from [WISHLIST.md](WISHLIST.md), open an issue to claim it, and follow [CONTRIBUTING.md](CONTRIBUTING.md) for the required files, readings, proofs, and checks. `python3 check.py` runs all checks locally and on every PR.
 - **Review legal readings:** No code required. Read the numbered readings in any rule's `README.md` and [flag an error](https://github.com/James-AdaptIntel/proved-rules/issues/new?template=challenge-a-reading.md) or [suggest a rule](https://github.com/James-AdaptIntel/proved-rules/issues/new?template=suggest-a-rule.md).
 - **Use the modules:** Run them in your product, advice workflow, or test suite under the MIT licence.
 
