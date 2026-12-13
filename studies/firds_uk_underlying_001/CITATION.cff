@@ -29,6 +29,9 @@ identifiers:
   - type: url
     value: "https://provedrules.com/research/firds-uk-underlyings"
     description: "Interactive explorer and companion web publication"
+  - type: url
+    value: "https://ssrn.com/abstract=7821958"
+    description: "SSRN working paper abstract (ID 7821958)"
 license: "MIT"
 repository-code: "https://github.com/James-AdaptIntel/proved-rules"
 url: "https://provedrules.com/research/firds-uk-underlyings"

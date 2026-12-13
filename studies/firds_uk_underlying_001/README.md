@@ -2,7 +2,7 @@
 
 # Proved Rules Empirical Research Note 001: Beyond Upcoming RCA — Cross-Jurisdictional Underlying Exposure in FCA FIRDS
 
-**DOI:** [`10.5281/zenodo.25153156`](https://doi.org/10.5281/zenodo.25153156) · **Author & Publisher:** James Nash — **Proved Rules** ([full interactive study](https://provedrules.com/research/firds-uk-underlyings))
+**DOI:** [`10.5281/zenodo.25153156`](https://doi.org/10.5281/zenodo.25153156) · **SSRN:** [`7821958`](https://ssrn.com/abstract=7821958) · **Author & Publisher:** James Nash — **Proved Rules** ([full interactive study](https://provedrules.com/research/firds-uk-underlyings))
 
 Reproducible empirical extraction, SQLite crosscheck, standalone raw-XML spot check, Bend 2 insufficiency proof, and 60-scenario counterfactual audit for the `2026-12-12` FCA FIRDS snapshot.
 
