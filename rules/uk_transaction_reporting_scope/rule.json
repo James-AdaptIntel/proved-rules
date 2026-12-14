@@ -8,16 +8,16 @@
   "applies_in": "United Kingdom. Executions from 1 January 2021 onward (under UK MiFIR Article 26(2), PS26/15 supervisory flexibility from 3 August 2026 to 2 April 2028, and FCA Handbook MAR 14 from 3 April 2028).",
   "sources": [
     {
-      "title": "Regulation (EU) No 600/2014 (UK MiFIR), Article 26",
-      "url": "https://www.legislation.gov.uk/eur/2014/600/article/26"
+      "title": "Regulation (EU) No 600/2014 (UK MiFIR), Article 26, as data (the page for people is https://www.legislation.gov.uk/eur/2014/600/article/26)",
+      "url": "https://www.legislation.gov.uk/eur/2014/600/article/26/data.xml"
     },
     {
-      "title": "Regulation (EU) No 600/2014 (UK MiFIR), Article 2(1)",
-      "url": "https://www.legislation.gov.uk/eur/2014/600/article/2"
+      "title": "Regulation (EU) No 600/2014 (UK MiFIR), Article 2(1), as data (the page for people is https://www.legislation.gov.uk/eur/2014/600/article/2)",
+      "url": "https://www.legislation.gov.uk/eur/2014/600/article/2/data.xml"
     },
     {
-      "title": "Financial Services and Markets Act 2000 (Regulated Activities) Order 2001 (S.I. 2001/544), Article 89",
-      "url": "https://www.legislation.gov.uk/uksi/2001/544/article/89"
+      "title": "Financial Services and Markets Act 2000 (Regulated Activities) Order 2001 (S.I. 2001/544), Article 89, as data (the page for people is https://www.legislation.gov.uk/uksi/2001/544/article/89)",
+      "url": "https://www.legislation.gov.uk/uksi/2001/544/article/89/data.xml"
     },
     {
       "title": "FCA Market Watch 65 (September 2020)",
