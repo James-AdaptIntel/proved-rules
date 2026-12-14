@@ -73,10 +73,10 @@ PDF sources were read on `11 December 2026` and Legislation/FCA HTML pages were 
 
 - **Derivation table (Appendix 1, p. 61):** `Art 26(2)` maps to Glossary `reportable financial instrument`; `Art 26(11)` (`Definition of Gibraltar qualifying trading venue`) is "Not restated."
 - **Glossary `qualifying trading venue` (`FCA 2026/52` Annex A, p. 3):** "(a) a UK trading venue; or" and "(b) an MTF or OTF operated by an overseas firm from an establishment in the UK."
-- **Glossary `reportable financial instrument` (`FCA 2026/52` Annex A, pp. 4–5; note Appendix 2 prints redline deletions inline beside underlined insertions):** applies "in SUP 17A, MAR 13, MAR 14 and MAR 15" to:
+- **Glossary `reportable financial instrument` (`FCA 2026/52` Annex A, pp. 4–5; note Appendix 2 prints redline deletions inline beside underlined insertions, and plain-text extraction drops the strikethrough, so the limbs below are quoted as amended and checked against the printed page):** applies "in SUP 17A, MAR 13, MAR 14 and MAR 15" to:
   - `(a)` an instrument "admitted to trading or" ... "traded on a qualifying trading venue," or where "admission to trading to a qualifying trading venue has been made;"
-  - `(b)` "a financial instrument where the underlying is a financial instrument traded on a qualifying trading venue; and"
-  - `(c)` "a financial instrument where the underlying is an index or a basket composed of" ... "at least one financial instrument traded on a qualifying trading venue.; or"
+  - `(b)` "a financial instrument where the underlying is a financial instrument traded on a qualifying trading venue;" (the instrument strikes through the former closing word `and`)
+  - `(c)` "a financial instrument where the underlying is an index or a basket composed of" ... "at least one financial instrument traded on a qualifying trading venue" followed by `; or` (the instrument strikes through the former full stop and inserts `; or`)
   - `(d)` "an instrument which constitutes a right or interest under article 89 of the Regulated Activities Order in a financial instrument included in paragraph (a),"
   - Tail carve-out: "but excluding options, futures, swaps, forward rate agreements and any other derivative contracts relating to currencies which may be settled physically or in cash."
 - **Cryptoasset derivatives (`PS26/15` response after para. 3.13, p. 12):** "This change applies to options, futures, swaps, forward rate agreements and any other derivative contracts relating to currencies which may be settled physically or in cash. It does not apply to derivative contracts relating to cryptoassets."
@@ -99,7 +99,7 @@ PDF sources were read on `11 December 2026` and Legislation/FCA HTML pages were 
 - **Level 3 withdrawal (`para. 2.6`):** "The final Transaction Reporting User Pack will replace the existing EU non-legislative materials listed in paragraph 2.2 from 3 April 2028. We will withdraw these in April 2028."
 - **Index over-reporting narrative (`para. 2.31`):** "firms may voluntarily submit transaction reports for index-based transactions, even if the index does not contain any reportable financial instruments."
 - **Draft `MAR TP 5.1.4G` (`Appendix 1`, p. 15 of 18):** Defines implementation date as "00:00 UTC, 3 April 2028" (with pre-implementation execution dates up to `23:59:59 UTC on 2 April 2028` governed by MiFIR scope under `TP 5.2.1G`).
-- **Draft `'UK trading venue'` Glossary amendment (`Appendix 1`, p. 3):** Defines it as "a UK RIE, a UK MTF or a UK OTF" (incorporating `FCA 2025/61`).
+- **Draft `'UK trading venue'` Glossary amendment (`Appendix 1`, Annex A, p. 3; explained at `para. 4.8`):** Limb `(1)` of the existing definition (as it stands from `1 January 2027` under `FCA 2025/61`) already reads "a UK RIE, a UK MTF or a UK OTF". The draft inserts the definition of `qualifying trading venue` into the list of places where limb `(1)` applies, alongside `MAR 9`, `MAR 10` and `MAR 10A`. It does not change the phrase itself.
 - **Early FIRDS EU removal (`para. 3.14`):** "dependent on the Treasury changing the underlying legislation".
 
 ## Facts the rule takes as inputs & possible verdicts
