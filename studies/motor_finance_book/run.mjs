@@ -1,6 +1,10 @@
 // The rule motor_finance_redress on a made-up book, one choice changed at a time.
 //
 //   node studies/motor_finance_book/run.mjs [--size N] [--seed S] [--out DIR] [--cores N|all]
+//   node studies/motor_finance_book/run.mjs --render-only [--out DIR]
+//
+// With --render-only nothing is run: SENSITIVITY.md is written again from the sensitivity.json
+// already in the folder (--out, this folder by default), which is left as it is.
 //
 // Defaults: seed 2026, size 10000, out this folder, one core. Makes the book (book.mjs),
 // writes each scenario's facts as JSONL to a temporary folder, runs
@@ -180,7 +184,11 @@ function notRun() {
 // ---- running ------------------------------------------------------------------------------
 
 function parseArguments(argv) {
-  const options = { size: 10000, seed: 2026, out: HERE, cores: 1 };
+  const options = { size: 10000, seed: 2026, out: HERE, cores: 1, renderOnly: false };
+  if (argv.includes('--render-only')) {
+    options.renderOnly = true;
+    argv = argv.filter(arg => arg !== '--render-only');
+  }
   for (let i = 0; i < argv.length; i += 2) {
     const [flag, value] = [argv[i], argv[i + 1]];
     if (value === undefined) throw new Error(`${flag} needs a value`);
@@ -188,7 +196,7 @@ function parseArguments(argv) {
     else if (flag === '--seed') options.seed = Number(value);
     else if (flag === '--out') options.out = value;
     else if (flag === '--cores') options.cores = value === 'all' ? availableParallelism() : Number(value);
-    else throw new Error(`unknown option ${flag}: use --size N, --seed S, --out DIR, --cores N|all`);
+    else throw new Error(`unknown option ${flag}: use --size N, --seed S, --out DIR, --cores N|all, --render-only`);
   }
   if (!Number.isInteger(options.size) || options.size < 1) throw new Error('--size must be a whole number from 1');
   if (!Number.isInteger(options.seed) || options.seed < 0 || options.seed > 0xffffffff) throw new Error('--seed must be a whole number from 0 to 4294967295');
@@ -300,6 +308,12 @@ function summarise(scenario, records, base, book) {
 
 async function main() {
   const options = parseArguments(process.argv.slice(2));
+  if (options.renderOnly) {
+    const existing = JSON.parse(readFileSync(join(options.out, 'sensitivity.json'), 'utf8'));
+    writeFileSync(join(options.out, 'SENSITIVITY.md'), markdown(existing));
+    process.stderr.write(`Wrote SENSITIVITY.md to ${options.out} from the sensitivity.json there.\n`);
+    return 0;
+  }
   const book = makeBook(options.seed, options.size);
   const folder = mkdtempSync(join(tmpdir(), 'motor-book-'));
   const runs = [];
@@ -437,8 +451,17 @@ const reasons = table => listed(Object.entries(table)
   .map(([reason, n]) => (KINDS[reason] ? counted(n, ...KINDS[reason]) : `${commas(n)} refused with "${reason}"`)));
 const unplanted = (table, planted) => Object.fromEntries(Object.entries(table).filter(([reason]) => !(reason in planted)));
 
+// A scenario that gives no figure for some agreements: the model has no answer for them, which
+// is not an answer of nothing, so no fall is shown. When nothing is left with a figure (total 0
+// and every agreement owed redress as made has moved) the total is "No figure" alone.
+const STILL = 'on the agreements that still have a figure';
+const hasNoFigure = s => s.no_figure > 0;
+const allGone = (part, madePart) => part.total_redress_pence === 0 && part.moved === madePart.owed_redress;
+const noFigureTotal = (s, base) => (allGone(s, base) ? 'No figure' : `${pounds(s.total_redress_pence)} ${STILL}`);
+
 // What one change does to the total, in words, from its figures.
 const effect = s => {
+  if (hasNoFigure(s)) return `${s.short} gives no figure for ${counted(s.no_figure, 'agreement')}`;
   if (s.moved === 0) return `${s.short} moves no agreement in this book`;
   const over = `over ${counted(s.moved, 'agreement')}`;
   if (s.change_pence === 0) return `${s.short} leaves the total as it was, ${over}`;
@@ -485,26 +508,33 @@ function markdown(report) {
   lines.push('## What each choice does to the total', '');
   lines.push(`Under the rules as made, the total redress is **${pounds(base.total_redress_pence)}**, owed on ${commas(base.owed_redress)} of the ${commas(base.agreements)} agreements. `
     + 'Each row below changes one thing from the rules as made. The last column counts the agreements whose redress differs from the rules as made. '
-    + 'An answer with no figure counts as £0.', '');
+    + 'Where rules are quashed, or the FCA\'s Table 11 has no value for the year, the model gives no figure. That is not a figure of nothing, so no change in the total is shown for those rows: they show how many agreements have no figure instead.', '');
   lines.push('| Scenario | Total redress | Change | Change % | Agreements whose figure moved |', '|---|---:|---:|---:|---:|');
   for (const s of scenarios) {
     if (s.key === 'as_made') {
       lines.push(`| ${s.plain} | ${pounds(s.total_redress_pence)} | | | |`);
     } else if (!s.comparable) {
       lines.push(`| ${s.plain} | ${pounds(s.total_redress_pence)} | not compared: ${counted(s.answered_under_as_made_but_not_here, 'agreement')} refused (see Coverage) | | |`);
+    } else if (hasNoFigure(s)) {
+      lines.push(`| ${s.plain} | ${noFigureTotal(s, base)} | No figure for ${counted(s.no_figure, 'agreement')} | | ${commas(s.moved)} |`);
     } else {
       lines.push(`| ${s.plain} | ${pounds(s.total_redress_pence)} | ${signedPounds(s.change_pence)} | ${signedPercent(s.change_percent)} | ${commas(s.moved)} |`);
     }
   }
   lines.push('');
-  lines.push('The same, by scheme and by product: the total, and in brackets the change from the rules as made.', '');
+  lines.push('The same, by scheme and by product: the total, and in brackets the change from the rules as made. Where a scenario gives no figure for some agreements, no change is shown: a total is for the agreements that still have a figure, and "No figure" means none has one.', '');
   lines.push('| Scenario | CONRED 5 | CONRED 6 | PCP | HP |', '|---|---:|---:|---:|---:|');
   const parts = s => [s.by_scheme['CONRED 5'], s.by_scheme['CONRED 6'], s.by_product.PCP, s.by_product.HP];
   for (const s of scenarios) {
     let cells;
     if (s.key === 'as_made') cells = parts(s).map(p => pounds(p.total_redress_pence));
     else if (!s.comparable) cells = ['not compared', '', '', ''];
-    else cells = parts(s).map(p => `${pounds(p.total_redress_pence)} (${signedPounds(p.change_pence)})`);
+    else if (hasNoFigure(s)) {
+      const made = parts(base);
+      cells = parts(s).map((p, i) => (p.moved === 0 && p.change_pence === 0
+        ? `${pounds(p.total_redress_pence)} (${signedPounds(p.change_pence)})`
+        : allGone(p, made[i]) ? 'No figure' : `${pounds(p.total_redress_pence)} ${STILL}`));
+    } else cells = parts(s).map(p => `${pounds(p.total_redress_pence)} (${signedPounds(p.change_pence)})`);
     lines.push(`| ${capital(s.short)} | ${cells.join(' | ')} |`);
   }
   lines.push('');
@@ -516,7 +546,7 @@ function markdown(report) {
       if (other.length === 1 && other[0][1] === s.no_figure) return `, because ${NO_FIGURE[other[0][0]] ?? other[0][0]}`;
       return ` (${listed(other.map(([reason, n]) => `${NO_FIGURE[reason] ?? reason}: ${commas(n)}`))})`;
     };
-    lines.push(`Agreements answered with no figure, counted above as £0: ${series(noFigure.map(s => `${s.short}, ${commas(s.no_figure)}${why(s)}`))}.`, '');
+    lines.push(`Agreements with no figure, which is not the same as a figure of nothing and is not counted as £0: ${series(noFigure.map(s => `${s.short}, ${commas(s.no_figure)}${why(s)}`))}.`, '');
   }
 
   lines.push('## What the open choices do', '', findings(report), '');

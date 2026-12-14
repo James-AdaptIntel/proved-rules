@@ -6,17 +6,17 @@ This runs the rule [`motor_finance_redress`](../../rules/motor_finance_redress/)
 
 ## What each choice does to the total
 
-Under the rules as made, the total redress is **£9,566,422.97**, owed on 4,857 of the 10,000 agreements. Each row below changes one thing from the rules as made. The last column counts the agreements whose redress differs from the rules as made. An answer with no figure counts as £0.
+Under the rules as made, the total redress is **£9,566,422.97**, owed on 4,857 of the 10,000 agreements. Each row below changes one thing from the rules as made. The last column counts the agreements whose redress differs from the rules as made. Where rules are quashed, or the FCA's Table 11 has no value for the year, the model gives no figure. That is not a figure of nothing, so no change in the total is shown for those rows: they show how many agreements have no figure instead.
 
 | Scenario | Total redress | Change | Change % | Agreements whose figure moved |
 |---|---:|---:|---:|---:|
 | The rules as made, with every default | £9,566,422.97 | | | |
-| CONRED 6 quashed: no figure for an agreement made before 1 April 2014 | £5,243,313.37 | -£4,323,109.60 | -45.19% | 2,040 |
-| The liability rules quashed: no figure for any scheme case | £0.00 | -£9,566,422.97 | -100.00% | 4,857 |
-| The redress rules quashed: no figure where the rules as made find an unfair relationship causing loss | £0.00 | -£9,566,422.97 | -100.00% | 4,857 |
+| CONRED 6 quashed: no figure for an agreement made before 1 April 2014 | £5,243,313.37 on the agreements that still have a figure | No figure for 3,809 agreements | | 2,040 |
+| The liability rules quashed: no figure for any scheme case | No figure | No figure for 9,396 agreements | | 4,857 |
+| The redress rules quashed: no figure where the rules as made find an unfair relationship causing loss | No figure | No figure for 5,039 agreements | | 4,857 |
 | High commission at 55% of the charge for credit and 26% of the credit, not 39% and 10% | £6,317,952.17 | -£3,248,470.80 | -33.96% | 1,270 |
 | Commission repayment in every case with an unfair relationship causing loss | £14,940,130.62 | +£5,373,707.65 | +56.17% | 4,902 |
-| The APR adjustment by year from the FCA's Table 11 (2017 to 2020 only), not a flat 17% or 21% | £3,048,986.37 | -£6,517,436.60 | -68.13% | 4,244 |
+| The APR adjustment by year from the FCA's Table 11 (2017 to 2020 only), not a flat 17% or 21% | £3,048,986.37 on the agreements that still have a figure | No figure for 3,495 agreements | | 4,244 |
 | Compensatory interest at 8% a year, not the scheme's table | £12,641,035.04 | +£3,074,612.07 | +32.14% | 4,857 |
 | A contract worked again at the APR divided by 12, not the monthly rate equivalent to it (reading 16) | £9,187,512.94 | -£378,910.03 | -3.96% | 4,428 |
 | In cap 2, a payment difference below nothing counts as nothing, not netted (reading 20) | £9,571,192.15 | +£4,769.18 | +0.05% | 13 |
@@ -25,17 +25,17 @@ Under the rules as made, the total redress is **£9,566,422.97**, owed on 4,857 
 | Settled agreements without the payments actually made: option 2, the contract, in place of option 1. Arrears and part settlements go with them | £9,562,371.41 | -£4,051.56 | -0.04% | 68 |
 | No payment schedule: the FCA's formula (option 3). A balloon cannot be given to the formula, so every PCP is worked as level payments | £9,414,947.90 | -£151,475.07 | -1.58% | 4,361 |
 
-The same, by scheme and by product: the total, and in brackets the change from the rules as made.
+The same, by scheme and by product: the total, and in brackets the change from the rules as made. Where a scenario gives no figure for some agreements, no change is shown: a total is for the agreements that still have a figure, and "No figure" means none has one.
 
 | Scenario | CONRED 5 | CONRED 6 | PCP | HP |
 |---|---:|---:|---:|---:|
 | The rules as made | £5,243,313.37 | £4,323,109.60 | £6,127,863.54 | £3,438,559.43 |
-| CONRED 6 quashed | £5,243,313.37 (£0.00) | £0.00 (-£4,323,109.60) | £3,382,003.12 (-£2,745,860.42) | £1,861,310.25 (-£1,577,249.18) |
-| The liability rules quashed | £0.00 (-£5,243,313.37) | £0.00 (-£4,323,109.60) | £0.00 (-£6,127,863.54) | £0.00 (-£3,438,559.43) |
-| The redress rules quashed | £0.00 (-£5,243,313.37) | £0.00 (-£4,323,109.60) | £0.00 (-£6,127,863.54) | £0.00 (-£3,438,559.43) |
+| CONRED 6 quashed | £5,243,313.37 (£0.00) | No figure | £3,382,003.12 on the agreements that still have a figure | £1,861,310.25 on the agreements that still have a figure |
+| The liability rules quashed | No figure | No figure | No figure | No figure |
+| The redress rules quashed | No figure | No figure | No figure | No figure |
 | High commission at 55% and 26% | £3,257,952.52 (-£1,985,360.85) | £3,059,999.65 (-£1,263,109.95) | £4,033,122.10 (-£2,094,741.44) | £2,284,830.07 (-£1,153,729.36) |
 | Commission repayment in every case | £8,072,608.51 (+£2,829,295.14) | £6,867,522.11 (+£2,544,412.51) | £9,573,726.52 (+£3,445,862.98) | £5,366,404.10 (+£1,927,844.67) |
-| The APR adjustment by year | £2,604,785.83 (-£2,638,527.54) | £444,200.54 (-£3,878,909.06) | £1,998,746.45 (-£4,129,117.09) | £1,050,239.92 (-£2,388,319.51) |
+| The APR adjustment by year | £2,604,785.83 on the agreements that still have a figure | £444,200.54 on the agreements that still have a figure | £1,998,746.45 on the agreements that still have a figure | £1,050,239.92 on the agreements that still have a figure |
 | Interest at 8% | £6,415,973.89 (+£1,172,660.52) | £6,225,061.15 (+£1,901,951.55) | £8,088,644.51 (+£1,960,780.97) | £4,552,390.53 (+£1,113,831.10) |
 | The APR divided by 12 for a contract (contract_rate twelfth) | £5,032,673.68 (-£210,639.69) | £4,154,839.26 (-£168,270.34) | £5,888,246.88 (-£239,616.66) | £3,299,266.06 (-£139,293.37) |
 | A difference below nothing counted as nothing in cap 2 (negative_differential nil) | £5,244,598.33 (+£1,284.96) | £4,326,593.82 (+£3,484.22) | £6,130,450.79 (+£2,587.25) | £3,440,741.36 (+£2,181.93) |
@@ -44,7 +44,7 @@ The same, by scheme and by product: the total, and in brackets the change from t
 | The contract in place of the payments actually made (option 2 for option 1) | £5,241,192.69 (-£2,120.68) | £4,321,178.72 (-£1,930.88) | £6,125,826.95 (-£2,036.59) | £3,436,544.46 (-£2,014.97) |
 | The formula in place of the schedule (option 3) | £5,173,507.74 (-£69,805.63) | £4,241,440.16 (-£81,669.44) | £5,926,198.19 (-£201,665.35) | £3,488,749.71 (+£50,190.28) |
 
-Agreements answered with no figure, counted above as £0: CONRED 6 quashed, 3,809; the liability rules quashed, 9,396; the redress rules quashed, 5,039; and the APR adjustment by year, 3,495, because Table 11 has no figure for the year.
+Agreements with no figure, which is not the same as a figure of nothing and is not counted as £0: CONRED 6 quashed, 3,809; the liability rules quashed, 9,396; the redress rules quashed, 5,039; and the APR adjustment by year, 3,495, because Table 11 has no figure for the year.
 
 ## What the open choices do
 
