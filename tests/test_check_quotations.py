@@ -373,6 +373,39 @@ def test_a_new_menu_or_footer_is_not_a_change_but_new_wording_is(tmp_path, capsy
         assert f"CHANGED since it was read on {today()}: page.html" in capsys.readouterr().out
 
 
+def legislation_page(date, words="A transaction report must be made."):
+    """A page laid out as legislation.gov.uk lays one out, with its dated status line."""
+    return (
+        '<html><body><div id="content">'
+        "<p>Changes to legislation: Article 26 is up to date with all changes known to be in "
+        f"force on or before {date}. There are changes that may be brought into force at a "
+        "future date.</p>"
+        f"<p>{words}</p>"
+        "</div></body></html>"
+    ).encode("utf-8")
+
+
+def test_the_date_in_the_status_line_of_legislation_is_not_a_change_but_new_wording_is(
+    tmp_path, capsys
+):
+    readme = 'It says "A transaction report must be made".\n'
+    rule = make_rule(tmp_path, readme=readme, record=bare_record())
+    sources = make_sources(tmp_path, legislation_page("12 December 2026"))
+    assert run(rule, sources, "--record") == 0
+    capsys.readouterr()
+
+    page = sources / "page.html"
+    page.write_bytes(legislation_page("14 December 2026"))
+    assert run(rule, sources) == 0
+    assert f"ok       page.html  (read {today()})" in capsys.readouterr().out
+
+    page.write_bytes(
+        legislation_page("14 December 2026", words="A transaction report must be made in a day.")
+    )
+    assert run(rule, sources) == 1
+    assert f"CHANGED since it was read on {today()}: page.html" in capsys.readouterr().out
+
+
 def test_a_page_with_nothing_in_main_is_hashed_whole():
     assert cq.normalise(cq.content_text(b"<main> </main><p>Fees</p>")) == "Fees"
 

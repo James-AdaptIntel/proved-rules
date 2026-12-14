@@ -14,7 +14,8 @@ Every passage in double quotation marks in the rule's files is a quotation from 
 rule's sources, named in RULE_DIR/sources.json. Each one must be found, word for word, in a
 source, and each source must still be the file that was read. For a web page, what must not
 have changed is the text of its own content (see content_text): a new menu or footer is not
-a change. Quotations are looked for in the whole page. Exit 0 when every quotation is found
+a change, and nor is the day's date in legislation.gov.uk's status line (see undated).
+Quotations are looked for in the whole page. Exit 0 when every quotation is found
 and no source has changed; 1 otherwise; 2 for a usage error or a broken sources.json.
 
 --watch is what the weekly workflow runs (.github/workflows/watch-sources.yml). Its report
@@ -76,6 +77,12 @@ ELLIPSIS = re.compile(r"\s*(?:\.\.\.|\u2026)\s*")
 MOST_LEFT_OUT = 600
 # The largest source that is downloaded, in bytes.
 LARGEST_SOURCE = 64 * 1024 * 1024
+# On a provision with changes still to come into force, legislation.gov.uk says inside the
+# page's own content that it "is up to date with all changes known to be in force on or
+# before" the day the page is fetched. That date moves every day and the provision does not.
+STATUS_LINE_DATE = re.compile(
+    r"(is up to date with all changes known to be in force on or before) \d{1,2} [A-Z][a-z]+ \d{4}"
+)
 
 
 class MissingTool(Exception):
@@ -190,13 +197,20 @@ def source_texts(path: Path) -> list[str]:
     return [normalise(page_text(path.read_bytes()))]
 
 
+def undated(text: str) -> str:
+    """Normalised page text without the day's date in legislation.gov.uk's status line, so
+    that a page fetched on another day is not taken for a changed provision."""
+    return STATUS_LINE_DATE.sub(r"\1", text)
+
+
 def source_hash(path: Path, hash_of: str) -> str:
     """The SHA-256 of a source's bytes, or of its normalised text. For a web page that is the
-    text of its own content, so that a new menu or footer is not taken for a change."""
+    text of its own content, so that a new menu or footer is not taken for a change, and
+    without the date in the status line (see undated)."""
     raw = path.read_bytes()
     if hash_of == "text":
         read = content_text if path.suffix.lower() in (".html", ".htm") else page_text
-        return hashlib.sha256(normalise(read(raw)).encode("utf-8")).hexdigest()
+        return hashlib.sha256(undated(normalise(read(raw))).encode("utf-8")).hexdigest()
     return hashlib.sha256(raw).hexdigest()
 
 
