@@ -101,6 +101,17 @@ jobs:
           path: ~/.bend
           key: bendtt-kernel-${{ steps.bend.outputs.version }}-lean-4.34.0
 
+      # The quotation checker's own tests make small PDFs and read them back, strikethrough
+      # and all, so the job that runs those tests needs pdftotext and pdftocairo. No other
+      # job reads a PDF.
+      - name: Install pdftotext and pdftocairo, for the quotation checker's tests
+        if: matrix.target == 'library'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends poppler-utils
+          pdftotext -v
+          pdftocairo -v
+
       - name: Check ${{ matrix.target }}
         env:
           TARGET: ${{ matrix.target }}

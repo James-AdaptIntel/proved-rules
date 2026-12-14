@@ -14,6 +14,7 @@
     python3 check.py --counts                 print each rule's figures as JSON, and check nothing
 
 Needs bend, node and pytest: brew install bend node; python3 -m pip install pytest
+The library-wide tests also read PDFs, with pdftotext and pdftocairo: brew install poppler
 (brew gives the latest bend; CONTRIBUTING.md says how to get the one named below)
 """
 
