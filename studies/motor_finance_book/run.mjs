@@ -2,9 +2,30 @@
 //
 //   node studies/motor_finance_book/run.mjs [--size N] [--seed S] [--out DIR] [--cores N|all]
 //   node studies/motor_finance_book/run.mjs --render-only [--out DIR]
+//   node studies/motor_finance_book/run.mjs --shape FILE --out DIR [--size N] [--seed S] [--cores N|all]
 //
 // With --render-only nothing is run: SENSITIVITY.md is written again from the sensitivity.json
 // already in the folder (--out, this folder by default), which is left as it is.
+//
+// With --shape FILE the book is a made-up book in a shape the file describes, not the published
+// one. FILE is JSON with any of these fields (see shape.example.json and README.md):
+//   pcp_share (0 to 1; the rest are HP)
+//   agreement_dates { from, to } as YYYY-MM-DD within 6 April 2007 to 1 November 2024, uniform
+//     by day; or agreement_years { "2016": 1, "2017": 2, ... } year to weight, uniform by day
+//     within each year; not both
+//   term_months { "36": 1, "48": 2, ... } term (12 to 84 whole months) to weight
+//   credit_pounds { min, max } whole pounds, uniform
+//   apr_percent { min, max, zero_share } in steps of 0.1
+//   balloon_share_of_credit { min, max } for a PCP
+//   commission_share_of_charge { min, max }
+//   discretionary_commission_share, tied_share, settled_early_share,
+//   voluntary_termination_share, repossession_share (each 0 to 1)
+// and may carry "size" and "seed" too; --size and --seed on the command line win. Weights are
+// made to add to 1. A field left out keeps the published assumption. An unknown field, or a
+// value out of its range, stops the run with a message naming it. With --shape, --out is
+// required and must not be this folder, so the published study cannot be overwritten. The
+// shape is recorded in sensitivity.json under book.shape and the assumptions in
+// SENSITIVITY.md are written from it.
 //
 // Defaults: seed 2026, size 10000, out this folder, one core. Makes the book (book.mjs),
 // writes each scenario's facts as JSONL to a temporary folder, runs
@@ -15,13 +36,13 @@
 // scenario's file is split across N child processes at once (../parallel.mjs); the answers,
 // and so every figure but the times, are the same as on one core.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { arch, availableParallelism, cpus, platform, tmpdir, totalmem } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { runBatch } from '../parallel.mjs';
-import { ASSUMPTIONS, makeBook } from './book.mjs';
+import { ASSUMPTIONS, assumptionsFor, makeBook } from './book.mjs';
 
 const RULE = 'motor_finance_redress';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -183,8 +204,12 @@ function notRun() {
 
 // ---- running ------------------------------------------------------------------------------
 
+const real = path => (existsSync(path) ? realpathSync(path) : resolve(path));
+
 function parseArguments(argv) {
-  const options = { size: 10000, seed: 2026, out: HERE, cores: 1, renderOnly: false };
+  const options = { size: 10000, seed: 2026, out: HERE, cores: 1, renderOnly: false, shape: undefined };
+  const given = {};
+  let shapeFile;
   if (argv.includes('--render-only')) {
     options.renderOnly = true;
     argv = argv.filter(arg => arg !== '--render-only');
@@ -192,15 +217,33 @@ function parseArguments(argv) {
   for (let i = 0; i < argv.length; i += 2) {
     const [flag, value] = [argv[i], argv[i + 1]];
     if (value === undefined) throw new Error(`${flag} needs a value`);
-    if (flag === '--size') options.size = Number(value);
-    else if (flag === '--seed') options.seed = Number(value);
-    else if (flag === '--out') options.out = value;
+    if (flag === '--size') { options.size = Number(value); given.size = true; }
+    else if (flag === '--seed') { options.seed = Number(value); given.seed = true; }
+    else if (flag === '--out') { options.out = value; given.out = true; }
     else if (flag === '--cores') options.cores = value === 'all' ? availableParallelism() : Number(value);
-    else throw new Error(`unknown option ${flag}: use --size N, --seed S, --out DIR, --cores N|all, --render-only`);
+    else if (flag === '--shape') shapeFile = value;
+    else throw new Error(`unknown option ${flag}: use --size N, --seed S, --out DIR, --cores N|all, --shape FILE, --render-only`);
+  }
+  if (shapeFile !== undefined) {
+    if (options.renderOnly) throw new Error('--render-only does not take --shape: it only writes SENSITIVITY.md again from the sensitivity.json in --out');
+    if (!given.out) throw new Error('--shape needs --out DIR, a folder of your own: the published study in this folder must not be overwritten');
+    if (real(options.out) === real(HERE)) throw new Error('--out must not be the study\'s own folder: the published study must not be overwritten');
+    let shape;
+    try {
+      shape = JSON.parse(readFileSync(shapeFile, 'utf8'));
+    } catch (error) {
+      throw new Error(`could not read the shape file ${shapeFile}: ${error.message}`);
+    }
+    if (shape === null || typeof shape !== 'object' || Array.isArray(shape)) throw new Error(`the shape file ${shapeFile} must hold one JSON object`);
+    const { size, seed, ...rest } = shape;
+    if (size !== undefined && !given.size) options.size = size;
+    if (seed !== undefined && !given.seed) options.seed = seed;
+    options.shape = rest;
   }
   if (!Number.isInteger(options.size) || options.size < 1) throw new Error('--size must be a whole number from 1');
   if (!Number.isInteger(options.seed) || options.seed < 0 || options.seed > 0xffffffff) throw new Error('--seed must be a whole number from 0 to 4294967295');
   if (!Number.isInteger(options.cores) || options.cores < 1) throw new Error('--cores must be a whole number from 1, or all');
+  if (options.shape) assumptionsFor(options.shape);
   return options;
 }
 
@@ -314,7 +357,8 @@ async function main() {
     process.stderr.write(`Wrote SENSITIVITY.md to ${options.out} from the sensitivity.json there.\n`);
     return 0;
   }
-  const book = makeBook(options.seed, options.size);
+  const book = makeBook(options.seed, options.size, options.shape);
+  mkdirSync(options.out, { recursive: true });
   const folder = mkdtempSync(join(tmpdir(), 'motor-book-'));
   const runs = [];
   try {
@@ -402,7 +446,7 @@ async function main() {
     module_sha256: moduleSha,
     generated: new Date().toISOString(),
     node: process.version,
-    book: { seed: options.seed, size: options.size, assumptions: ASSUMPTIONS, counts },
+    book: { seed: options.seed, size: options.size, ...(options.shape ? { shape: options.shape } : {}), assumptions: assumptionsFor(options.shape), counts },
     coverage: {
       agreements: book.length,
       answered: base.answered,
@@ -496,7 +540,8 @@ function markdown(report) {
   lines.push('# Motor finance redress on a made-up book: how far each open choice moves it', '');
   lines.push('*Generated by `run.mjs` from `sensitivity.json`; do not edit.*', '');
   lines.push(
-    `This runs the rule [\`${report.rule}\`](../../rules/${report.rule}/) on a made-up book of ${commas(book.size)} motor finance agreements, `
+    (book.shape ? 'This is a made-up book in a described shape, not any lender\'s book. ' : '')
+    + `This runs the rule [\`${report.rule}\`](../../rules/${report.rule}/) on a made-up book of ${commas(book.size)} motor finance agreements, `
     + 'once under the rules as made and then once for each choice changed alone: a switch for what the Upper Tribunal might decide, '
     + 'a setting the rules leave open for payment schedules, or less payment data. Every figure is the rule\'s own answer. '
     + 'The book is drawn at random from the assumptions set out below. It is not any lender\'s book and says nothing about one. '
@@ -594,7 +639,9 @@ function markdown(report) {
   lines.push(`- Module SHA-256: \`${report.module_sha256}\`.`);
   lines.push(`- Book: seed ${book.seed}, ${commas(book.size)} agreements.`);
   lines.push(`- Generated ${report.generated.slice(0, 10)} with Node ${report.node}.`);
-  lines.push(`- To run it again: \`node studies/motor_finance_book/run.mjs --size ${book.size} --seed ${book.seed}\`.`);
+  lines.push(book.shape
+    ? `- To run it again: save the shape under \`book\` in \`sensitivity.json\` as a file and run \`node studies/motor_finance_book/run.mjs --shape FILE --out DIR --size ${book.size} --seed ${book.seed}\`.`
+    : `- To run it again: \`node studies/motor_finance_book/run.mjs --size ${book.size} --seed ${book.seed}\`.`);
   const made = timing.scenarios.as_made;
   const used = timing.machine.cores_used;
   const on = used === 1 ? 'on one core' : `on ${used} cores`;
@@ -607,4 +654,9 @@ function markdown(report) {
   return lines.join('\n');
 }
 
-process.exitCode = await main();
+try {
+  process.exitCode = await main();
+} catch (error) {
+  process.stderr.write(`${error.message}\n`);
+  process.exitCode = 2;
+}
