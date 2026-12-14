@@ -6,6 +6,8 @@
     python3 check_quotations.py RULE_DIR --sources DIR --record
                                                            also write the hashes and today's
                                                            date into RULE_DIR/sources.json
+    python3 check_quotations.py RULE_DIR --check-file FILE check quoted passages in FILE against RULE_DIR
+    python3 check_quotations.py --dump-redline PDF         print page text with ~~deleted~~ / ++inserted++
     python3 check_quotations.py --watch REPORT             download and check every rule that
                                                            has a sources.json, and write what
                                                            was found to the file REPORT
@@ -30,18 +32,22 @@ fetched, and 2 when the check itself could not run.
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import dataclasses
 import datetime
 import hashlib
 import json
+import math
 import re
 import shutil
+import statistics
 import subprocess
 import sys
 import tempfile
 import unicodedata
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
@@ -49,6 +55,26 @@ from typing import Callable
 
 USER_AGENT = "Mozilla/5.0 (compatible; check_quotations)"
 DROPPED_TAGS = ("script", "style", "noscript")
+STRUCK_TAGS = ("del", "s", "strike")
+VOID_TAGS = frozenset(
+    {
+        "area",
+        "base",
+        "br",
+        "col",
+        "embed",
+        "hr",
+        "img",
+        "input",
+        "link",
+        "meta",
+        "param",
+        "source",
+        "track",
+        "wbr",
+    }
+)
+LINE_THROUGH_RE = re.compile(r"text-decoration[^;]*line-through", re.I)
 FIXED_MARKS = {
     "\u2018": "'",
     "\u2019": "'",
@@ -101,10 +127,14 @@ class _PageText(HTMLParser):
     """Collects the text of a page, keeping a space where each tag was. Given `wanted`, it
     collects only what is inside the elements that `wanted` picks out."""
 
-    def __init__(self, wanted: Callable[[str, dict], bool] | None = None) -> None:
+    def __init__(
+        self, wanted: Callable[[str, dict], bool] | None = None, drop_struck: bool = True
+    ) -> None:
         super().__init__(convert_charrefs=True)
         self.parts: list[str] = []
-        self.skipping = 0
+        self.drop_struck = drop_struck
+        self.skip_stack: list[tuple[str, bool]] = []
+        self.skip_count = 0
         self.wanted = wanted
         self.element = ""  # the name of the picked element we are inside
         self.depth = 0  # how many elements of that name are open, counting it
@@ -122,30 +152,59 @@ class _PageText(HTMLParser):
         if elem in ("script", "style"):
             super().set_cdata_mode(elem, **options)
 
-    def handle_starttag(self, tag: str, attrs: list) -> None:
+    def _is_skipped_tag(self, tag: str, attrs_dict: dict[str, str | None]) -> bool:
         if tag in DROPPED_TAGS:
-            self.skipping += 1
+            return True
+        if not self.drop_struck:
+            return False
+        if tag in STRUCK_TAGS:
+            return True
+        style = attrs_dict.get("style") or ""
+        return bool(LINE_THROUGH_RE.search(style))
+
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        attrs_dict = dict(attrs)
+        if tag not in VOID_TAGS:
+            skipped = self._is_skipped_tag(tag, attrs_dict)
+            self.skip_stack.append((tag, skipped))
+            if skipped:
+                self.skip_count += 1
         if self.depth:
             self.depth += tag == self.element
-        elif self.wanted and self.wanted(tag, dict(attrs)):
+        elif self.wanted and self.wanted(tag, attrs_dict):
             self.element, self.depth = tag, 1
         self.keep(" ")
 
+    def handle_startendtag(self, tag: str, attrs: list) -> None:
+        if self.depth and tag == self.element:
+            # Self-closing picked element: never happens on main/div, safe to ignore depth change.
+            pass
+        self.keep(" ")
+
     def handle_endtag(self, tag: str) -> None:
-        if tag in DROPPED_TAGS and self.skipping:
-            self.skipping -= 1
+        if tag not in VOID_TAGS:
+            for idx in range(len(self.skip_stack) - 1, -1, -1):
+                if self.skip_stack[idx][0] == tag:
+                    for _, was_skipped in self.skip_stack[idx:]:
+                        if was_skipped:
+                            self.skip_count -= 1
+                    del self.skip_stack[idx:]
+                    break
         self.keep(" ")
         if self.depth and tag == self.element:
             self.depth -= 1
 
     def handle_data(self, data: str) -> None:
-        if not self.skipping:
+        if self.skip_count == 0:
             self.keep(data)
 
 
-def page_text(raw: bytes, wanted: Callable[[str, dict], bool] | None = None) -> str:
-    """The text of a web page: tags to spaces, entities unescaped, script and style dropped."""
-    parser = _PageText(wanted)
+def page_text(
+    raw: bytes, wanted: Callable[[str, dict], bool] | None = None, *, drop_struck: bool = True
+) -> str:
+    """The text of a web page: tags to spaces, entities unescaped, script/style (and struck-through
+    elements when drop_struck is True) dropped."""
+    parser = _PageText(wanted, drop_struck=drop_struck)
     parser.feed(raw.decode("utf-8", errors="replace"))
     parser.close()
     return "".join(parser.parts)
@@ -165,36 +224,643 @@ def is_content_div(tag: str, attrs: dict) -> bool:
     return tag == "div" and attrs.get("id") == "content"
 
 
-def content_text(raw: bytes) -> str:
+def content_text(raw: bytes, *, drop_struck: bool = True) -> str:
     """The text of a web page's own content, without the site's menus and footer: what is
     inside <main>, with the title block where a site puts that above it; on a page with no
     <main> (legislation.gov.uk), what is inside <div id="content">; and the whole page
     where there is neither."""
-    main = page_text(raw, is_main)
+    main = page_text(raw, is_main, drop_struck=drop_struck)
     if main.strip():
-        return page_text(raw, is_title_banner) + main
-    return page_text(raw, is_content_div).strip() or page_text(raw)
+        return page_text(raw, is_title_banner, drop_struck=drop_struck) + main
+    return page_text(raw, is_content_div, drop_struck=drop_struck).strip() or page_text(
+        raw, drop_struck=drop_struck
+    )
+
+
+@dataclasses.dataclass
+class WordBox:
+    """One word extracted from a PDF page with its bounding box."""
+
+    text: str
+    x0: float
+    y0: float
+    x1: float
+    y1: float
+
+
+@dataclasses.dataclass
+class HBar:
+    """One horizontal line or thin filled rectangle in a PDF page."""
+
+    x0: float
+    x1: float
+    y_mid: float
+    height: float
+
+
+@dataclasses.dataclass
+class PageRedline:
+    """Cleaned, raw, and redline-annotated text for a single PDF page."""
+
+    page_num: int
+    clean_text: str
+    raw_text: str
+    redline_text: str
+    struck_words: list[str]
+
+
+def _require_pdf_tools() -> None:
+    if shutil.which("pdftotext") is None or shutil.which("pdftocairo") is None:
+        raise MissingTool(
+            "pdftotext and pdftocairo are needed to read PDF sources: brew install poppler"
+        )
+
+
+def _strip_ns(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1]
+
+
+_XML_INVALID_CTRL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+
+def extract_pdf_word_pages(path: Path, layout: bool = True) -> list[list[WordBox]]:
+    """Extract per-page word bounding boxes from a PDF via pdftotext -bbox[-layout]."""
+    _require_pdf_tools()
+    flag = "-bbox-layout" if layout else "-bbox"
+    done = subprocess.run(["pdftotext", flag, str(path), "-"], capture_output=True, check=False)
+    if done.returncode != 0:
+        err = done.stderr.decode("utf-8", errors="replace").strip()
+        raise ValueError(f"pdftotext {flag} failed for {path}: {err}")
+    xml_text = _XML_INVALID_CTRL_RE.sub("", done.stdout.decode("utf-8", errors="replace"))
+    root = ET.fromstring(xml_text)
+    pages: list[list[WordBox]] = []
+    for elem in root.iter():
+        if _strip_ns(elem.tag) != "page":
+            continue
+        words: list[WordBox] = []
+        for sub in elem.iter():
+            if _strip_ns(sub.tag) != "word":
+                continue
+            text = (sub.text or "").strip()
+            if not text:
+                continue
+            words.append(
+                WordBox(
+                    text=text,
+                    x0=float(sub.attrib["xMin"]),
+                    y0=float(sub.attrib["yMin"]),
+                    x1=float(sub.attrib["xMax"]),
+                    y1=float(sub.attrib["yMax"]),
+                )
+            )
+        pages.append(words)
+    return pages
+
+
+_IDENTITY_MATRIX = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
+_TRANSFORM_RE = re.compile(r"([a-zA-Z]+)\s*\(([^)]*)\)")
+_PATH_TOKEN_RE = re.compile(r"[MLHVCSQTAZmlhvcsqtaz]|-?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?")
+_CURVE_CMDS = frozenset("CcQqAaSsTt")
+
+
+def _mul_matrix(
+    m1: tuple[float, float, float, float, float, float],
+    m2: tuple[float, float, float, float, float, float],
+) -> tuple[float, float, float, float, float, float]:
+    a1, b1, c1, d1, e1, f1 = m1
+    a2, b2, c2, d2, e2, f2 = m2
+    return (
+        a1 * a2 + c1 * b2,
+        b1 * a2 + d1 * b2,
+        a1 * c2 + c1 * d2,
+        b1 * c2 + d1 * d2,
+        a1 * e2 + c1 * f2 + e1,
+        b1 * e2 + d1 * f2 + f1,
+    )
+
+
+def _apply_matrix(
+    m: tuple[float, float, float, float, float, float], x: float, y: float
+) -> tuple[float, float]:
+    a, b, c, d, e, f = m
+    return (a * x + c * y + e, b * x + d * y + f)
+
+
+def _parse_transform(
+    attr: str | None,
+) -> tuple[float, float, float, float, float, float]:
+    if not attr:
+        return _IDENTITY_MATRIX
+    mat = _IDENTITY_MATRIX
+    for name, raw_args in _TRANSFORM_RE.findall(attr):
+        nums = [float(v) for v in re.split(r"[\s,]+", raw_args.strip()) if v]
+        kind = name.lower()
+        step = _IDENTITY_MATRIX
+        if kind == "matrix" and len(nums) == 6:
+            step = (nums[0], nums[1], nums[2], nums[3], nums[4], nums[5])
+        elif kind == "translate":
+            tx = nums[0]
+            ty = nums[1] if len(nums) > 1 else 0.0
+            step = (1.0, 0.0, 0.0, 1.0, tx, ty)
+        elif kind == "scale":
+            sx = nums[0]
+            sy = nums[1] if len(nums) > 1 else sx
+            step = (sx, 0.0, 0.0, sy, 0.0, 0.0)
+        elif kind == "rotate" and nums:
+            rad = math.radians(nums[0])
+            cos_a, sin_a = math.cos(rad), math.sin(rad)
+            rot = (cos_a, sin_a, -sin_a, cos_a, 0.0, 0.0)
+            if len(nums) == 3:
+                cx, cy = nums[1], nums[2]
+                step = _mul_matrix(
+                    (1.0, 0.0, 0.0, 1.0, cx, cy),
+                    _mul_matrix(rot, (1.0, 0.0, 0.0, 1.0, -cx, -cy)),
+                )
+            else:
+                step = rot
+        mat = _mul_matrix(mat, step)
+    return mat
+
+
+def _parse_svg_path_points(d: str) -> list[tuple[float, float]] | None:
+    """Return vertices of a straight-segment SVG path, or None if it uses curves."""
+    tokens = _PATH_TOKEN_RE.findall(d)
+    if not tokens:
+        return None
+    pts: list[tuple[float, float]] = []
+    cmd = ""
+    i = 0
+    cx = cy = sx = sy = 0.0
+    while i < len(tokens):
+        tok = tokens[i]
+        if tok.isalpha():
+            cmd = tok
+            i += 1
+            if cmd in _CURVE_CMDS:
+                return None
+            if cmd in ("Z", "z"):
+                cx, cy = sx, sy
+            continue
+        if not cmd:
+            return None
+        if cmd in ("M", "m", "L", "l"):
+            if i + 1 >= len(tokens):
+                break
+            x, y = float(tokens[i]), float(tokens[i + 1])
+            i += 2
+            if cmd in ("m", "l"):
+                cx += x
+                cy += y
+            else:
+                cx, cy = x, y
+            if cmd in ("M", "m"):
+                sx, sy = cx, cy
+                cmd = "L" if cmd == "M" else "l"
+            pts.append((cx, cy))
+        elif cmd in ("H", "h"):
+            x = float(tokens[i])
+            i += 1
+            cx = cx + x if cmd == "h" else x
+            pts.append((cx, cy))
+        elif cmd in ("V", "v"):
+            y = float(tokens[i])
+            i += 1
+            cy = cy + y if cmd == "v" else y
+            pts.append((cx, cy))
+        else:
+            return None
+    return pts if len(pts) >= 2 else None
+
+
+def _style_value(attrib: dict[str, str], prop: str) -> str | None:
+    if prop in attrib:
+        return attrib[prop]
+    style = attrib.get("style") or ""
+    match = re.search(rf"(?:^|;)\s*{re.escape(prop)}\s*:\s*([^;]+)", style, re.I)
+    return match.group(1).strip() if match else None
+
+
+def extract_svg_page_geometry(path: Path, page_num: int) -> tuple[list[HBar], list[tuple[float, float]]]:
+    """Extract horizontal thin bars (HBar) and glyph baseline points from one PDF page via pdftocairo."""
+    _require_pdf_tools()
+    done = subprocess.run(
+        ["pdftocairo", "-svg", "-f", str(page_num), "-l", str(page_num), str(path), "-"],
+        capture_output=True,
+        check=False,
+    )
+    if done.returncode != 0:
+        err = done.stderr.decode("utf-8", errors="replace").strip()
+        raise ValueError(f"pdftocairo -svg failed on {path} page {page_num}: {err}")
+    svg_text = _XML_INVALID_CTRL_RE.sub("", done.stdout.decode("utf-8", errors="replace"))
+    root = ET.fromstring(svg_text)
+    bars: list[HBar] = []
+    glyphs: list[tuple[float, float]] = []
+
+    def walk(
+        node: ET.Element,
+        mat: tuple[float, float, float, float, float, float],
+        in_defs: bool,
+        cur_fill: str,
+        cur_stroke: str,
+    ) -> None:
+        tag = _strip_ns(node.tag)
+        if in_defs or tag == "defs":
+            return
+        local_mat = _mul_matrix(mat, _parse_transform(node.attrib.get("transform")))
+        fill = _style_value(node.attrib, "fill") or cur_fill
+        stroke = _style_value(node.attrib, "stroke") or cur_stroke
+        if tag == "use":
+            x_raw = node.attrib.get("x")
+            y_raw = node.attrib.get("y")
+            if x_raw is not None and y_raw is not None:
+                glyphs.append(_apply_matrix(local_mat, float(x_raw), float(y_raw)))
+        elif tag == "path":
+            has_paint = fill.lower() != "none" or stroke.lower() != "none"
+            d = node.attrib.get("d")
+            if has_paint and d:
+                pts = _parse_svg_path_points(d)
+                if pts is not None:
+                    tpts = [_apply_matrix(local_mat, px, py) for px, py in pts]
+                    xs = [p[0] for p in tpts]
+                    ys = [p[1] for p in tpts]
+                    bx0, bx1 = min(xs), max(xs)
+                    by0, by1 = min(ys), max(ys)
+                    width = bx1 - bx0
+                    height = by1 - by0
+                    if width >= 1.5 and height <= 2.5:
+                        bars.append(HBar(bx0, bx1, (by0 + by1) / 2.0, height))
+        elif tag == "rect":
+            has_paint = fill.lower() != "none" or stroke.lower() != "none"
+            if has_paint:
+                rx = float(node.attrib.get("x", "0"))
+                ry = float(node.attrib.get("y", "0"))
+                rw = float(node.attrib.get("width", "0"))
+                rh = float(node.attrib.get("height", "0"))
+                corners = [
+                    _apply_matrix(local_mat, rx, ry),
+                    _apply_matrix(local_mat, rx + rw, ry),
+                    _apply_matrix(local_mat, rx, ry + rh),
+                    _apply_matrix(local_mat, rx + rw, ry + rh),
+                ]
+                xs = [p[0] for p in corners]
+                ys = [p[1] for p in corners]
+                bx0, bx1 = min(xs), max(xs)
+                by0, by1 = min(ys), max(ys)
+                if (bx1 - bx0) >= 1.5 and (by1 - by0) <= 2.5:
+                    bars.append(HBar(bx0, bx1, (by0 + by1) / 2.0, by1 - by0))
+        elif tag == "line":
+            if stroke.lower() != "none":
+                p1 = _apply_matrix(
+                    local_mat, float(node.attrib.get("x1", "0")), float(node.attrib.get("y1", "0"))
+                )
+                p2 = _apply_matrix(
+                    local_mat, float(node.attrib.get("x2", "0")), float(node.attrib.get("y2", "0"))
+                )
+                bx0, bx1 = min(p1[0], p2[0]), max(p1[0], p2[0])
+                by0, by1 = min(p1[1], p2[1]), max(p1[1], p2[1])
+                if (bx1 - bx0) >= 1.5 and (by1 - by0) <= 2.5:
+                    bars.append(HBar(bx0, bx1, (by0 + by1) / 2.0, by1 - by0))
+        for child in node:
+            walk(child, local_mat, False, fill, stroke)
+
+    walk(root, _IDENTITY_MATRIX, False, "black", "none")
+    return bars, glyphs
+
+
+def _merged_overlap(x0: float, x1: float, bars: list[HBar]) -> float:
+    intervals = sorted((max(x0, b.x0), min(x1, b.x1)) for b in bars if min(x1, b.x1) > max(x0, b.x0))
+    if not intervals:
+        return 0.0
+    total = 0.0
+    cur_s, cur_e = intervals[0]
+    for s, e in intervals[1:]:
+        if s <= cur_e:
+            cur_e = max(cur_e, e)
+        else:
+            total += cur_e - cur_s
+            cur_s, cur_e = s, e
+    return total + (cur_e - cur_s)
+
+
+def _char_intervals(
+    word: WordBox, glyphs: list[tuple[float, float]]
+) -> list[tuple[float, float]]:
+    n = len(word.text)
+    if n == 0:
+        return []
+    if n == 1:
+        return [(word.x0, word.x1)]
+    pts = sorted(
+        (gx, gy)
+        for gx, gy in glyphs
+        if word.x0 - 1.5 <= gx <= word.x1 + 1.5 and word.y0 <= gy <= word.y1 + 2.0
+    )
+    if len(pts) >= n:
+        # Filter to glyphs near the median baseline so superscripts/nearby lines don't shift indices.
+        if len(pts) > n:
+            y_med = statistics.median(p[1] for p in pts)
+            near = [p for p in pts if abs(p[1] - y_med) <= 2.5]
+            if len(near) >= n:
+                pts = near
+        pts = pts[:n]
+        xs = [p[0] for p in pts]
+        intervals: list[tuple[float, float]] = []
+        for idx in range(n):
+            cx0 = xs[idx]
+            cx1 = xs[idx + 1] if idx + 1 < n else max(word.x1, cx0 + 1.0)
+            intervals.append((cx0, max(cx0, cx1)))
+        return intervals
+    step = (word.x1 - word.x0) / n
+    return [(word.x0 + i * step, word.x0 + (i + 1) * step) for i in range(n)]
+
+
+def _format_marked_runs(text: str, marks: list[str]) -> str:
+    out: list[str] = []
+    i = 0
+    while i < len(text):
+        kind = marks[i]
+        j = i + 1
+        while j < len(text) and marks[j] == kind:
+            j += 1
+        seg = text[i:j]
+        if kind == "strike":
+            out.append(f"~~{seg}~~")
+        elif kind == "under":
+            out.append(f"++{seg}++")
+        else:
+            out.append(seg)
+        i = j
+    return "".join(out)
+
+
+def _join_word_tokens(tokens: list[tuple[WordBox, str]]) -> str:
+    """Join `(WordBox, text)` tokens, omitting spaces when adjacent words touch on one line
+    (e.g. pdftotext splitting an italic word from a trailing upright comma)."""
+    if not tokens:
+        return ""
+    parts = [tokens[0][1]]
+    prev_box = tokens[0][0]
+    for box, text in tokens[1:]:
+        same_line = min(prev_box.y1, box.y1) - max(prev_box.y0, box.y0) > 0
+        gap = box.x0 - prev_box.x1
+        if same_line and -1.5 <= gap <= 0.8:
+            parts.append(text)
+        else:
+            parts.append(" ")
+            parts.append(text)
+        prev_box = box
+    return "".join(parts)
+
+
+def clean_pdf_page(
+    words: list[WordBox], bars: list[HBar], glyphs: list[tuple[float, float]]
+) -> tuple[str, str, list[str]]:
+    """Classify struck-through and underlined words on one PDF page.
+
+    Returns `(normalised_clean_text, redline_annotated_text, struck_words)`.
+    """
+    clean_tokens: list[tuple[WordBox, str]] = []
+    redline_tokens: list[tuple[WordBox, str]] = []
+    struck_words: list[str] = []
+
+    for word in words:
+        ww = word.x1 - word.x0
+        wh = word.y1 - word.y0
+        if ww <= 0 or wh <= 0:
+            clean_tokens.append((word, word.text))
+            redline_tokens.append((word, word.text))
+            continue
+
+        word_glyphs = [
+            gy
+            for gx, gy in glyphs
+            if word.x0 - 1.5 <= gx <= word.x1 + 1.5 and word.y0 <= gy <= word.y1 + 2.0
+        ]
+        y_base = statistics.median(word_glyphs) if word_glyphs else None
+
+        strike_bars: list[HBar] = []
+        under_bars: list[HBar] = []
+        for bar in bars:
+            overlap = min(word.x1, bar.x1) - max(word.x0, bar.x0)
+            if overlap <= 0.5:
+                continue
+            if word.y0 + 0.25 * wh <= bar.y_mid <= word.y0 + 0.76 * wh and (
+                y_base is None or bar.y_mid <= y_base - 0.5
+            ):
+                strike_bars.append(bar)
+            elif word.y0 + 0.78 * wh <= bar.y_mid <= word.y1 + 3.0 and (
+                y_base is None or bar.y_mid >= y_base + 0.3
+            ):
+                under_bars.append(bar)
+
+        strike_w = _merged_overlap(word.x0, word.x1, strike_bars) if strike_bars else 0.0
+        under_w = _merged_overlap(word.x0, word.x1, under_bars) if under_bars else 0.0
+
+        if strike_w / ww >= 0.70 or (len(word.text) == 1 and strike_w > 0.5):
+            redline_tokens.append((word, f"~~{word.text}~~"))
+            struck_words.append(word.text)
+        elif strike_w > 0.5:
+            intervals = _char_intervals(word, glyphs)
+            marks: list[str] = []
+            clean_chars: list[str] = []
+            struck_chars: list[str] = []
+            for ch, (cx0, cx1) in zip(word.text, intervals):
+                mid = (cx0 + cx1) / 2.0
+                if any(b.x0 - 0.3 <= mid <= b.x1 + 0.3 for b in strike_bars):
+                    marks.append("strike")
+                    struck_chars.append(ch)
+                else:
+                    clean_chars.append(ch)
+                    if any(b.x0 - 0.3 <= mid <= b.x1 + 0.3 for b in under_bars):
+                        marks.append("under")
+                    else:
+                        marks.append("plain")
+            if clean_chars:
+                clean_tokens.append((word, "".join(clean_chars)))
+            redline_tokens.append((word, _format_marked_runs(word.text, marks)))
+            if struck_chars:
+                struck_words.append("".join(struck_chars))
+        else:
+            clean_tokens.append((word, word.text))
+            if under_w / ww >= 0.70 or (len(word.text) == 1 and under_w > 0.5):
+                redline_tokens.append((word, f"++{word.text}++"))
+            elif under_w > 0.5:
+                intervals = _char_intervals(word, glyphs)
+                marks = [
+                    "under"
+                    if any(b.x0 - 0.3 <= (cx0 + cx1) / 2.0 <= b.x1 + 0.3 for b in under_bars)
+                    else "plain"
+                    for cx0, cx1 in intervals
+                ]
+                redline_tokens.append((word, _format_marked_runs(word.text, marks)))
+            else:
+                redline_tokens.append((word, word.text))
+
+    return (
+        normalise(_join_word_tokens(clean_tokens)),
+        _join_word_tokens(redline_tokens),
+        struck_words,
+    )
+
+
+class PdfCorpus:
+    """Lazy, strikethrough-aware PDF text store for a single PDF source."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self._layout_pages = extract_pdf_word_pages(path, layout=True)
+        self._nolayout_pages: list[list[WordBox]] | None = None
+        self._raw_layout = [
+            normalise(_join_word_tokens([(w, w.text) for w in page])) for page in self._layout_pages
+        ]
+        self._raw_nolayout: list[str] | None = None
+        self._svg_cache: dict[int, tuple[list[HBar], list[tuple[float, float]]]] = {}
+        self._clean_layout_cache: dict[int, str] = {}
+        self._clean_nolayout_cache: dict[int, str] = {}
+
+    def page_count(self) -> int:
+        return len(self._layout_pages)
+
+    def _geometry(self, idx: int) -> tuple[list[HBar], list[tuple[float, float]]]:
+        if idx not in self._svg_cache:
+            self._svg_cache[idx] = extract_svg_page_geometry(self.path, idx + 1)
+        return self._svg_cache[idx]
+
+    def _clean_page(self, idx: int, layout: bool) -> str:
+        cache = self._clean_layout_cache if layout else self._clean_nolayout_cache
+        if idx in cache:
+            return cache[idx]
+        if layout:
+            words = self._layout_pages[idx]
+        else:
+            if self._nolayout_pages is None:
+                self._nolayout_pages = extract_pdf_word_pages(self.path, layout=False)
+            words = self._nolayout_pages[idx] if idx < len(self._nolayout_pages) else []
+        bars, glyphs = self._geometry(idx)
+        clean, _, _ = clean_pdf_page(words, bars, glyphs)
+        cache[idx] = clean
+        return clean
+
+    def _raw_pages(self, layout: bool) -> list[str]:
+        if layout:
+            return self._raw_layout
+        if self._raw_nolayout is None:
+            if self._nolayout_pages is None:
+                self._nolayout_pages = extract_pdf_word_pages(self.path, layout=False)
+            self._raw_nolayout = [
+                normalise(_join_word_tokens([(w, w.text) for w in page]))
+                for page in self._nolayout_pages
+            ]
+        return self._raw_nolayout
+
+    @staticmethod
+    def _candidate_windows(parts: list[str], raw_pages: list[str]) -> tuple[list[int], list[tuple[int, int]]]:
+        tokens = [tok for p in parts for tok in re.findall(r"[A-Za-z0-9]+", p)]
+        singles: list[int] = []
+        pairs: list[tuple[int, int]] = []
+        for idx, raw in enumerate(raw_pages):
+            if all(tok in raw for tok in tokens):
+                singles.append(idx)
+        for idx in range(len(raw_pages) - 1):
+            if idx in singles or (idx + 1) in singles:
+                continue
+            combined = raw_pages[idx] + " " + raw_pages[idx + 1]
+            if all(tok in combined for tok in tokens):
+                pairs.append((idx, idx + 1))
+        return singles, pairs
+
+    def contains(self, parts: list[str]) -> bool:
+        for layout in (True, False):
+            raw_pages = self._raw_pages(layout)
+            singles, pairs = self._candidate_windows(parts, raw_pages)
+            if not singles and not pairs:
+                continue
+            for idx in singles:
+                if found_in(parts, [self._clean_page(idx, layout)]):
+                    return True
+            for i1, i2 in pairs:
+                combined = self._clean_page(i1, layout) + " " + self._clean_page(i2, layout)
+                if found_in(parts, [combined]):
+                    return True
+        return False
+
+    def match_in_raw(self, parts: list[str]) -> int | None:
+        """Return 1-based page number if `parts` matches raw uncleaned PDF text, else None."""
+        for layout in (True, False):
+            raw_pages = self._raw_pages(layout)
+            singles, pairs = self._candidate_windows(parts, raw_pages)
+            for idx in singles:
+                if found_in(parts, [raw_pages[idx]]):
+                    return idx + 1
+            for i1, i2 in pairs:
+                if found_in(parts, [raw_pages[i1] + " " + raw_pages[i2]]):
+                    return i1 + 1
+        return None
+
+
+def _pdf_texts_clean(path: Path) -> list[str]:
+    """Cleaned text of a PDF (struck-through words removed), with and without layout."""
+    layout_pages = extract_pdf_word_pages(path, layout=True)
+    nolayout_pages = extract_pdf_word_pages(path, layout=False)
+    n_pages = len(layout_pages)
+    if n_pages == 0:
+        return ["", ""]
+
+    def geom(idx: int) -> tuple[list[HBar], list[tuple[float, float]]]:
+        return extract_svg_page_geometry(path, idx + 1)
+
+    if n_pages > 1:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, n_pages)) as pool:
+            geoms = list(pool.map(geom, range(n_pages)))
+    else:
+        geoms = [geom(0)]
+
+    out_layout: list[str] = []
+    out_nolayout: list[str] = []
+    for idx in range(n_pages):
+        bars, glyphs = geoms[idx]
+        c_lay, _, _ = clean_pdf_page(layout_pages[idx], bars, glyphs)
+        out_layout.append(c_lay)
+        nl_words = nolayout_pages[idx] if idx < len(nolayout_pages) else []
+        c_nolay, _, _ = clean_pdf_page(nl_words, bars, glyphs)
+        out_nolayout.append(c_nolay)
+    return [" ".join(t for t in out_layout if t), " ".join(t for t in out_nolayout if t)]
 
 
 def pdf_texts(path: Path) -> list[str]:
-    """The text of a PDF as pdftotext gives it, with and without -layout."""
-    if shutil.which("pdftotext") is None:
-        raise MissingTool("pdftotext is needed to read PDF sources: brew install poppler")
-    texts = []
-    for options in (["-layout"], []):
-        done = subprocess.run(
-            ["pdftotext", *options, str(path), "-"], capture_output=True, check=False
-        )
-        if done.returncode == 0:
-            texts.append(done.stdout.decode("utf-8", errors="replace"))
-    return texts
+    """The cleaned text of a PDF (struck-through words removed), with and without -layout."""
+    return _pdf_texts_clean(path)
+
+
+_DEFAULT_PDF_TEXTS = pdf_texts
+
+
+def dump_pdf_redlines(path: Path, page_nums: list[int] | None = None) -> list[PageRedline]:
+    """Extract clean, raw, and redline-annotated (~~deleted~~ / ++inserted++) text per page."""
+    layout_pages = extract_pdf_word_pages(path, layout=True)
+    total = len(layout_pages)
+    if page_nums is None:
+        selected = list(range(1, total + 1))
+    else:
+        for pno in page_nums:
+            if pno < 1 or pno > total:
+                raise ValueError(f"page {pno} out of range (1..{total}) for {path}")
+        selected = page_nums
+    results: list[PageRedline] = []
+    for pno in selected:
+        words = layout_pages[pno - 1]
+        bars, glyphs = extract_svg_page_geometry(path, pno)
+        clean, redline, struck = clean_pdf_page(words, bars, glyphs)
+        raw = normalise(_join_word_tokens([(w, w.text) for w in words]))
+        results.append(PageRedline(pno, clean, raw, redline, struck))
+    return results
 
 
 def source_texts(path: Path) -> list[str]:
-    """The normalised texts a source can be quoted from."""
+    """The normalised texts a source can be quoted from (with struck-through text removed)."""
     if path.suffix.lower() == ".pdf":
         return [normalise(text) for text in pdf_texts(path)]
-    return [normalise(page_text(path.read_bytes()))]
+    return [normalise(page_text(path.read_bytes(), drop_struck=True))]
 
 
 def undated(text: str) -> str:
@@ -318,6 +984,124 @@ def add_quotations(
         for first, second in zip(marks[0::2], marks[1::2]):
             line = start + text[:first].count("\n")
             quotations.append(Quotation(name, line, text[first + 1 : second]))
+
+
+class _HtmlQuotations(HTMLParser):
+    """Extract `<q>` elements and double-quoted prose passages from an HTML file."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__(convert_charrefs=True)
+        self.name = name
+        self.skip_stack: list[tuple[str, bool]] = []
+        self.skip_count = 0
+        self.q_depth = 0
+        self.q_parts: list[str] = []
+        self.q_line = 0
+        self.text_parts: list[str] = []
+        self.text_line = 1
+        self.quotations: list[Quotation] = []
+        self.problems: list[str] = []
+
+    def _flush_text(self) -> None:
+        if self.text_parts:
+            add_quotations(
+                self.name, [("".join(self.text_parts), self.text_line)], self.quotations, self.problems
+            )
+            self.text_parts.clear()
+
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        attrs_dict = dict(attrs)
+        if tag not in VOID_TAGS:
+            skipped = tag in DROPPED_TAGS or tag in STRUCK_TAGS or bool(
+                LINE_THROUGH_RE.search(attrs_dict.get("style") or "")
+            )
+            self.skip_stack.append((tag, skipped))
+            if skipped:
+                self.skip_count += 1
+        if self.skip_count:
+            return
+        if tag == "q":
+            self._flush_text()
+            if self.q_depth == 0:
+                self.q_line = self.getpos()[0]
+                self.q_parts.clear()
+            self.q_depth += 1
+        elif tag in ("p", "li", "td", "th", "h1", "h2", "h3", "h4", "h5", "h6", "div", "blockquote"):
+            self._flush_text()
+            self.text_line = self.getpos()[0]
+        elif self.q_depth:
+            self.q_parts.append(" ")
+        else:
+            if not self.text_parts:
+                self.text_line = self.getpos()[0]
+            self.text_parts.append(" ")
+
+    def handle_endtag(self, tag: str) -> None:
+        was_skipped = self.skip_count > 0
+        if tag not in VOID_TAGS:
+            for idx in range(len(self.skip_stack) - 1, -1, -1):
+                if self.skip_stack[idx][0] == tag:
+                    for _, s in self.skip_stack[idx:]:
+                        if s:
+                            self.skip_count -= 1
+                    del self.skip_stack[idx:]
+                    break
+        if was_skipped:
+            return
+        if tag == "q" and self.q_depth:
+            self.q_depth -= 1
+            if self.q_depth == 0:
+                q_text = "".join(self.q_parts).strip()
+                if q_text:
+                    self.quotations.append(Quotation(self.name, self.q_line, q_text))
+                self.q_parts.clear()
+                self.text_line = self.getpos()[0]
+        elif tag in ("p", "li", "td", "th", "h1", "h2", "h3", "h4", "h5", "h6", "div", "blockquote"):
+            self._flush_text()
+        elif self.q_depth:
+            self.q_parts.append(" ")
+        else:
+            self.text_parts.append(" ")
+
+    def handle_data(self, data: str) -> None:
+        if self.skip_count:
+            return
+        if self.q_depth:
+            self.q_parts.append(data)
+        else:
+            if not self.text_parts:
+                self.text_line = self.getpos()[0]
+            self.text_parts.append(data)
+
+    def close(self) -> None:
+        super().close()
+        self._flush_text()
+
+
+def quotations_in_file(path: Path) -> tuple[list[Quotation], list[str]]:
+    """Extract quotations from a standalone file (`.html`, `.md`, `.txt`, `.json`, `.bend`)."""
+    quotations: list[Quotation] = []
+    problems: list[str] = []
+    name = path.name
+    suffix = path.suffix.lower()
+    raw = path.read_text(encoding="utf-8")
+    if suffix in (".html", ".htm"):
+        parser = _HtmlQuotations(name)
+        parser.feed(raw)
+        parser.close()
+        return parser.quotations, parser.problems
+    if suffix == ".json":
+        try:
+            value = json.loads(raw)
+        except ValueError as error:
+            return [], [f"could not read {name}: {error}"]
+        add_quotations(name, json_blocks(raw, json_strings(value)), quotations, problems)
+        return quotations, problems
+    if suffix == ".bend":
+        add_quotations(name, bend_blocks(raw), quotations, problems)
+        return quotations, problems
+    add_quotations(name, readme_blocks(raw), quotations, problems)
+    return quotations, problems
 
 
 def quotations_in(rule: Path) -> tuple[list[Quotation], list[str]]:
@@ -479,6 +1263,35 @@ def record_hashes(sources: list[dict], folder: Path, today: str) -> None:
         entry["sha256"] = digest
 
 
+def _parse_page_spec(spec: str) -> list[int]:
+    """Parse `--pages` like `'33'`, `'71-72'`, `'1,5-7'` into sorted unique 1-based page numbers."""
+    pages: list[int] = []
+    seen: set[int] = set()
+    for part in spec.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        if "-" in part:
+            lo_s, hi_s = part.split("-", 1)
+            lo, hi = int(lo_s.strip()), int(hi_s.strip())
+            if lo < 1 or hi < lo:
+                raise ValueError(f"invalid page range {part!r}")
+            for pno in range(lo, hi + 1):
+                if pno not in seen:
+                    seen.add(pno)
+                    pages.append(pno)
+        else:
+            pno = int(part)
+            if pno < 1:
+                raise ValueError(f"invalid page number {pno}")
+            if pno not in seen:
+                seen.add(pno)
+                pages.append(pno)
+    if not pages:
+        raise ValueError("empty --pages specification")
+    return pages
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -497,10 +1310,51 @@ def main(argv: list[str] | None = None) -> int:
         metavar="REPORT",
         help="check every rule that has a sources.json (or the ones named) and write a report",
     )
+    parser.add_argument(
+        "--dump-redline",
+        type=Path,
+        metavar="PDF",
+        help="print page text with ~~deleted~~ and ++inserted++ markers for a PDF",
+    )
+    parser.add_argument(
+        "--pages",
+        type=str,
+        help="optional page range for --dump-redline (for example 71-72 or 33)",
+    )
+    parser.add_argument(
+        "--check-file",
+        type=Path,
+        nargs="+",
+        metavar="FILE",
+        help="check quoted passages in FILE(s) against RULE_DIR/sources.json",
+    )
     args = parser.parse_args(argv)
 
+    if args.dump_redline is not None:
+        if args.rule_dir or args.watch or args.sources or args.record or args.check_file:
+            parser.error("--dump-redline takes only a PDF path and optional --pages")
+        if not args.dump_redline.is_file():
+            print(f"No such PDF file: {args.dump_redline}")
+            return 2
+        try:
+            page_nums = _parse_page_spec(args.pages) if args.pages else None
+            pages = dump_pdf_redlines(args.dump_redline, page_nums)
+        except MissingTool as error:
+            print(error)
+            return 2
+        except ValueError as error:
+            print(error)
+            return 2
+        for page in pages:
+            print(f"=== Page {page.page_num} ===")
+            print(page.redline_text)
+        return 0
+
+    if args.pages is not None:
+        parser.error("--pages requires --dump-redline")
+
     if args.watch is not None:
-        if args.sources is not None or args.record:
+        if args.sources is not None or args.record or args.check_file is not None:
             parser.error("--watch downloads the sources itself and records nothing")
         return watch([Path(name) for name in args.rule_dir] or rules_with_a_record(), args.watch)
     if len(args.rule_dir) != 1:
@@ -509,6 +1363,13 @@ def main(argv: list[str] | None = None) -> int:
     if not rule.is_dir():
         print(f"No such rule folder: {rule}")
         return 2
+    if args.check_file is not None:
+        if args.record:
+            parser.error("--check-file cannot be combined with --record")
+        for target in args.check_file:
+            if not target.is_file():
+                print(f"No such file: {target}")
+                return 2
     try:
         record = load_record(rule)
         rule_urls = rule_urls_of(rule)
@@ -520,13 +1381,29 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.sources is not None:
         return check(
-            rule, record, sources, args.sources, set(), problems, args.record, args.verbose
+            rule,
+            record,
+            sources,
+            args.sources,
+            set(),
+            problems,
+            args.record,
+            args.verbose,
+            check_files=args.check_file,
         )
     with tempfile.TemporaryDirectory() as scratch:
         download_problems, failed = download(sources, Path(scratch))
         problems += download_problems
         return check(
-            rule, record, sources, Path(scratch), failed, problems, args.record, args.verbose
+            rule,
+            record,
+            sources,
+            Path(scratch),
+            failed,
+            problems,
+            args.record,
+            args.verbose,
+            check_files=args.check_file,
         )
 
 
@@ -540,6 +1417,7 @@ def check(
     record_now: bool,
     verbose: bool,
     notes: list[tuple[str, str]] | None = None,
+    check_files: list[Path] | None = None,
 ) -> int:
     """The whole check against the files in the folder. Prints a line per source, a line
     per problem quotation, and the summary. Returns the exit code. Each thing found here is
@@ -555,6 +1433,9 @@ def check(
         (rule / "sources.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n")
 
     texts: dict[str, list[str]] = {}
+    pdf_corpora: dict[str, PdfCorpus] = {}
+    raw_html_texts: dict[str, list[str]] = {}
+    use_pdf_corpus = pdf_texts is _DEFAULT_PDF_TEXTS
     lines: list[str] = []
     unchanged = 0
     for entry in sources:
@@ -581,7 +1462,14 @@ def check(
             problems.append(f"CHANGED since it was read on {entry.get('read_on', '?')}: {name}")
             notes.append(("changed", lines[-1]))
         try:
-            texts[name] = source_texts(path)
+            if path.suffix.lower() == ".pdf" and use_pdf_corpus:
+                pdf_corpora[name] = PdfCorpus(path)
+            else:
+                texts[name] = source_texts(path)
+                if path.suffix.lower() != ".pdf":
+                    raw_html_texts[name] = [
+                        normalise(page_text(path.read_bytes(), drop_struck=False))
+                    ]
         except MissingTool as error:
             print(error)
             return 2
@@ -589,7 +1477,15 @@ def check(
         print(line)
 
     try:
-        quotations, scan_problems = quotations_in(rule)
+        if check_files is not None:
+            quotations: list[Quotation] = []
+            scan_problems: list[str] = []
+            for target in check_files:
+                q_list, p_list = quotations_in_file(target)
+                quotations.extend(q_list)
+                scan_problems.extend(p_list)
+        else:
+            quotations, scan_problems = quotations_in(rule)
     except Exception as error:  # a file that cannot be read should not stop the report
         print(f"could not read the rule's files: {error}")
         return 1
@@ -614,19 +1510,44 @@ def check(
             continue
         where = next((name for name, text in texts.items() if found_in(parts, text)), None)
         if where is None:
+            where = next(
+                (name for name, corpus in pdf_corpora.items() if corpus.contains(parts)), None
+            )
+        if where is None:
             missing += 1
-            print(f'not found in the sources read  {quotation.file}:{quotation.line}  "{quote}"')
-            problems.append(f"not found in the sources read  {quotation.file}:{quotation.line}")
-            notes.append(("not found", f'{problems[-1]}  "{quote}"'))
+            struck_hit: tuple[str, int | None] | None = None
+            for name, corpus in pdf_corpora.items():
+                pno = corpus.match_in_raw(parts)
+                if pno is not None:
+                    struck_hit = (name, pno)
+                    break
+            if struck_hit is None:
+                for name, raw_text in raw_html_texts.items():
+                    if found_in(parts, raw_text):
+                        struck_hit = (name, None)
+                        break
+            if struck_hit is not None:
+                src_name, pno = struck_hit
+                loc = f"{src_name}, p. {pno}" if pno is not None else src_name
+                msg = (
+                    f"quotation includes struck-through (deleted) text  "
+                    f'{quotation.file}:{quotation.line}  "{quote}"  (in {loc})'
+                )
+            else:
+                msg = f'not found in the sources read  {quotation.file}:{quotation.line}  "{quote}"'
+            print(msg)
+            problems.append(msg.split('  "', 1)[0])
+            notes.append(("not found", msg))
         else:
             found += 1
             if verbose:
                 print(f'{quotation.file}:{quotation.line}  found in {where}  "{quote[:70]}"')
-    for text in record.get("not_quotations", []):
-        if normalise(text) not in {normalise(q.text) for q in quotations}:
-            print(f'listed as not a quotation but not used: "{text}"')
-            problems.append("listed as not a quotation but not used")
-            notes.append(("record", f'listed as not a quotation but not used: "{text}"'))
+    if check_files is None:
+        for text in record.get("not_quotations", []):
+            if normalise(text) not in {normalise(q.text) for q in quotations}:
+                print(f'listed as not a quotation but not used: "{text}"')
+                problems.append("listed as not a quotation but not used")
+                notes.append(("record", f'listed as not a quotation but not used: "{text}"'))
     print("")
 
     print(
@@ -634,9 +1555,10 @@ def check(
         f"{skipped} passages listed as not quotations; "
         f"{len(sources)} sources, {unchanged} unchanged"
     )
-    if len(texts) < len(sources):
+    loaded_sources = len(texts) + len(pdf_corpora)
+    if loaded_sources < len(sources):
         print(
-            f"{len(sources) - len(texts)} of the sources could not be read, so a quotation "
+            f"{len(sources) - loaded_sources} of the sources could not be read, so a quotation "
             "from one of them shows as not found."
         )
     return 1 if problems else 0

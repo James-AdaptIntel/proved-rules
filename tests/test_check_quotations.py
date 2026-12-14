@@ -683,3 +683,238 @@ def test_without_watch_exactly_one_rule_folder_is_named(capsys):
     with pytest.raises(SystemExit) as stopped:
         cq.main([])
     assert stopped.value.code == 2
+
+
+# ---- strikethrough-aware HTML/PDF checks & CLI tools ---------------------------------------
+
+
+def _build_synthetic_pdf(stream: str) -> bytes:
+    """Build a minimal valid single-page PDF 1.4 using standard Helvetica font."""
+    stream_bytes = stream.encode("latin-1")
+    objs = [
+        b"1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+        b"2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+        (
+            b"3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
+            b"/Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n"
+        ),
+        b"4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
+        (
+            f"5 0 obj\n<< /Length {len(stream_bytes)} >>\nstream\n".encode("latin-1")
+            + stream_bytes
+            + b"\nendstream\nendobj\n"
+        ),
+    ]
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = [0]
+    for obj in objs:
+        offsets.append(len(out))
+        out.extend(obj)
+    xref_pos = len(out)
+    out.extend(f"xref\n0 {len(objs) + 1}\n0000000000 65535 f \n".encode("latin-1"))
+    for off in offsets[1:]:
+        out.extend(f"{off:010d} 00000 n \n".encode("latin-1"))
+    out.extend(
+        (
+            f"trailer\n<< /Size {len(objs) + 1} /Root 1 0 R >>\n"
+            f"startxref\n{xref_pos}\n%%EOF\n"
+        ).encode("latin-1")
+    )
+    return bytes(out)
+
+
+def _pdf_record(pdf_bytes: bytes, name: str = "doc.pdf") -> dict:
+    return {
+        "about": "synthetic pdf test",
+        "sources": [
+            {
+                "file": name,
+                "url": URL,
+                "sha256": hashlib.sha256(pdf_bytes).hexdigest(),
+                "read_on": "2026-12-14",
+            }
+        ],
+    }
+
+
+def test_html_struck_through_tags_and_style(tmp_path, capsys):
+    html = (
+        "<html><body><main>"
+        "<p>A <del>financial instruments</del> financial instrument traded on a "
+        "<span style='text-decoration: underline'>qualifying</span> trading venue; "
+        "<s>and</s> <strike>deleted</strike> <span style=\"text-decoration: line-through\">old</span></p>"
+        "</main></body></html>"
+    ).encode("utf-8")
+    sources = make_sources(tmp_path, html)
+    digest = hashlib.sha256(cq.normalise(cq.content_text(html)).encode("utf-8")).hexdigest()
+
+    def rec():
+        r = bare_record()
+        r["sources"][0].update(hash_of="text", sha256=digest, read_on=today())
+        return r
+
+    rule_ok = make_rule(
+        tmp_path / "ok",
+        readme='Enacted: "A financial instrument traded on a qualifying trading venue;".\n',
+        record=rec(),
+    )
+    assert run(rule_ok, sources) == 0
+
+    rule_bad = make_rule(
+        tmp_path / "bad",
+        readme='Bad quote: "a qualifying trading venue; and".\n',
+        record=rec(),
+    )
+    assert run(rule_bad, sources) == 1
+    out = capsys.readouterr().out
+    assert "struck-through (deleted) text" in out
+    assert "page.html" in out
+
+
+def test_pdf_strikethrough_rejected_and_underline_accepted(tmp_path, capsys):
+    # Helvetica 12pt at y=700: baseline y=700, ascender ~708.6, mid-height ~704.2
+    # Line 1: "traded on a qualifying trading venue; and"
+    # "qualifying" starts around x=133..186 (underline at y=698)
+    # "and" starts around x=267..287 (strikethrough at y=703.8)
+    stream = (
+        "BT /F1 12 Tf 72 700 Td (traded on a qualifying trading venue; and) Tj ET\n"
+        "133 698 53 0.6 re f\n"
+        "267 703.6 21 0.6 re f\n"
+    )
+    pdf_bytes = _build_synthetic_pdf(stream)
+    folder = tmp_path / "srcs"
+    folder.mkdir()
+    (folder / "doc.pdf").write_bytes(pdf_bytes)
+
+    rule_clean = make_rule(
+        tmp_path / "clean",
+        readme='Enacted: "traded on a qualifying trading venue;".\n',
+        record=_pdf_record(pdf_bytes),
+    )
+    assert run(rule_clean, folder) == 0
+
+    rule_struck = make_rule(
+        tmp_path / "struck",
+        readme='Leaked deletion: "traded on a qualifying trading venue; and".\n',
+        record=_pdf_record(pdf_bytes),
+    )
+    assert run(rule_struck, folder) == 1
+    out = capsys.readouterr().out
+    assert "struck-through (deleted) text" in out
+    assert "doc.pdf, p. 1" in out
+
+
+def test_pdf_partial_word_strikethrough(tmp_path, capsys):
+    # Helvetica 12pt at y=700: "traded on a qualifying trading venue.; or"
+    # Use individual Tj draws or single string; measure exact x of '.' and ';' in Helvetica:
+    # Draw separate positioned tokens so exact coordinates are deterministic:
+    # "venue" at x=72 (width ~32.7), "." at x=104.7 (width ~3.33), ";" at x=108.0 (width ~3.33)
+    stream = (
+        "BT /F1 12 Tf 72 700 Td (venue) Tj 32.7 0 Td (.) Tj 3.33 0 Td (;) Tj ET\n"
+        "104.7 703.6 3.3 0.6 re f\n"
+        "108.0 698.0 3.3 0.6 re f\n"
+    )
+    pdf_bytes = _build_synthetic_pdf(stream)
+    folder = tmp_path / "srcs"
+    folder.mkdir()
+    (folder / "doc.pdf").write_bytes(pdf_bytes)
+
+    rule_ok = make_rule(
+        tmp_path / "ok",
+        readme='Clean: "venue;".\n',
+        record=_pdf_record(pdf_bytes),
+    )
+    assert run(rule_ok, folder) == 0
+
+    rule_bad = make_rule(
+        tmp_path / "bad",
+        readme='With struck dot: "venue.;".\n',
+        record=_pdf_record(pdf_bytes),
+    )
+    assert run(rule_bad, folder) == 1
+    assert "struck-through (deleted) text" in capsys.readouterr().out
+
+
+def test_pdf_missing_pdftocairo_fails_closed(tmp_path, capsys, monkeypatch):
+    pdf_bytes = _build_synthetic_pdf("BT /F1 12 Tf 72 700 Td (hello world) Tj ET\n")
+    folder = tmp_path / "srcs"
+    folder.mkdir()
+    (folder / "doc.pdf").write_bytes(pdf_bytes)
+    rule = make_rule(tmp_path / "r", readme='Say "hello world".\n', record=_pdf_record(pdf_bytes))
+
+    real_which = cq.shutil.which
+    monkeypatch.setattr(
+        cq.shutil, "which", lambda name: None if name == "pdftocairo" else real_which(name)
+    )
+    assert run(rule, folder) == 2
+    assert "pdftocairo" in capsys.readouterr().out
+
+
+def test_dump_redline_cli(tmp_path, capsys):
+    stream = (
+        "BT /F1 12 Tf 72 700 Td (traded on a qualifying trading venue; and) Tj ET\n"
+        "133 698 53 0.6 re f\n"
+        "267 703.6 21 0.6 re f\n"
+    )
+    pdf_path = tmp_path / "sample.pdf"
+    pdf_path.write_bytes(_build_synthetic_pdf(stream))
+    assert cq.main(["--dump-redline", str(pdf_path), "--pages", "1"]) == 0
+    out = capsys.readouterr().out
+    assert "=== Page 1 ===" in out
+    assert "++qualifying++" in out
+    assert "~~and~~" in out
+
+
+def test_check_file_html_q_tags(tmp_path, capsys):
+    stream = (
+        "BT /F1 12 Tf 72 700 Td (traded on a qualifying trading venue; and) Tj ET\n"
+        "133 698 53 0.6 re f\n"
+        "267 703.6 21 0.6 re f\n"
+    )
+    pdf_bytes = _build_synthetic_pdf(stream)
+    folder = tmp_path / "srcs"
+    folder.mkdir()
+    (folder / "doc.pdf").write_bytes(pdf_bytes)
+    rule = make_rule(tmp_path / "r", readme="", record=_pdf_record(pdf_bytes))
+
+    ok_html = tmp_path / "ok.html"
+    ok_html.write_text("<html><body><p>It covers <q>traded on a qualifying trading venue;</q></p></body></html>")
+    assert cq.main([str(rule), "--sources", str(folder), "--check-file", str(ok_html)]) == 0
+
+    bad_html = tmp_path / "bad.html"
+    bad_html.write_text("<html><body><p>It covers <q>traded on a qualifying trading venue; and</q></p></body></html>")
+    assert cq.main([str(rule), "--sources", str(folder), "--check-file", str(bad_html)]) == 1
+    out = capsys.readouterr().out
+    assert "struck-through (deleted) text" in out
+    assert "bad.html:1" in out
+
+
+def test_pdf_bbox_control_chars_stripped(tmp_path, monkeypatch):
+    xml = (
+        b'<?xml version="1.0" encoding="UTF-8"?>\n'
+        b'<html xmlns="http://www.w3.org/1999/xhtml"><body><doc>'
+        b'<page width="612" height="792"><flow><block><line>'
+        b'<word xMin="10" yMin="10" xMax="50" yMax="22">\x07financial</word>'
+        b'</line></block></flow></page></doc></body></html>'
+    )
+    monkeypatch.setattr(cq, "_require_pdf_tools", lambda: None)
+    monkeypatch.setattr(
+        cq.subprocess,
+        "run",
+        lambda *a, **kw: type("Done", (), {"returncode": 0, "stdout": xml, "stderr": b""})(),
+    )
+    pages = cq.extract_pdf_word_pages(tmp_path / "dummy.pdf")
+    assert len(pages) == 1
+    assert pages[0][0].text == "financial"
+
+
+def test_pdf_zero_gap_font_switch_joins_without_space():
+    words = [
+        cq.WordBox("MAR", 200.0, 637.5, 225.0, 650.8),
+        cq.WordBox("15", 265.37, 637.5, 277.37, 650.8),
+        cq.WordBox(",", 277.37, 636.67, 280.61, 651.0),
+        cq.WordBox("where", 283.6, 637.5, 315.0, 650.8),
+    ]
+    clean, redline, _ = cq.clean_pdf_page(words, [], [])
+    assert clean == "MAR 15, where"
+    assert redline == "MAR 15, where"
