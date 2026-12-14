@@ -8,7 +8,7 @@ When an investment firm executes an in-scope transaction, is the financial instr
 
 ## Sources
 
-PDF sources were read on `11 December 2026`, FCA HTML pages on `12 December 2026`, and `legislation.gov.uk` `/data.xml` extracts on `14 December 2026`. [`sources.json`](sources.json) records the exact day each source was read and the SHA-256 of what was read. Every passage in double quotation marks on this page, in `rule.json`, in `examples.json`, and in the comments of the `.bend` files is a verbatim quotation from one of these seven sources, and [`check_quotations.py`](../../check_quotations.py) checks every quotation word for word (`not_quotations: []`).
+PDF sources were read on `11 December 2026` and Legislation/FCA HTML pages were refreshed on `12 December 2026`. [`sources.json`](sources.json) records the exact day each source was read and the SHA-256 of what was read. Every passage in double quotation marks on this page, in `rule.json`, in `examples.json`, and in the comments of the `.bend` files is a verbatim quotation from one of these seven sources, and [`check_quotations.py`](../../check_quotations.py) checks every quotation word for word (`not_quotations: []`).
 
 1. **UK MiFIR — Regulation (EU) No 600/2014, Article 26** ([legislation.gov.uk/eur/2014/600/article/26](https://www.legislation.gov.uk/eur/2014/600/article/26)).
    - *Version type:* Revised assimilated EU law as amended by UK statutory instruments.

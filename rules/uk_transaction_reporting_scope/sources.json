@@ -3,25 +3,25 @@
   "not_quotations": [],
   "sources": [
     {
-      "file": "mifir-art26.xml",
-      "url": "https://www.legislation.gov.uk/eur/2014/600/article/26/data.xml",
+      "file": "mifir-art26.html",
+      "url": "https://www.legislation.gov.uk/eur/2014/600/article/26",
       "hash_of": "text",
-      "read_on": "2026-12-14",
-      "sha256": "578523e5eedacdbc73c2f9d564d9eb64dccde0c1669bbc10453899b0ee1ea1b6"
+      "read_on": "2026-12-12",
+      "sha256": "70c341cb07bf9f44aa8b87c68151d99e9720af010c3f199c8cf193cc211417f8"
     },
     {
-      "file": "mifir-art2.xml",
-      "url": "https://www.legislation.gov.uk/eur/2014/600/article/2/data.xml",
+      "file": "mifir-art2.html",
+      "url": "https://www.legislation.gov.uk/eur/2014/600/article/2",
       "hash_of": "text",
-      "read_on": "2026-12-14",
-      "sha256": "79965ae1cbd077c0bc886f7935a753ba2d11d3776c05909a0d205d1e4f13d20f"
+      "read_on": "2026-12-12",
+      "sha256": "5f578029f605bd8455afe32cc1797efdfa5830932c630aa96eb466e06becfee1"
     },
     {
-      "file": "rao-art89.xml",
-      "url": "https://www.legislation.gov.uk/uksi/2001/544/article/89/data.xml",
+      "file": "rao-art89.html",
+      "url": "https://www.legislation.gov.uk/uksi/2001/544/article/89",
       "hash_of": "text",
-      "read_on": "2026-12-14",
-      "sha256": "08caf8d97f1b583cc9baeb0d201e41e4ec33f7d019943a99ceeea7c51424a86e"
+      "read_on": "2026-12-12",
+      "sha256": "cd28eab8705aec44a18fb982ca891856a6e4c3cb2be307037ae4bb97b9db0494"
     },
     {
       "file": "market-watch-65.pdf",
