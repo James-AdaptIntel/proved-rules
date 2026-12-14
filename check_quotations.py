@@ -17,7 +17,9 @@ rule's sources, named in RULE_DIR/sources.json. Each one must be found, word for
 source, and each source must still be the file that was read. For a web page, what must not
 have changed is the text of its own content (see content_text): a new menu or footer is not
 a change, and nor is the day's date in legislation.gov.uk's status line (see undated).
-Quotations are looked for in the whole page. Exit 0 when every quotation is found
+Quotations are looked for in the whole page. Words a source prints as struck through are
+treated as deleted and cannot be quoted; a quotation that only matches with them is reported
+as including struck-through text. Exit 0 when every quotation is found
 and no source has changed; 1 otherwise; 2 for a usage error or a broken sources.json.
 
 --watch is what the weekly workflow runs (.github/workflows/watch-sources.yml). Its report
@@ -280,7 +282,7 @@ def _strip_ns(tag: str) -> str:
     return tag.rsplit("}", 1)[-1]
 
 
-_XML_INVALID_CTRL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+_XML_INVALID_CTRL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ufffe\uffff]")
 
 
 def extract_pdf_word_pages(path: Path, layout: bool = True) -> list[list[WordBox]]:
@@ -462,6 +464,7 @@ def extract_svg_page_geometry(path: Path, page_num: int) -> tuple[list[HBar], li
         in_defs: bool,
         cur_fill: str,
         cur_stroke: str,
+        cur_width: float,
     ) -> None:
         tag = _strip_ns(node.tag)
         if in_defs or tag == "defs":
@@ -469,6 +472,13 @@ def extract_svg_page_geometry(path: Path, page_num: int) -> tuple[list[HBar], li
         local_mat = _mul_matrix(mat, _parse_transform(node.attrib.get("transform")))
         fill = _style_value(node.attrib, "fill") or cur_fill
         stroke = _style_value(node.attrib, "stroke") or cur_stroke
+        width_raw = _style_value(node.attrib, "stroke-width")
+        try:
+            stroke_w = float(width_raw) if width_raw else cur_width
+        except ValueError:
+            stroke_w = cur_width
+        # The stroke is as thick on the page as the transform makes it.
+        painted = stroke_w * math.sqrt(abs(local_mat[0] * local_mat[3] - local_mat[1] * local_mat[2]))
         if tag == "use":
             x_raw = node.attrib.get("x")
             y_raw = node.attrib.get("y")
@@ -487,6 +497,8 @@ def extract_svg_page_geometry(path: Path, page_num: int) -> tuple[list[HBar], li
                     by0, by1 = min(ys), max(ys)
                     width = bx1 - bx0
                     height = by1 - by0
+                    if stroke.lower() != "none":
+                        height += painted
                     if width >= 1.5 and height <= 2.5:
                         bars.append(HBar(bx0, bx1, (by0 + by1) / 2.0, height))
         elif tag == "rect":
@@ -518,12 +530,12 @@ def extract_svg_page_geometry(path: Path, page_num: int) -> tuple[list[HBar], li
                 )
                 bx0, bx1 = min(p1[0], p2[0]), max(p1[0], p2[0])
                 by0, by1 = min(p1[1], p2[1]), max(p1[1], p2[1])
-                if (bx1 - bx0) >= 1.5 and (by1 - by0) <= 2.5:
-                    bars.append(HBar(bx0, bx1, (by0 + by1) / 2.0, by1 - by0))
+                if (bx1 - bx0) >= 1.5 and (by1 - by0) + painted <= 2.5:
+                    bars.append(HBar(bx0, bx1, (by0 + by1) / 2.0, by1 - by0 + painted))
         for child in node:
-            walk(child, local_mat, False, fill, stroke)
+            walk(child, local_mat, False, fill, stroke, stroke_w)
 
-    walk(root, _IDENTITY_MATRIX, False, "black", "none")
+    walk(root, _IDENTITY_MATRIX, False, "black", "none", 1.0)
     return bars, glyphs
 
 
@@ -593,9 +605,21 @@ def _format_marked_runs(text: str, marks: list[str]) -> str:
     return "".join(out)
 
 
-def _join_word_tokens(tokens: list[tuple[WordBox, str]]) -> str:
+DASHES = "-\u2010\u2011\u2012\u2013\u2014\u2015\u2212"
+
+
+def _is_own_glyph(bar: HBar, x0: float, x1: float) -> bool:
+    """Whether a bar lies within the extent x0..x1 of a dash: then it is the dash itself."""
+    return bar.x0 >= x0 - 1.5 and bar.x1 <= x1 + 1.5
+
+
+def _join_word_tokens(tokens: list[tuple[WordBox, str]], hyphens: str = "space") -> str:
     """Join `(WordBox, text)` tokens, omitting spaces when adjacent words touch on one line
-    (e.g. pdftotext splitting an italic word from a trailing upright comma)."""
+    (e.g. pdftotext splitting an italic word from a trailing upright comma).
+
+    A word that ends with a hyphen at the end of a line, followed by a word that starts with
+    a lower-case letter, is joined to it with no space when `hyphens` is "keep", and with the
+    hyphen removed when it is "drop"; with "space" nothing is joined."""
     if not tokens:
         return ""
     parts = [tokens[0][1]]
@@ -605,6 +629,16 @@ def _join_word_tokens(tokens: list[tuple[WordBox, str]]) -> str:
         gap = box.x0 - prev_box.x1
         if same_line and -1.5 <= gap <= 0.8:
             parts.append(text)
+        elif (
+            hyphens != "space"
+            and not same_line
+            and parts[-1].endswith("-")
+            and len(parts[-1]) > 1
+            and text[:1].islower()
+        ):
+            if hyphens == "drop":
+                parts[-1] = parts[-1][:-1]
+            parts.append(text)
         else:
             parts.append(" ")
             parts.append(text)
@@ -613,9 +647,13 @@ def _join_word_tokens(tokens: list[tuple[WordBox, str]]) -> str:
 
 
 def clean_pdf_page(
-    words: list[WordBox], bars: list[HBar], glyphs: list[tuple[float, float]]
+    words: list[WordBox],
+    bars: list[HBar],
+    glyphs: list[tuple[float, float]],
+    hyphens: str = "space",
 ) -> tuple[str, str, list[str]]:
     """Classify struck-through and underlined words on one PDF page.
+    `hyphens` is as for _join_word_tokens, for the clean text.
 
     Returns `(normalised_clean_text, redline_annotated_text, struck_words)`.
     """
@@ -653,10 +691,13 @@ def clean_pdf_page(
             ):
                 under_bars.append(bar)
 
+        if all(ch in DASHES for ch in word.text):
+            # A dash drawn as a small vector shape: the bar is the glyph, not a strike.
+            strike_bars = [b for b in strike_bars if not _is_own_glyph(b, word.x0, word.x1)]
         strike_w = _merged_overlap(word.x0, word.x1, strike_bars) if strike_bars else 0.0
         under_w = _merged_overlap(word.x0, word.x1, under_bars) if under_bars else 0.0
 
-        if strike_w / ww >= 0.70 or (len(word.text) == 1 and strike_w > 0.5):
+        if len(word.text) == 1 and strike_w > 0.5:
             redline_tokens.append((word, f"~~{word.text}~~"))
             struck_words.append(word.text)
         elif strike_w > 0.5:
@@ -666,7 +707,11 @@ def clean_pdf_page(
             struck_chars: list[str] = []
             for ch, (cx0, cx1) in zip(word.text, intervals):
                 mid = (cx0 + cx1) / 2.0
-                if any(b.x0 - 0.3 <= mid <= b.x1 + 0.3 for b in strike_bars):
+                if any(
+                    b.x0 - 0.3 <= mid <= b.x1 + 0.3
+                    and not (ch in DASHES and _is_own_glyph(b, cx0, cx1))
+                    for b in strike_bars
+                ):
                     marks.append("strike")
                     struck_chars.append(ch)
                 else:
@@ -675,8 +720,14 @@ def clean_pdf_page(
                         marks.append("under")
                     else:
                         marks.append("plain")
-            if clean_chars:
-                clean_tokens.append((word, "".join(clean_chars)))
+            kept = "".join(clean_chars)
+            if kept and marks[0] == "strike" and kept[0] in ",.;:" and clean_tokens and (
+                min(clean_tokens[-1][0].y1, word.y1) - max(clean_tokens[-1][0].y0, word.y0) > 0
+            ):
+                # Punctuation left after a struck word follows the word before it.
+                clean_tokens[-1] = (clean_tokens[-1][0], clean_tokens[-1][1] + kept)
+            elif kept:
+                clean_tokens.append((word, kept))
             redline_tokens.append((word, _format_marked_runs(word.text, marks)))
             if struck_chars:
                 struck_words.append("".join(struck_chars))
@@ -697,26 +748,28 @@ def clean_pdf_page(
                 redline_tokens.append((word, word.text))
 
     return (
-        normalise(_join_word_tokens(clean_tokens)),
+        normalise(_join_word_tokens(clean_tokens, hyphens)),
         _join_word_tokens(redline_tokens),
         struck_words,
     )
 
 
 class PdfCorpus:
-    """Lazy, strikethrough-aware PDF text store for a single PDF source."""
+    """Lazy, strikethrough-aware PDF text store for a single PDF source.
+
+    Each page has three readings, one for each way of taking a hyphen at the end of a line
+    (see _join_word_tokens): left alone, joined with the hyphen kept, and joined with it
+    removed."""
+
+    HYPHENS = ("space", "keep", "drop")
 
     def __init__(self, path: Path) -> None:
         self.path = path
         self._layout_pages = extract_pdf_word_pages(path, layout=True)
         self._nolayout_pages: list[list[WordBox]] | None = None
-        self._raw_layout = [
-            normalise(_join_word_tokens([(w, w.text) for w in page])) for page in self._layout_pages
-        ]
-        self._raw_nolayout: list[str] | None = None
+        self._raw_cache: dict[tuple[bool, str], list[str]] = {}
         self._svg_cache: dict[int, tuple[list[HBar], list[tuple[float, float]]]] = {}
-        self._clean_layout_cache: dict[int, str] = {}
-        self._clean_nolayout_cache: dict[int, str] = {}
+        self._clean_cache: dict[tuple[bool, str, int], str] = {}
 
     def page_count(self) -> int:
         return len(self._layout_pages)
@@ -726,32 +779,56 @@ class PdfCorpus:
             self._svg_cache[idx] = extract_svg_page_geometry(self.path, idx + 1)
         return self._svg_cache[idx]
 
-    def _clean_page(self, idx: int, layout: bool) -> str:
-        cache = self._clean_layout_cache if layout else self._clean_nolayout_cache
-        if idx in cache:
-            return cache[idx]
+    def _words(self, layout: bool) -> list[list[WordBox]]:
         if layout:
-            words = self._layout_pages[idx]
+            return self._layout_pages
+        if self._nolayout_pages is None:
+            self._nolayout_pages = extract_pdf_word_pages(self.path, layout=False)
+        return self._nolayout_pages
+
+    @staticmethod
+    def _ends_in_hyphen(words: list[WordBox]) -> bool:
+        return any(w.text.endswith("-") and len(w.text) > 1 for w in words)
+
+    def _clean_page(self, idx: int, layout: bool, hyphens: str = "space") -> str:
+        key = (layout, hyphens, idx)
+        if key in self._clean_cache:
+            return self._clean_cache[key]
+        pages = self._words(layout)
+        words = pages[idx] if idx < len(pages) else []
+        if hyphens != "space" and not self._ends_in_hyphen(words):
+            clean = self._clean_page(idx, layout)
         else:
-            if self._nolayout_pages is None:
-                self._nolayout_pages = extract_pdf_word_pages(self.path, layout=False)
-            words = self._nolayout_pages[idx] if idx < len(self._nolayout_pages) else []
-        bars, glyphs = self._geometry(idx)
-        clean, _, _ = clean_pdf_page(words, bars, glyphs)
-        cache[idx] = clean
+            bars, glyphs = self._geometry(idx)
+            clean, _, _ = clean_pdf_page(words, bars, glyphs, hyphens)
+        self._clean_cache[key] = clean
         return clean
 
-    def _raw_pages(self, layout: bool) -> list[str]:
-        if layout:
-            return self._raw_layout
-        if self._raw_nolayout is None:
-            if self._nolayout_pages is None:
-                self._nolayout_pages = extract_pdf_word_pages(self.path, layout=False)
-            self._raw_nolayout = [
-                normalise(_join_word_tokens([(w, w.text) for w in page]))
-                for page in self._nolayout_pages
-            ]
-        return self._raw_nolayout
+    def _raw_pages(self, layout: bool, hyphens: str = "space") -> list[str]:
+        key = (layout, hyphens)
+        if key not in self._raw_cache:
+            if hyphens != "space":
+                space = self._raw_pages(layout)
+                self._raw_cache[key] = [
+                    normalise(_join_word_tokens([(w, w.text) for w in page], hyphens))
+                    if self._ends_in_hyphen(page)
+                    else text
+                    for page, text in zip(self._words(layout), space)
+                ]
+            else:
+                self._raw_cache[key] = [
+                    normalise(_join_word_tokens([(w, w.text) for w in page]))
+                    for page in self._words(layout)
+                ]
+        return self._raw_cache[key]
+
+    def _filter_pages(self, layout: bool) -> list[str]:
+        """Page texts for _candidate_windows: a word split across a line is in the text with
+        the hyphen removed, but only in pieces in the text left alone, so both are there."""
+        return [
+            a if a == b else a + " " + b
+            for a, b in zip(self._raw_pages(layout), self._raw_pages(layout, "drop"))
+        ]
 
     @staticmethod
     def _candidate_windows(parts: list[str], raw_pages: list[str]) -> tuple[list[int], list[tuple[int, int]]]:
@@ -771,29 +848,34 @@ class PdfCorpus:
 
     def contains(self, parts: list[str]) -> bool:
         for layout in (True, False):
-            raw_pages = self._raw_pages(layout)
-            singles, pairs = self._candidate_windows(parts, raw_pages)
-            if not singles and not pairs:
-                continue
+            singles, pairs = self._candidate_windows(parts, self._filter_pages(layout))
             for idx in singles:
-                if found_in(parts, [self._clean_page(idx, layout)]):
+                texts = [self._clean_page(idx, layout, h) for h in self.HYPHENS]
+                if found_in(parts, list(dict.fromkeys(texts))):
                     return True
             for i1, i2 in pairs:
-                combined = self._clean_page(i1, layout) + " " + self._clean_page(i2, layout)
-                if found_in(parts, [combined]):
+                texts = [
+                    self._clean_page(i1, layout, h) + " " + self._clean_page(i2, layout, h)
+                    for h in self.HYPHENS
+                ]
+                if found_in(parts, list(dict.fromkeys(texts))):
                     return True
         return False
 
     def match_in_raw(self, parts: list[str]) -> int | None:
         """Return 1-based page number if `parts` matches raw uncleaned PDF text, else None."""
         for layout in (True, False):
-            raw_pages = self._raw_pages(layout)
-            singles, pairs = self._candidate_windows(parts, raw_pages)
+            singles, pairs = self._candidate_windows(parts, self._filter_pages(layout))
             for idx in singles:
-                if found_in(parts, [raw_pages[idx]]):
+                texts = [self._raw_pages(layout, h)[idx] for h in self.HYPHENS]
+                if found_in(parts, list(dict.fromkeys(texts))):
                     return idx + 1
             for i1, i2 in pairs:
-                if found_in(parts, [raw_pages[i1] + " " + raw_pages[i2]]):
+                texts = [
+                    self._raw_pages(layout, h)[i1] + " " + self._raw_pages(layout, h)[i2]
+                    for h in self.HYPHENS
+                ]
+                if found_in(parts, list(dict.fromkeys(texts))):
                     return i1 + 1
         return None
 
@@ -1407,6 +1489,25 @@ def main(argv: list[str] | None = None) -> int:
         )
 
 
+def unreadable(
+    name: str,
+    error: Exception,
+    problems: list[str],
+    notes: list[tuple[str, str]],
+    lines: list[str] | None = None,
+) -> None:
+    """Say, in one line, that a source could not be read, and why: in `lines` to be printed
+    with the rest, or at once."""
+    reason = (str(error).strip().splitlines() or [type(error).__name__])[0]
+    line = f"could not read {name}: {reason}"
+    if lines is None:
+        print(line)
+    else:
+        lines.append(line)
+    problems.append(line)
+    notes.append(("record", line))
+
+
 def check(
     rule: Path,
     record: dict,
@@ -1438,6 +1539,18 @@ def check(
     use_pdf_corpus = pdf_texts is _DEFAULT_PDF_TEXTS
     lines: list[str] = []
     unchanged = 0
+
+    def lazily(name: str, corpus: PdfCorpus, method: Callable, parts: list[str]):
+        """What a method of the corpus says, or None, once the file is found unreadable."""
+        try:
+            return method(corpus, parts)
+        except MissingTool:
+            raise
+        except (ValueError, ET.ParseError) as error:
+            pdf_corpora.pop(name, None)
+            unreadable(name, error, problems, notes)
+            return None
+
     for entry in sources:
         name = entry["file"]
         if name in failed:
@@ -1473,6 +1586,8 @@ def check(
         except MissingTool as error:
             print(error)
             return 2
+        except (ValueError, ET.ParseError) as error:
+            unreadable(name, error, problems, notes, lines)
     for line in lines:
         print(line)
 
@@ -1511,13 +1626,18 @@ def check(
         where = next((name for name, text in texts.items() if found_in(parts, text)), None)
         if where is None:
             where = next(
-                (name for name, corpus in pdf_corpora.items() if corpus.contains(parts)), None
+                (
+                    name
+                    for name, corpus in list(pdf_corpora.items())
+                    if lazily(name, corpus, PdfCorpus.contains, parts)
+                ),
+                None,
             )
         if where is None:
             missing += 1
             struck_hit: tuple[str, int | None] | None = None
-            for name, corpus in pdf_corpora.items():
-                pno = corpus.match_in_raw(parts)
+            for name, corpus in list(pdf_corpora.items()):
+                pno = lazily(name, corpus, PdfCorpus.match_in_raw, parts)
                 if pno is not None:
                     struck_hit = (name, pno)
                     break

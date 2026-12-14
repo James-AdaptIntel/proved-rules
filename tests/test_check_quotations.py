@@ -918,3 +918,88 @@ def test_pdf_zero_gap_font_switch_joins_without_space():
     clean, redline, _ = cq.clean_pdf_page(words, [], [])
     assert clean == "MAR 15, where"
     assert redline == "MAR 15, where"
+
+
+def _pdf_rule(tmp_path, stream, readme):
+    """A rule and a sources folder holding one synthetic PDF built from `stream`."""
+    pdf_bytes = _build_synthetic_pdf(stream)
+    folder = tmp_path / "srcs"
+    folder.mkdir(parents=True)
+    (folder / "doc.pdf").write_bytes(pdf_bytes)
+    return make_rule(tmp_path / "r", readme=readme, record=_pdf_record(pdf_bytes)), folder
+
+
+def test_an_unreadable_pdf_is_reported_and_the_run_goes_on(tmp_path, capsys, monkeypatch):
+    html = b"<html><body>This is not a PDF.</body></html>"
+    folder = tmp_path / "srcs"
+    folder.mkdir()
+    (folder / "doc.pdf").write_bytes(html)
+    rule = make_rule(tmp_path / "r", readme='It says "not a PDF".\n', record=_pdf_record(html))
+    assert run(rule, folder) == 1
+    out = capsys.readouterr().out
+    assert "could not read doc.pdf" in out
+    assert "1 of the sources could not be read" in out
+    assert "Traceback" not in out
+
+    # An error raised later, while one PDF's text is being looked at, is the same.
+    pdf_bytes = _build_synthetic_pdf("BT /F1 12 Tf 72 700 Td (hello world) Tj ET\n")
+    (folder / "doc.pdf").write_bytes(pdf_bytes)
+    rule = make_rule(tmp_path / "r2", readme='It says "hello world".\n', record=_pdf_record(pdf_bytes))
+
+    def broken(path, page_num):
+        raise cq.ET.ParseError("not well-formed\nsecond line")
+
+    monkeypatch.setattr(cq, "extract_svg_page_geometry", broken)
+    assert run(rule, folder) == 1
+    out = capsys.readouterr().out
+    assert out.count("could not read doc.pdf: not well-formed") == 1
+    assert "1 of the sources could not be read" in out
+
+
+def test_pdf_word_struck_before_a_comma_leaves_the_comma(tmp_path, capsys):
+    # "and," is one word to pdftotext; only "and" (x 118.7 to 138.7) is struck.
+    stream = (
+        "BT /F1 12 Tf 72 700 Td (MAR 10 and, MAR 10A) Tj ET\n"
+        "118.7 703.6 20 0.6 re f\n"
+    )
+    rule, folder = _pdf_rule(
+        tmp_path, stream, 'True: "MAR 10, MAR 10A". Wrong: "MAR 10 MAR 10A".\n'
+    )
+    assert run(rule, folder) == 1
+    out = capsys.readouterr().out
+    assert "1 found, 1 not found" in out
+    assert '"MAR 10 MAR 10A"' in out and '"MAR 10, MAR 10A"' not in out
+
+
+def test_pdf_thick_stroke_is_a_shaded_band_not_a_strike(tmp_path, capsys):
+    # A 19pt-wide line behind the text has no height of its own but paints a band.
+    band = "BT /F1 12 Tf 72 700 Td (Our response:) Tj ET\n"
+    shaded = "0.8 g 19 w 70 704 m 170 704 l S\n" + band
+    rule, folder = _pdf_rule(tmp_path, shaded, 'Heading: "Our response:".\n')
+    assert run(rule, folder) == 0
+    # A thin stroked line through the text is still a strike.
+    rule, folder = _pdf_rule(tmp_path / "t", "0.6 w 70 704 m 170 704 l S\n" + band, 'Heading: "Our response:".\n')
+    assert run(rule, folder) == 1
+    assert "struck-through (deleted) text" in capsys.readouterr().out
+
+
+def test_pdf_dash_drawn_as_a_bar_is_not_struck_but_a_longer_bar_strikes_it(tmp_path, capsys):
+    # The hyphen of "if - b" is at x 81.3 to 85.3; a small bar over it is the dash itself.
+    text = "BT /F1 12 Tf 72 700 Td (if - b) Tj ET\n"
+    rule, folder = _pdf_rule(tmp_path, text + "81.5 703.5 3.5 0.6 re f\n", 'Dash: "if - b".\n')
+    assert run(rule, folder) == 0
+    # A bar that runs on across the next word strikes the dash and that word.
+    rule, folder = _pdf_rule(tmp_path / "t", text + "81.5 703.5 14 0.6 re f\n", 'Dash: "if - b".\n')
+    assert run(rule, folder) == 1
+    assert "struck-through (deleted) text" in capsys.readouterr().out
+
+
+def test_pdf_words_hyphenated_across_a_line_break_are_joined(tmp_path, capsys):
+    stream = (
+        "BT /F1 12 Tf 72 700 Td (the avail-) Tj 0 -14 Td (able and long-) Tj "
+        "0 -14 Td (term plan) Tj ET\n"
+    )
+    readme = 'Broken word: "the available". Real hyphen: "able and long-term plan".\n'
+    rule, folder = _pdf_rule(tmp_path, stream, readme)
+    assert run(rule, folder) == 0
+    assert "2 quotations: 2 found, 0 not found" in capsys.readouterr().out
