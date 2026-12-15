@@ -109,12 +109,16 @@ test('the sampling range is worked from the same figures as the totals, and leav
   assert.equal(Math.round(spread.as_made.mean_pence * size), table[0].total_redress_pence);
   for (const row of table.slice(1)) {
     if (row.no_figure > 0) assert.equal(spread[row.key], undefined, row.key);
-    else assert.equal(Math.round(spread[row.key].mean_pence * size), row.change_pence, row.key);
+    else {
+      assert.equal(Math.round(spread[row.key].mean_pence * size), row.change_pence, row.key);
+      assert.equal(spread[row.key].moved, row.moved, row.key);
+    }
   }
   assert.ok(spread.as_made.se_pence > 0);
+  assert.equal(spread.as_made.moved, table[0].owed_redress);
 });
 
-test('the sampling range narrows as the sample grows, and is wide enough to hold the published book', () => {
+test('the sampling range narrows as the sample grows, and most ranges from small samples hold the published figure, standing in for the long-run average', () => {
   const published = JSON.parse(readFileSync(new URL('../studies/motor_finance_book/sensitivity.json', import.meta.url), 'utf8'));
   const truth = published.scenarios[0].total_redress_pence / published.book.size;
   const small = runOf(2, 30).spread.as_made;
@@ -127,4 +131,19 @@ test('the sampling range narrows as the sample grows, and is wide enough to hold
     if (Math.abs(mean_pence - truth) <= 2 * se_pence) inside += 1;
   }
   assert.ok(inside >= 3, `only ${inside} of 5 ranges hold the published figure`);
+});
+
+test('a change has a range only where both sides give a figure for every agreement', () => {
+  const record = pence => ({ answer: { redress_pence: pence } });
+  const book = [{}, {}, {}];
+  const runs = (base, other) => [
+    { scenario: { key: 'as_made' }, records: base.map(record) },
+    { scenario: { key: 'other' }, records: other.map(record) },
+  ];
+  const both = spreadOf(runs([100, 200, 0], [100, 300, 0]), book);
+  assert.equal(both.other.moved, 1);
+  assert.equal(both.as_made.moved, 2);
+  assert.equal(spreadOf(runs([100, null, 0], [100, 300, 0]), book).other, undefined);
+  assert.equal(spreadOf(runs([100, 200, 0], [100, null, 0]), book).other, undefined);
+  assert.equal(spreadOf(runs([100, 200, 0], [100, 200, 0]), book).other.moved, 0);
 });

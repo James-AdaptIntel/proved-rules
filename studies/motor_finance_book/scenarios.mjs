@@ -252,30 +252,34 @@ export function runsFrom(results, size, wanted = SCENARIOS) {
 
 // ---- how far a sample can be trusted ------------------------------------------------------
 
-// What a run of n made-up agreements says about a larger book of the same shape, worked from the
-// run's own figures for each agreement. For the rules as made, `mean_pence` is the figure per
-// agreement (an agreement with no figure counts as nothing, as in the totals) and `se_pence` is
-// its standard error: the mean moves by about twice this, up or down, from one draw of the book
-// to the next, 19 times in 20. For another scenario it is the same for the change from the rules as
-// made, worked from each agreement's own difference, so the draw both share cancels out. A scenario
-// that gives no figure for some agreements has no change to give a range for, so it has none.
+// What a run of n made-up agreements says about the long-run average for its shape, worked from
+// the run's own figures for each agreement. It is a range for that average per agreement, not for
+// the figure the next draw of a book would give, which differs by more. For the rules as made,
+// `mean_pence` is the figure per agreement (an agreement with no figure counts as nothing, as in
+// the totals), `se_pence` its standard error (the average lies within about twice this of the
+// mean) and `moved` the agreements with a figure above nothing. For another scenario they are the
+// same for the change from the rules as made, worked from each agreement's own difference, so the
+// draw both share cancels out, and `moved` is the differences that are not nothing. A change needs
+// a figure on both sides: a scenario has none here if it, or the rules as made, gives no figure for
+// some agreement. Where `moved` is small the range is not to be trusted: the caller screens it.
 // This is about the sample and is not part of sensitivity.json: run.mjs does not write it.
 export function spreadOf(runs, book) {
   const pence = record => (record.answer ? record.answer.redress_pence ?? 0 : 0);
   const n = book.length;
   const out = {};
-  const measure = values => {
+  const measure = (values, counts) => {
     const mean = values.reduce((sum, v) => sum + v, 0) / n;
     const variance = n > 1 ? values.reduce((sum, v) => sum + (v - mean) ** 2, 0) / (n - 1) : 0;
-    return { n, mean_pence: mean, se_pence: Math.sqrt(variance / n) };
+    return { n, mean_pence: mean, se_pence: Math.sqrt(variance / n), moved: values.filter(counts).length };
   };
   const base = runs[0].records.map(pence);
-  out[runs[0].scenario.key] = measure(base);
+  out[runs[0].scenario.key] = measure(base, v => v > 0);
+  const hasNull = run => run.records.some(record => record.answer && record.answer.redress_pence === null);
+  const baseHasNull = hasNull(runs[0]);
   for (const run of runs.slice(1)) {
-    const noFigure = run.records.some(record => record.answer && record.answer.redress_pence === null);
     const lost = run.records.some((record, i) => (record.answer === undefined) !== (runs[0].records[i].answer === undefined));
-    if (noFigure || lost) continue;
-    out[run.scenario.key] = measure(run.records.map((record, i) => pence(record) - base[i]));
+    if (baseHasNull || hasNull(run) || lost) continue;
+    out[run.scenario.key] = measure(run.records.map((record, i) => pence(record) - base[i]), v => v !== 0);
   }
   return out;
 }
