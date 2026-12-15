@@ -9,14 +9,14 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Try live](https://img.shields.io/badge/try_live-provedrules.com-2563eb)](https://provedrules.com/)
 
-[Library](#the-library) · [Quickstart](#quickstart) · [How it works](#how-it-works) · [Studies](#studies--benchmarks) · [Contribute](#contribute) · [Why this exists](docs/why.md) · [Employing vs accumulating intelligence](https://provedrules.com/writing/employing-vs-accumulating-intelligence)
+[Library](#the-library) · [Quickstart](#quickstart) · [How it works](#how-it-works) · [Studies](#studies--benchmarks) · [Contribute](#contribute) · [Why this exists](docs/why.md) · [The idea in three minutes](https://provedrules.com/the-idea) · [The essays](https://provedrules.com/writing/the-accumulation-of-intelligence)
 
 Every rule in this library is written from primary legislation, FCA Handbook instruments, or payment-scheme rules as a small program with switchable legal readings where the wording admits more than one interpretation. Claims about each rule are proved in [Bend 2](https://bend-lang.com), rechecked by a kernel proved correct in [Lean](https://lean-lang.org), and built into plain, hash-pinned JavaScript modules that run locally in Node, browsers, batch pipelines, or behind any AI assistant over MCP.
 
 **Name the judgements. Calculate the rest.** The AI handles the conversation; the proved rule decides.
 
 > [!IMPORTANT]
-> Nothing in this repository is legal advice, and nothing here decides anyone's case. Formal proofs verify that each rule keeps its claims under the stated readings — not that a court or tribunal would read the source that way. Every open reading is listed on each rule's page and open to challenge. Try the rules in your browser with zero data leaving your machine at [provedrules.com](https://provedrules.com/).
+> Nothing in this repository is legal advice, and nothing here decides anyone's case. Formal proofs verify that each rule keeps its claims under the stated readings, not that a court or tribunal would read the source that way. Every open reading is listed on each rule's page and open to challenge. Try the rules in your browser with zero data leaving your machine at [provedrules.com](https://provedrules.com/).
 
 ## The library
 
@@ -37,7 +37,7 @@ All 10 rules are **Proved** (Bend 2 + Lean 4 kernel) and open for specialist rev
 | **Total (10 rules)** | | | **1,090** | **549** | **521** | **389** |
 
 - **Claims / Examples / Mutants:** `LAWS.bend` claims proved for every case or single cases, hand-worked `examples.json` edge cases, and deliberate `mistakes.py` errors (all 521 refused by both the proofs and examples).
-- **Challenges & Review:** Every attempt to break a rule is logged in its `challenges.json`. **Proved** means all automated checks pass; **Reviewed** is earned once an independent specialist checks the listed readings (none yet — see open issues).
+- **Challenges & Review:** Every attempt to break a rule is logged in its `challenges.json`, whether the rule changed or held; totals by outcome and by boundary are in [`docs/assurance-register.json`](docs/assurance-register.json). **Proved** means all automated checks pass; **Reviewed** is earned once an independent specialist checks the listed readings (none yet: see open issues).
 
 ## Quickstart
 
@@ -104,13 +104,23 @@ flowchart LR
   P --> JS["Hash-pinned .mjs\n(Node, browser, batch, MCP)"]
 ```
 
+### How it is checked
+
 | Verification layer | What it checks | Where it lives |
 |---|---|---|
 | **Machine proofs** | Every claim in `LAWS.bend` holds across all inputs or specified cases, rechecked by Lean 4 | `MODEL.bend`, `LAWS.bend`, `PROOF.bend`, `base/` |
 | **Worked examples & mutants** | Edge-case answers match the text; deliberate mistakes break the named proof and fail an example (all 521 refused) | `examples.json`, `mistakes.py` |
-| **Listed readings & review** | Plain-English choices where wording is ambiguous, challenged by a second model | Each rule's `README.md`, `reviews/`, `challenges.json` |
+| **Listed readings & review** | Plain-English choices where wording is ambiguous, challenged by models from other makers, with each finding checked before it counts | Each rule's `README.md`, `reviews/`, `challenges.json` |
 | **Weekly quotation watch** | Scheduled check verifies every quoted passage word-for-word against its live source | `check_quotations.py`, `sources.json` |
 | **Assurance register** | Generated from each rule's files: universal claims, single-case claims, worked examples and planted mistakes counted apart; challenges by boundary; SHA-256 identity; what is stated, enforced and proved at each of the seven boundaries | `rules/<rule>/assurance.json`, [`docs/assurance-register.json`](docs/assurance-register.json) |
+
+**How a rule is attacked.** No single model's answer is trusted, including the answer of the model that helped write the rule. The checks are arranged so that models disagree, and so that every disagreement is settled by something that is not a model: the words of the source, a case that runs, or the proof kernel.
+
+- **A different maker reviews.** The rule, its claims, its worked examples and its sources go to a model from a different maker with a fixed brief, [CHALLENGE_PROMPT.md](CHALLENGE_PROMPT.md): find a concrete case where the rule gives one answer and the source another, a reading the page does not own up to, or a mistake the claims would not catch. Anyone can run the same brief.
+- **Nothing a reviewer says counts until it is checked.** Each finding is run as a case or read against the verbatim text before anything changes. Where the rule was right, the challenge is logged as `held`, with the provision or the line that refutes it.
+- **Generated cases, in volume.** Every rule is run against more than 4,000 random, malformed and edge cases on every push (`tests/random.test.mjs`).
+- **How new rules are built.** Worked examples are written from the wording before the program exists. A second implementation is written from the sources alone, without sight of the program, and the two are compared over thousands of random cases. `uk_transaction_reporting_scope` has this second implementation (`oracle.py`, `differential.py`); the nine earlier rules predate it.
+- **It stops, and says where.** After a fix the reviewer gets a confirming pass. What is still unsettled is logged as `open`, for a specialist. No model can mark a rule as reviewed: `reviewed_by` stays `null` until a qualified person has checked the readings.
 
 A rule's name stays tied to one version of its source. Figure updates (such as annual limits) are supplied as inputs or period entries; legislative text changes become a new rule while keeping the old rule callable with a pointer in its `caution`. For the full argument on why proofs verify readings rather than legal truth, see [Why Proved Rules exists](docs/why.md) and the [Assurance boundary](docs/assurance-boundary.md).
 
@@ -150,7 +160,7 @@ Whole-book synthetic audits and throughput benchmarks live under [`studies/`](st
 
 One shared, checked library is more useful than separate copies:
 
-- **Try to break a rule:** Give [CHALLENGE_PROMPT.md](CHALLENGE_PROMPT.md), a rule's page, and its source to any model, then [submit a concrete counterexample](https://github.com/James-AdaptIntel/proved-rules/issues/new?template=challenge-a-reading.md). Every challenge — whether the rule changes or holds — is logged in `challenges.json`.
+- **Try to break a rule:** Give [CHALLENGE_PROMPT.md](CHALLENGE_PROMPT.md), a rule's page, and its source to any model, then [submit a concrete counterexample](https://github.com/James-AdaptIntel/proved-rules/issues/new?template=challenge-a-reading.md). Every challenge is logged in `challenges.json`, whether the rule changes or holds.
 - **Add a rule:** Pick a track from [WISHLIST.md](WISHLIST.md), open an issue to claim it, and follow [CONTRIBUTING.md](CONTRIBUTING.md) for the required files, readings, proofs, and checks. `python3 check.py` runs all checks locally and on every PR.
 - **Review legal readings:** No code required. Read the numbered readings in any rule's `README.md` and [flag an error](https://github.com/James-AdaptIntel/proved-rules/issues/new?template=challenge-a-reading.md) or [suggest a rule](https://github.com/James-AdaptIntel/proved-rules/issues/new?template=suggest-a-rule.md).
 - **Use the modules:** Run them in your product, advice workflow, or test suite under the MIT licence.

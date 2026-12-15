@@ -166,6 +166,8 @@ Concrete cases submitted against a rule are executed against the built module, c
 
 Reports that tested a rule without finding a defect are logged as `held` only if they list the concrete cases tested; general commentary without a test case is not logged.
 
+`from` and `using` record who raised a challenge and with what, where that was noted at the time. For the earliest rules much of the review work was passed by hand from one model to another and was not attributed, so those two fields are incomplete. Count challenges and outcomes from the log; do not count reviewers from it.
+
 ## When a source changes
 
 Every Monday, [`watch-sources.yml`](.github/workflows/watch-sources.yml) runs `python3 check_quotations.py --watch report.md` across all rules with `sources.json`, comparing `<main>` (plus Payment Systems Regulator title blocks) or `<div id="content">` on `legislation.gov.uk` (or the full document otherwise). Unreachable publishers are listed separately and not flagged as changes. The watch supplements—but does not replace—the periodic `review_by` date.
