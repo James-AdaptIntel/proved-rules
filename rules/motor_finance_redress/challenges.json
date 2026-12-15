@@ -10,7 +10,8 @@
       "challenge": "When is the hearing? Earlier statements spoke of December 2026.",
       "outcome": "changed",
       "done": "The Tribunal's directions of 26 October 2026 list the hearing for 12 days from 16 February 2027, and the FCA's statement of the same day puts it between 16 February and 3 March 2027. The page gives those dates and cites both documents, not the earlier listing.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 2,
@@ -20,7 +21,8 @@
       "challenge": "Consumer Voice's ground 3 asks for the APR adjustment to vary by year, but Table 11 has figures only for 2017 to 2020. Should the switch carry the nearest year's figure to other years?",
       "outcome": "held",
       "done": "No. The FCA said in Technical Annex 1 that the four observations should not be extrapolated to other periods, and the grounds name no other figures. For a hybrid case from another year the switch gives no figure, with the reason no_table_11_figure_for_the_year, and a claim proves it.",
-      "record": "LAWS.bend"
+      "record": "LAWS.bend",
+      "boundary": "interpretation"
     },
     {
       "id": 3,
@@ -30,7 +32,11 @@
       "challenge": "The 55_and_26 switch takes the percentages the judgment gives for Mr Johnson's commission. Does his own agreement meet them?",
       "outcome": "changed",
       "done": "No: the judgment's figures are rounded. His commission was 54.6% of the charge for credit and 25.8% of the credit. A worked example runs his facts under both thresholds, and the page says the switch shows how far the threshold reaches, not where Johnson falls.",
-      "record": "examples.json"
+      "record": "examples.json",
+      "boundary": "interpretation",
+      "secondary_boundaries": [
+        "proof"
+      ]
     },
     {
       "id": 4,
@@ -40,7 +46,8 @@
       "challenge": "CONRED 5.1 to 5.3 are mostly in force during the suspension, so lenders must carry out that triage now.",
       "outcome": "changed",
       "done": "Partly right. The Tribunal's Appendix 1 keeps CONRED 5.1 and 5.2.18G to 5.2.25R (scheme cases and relevant arrangements) and the same in CONRED 6, but none of CONRED 5.3: the presumptions of unfairness and of loss are suspended with the calculation. The page and rule.json now say which parts of the answer come from rules in force and which from suspended rules.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 5,
@@ -50,7 +57,8 @@
       "challenge": "Split the rule in two, as the scam rules are split: one for eligibility and remedy routing, one for the calculation.",
       "outcome": "held",
       "done": "Kept as one rule. The line the note draws does not match the suspension: the unfairness and loss presumptions (CONRED 5.3) and remedy routing (5.4.3R) are suspended, not in force. And the switches are only worth having end to end: 55_and_26 changes which arrangements count and, through them, the redress, and the claim that it never raises the redress runs across both halves. The library proves claims within one rule, so a split would lose those claims. The parts of the answer that come from rules in force are marked instead.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "implementation"
     },
     {
       "id": 6,
@@ -60,7 +68,8 @@
       "challenge": "Plant three mistakes: the 90% cap applied to commission repayment, a leap year divided by 365, and only the commission above the threshold repaid, the approach PS26/3 rejected.",
       "outcome": "changed",
       "done": "All three are planted mistakes. Two claims were added so they are caught: in a commission repayment case the redress is C exactly, and a whole calendar year earns exactly its rate.",
-      "record": "mistakes.py"
+      "record": "mistakes.py",
+      "boundary": "proof"
     },
     {
       "id": 7,
@@ -70,7 +79,8 @@
       "challenge": "A discretionary commission arrangement is defined retrospectively, for arrangements before 28 January 2021 (CONRED 5.1.3R).",
       "outcome": "changed",
       "done": "CONRED 5.1.3R(5) counts any arrangement that would have been a discretionary commission arrangement had it been entered into on or after 28 January 2021. The rule takes the lender's determination as given, so the model is unchanged. What to enter now says so.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 8,
@@ -80,7 +90,8 @@
       "challenge": "The FCA has found errors in data behind the calculation, and says the APR adjustment may move by less than a percentage point either side of 17%.",
       "outcome": "open",
       "done": "The rule follows the rules as made, 17% for CONRED 5 and 21% for CONRED 6. If the FCA changes a figure, the multiplier changes with it. Recorded under What may change.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 9,
@@ -90,7 +101,8 @@
       "challenge": "The rules let a lender use the actual or the contractual payments (options 1 and 2) before the amortisation formula. The rule uses only the formula.",
       "outcome": "changed",
       "done": "Added on 10 December 2026. A payment_schedule input takes the contract's payments, with fixed sums such as fees, and what was paid; the rule then uses option 1, 2 or 3 as 5.4.10R says, and works full and part early settlement under 5.4.10R(6) and regulation 4 of the 2004 Regulations. Readings 16 to 22 give the choices the rules leave open, each as a setting under schedule_readings. Without a schedule every answer is as before.",
-      "record": "MODEL.bend"
+      "record": "MODEL.bend",
+      "boundary": "interpretation"
     },
     {
       "id": 10,
@@ -100,7 +112,8 @@
       "challenge": "Plant two more mistakes: the 5th percentile cut-off applied to a commission repayment case, and high commission tested on one of its two limits. And include PS26/3's own worked examples.",
       "outcome": "changed",
       "done": "Both are planted mistakes. A claim now fixes the high commission test exactly, both limits together, and the claim that a commission repayment case gets C exactly catches the misplaced cut-off. PS26/3 has no worked redress example to include: its one example is a payment differential under the actual payments option, which this rule leaves out. The worked examples include a case checkable by hand and Mr Johnson's facts instead.",
-      "record": "mistakes.py"
+      "record": "mistakes.py",
+      "boundary": "proof"
     },
     {
       "id": 11,
@@ -110,7 +123,11 @@
       "challenge": "The lender can rebut the presumption of unfairness (CONRED 5.3.14R and 5.3.15R), but the model has no input for it, so a rebutted case still gets redress, and the page does not say the rebuttal is left out.",
       "outcome": "changed",
       "done": "Right. A new fact, unfairness_rebuttal_shown, says the lender has rebutted the presumption for every arrangement not adequately disclosed. 5.3.15R allows a rebuttal only where one applies to each failure, so it is all or nothing. With it there is no unfair relationship, no loss and £0, and the undisclosed arrangements are still listed. A claim proves it, a planted mistake that ignores it is refused, and two worked examples show it.",
-      "record": "MODEL.bend"
+      "record": "MODEL.bend",
+      "boundary": "interpretation",
+      "secondary_boundaries": [
+        "factual"
+      ]
     },
     {
       "id": 12,
@@ -120,7 +137,8 @@
       "challenge": "The Note to the table in CONRED 6.1.18R says an agreement made before 6 April 2008 with credit over £25,000 was not regulated and so not a motor finance agreement. The model gave such agreements no limit, and a worked example paid £3,074.63 on £40,000 of credit in January 2008.",
       "outcome": "changed",
       "done": "Right, and the most serious finding. A CONRED 6 agreement made before 6 April 2008 with credit over £25,000 is now not a scheme case, with the new reason not_a_regulated_agreement, whatever the vehicle: an adapted vehicle lifts only the table's limit. The £40,000 example now gives £0, and new examples test £25,000, £25,000.01 (with and without an adapted vehicle) and £30,000 on 6 April 2008. Claims prove the limit and that the adapted vehicle does not lift it, and planted mistakes for both are refused.",
-      "record": "MODEL.bend"
+      "record": "MODEL.bend",
+      "boundary": "interpretation"
     },
     {
       "id": 13,
@@ -130,7 +148,8 @@
       "challenge": "The page said interest counts the last day and not the first. The model counts the first day and not the last, so a day at a year end is charged at the other year's rate.",
       "outcome": "changed",
       "done": "Right about the page. The total of days is the same either way, and CONRED 5.4.34R does not say which end counts, so the model is kept and the page now says it counts the first day and not the last, with an example, and that the other choice moves the answer by a few pence.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 14,
@@ -140,7 +159,8 @@
       "challenge": "The page said by_year gives no figure in a hybrid case outside 2017 to 2020, but where the APR is at or below the 5th percentile it gives £0. And the claim about it held for four single years only, and one law was true of any model.",
       "outcome": "changed",
       "done": "Right. The 5th percentile rule (CONRED 5.4.6R) does not depend on the adjustment, so £0 is the right answer there and the page now says so. Claims now prove, for every year outside 2017 to 2020, that by_year gives no multiplier in either scheme, and that a hybrid case then gets no figure unless its APR is at or below the 5th percentile, where it gets £0. The law that was true of any model is replaced by one that pins the missing figure to no figure, and a planted mistake reading Table 11 a year late is refused.",
-      "record": "LAWS.bend"
+      "record": "LAWS.bend",
+      "boundary": "proof"
     },
     {
       "id": 15,
@@ -150,7 +170,8 @@
       "challenge": "The page said only the first two steps are in force. The Tribunal's list keeps only parts of the second step, and footnotes to it narrow two duties it keeps. very_high_commission comes from a rule in force but was not listed as such, and rule.json's applies_in did not mention the suspension.",
       "outcome": "changed",
       "done": "Right. The page and rule.json now say most of the scheme is suspended, which parts of CONRED 5.2 the list keeps, that footnotes narrow two of them, and that very_high_commission comes from a rule in force. applies_in mentions the suspension. Which fields of the answer come from suspended rules is in rule.json's description of each.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 16,
@@ -160,7 +181,8 @@
       "challenge": "Four claims on the page are stated more widely than in LAWS.bend: what makes a scheme case (one scheme each, no link to the answer), the credit limits and de minimis in pence (eight single values), the redress rules quashed changing nothing else (not for agreements that are not scheme cases), and the interest (the walk through the calendar not proved).",
       "outcome": "changed",
       "done": "Right. Each is now proved as the page states it, or the page is narrowed. The conditions of a scheme case are proved for both schemes and tied to the whole answer, both ways. The limits and the de minimis are proved in pence for every figure, through a lemma about rounding up. Quashing the redress rules is proved to change nothing wherever the rules as made find no loss, agreements that are not scheme cases included. The interest walk is proved on single spans, and the page now says that it covers every span is tested, not proved.",
-      "record": "LAWS.bend"
+      "record": "LAWS.bend",
+      "boundary": "proof"
     },
     {
       "id": 17,
@@ -170,7 +192,8 @@
       "challenge": "by_year is described as what Consumer Voice ground 3 asks for. The ground cites Table 11 only to show how far one flat rate departs from the FCA's own figures, criticises the data behind it and points to its expert's higher figures, so by_year is an illustration like the other three.",
       "outcome": "changed",
       "done": "Right. The page, the switch table and rule.json now call four switches illustrations, and describe ground 3 in its own words.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 18,
@@ -180,7 +203,8 @@
       "challenge": "The excerpt of Technical Annex 1 sent with the review stopped before Table 11, and the PS26/3 excerpt had no passage with \"our 2021 ban\", so neither could be checked from the packet.",
       "outcome": "held",
       "done": "A fault in what was sent, not in the rule: the excerpt was cut in the wrong place. Both are in the full documents, which check_quotations.py checks every quotation against: Table 11 gives 24.2, 19.3, 14.8 and 11.1, and PS26/3 speaks of \"our 2021 ban\". The confirming pass was sent the right excerpts.",
-      "record": "sources.json"
+      "record": "sources.json",
+      "boundary": "interpretation"
     },
     {
       "id": 19,
@@ -190,7 +214,8 @@
       "challenge": "The page said rounding only the final figure would move the answer by a few pence. Rounding each payment moves each month's difference by up to a penny, so over 120 months D can move by about £1.20 before interest.",
       "outcome": "changed",
       "done": "Right. The page now says D and cap 2 move by less than a penny for each month of the term plus interest, up to about £1.20 over 120 months, and H by half that, and gives the £592 example's figures: 16p and 8p.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "proof"
     },
     {
       "id": 20,
@@ -200,7 +225,8 @@
       "challenge": "\"Half of C plus D\" reads as C/2 + D. The rule is (C + D) / 2.",
       "outcome": "changed",
       "done": "Right. The page, rule.json and the workings now say half of C and D together.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 21,
@@ -210,7 +236,8 @@
       "challenge": "node run_model.mjs examples.json, which the page gives as the way to print the worked examples, stopped at the first case: it passed each case's name, source and working as facts.",
       "outcome": "changed",
       "done": "Right. The command now builds each case the way the library does (the defaults, then the case, only the facts, null left out) and prints one line per case, and a test runs it.",
-      "record": "run_model.mjs"
+      "record": "run_model.mjs",
+      "boundary": "execution"
     },
     {
       "id": 22,
@@ -220,7 +247,8 @@
       "challenge": "A worked example from 2015 cited CONRED 6, and another said the scope rules are not challenged, which is wrong: CONRED 6's scope and limitation are both challenged.",
       "outcome": "changed",
       "done": "Right. The 2015 case cites CONRED 5, and the other now says no ground challenges the condition that commission was payable, and that, for its CONRED 5 agreement, the answer is £0 under every switch.",
-      "record": "examples.json"
+      "record": "examples.json",
+      "boundary": "interpretation"
     },
     {
       "id": 23,
@@ -230,7 +258,8 @@
       "challenge": "Things that change real answers are not on the page: option 3 assumes equal monthly payments, so balloon payments and missed payments are not in it; several conditions of a scheme case are taken as decided without being listed; the interest is worked out again to the day of payment once the consumer accepts (5.4.38R(1)); the lowest rate of a discretionary arrangement has its own definition (5.2.19R(5)); and rule.json's \"deposits excluded\" is not the rule's wording.",
       "outcome": "changed",
       "done": "Right on each. The page and rule.json now say all of these: balloon payments, missed payments and fees under reading 1 and what is left out; the further conditions taken as decided (a regulated agreement, a consumer, an opt-in, no judgment, evidence enough); 5.4.38R(1); the definition of the lowest rate; and 5.4.21R's own words for the payments made.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 24,
@@ -240,7 +269,8 @@
       "challenge": "The grounds say more than the switches show: Mercedes-Benz ground 3 is about whether loss was shown at all; Consumer Voice ground 4 also challenges the removal of the consumer's way to show a higher interest rate is due; and several grounds ask for narrower outcomes than the switches give.",
       "outcome": "changed",
       "done": "Right. The switch table describes Mercedes-Benz ground 3 in those terms, and what is left out now lists Consumer Voice's challenge to the removed rebuttal and the narrower outcomes: CA Auto Finance's alternative for relationships that ended before 1 April 2014, Mercedes-Benz ground 4 for captive lenders, and taking out one kind of arrangement.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 25,
@@ -250,7 +280,8 @@
       "challenge": "Smaller faults: the challenges sentence on the page was unfinished; MODEL.bend's header gave the instruments' titles wrongly; a comment in LAWS.bend said the payment's rise with the rate is not proved when it is; rule.json described high_commission as in force under either threshold.",
       "outcome": "changed",
       "done": "All fixed. Only the definition at 39% and 10% (CONRED 5.1.1R(9)) is in force; rule.json now says so.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "proof"
     },
     {
       "id": 26,
@@ -260,7 +291,8 @@
       "challenge": "The runner read each fact more than once, so an input whose properties answer differently each time could pass a check with one value and reach the model with another, such as a redress date after 2028.",
       "outcome": "changed",
       "done": "Right. Each fact is read once into a copy, the list of disclosed arrangements included, and only the copies are used. A test builds such an input and checks it is answered as read once.",
-      "record": "run_model.mjs"
+      "record": "run_model.mjs",
+      "boundary": "implementation"
     },
     {
       "id": 27,
@@ -270,7 +302,8 @@
       "challenge": "Two planted mistakes do not make their named claim false. Mistake 41 (or in place of and) leaves the commission repayment claim true under its own condition, and mistake 47 (cap 1 at 100% of C) leaves \"no more than C\" true. Each was refused only because a proof stopped fitting.",
       "outcome": "changed",
       "done": "Right about both. 41 now names the claim that the remedy is otherwise the hybrid, and 47 the claim that the hybrid figures are built as the rules say; each is false under its mistake. Every other mistake was read against its claim. Three more needed a new claim after the changes above: one whose claim had been deleted with the unused code, a leap year counted as 365 days, and the £25,000 limit; each now names a claim it makes false. The page says the check of the named claim is a reading.",
-      "record": "mistakes.py"
+      "record": "mistakes.py",
+      "boundary": "proof"
     },
     {
       "id": 28,
@@ -280,7 +313,8 @@
       "challenge": "The test of every year's limits and 5th percentiles skipped CONRED 6 in 2014, put a substitute in its place that tested neither, and checked only that the model and the Python working agree, not the outcome.",
       "outcome": "changed",
       "done": "Right. 2014 under CONRED 6 is tested, and each case now asserts its outcome: £0 at the 5th percentile and a figure a basis point above; a scheme case at the limit and not a penny over.",
-      "record": "test_model.py"
+      "record": "test_model.py",
+      "boundary": "proof"
     },
     {
       "id": 29,
@@ -290,7 +324,8 @@
       "challenge": "rule.json allowed at most three disclosed arrangements but the runner took any number, with repeats.",
       "outcome": "changed",
       "done": "Right. The runner refuses an arrangement named twice, and a test checks it. rule.json says each is named once; the library's schema reader has no uniqueItems, so the runner's check is what enforces it.",
-      "record": "run_model.mjs"
+      "record": "run_model.mjs",
+      "boundary": "implementation"
     },
     {
       "id": 30,
@@ -300,7 +335,8 @@
       "challenge": "Nothing proved the walk through the calendar that splits the interest by year, a law tested a function the model no longer used, and the interest divisor's figure was not pinned.",
       "outcome": "changed",
       "done": "Right. The unused function is deleted. Claims now prove on single spans, whatever the rates, how the walk charges each day: inside a year, across 31 December after a leap year and after another, and whole years of 365 and 366 days. A planted mistake that counts the last day instead of the first is refused. That every span adds up to its days stays tested against interest summed day by day. The interest divisor, 10,000 × 365 × 366, is too large for the checker to compare: it is a definition, read, and the page says so.",
-      "record": "LAWS.bend"
+      "record": "LAWS.bend",
+      "boundary": "proof"
     },
     {
       "id": 31,
@@ -310,7 +346,8 @@
       "challenge": "The remedy claims were proved over a function the answer never called, and nothing tied cap 3, the hybrid figures or the reasons a case is not a scheme case to the answer.",
       "outcome": "changed",
       "done": "Right. The unused remedy function is deleted, and the remedy claims are stated over the answer's own path. Claims now tie the hybrid figures to the payments the rules name, cap 3 to the payments made less the credit with interest, and each reason a case is not a scheme case to the whole answer, in both schemes. Planted mistakes for each are refused.",
-      "record": "LAWS.bend"
+      "record": "LAWS.bend",
+      "boundary": "proof"
     },
     {
       "id": 32,
@@ -320,7 +357,8 @@
       "challenge": "Laws about the credit limit could not tell no limit from a limit of £0, so the 'no limit before 6 April 2008' rule was not really proved.",
       "outcome": "changed",
       "done": "Right. Two claims now say that before 6 April 2008 the table sets no limit, not a limit of nothing, and a planted mistake putting a limit of nothing there is refused. Since the £25,000 finding, an agreement made then with credit over £25,000 is not regulated, which separate claims prove, adapted vehicle or not.",
-      "record": "LAWS.bend"
+      "record": "LAWS.bend",
+      "boundary": "proof"
     },
     {
       "id": 33,
@@ -330,7 +368,8 @@
       "challenge": "The comparisons for the switches count as true wherever either side has no figure, so they say nothing about whether a switch keeps a figure.",
       "outcome": "changed",
       "done": "Right. For every_case and eight_percent a stronger comparison is now proved: wherever the rules as made give a figure, the switch gives one too, and never a smaller one. For 55_and_26 and by_year it does not hold: by_year gives no figure in a hybrid case outside 2017 to 2020, and with by_year set, 55_and_26 can turn a commission repayment case into a hybrid one with no figure (the facts of Johnson dated 29 July 2015 give £2,404.32 under 39% and 10%, and no figure under 55% and 26%). So the page says their comparisons hold wherever both give one.",
-      "record": "LAWS.bend"
+      "record": "LAWS.bend",
+      "boundary": "proof"
     },
     {
       "id": 34,
@@ -340,7 +379,8 @@
       "challenge": "The claim that quashing the redress rules changes nothing else did not cover agreements that are not scheme cases, nor CONRED 6 with the first scheme quashed, nor the liability rules quashed.",
       "outcome": "changed",
       "done": "Right. A claim now proves that quashing the redress rules changes nothing wherever the rules as made find no unfair relationship causing loss, including every agreement that is not a scheme case and every answer with the first scheme or the liability rules quashed.",
-      "record": "LAWS.bend"
+      "record": "LAWS.bend",
+      "boundary": "proof"
     },
     {
       "id": 35,
@@ -350,7 +390,8 @@
       "challenge": "The rounding up of pence to pounds and pounds to thousands was checked on four single values each, so the limits were never proved in pence.",
       "outcome": "changed",
       "done": "Right. A lemma about rounding up is proved, and from it the de minimis and the credit limit in pence for every figure: a pounds figure rounded up is at most n exactly when the pence are at most 100 n, and the thousands at most k exactly when the pence are at most 100,000 k. The checker cannot write £150 out in pence, so the claims are for every n, and the rule's own n are its table figures.",
-      "record": "LAWS.bend"
+      "record": "LAWS.bend",
+      "boundary": "proof"
     },
     {
       "id": 36,
@@ -360,7 +401,8 @@
       "challenge": "Whole kinds of mistake were not planted: in the walk through the calendar, cap 3, the wiring of the payments, the limit before 6 April 2008, the configuration figures, and the rounding.",
       "outcome": "changed",
       "done": "Taken in part. Mistakes are now planted for everything newly proved: no £25,000 limit, an adapted vehicle lifting it, a limit of nothing in place of no table limit, the unfairness rebuttal ignored or partial, D and cap 2 from the wrong payments, the payments swapped, cap 3 without the credit taken off, Table 11 a year late, and the walk counting the last day. Each is refused and changes a worked example. Mistakes in 34 bits, 48 steps or the digit base are refused by the proofs but change no answer the runner can give, so the check cannot count them; mistakes in the two large divisors cannot be caught by a proof the checker can run.",
-      "record": "mistakes.py"
+      "record": "mistakes.py",
+      "boundary": "proof"
     },
     {
       "id": 37,
@@ -370,7 +412,8 @@
       "challenge": "Tests were missing for many refusals (each amount one above its limit, an APR above 100%, rates out of range, dates out of range or impossible, null facts), the switch tests ran with no other switch set, and one assertion allowed an answer that cannot happen.",
       "outcome": "changed",
       "done": "Right. The refusals are tested, and the runner already refused each one. The switch tests run again with the other switches set at random, and the loose assertion checks the exact value.",
-      "record": "test_model.py"
+      "record": "test_model.py",
+      "boundary": "proof"
     },
     {
       "id": 38,
@@ -380,7 +423,8 @@
       "challenge": "build.sh does not run the Lean recheck or the tests, does not check the version of Bend, and the hash file does not cover the runner.",
       "outcome": "held",
       "done": "build.sh is the author's build, the same in every rule. The library's check, run on every push, rebuilds each module from MODEL.bend and compares it with the committed one, runs the proofs with the Lean recheck, runs the tests and names the Bend version the modules were built with. The runner is source, not built, and the tests run it.",
-      "record": "check.py"
+      "record": "check.py",
+      "boundary": "implementation"
     },
     {
       "id": 39,
@@ -390,7 +434,8 @@
       "challenge": "mutation_check.py glues the comment before one proof onto the end of the one before, and reads names in it as things that proof uses. So a mistake that breaks only the second proof can count as refusing the first on its own.",
       "outcome": "changed",
       "done": "Right, and a fault in the library's shared checking code, not in this rule. It is fixed in mutation_check.py (pull request 17): comments, quoted text and the header line are stripped before names are read. Run on this rule's files, the fix changed the tracing of three claims, none named by a planted mistake, and no proof checked on its own. Each of this rule's mistakes was also read against its named claim.",
-      "record": "mutation_check.py"
+      "record": "mutation_check.py",
+      "boundary": "proof"
     },
     {
       "id": 40,
@@ -400,7 +445,8 @@
       "challenge": "The runner takes a Date, a Map or a regular expression as readings, treating it as no readings at all.",
       "outcome": "changed",
       "done": "Right. The runner now refuses anything but a plain object for the agreement, the readings and the discretionary arrangement, and tests check it. The command-line check could also crash on import; it now catches that, as the other rules' runners do.",
-      "record": "run_model.mjs"
+      "record": "run_model.mjs",
+      "boundary": "implementation"
     },
     {
       "id": 41,
@@ -410,7 +456,8 @@
       "challenge": "No law pins the rule's own figures for the payment: 34 bits, the rate divisor of 120,000,000 and the digit base of 4096. A model with bits set to 1 passes every law.",
       "outcome": "changed",
       "done": "Taken in part. Claims now pin 48 steps, 34 bits and the digit base of 64 × 64. The rate divisor, 120,000,000, and the interest divisor are too large for the checker to compare, so the page now says they are definitions, read rather than proved, and that the tests check every answer against a working in Python that has them written out.",
-      "record": "LAWS.bend"
+      "record": "LAWS.bend",
+      "boundary": "proof"
     },
     {
       "id": 42,
@@ -420,7 +467,8 @@
       "challenge": "Worked examples are missing for Table 11's 2020 figure, cap 3 at £0, and partial disclosure (readings 8 and 9), and the test of the largest figures never reaches the hybrid at the largest commission.",
       "outcome": "changed",
       "done": "Right. Examples now cover all four, and the test of the largest figures includes hybrid cases at the largest commission under both interest readings.",
-      "record": "examples.json"
+      "record": "examples.json",
+      "boundary": "proof"
     },
     {
       "id": 43,
@@ -430,7 +478,8 @@
       "challenge": "Stale names and notes: the rate divisor called the day count, a law named for four payments that has three, a planted mistake described as 11% that is 100%, and remarks about rounds of work.",
       "outcome": "changed",
       "done": "All fixed.",
-      "record": "LAWS.bend"
+      "record": "LAWS.bend",
+      "boundary": "proof"
     },
     {
       "id": 44,
@@ -440,7 +489,8 @@
       "challenge": "The answer works out the payments and the commission with interest even where it then discards them, as for an agreement outside both schemes.",
       "outcome": "held",
       "done": "True, and kept. The runner answers about 600 agreements a second, and the claims are stated over the stage that decides, with the figures as its arguments. Working them out only where needed would change the shape every claim is stated over, for speed that no use of the rule needs.",
-      "record": "MODEL.bend"
+      "record": "MODEL.bend",
+      "boundary": "execution"
     },
     {
       "id": 45,
@@ -450,7 +500,8 @@
       "challenge": "The page says a rebutted presumption of unfairness gives no unfair relationship, but no claim reads the answer's finding of unfairness: a model that reported an unfair relationship despite the rebuttal passed every proof.",
       "outcome": "changed",
       "done": "Right. Two claims are added and proved: the finding built from the facts reports no unfair relationship where the rebuttal is shown, and, on every path of the whole answer, the answer reports none. A planted mistake that keeps the loss rebutted but reports the relationship as unfair is refused and changes two worked examples.",
-      "record": "LAWS.bend"
+      "record": "LAWS.bend",
+      "boundary": "proof"
     },
     {
       "id": 46,
@@ -460,7 +511,8 @@
       "challenge": "Nothing says what happens where a condition for rebuttal applies to some undisclosed arrangements and not others. The presumption then stands (5.3.15R), and the model still counts an arrangement whose failure a condition explains for the commission repayment remedy (5.4.3R) and for shutting out the loss rebuttal (5.3.22R(4)), which can change the answer.",
       "outcome": "changed",
       "done": "Right. The page sets it out as reading 13, and rule.json's description of unfairness_rebuttal_shown says the same: enter false, the relationship is unfair, and every undisclosed arrangement still counts. 5.4.3R speaks of an unfair relationship \"arising from\" the failures, and the reading says what the other view would change: a very high commission beside an explained tie, with no discretionary arrangement, would get the hybrid remedy in place of commission repayment.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 47,
@@ -470,7 +522,8 @@
       "challenge": "The page says each figure is planted rounding the wrong way, but the compensatory interest and the monthly payment are not.",
       "outcome": "changed",
       "done": "Right. Two mistakes are planted: the interest rounded down in place of half up, and the monthly payment rounded down in place of half up. Each is refused and changes more than 30 worked examples.",
-      "record": "mistakes.py"
+      "record": "mistakes.py",
+      "boundary": "proof"
     },
     {
       "id": 48,
@@ -480,7 +533,8 @@
       "challenge": "The claim that by_year gives no figure in a hybrid case outside 2017 to 2020 is stated for CONRED 5 only; for CONRED 6 only the missing multiplier is proved.",
       "outcome": "changed",
       "done": "Right. A claim now proves it for any scheme and year without a multiplier, and another for CONRED 6 in every year. The CONRED 5 claim is kept and proved from the general one.",
-      "record": "LAWS.bend"
+      "record": "LAWS.bend",
+      "boundary": "proof"
     },
     {
       "id": 49,
@@ -490,7 +544,8 @@
       "challenge": "A comment at the top of MODEL.bend still says the order suspends the calculation rules.",
       "outcome": "changed",
       "done": "Right. It now says the order of 1 July 2026 suspends most of CONRED 5 and 6, with effect from 29 June 2026, and that the retained rules keep the definitions and scope and parts of 5.2.",
-      "record": "MODEL.bend"
+      "record": "MODEL.bend",
+      "boundary": "interpretation"
     },
     {
       "id": 50,
@@ -500,7 +555,8 @@
       "challenge": "The record says 55_and_26 can leave a case with no figure; it can only with by_year set.",
       "outcome": "changed",
       "done": "Right. The wording in the review record and in challenge 33 is corrected, with the reviewer's example, which was run: the facts of Johnson dated 29 July 2015, with by_year, give £2,404.32 under 39% and 10% and no figure under 55% and 26%.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 51,
@@ -510,7 +566,8 @@
       "challenge": "The claim that by_year with an APR at or below the 5th percentile gives nothing is a special case of an older claim, and is counted among the claims.",
       "outcome": "changed",
       "done": "Right. It is removed; nothing used it and no planted mistake named it.",
-      "record": "LAWS.bend"
+      "record": "LAWS.bend",
+      "boundary": "proof"
     },
     {
       "id": 52,
@@ -520,7 +577,8 @@
       "challenge": "CONRED 5.4.9R(3) uses the lowest rate wherever the agreement includes a discretionary commission arrangement. The rule applies it even where that arrangement was not a relevant arrangement, because the rate charged was the lowest, or was disclosed, and the unfairness came from a tie or a high commission. The APR adjustment then falls, to nothing where the lowest rate equals the APR. That follows the words, but it is not among the readings and no worked example shows it.",
       "outcome": "changed",
       "done": "Kept as the rule's words give it and set out as reading 14, with the other reading and what it would give. Two worked examples show one tied agreement without and with a discretionary arrangement at its lowest rate: £800.79 and £684.35. rule.json says so under discretionary_commission, and the page lists it among what writing it down brought out.",
-      "record": "README.md, examples.json, rule.json"
+      "record": "README.md, examples.json, rule.json",
+      "boundary": "interpretation"
     },
     {
       "id": 53,
@@ -530,7 +588,8 @@
       "challenge": "In rule.json, undisclosed_arrangements does not say it comes from rules suspended since 29 June 2026, as unfair_relationship, loss and remedy do; and very_high_commission does not say it is false where the answer stops before that step, as high_commission does. A program could take the false or the empty list as a finding.",
       "outcome": "changed",
       "done": "Both descriptions now say so, and undisclosed_arrangements also says it is empty where the answer stops before that step, as relevant_arrangements does.",
-      "record": "rule.json"
+      "record": "rule.json",
+      "boundary": "implementation"
     },
     {
       "id": 54,
@@ -540,7 +599,8 @@
       "challenge": "For an agreement still running on the redress date, total_payments_made_pence taken as the payments made so far is usually less than the credit, so cap 3 is £0 and so is the redress. The page did not say what to enter for such an agreement. An agreement of 15 January 2024 for 60 months, with 40 payments made, gets £0 that way, against £1,092.01 with the input left out.",
       "outcome": "changed",
       "done": "The page and rule.json now say that for an agreement still running, the total is the payments made and those still due under the schedule, as the FCA's further information says the caps assume the agreement runs to term (paragraph 7.12), or the input is left out. Reading 15 gives the other readings, and two worked examples show both figures.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "factual"
     },
     {
       "id": 55,
@@ -550,7 +610,11 @@
       "challenge": "The runner checked only the number of schedule rows, not their dates, yet works each row as one month. 48 rows a week apart were taken, giving £788.32 against £780.34 for monthly rows; so were rows a year apart, and a balloon dated years after the last instalment.",
       "outcome": "changed",
       "done": "The runner refuses a row that does not fall due a month after the one before it from first_payment_date, on the same day of the month or the last day of a month without it, with a balloon a month after the last instalment, and names the row and the date it should be. The page lists the refusal.",
-      "record": "run_model.mjs"
+      "record": "run_model.mjs",
+      "boundary": "implementation",
+      "secondary_boundaries": [
+        "factual"
+      ]
     },
     {
       "id": 56,
@@ -560,7 +624,8 @@
       "challenge": "Nothing checked that a schedule's payments fit the credit and the APR, so any mismatch went straight into D. Instalments of £300 where 9.9% gives £251.12 gave a D of £3,539.10, held without a word at cap 1.",
       "outcome": "changed",
       "done": "The runner refuses a schedule whose payments, fees and balloon included, are not worth the credit at the stated APR to within 0.1 percentage points, and gives the APR the payments imply. Two worked examples stated APRs their own payments did not fit and were corrected: PS26/3's moves no figure; \"Option 1 settled early\" now states 13.75%, and its redress is £1,128.64, not £1,169.64.",
-      "record": "run_model.mjs"
+      "record": "run_model.mjs",
+      "boundary": "implementation"
     },
     {
       "id": 57,
@@ -570,7 +635,8 @@
       "challenge": "Reading 17 said the nine-place cut moves a figure only where the exact sum is less than 0.011p above half way. That fails where the payments on the lower-rate side do not bring the loan down, which option 1 can reach, and the test only made agreements where they do. With £100,000 of credit, £50,000 paid off before the first payment and the interest alone for 115 months, the sum was 0.61p low at an APR of 83%.",
       "outcome": "changed",
       "done": "Reading 17 now gives a limit that holds in general, says how a part settlement and payments that do not bring the loan down widen it, and gives the 83% case (2p low in the figure). The test makes interest-only and part-settled agreements too, and checks the stated limit.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "proof"
     },
     {
       "id": 58,
@@ -580,7 +646,8 @@
       "challenge": "Two readings were not stated: the time to the first payment counts as a whole month in the settlement balance, and under option 1 the 5th percentile side always takes the reworked instalments while D takes the payments as made, so with negative_differential nil a missed month raises cap 2. And the page did not say that the second working, though its arithmetic is independent, takes the model's own readings.",
       "outcome": "changed",
       "done": "Readings 17 and 20 now state both, with a worked case: cap 2 is £1,917.48 under nil against £1,617.73 netted, pinned by a test. The page says the second working checks the arithmetic, not the readings, so a wrong reading would pass both.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 59,
@@ -590,7 +657,8 @@
       "challenge": "Counting the time to the first payment as one whole month moves D when the real first period is longer: the contract's own payments carry interest for the extra days and the payments worked again carry none, so all of it counts as loss, though only the part above what the lower rate would charge is. £10,000 over 48 months at 9.9% gets £780.34 with a first payment 31 days out, £808.75 at 45 days and £842.40 at 61.",
       "outcome": "changed",
       "done": "The model now counts the time from the agreement to the first payment as whole months and then the days left over, in the instalment worked again and in the settlement balance, with claims, planted mistakes and worked examples for it. The runner first refused a schedule whose first payment was not a month after the agreement, and now answers it. On the loan above, each contract fitted to the APR over its own first period, D is now £462.61, £473.52 and £486.22 at 31, 45 and 61 days, where counting one month gave £519.43 at 45 and £586.74 at 61, and the redress is £780.34, £785.79 and £792.14. Only the difference between the two rates over the extra days is loss.",
-      "record": "MODEL.bend"
+      "record": "MODEL.bend",
+      "boundary": "computational"
     },
     {
       "id": 60,
@@ -600,7 +668,8 @@
       "challenge": "With scheme_1 quashed, a CONRED 6 scheme case is answered as not a scheme case with no reason in not_a_scheme_case_because, though the page said that answer comes from rules in force.",
       "outcome": "changed",
       "done": "No figure changes: no_figure_because already said scheme_1_quashed. The page, its switch table and rule.json now say what is blank under the switch and why.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "implementation"
     },
     {
       "id": 61,
@@ -610,7 +679,8 @@
       "challenge": "CONRED 5.4.6R and 6.4.6R, £0 at or below the 5th percentile, are applied to hybrid cases only, and the page did not say this was a choice. A commission repayment case at that rate gets £3,597.78.",
       "outcome": "changed",
       "done": "The figure stands, since both rules are headed as rules for hybrid cases. Reading 23 states the choice and the other reading's £0, and the case is a worked example.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 62,
@@ -620,7 +690,8 @@
       "challenge": "Two agreements financing one vehicle are to be treated as one scheme case (CONRED 5.1.5R), and the rule judges each alone: two that each get £0 have a high commission arrangement when added up.",
       "outcome": "changed",
       "done": "Still left out. The page and rule.json now name 5.1.5R, 5.4.23R, 6.1.5R and 6.4.23R and say what is added up.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 63,
@@ -630,7 +701,8 @@
       "challenge": "Cap 3 charges interest on the whole excess of payments over credit from the day of the agreement, though the excess builds up as payments are made.",
       "outcome": "held",
       "done": "CONRED 5.4.21R(2)(b) and 5.4.34R(2)(a) run that interest from the day the consumer entered into the agreement.",
-      "record": "MODEL.bend"
+      "record": "MODEL.bend",
+      "boundary": "interpretation"
     },
     {
       "id": 64,
@@ -640,7 +712,8 @@
       "challenge": "PS26/3 paragraph 1.26 can be read to give commission repayment where only the tie or discretionary arrangement went undisclosed, and reading 8 gave no other reading.",
       "outcome": "changed",
       "done": "The figure stands: CONRED 5.4.3R(1) asks for a failure to disclose both. Reading 8 now quotes the two and gives the other reading's figure, £2,703.25 in place of £1,594.72.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 65,
@@ -650,7 +723,8 @@
       "challenge": "No number in the model is traced to its source in a form a program can read: figures_on_file is empty.",
       "outcome": "open",
       "done": "figures_on_file lists figures a caller would otherwise give, and this rule asks for none of them. Tracing every number to its source is a separate change to the library, not yet merged.",
-      "record": "rule.json"
+      "record": "rule.json",
+      "boundary": "implementation"
     },
     {
       "id": 66,
@@ -660,7 +734,8 @@
       "challenge": "No claim or planted mistake pins the day any interest runs from.",
       "outcome": "changed",
       "done": "Two claims prove that interest on the commission and in cap 3 runs from the agreement, and on the formula's differences from the day each instalment falls due, with a planted mistake for each.",
-      "record": "LAWS.bend"
+      "record": "LAWS.bend",
+      "boundary": "proof"
     },
     {
       "id": 67,
@@ -670,7 +745,8 @@
       "challenge": "A charge for credit of £0 with an APR above nothing is accepted and gives a figure.",
       "outcome": "changed",
       "done": "The runner refuses it. The case given, which got £6,657.43, is refused.",
-      "record": "run_model.mjs"
+      "record": "run_model.mjs",
+      "boundary": "implementation"
     },
     {
       "id": 68,
@@ -680,7 +756,8 @@
       "challenge": "not_a_scheme_case_because gives one reason where two apply.",
       "outcome": "changed",
       "done": "rule.json says it is the first that applies, and the order.",
-      "record": "rule.json"
+      "record": "rule.json",
+      "boundary": "implementation"
     },
     {
       "id": 69,
@@ -690,7 +767,8 @@
       "challenge": "A refusal by the model with no message in the runner would be thrown with an empty message.",
       "outcome": "held",
       "done": "The model can give six refusals and the runner has a message for each.",
-      "record": "run_model.mjs"
+      "record": "run_model.mjs",
+      "boundary": "implementation"
     },
     {
       "id": 70,
@@ -700,7 +778,8 @@
       "challenge": "With scheme_1 quashed, a CONRED 6 agreement with no commission gets no figure where the rules as made give £0.",
       "outcome": "held",
       "done": "Meant and proved: with the CONRED 6 scheme quashed there is no scheme to assess £0 under, and the switch gives no figure for any CONRED 6 agreement.",
-      "record": "LAWS.bend"
+      "record": "LAWS.bend",
+      "boundary": "interpretation"
     },
     {
       "id": 71,
@@ -710,7 +789,8 @@
       "challenge": "With liability_rules quashed, high_commission is false and relevant_arrangements empty, which reads as a finding.",
       "outcome": "changed",
       "done": "The page and rule.json now say these are blank because nothing is assessed, and no_figure_because says why.",
-      "record": "rule.json"
+      "record": "rule.json",
+      "boundary": "implementation"
     },
     {
       "id": 72,
@@ -720,7 +800,11 @@
       "challenge": "After a part settlement that cut the instalments, a schedule with the cut amounts was refused, and one with the first amounts overstated the figure: £1,498.24 where £1,038.53 is due.",
       "outcome": "changed",
       "done": "A schedule now fits if its rows do, or its rows with the sums repaid early. With the lender's figures (rework given) the case gets £1,038.53, as the reviewer expected, and is a worked example.",
-      "record": "run_model.mjs"
+      "record": "run_model.mjs",
+      "boundary": "computational",
+      "secondary_boundaries": [
+        "implementation"
+      ]
     },
     {
       "id": 73,
@@ -730,7 +814,8 @@
       "challenge": "With no schedule, a settlement figure is worked at the monthly rate equivalent to the APR while the instalments are at the APR over 12, which at a high APR leaves the settlement figure at nothing months early.",
       "outcome": "changed",
       "done": "The figure stands: CONRED 5.4.10R(4) gives the instalments and regulation 4(1) the settlement figure. Reading 17 now gives the other reading's figure, £1,743.30 in place of £1,589.54 (£1,743.37 with the rate unrounded, as the reviewer had it).",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 74,
@@ -740,7 +825,11 @@
       "challenge": "A fee paid at signing, put in the first row, is discounted by a month, so a true schedule is refused.",
       "outcome": "changed",
       "done": "A new fact, fee_paid_at_signing_pence: the case now gets £199.65. With claims, planted mistakes, worked examples and its own refusals.",
-      "record": "MODEL.bend"
+      "record": "MODEL.bend",
+      "boundary": "implementation",
+      "secondary_boundaries": [
+        "factual"
+      ]
     },
     {
       "id": 75,
@@ -750,7 +839,8 @@
       "challenge": "One date serves both for the settlement figure and for the day interest on the money paid runs from.",
       "outcome": "changed",
       "done": "early_settlement takes paid_date. A settlement paid on 14 June 2024 for 11 July gets £1,682.99, against £1,682.32 with interest from 11 July. With a claim, planted mistakes and a worked example.",
-      "record": "MODEL.bend"
+      "record": "MODEL.bend",
+      "boundary": "factual"
     },
     {
       "id": 76,
@@ -760,7 +850,8 @@
       "challenge": "rule.json says cap 3 is null unless total_payments_made_pence is given, though under option 1 the rule adds the payments up.",
       "outcome": "changed",
       "done": "Corrected.",
-      "record": "rule.json"
+      "record": "rule.json",
+      "boundary": "implementation"
     },
     {
       "id": 77,
@@ -770,7 +861,8 @@
       "challenge": "A charge for credit of £0 with an APR above nothing is accepted and makes any commission high.",
       "outcome": "changed",
       "done": "The runner refuses it. The case given, which got £938.05, is refused.",
-      "record": "run_model.mjs"
+      "record": "run_model.mjs",
+      "boundary": "implementation"
     },
     {
       "id": 78,
@@ -780,7 +872,11 @@
       "challenge": "A part settlement counts the whole sum paid, taking no account of compensation under section 95A(2) of the Consumer Credit Act 1974, and settlement_history offers no regulation 4(2) reading.",
       "outcome": "changed",
       "done": "paid_pence of a part settlement is now described as the sum applied to the debt, without any such compensation. Reading 18 gives the regulation 4(2) figure: £885.34 in place of £832.47 on a case with one late instalment.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation",
+      "secondary_boundaries": [
+        "factual"
+      ]
     },
     {
       "id": 79,
@@ -790,7 +886,8 @@
       "challenge": "figures_on_file is empty, so no statutory table or constant can be traced from rule.json.",
       "outcome": "open",
       "done": "As DeepSeek's finding 6: tracing every number to its source is a separate change to the library, not yet merged.",
-      "record": "rule.json"
+      "record": "rule.json",
+      "boundary": "implementation"
     },
     {
       "id": 80,
@@ -800,7 +897,8 @@
       "challenge": "No claim or planted mistake covers the search for the monthly rate, the factor for part of a month, the day counts, the £1 tolerance for level instalments, or the schedule settings' other values.",
       "outcome": "changed",
       "done": "Claims and planted mistakes added for the two searches, the day counts and the tolerance. The schedule settings' other values already had claims and planted mistakes.",
-      "record": "LAWS.bend"
+      "record": "LAWS.bend",
+      "boundary": "proof"
     },
     {
       "id": 81,
@@ -810,7 +908,8 @@
       "challenge": "The by_year switch is credited to Consumer Voice alone though Volkswagen ground 4 relies on the same spread; and the model's discretionary test is whether the rate differs from the lowest, which would count a rate below it.",
       "outcome": "changed",
       "done": "Volkswagen's paragraph 79.6 is now cited. The test is kept: the runner refuses a lowest rate above the rate charged, so no answer meets the case.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 82,
@@ -820,7 +919,8 @@
       "challenge": "contract_rate twelfth refused 402 of 500 schedules, and the page's own example, because their instalments were priced at the equivalent monthly rate.",
       "outcome": "changed",
       "done": "With twelfth a schedule may fit at either rate. The page's £736.91 and £1,591.82 are now answered, and are worked examples.",
-      "record": "run_model.mjs"
+      "record": "run_model.mjs",
+      "boundary": "implementation"
     },
     {
       "id": 83,
@@ -830,7 +930,8 @@
       "challenge": "part_settlement instalment_only lowers some figures, though it counts the whole sum repaid early as a difference.",
       "outcome": "changed",
       "done": "The figures are as readings 18 and 20 have them: the lower-rate side still owes the sum at settlement, and cap 2 nets that off. Reading 18 now says so, with a case: £718.14 against £754.43.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     }
   ]
 }

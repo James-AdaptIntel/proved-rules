@@ -10,7 +10,8 @@
       "challenge": "Foreign work, living author: a home date earlier than any possible UK term was left undated",
       "outcome": "changed",
       "done": "The model now gives the home date when it is no later than 70 years after the year the work was made. Two laws and worked examples added, reading choice 7 rewritten.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "computational"
     },
     {
       "id": 2,
@@ -20,7 +21,8 @@
       "challenge": "The laws only bounded the foreign rule from above",
       "outcome": "changed",
       "done": "An exact law for the shorter of two dates, a law for no home date, a worked example.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 3,
@@ -30,7 +32,8 @@
       "challenge": "Laws 9 to 13 are about the subsection (3) period, not the final answer",
       "outcome": "changed",
       "done": "Said on the page, with the 2080 against 2071 consequence, which the model reproduces.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 4,
@@ -40,7 +43,8 @@
       "challenge": "\"Every term ends on 31 December\" is too strong for terms taken from abroad",
       "outcome": "changed",
       "done": "Choice 2 calls it a simplification.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 5,
@@ -50,7 +54,8 @@
       "challenge": "Two input behaviours not disclosed",
       "outcome": "changed",
       "done": "Documented.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 6,
@@ -60,7 +65,8 @@
       "challenge": "Law 6's wording contradicted reading choice 8",
       "outcome": "changed",
       "done": "Reworded.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 7,
@@ -70,7 +76,8 @@
       "challenge": "Law 1 omitted \"identified in time\"",
       "outcome": "changed",
       "done": "Added.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 8,
@@ -80,7 +87,8 @@
       "challenge": "Law 18's \"before\" case left out the co-author",
       "outcome": "changed",
       "done": "Co-author included as unidentified; the answer is still 2071.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 9,
@@ -90,7 +98,8 @@
       "challenge": "No exact law for several known authors",
       "outcome": "changed",
       "done": "Added (part of law 4).",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 10,
@@ -100,7 +109,8 @@
       "challenge": "The build script re-pinned the module without checking the proofs",
       "outcome": "changed",
       "done": "`build.sh` runs `bend PROOF.bend` first.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 11,
@@ -110,7 +120,8 @@
       "challenge": "The directive says \"discloses\"; one record is assumed for a song",
       "outcome": "changed",
       "done": "Article 1(3) of Directive 2006/116/EC read on EUR-Lex; it supports the point. One sentence added to law 17, one to choice 9.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 12,
@@ -120,7 +131,8 @@
       "challenge": "Law 10 has no \"made before made available\" assumption; the planted-mistakes check had no script",
       "outcome": "changed",
       "done": "Noted on the page; `mutation_check.py` added.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 13,
@@ -130,7 +142,8 @@
       "challenge": "A foreign joint work with one author living and a co-author already recorded as dead is given no date, though the UK term cannot end before 70 years after that death and the home date may be earlier",
       "outcome": "changed",
       "done": "Reproduced: made 1990, home protection to 2080, one author living, a co-author who died in 2025. The UK term cannot end before 2095, so 2080 is the shorter term whatever happens; the model said no date yet. Changed: while a known author is living, the home date is now given if it is no later than 70 years after the year made or 70 years after a death already recorded for a known author. The case gets 2080. Because of this finding law 2 was restated and law 5 gained a condition; both were false under the new model. Law 2 (a later death never gives a shorter term, for every work): with a co-author who died in 2000 the work gets no date yet, with the death recorded as 2025 it gets 2080. It is now four claims: the term before the country-of-origin rule never shortens, for every work; the final answer never shortens where that rule does not apply; a later death never makes a dated answer earlier; and a date it puts where there was none is the home date. Law 5 (adding an author who died no later than the last known author changes nothing): the living author alone gets no date yet, and adding a known non-UK co-author who died in 2025 gives 2080. It gained a third condition: the added death is no later than the year made or than a death already recorded for a known author; a second claim shows that is not needed where the country-of-origin rule does not apply. Law 15's claim that a late home date gets no date yet gained the matching condition. New claims: a recorded death within 70 years lets the home date apply; the home date is given on no other ground; the two cases above. Two worked examples and three planted mistakes added. 34 claims, 24 worked examples, 15 planted mistakes.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "computational"
     },
     {
       "id": 14,
@@ -140,7 +153,8 @@
       "challenge": "run_model.mjs checks nothing when imported on its own: a missing died is read as a death in year undefined, \"false\" as true, -10 and 2000.5 as years, and a misspelt fact is ignored. rule.json sets no upper bound on years or on the number of authors, and applies_in is null. Should a year made available, or a death, before the year made be refused?",
       "outcome": "changed",
       "done": "Reproduced each wrong answer by calling the wrapper directly: computer_generated \"false\" gave 50 years, made -10 gave 40, made 2000.5 gave 2050.5, a missing died was not read as living. Changed: run_model.mjs now refuses, with a RangeError, a fact that is missing or not one of the rule's, a yes-or-no that is not true or false, a year that is not a whole number from 0 to 2^48 - 71 (the largest the module can add 70 to), and more than 1000 authors. rule.json gives that largest year as the maximum of every year, gives at most 1000 authors, and fills applies_in. The wrapper's catch for the module's overflow string is gone, because no checked year can reach it. Not changed: years out of order are still answered. A literary, dramatic or musical work is made when it is recorded (s.3(2)), by the author or anyone else (s.3(3)), so a song performed in public before it was written down, or written down from dictation after the author died, is made after it was made available or after the death. Refusing either would refuse real cases.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 15,
@@ -150,7 +164,8 @@
       "challenge": "run_model.mjs crashed when imported where node's first argument is not a file (as from node -e with an argument), and did nothing when run through a link where node keeps the link's path (--preserve-symlinks-main).",
       "outcome": "changed",
       "done": "Right, and reproduced: importing it from node -e with an argument threw ENOENT, and run through a linked copy of the library with --preserve-symlinks-main it printed nothing. Both paths are now resolved inside a try, so a link runs it and a first argument that is not a file means it is not being run. The library's tests/wrappers.test.mjs tests both cases for every rule; on the old wrapper both failed. No answer changes.",
-      "record": "tests/wrappers.test.mjs"
+      "record": "tests/wrappers.test.mjs",
+      "boundary": "implementation"
     }
   ]
 }

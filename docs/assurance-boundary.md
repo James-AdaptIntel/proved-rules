@@ -78,7 +78,21 @@ CI pins Bend `v2.0.41`, Bun `v1.4.5`, Lean `v4.34.0`, and `pytest` by SHA-256, v
 
 ---
 
-## 5. What Sits Outside the Formal Proof Boundary
+## 5. Generated Assurance Registers
+
+`python3 tools/build_assurance_register.py` reads each rule's files and writes `rules/<rule>/assurance.json`, with the library-wide summary in [`docs/assurance-register.json`](assurance-register.json). Nothing in them is typed by hand, and `check.py` (library step) fails if either differs from what the files give (`--check`).
+
+Each register keeps apart what this document keeps apart:
+
+- **Proofs:** universal (`for`-every-case) claims and single-case assertions counted separately from `LAWS.bend`, both proved and rechecked by the BendTT kernel.
+- **Tests:** worked examples (`examples.json`), the finite planted-mutation set (`mistakes.py`), and whether `test_model.py` runs reference checks beyond the worked examples. None of these is reported as proof.
+- **Identity:** `module_sha256`, `wrapper_sha256`, `rule_json_sha256`, the model's digest and its dependencies, and the sources recorded in `sources.json`. A digest identifies a file; it is not evidence that compilation preserves the model.
+- **Challenges:** totals by outcome and by the boundary each is filed against: `interpretation`, `factual`, `authority` (into the rule), `computational`, `proof` (about it), `implementation`, `execution` (out of it).
+- **Register:** for each property, what is **stated**, **enforced** and **proved**, over what domain, with what evidence, and where it stops. Only properties of the formal model are marked proved.
+
+---
+
+## 6. What Sits Outside the Formal Proof Boundary
 
 1. **Legal interpretation & regulatory currency:**
    - Machine proofs verify consistency with stated claims, **not** that the model's reading matches how a court, tribunal, or regulator would read the text.

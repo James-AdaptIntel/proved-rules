@@ -383,6 +383,7 @@ def entry(position, **changes):
     base = {
         "id": position, "date": "2026-01-02", "from": "a reader", "using": "a tool",
         "challenge": "a question", "outcome": "held", "done": "nothing needed",
+        "boundary": "interpretation",
     }
     base.update(changes)
     return base
@@ -457,6 +458,41 @@ def test_challenge_record_fails_on_an_outcome_not_allowed(tmp_path, monkeypatch)
     ok, message = check.challenge_record(rule)
     assert not ok
     assert "outcome must be one of" in message
+
+
+@pytest.mark.parametrize("boundary", [None, "", "legal", "Proof", ["proof"]])
+def test_challenge_record_fails_on_a_boundary_not_in_the_seven(tmp_path, monkeypatch, boundary):
+    broken = entry(1, boundary=boundary)
+    if boundary is None:
+        del broken["boundary"]
+    rule = make_record(tmp_path, monkeypatch, [broken])
+    ok, message = check.challenge_record(rule)
+    assert not ok
+    assert "boundary must be one of" in message
+
+
+@pytest.mark.parametrize("also", ["proof", ["legal"], ["interpretation"], ["proof", "proof"]])
+def test_challenge_record_fails_on_bad_secondary_boundaries(tmp_path, monkeypatch, also):
+    rule = make_record(tmp_path, monkeypatch, [entry(1, secondary_boundaries=also)])
+    ok, message = check.challenge_record(rule)
+    assert not ok
+    assert "secondary_boundaries" in message
+
+
+def test_challenge_record_allows_a_second_boundary(tmp_path, monkeypatch):
+    rule = make_record(tmp_path, monkeypatch, [entry(1, secondary_boundaries=["factual"])])
+    ok, message = check.challenge_record(rule)
+    assert ok, message
+
+
+@pytest.mark.parametrize("name", RULE_NAMES)
+def test_every_challenge_in_the_library_names_one_of_the_seven_boundaries(name):
+    challenges = json.loads((ROOT / "rules" / name / "challenges.json").read_text())["challenges"]
+    assert challenges
+    for c in challenges:
+        assert c["boundary"] in check.BOUNDARIES, (name, c["id"])
+        assert all(b in check.BOUNDARIES and b != c["boundary"]
+                   for b in c.get("secondary_boundaries", [])), (name, c["id"])
 
 
 def test_challenge_record_fails_when_the_front_page_has_another_tally(tmp_path, monkeypatch):

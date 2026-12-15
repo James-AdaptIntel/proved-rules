@@ -10,7 +10,11 @@
       "challenge": "Can the Act's figures be written into the proofs in pence?",
       "outcome": "changed",
       "done": "The checker overflowed on numbers that large, even in claims that hold for every price. A sum is now whole thousands of pounds, pounds and pence, and the runner splits the pence it is given.",
-      "record": "MODEL.bend"
+      "record": "MODEL.bend",
+      "boundary": "proof",
+      "secondary_boundaries": [
+        "implementation"
+      ]
     },
     {
       "id": 2,
@@ -20,7 +24,8 @@
       "challenge": "The regulations that say which agreements the 2010 changes reach were revoked in 2023. Do their limits still apply?",
       "outcome": "open",
       "done": "Reading 1 on the page: yes, by section 1(4) of the Financial Services and Markets Act 2023, with the other reading and what it would change. A specialist should settle it.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 3,
@@ -30,7 +35,8 @@
       "challenge": "Regulation 101 is not the only way the changes applied early: regulation 101A, added later in 2010, is another",
       "outcome": "changed",
       "done": "The fact is now applied_early_under_regulation_101_or_101a, and both regulations are cited.",
-      "record": "MODEL.bend"
+      "record": "MODEL.bend",
+      "boundary": "interpretation"
     },
     {
       "id": 4,
@@ -40,7 +46,8 @@
       "challenge": "The runner ignored badly formed section 75A facts when they were not needed",
       "outcome": "changed",
       "done": "Every fact that is given is now checked, whether or not it is used.",
-      "record": "test_model.py"
+      "record": "test_model.py",
+      "boundary": "implementation"
     },
     {
       "id": 5,
@@ -50,7 +57,11 @@
       "challenge": "An early application given for an agreement made outside its dates was silently ignored",
       "outcome": "changed",
       "done": "It is now refused.",
-      "record": "test_model.py"
+      "record": "test_model.py",
+      "boundary": "factual",
+      "secondary_boundaries": [
+        "implementation"
+      ]
     },
     {
       "id": 6,
@@ -60,7 +71,8 @@
       "challenge": "The definition of a renovation agreement refers to a directive paragraph about credit above 75,000 euros. Does the figure come with it?",
       "outcome": "open",
       "done": "Reading 8 on the page: no, the reference describes the purpose. The other reading is set out. A specialist should settle it.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 7,
@@ -70,7 +82,8 @@
       "challenge": "Can credit the borrower is free to spend serve exclusively to finance one supply, as section 75A asks?",
       "outcome": "open",
       "done": "Reading 9 on the page: whether it does is a fact the caller supplies. The other reading is set out.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "factual"
     },
     {
       "id": 8,
@@ -80,7 +93,8 @@
       "challenge": "The ombudsman's press release says section 75 applies to goods or services less than £30,000. Is an item of exactly £30,000 outside?",
       "outcome": "held",
       "done": "No. The Act shuts out only an item priced more than £30,000, and the ombudsman's business guidance says no more than £30,000. The page records the difference, and a claim is proved for exactly £30,000.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 9,
@@ -90,7 +104,8 @@
       "challenge": "Can the rule say whether a card chargeback is open?",
       "outcome": "held",
       "done": "No. Visa's published rules may not be copied without its permission, and Mastercard's guide could not be read. The rule proves nothing about chargeback and every answer says so.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 10,
@@ -100,7 +115,8 @@
       "challenge": "Several claims said only what is shut out: a model that shut out every card purchase, or never allowed the renovation exception, would have passed them",
       "outcome": "changed",
       "done": "Claims were added saying what must stay open: section 12(b) and (c), arrangements that are not disregarded, the credit section 75A can arise on, renovation loans, and the dates read as ranges. Planted mistakes were aimed at them.",
-      "record": "LAWS.bend"
+      "record": "LAWS.bend",
+      "boundary": "proof"
     },
     {
       "id": 11,
@@ -110,7 +126,11 @@
       "challenge": "A renovation agreement must be unsecured. The rule asked only whether it was secured on land, so a renovation loan with a guarantee was wrongly let past the £60,260 ceiling",
       "outcome": "changed",
       "done": "Right: section 189(1) counts a guarantee, an indemnity or a pledge as security. A new fact, other_security_given, is asked; the model, claims, examples and tests were changed.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation",
+      "secondary_boundaries": [
+        "factual"
+      ]
     },
     {
       "id": 12,
@@ -120,7 +140,8 @@
       "challenge": "Before February 2011 accounts cleared in one payment each period were exempt agreements, so the page was wrong to suggest an older charge card was covered by section 75",
       "outcome": "changed",
       "done": "Right, checked against the 1989 exemption order as made and the note to the 2010 Regulations. The page, rule.json and two examples were corrected, and an example of an ordinary charge card added.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 13,
@@ -130,7 +151,11 @@
       "challenge": "A person with an ordinary credit card would answer that their card company has no arrangements with the shop, and be told section 75 does not apply",
       "outcome": "changed",
       "done": "Right. The question and the page now say an ordinary card purchase is made_before, quoting the Court of Appeal's 2006 conclusion on cards with a separate firm signing up the shops. The outside review credited the House of Lords; the Lords heard only the point about purchases abroad.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "factual",
+      "secondary_boundaries": [
+        "interpretation"
+      ]
     },
     {
       "id": 14,
@@ -140,7 +165,8 @@
       "challenge": "Hire purchase and car finance are easy to answer wrongly, and a lender that is the seller got the answer neither with nothing to say the claim is against it",
       "outcome": "changed",
       "done": "The question names conditional sale and personal contract purchase, and the answer now carries a sentence saying the claim is against the lender.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "factual"
     },
     {
       "id": 15,
@@ -150,7 +176,8 @@
       "challenge": "For section 75A, section 10(3) says how the amount of a running account is measured; the rule compares whatever figure it is given",
       "outcome": "changed",
       "done": "The question and the page now say how to give the figure under section 10(3). The rule does not apply section 10(3) itself.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "factual"
     },
     {
       "id": 16,
@@ -160,7 +187,8 @@
       "challenge": "Three sentences under What is proved said more than the claims",
       "outcome": "changed",
       "done": "Right of the files as sent. The claims had been added before the reply was read.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 17,
@@ -170,7 +198,8 @@
       "challenge": "Other legislation changes how section 75 works, and the page did not say",
       "outcome": "changed",
       "done": "The change to the Misrepresentation Act is quoted and the question on misrepresentation says to answer yes in that case. The other note beside the section concerns the regulator's claims management rules, not who is liable, and is not listed.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 18,
@@ -180,7 +209,8 @@
       "challenge": "Whether an agreement is regulated is a trap: buy now, pay later, business borrowing, mortgages and old large loans, and a lender being authorised, would all mislead",
       "outcome": "changed",
       "done": "The question and the page now list the common cases, with the 25,000 pound business limit and the 15 July 2026 start of buy now, pay later checked against the Regulated Activities Order.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "factual"
     },
     {
       "id": 19,
@@ -190,7 +220,8 @@
       "challenge": "An agreement that is not regulated is still shown as within section 12(b)",
       "outcome": "changed",
       "done": "The letter says which paragraph the arrangements fit; its description now says that an unregulated agreement is not a section 12 agreement at all. The reason is reported separately.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 20,
@@ -200,7 +231,8 @@
       "challenge": "The overdraft example calls an overdraft credit that pays a supplier, when the borrower is free to use it",
       "outcome": "changed",
       "done": "Right. The example now says free to spend, and shows that the arrangements are disregarded even if the bank knew what the money was for.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 21,
@@ -210,7 +242,8 @@
       "challenge": "Refusing agreements made before 20 May 1985 has no basis in the 1983 order, and the page gave the wrong reason",
       "outcome": "changed",
       "done": "The page and rule.json give the real reason: a purchase before that day had a lower upper limit and the rule does not ask when the purchase was made. The rule still refuses those agreements.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 22,
@@ -220,7 +253,8 @@
       "challenge": "The page does not say that section 75 covers purchases abroad, or that it asks nothing about pursuing the supplier first",
       "outcome": "changed",
       "done": "Both are now said. Time limits and rescission of the agreement remain left out.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 23,
@@ -230,7 +264,8 @@
       "challenge": "Small points: regulation 99 not listed as a source, associate unexplained, the money type assumes split sums, the charge card reason shown for agreements outside section 12",
       "outcome": "changed",
       "done": "The first three were fixed. The charge card reason is still given whenever the facts fit it, which changes no answer.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 24,
@@ -240,7 +275,8 @@
       "challenge": "A date comparison that ignored the month would have passed every claim and example",
       "outcome": "changed",
       "done": "Right. Claims now say that dates and sums are compared in the ordinary order, with planted mistakes and an example in February 2016.",
-      "record": "LAWS.bend"
+      "record": "LAWS.bend",
+      "boundary": "proof"
     },
     {
       "id": 25,
@@ -250,7 +286,8 @@
       "challenge": "No claim spoke of the early application window, so losing its end date would have passed",
       "outcome": "changed",
       "done": "Four claims added. A planted mistake cannot be used here, because only a refusal changes and the planted-mistakes check needs a changed example.",
-      "record": "LAWS.bend"
+      "record": "LAWS.bend",
+      "boundary": "proof"
     },
     {
       "id": 26,
@@ -260,7 +297,8 @@
       "challenge": "No claim tied a reason to its fact, so two reasons could be swapped unnoticed",
       "outcome": "changed",
       "done": "Right. Three claims now fix every reason, with planted mistakes that swap and drop them.",
-      "record": "LAWS.bend"
+      "record": "LAWS.bend",
+      "boundary": "proof"
     },
     {
       "id": 27,
@@ -270,7 +308,8 @@
       "challenge": "The runner took a date or a map as an object, and read facts an object had inherited",
       "outcome": "changed",
       "done": "Only plain objects are taken now, and a test passes what JSON cannot carry.",
-      "record": "run_model.mjs"
+      "record": "run_model.mjs",
+      "boundary": "implementation"
     },
     {
       "id": 28,
@@ -280,7 +319,8 @@
       "challenge": "Importing the runner could fail when the first command line argument is not a file",
       "outcome": "changed",
       "done": "The check no longer throws.",
-      "record": "run_model.mjs"
+      "record": "run_model.mjs",
+      "boundary": "implementation"
     },
     {
       "id": 29,
@@ -290,7 +330,8 @@
       "challenge": "rule.json does not give the last date taken, or state conditional requirements in the schema",
       "outcome": "changed",
       "done": "The last date is stated. Conditional requirements stay in the descriptions, as in the library's other rules.",
-      "record": "rule.json"
+      "record": "rule.json",
+      "boundary": "implementation"
     },
     {
       "id": 30,
@@ -300,7 +341,8 @@
       "challenge": "Several kinds of input were never tested, and the test of the built file could be passed by editing it and its record",
       "outcome": "changed",
       "done": "The missing inputs are tested. The library's check.py rebuilds the module from MODEL.bend and compares it, which covers the second point.",
-      "record": "test_model.py"
+      "record": "test_model.py",
+      "boundary": "proof"
     },
     {
       "id": 31,
@@ -310,7 +352,8 @@
       "challenge": "Four claims named for section 75A's limits never mentioned section 75A",
       "outcome": "changed",
       "done": "They are now stated of section 75A. The two claims with a second date hypothesis keep it, which narrows nothing.",
-      "record": "LAWS.bend"
+      "record": "LAWS.bend",
+      "boundary": "proof"
     },
     {
       "id": 32,
@@ -320,7 +363,8 @@
       "challenge": "The runner took negative nought as a sum and gave it back",
       "outcome": "changed",
       "done": "It is answered as nought.",
-      "record": "run_model.mjs"
+      "record": "run_model.mjs",
+      "boundary": "implementation"
     },
     {
       "id": 33,
@@ -330,7 +374,8 @@
       "challenge": "The library's planted-mistakes check could count a proof named only in a comment as part of a claim, and does not look at the checker's exit code",
       "outcome": "changed",
       "done": "Both were right, and both are changed. What a proof rests on is now read only from the code after its def header, with comments and quoted text taken out, and a changed model is accepted only when the checker also ends with exit code 0. A test for each fails on the code as it was. On the proofs as they stood, 8 claims in 3 rules had been counted as resting on a definition named only in a comment. No planted mistake names any of the 8, so no earlier result changes.",
-      "record": "../../mutation_check.py"
+      "record": "../../mutation_check.py",
+      "boundary": "proof"
     },
     {
       "id": 34,
@@ -340,7 +385,8 @@
       "challenge": "With the items of a whole order entered, the answer says yes even if the thing complained of is not covered",
       "outcome": "changed",
       "done": "The question, the page and its worked case now say to enter only the items complained about. Each item also keeps its own answer.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "factual"
     },
     {
       "id": 35,
@@ -350,7 +396,8 @@
       "challenge": "A charge card with the repayment question left out was answered in the borrower's favour",
       "outcome": "changed",
       "done": "The question is now required for every running account.",
-      "record": "run_model.mjs"
+      "record": "run_model.mjs",
+      "boundary": "factual"
     },
     {
       "id": 36,
@@ -360,7 +407,8 @@
       "challenge": "To agreements made from June 2010 to January 2011 section 75A applied only from 1 February 2011",
       "outcome": "changed",
       "done": "Said on the page and in the model's comments. It changes no answer given now.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 37,
@@ -370,7 +418,8 @@
       "challenge": "The exemption order read starts in June 1989, so nothing is known of earlier charge cards",
       "outcome": "changed",
       "done": "The page now says so.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 38,
@@ -380,7 +429,8 @@
       "challenge": "The money claims are stated through the model's own comparison, and the splitting of pence is not proved",
       "outcome": "changed",
       "done": "The comparison is now proved to be the ordinary order, and the page says the splitting is tested, not proved.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 39,
@@ -390,7 +440,8 @@
       "challenge": "Two saved copies of sources did not match their recorded hashes",
       "outcome": "held",
       "done": "A fresh download of all the sources matched every recorded hash. The saved copies were older downloads.",
-      "record": "sources.json"
+      "record": "sources.json",
+      "boundary": "implementation"
     },
     {
       "id": 40,
@@ -400,7 +451,8 @@
       "challenge": "The record said two regulations were quoted when they are only cited, and that associate was explained when it was not",
       "outcome": "changed",
       "done": "The first entry was corrected. The question now says who is an associate and section 184 is listed as a source.",
-      "record": "challenges.json"
+      "record": "challenges.json",
+      "boundary": "interpretation"
     },
     {
       "id": 41,
@@ -410,7 +462,8 @@
       "challenge": "The summaries of the charge card and buy now, pay later exemptions left out conditions, so a regulated agreement could be answered as not regulated",
       "outcome": "changed",
       "done": "Right. Both now give the three month, charges and number of payments conditions, checked against article 60F and the 2010 Regulations.",
-      "record": "rule.json"
+      "record": "rule.json",
+      "boundary": "interpretation"
     },
     {
       "id": 42,
@@ -420,7 +473,8 @@
       "challenge": "The financial limit on regulated agreements ran into 2008, not up to it",
       "outcome": "changed",
       "done": "The question now says before 6 April 2008, for some purposes 31 October 2008.",
-      "record": "rule.json"
+      "record": "rule.json",
+      "boundary": "interpretation"
     },
     {
       "id": 43,
@@ -430,7 +484,8 @@
       "challenge": "The note on misrepresentation was limited to England and Wales, which could lead someone in Scotland or Northern Ireland to answer no",
       "outcome": "changed",
       "done": "The same change was made for all of them, and the question and page now say so.",
-      "record": "rule.json"
+      "record": "rule.json",
+      "boundary": "interpretation"
     },
     {
       "id": 44,
@@ -440,7 +495,8 @@
       "challenge": "The summary of section 10(3) said any term biting below the figure was enough, when only one favouring the lender is",
       "outcome": "changed",
       "done": "Right. Reworded to follow the section.",
-      "record": "rule.json"
+      "record": "rule.json",
+      "boundary": "interpretation"
     },
     {
       "id": 45,
@@ -450,7 +506,8 @@
       "challenge": "The table left the charge card exemption off one row, and the House of Lords decision was stated without having been read",
       "outcome": "changed",
       "done": "The row says it, and the page says that decision was not read.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 46,
@@ -460,7 +517,8 @@
       "challenge": "An account with no repayment periods, such as an overdraft, had no stated way to answer the new required question",
       "outcome": "changed",
       "done": "The question and the refusal now say what to give.",
-      "record": "run_model.mjs"
+      "record": "run_model.mjs",
+      "boundary": "factual"
     },
     {
       "id": 47,
@@ -470,7 +528,8 @@
       "challenge": "An object with a bare parent could still pass inherited facts, and the command line check could match nothing with nothing",
       "outcome": "changed",
       "done": "Both closed, with a test for the first.",
-      "record": "run_model.mjs"
+      "record": "run_model.mjs",
+      "boundary": "implementation"
     },
     {
       "id": 48,
@@ -480,7 +539,8 @@
       "challenge": "Leaving out whether a renovation loan had other security was read in the borrower's favour",
       "outcome": "changed",
       "done": "The question is now required for a renovation loan, and so is whether a loan serving one supply is secured on land, which had the same fault.",
-      "record": "run_model.mjs"
+      "record": "run_model.mjs",
+      "boundary": "factual"
     }
   ]
 }

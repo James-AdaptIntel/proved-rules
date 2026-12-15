@@ -123,7 +123,7 @@ Keep planted numeric literals small: `bend` expands natural numbers in unary, an
 Every rule must include an independent critique produced by a different model family than the one used to author the rule, testing whether the code departs from the source wording, what assumptions are undisclosed, and what edge cases are missing:
 
 - Save the exact prompt and verbatim response in `reviews/`, plus `reviews/README.md` documenting what was done for every finding (including rejected findings and why they were rejected).
-- Seed `challenges.json` with one entry per finding recording whether the rule `changed` or `held`.
+- Seed `challenges.json` with one entry per finding recording whether the rule `changed` or `held`, and the `boundary` the finding is filed against (see [How a challenge is handled](#how-a-challenge-is-handled)).
 
 ### 8. Local build and full verification
 
@@ -157,10 +157,12 @@ Add a row to the library table in [README.md](README.md) (with `Area` matching a
 
 ## How a challenge is handled
 
-Concrete cases submitted against a rule are executed against the built module, checked against the quoted source, and logged in `challenges.json` with `date`, `from`, `using`, `challenge`, `outcome`, and `done`:
+Concrete cases submitted against a rule are executed against the built module, checked against the quoted source, and logged in `challenges.json` with `date`, `from`, `using`, `challenge`, `outcome`, `done`, and `boundary`:
 
 - **Changed (`changed`):** The rule, claims, or documentation are corrected, the counterexample is added to `examples.json`, and any missing claim or mutant is added so the fault class is caught going forward.
 - **Held (`held`):** The rule stands for the documented reading or stated exclusion. If the reading itself is genuinely in doubt for a specialist, the entry remains `open` until resolved.
+
+`boundary` names where the fault alleged sits, one of seven: `interpretation` (what the wording means), `factual` (what has been established about the case), `authority` (who may adopt a finding), `computational` (what the model computes from facts and readings), `proof` (what the claims, proofs, mutants and examples establish), `implementation` (whether the built module, wrapper and schema keep the model), or `execution` (batch, browser, MCP, website and how answers reach users). Add `secondary_boundaries` (a list) only when a challenge genuinely alleges a fault at a second boundary. `check.py` rejects any other value, and `python3 tools/build_assurance_register.py` then regenerates the rule's `assurance.json`.
 
 Reports that tested a rule without finding a defect are logged as `held` only if they list the concrete cases tested; general commentary without a test case is not logged.
 

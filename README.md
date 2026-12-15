@@ -110,6 +110,7 @@ flowchart LR
 | **Worked examples & mutants** | Edge-case answers match the text; deliberate mistakes break the named proof and fail an example (all 521 refused) | `examples.json`, `mistakes.py` |
 | **Listed readings & review** | Plain-English choices where wording is ambiguous, challenged by a second model | Each rule's `README.md`, `reviews/`, `challenges.json` |
 | **Weekly quotation watch** | Scheduled check verifies every quoted passage word-for-word against its live source | `check_quotations.py`, `sources.json` |
+| **Assurance register** | Generated from each rule's files: universal claims, single-case claims, worked examples and planted mistakes counted apart; challenges by boundary; SHA-256 identity; what is stated, enforced and proved at each of the seven boundaries | `rules/<rule>/assurance.json`, [`docs/assurance-register.json`](docs/assurance-register.json) |
 
 A rule's name stays tied to one version of its source. Figure updates (such as annual limits) are supplied as inputs or period entries; legislative text changes become a new rule while keeping the old rule callable with a pointer in its `caution`. For the full argument on why proofs verify readings rather than legal truth, see [Why Proved Rules exists](docs/why.md) and the [Assurance boundary](docs/assurance-boundary.md).
 

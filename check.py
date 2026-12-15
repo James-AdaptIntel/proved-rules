@@ -47,6 +47,10 @@ BASE_REQUIRED = ["DATE.bend", "NAT.bend", "BOOL.bend", "LAWS.bend", "PROOF.bend"
 REQUIRED = ["README.md", "rule.json", "MODEL.bend", "LAWS.bend", "PROOF.bend", "examples.json",
             "run_model.mjs", "mistakes.py", "test_model.py", "build.sh", "challenges.json"]
 OUTCOMES = ("changed", "held", "open")
+# The seven boundaries a challenge is filed against (docs/assurance-boundary.md): three into
+# the rule, two about it, two out of it.
+BOUNDARIES = ("interpretation", "factual", "authority", "computational", "proof",
+              "implementation", "execution")
 # The bend the committed modules were built with (each build.sh says the same).
 BUILT_WITH = "2.0.41"
 # Seconds. A step that runs longer is stopped and reported as failed, by name.
@@ -157,6 +161,13 @@ def challenge_record(rule: Path) -> tuple[bool, str]:
             return False, f"{where}: outcome must be one of {', '.join(OUTCOMES)}"
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", entry["date"]):
             return False, f"{where}: date must be YYYY-MM-DD"
+        if entry.get("boundary") not in BOUNDARIES:
+            return False, f"{where}: boundary must be one of {', '.join(BOUNDARIES)}"
+        also = entry.get("secondary_boundaries", [])
+        if (not isinstance(also, list) or not all(b in BOUNDARIES for b in also)
+                or entry["boundary"] in also or len(set(also)) != len(also)):
+            return False, (f"{where}: secondary_boundaries must be a list of other boundaries, "
+                           f"each one of {', '.join(BOUNDARIES)}")
     want = tally(challenges)
     open_count = sum(c.get("outcome") == "open" for c in challenges)
     expected_cell = f"[{len(challenges)}](rules/{rule.name}/challenges.json)"
@@ -328,6 +339,8 @@ def library_steps() -> list[tuple[str, object]]:
     tests = sorted(str(p) for p in (ROOT / "tests").glob("*.test.mjs"))
     return [("the tracks count the rules proved in each",
              lambda: track_counts(ROOT / "README.md", ROOT / "WISHLIST.md", ROOT / "rules")),
+            ("assurance registers are what the files give (tools/build_assurance_register.py --check)",
+             lambda: run([sys.executable, "tools/build_assurance_register.py", "--check"], ROOT)),
             ("browser.mjs is what the rules generate (node lib/build_browser.mjs --check)",
              lambda: run(["node", "lib/build_browser.mjs", "--check"], ROOT)),
             ("one way to call any rule, and the tool server (node --test tests/)",
