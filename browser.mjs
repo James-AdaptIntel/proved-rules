@@ -2657,7 +2657,7 @@ const RULES = {
   motor_finance_redress: {
     "name": "motor_finance_redress",
     "title": "Motor finance commission redress (FCA Handbook CONRED 5 and 6), with the Upper Tribunal's choices as switches",
-    "question": "For one motor finance agreement under the FCA's motor finance commission redress schemes (CONRED 5 for agreements from 1 April 2014 to 1 November 2024, CONRED 6 from 6 April 2007 to 31 March 2014): is it a scheme case on the facts the rule checks, which commission arrangements count, is an unfair relationship causing loss presumed, which remedy applies, and how much redress is due on a given day? It answers under the rules as made and under switchable readings for the four challenges the Upper Tribunal hears from 16 February to 3 March 2027.",
+    "question": "For one motor finance agreement under the FCA's motor finance commission redress schemes (CONRED 5 for agreements from 1 April 2014 to 1 November 2024, CONRED 6 from 6 April 2007 to 31 March 2014): is it a scheme case on the facts the rule checks, which commission arrangements count, is an unfair relationship causing loss presumed, which remedy applies, and how much redress is due on a given day? It answers under the rules as made and under switchable readings for the four challenges brought in the Upper Tribunal, which were listed for hearing from 16 February to 3 March 2027 and which the FCA said on 15 December 2026 it would not defend.",
     "status": "proved",
     "reviewed_by": null,
     "caution": "No lawyer or other specialist has checked this reading. Most of the schemes are suspended. On 15 December 2026 the FCA said it will not defend the challenges to the schemes and has asked for the litigation to be stayed until 16 February 2027, after which it expects complaints to be handled without a scheme; when this was checked the stay had not been granted and CONRED 5 and 6 had not been revoked. The Upper Tribunal's list of retained rules keeps the definitions and which agreements are scheme cases (CONRED 5.1), which arrangements are relevant arrangements (5.2.18G to 5.2.25R), and parts of the rest of CONRED 5.2, and the same in CONRED 6. It has suspended the rest since 29 June 2026, until further order or the final determination of the challenges, including the presumptions of unfairness and loss and every rule that works out redress: the figures are what the rules as made would give. With payment_schedule or early_settlement the actual or contractual payments and early settlement are used (options 1 and 2), on readings that no specialist has checked and that can move the figure a long way; without them the payments are worked out with the FCA's formula (option 3), which is not the scheme's figure where a lender holds the payments. The rules give no rounding, so the rounding is a choice set out in the README. Four of the switches are illustrations of what the grounds point to, not outcomes the Tribunal could order in those words. The lender's own determinations (arrangements, exceptions, disclosure, the rebuttals of unfairness and of loss) are taken as given. It is not advice about any agreement.",
@@ -2954,7 +2954,7 @@ const RULES = {
               ]
             }
           },
-          "description": "The switches for the challenges heard by the Upper Tribunal from 16 February to 3 March 2027. Leave a switch out for the rules as made."
+          "description": "The switches for the four challenges brought in the Upper Tribunal (listed for hearing from 16 February to 3 March 2027; on 15 December 2026 the FCA said it would not defend them). Leave a switch out for the rules as made."
         },
         "fee_paid_at_signing_pence": {
           "type": "integer",
@@ -3646,7 +3646,7 @@ const RULES = {
     },
     "module_sha256": "55e3b42666e50fdaa27015ea8c1d86e1cc9129e096b3e633adc81ab155daa1d7",
     "wrapper_sha256": "91facd4ed008dceb4fc13717b8bf5d72a0a0ad84ffdf32b82cb8cc30228e0b56",
-    "rule_json_sha256": "c09b19b7daae825fc4a530f1d6bf5280a50ec1f52181f0ac141d3cb60b929c4b"
+    "rule_json_sha256": "e8d5306f66cd3979f0b72c2a1c369ef0dc42e343562cd4ad852bc6ecb73dc0fd"
   },
   section_75_cca: {
     "name": "section_75_cca",

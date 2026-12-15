@@ -51,7 +51,9 @@ whole of CONRED 5.3 (whether the relationship was unfair and caused loss) and of
 suspended rules. No lender has to pay under those now. A lender may still make a
 voluntary full and final settlement offer, and the FCA expects each to be "no less than the
 maximum redress that would be available under the scheme" for that consumer (its page on
-settlement offers, 3 November 2026). The figures here are
+settlement offers, 3 November 2026). On 15 December 2026 it said it would "discuss with
+firms that wish to make settlement offers the most appropriate basis for doing so", so that
+expectation may change. The figures here are
 what the rules as made would give, and the switches show what each outcome would do to
 them.
 
@@ -90,7 +92,8 @@ empty (and under `scheme_1` so is `scheme_case`), and `no_figure_because` says w
 
 Four of the switches are **illustrations**, not outcomes the Tribunal could order in those
 words. A challenge under section 404D of the Act asks the Tribunal to quash rules. If it
-does, the FCA makes new ones. No party's grounds name a new threshold, a new class of cases
+does, any new rules are for the FCA to make, and the FCA now says a new scheme is very
+unlikely. No party's grounds name a new threshold, a new class of cases
 for the commission repayment remedy, a new APR adjustment or a new interest rate.
 `55_and_26`, `every_case`, `by_year` and `eight_percent` take the figures the grounds
 themselves point to, to show the size and direction of what is at stake. `by_year` uses the
@@ -154,12 +157,13 @@ rules at the links.
     of 1 July 2026 and its [list of retained rules](https://www.fca.org.uk/publication/documents/motor-finance-retained-scheme-rules.pdf);
   - the [directions of 26 October 2026](https://www.fca.org.uk/publication/documents/motor-finance-directions-26-oct-2026.pdf), which list the hearing.
 - The FCA's statements [on the hearing](https://www.fca.org.uk/news/statements/motor-finance-legal-challenge-be-heard-february-2027)
-  (13 October 2026, updated 26 October 2026),
+  (13 October 2026, updated 26 October and 15 December 2026),
   [on errors found in the calculation](https://www.fca.org.uk/news/statements/motor-finance-compensation-scheme-calculation)
-  (26 November 2026) and
+  (26 November 2026, updated 15 December 2026) and
   [that it will not defend the challenges](https://www.fca.org.uk/news/statements/fca-not-defend-motor-finance-scheme-legal-challenges-sets-out-no-scheme-plans)
-  (15 December 2026). Since that statement, PS26/3, the further information for firms and
-  the page on settlement offers each carry a notice pointing to it.
+  (15 December 2026). Since that statement, PS26/3, the further information for firms, the
+  page on settlement offers and the two earlier statements each carry a notice pointing to
+  it.
 - The FCA's [further information for firms](https://www.fca.org.uk/publication/corporate/motor-finance-further-information-firms.pdf)
   on the scheme (October 2026, last updated 19 October 2026).
 - The FCA's page on [settlement offers](https://www.fca.org.uk/firms/information-firms-motor-finance-complaints/settlement-offers)
@@ -848,9 +852,11 @@ them written out.
   them suspended. If they go, this rule stays as a record of what they would have given.
 - Any approach the FCA agrees with a lender, which the FCA says would be made public. Such
   an approach is not CONRED 5 or 6, and this rule does not work it out.
+- What the FCA says next: it promises "a further update by the end of January 2027".
 - On 26 November 2026 the FCA said it had found errors in the data behind the 17% adjustment.
-  Their effect, if any, would be "less than 1 percentage point either side of 17%". If the
-  multiplier changes, so does this rule.
+  Their effect, if any, would be "less than 1 percentage point either side of 17%". On 15
+  December 2026 it said it had "identified a further data categorisation inconsistency". If
+  the multiplier changes, so does this rule.
 - The interest table runs to 2028.
 
 ## Use it

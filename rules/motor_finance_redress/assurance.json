@@ -9,7 +9,7 @@
   "identity": {
     "module_sha256": "55e3b42666e50fdaa27015ea8c1d86e1cc9129e096b3e633adc81ab155daa1d7",
     "wrapper_sha256": "91facd4ed008dceb4fc13717b8bf5d72a0a0ad84ffdf32b82cb8cc30228e0b56",
-    "rule_json_sha256": "c09b19b7daae825fc4a530f1d6bf5280a50ec1f52181f0ac141d3cb60b929c4b",
+    "rule_json_sha256": "e8d5306f66cd3979f0b72c2a1c369ef0dc42e343562cd4ad852bc6ecb73dc0fd",
     "model_sha256": "5e780f9d2fa9b401816272cfc2ef46a8d976bfaae0a9391f771185528fb40f00",
     "dependencies_sha256": {},
     "note": "SHA-256 identifies these files. It is not a proof that the module preserves the model."
@@ -80,7 +80,7 @@
       {
         "url": "https://www.fca.org.uk/news/statements/motor-finance-legal-challenge-be-heard-february-2027",
         "read_on": "2026-12-15",
-        "sha256": "66972ea992f84f39e5d684f230b2d3b95d4cd410da628da0e307f74f309f92f8"
+        "sha256": "a420da0bd598e9c8d77a3577394b119e5e2176d47b740af5ed1ad2c314519f79"
       },
       {
         "url": "https://www.fca.org.uk/news/statements/fca-not-defend-motor-finance-scheme-legal-challenges-sets-out-no-scheme-plans",
@@ -90,7 +90,7 @@
       {
         "url": "https://www.fca.org.uk/news/statements/motor-finance-compensation-scheme-calculation",
         "read_on": "2026-12-15",
-        "sha256": "484700394b1914dc8806b1364d944b4f020b5108d49cefa2ac80d2eb1b784308"
+        "sha256": "9d62891282521b0b8dd3232e90780078947924c9db3dcedca194ef974bf25cf4"
       },
       {
         "url": "https://www.fca.org.uk/firms/information-firms-motor-finance-complaints/settlement-offers",
