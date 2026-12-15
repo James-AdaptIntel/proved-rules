@@ -2,122 +2,174 @@
 
 # Why Proved Rules exists
 
+> **Intelligence where it is needed. Computation everywhere else.**  
+> **Name the judgements. Calculate the rest.**
+
+Institutions accumulate reasoning in statutes, regulations, guidance, and scheme rules, then spend continual effort applying those decisions across policies, spreadsheets, and application code. Over time, copies drift away from the written source, interpretations get buried inside implementations, and discrepancies surface years later one case at a time.
+
+Artificial intelligence leaves two choices. You can **employ** intelligence on every record—asking a model to read the rule and work out the answer case by case, repeating work with variable results—or you can **accumulate** intelligence once into small, verifiable, locally executable machinery that people, software, and AI agents can all call.
+
+We fix the smallest possible part of the system—the computational consequences of explicitly stated assumptions—so the largest possible part remains adaptable.
+
+---
+
+## A rule as a function
+
+Once the relevant judgements of law and fact have been named, the computable part of a rule is a function:
+
+```
+outcome = F(facts, readings, version)
+```
+
+The discipline is deciding what belongs inside `F`. Qualitative assessments and unresolved legal questions do not have to be solved computationally before computation can begin; they move to the boundary and enter as typed arguments (such as whether a customer was vulnerable, whether disclosure was adequate, or which reading of a provision applies).
+
+Across a population, execution is separate from analysis:
+
+- **Population execution:** applying the rule to prepared records gives per-record outcomes `Y_i = F(X_i, R, V)`, producing `P(R, V) = (Y_1, ..., Y_N)` (or `Y_i = F(X_i, R_i, V_i)` where records span multiple regimes or cohorts).
+- **Population analysis:** an aggregation or summary operation `A(R, V) = G(P(R, V))` computes totals, reportable counts, refusals, distributions, or reconciliation deltas against existing software—without letting an analyst or AI agent alter `F`.
+
+Holding two arguments constant while varying the third turns one function into multiple tools:
+
+| Hold constant | Vary | What it establishes |
+|---|---|---|
+| `readings`, `version` | `facts` | How the rule applies to an individual case or a whole book |
+| `facts`, `version` | `readings` | Where competing legal interpretations change the result and by how much |
+| `facts`, `readings` | `version` | What a regulatory amendment or historical regime change moves |
+
+Where a rule exposes multiple switches, **a scenario is an admissible assignment of findings, not an arbitrary combination of switches**. Two readings that change nothing individually can interact jointly, and readings that apply consistently across a book constrain which population extremes can occur together.
+
+---
+
+## Unknown is not no
+
+A conventional calculator exists to return a figure. A proved rule also establishes when an answer cannot legitimately be returned, distinguishing:
+
+- a **determination** (for example, `£0`, a redress figure, a date, or a scope verdict),
+- a **spread across readings** where the source leaves open choices,
+- **no figure / inapplicable** where the rule does not produce a figure in those circumstances, and
+- a **refusal** where mandatory facts or conditions are not met—never silently reading an unestablished fact as `false` or zero.
+
+Evaluating a rule separates three independent properties:
+
+| Property | Question |
+|---|---|
+| **Completeness** | Have all relevant findings been supplied? |
+| **Determinacy** | Do the established findings suffice to determine the requested outcome? |
+| **Correctness** | Are the findings, reading, and computation actually right? |
+
+An incomplete record can support a determinate answer, while a complete record can support a wrong answer. Asking for the **smallest additional judgement, fact, or authority** required to establish a result turns universal quantification (`∀`) into two distinct capabilities:
+
+1. **Verification:** proving that stated properties hold for every valid input in the model's domain, not only tested examples.
+2. **Discovery:** establishing structural propositions that no run over a non-exhaustive sample can establish by observation alone—for example, the formal proof in [Research Note 001](../studies/firds_uk_underlying_001/README.md) ([`rca_insufficiency.bend`](../studies/firds_uk_underlying_001/formal/rca_insufficiency.bend)) showing that `Upcoming RCA` alone cannot determine UK MAR 14 transaction-reporting scope under the modelled reading.
+
+---
+
+## Seven boundaries of a proved rule
+
+The seven boundaries sit at the edges of `F`—three governing what enters, two governing the function itself, and two governing the compiled machinery. Together they provide a working taxonomy for locating where any discrepancy or disagreement belongs.
+
+```
+             THE WORLD OUTSIDE THE RULE
+
+       Source             Evidence            Authority
+         |                   |                    |
+         v                   v                    v
+   Interpretation         Factual             Authority
+      boundary            boundary             boundary
+         |                   |                    |
+         +-------------------+--------------------+
+                             |
+                             v
+      +----------------------------------------------+
+      |                                              |
+      |                A PROVED RULE                 |
+      |                                              |
+      |     outcome = F(facts, readings, version)    |
+      |                                              |
+      |            Computational boundary            |
+      |       What follows without judgement?        |
+      |                                              |
+      |            ----- Proof boundary -----        |
+      |      What have we established about it?      |
+      |                                              |
+      +----------------------+-----------------------+
+                             |
+                   Implementation boundary
+                             |
+                             v
+                  Executable local module
+                             |
+                     Execution boundary
+                             |
+                             v
+            ONE RECORD OR AN ENTIRE POPULATION
+               People  •  Software  •  AI agents
+```
+
+| Boundary | Question it answers | In this repository |
+|---|---|---|
+| **1. Interpretation** | Which wording applies, and what does it mean? | `sources.json` (checked weekly word for word), numbered readings in each rule's `README.md`, typed switches |
+| **2. Factual** | What is established about this case? | Input schemas in `rule.json`, explicit refusals when mandatory fields are missing, `examples.json` |
+| **3. Authority** | Who is entitled to adopt a finding? | `status`, `caution`, and `reviewed_by` metadata (`null` until external specialist review); logged `challenges.json` |
+| **4. Computational** | What follows without further judgement? | Pure deterministic `MODEL.bend` separated from upstream extraction and AI commentary |
+| **5. Proof** | What has been established about that computation? | `LAWS.bend` + `PROOF.bend` rechecked by BendTT (a kernel proved sound in Lean), alongside finite `mistakes.py` checks |
+| **6. Implementation** | Does the delivered machinery preserve the model? | Direct compilation from `MODEL.bend`, SHA-256 digests (`<rule>.mjs.sha256`), and worked-example / differential tests |
+| **7. Execution** | How is the machinery applied across the real population? | Dependency-free local `.mjs`, `lib/batch.mjs`, `browser.mjs`, and `mcp/server.mjs` |
+
+At each boundary, we distinguish separately what is **stated**, what is **enforced**, what has been **proved**, and what remains an **assumption**. Formalisation does not abolish error—executing the wrong interpretation at population speed is a real risk—so naming the boundaries gives error fewer places to hide. See the [Assurance boundary](assurance-boundary.md) for the exact scope of machine-checked proofs, finite tests, cryptographic hashes, and external responsibilities.
+
+**No invisible influence:** a proved rule is designed so that, within its specified execution environment, commentary, confidence, and caller identity are not inputs to `F`. Any change in output should trace to a changed finding, version, implementation, or execution condition; an unexplained change is a defect to investigate.
+
+---
+
+## Infrastructure for software and AI agents
+
+| | Reading buried in code | Reading explicit and variable |
+|---|---|---|
+| **Intelligence applied on each case** | General prompting and opaque reasoning | Structured AI analysis under specified assumptions |
+| **Intelligence applied when building the rule** | Conventional software and hardcoded rules engines | **A proved rule** *(and switchable spreadsheets)* |
+
+A well-structured spreadsheet with assumption switches occupies the same bottom-right corner. What separates a proved rule is proving mathematical properties over **every** valid input in the model's domain, testing deliberate mutations, pinning the compiled module by SHA-256, and exposing it locally for batch runs and AI tools.
+
+Over the Model Context Protocol ([`mcp/README.md`](../mcp/README.md)), an assistant extracts candidate facts, identifies what is missing, invokes the local rule, and explains the result—without guessing the arithmetic or sending customer records off the machine. Because verified rules accumulate independently of the models that helped draft them, better models make rules cheaper to build and check without invalidating the library already built.
+
+---
+
 ## Not "the law in Lean"
 
-If you have seen a country's law put "into Lean" recently, this is a different thing, and
-the difference matters if you are going to rely on an answer.
+If you have seen a country's statute book put "into Lean" recently, this is a different thing, and the difference matters if you are going to rely on an answer:
 
-- **The meaning is the program.** Each rule here is one provision or one scheme, written as
-  a program whose answer is the rule's answer, with claims about that program proved.
-  Putting a whole statute book into a prover can check its structure at scale: that
-  references point somewhere and definitions do not collide. A proof says nothing about
-  what the law requires until the meaning of each provision is written down too, and
-  checked against the words.
-- **A proof is about a reading, and we say so.** A machine can show a rule keeps its
-  claims. It cannot show the words were read the right way. So every choice of reading is
-  listed, every answer carries a caution saying the reading has not been shown right, and
-  the readings are open to specialist review and to [challenge](../README.md#contribute) from
-  anyone.
-- **Tested where proofs cannot reach.** Worked examples at the edges, deliberate mistakes
-  the checks must catch, and every quotation checked word for word against its source
-  every week.
+- **The meaning is the program.** Each rule in [the library](../README.md#the-library) is one provision or scheme written as an executable program whose answer is the rule's answer, with claims about that program proved. Putting an entire statute book into a prover checks structure at scale—that cross-references resolve and definitions do not collide—but proves nothing about what a provision calculates until its operational meaning is written down and checked against the text.
+- **A proof is about a reading, and we say so.** A proof checker shows that the model satisfies its stated claims under its stated assumptions; it cannot show that the words were read the right way. Every choice of reading is listed on each rule's page, every answer carries `caution` and `reviewed_by` provenance (`null` until reviewed by an independent specialist), and every reading stays open to public [challenge](../README.md#contribute).
+- **Tested where proofs cannot reach.** Proofs are rechecked by BendTT (whose consistency, termination, and equality soundness are proved in Lean), while worked examples, deliberate planted mistakes, and weekly verbatim quotation checks test the boundaries that formal proofs do not cover.
 
-Lean is used here too, to recheck the proofs. That is not what makes a rule worth relying
-on. [Why no single proof covers the law](#why-no-single-proof-covers-the-law) sets out the
-whole argument.
+[Why no single proof covers the law](#why-no-single-proof-covers-the-law) sets out the complete argument.
 
-## Infrastructure, not another web calculator
-
-Some of these rules already have a calculator on a website somewhere. This is a different
-category of software, and the difference is the point.
-
-### 1. An unbroken chain of custody, from Parliament to the screen
-
-Most legal and operational software breaks trust at every handoff: statute, policy memo,
-guidance, developer ticket, hand-coded logic, stale deployment. Here, the loop is closed.
-
-- **Written from the source.** Each rule starts from the legislation or the scheme itself,
-  not a summary of it, and quotes it. Every choice of reading is listed in plain English
-  where it can be disputed, with what the other reading would give where it can. Where
-  statute, FCA guidance or pending appeals admit more than one reading, the rule exposes
-  each grey area as an explicit typed switch rather than burying a guess in code.
-- **Machine-proved and rechecked.** Every claim is proved in Bend 2, rechecked by a small
-  kernel itself proved correct in Lean, and stress-tested against deliberate planted
-  mistakes: 521 across the library, all refused. See [How it works](../README.md#how-it-works).
-- **Hash-pinned.** Each built JavaScript module is tied by SHA-256 to the model it was
-  built from, `index.mjs` refuses a module that does not match, and every answer carries
-  the rule's status, caution, sources and review date.
-
-### 2. Drop-in legal determinism for the AI era
-
-Every charity, bank, council and startup building an AI assistant faces the same blocker:
-language models are fluent, but they hallucinate arithmetic and statutory edge cases. Any
-assistant can call these rules over the Model Context Protocol, or a program can call them
-directly. See [Quickstart](../README.md#quickstart).
-
-- **No hallucinations on the rule, once it is called.** Facts go in; the rule's answer
-  comes out, with its status, a caution to pass on, its sources and what it does not cover.
-  A model offered the tool does not always call it, so an assistant should make the call
-  and show the rule's answer itself: see [building on the tools](../mcp/README.md#if-you-build-an-assistant-on-these-tools).
-- **No data leaves the user's machine.** The modules run locally with no keys, no remote
-  server and no per-call cost.
-- **Outlasts any one model.** Models improve every few months. The proved rule underneath
-  stays true.
-
-### 3. Audit and testing plumbing at national scale
-
-A web form serves one person at a time. A proved rule is a small file other software calls,
-and a reference oracle.
-
-- **Test before you pay.** Departments, banks and payroll vendors can test their own
-  software and guidance against the reference rule before launch, and again whenever the
-  law changes.
-- **Find everyone affected, fast.** When an error surfaces, run the rule across historical
-  records in seconds rather than reviewing case by case for years.
-- **Show the spread, not a guess.** Where the law leaves discretion or open legal
-  readings, a rule exposes the options as switches so counsel or an organisation can run
-  whole-book what-if checks and see how far apart the answers are, as the Carer's
-  Allowance, motor finance, EU record disposition and UK MiFIR rules do.
-
-The calculators on our pages are there to show the rules working. The rule underneath is
-what this library is for.
+---
 
 ## Why no single proof covers the law
 
-Putting the law into a theorem prover does not, by itself, make an AI's answer to a legal
-question safe to rely on. "Is this law right?" is at least three different questions, and
-work on one does not answer the others.
+Putting law into a theorem prover does not, by itself, make an answer safe to rely on. "Is this law right?" is at least three different questions, and work on one does not answer the others:
 
 | Question | What it looks at | What a proof can show | What it cannot |
 |---|---|---|---|
 | **Is the law consistent with itself?** | The text: cross-references, definitions, dates | That a reference points to a provision in force, or that two dates cannot both hold | What any provision means |
-| **Can its gaps be exploited?** | Combinations of provisions that give an outcome nobody intended | That, on a given reading, such a combination exists | Whether a court would read it that way |
-| **Is it applied as written?** | An answer for one person's facts, set beside what was actually paid or decided | That the answer follows from those facts under a stated reading | That the reading is right, or that the facts were entered correctly |
+| **Can its gaps be exploited?** | Combinations of provisions giving an unintended outcome | That, on a given reading, such a combination exists | Whether a court would read it that way |
+| **Is it applied as written?** | An answer for one set of facts beside what was paid or decided | That the answer follows from those facts under a stated reading | That the reading is right, or that the facts were entered correctly |
 
-A fourth question, what the law means in a disputed case, belongs to courts and tribunals.
-None of the three settles it.
+A fourth question—what the law means in a disputed case—belongs to courts and tribunals. None of the three settles it.
 
-[Lexifina's work](https://lexifina.com/blog/logical-errors-in-us-law) on United States
-federal law is mostly at the first question. This library works at the third: each rule is
-a reference that other software, guidance and records can be checked against. Writing a
-rule down exactly also turns up gaps of the second kind.
+[Lexifina's work](https://lexifina.com/blog/logical-errors-in-us-law) on United States federal law works mainly on the first question. This library works mainly on the third: each rule is an explicit reference that software, guidance, and records can be checked against (and writing a rule down precisely also surfaces gaps of the second kind).
 
-**Inside every layer, a proof is about a reading.** Someone, or some model, decides what
-the words mean before anything is written down, and the machine checks only what follows
-from that decision. Michael Bommarito's
-[account of compiling the law](https://michaelbommarito.com/blog/compiling-the-law/)
-gives an example: a minimum of \$3,000 written into a model as 300,000 cents, a hundredfold
-error, passed every formal check, a separate model's review and two independent engines
-that agreed with each other. One test at exactly \$3,000 caught it.
+**Inside every layer, a proof is about a reading.** Someone decides what the words mean before anything is formalised, and the checker verifies only what follows from that decision. Michael Bommarito's [account of compiling the law](https://michaelbommarito.com/blog/compiling-the-law/) gives a sharp example: a minimum of \$3,000 written into a model as `300,000` cents—a hundredfold error—passed formal checks, an independent model review, and two separate engines that agreed with each other. One boundary test at exactly \$3,000 caught it.
 
-So the proofs here are one of four kinds of check, and each covers what the others cannot.
+So machine-checked proofs are one of four complementary checks, and each covers what the others cannot:
 
-| Check | What it covers | Where it is |
+| Check | What it covers | Where it lives |
 |---|---|---|
-| Proofs | The rule keeps every claim made about it, in every case | `LAWS.bend`, `PROOF.bend` |
-| Worked examples and planted mistakes | The answers at the edges are the ones the words give, and the claims are strong enough to catch real errors | `examples.json`, `mistakes.py` |
-| Listed readings, with outside review | The words were read the right way | each rule's `README.md`; [reviewers wanted](https://github.com/James-AdaptIntel/proved-rules/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22+Wanted) |
-| Challenges | Anyone can still show a rule is wrong, reviewed or not | each rule's `challenges.json` |
+| **Proofs** | The model keeps every claim made about it across the claim's domain | `LAWS.bend`, `PROOF.bend` |
+| **Worked examples and planted mistakes** | Edge answers match the source text, and the claims are strong enough to reject deliberate errors | `examples.json`, `mistakes.py` |
+| **Listed readings, with outside review** | Whether the source wording was read accurately | Each rule's `README.md`; [reviewers wanted](https://github.com/James-AdaptIntel/proved-rules/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22+Wanted) |
+| **Challenges** | Anyone can show a rule is wrong; every challenge is logged whether it changed the rule or not | Each rule's `challenges.json` |
 
-A rule is only as good as the weakest of the four. The proofs are the part a machine can
-finish; the readings are the part only people can, and they stay open.
+A rule is only as reliable as the weakest of these four boundaries. See [Assurance boundary](assurance-boundary.md), the [README](../README.md), and the essays at [provedrules.com/writing](https://provedrules.com/writing) for how each rule is built, hashed, and checked.
