@@ -9,11 +9,11 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Try live](https://img.shields.io/badge/try_live-provedrules.com-2563eb)](https://provedrules.com/)
 
-[Library](#the-library) · [Quickstart](#quickstart) · [How it works](#how-it-works) · [Studies](#studies--benchmarks) · [Contribute](#contribute) · [Why this exists](docs/why.md)
+[Library](#the-library) · [Quickstart](#quickstart) · [How it works](#how-it-works) · [Studies](#studies--benchmarks) · [Contribute](#contribute) · [Why this exists](docs/why.md) · [Employing vs accumulating intelligence](https://provedrules.com/writing/employing-vs-accumulating-intelligence)
 
 Every rule in this library is written from primary legislation, FCA Handbook instruments, or payment-scheme rules as a small program with switchable legal readings where the wording admits more than one interpretation. Claims about each rule are proved in [Bend 2](https://bend-lang.com), rechecked by a kernel proved correct in [Lean](https://lean-lang.org), and built into plain, hash-pinned JavaScript modules that run locally in Node, browsers, batch pipelines, or behind any AI assistant over MCP.
 
-**The AI handles the conversation. The proved rule decides.**
+**Name the judgements. Calculate the rest.** The AI handles the conversation; the proved rule decides.
 
 > [!IMPORTANT]
 > Nothing in this repository is legal advice, and nothing here decides anyone's case. Formal proofs verify that each rule keeps its claims under the stated readings — not that a court or tribunal would read the source that way. Every open reading is listed on each rule's page and open to challenge. Try the rules in your browser with zero data leaving your machine at [provedrules.com](https://provedrules.com/).
