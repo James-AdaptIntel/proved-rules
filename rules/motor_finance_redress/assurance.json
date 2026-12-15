@@ -9,13 +9,13 @@
   "identity": {
     "module_sha256": "55e3b42666e50fdaa27015ea8c1d86e1cc9129e096b3e633adc81ab155daa1d7",
     "wrapper_sha256": "91facd4ed008dceb4fc13717b8bf5d72a0a0ad84ffdf32b82cb8cc30228e0b56",
-    "rule_json_sha256": "e8d5306f66cd3979f0b72c2a1c369ef0dc42e343562cd4ad852bc6ecb73dc0fd",
+    "rule_json_sha256": "95dfb5dfed67618b5e6bf9beabf0b05ab4132ec165ca0fec8a5b3c11560573e6",
     "model_sha256": "659790aa9a1385ffa91b1314fcb24d5384f4362d94efd6477a62268aac7c4ec3",
     "dependencies_sha256": {},
     "note": "SHA-256 identifies these files. It is not a proof that the module preserves the model."
   },
   "sources": {
-    "count": 22,
+    "count": 23,
     "list": [
       {
         "url": "https://api-handbook.fca.org.uk/files/instrument/GLOSSARY-FEES-DISP-CONRED/FCA%202026/19-2026-03-31.pdf",
@@ -88,6 +88,11 @@
         "sha256": "de6092feeaeec5565d924ad1913d1d43d851a9915466850c75e022a1c8876fbb"
       },
       {
+        "url": "https://www.fca.org.uk/publication/transcripts/motor-finance-redress-analyst-briefing-december-2026-transcript.pdf",
+        "read_on": "2026-12-15",
+        "sha256": "17693200de163942db6a8f250b4604173d10068e1035cbdab1b21ced64bf7370"
+      },
+      {
         "url": "https://www.fca.org.uk/news/statements/motor-finance-compensation-scheme-calculation",
         "read_on": "2026-12-15",
         "sha256": "9d62891282521b0b8dd3232e90780078947924c9db3dcedca194ef974bf25cf4"
@@ -155,20 +160,20 @@
     }
   },
   "challenges": {
-    "total": 83,
+    "total": 106,
     "by_outcome": {
-      "changed": 72,
-      "held": 8,
+      "changed": 94,
+      "held": 9,
       "open": 3
     },
     "by_boundary": {
-      "interpretation": 30,
+      "interpretation": 49,
       "factual": 2,
       "authority": 0,
-      "computational": 2,
+      "computational": 3,
       "proof": 28,
       "implementation": 19,
-      "execution": 2
+      "execution": 5
     },
     "also_touching": {
       "interpretation": 0,
@@ -181,8 +186,8 @@
     },
     "by_boundary_and_outcome": {
       "interpretation": {
-        "changed": 25,
-        "held": 4,
+        "changed": 43,
+        "held": 5,
         "open": 1
       },
       "factual": {
@@ -196,7 +201,7 @@
         "open": 0
       },
       "computational": {
-        "changed": 2,
+        "changed": 3,
         "held": 0,
         "open": 0
       },
@@ -211,7 +216,7 @@
         "open": 2
       },
       "execution": {
-        "changed": 1,
+        "changed": 4,
         "held": 1,
         "open": 0
       }
@@ -224,7 +229,7 @@
       "stated": "yes",
       "enforced": "weekly watch",
       "proved": "no",
-      "domain": "22 recorded source(s)",
+      "domain": "23 recorded source(s)",
       "evidence": [
         "sources.json",
         "check_quotations.py (weekly source watch)"
