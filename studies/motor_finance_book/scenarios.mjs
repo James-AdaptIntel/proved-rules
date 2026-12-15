@@ -253,8 +253,8 @@ export function runsFrom(results, size, wanted = SCENARIOS) {
 // ---- how far a sample can be trusted ------------------------------------------------------
 
 // What a run of n made-up agreements says about the long-run average for its shape, worked from
-// the run's own figures for each agreement. It is a range for that average per agreement, not for
-// the figure the next draw of a book would give, which differs by more. For the rules as made,
+// the run's own figures for each agreement. It is a range for that average per agreement, not a
+// forecast of the next book's figure. For the rules as made,
 // `mean_pence` is the figure per agreement (an agreement with no figure counts as nothing, as in
 // the totals), `se_pence` its standard error (the average lies within about twice this of the
 // mean) and `moved` the agreements with a figure above nothing. For another scenario they are the
