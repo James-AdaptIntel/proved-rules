@@ -1301,16 +1301,29 @@ def url_problems(rule_urls: list[str], sources: list[dict]) -> list[str]:
     return problems
 
 
+def read_url(url: str) -> bytes:
+    """The bytes at the url. Publishers filter on the name a program gives, and they do not
+    filter alike: one refuses this checker's name and accepts Python's own, another the
+    reverse. So a request refused with 403 is made once more under Python's own name."""
+    try:
+        request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return response.read(LARGEST_SOURCE + 1)
+    except urllib.error.HTTPError as error:
+        if error.code != 403:
+            raise
+    with urllib.request.urlopen(urllib.request.Request(url), timeout=60) as response:
+        return response.read(LARGEST_SOURCE + 1)
+
+
 def fetch(sources: list[dict], folder: Path) -> list[tuple[dict, str, bool]]:
     """Fetch each url into the folder. Returns the sources that could not be fetched, each
     with what went wrong and whether its address no longer answers at all (404 or 410),
     which is a sign the source has moved and not that this machine was refused."""
     failures: list[tuple[dict, str, bool]] = []
     for entry in sources:
-        request = urllib.request.Request(entry["url"], headers={"User-Agent": USER_AGENT})
         try:
-            with urllib.request.urlopen(request, timeout=60) as response:
-                content = response.read(LARGEST_SOURCE + 1)
+            content = read_url(entry["url"])
             if len(content) > LARGEST_SOURCE:
                 raise ValueError(f"more than {LARGEST_SOURCE} bytes")
             (folder / entry["file"]).write_bytes(content)

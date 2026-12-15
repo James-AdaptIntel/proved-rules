@@ -454,6 +454,42 @@ def test_download(tmp_path, capsys, monkeypatch):
     assert "1 quotations: 1 found, 0 not found" in out
 
 
+def test_a_download_refused_under_this_name_is_asked_for_under_pythons_own(tmp_path, capsys, monkeypatch):
+    class Response:
+        def read(self, most=-1):
+            return PAGE if most < 0 else PAGE[:most]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    names = []
+
+    def fake_urlopen(request, timeout):
+        names.append(request.get_header("User-agent"))
+        if request.get_header("User-agent") is not None:
+            raise cq.urllib.error.HTTPError(request.full_url, 403, "Forbidden", {}, None)
+        return Response()
+
+    monkeypatch.setattr(cq.urllib.request, "urlopen", fake_urlopen)
+    rule = make_rule(tmp_path, readme='It says "The victim must be reimbursed".\n')
+    assert cq.main([str(rule)]) == 0
+    assert names == [cq.USER_AGENT, None]
+    assert "1 quotations: 1 found, 0 not found" in capsys.readouterr().out
+
+
+def test_a_download_refused_under_both_names_is_reported(tmp_path, capsys, monkeypatch):
+    def fake_urlopen(request, timeout):
+        raise cq.urllib.error.HTTPError(request.full_url, 403, "Forbidden", {}, None)
+
+    monkeypatch.setattr(cq.urllib.request, "urlopen", fake_urlopen)
+    rule = make_rule(tmp_path, readme='It says "The victim must be reimbursed".\n')
+    assert cq.main([str(rule)]) == 1
+    assert f"could not download {URL}: HTTP Error 403: Forbidden" in capsys.readouterr().out
+
+
 def test_a_download_that_is_too_large_is_refused(tmp_path, capsys, monkeypatch):
     class Response:
         def read(self, most=-1):
