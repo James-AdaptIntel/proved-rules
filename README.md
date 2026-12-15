@@ -20,7 +20,7 @@ Every rule in this library is written from primary legislation, FCA Handbook ins
 
 ## The library
 
-All 10 rules are **Proved** (Bend 2 + Lean 4 kernel) and open for specialist review ([reviewers wanted](https://github.com/James-AdaptIntel/proved-rules/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22+Wanted)).
+All 10 rules are **Proved** (proofs in Bend 2, rechecked by a kernel proved sound in Lean 4) and open for specialist review ([reviewers wanted](https://github.com/James-AdaptIntel/proved-rules/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22+Wanted)).
 
 | Rule | Area | Source | Claims | Examples | Mutants | Challenges |
 |---|---|---|---:|---:|---:|---:|
@@ -59,7 +59,7 @@ console.log(result.answer, result.status, result.caution);
 // { expires_end_of: 2070 } 'proved' '...'
 ```
 
-Every `run(name, facts)` call verifies `<rule>.mjs` against its recorded `<rule>.mjs.sha256` before executing and returns `answer`, `status`, `caution`, `sources`, review dates, exclusions, and SHA-256 digests (`module_sha256` for `<rule>.mjs`, `wrapper_sha256` for `run_model.mjs`, and `rule_json_sha256` for `rule.json`; `RuleInputError` on invalid facts). `list()` returns available rule names and `describe(name)` returns a rule's `rule.json` plus those three digests.
+Every `run(name, facts)` call verifies `<rule>.mjs` against its recorded `<rule>.mjs.sha256` before executing and returns `answer`, `status`, `caution`, `sources`, review dates, exclusions, and SHA-256 digests (`module_sha256` for `<rule>.mjs`, `wrapper_sha256` for `run_model.mjs`, and `rule_json_sha256` for `rule.json`; `RuleInputError` on invalid facts). `list()` returns available rule names and `describe(name)` returns a rule's `rule.json` plus those three digests. The hash check catches a module that has changed since it was checked. It is not protection against a replaced package, because whoever replaces the module can replace the recorded hash beside it: see [what the runtime check is for](docs/assurance-boundary.md#what-the-runtime-check-is-for).
 
 ### Give the rules to an AI assistant (MCP)
 
@@ -108,7 +108,7 @@ flowchart LR
 
 | Verification layer | What it checks | Where it lives |
 |---|---|---|
-| **Machine proofs** | Every claim in `LAWS.bend` holds across all inputs or specified cases, rechecked by Lean 4 | `MODEL.bend`, `LAWS.bend`, `PROOF.bend`, `base/` |
+| **Machine proofs** | Every claim in `LAWS.bend` holds across all inputs or specified cases, rechecked by BendTT, a small kernel proved sound in Lean 4. The proofs are about the Bend model; the rule itself is not written in Lean | `MODEL.bend`, `LAWS.bend`, `PROOF.bend`, `base/` |
 | **Worked examples & mutants** | Edge-case answers match the text; deliberate mistakes break the named proof and fail an example (all 521 refused) | `examples.json`, `mistakes.py` |
 | **Listed readings & review** | Plain-English choices where wording is ambiguous, challenged by models from other makers, with each finding checked before it counts | Each rule's `README.md`, `reviews/`, `challenges.json` |
 | **Weekly quotation watch** | Scheduled check verifies every quoted passage word-for-word against its live source | `check_quotations.py`, `sources.json` |

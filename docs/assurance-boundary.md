@@ -76,6 +76,14 @@ CI pins Bend `v2.0.41`, Bun `v1.4.5`, Lean `v4.34.0`, and `pytest` by SHA-256, v
 - **Browser mode (`browser.mjs`):** A browser cannot read local files on disk before import; `browser.mjs` carries build-time digests and relies on serving unmodified files from a verified release or passing commit.
 - **Outside per-rule digests:** Shared runtime files (`index.mjs`, `lib/envelope.mjs`, `lib/schema.mjs`, `lib/batch.mjs`, `mcp/server.mjs`) and non-runtime artifacts (`LAWS.bend`, `PROOF.bend`, `examples.json`, `mistakes.py`, `reviews/`) are governed at the git commit / npm release level, not by per-rule runtime hashes.
 
+### What the runtime check is for
+The check in `index.mjs` compares `<rule>.mjs` with the hash recorded in the file beside it. That catches a module that was edited, only partly updated, or damaged since it was checked. It is an integrity check, not a security control:
+
+- Anyone able to replace the package can replace `<rule>.mjs` and `<rule>.mjs.sha256` together, and the check will pass.
+- `wrapper_sha256` and `rule_json_sha256` are computed from the files as they are on disk and reported. They are not compared with a recorded value before `run_model.mjs` is imported.
+
+To detect a replaced or altered package, compare the three digests an answer reports with the ones in `rules/<rule>/assurance.json` in this repository at the release commit, or pin those values in your own system and refuse an answer that carries different ones.
+
 ---
 
 ## 5. Generated Assurance Registers
@@ -101,6 +109,8 @@ Each register keeps apart what this document keeps apart:
    - Temporal applicability (`checked_on`, `review_by`, `in_force_from`, `in_force_to`, `superseded_by`) is carried in answer metadata; callers remain responsible for selecting the applicable rule version.
 
 2. **Bend-to-BendTT elaboration and Bend-to-JavaScript compilation:**
+   - The proofs are Bend proofs about the Bend model. Lean is not used to formalise any rule: it is the language in which the BendTT kernel is written and proved sound, and that kernel rechecks the Bend proofs.
+   - Bend 2 and BendTT are third-party software, new and maintained outside this repository. CI pins the release by SHA-256. A soundness fault in either would undermine the proofs here, which is one reason the worked examples, planted mistakes and reference tests are run as well and never counted as proof.
    - There is no machine-checked semantic equivalence proof between surface `.bend` source, BendTT terms, and the JavaScript emitted by `bend -o <rule>.mjs`. Confidence in compiled JavaScript rests on direct compilation from `MODEL.bend` (no manual re-implementation), deterministic build checks, worked examples, and rule-specific reference tests.
 
 3. **Handwritten JavaScript wrappers (`run_model.mjs`) and JSON schemas (`rule.json`):**
