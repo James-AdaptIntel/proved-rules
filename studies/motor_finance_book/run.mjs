@@ -43,6 +43,7 @@ import { fileURLToPath } from 'node:url';
 
 import { runBatch } from '../parallel.mjs';
 import { ASSUMPTIONS, assumptionsFor, makeBook } from './book.mjs';
+import { SCENARIOS, add, compareRuns, sorted } from './scenarios.mjs';
 
 const RULE = 'motor_finance_redress';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -62,74 +63,6 @@ const machine = used => {
 };
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const PAGE = join(ROOT, 'rules', RULE, 'README.md');
-
-// ---- the scenarios ------------------------------------------------------------------------
-
-const withReadings = readings => facts => ({ ...facts, readings });
-const withSettings = settings => facts => ({ ...facts, schedule_readings: settings });
-
-// Option 2 in place of option 1: the payments actually made, and the sum paid to settle, go.
-// A part settlement is answered under option 1 only, so it goes too, as do arrears.
-const withoutActualPayments = facts => {
-  const out = { ...facts };
-  if (out.payment_schedule) {
-    out.payment_schedule = out.payment_schedule.map(({ paid_date, paid_pence, ...row }) => row);
-  }
-  if (out.early_settlement) {
-    out.early_settlement = out.early_settlement
-      .filter(entry => entry.kind !== 'part')
-      .map(({ paid_pence, ...entry }) => entry);
-  }
-  return out;
-};
-
-// Option 3: no schedule at all. A part settlement cannot be answered without one, so it goes;
-// the full settlement and any termination stay. The sum paid to settle is left in: without a
-// schedule the rule does not use it.
-const withoutSchedule = facts => {
-  const { payment_schedule, ...out } = facts;
-  if (out.early_settlement) {
-    const kept = out.early_settlement.filter(entry => entry.kind !== 'part');
-    out.early_settlement = kept;
-  }
-  return out;
-};
-
-const SCENARIOS = [
-  { key: 'as_made', short: 'the rules as made', group: 'base', setting: null,
-    plain: 'The rules as made, with every default', apply: facts => facts },
-  { key: 'scheme_1_quashed', short: 'CONRED 6 quashed', group: 'switch', setting: { readings: { scheme_1: 'quashed' } },
-    plain: 'CONRED 6 quashed: no figure for an agreement made before 1 April 2014' },
-  { key: 'liability_rules_quashed', short: 'the liability rules quashed', group: 'switch', setting: { readings: { liability_rules: 'quashed' } },
-    plain: 'The liability rules quashed: no figure for any scheme case' },
-  { key: 'redress_rules_quashed', short: 'the redress rules quashed', group: 'switch', setting: { readings: { redress_rules: 'quashed' } },
-    plain: 'The redress rules quashed: no figure where the rules as made find an unfair relationship causing loss' },
-  { key: 'high_commission_55_and_26', short: 'high commission at 55% and 26%', group: 'switch', setting: { readings: { high_commission: '55_and_26' } },
-    plain: 'High commission at 55% of the charge for credit and 26% of the credit, not 39% and 10%' },
-  { key: 'commission_repayment_every_case', short: 'commission repayment in every case', group: 'switch', setting: { readings: { commission_repayment_remedy: 'every_case' } },
-    plain: 'Commission repayment in every case with an unfair relationship causing loss' },
-  { key: 'apr_adjustment_by_year', short: 'the APR adjustment by year', group: 'switch', setting: { readings: { apr_adjustment: 'by_year' } },
-    plain: 'The APR adjustment by year from the FCA\'s Table 11 (2017 to 2020 only), not a flat 17% or 21%' },
-  { key: 'compensatory_interest_eight_percent', short: 'interest at 8%', group: 'switch', setting: { readings: { compensatory_interest: 'eight_percent' } },
-    plain: 'Compensatory interest at 8% a year, not the scheme\'s table' },
-  { key: 'contract_rate_twelfth', short: 'the APR divided by 12 for a contract (contract_rate twelfth)', group: 'schedule', setting: { schedule_readings: { contract_rate: 'twelfth' } },
-    plain: 'A contract worked again at the APR divided by 12, not the monthly rate equivalent to it (reading 16)' },
-  { key: 'negative_differential_nil', short: 'a difference below nothing counted as nothing in cap 2 (negative_differential nil)', group: 'schedule', setting: { schedule_readings: { negative_differential: 'nil' } },
-    plain: 'In cap 2, a payment difference below nothing counts as nothing, not netted (reading 20)' },
-  { key: 'part_settlement_instalment_only', short: 'a part settlement not paid at the lower rate (part_settlement instalment_only)', group: 'schedule', setting: { schedule_readings: { part_settlement: 'instalment_only' } },
-    plain: 'A part settlement not paid at the lower rate, so the whole sum is a difference (reading 18)' },
-  { key: 'running_total_paid_so_far', short: 'cap 3 from the payments made so far (running_total paid_so_far)', group: 'schedule', setting: { schedule_readings: { running_total: 'paid_so_far' } },
-    plain: 'Cap 3 under option 1 counts only what has been paid, not the payments still to come (reading 21). It reaches only an option 1 agreement still running on the redress date' },
-  { key: 'option_2_not_1', short: 'the contract in place of the payments actually made (option 2 for option 1)', group: 'payments', setting: { transform: 'the payments actually made removed' },
-    plain: 'Settled agreements without the payments actually made: option 2, the contract, in place of option 1. Arrears and part settlements go with them', apply: withoutActualPayments },
-  { key: 'option_3', short: 'the formula in place of the schedule (option 3)', group: 'payments', setting: { transform: 'no payment_schedule' },
-    plain: 'No payment schedule: the FCA\'s formula (option 3). A balloon cannot be given to the formula, so every PCP is worked as level payments', apply: withoutSchedule },
-];
-for (const scenario of SCENARIOS) {
-  if (scenario.apply) continue;
-  const { readings, schedule_readings: settings } = scenario.setting;
-  scenario.apply = readings ? withReadings(readings) : withSettings(settings);
-}
 
 // ---- what is not run ----------------------------------------------------------------------
 
@@ -262,93 +195,6 @@ async function runScenario(folder, scenario, book, cores) {
   return { records, seconds: run.seconds, cores: run.cores, preamble: run.preamble.split('\n')[0] };
 }
 
-// A refusal grouped by its message up to the first colon, or by the kind of ending.
-const reasonOf = problems => {
-  const first = problems[0];
-  const kind = /^early_settlement\[\d+\]\.kind (voluntary_termination|repossession|lender_termination)\b/.exec(first);
-  return kind ? kind[1] : first.split(':')[0];
-};
-
-const add = (table, key, by = 1) => {
-  table[key] = (table[key] ?? 0) + by;
-};
-const sorted = table => Object.fromEntries(Object.entries(table).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
-const percent = (change, base) => (base === 0 ? null : Math.round((change / base) * 1e6) / 1e4);
-
-// A figure: the redress in pence, no figure counted as 0, or undefined if not answered.
-const figureOf = record => (record.answer ? record.answer.redress_pence ?? 0 : undefined);
-
-function summarise(scenario, records, base, book) {
-  const refusedByReason = {};
-  const noFigure = {};
-  let answered = 0;
-  let refused = 0;
-  let errors = 0;
-  let schemeCases = 0;
-  let owed = 0;
-  let total = 0;
-  let moved = 0;
-  let lost = 0;
-  let gained = 0;
-  const split = { by_scheme: {}, by_product: {} };
-  for (const [group, values] of [['by_scheme', ['CONRED 5', 'CONRED 6']], ['by_product', ['PCP', 'HP']]]) {
-    for (const value of values) {
-      split[group][value] = { agreements: 0, answered: 0, owed_redress: 0, total_redress_pence: 0, change_pence: 0, moved: 0 };
-    }
-  }
-  records.forEach((record, i) => {
-    const entry = book[i];
-    const parts = [split.by_scheme[entry.scheme], split.by_product[entry.product]];
-    for (const part of parts) part.agreements += 1;
-    if (record.error !== undefined) errors += 1;
-    else if (record.refused) {
-      refused += 1;
-      add(refusedByReason, reasonOf(record.refused));
-    } else {
-      answered += 1;
-      const answer = record.answer;
-      if (answer.scheme_case) schemeCases += 1;
-      if (answer.redress_pence === null) add(noFigure, answer.no_figure_because ?? 'none given');
-      const pence = answer.redress_pence ?? 0;
-      if (pence > 0) owed += 1;
-      total += pence;
-      for (const part of parts) {
-        part.answered += 1;
-        part.total_redress_pence += pence;
-        if (pence > 0) part.owed_redress += 1;
-      }
-    }
-    if (base) {
-      const now = figureOf(record);
-      const then = figureOf(base[i]);
-      if (now === undefined && then !== undefined) lost += 1;
-      if (now !== undefined && then === undefined) gained += 1;
-      if (now !== undefined && then !== undefined && now !== then) {
-        moved += 1;
-        for (const part of parts) part.moved += 1;
-      }
-    }
-  });
-  const result = {
-    key: scenario.key,
-    group: scenario.group,
-    plain: scenario.plain,
-    short: scenario.short,
-    setting: scenario.setting,
-    agreements: records.length,
-    answered,
-    refused,
-    refused_by_reason: sorted(refusedByReason),
-    errors,
-    scheme_cases: schemeCases,
-    owed_redress: owed,
-    no_figure: answered - records.filter(r => r.answer && r.answer.redress_pence !== null).length,
-    no_figure_by_reason: sorted(noFigure),
-    total_redress_pence: total,
-  };
-  return { result, split, lost, gained, moved };
-}
-
 async function main() {
   const options = parseArguments(process.argv.slice(2));
   if (options.renderOnly) {
@@ -380,27 +226,7 @@ async function main() {
   const ruleCommit = git(['rev-parse', 'HEAD']);
   const ruleTreeClean = git(['status', '--porcelain', '--', `rules/${RULE}`, 'base', 'lib', 'index.mjs']) === '';
 
-  const baseRecords = runs[0].records;
-  const baseSummary = summarise(runs[0].scenario, baseRecords, null, book);
-  const scenarios = runs.map((run, index) => {
-    const { result, split, lost, gained, moved } = summarise(run.scenario, run.records, index === 0 ? null : baseRecords, book);
-    const change = result.total_redress_pence - baseSummary.result.total_redress_pence;
-    for (const group of Object.keys(split)) {
-      for (const [value, part] of Object.entries(split[group])) {
-        part.change_pence = part.total_redress_pence - baseSummary.split[group][value].total_redress_pence;
-      }
-    }
-    return {
-      ...result,
-      change_pence: change,
-      change_percent: percent(change, baseSummary.result.total_redress_pence),
-      moved,
-      answered_under_as_made_but_not_here: lost,
-      answered_here_but_not_under_as_made: gained,
-      comparable: lost === 0 && gained === 0,
-      ...split,
-    };
-  });
+  const scenarios = compareRuns(runs, book);
 
   const planted = {};
   for (const entry of book) if (entry.planted) add(planted, entry.planted);

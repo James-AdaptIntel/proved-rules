@@ -4,6 +4,7 @@ This study runs the rule [`motor_finance_redress`](../../rules/motor_finance_red
 
 - `book.mjs` makes the book from stated assumptions.
 - `run.mjs` runs it and writes `sensitivity.json` and `SENSITIVITY.md` (both generated: do not edit).
+- `scenarios.mjs` holds the scenarios and the working of every figure from the rule's answers. It imports nothing, so it runs in a browser as it is; `run.mjs` and the page's tool on provedrules.com both use it, so for the same shape, seed and size they give the same figures to the penny (`tests/motor_book_browser.test.mjs` holds that).
 - `shape.example.json` is an example of a described shape.
 
 ## Run it as published
