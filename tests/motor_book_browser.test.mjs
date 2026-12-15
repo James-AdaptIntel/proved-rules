@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 import { assess } from '../rules/motor_finance_redress/run_model.mjs';
 import { makeBook } from '../studies/motor_finance_book/book.mjs';
-import { DISPUTED_TERMS, SCENARIOS, compareRuns, planTasks, runTask, runsFrom } from '../studies/motor_finance_book/scenarios.mjs';
+import { DISPUTED_TERMS, SCENARIOS, compareRuns, planTasks, runTask, runsFrom, spreadOf } from '../studies/motor_finance_book/scenarios.mjs';
 
 const RUN = fileURLToPath(new URL('../studies/motor_finance_book/run.mjs', import.meta.url));
 
@@ -93,4 +93,38 @@ test('runsFrom stops on a missing answer', () => {
   const some = planTasks(10, 10).slice(1).map(task => runTask(assess, task, book.map(e => e.facts)));
   assert.throws(() => runsFrom(some, 10), /no answer for agreement 1/);
   assert.throws(() => runsFrom(some, 10, DISPUTED_TERMS.slice(1)), /which was not asked for/);
+});
+
+// The range a sample gives is worked from the run's own figures for each agreement.
+function runOf(seed, size) {
+  const book = makeBook(seed, size);
+  const results = planTasks(size, size, DISPUTED_TERMS).map(task => runTask(assess, task, book.map(e => e.facts)));
+  const runs = runsFrom(results, size, DISPUTED_TERMS);
+  return { table: compareRuns(runs, book), spread: spreadOf(runs, book) };
+}
+
+test('the sampling range is worked from the same figures as the totals, and leaves out a change with no figure', () => {
+  const size = 40;
+  const { table, spread } = runOf(3, size);
+  assert.equal(Math.round(spread.as_made.mean_pence * size), table[0].total_redress_pence);
+  for (const row of table.slice(1)) {
+    if (row.no_figure > 0) assert.equal(spread[row.key], undefined, row.key);
+    else assert.equal(Math.round(spread[row.key].mean_pence * size), row.change_pence, row.key);
+  }
+  assert.ok(spread.as_made.se_pence > 0);
+});
+
+test('the sampling range narrows as the sample grows, and is wide enough to hold the published book', () => {
+  const published = JSON.parse(readFileSync(new URL('../studies/motor_finance_book/sensitivity.json', import.meta.url), 'utf8'));
+  const truth = published.scenarios[0].total_redress_pence / published.book.size;
+  const small = runOf(2, 30).spread.as_made;
+  const large = runOf(2, 100).spread.as_made;
+  assert.ok(large.se_pence < small.se_pence);
+  // Seeds 1 to 5 at 80 agreements: the published figure is inside twice the standard error of most.
+  let inside = 0;
+  for (let seed = 1; seed <= 5; seed += 1) {
+    const { mean_pence, se_pence } = runOf(seed, 80).spread.as_made;
+    if (Math.abs(mean_pence - truth) <= 2 * se_pence) inside += 1;
+  }
+  assert.ok(inside >= 3, `only ${inside} of 5 ranges hold the published figure`);
 });

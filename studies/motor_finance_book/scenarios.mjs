@@ -249,3 +249,33 @@ export function runsFrom(results, size, wanted = SCENARIOS) {
   }
   return runs;
 }
+
+// ---- how far a sample can be trusted ------------------------------------------------------
+
+// What a run of n made-up agreements says about a larger book of the same shape, worked from the
+// run's own figures for each agreement. For the rules as made, `mean_pence` is the figure per
+// agreement (an agreement with no figure counts as nothing, as in the totals) and `se_pence` is
+// its standard error: the mean moves by about twice this, up or down, from one draw of the book
+// to the next, 19 times in 20. For another scenario it is the same for the change from the rules as
+// made, worked from each agreement's own difference, so the draw both share cancels out. A scenario
+// that gives no figure for some agreements has no change to give a range for, so it has none.
+// This is about the sample and is not part of sensitivity.json: run.mjs does not write it.
+export function spreadOf(runs, book) {
+  const pence = record => (record.answer ? record.answer.redress_pence ?? 0 : 0);
+  const n = book.length;
+  const out = {};
+  const measure = values => {
+    const mean = values.reduce((sum, v) => sum + v, 0) / n;
+    const variance = n > 1 ? values.reduce((sum, v) => sum + (v - mean) ** 2, 0) / (n - 1) : 0;
+    return { n, mean_pence: mean, se_pence: Math.sqrt(variance / n) };
+  };
+  const base = runs[0].records.map(pence);
+  out[runs[0].scenario.key] = measure(base);
+  for (const run of runs.slice(1)) {
+    const noFigure = run.records.some(record => record.answer && record.answer.redress_pence === null);
+    const lost = run.records.some((record, i) => (record.answer === undefined) !== (runs[0].records[i].answer === undefined));
+    if (noFigure || lost) continue;
+    out[run.scenario.key] = measure(run.records.map((record, i) => pence(record) - base[i]));
+  }
+  return out;
+}
