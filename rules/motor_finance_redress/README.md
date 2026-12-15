@@ -10,15 +10,30 @@ CONRED 6 covers 6 April 2007 to 31 March 2014. This folder works through one agr
 says whether the agreement is a scheme case on the facts the rule checks, which arrangements
 count, which remedy applies, and the redress in pence on the day you give.
 
-Four challenges to the schemes are listed in the Upper Tribunal for "12 days commencing
+Four challenges to the schemes were listed in the Upper Tribunal for "12 days commencing
 16 February 2027" (the Tribunal's directions of 26 October 2026), that is, "between 16
 February and 3 March 2027" (FCA statement, 26 October 2026). Three lenders (Volkswagen
 Financial Services, CA Auto Finance and Mercedes-Benz Financial Services) say the schemes go
 too far. Consumer Voice says they pay too little, by "at least £4.6 billion". The rule takes
-each point the Tribunal could decide as a **switch**. Set it, and the answer is what the
+each point the challenges put in issue as a **switch**. Set it, and the answer is what the
 rules give on that outcome. What each switch can do to the answer is proved for every
 agreement given without a payment schedule or settlement, not tested on a few; with one,
 less is proved.
+
+**The FCA has said it will not defend the challenges.** On 15 December 2026 the FCA said
+it had decided it is "no longer in the public interest to continue to defend the legal
+challenges", and that it had asked the court and the challengers to "stay litigation until
+16 February 2027", the day the hearing would have begun. Once the litigation ends it expects
+lenders to answer complaints under the ordinary complaint-handling rules, without a scheme,
+unless a lender has agreed its own approach with the FCA. It says it is very unlikely to
+make a new scheme, and that under an agreed approach it would want consumers to get "at
+least the compensation they would have had under the scheme we designed, plus interest".
+So the hearing may never take place, and the Tribunal may never decide the points below.
+When this page was checked, on 15 December 2026, the stay had been asked for and not
+granted, the suspension below still stood, and CONRED 5 and 6 had not been revoked. What
+this folder works out has not changed. Its figures are what the rules as made would give,
+which is the least the FCA says it would want an agreed approach to pay, and each switch
+shows what one disputed point is worth. It does not work out any approach a lender agrees with the FCA.
 
 **Most of the scheme is suspended.** On 1 July 2026 the Tribunal directed, with effect
 from 29 June, that the rules outside a retained list "shall be suspended until further order
@@ -109,7 +124,7 @@ which under option 1 is always so for D. No claim says that `55_and_26`, `by_yea
 
 ## Sources
 
-Read on 9 December 2026. [`sources.json`](sources.json) records the day each was read and
+Read on 9 December 2026, and the FCA's pages again on 15 December 2026. [`sources.json`](sources.json) records the day each was read and
 the SHA-256 of what was read. Every passage in double quotation marks on this page, in
 [`rule.json`](rule.json), in [`examples.json`](examples.json) and in the comments of the
 `.bend` files is a quotation from one of these sources. [`check_quotations.py`](../../check_quotations.py)
@@ -139,13 +154,16 @@ rules at the links.
     of 1 July 2026 and its [list of retained rules](https://www.fca.org.uk/publication/documents/motor-finance-retained-scheme-rules.pdf);
   - the [directions of 26 October 2026](https://www.fca.org.uk/publication/documents/motor-finance-directions-26-oct-2026.pdf), which list the hearing.
 - The FCA's statements [on the hearing](https://www.fca.org.uk/news/statements/motor-finance-legal-challenge-be-heard-february-2027)
-  (13 October 2026, updated 26 October 2026) and
+  (13 October 2026, updated 26 October 2026),
   [on errors found in the calculation](https://www.fca.org.uk/news/statements/motor-finance-compensation-scheme-calculation)
-  (26 November 2026).
+  (26 November 2026) and
+  [that it will not defend the challenges](https://www.fca.org.uk/news/statements/fca-not-defend-motor-finance-scheme-legal-challenges-sets-out-no-scheme-plans)
+  (15 December 2026). Since that statement, PS26/3, the further information for firms and
+  the page on settlement offers each carry a notice pointing to it.
 - The FCA's [further information for firms](https://www.fca.org.uk/publication/corporate/motor-finance-further-information-firms.pdf)
   on the scheme (October 2026, last updated 19 October 2026).
 - The FCA's page on [settlement offers](https://www.fca.org.uk/firms/information-firms-motor-finance-complaints/settlement-offers)
-  during the suspension (3 November 2026, updated 12 November 2026).
+  during the suspension (3 November 2026, updated 15 December 2026).
 - The Consumer Credit (Early Settlement) Regulations 2004 (SI 2004/1483),
   [as made](https://www.legislation.gov.uk/uksi/2004/1483/made) and
   [as amended](https://www.legislation.gov.uk/uksi/2004/1483), with regulations
@@ -825,8 +843,11 @@ them written out.
 
 ## What may change
 
-- The Tribunal's decision, which the FCA says is "expected in the following months" after the
-  hearing.
+- Whether the court grants the stay the FCA asked for on 15 December 2026, and how the
+  litigation ends. Until CONRED 5 and 6 are revoked or quashed they stay as made, most of
+  them suspended. If they go, this rule stays as a record of what they would have given.
+- Any approach the FCA agrees with a lender, which the FCA says would be made public. Such
+  an approach is not CONRED 5 or 6, and this rule does not work it out.
 - On 26 November 2026 the FCA said it had found errors in the data behind the 17% adjustment.
   Their effect, if any, would be "less than 1 percentage point either side of 17%". If the
   multiplier changes, so does this rule.

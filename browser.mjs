@@ -2660,7 +2660,7 @@ const RULES = {
     "question": "For one motor finance agreement under the FCA's motor finance commission redress schemes (CONRED 5 for agreements from 1 April 2014 to 1 November 2024, CONRED 6 from 6 April 2007 to 31 March 2014): is it a scheme case on the facts the rule checks, which commission arrangements count, is an unfair relationship causing loss presumed, which remedy applies, and how much redress is due on a given day? It answers under the rules as made and under switchable readings for the four challenges the Upper Tribunal hears from 16 February to 3 March 2027.",
     "status": "proved",
     "reviewed_by": null,
-    "caution": "No lawyer or other specialist has checked this reading. Most of the schemes are suspended. The Upper Tribunal's list of retained rules keeps the definitions and which agreements are scheme cases (CONRED 5.1), which arrangements are relevant arrangements (5.2.18G to 5.2.25R), and parts of the rest of CONRED 5.2, and the same in CONRED 6. It has suspended the rest since 29 June 2026, until it decides the challenges, including the presumptions of unfairness and loss and every rule that works out redress: the figures are what the rules as made would give. With payment_schedule or early_settlement the actual or contractual payments and early settlement are used (options 1 and 2), on readings that no specialist has checked and that can move the figure a long way; without them the payments are worked out with the FCA's formula (option 3), which is not the scheme's figure where a lender holds the payments. The rules give no rounding, so the rounding is a choice set out in the README. Four of the switches are illustrations of what the grounds point to, not outcomes the Tribunal could order in those words. The lender's own determinations (arrangements, exceptions, disclosure, the rebuttals of unfairness and of loss) are taken as given. It is not advice about any agreement.",
+    "caution": "No lawyer or other specialist has checked this reading. Most of the schemes are suspended. On 15 December 2026 the FCA said it will not defend the challenges to the schemes and has asked for the litigation to be stayed until 16 February 2027, after which it expects complaints to be handled without a scheme; when this was checked the stay had not been granted and CONRED 5 and 6 had not been revoked. The Upper Tribunal's list of retained rules keeps the definitions and which agreements are scheme cases (CONRED 5.1), which arrangements are relevant arrangements (5.2.18G to 5.2.25R), and parts of the rest of CONRED 5.2, and the same in CONRED 6. It has suspended the rest since 29 June 2026, until further order or the final determination of the challenges, including the presumptions of unfairness and loss and every rule that works out redress: the figures are what the rules as made would give. With payment_schedule or early_settlement the actual or contractual payments and early settlement are used (options 1 and 2), on readings that no specialist has checked and that can move the figure a long way; without them the payments are worked out with the FCA's formula (option 3), which is not the scheme's figure where a lender holds the payments. The rules give no rounding, so the rounding is a choice set out in the README. Four of the switches are illustrations of what the grounds point to, not outcomes the Tribunal could order in those words. The lender's own determinations (arrangements, exceptions, disclosure, the rebuttals of unfairness and of loss) are taken as given. It is not advice about any agreement.",
     "applies_in": "United Kingdom. Regulated motor finance agreements with commission arrangements entered into from 6 April 2007 to 1 November 2024 (FCA Handbook CONRED 5 and 6, in force 31 March 2026; most of both suspended by the Upper Tribunal from 29 June 2026, see caution).",
     "sources": [
       {
@@ -2716,6 +2716,10 @@ const RULES = {
         "url": "https://www.fca.org.uk/news/statements/motor-finance-legal-challenge-be-heard-february-2027"
       },
       {
+        "title": "FCA statement: FCA will not defend motor finance scheme legal challenges and sets out no scheme plans (15 December 2026)",
+        "url": "https://www.fca.org.uk/news/statements/fca-not-defend-motor-finance-scheme-legal-challenges-sets-out-no-scheme-plans"
+      },
+      {
         "title": "FCA statement: motor finance compensation scheme calculation (26 November 2026)",
         "url": "https://www.fca.org.uk/news/statements/motor-finance-compensation-scheme-calculation"
       },
@@ -2724,7 +2728,7 @@ const RULES = {
         "url": "https://supremecourt.uk/uploads/uksc_2024_0157_0158_0159_judgment_2bb00f4f49.pdf"
       },
       {
-        "title": "FCA, Motor finance scheme: settlement offers (3 November 2026, updated 12 November 2026)",
+        "title": "FCA, Motor finance scheme: settlement offers (3 November 2026, updated 15 December 2026)",
         "url": "https://www.fca.org.uk/firms/information-firms-motor-finance-complaints/settlement-offers"
       },
       {
@@ -2748,7 +2752,7 @@ const RULES = {
         "url": "https://www.legislation.gov.uk/uksi/2010/1010/regulation/101/made/data.xml"
       }
     ],
-    "checked_on": "2026-12-11",
+    "checked_on": "2026-12-15",
     "review_by": "2027-03-31",
     "not_covered": [
       "Voluntary termination, repossession and termination by the lender (refused), and a part early settlement under option 2 or 3 (refused).",
@@ -3642,7 +3646,7 @@ const RULES = {
     },
     "module_sha256": "55e3b42666e50fdaa27015ea8c1d86e1cc9129e096b3e633adc81ab155daa1d7",
     "wrapper_sha256": "91facd4ed008dceb4fc13717b8bf5d72a0a0ad84ffdf32b82cb8cc30228e0b56",
-    "rule_json_sha256": "13913bca18b8ac2ea86482de4446a0bbfa83d9202961183f07ad9b195aea65ce"
+    "rule_json_sha256": "c09b19b7daae825fc4a530f1d6bf5280a50ec1f52181f0ac141d3cb60b929c4b"
   },
   section_75_cca: {
     "name": "section_75_cca",

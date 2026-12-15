@@ -198,7 +198,7 @@
       "rule": "motor_finance_redress",
       "status": "proved",
       "reviewed_by": null,
-      "checked_on": "2026-12-11",
+      "checked_on": "2026-12-15",
       "review_by": "2027-03-31",
       "module_sha256": "55e3b42666e50fdaa27015ea8c1d86e1cc9129e096b3e633adc81ab155daa1d7",
       "universal_for_all_claims": 207,

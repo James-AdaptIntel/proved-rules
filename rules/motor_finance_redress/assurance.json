@@ -4,18 +4,18 @@
   "title": "Motor finance commission redress (FCA Handbook CONRED 5 and 6), with the Upper Tribunal's choices as switches",
   "status": "proved",
   "reviewed_by": null,
-  "checked_on": "2026-12-11",
+  "checked_on": "2026-12-15",
   "review_by": "2027-03-31",
   "identity": {
     "module_sha256": "55e3b42666e50fdaa27015ea8c1d86e1cc9129e096b3e633adc81ab155daa1d7",
     "wrapper_sha256": "91facd4ed008dceb4fc13717b8bf5d72a0a0ad84ffdf32b82cb8cc30228e0b56",
-    "rule_json_sha256": "13913bca18b8ac2ea86482de4446a0bbfa83d9202961183f07ad9b195aea65ce",
+    "rule_json_sha256": "c09b19b7daae825fc4a530f1d6bf5280a50ec1f52181f0ac141d3cb60b929c4b",
     "model_sha256": "5e780f9d2fa9b401816272cfc2ef46a8d976bfaae0a9391f771185528fb40f00",
     "dependencies_sha256": {},
     "note": "SHA-256 identifies these files. It is not a proof that the module preserves the model."
   },
   "sources": {
-    "count": 21,
+    "count": 22,
     "list": [
       {
         "url": "https://api-handbook.fca.org.uk/files/instrument/GLOSSARY-FEES-DISP-CONRED/FCA%202026/19-2026-03-31.pdf",
@@ -29,8 +29,8 @@
       },
       {
         "url": "https://www.fca.org.uk/publication/policy/ps26-3.pdf",
-        "read_on": "2026-12-09",
-        "sha256": "adecc318e1c89d31aa7edd3a43f02f9ad9897775c02deae443dbea9e2828a355"
+        "read_on": "2026-12-15",
+        "sha256": "01120df3294d154469e7462078eb222291b766ab57843d0b885ed8bd92c48d08"
       },
       {
         "url": "https://www.fca.org.uk/publication/policy/ps26-3-technical-annex-1.pdf",
@@ -83,19 +83,24 @@
         "sha256": "66972ea992f84f39e5d684f230b2d3b95d4cd410da628da0e307f74f309f92f8"
       },
       {
+        "url": "https://www.fca.org.uk/news/statements/fca-not-defend-motor-finance-scheme-legal-challenges-sets-out-no-scheme-plans",
+        "read_on": "2026-12-15",
+        "sha256": "de6092feeaeec5565d924ad1913d1d43d851a9915466850c75e022a1c8876fbb"
+      },
+      {
         "url": "https://www.fca.org.uk/news/statements/motor-finance-compensation-scheme-calculation",
         "read_on": "2026-12-15",
         "sha256": "484700394b1914dc8806b1364d944b4f020b5108d49cefa2ac80d2eb1b784308"
       },
       {
         "url": "https://www.fca.org.uk/firms/information-firms-motor-finance-complaints/settlement-offers",
-        "read_on": "2026-12-11",
-        "sha256": "91c04fed5d3280f747b2d1907aa6d3550558b5be5e401bfbb945b830348a5ab7"
+        "read_on": "2026-12-15",
+        "sha256": "d085114bb0f7097c17c76ba7051c3c39193fc0de61f9daf2746e986cdad8da3d"
       },
       {
         "url": "https://www.fca.org.uk/publication/corporate/motor-finance-further-information-firms.pdf",
-        "read_on": "2026-12-09",
-        "sha256": "540371a6c15f12d31693a27ecac4bccf029ba673839337b9219da29b272a4070"
+        "read_on": "2026-12-15",
+        "sha256": "c7af0b4a187bdf72bad383d9ebdd6e189daed30be648539dca25e246aa8d5849"
       },
       {
         "url": "https://supremecourt.uk/uploads/uksc_2024_0157_0158_0159_judgment_2bb00f4f49.pdf",
@@ -219,7 +224,7 @@
       "stated": "yes",
       "enforced": "weekly watch",
       "proved": "no",
-      "domain": "21 recorded source(s)",
+      "domain": "22 recorded source(s)",
       "evidence": [
         "sources.json",
         "check_quotations.py (weekly source watch)"
