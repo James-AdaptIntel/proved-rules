@@ -1,6 +1,6 @@
 # Motor finance redress on a made-up book
 
-This study runs the rule [`motor_finance_redress`](../../rules/motor_finance_redress/) on a made-up book of motor finance agreements. It runs the book once under the rules as made and once for each change: seven Upper Tribunal switches and several choices the rules leave open. It then reports how far each change moves the total. Every figure is the rule's own answer.
+This study runs the rule [`motor_finance_redress`](../../rules/motor_finance_redress/) on a made-up book of motor finance agreements. It runs the book once under the rules as made and once for each change: seven switches for points put to the Upper Tribunal in the challenges to the schemes, and several choices the rules leave open. It then reports how far each change moves the total. Every figure is the rule's own answer.
 
 - `book.mjs` makes the book from stated assumptions.
 - `run.mjs` runs it and writes `sensitivity.json` and `SENSITIVITY.md` (both generated: do not edit).
@@ -46,5 +46,5 @@ Where a narrow range leaves no whole pound for a balloon or a commission, the ne
 - The agreements are made up. Nothing here describes any real lender's book, and how many agreements the rule answers is a property of the assumptions, not of real data.
 - The assumptions are stated in `SENSITIVITY.md`. They are the caller's: a shape is a choice, not a finding.
 - No lawyer has checked the model's reading of the rules.
-- Four of the seven switches are illustrations of size and direction only, not predictions of what the Upper Tribunal will decide.
+- Four of the seven switches are illustrations of size and direction only, not predictions of what the Upper Tribunal will decide. On 15 December 2026 the FCA said it would no longer defend the challenges, so the Tribunal may never decide any of the seven (see the rule's page).
 - Where rules are quashed, or a table has no value, the model gives no figure. That is not a figure of nothing, so the report shows how many agreements have no figure and does not show a fall.

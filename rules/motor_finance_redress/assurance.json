@@ -10,7 +10,7 @@
     "module_sha256": "55e3b42666e50fdaa27015ea8c1d86e1cc9129e096b3e633adc81ab155daa1d7",
     "wrapper_sha256": "91facd4ed008dceb4fc13717b8bf5d72a0a0ad84ffdf32b82cb8cc30228e0b56",
     "rule_json_sha256": "e8d5306f66cd3979f0b72c2a1c369ef0dc42e343562cd4ad852bc6ecb73dc0fd",
-    "model_sha256": "5e780f9d2fa9b401816272cfc2ef46a8d976bfaae0a9391f771185528fb40f00",
+    "model_sha256": "659790aa9a1385ffa91b1314fcb24d5384f4362d94efd6477a62268aac7c4ec3",
     "dependencies_sha256": {},
     "note": "SHA-256 identifies these files. It is not a proof that the module preserves the model."
   },
