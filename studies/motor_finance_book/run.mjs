@@ -542,10 +542,11 @@ function markdown(report) {
   lines.push(
     (book.shape ? 'This is a made-up book in a described shape, not any lender\'s book. ' : '')
     + `This runs the rule [\`${report.rule}\`](../../rules/${report.rule}/) on a made-up book of ${commas(book.size)} motor finance agreements, `
-    + 'once under the rules as made and then once for each choice changed alone: a switch for what the Upper Tribunal might decide, '
+    + 'once under the rules as made and then once for each choice changed alone: a switch for a point put to the Upper Tribunal in the challenges to the schemes, '
     + 'a setting the rules leave open for payment schedules, or less payment data. Every figure is the rule\'s own answer. '
     + 'The book is drawn at random from the assumptions set out below. It is not any lender\'s book and says nothing about one. '
     + 'How many agreements the rule answers here is a property of these assumptions, not of real data. '
+    + 'On 15 December 2026 the FCA said it would no longer defend those challenges, so the Tribunal may never decide the points the switches stand for. '
     + 'Nothing here is legal advice, and the rule\'s reading of the scheme has not been checked by a lawyer.',
     '',
   );
