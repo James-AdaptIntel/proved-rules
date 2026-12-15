@@ -17,6 +17,12 @@ such as `v0.2.0` is pushed. Before anything goes to npm, that workflow checks th
 npm accepts packages only from that workflow, through trusted publishing. No npm token is
 kept anywhere, and npm shows which commit and which run built each version.
 
+That holds from 0.3.2. A new trusted publisher on npm stays pending until the workflow has
+published a version through it, and expires after two days if it has not. The first one
+expired that way, so 0.3.0 and 0.3.1 carry no provenance statement, and 0.3.1 was published
+by hand. If a publish fails with `ENEEDAUTH`, look at the trusted publisher's status in the
+package's settings on npmjs.com: an expired one has to be deleted and added again.
+
 ## The first version, once
 
 Trusted publishing is set up in the package's settings on npmjs.com, so the package must

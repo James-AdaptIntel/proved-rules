@@ -84,6 +84,8 @@ The check in `index.mjs` compares `<rule>.mjs` with the hash recorded in the fil
 
 To detect a replaced or altered package, compare the three digests an answer reports with the ones in `rules/<rule>/assurance.json` in this repository at the release commit, or pin those values in your own system and refuse an answer that carries different ones.
 
+From version 0.3.2 the npm package is published by this repository's release workflow, and npm holds a signed provenance statement naming the commit and the workflow run that built it. After installing, `npm audit signatures` checks the registry's signature and that statement. It shows that the package is the one this repository built from that commit. It says nothing about whether the rules in it are right. Versions 0.3.0 and 0.3.1 have no provenance statement.
+
 ---
 
 ## 5. Generated Assurance Registers
