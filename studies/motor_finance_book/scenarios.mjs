@@ -213,7 +213,7 @@ export function compareRuns(runs, book) {
 // The rules as made and the seven switches: the base and the points put to the Upper Tribunal,
 // which is what the page's tool runs. The other six scenarios (the schedule settings and less
 // payment data) are slower and need run.mjs.
-export const DISPUTED_TERMS = SCENARIOS.filter(scenario => scenario.group === 'base' || scenario.group === 'switch');
+export const DISPUTED_POINTS = SCENARIOS.filter(scenario => scenario.group === 'base' || scenario.group === 'switch');
 
 // One task for each stretch of `chunk` agreements in each of `wanted` scenarios (all of them
 // unless said): { scenario, from, to }, the scenario an index into SCENARIOS and the agreements

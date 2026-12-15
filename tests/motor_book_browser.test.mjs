@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 import { assess } from '../rules/motor_finance_redress/run_model.mjs';
 import { makeBook } from '../studies/motor_finance_book/book.mjs';
-import { DISPUTED_TERMS, SCENARIOS, compareRuns, planTasks, runTask, runsFrom, spreadOf } from '../studies/motor_finance_book/scenarios.mjs';
+import { DISPUTED_POINTS, SCENARIOS, compareRuns, planTasks, runTask, runsFrom, spreadOf } from '../studies/motor_finance_book/scenarios.mjs';
 
 const RUN = fileURLToPath(new URL('../studies/motor_finance_book/run.mjs', import.meta.url));
 
@@ -66,7 +66,7 @@ for (const { name, size, seed, shape } of SHAPES) {
       assert.deepEqual(JSON.parse(JSON.stringify(browser)), command.scenarios);
       // The page runs the rules as made and the seven switches only: the same figures, and the same
       // as the command's for those eight.
-      const disputed = inBrowser(seed, size, shape, 5, DISPUTED_TERMS);
+      const disputed = inBrowser(seed, size, shape, 5, DISPUTED_POINTS);
       assert.equal(disputed.length, 8);
       assert.deepEqual(JSON.parse(JSON.stringify(disputed)), command.scenarios.slice(0, 8));
       assert.deepEqual(disputed, browser.slice(0, 8));
@@ -92,14 +92,14 @@ test('runsFrom stops on a missing answer', () => {
   const book = makeBook(5, 10);
   const some = planTasks(10, 10).slice(1).map(task => runTask(assess, task, book.map(e => e.facts)));
   assert.throws(() => runsFrom(some, 10), /no answer for agreement 1/);
-  assert.throws(() => runsFrom(some, 10, DISPUTED_TERMS.slice(1)), /which was not asked for/);
+  assert.throws(() => runsFrom(some, 10, DISPUTED_POINTS.slice(1)), /which was not asked for/);
 });
 
 // The range a sample gives is worked from the run's own figures for each agreement.
 function runOf(seed, size) {
   const book = makeBook(seed, size);
-  const results = planTasks(size, size, DISPUTED_TERMS).map(task => runTask(assess, task, book.map(e => e.facts)));
-  const runs = runsFrom(results, size, DISPUTED_TERMS);
+  const results = planTasks(size, size, DISPUTED_POINTS).map(task => runTask(assess, task, book.map(e => e.facts)));
+  const runs = runsFrom(results, size, DISPUTED_POINTS);
   return { table: compareRuns(runs, book), spread: spreadOf(runs, book) };
 }
 
