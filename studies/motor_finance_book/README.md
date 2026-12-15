@@ -47,5 +47,6 @@ Where a narrow range leaves no whole pound for a balloon or a commission, the ne
 - The agreements are made up. Nothing here describes any real lender's book, and how many agreements the rule answers is a property of the assumptions, not of real data.
 - The assumptions are stated in `SENSITIVITY.md`. They are the caller's: a shape is a choice, not a finding.
 - No lawyer has checked the model's reading of the rules.
+- A run of a few thousand made-up agreements is a sample. The range the page on provedrules.com shows beside a figure is a range for the long-run average for the shape, not a forecast for any one book. An outside review of it, the measurements behind it and what was done with each finding are in [`reviews/sampling-range/`](reviews/sampling-range/).
 - Four of the seven switches are illustrations of size and direction only, not predictions of what the Upper Tribunal will decide. On 15 December 2026 the FCA said it would no longer defend the challenges, so the Tribunal may never decide any of the seven (see the rule's page).
 - Where rules are quashed, or a table has no value, the model gives no figure. That is not a figure of nothing, so the report shows how many agreements have no figure and does not show a fall.
