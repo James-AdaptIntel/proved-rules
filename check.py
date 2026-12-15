@@ -346,7 +346,9 @@ def library_steps() -> list[tuple[str, object]]:
             ("one way to call any rule, and the tool server (node --test tests/)",
              lambda: run(["node", "--test", *tests], ROOT) if tests else (False, "no tests/*.test.mjs")),
             ("the quotation checker and this check's own tests (pytest tests/)",
-             lambda: run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"], ROOT))]
+             lambda: run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"], ROOT)),
+            ("the model measurement's question template, harness and scorer (pytest evals/)",
+             lambda: run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "evals"], ROOT))]
 
 
 def lemmas_hold(base: Path, verdict: bool = False) -> tuple[bool, str]:

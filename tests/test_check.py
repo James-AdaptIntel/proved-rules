@@ -709,6 +709,12 @@ def browser_step():
     return found[0]
 
 
+def test_the_library_steps_run_the_evals_tests_in_a_step_of_their_own():
+    labels = [label for label, _ in check.library_steps()]
+    assert sum("pytest evals/" in label for label in labels) == 1
+    assert sum("pytest tests/" in label for label in labels) == 1
+
+
 def copy_of_the_library(tmp_path):
     """What lib/build_browser.mjs reads, copied where a test can change it."""
     for name in ("index.mjs", "browser.mjs"):

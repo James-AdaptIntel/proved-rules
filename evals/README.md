@@ -65,7 +65,7 @@ with a small model expect an hour or more.
 | `--host URL` | Where Ollama answers, if not `http://127.0.0.1:11434`. |
 | `--questions` | Print every question as the model sees it, and stop. Needs no model. |
 
-To score a run again from its raw replies, and to run the tests (no model needed):
+To score a run again from its raw replies, and to run the tests (no model needed; `python3 check.py` runs them too, as one of its library steps):
 
 ```bash
 python3 evals/score.py evals/runs/<run>
@@ -183,7 +183,3 @@ Everything needed to check or repeat it, in `evals/runs/<run>/`:
 
 The source text is legislation: Crown copyright, reproduced under the Open Government
 Licence v3.0 (see [NOTICE](../NOTICE)).
-
-## Not wired in yet
-
-`python3 check.py` does not run these tests; run them with the command above.
