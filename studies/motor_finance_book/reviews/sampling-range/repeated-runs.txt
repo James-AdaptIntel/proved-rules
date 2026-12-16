@@ -1,0 +1,68 @@
+REPEATED RUNS (the authors' own check, 15 December 2026)
+
+60 synthetic books of 1,000 agreements each, default shape, seeds 1 to 60, each run through the rule under every scenario.
+For each book: `mean_pence` and `se_pence` exactly as `spreadOf` returns them. Figures below are per 1,000 agreements.
+'as_made' is the total; every other row is that scenario's change from the rules as made. Some of the rows are open readings the page's table does not show; they are here because they touch few agreements.
+
+PART 1. One book of 1,000 against the others
+
+as_made
+  figure pooled over all 60 books: £950,138
+  standard deviation of the 60 books' figures: £51,561; mean of the stated standard errors: £48,847; ratio 1.06
+  the pooled figure lies inside a book's own 'give or take' (2 standard errors): 56 of 60 books (93%)
+  another book's figure lies inside a book's own 'give or take': 82% of the 3,540 ordered pairs
+
+high_commission_55_and_26
+  figure pooled over all 60 books: £-327,699
+  standard deviation of the 60 books' figures: £35,422; mean of the stated standard errors: £31,971; ratio 1.11
+  the pooled figure lies inside a book's own 'give or take' (2 standard errors): 55 of 60 books (92%)
+  another book's figure lies inside a book's own 'give or take': 81% of the 3,540 ordered pairs
+
+commission_repayment_every_case
+  figure pooled over all 60 books: £527,535
+  standard deviation of the 60 books' figures: £24,716; mean of the stated standard errors: £27,409; ratio 0.90
+  the pooled figure lies inside a book's own 'give or take' (2 standard errors): 59 of 60 books (98%)
+  another book's figure lies inside a book's own 'give or take': 88% of the 3,540 ordered pairs
+
+compensatory_interest_eight_percent
+  figure pooled over all 60 books: £304,040
+  standard deviation of the 60 books' figures: £18,854; mean of the stated standard errors: £18,131; ratio 1.04
+  the pooled figure lies inside a book's own 'give or take' (2 standard errors): 56 of 60 books (93%)
+  another book's figure lies inside a book's own 'give or take': 83% of the 3,540 ordered pairs
+
+contract_rate_twelfth
+  figure pooled over all 60 books: £-38,163
+  standard deviation of the 60 books' figures: £3,079; mean of the stated standard errors: £3,038; ratio 1.01
+  the pooled figure lies inside a book's own 'give or take' (2 standard errors): 57 of 60 books (95%)
+  another book's figure lies inside a book's own 'give or take': 85% of the 3,540 ordered pairs
+
+negative_differential_nil
+  figure pooled over all 60 books: £692
+  standard deviation of the 60 books' figures: £603; mean of the stated standard errors: £497; ratio 1.21
+  the pooled figure lies inside a book's own 'give or take' (2 standard errors): 42 of 60 books (70%)
+  another book's figure lies inside a book's own 'give or take': 73% of the 3,540 ordered pairs
+
+part_settlement_instalment_only
+  figure pooled over all 60 books: £999
+  standard deviation of the 60 books' figures: £1,081; mean of the stated standard errors: £837; ratio 1.29
+  the pooled figure lies inside a book's own 'give or take' (2 standard errors): 40 of 60 books (67%)
+  another book's figure lies inside a book's own 'give or take': 70% of the 3,540 ordered pairs
+
+running_total_paid_so_far: no change in any book
+option_2_not_1
+  figure pooled over all 60 books: £-570
+  standard deviation of the 60 books' figures: £393; mean of the stated standard errors: £446; ratio 0.88
+  the pooled figure lies inside a book's own 'give or take' (2 standard errors): 54 of 60 books (90%)
+  another book's figure lies inside a book's own 'give or take': 84% of the 3,540 ordered pairs
+
+option_3
+  figure pooled over all 60 books: £-15,153
+  standard deviation of the 60 books' figures: £2,346; mean of the stated standard errors: £2,054; ratio 1.14
+  the pooled figure lies inside a book's own 'give or take' (2 standard errors): 56 of 60 books (93%)
+  another book's figure lies inside a book's own 'give or take': 78% of the 3,540 ordered pairs
+
+PART 2. A run of 4,000 (four books pooled) against single books of 1,000, rules as made
+
+  15 runs of 4,000; mean 'give or take' £48,923 per 1,000
+  the figure pooled over all 60,000 agreements lies inside the run's 'give or take': 14 of 15 runs
+  a separate book of exactly 1,000 agreements has a total inside the run's 'give or take': 517 of 840 (62%)
