@@ -115,7 +115,9 @@ export function summarise(scenario, records, base, book) {
   }
   records.forEach((record, i) => {
     const entry = book[i];
-    const parts = [split.by_scheme[entry.scheme], split.by_product[entry.product]];
+    // An agreement from a visitor's own file has no product, and may be dated outside both
+    // schemes: it counts in the totals and in no part.
+    const parts = [split.by_scheme[entry.scheme], split.by_product[entry.product]].filter(Boolean);
     for (const part of parts) part.agreements += 1;
     if (record.error !== undefined) errors += 1;
     else if (record.refused) {

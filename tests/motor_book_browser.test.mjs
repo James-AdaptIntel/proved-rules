@@ -147,3 +147,21 @@ test('a change has a range only where both sides give a figure for every agreeme
   assert.equal(spreadOf(runs([100, 200, 0], [100, null, 0]), book).other, undefined);
   assert.equal(spreadOf(runs([100, 200, 0], [100, 200, 0]), book).other.moved, 0);
 });
+
+// The page also runs a visitor's own file (the-rules-site, own-file.mjs), where an agreement has
+// no product and may be dated outside both schemes. It counts in the totals and in no part.
+test('an agreement with no product, or outside both schemes, counts in the totals and in no part', () => {
+  const [made] = makeBook(2026, 1);
+  const outside = { ...made.facts, agreement_date: '2025-03-10', first_payment_date: '2025-04-10' };
+  delete outside.payment_schedule;
+  delete outside.early_settlement;
+  delete outside.discretionary_commission;
+  const book = [{ scheme: made.scheme }, {}];
+  const facts = [made.facts, outside];
+  const results = planTasks(2, 5, DISPUTED_POINTS).map(task => runTask(assess, task, facts.slice(task.from, task.to)));
+  const [base] = compareRuns(runsFrom(results, 2, DISPUTED_POINTS), book);
+  assert.equal(base.answered, 2);
+  assert.equal(base.total_redress_pence, assess(made.facts).redress_pence + (assess(outside).redress_pence ?? 0));
+  assert.equal(base.by_scheme[made.scheme].agreements, 1);
+  assert.equal(base.by_product.PCP.agreements + base.by_product.HP.agreements, 0);
+});
