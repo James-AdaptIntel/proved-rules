@@ -12,7 +12,7 @@ count, which remedy applies, and the redress in pence on the day you give.
 
 Four challenges to the schemes were listed in the Upper Tribunal for "12 days commencing
 16 February 2027" (the Tribunal's directions of 26 October 2026), that is, "between 16
-February and 3 March 2027" (FCA statement, 26 October 2026). Three lenders (Volkswagen
+February and 3 March 2027" (FCA statement of 13 October 2026, as updated on 26 October). Three lenders (Volkswagen
 Financial Services, CA Auto Finance and Mercedes-Benz Financial Services) say the schemes go
 too far. Consumer Voice says they pay too little, by "at least £4.6 billion". The rule takes
 each point the challenges put in issue as a **switch**. Set it, and the answer is what the
@@ -22,18 +22,45 @@ less is proved.
 
 **The FCA has said it will not defend the challenges.** On 15 December 2026 the FCA said
 it had decided it is "no longer in the public interest to continue to defend the legal
-challenges", and that it had asked the court and the challengers to "stay litigation until
-16 February 2027", the day the hearing would have begun. Once the litigation ends it expects
-lenders to answer complaints under the ordinary complaint-handling rules, without a scheme,
-unless a lender has agreed its own approach with the FCA. It says it is very unlikely to
-make a new scheme, and that under an agreed approach it would want consumers to get "at
-least the compensation they would have had under the scheme we designed, plus interest".
-So the hearing may never take place, and the Tribunal may never decide the points below.
-When this page was checked, on 15 December 2026, the stay had been asked for and not
-granted, the suspension below still stood, and CONRED 5 and 6 had not been revoked. What
-this folder works out has not changed. Its figures are what the rules as made would give,
-which is the least the FCA says it would want an agreed approach to pay, and each switch
-shows what one disputed point is worth. It does not work out any approach a lender agrees with the FCA.
+challenges", having "identified a further data categorisation inconsistency" in the data
+behind the calculation, and that it had asked the court and the challengers to "stay
+litigation until 16 February 2027", the day the hearing would have begun. Once the
+litigation ends it expects lenders to answer complaints under the ordinary complaint-handling
+rules, without a scheme, unless a lender has agreed its own approach with the FCA. It says it
+is very unlikely to make a new scheme, and that it still expects firms "to contact consumers
+who may be due compensation but have not yet complained".
+
+Over the next month the FCA will discuss "more structured ways to resolve claims" with
+firms. Its example is a redress programme agreed with one lender as a voluntary requirement,
+"which would also bind Financial Ombudsman decisions". Under an agreed approach it "would
+want consumers to get at least the compensation they would have had under the scheme we
+designed, plus interest, for example by relying on the caps included in our scheme": for
+the most serious cases "100% of commission paid", and for the rest "the lower of either 90%
+of commission paid or the total cost of credit they paid adjusted for a reasonable cost of
+credit where appropriate". At its briefing for analysts the same day it called the caps "a
+starting point for our discussions now with the lenders", and said the errors were in the data
+used for "the APR minus 17 elements of the hybrid remedy".
+
+So, on the FCA's account, there will be no hearing. Its General Counsel told analysts that
+day "we are conceding the litigation" and "There won't be a hearing", and the Tribunal is not
+expected to decide the points below. The FCA's statement reports a stay asked for, not one
+agreed, and announces no change to CONRED 5 or 6: until a stay is agreed, it says, "the terms
+of the suspension order continue to apply". What this folder works out has not changed.
+
+Its figure for an agreement is what the rules as made give on the facts and readings used
+here, and no specialist has checked the readings. The FCA says that under an agreed approach
+it would want consumers to get at least their scheme compensation, plus interest. It says
+this of each consumer, not of a lender's total, and of agreed approaches, not of ordinary
+complaint handling: asked whether it would use the Consumer Duty to bring those outcomes
+"back to the level of the scheme", its chief executive said "That's not our intention". The
+statement does not say whether "plus interest" means more than the interest the scheme itself
+adds, which this figure already includes. An approach that relies on the caps need not give
+this figure. Under the hybrid remedy the redress is the least of the formula's figure and the
+caps, each worked with its own interest, so no cap the rule reports is less than the redress,
+and where a cap already decides the redress the two are the same. The rule reports the
+formula's figure and each cap beside the redress (`hybrid_formula_pence` and `caps`), but it
+does not work out any approach a lender agrees with the FCA. Each switch shows what one
+disputed point is worth under the rules as made.
 
 **Most of the scheme is suspended.** On 1 July 2026 the Tribunal directed, with effect
 from 29 June, that the rules outside a retained list "shall be suspended until further order
@@ -49,9 +76,11 @@ whole of CONRED 5.3 (whether the relationship was unfair and caused loss) and of
 `scheme_case`, `not_a_scheme_case_because`, `high_commission`, `very_high_commission` and
 `relevant_arrangements` come from rules in force now. Everything after them comes from
 suspended rules. No lender has to pay under those now. A lender may still make a
-voluntary full and final settlement offer, and the FCA expects each to be "no less than the
-maximum redress that would be available under the scheme" for that consumer (its page on
-settlement offers, 3 November 2026). On 15 December 2026 it said it would "discuss with
+voluntary full and final settlement offer. Where the offer is worked out in line with the
+scheme, the FCA expects the lender to be able to show it is "no less than the maximum redress
+that would be available under the scheme" for that consumer (its page on settlement offers,
+3 November 2026). Its statement on the errors in the calculation says it asked one lender,
+Barclays, to "pause making these offers" while it worked through them. On 15 December 2026 it said it would "discuss with
 firms that wish to make settlement offers the most appropriate basis for doing so", so that
 expectation may change. The figures here are
 what the rules as made would give, and the switches show what each outcome would do to
@@ -161,7 +190,9 @@ rules at the links.
   [on errors found in the calculation](https://www.fca.org.uk/news/statements/motor-finance-compensation-scheme-calculation)
   (26 November 2026, updated 15 December 2026) and
   [that it will not defend the challenges](https://www.fca.org.uk/news/statements/fca-not-defend-motor-finance-scheme-legal-challenges-sets-out-no-scheme-plans)
-  (15 December 2026). Since that statement, PS26/3, the further information for firms, the
+  (15 December 2026), and the
+  [transcript of its briefing for analysts](https://www.fca.org.uk/publication/transcripts/motor-finance-redress-analyst-briefing-december-2026-transcript.pdf)
+  the same day. Since that statement, PS26/3, the further information for firms, the
   page on settlement offers and the two earlier statements each carry a notice pointing to
   it.
 - The FCA's [further information for firms](https://www.fca.org.uk/publication/corporate/motor-finance-further-information-firms.pdf)
@@ -848,15 +879,19 @@ them written out.
 ## What may change
 
 - Whether the court grants the stay the FCA asked for on 15 December 2026, and how the
-  litigation ends. Until CONRED 5 and 6 are revoked or quashed they stay as made, most of
-  them suspended. If they go, this rule stays as a record of what they would have given.
+  litigation ends. The suspension can change by a further order of the Tribunal, and CONRED 5
+  and 6 can be amended or revoked by the FCA or quashed. If they go, this rule stays as a
+  record of what they would have given.
 - Any approach the FCA agrees with a lender, which the FCA says would be made public. Such
   an approach is not CONRED 5 or 6, and this rule does not work it out.
 - What the FCA says next: it promises "a further update by the end of January 2027".
 - On 26 November 2026 the FCA said it had found errors in the data behind the 17% adjustment.
-  Their effect, if any, would be "less than 1 percentage point either side of 17%". On 15
-  December 2026 it said it had "identified a further data categorisation inconsistency". If
-  the multiplier changes, so does this rule.
+  Its first work suggested that their effect, if any, would be "less than 1 percentage point
+  either side of 17%". On 15 December 2026 it said it had "identified a further data
+  categorisation inconsistency", and that it did not think it likely the errors together
+  "would have a significant impact, if any, on the average compensation individual consumers
+  would have received under the scheme". That is said of the average, not of any one
+  agreement or lender. If the multiplier changes, so does this rule.
 - The interest table runs to 2028.
 
 ## Use it

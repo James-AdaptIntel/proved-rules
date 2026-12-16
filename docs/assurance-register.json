@@ -16,20 +16,20 @@
     "single_case_claims": 302,
     "worked_examples": 549,
     "planted_mutations": 521,
-    "challenges": 389
+    "challenges": 412
   },
   "challenges_by_boundary": {
-    "interpretation": 125,
+    "interpretation": 144,
     "factual": 23,
     "authority": 1,
-    "computational": 29,
+    "computational": 30,
     "proof": 124,
     "implementation": 79,
-    "execution": 8
+    "execution": 11
   },
   "challenges_by_outcome": {
-    "changed": 347,
-    "held": 31,
+    "changed": 369,
+    "held": 32,
     "open": 11
   },
   "rules": [
@@ -206,15 +206,15 @@
       "worked_examples": 132,
       "planted_mutations": 152,
       "python_reference_tests": "examples and reference checks",
-      "challenges": 83,
+      "challenges": 106,
       "challenges_by_boundary": {
-        "interpretation": 30,
+        "interpretation": 49,
         "factual": 2,
         "authority": 0,
-        "computational": 2,
+        "computational": 3,
         "proof": 28,
         "implementation": 19,
-        "execution": 2
+        "execution": 5
       }
     },
     {
