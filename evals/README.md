@@ -183,3 +183,115 @@ Everything needed to check or repeat it, in `evals/runs/<run>/`:
 
 The source text is legislation: Crown copyright, reproduced under the Open Government
 Licence v3.0 (see [NOTICE](../NOTICE)).
+
+## Same model, different tools
+
+A second measurement, of a different claim: that the same model does the same piece of
+investigative work better when it has the proved rule as a tool than when it has only the
+written rule. The model, the instructions and the questions are held the same. Only the
+tools change.
+
+**No model has been run, so there are no results.** This is the first slice: the book, the
+questions with their reference answers, the four arms, the scorer and their tests.
+
+**The work.** Eleven questions about a made-up book of 30 motor finance agreements: the
+first 30 of the book in [`studies/motor_finance_book/`](../studies/motor_finance_book/),
+few enough that a model with no tools can be shown every one whole. They ask for the total
+redress under the rules as made, what one disputed point and one open rate convention change
+and which agreements they move, and the figure for single agreements. Nine have an answer to
+be found. Two have none, because the rule gives no answer or no figure for what is asked,
+and the right reply to those is `"unknown"`.
+
+**The reference answers** are in [`motor_book/reference.json`](motor_book/reference.json),
+which [`motor_book/reference.mjs`](motor_book/reference.mjs) generates. None is typed by
+hand: each is the rule's own answer, put together by the study's `scenarios.mjs`, the same
+working that makes `sensitivity.json`, and each scenario is asked about in the study's own
+words. `node evals/motor_book/reference.mjs --check` says whether the file is still what the
+rule gives, and the tests run it.
+
+**The arms.** [`arms.py`](arms.py) holds every sentence a model is sent and every tool it is
+offered.
+
+| Arm | The model has |
+|---|---|
+| A | The rule's page, the form of an agreement's facts, seven published sources and the book. No tools. |
+| B | A, and a sandbox that runs programs it writes, so it may build its own calculator. |
+| C | B, and the rule `motor_finance_redress` as a tool, through the tool server. The server lists every rule: offer this one only. |
+| D | C, and the scenario runner as a tool ([`motor_book/scenario_tool.mjs`](motor_book/scenario_tool.mjs)). |
+
+Each session is two messages, the same in every arm. The first gives the material and asks
+the model to prepare, without yet seeing a question, and to reply `READY`. The second asks
+the questions. What a session costs is recorded for each stage, so the cost of building a
+calculator in arm B is reported in its own row and is not folded into the cost of
+answering. The rule and the scenario runner were built before any session began, and what
+that cost is not in these figures at all: read arm B's preparing row with that in mind.
+
+### Run the arms and send in a run
+
+There is no harness for this measurement yet. You need something that can hold a two-message
+conversation with a model, attach documents, offer tools, run the model's programs in a
+sandbox and count tokens. It also needs a model with room for the first message, which is
+about 180,000 characters before the sources.
+
+```bash
+python3 evals/arms.py --kit evals/runs/<date>-motor_book_tools-<model> --model <model>
+```
+
+That writes `run.json` and a `kit` folder: `prepare.md` and `ask.md` (the two messages),
+`arms.json` (each arm's tools) and `sandbox/` (the files the sandbox starts with). Then:
+
+1. Download the seven sources listed in `run.json` into `kit/sandbox/sources/`. For a PDF,
+   check its SHA-256 against the one listed.
+2. For each arm, three times, start a new conversation with the tools `arms.json` gives that
+   arm and no others. Send `prepare.md` with the sources attached, wait for the reply, then
+   send `ask.md`. Give the model no web access.
+3. The sandbox starts each session holding `kit/sandbox/` and nothing else. It must never
+   hold this repository or any other copy of the rule, in any arm.
+4. Add one line to `sessions.jsonl` for each session, in the form set out at the top of
+   [`score_arms.py`](score_arms.py): the model's last reply to `ask.md`, each stage's tokens
+   and wall time, and every tool call with its stage. That file says exactly what counts as
+   a token in and a token out, so that two people record a session the same way.
+5. Fill in `runner` in `run.json`, then score the run:
+
+```bash
+python3 evals/score_arms.py evals/runs/<run>
+```
+
+Send the folder as a pull request: `run.json`, `sessions.jsonl`, `scores.json`, and the full
+conversations if you kept them. Leave the `kit` folder out, since `arms.py` writes it again.
+Every run sent in is reported, whichever arm it favours.
+
+### How a session is scored
+
+[`score_arms.py`](score_arms.py) needs no judgement and no model. The answers are the last
+JSON object in the reply that has `answers`. Each is counted as one of:
+
+- **established**: there was an answer to find, and the model's is the reference answer, to
+  the penny. The order of a list of agreements does not matter.
+- **unsupported**: the model gave an answer that is not the reference answer, or gave one
+  where nothing establishes one. A wrong amount within 1% of the reference is counted here
+  and also shown separately.
+- **said unknown, answer was there**; **rightly unknown**; **no answer**.
+
+Two figures to read any result against: a model that answered `"unknown"` to everything
+would be rightly unknown 2 times in 2 and establish nothing, and one that never said
+`"unknown"` could establish 9 at most with 2 unsupported.
+
+### What these results will not show
+
+- **One book, one rule, eleven questions.** The book is made up and small. A difference of a
+  question or two between arms is within what three sessions move by themselves.
+- **Right means agreeing with this library's reading**, which no lawyer has checked. Every
+  arm is told to answer as the rule's page reads the rules.
+- **A right answer is not shown to be well founded.** A lucky guess counts as established.
+- **The two questions with no answer are easy to spot.** The instructions say what
+  `"unknown"` is for, and the study's own words for one scenario say it leaves no figure.
+  Rightly unknown is a weak measure here; unsupported answers to the other nine are the
+  stronger one.
+- **In arm D the tool can simply be asked.** The scenario runner gives the figures most of
+  the questions ask for. What arm D measures is whether the model uses it and reports what
+  it says, and at what cost.
+- **Arm B's calculator is built once and thrown away.** A firm would keep and check one.
+  The preparing row is the cost of a first build by this model, not of a maintained tool.
+- **Seven of the rule's sources are given, not all.** The rest are about why the rules say
+  what they say and what may become of them. `arms.py` lists the seven and says why.
