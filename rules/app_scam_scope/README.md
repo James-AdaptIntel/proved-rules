@@ -641,9 +641,9 @@ Lean, the third prints the worked examples. After changing `MODEL.bend`, run `./
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 35 cases worked by hand, at least one for each of the
+[`examples.json`](examples.json) has 39 cases worked by hand, at least one for each of the
 thirteen tests, each kind of excluded firm, each ground and each code. The sources give no
-worked example of these tests, so all 35 are invented claims. A few:
+worked example of these tests, so all 39 are invented claims. A few:
 
 | Case | Claim | Codes |
 |---|---|---|

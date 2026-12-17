@@ -1,0 +1,210 @@
+{
+  "about": "Where each number and comparison in MODEL.bend comes from. CONTRIBUTING.md sets out the form; python3 check_figures.py rules/section_75_cca checks it.",
+  "helpers": {
+    "more": ">"
+  },
+  "entries": [
+    {
+      "in": "answerable",
+      "code": "D.no_later(D.Date{1985n, 5n, 20n}, made)",
+      "quote": "Articles 1, 2 and 3 of this Order shall come into operation on 1st January 1984 and Article 4 on 20th May 1985.",
+      "figure": "20th May 1985",
+      "unit": "date",
+      "words": "shall come into operation",
+      "means": ">=",
+      "why": "Article 4 brought in the £30,000 limit that day. The rule answers only agreements made from then (README.md, 'From when'): that boundary is the rule's own choice of coverage, taken from this date.",
+      "of": "made",
+      "edges": {
+        "field": "agreement.made_on",
+        "below": {
+          "none": "The rule refuses an agreement made before 20 May 1985, so there is no answer to give."
+        },
+        "at": "An agreement made on 20 May 1985",
+        "above": "An agreement made on 21 May 1985"
+      }
+    },
+    {
+      "in": "applied_early",
+      "code": "D.no_later(D.Date{2010n, 4n, 30n}, made)",
+      "quote": "Where one of the conditions A to E is satisfied in relation to a prospective regulated consumer credit agreement on a date on or after 30th April 2010 and before 1st February 2011, Parts 1 to 3 of these Regulations apply to that agreement",
+      "figure": "30th April 2010",
+      "unit": "date",
+      "words": "on or after",
+      "of": "made",
+      "edges": {
+        "field": "agreement.made_on",
+        "below": {
+          "none": "run_model.mjs refuses early application for an agreement not made from 30 April 2010 to 31 January 2011, so no case can reach the comparison there."
+        },
+        "at": "A monthly charge card agreement of 30 April 2010 with the 2010 Regulations applied early",
+        "above": "A monthly charge card agreement of 1 May 2010 with the 2010 Regulations applied early"
+      }
+    },
+    {
+      "in": "applied_early",
+      "code": "D.earlier(made, D.Date{2011n, 2n, 1n})",
+      "quote": "Where one of the conditions A to E is satisfied in relation to a prospective regulated consumer credit agreement on a date on or after 30th April 2010 and before 1st February 2011, Parts 1 to 3 of these Regulations apply to that agreement",
+      "figure": "1st February 2011",
+      "unit": "date",
+      "words": "before",
+      "of": "made",
+      "edges": {
+        "field": "agreement.made_on",
+        "below": "A monthly charge card agreement of 31 January 2011 with the 2010 Regulations applied early",
+        "at": {
+          "none": "run_model.mjs refuses early application for an agreement not made from 30 April 2010 to 31 January 2011, so no case can reach the comparison there."
+        },
+        "above": {
+          "none": "run_model.mjs refuses early application for an agreement not made from 30 April 2010 to 31 January 2011, so no case can reach the comparison there."
+        }
+      }
+    },
+    {
+      "in": "charge_card_words_apply",
+      "code": "D.no_later(D.Date{2011n, 2n, 1n}, made)",
+      "quote": "these Regulations apply only to a regulated consumer credit agreement entered into on or after 1st February 2011.",
+      "figure": "1st February 2011",
+      "unit": "date",
+      "words": "on or after",
+      "of": "made",
+      "edges": {
+        "field": "agreement.made_on",
+        "below": "A monthly charge card agreement made on 31 January 2011",
+        "at": "A monthly charge card agreement made on 1 February 2011",
+        "above": "A monthly charge card agreement made on 2 February 2011"
+      }
+    },
+    {
+      "in": "section_75a_applies_to",
+      "code": "D.no_later(D.Date{2010n, 6n, 11n}, made)",
+      "quote": "is entered into on or after 11th June 2010 and before 1st February 2011- a regulation 25 (linked credit agreements)",
+      "figure": "11th June 2010",
+      "unit": "date",
+      "words": "on or after",
+      "of": "made",
+      "edges": {
+        "field": "agreement.made_on",
+        "below": "A linked loan made on 10 June 2010",
+        "at": "A linked loan made on 11 June 2010",
+        "above": "A linked loan made on 12 June 2010"
+      }
+    },
+    {
+      "in": "charge_card",
+      "code": "Nat.is_le(months, 3n)",
+      "quote": "which provides for the making of payments by the debtor in relation to specified periods which, in the case of an agreement which is not secured on land, do not exceed three months",
+      "figure": "three months",
+      "unit": "months",
+      "words": "not exceed",
+      "of": "months",
+      "edges": {
+        "field": "agreement.repayment_by_periods.longest_period_months",
+        "below": "Periods of two months, each cleared in one payment",
+        "at": "Periods of exactly three months, each cleared in one payment",
+        "above": "Periods of four months, each cleared in one payment"
+      }
+    },
+    {
+      "in": "too_cheap",
+      "code": "Bool.not(more(price, Sum{0n, 100n, 0n}))",
+      "quote": "so far as the claim relates to any single item to which the supplier has attached a cash price not exceeding £100 or more than £30,000",
+      "figure": "£100",
+      "unit": "sum",
+      "set_by": {
+        "instrument": "Consumer Credit (Increase of Monetary Limits) Order 1983 (S.I. 1983/1878), article 3 and Schedule Part I",
+        "date": "1984-01-01"
+      },
+      "words": "not exceeding",
+      "of": "price",
+      "edges": {
+        "field": "items.0.cash_price_pence",
+        "input_unit": "pence",
+        "below": "An item priced at £99.99",
+        "at": "An item priced at exactly £100",
+        "above": "An item priced at £100.01"
+      }
+    },
+    {
+      "in": "too_dear",
+      "code": "more(price, Sum{30n, 0n, 0n})",
+      "quote": "so far as the claim relates to any single item to which the supplier has attached a cash price not exceeding £100 or more than £30,000",
+      "figure": "£30,000",
+      "unit": "sum",
+      "set_by": {
+        "instrument": "Consumer Credit (Increase of Monetary Limits) Order 1983 (S.I. 1983/1878), article 4 and Schedule Part II",
+        "date": "1985-05-20"
+      },
+      "words": "more than",
+      "of": "price",
+      "edges": {
+        "field": "items.0.cash_price_pence",
+        "input_unit": "pence",
+        "below": "An item priced at £29,999.99",
+        "at": "An item priced at exactly £30,000",
+        "above": "An item priced at £30,000.01"
+      }
+    },
+    {
+      "in": "renovation_agreement",
+      "code": "D.no_later(D.Date{2016n, 3n, 21n}, made)",
+      "quote": "\"residential renovation agreement\" means a consumer credit agreement entered into on or after 21st March 2016",
+      "figure": "21st March 2016",
+      "unit": "date",
+      "words": "on or after",
+      "of": "made",
+      "edges": {
+        "field": "agreement.made_on",
+        "below": "A £75,000 renovation loan made on 20 March 2016",
+        "at": "A £75,000 renovation loan made on 21 March 2016",
+        "above": "A £75,000 renovation loan made on 22 March 2016"
+      }
+    },
+    {
+      "in": "grounds_a",
+      "code": "Bool.not(more(value, Sum{30n, 0n, 0n}))",
+      "quote": "the cash value of the goods or service is £30,000 or less",
+      "figure": "£30,000",
+      "unit": "sum",
+      "set_by": {
+        "instrument": "Consumer Credit (EU Directive) Regulations 2010 (S.I. 2010/1010), regulation 25, inserting section 75A",
+        "date": "2011-02-01"
+      },
+      "words": "or less",
+      "of": "value",
+      "edges": {
+        "field": "linked_credit.cash_value_pence",
+        "input_unit": "pence",
+        "below": "A linked loan for goods with a cash value of £29,999.99",
+        "at": "A linked loan for goods with a cash value of exactly £30,000",
+        "above": "A linked loan for goods with a cash value of £30,000.01"
+      }
+    },
+    {
+      "in": "grounds_a",
+      "code": "more(credit, Sum{60n, 260n, 0n})",
+      "quote": "the linked credit agreement is for credit which exceeds £60,260 and is not a residential renovation agreement",
+      "figure": "£60,260",
+      "unit": "sum",
+      "set_by": {
+        "instrument": "Consumer Credit (EU Directive) Regulations 2010 (S.I. 2010/1010), regulation 25, inserting section 75A",
+        "date": "2011-02-01"
+      },
+      "words": "exceeds",
+      "of": "credit",
+      "edges": {
+        "field": "linked_credit.amount_of_credit_pence",
+        "input_unit": "pence",
+        "below": "Credit of £60,259.99",
+        "at": "Credit of exactly £60,260",
+        "above": "Credit of £60,260.01"
+      }
+    }
+  ],
+  "allow": [
+    {
+      "in": "more",
+      "code": "Bool.or(Nat.is_lt(thousands_b, thousands_a), Bool.and(Nat.is_eq(thousands_a, thousands_b), Bool.or(Nat.is_lt(pounds_b, pounds_a), Bool.and(Nat.is_eq(pounds_a, pounds_b), Nat.is_lt(pence_b, pence_a)))))",
+      "reason": "The body of the helper: one sum strictly more than another by thousands, pounds, pence. Every call is annotated."
+    }
+  ]
+}

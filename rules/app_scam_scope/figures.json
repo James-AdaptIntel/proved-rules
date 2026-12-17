@@ -1,0 +1,99 @@
+{
+  "about": "Where each number and comparison in MODEL.bend comes from. CONTRIBUTING.md sets out the form; python3 check_figures.py rules/app_scam_scope checks it.",
+  "entries": [
+    {
+      "in": "before_the_start",
+      "code": "Bool.or(Nat.is_lt(year, 2024n), Bool.and(Nat.is_eq(year, 2024n), Bool.or(Nat.is_lt(month, 10n), Bool.and(Nat.is_eq(month, 10n), Nat.is_lt(day, 7n)))))",
+      "quote": [
+        "applies to all reimbursable FPS APP scam payments executed on or after the implementation date. The implementation date is 7 October 2024.",
+        "(i) Payments made before 7 October 2024"
+      ],
+      "figure": "7 October 2024",
+      "unit": "date",
+      "words": "before",
+      "edges": {
+        "field": "payments.0.made_on",
+        "below": "Paid on 6 October 2024",
+        "at": "Paid on 7 October 2024",
+        "above": "Paid on 8 October 2024"
+      }
+    },
+    {
+      "in": "not_over_2_million",
+      "code": "Nat.is_lt(whole, 2n)",
+      "quote": "an enterprise that employs fewer than ten persons and that has either an annual turnover or annual balance sheet total that does not exceed €2 million",
+      "figure": "€2 million",
+      "unit": "millions",
+      "set_by": {
+        "instrument": "Payment Systems Regulator, Specific Direction 20 (amended July 2024)",
+        "date": "2024-10-07"
+      },
+      "words": "does not exceed",
+      "means": "<",
+      "of": "whole",
+      "why": "The sum arrives split into whole millions and the rest. This is the part of 'does not exceed €2 million' below two whole millions; exactly two millions with nothing over is the next two comparisons.",
+      "edges": {
+        "field": "payer.enterprise.annual_turnover_euro_cents",
+        "input_unit": "pence",
+        "below": "A firm of nine with turnover of one cent under two million euros",
+        "at": "A firm of nine with turnover of exactly two million euros",
+        "above": "A firm of nine one cent over two million euros on both figures"
+      }
+    },
+    {
+      "in": "not_over_2_million",
+      "code": "Nat.is_eq(whole, 2n)",
+      "quote": "an enterprise that employs fewer than ten persons and that has either an annual turnover or annual balance sheet total that does not exceed €2 million",
+      "figure": "€2 million",
+      "unit": "millions",
+      "set_by": {
+        "instrument": "Payment Systems Regulator, Specific Direction 20 (amended July 2024)",
+        "date": "2024-10-07"
+      },
+      "words": "does not exceed",
+      "means": "==",
+      "why": "The other part of 'does not exceed €2 million': two whole millions is within only when nothing is left over (the next comparison).",
+      "edges": {
+        "field": "payer.enterprise.annual_turnover_euro_cents",
+        "input_unit": "pence",
+        "below": "A firm of nine with turnover of one cent under two million euros",
+        "at": "A firm of nine with turnover of exactly two million euros",
+        "above": "A firm of nine one cent over two million euros on both figures"
+      }
+    },
+    {
+      "in": "not_over_2_million",
+      "code": "Nat.is_eq(left_over, 0n)",
+      "quote": "an enterprise that employs fewer than ten persons and that has either an annual turnover or annual balance sheet total that does not exceed €2 million",
+      "words": "does not exceed",
+      "means": "==",
+      "why": "At two whole millions, the sum does not exceed €2 million only if nothing at all is left over.",
+      "no_edges": "left_over is the remainder the wrapper splits off, not an input of a case; cases one cent under, at and one cent over €2 million are named in the two entries above."
+    },
+    {
+      "in": "under_1_million",
+      "code": "Nat.is_eq(whole, 0n)",
+      "quote": "a body whose annual income is less than £1 million per year",
+      "words": "less than",
+      "means": "==",
+      "why": "The sum arrives split into whole millions of pounds and the rest, so it is less than £1 million exactly when it holds no whole million.",
+      "no_edges": "The code holds no figure to convert (the million is the wrapper's split), so the check cannot set cases against it. The cases of a charity with income one penny under and exactly £1,000,000 stand below and at it."
+    },
+    {
+      "in": "microenterprise",
+      "code": "Nat.is_lt(persons, 10n)",
+      "quote": "an enterprise that employs fewer than ten persons and that has either an annual turnover or annual balance sheet total that does not exceed €2 million",
+      "figure": "ten persons",
+      "unit": "count",
+      "words": "fewer than",
+      "of": "persons",
+      "edges": {
+        "field": "payer.enterprise.persons_employed",
+        "below": "A firm of nine with turnover of exactly two million euros",
+        "at": "A firm of ten persons with small figures",
+        "above": "A firm of eleven persons with small figures"
+      }
+    }
+  ],
+  "allow": []
+}

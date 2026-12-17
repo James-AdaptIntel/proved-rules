@@ -162,6 +162,111 @@
         {"known_from": 2090, "died": 2050, "uk_national": true}
       ],
       "expires_end_of": 2120
+    },
+    {
+      "name": "Anonymous work made 1990, first made available 2059: the year before the last year of the 70",
+      "working": "2059 is within the 70 years after 1990, which end with 2060, so s.12(3)(b): 2059 + 70.",
+      "work": {"computer_generated": false, "made": 1990, "available": 2059, "uk_origin": true, "origin_term": null},
+      "authors": [{"known_from": null, "died": null, "uk_national": false}],
+      "expires_end_of": 2129
+    },
+    {
+      "name": "Anonymous work made 1990, first made available 2060: the last year of the 70",
+      "working": "2060 is the last year of the 70 years after 1990, so still during that period: s.12(3)(b), 2060 + 70.",
+      "work": {"computer_generated": false, "made": 1990, "available": 2060, "uk_origin": true, "origin_term": null},
+      "authors": [{"known_from": null, "died": null, "uk_national": false}],
+      "expires_end_of": 2130
+    },
+    {
+      "name": "Anonymous work made 1990, first made available 2061: the year after the 70 have run out",
+      "working": "2061 is after the 70 years ended with 2060, so s.12(3)(a): 1990 + 70.",
+      "work": {"computer_generated": false, "made": 1990, "available": 2061, "uk_origin": true, "origin_term": null},
+      "authors": [{"known_from": null, "died": null, "uk_national": false}],
+      "expires_end_of": 2060
+    },
+    {
+      "name": "Anonymous work made 1990, author (died 2050) identified in 2059",
+      "working": "Identity known before the 70 years from 1990 end with 2060, so s.12(4) applies s.12(2): died 2050 + 70.",
+      "work": {"computer_generated": false, "made": 1990, "available": null, "uk_origin": true, "origin_term": null},
+      "authors": [{"known_from": 2059, "died": 2050, "uk_national": true}],
+      "expires_end_of": 2120
+    },
+    {
+      "name": "Anonymous work made 1990, author (died 2050) identified in 2060",
+      "working": "Identity known in the last year of the period, before its end: s.12(2), died 2050 + 70.",
+      "work": {"computer_generated": false, "made": 1990, "available": null, "uk_origin": true, "origin_term": null},
+      "authors": [{"known_from": 2060, "died": 2050, "uk_national": true}],
+      "expires_end_of": 2120
+    },
+    {
+      "name": "Anonymous work made 1990, author (died 2050) identified in 2061",
+      "working": "Identity known after the period ended with 2060, so s.12(3)(a) stands: 1990 + 70.",
+      "work": {"computer_generated": false, "made": 1990, "available": null, "uk_origin": true, "origin_term": null},
+      "authors": [{"known_from": 2061, "died": 2050, "uk_national": true}],
+      "expires_end_of": 2060
+    },
+    {
+      "name": "Foreign joint work, one author living and one who died 2025, home date 2094",
+      "working": "The last known author to die cannot die before 2025, so the UK term cannot end before 2095. 2094 does not exceed it: the country of origin's term.",
+      "work": {"computer_generated": false, "made": 1990, "available": null, "uk_origin": false, "origin_term": 2094},
+      "authors": [{"known_from": 1990, "died": null, "uk_national": false}, {"known_from": 1990, "died": 2025, "uk_national": false}],
+      "expires_end_of": 2094
+    },
+    {
+      "name": "Foreign joint work, one author living and one who died 2025, home date 2095",
+      "working": "2095 is the earliest the UK term can end (2025 + 70), so a home date of 2095 does not exceed it.",
+      "work": {"computer_generated": false, "made": 1990, "available": null, "uk_origin": false, "origin_term": 2095},
+      "authors": [{"known_from": 1990, "died": null, "uk_national": false}, {"known_from": 1990, "died": 2025, "uk_national": false}],
+      "expires_end_of": 2095
+    },
+    {
+      "name": "Foreign joint work, one author living and one who died 2025, home date 2096",
+      "working": "The UK term may end as early as 2095 (2025 + 70), so 2096 might exceed it: no year fixed on these facts (reading choice 7).",
+      "work": {"computer_generated": false, "made": 1990, "available": null, "uk_origin": false, "origin_term": 2096},
+      "authors": [{"known_from": 1990, "died": null, "uk_national": false}, {"known_from": 1990, "died": 2025, "uk_national": false}],
+      "expires_end_of": null
+    },
+    {
+      "name": "Foreign work made 2020, author living, home date 2089",
+      "working": "The author was alive in 2020, so the UK term cannot end before 2090. 2089 does not exceed it: the country of origin's term.",
+      "work": {"computer_generated": false, "made": 2020, "available": 2020, "uk_origin": false, "origin_term": 2089},
+      "authors": [{"known_from": 2020, "died": null, "uk_national": false}],
+      "expires_end_of": 2089
+    },
+    {
+      "name": "Foreign work made 2020, author living, home date 2090",
+      "working": "2090 is the earliest the UK term can end (2020 + 70), so a home date of 2090 does not exceed it.",
+      "work": {"computer_generated": false, "made": 2020, "available": 2020, "uk_origin": false, "origin_term": 2090},
+      "authors": [{"known_from": 2020, "died": null, "uk_national": false}],
+      "expires_end_of": 2090
+    },
+    {
+      "name": "Foreign work made 2020, author living, home date 2091",
+      "working": "The UK term may end as early as 2090, so 2091 might exceed it: no year fixed on these facts (reading choice 7).",
+      "work": {"computer_generated": false, "made": 2020, "available": 2020, "uk_origin": false, "origin_term": 2091},
+      "authors": [{"known_from": 2020, "died": null, "uk_national": false}],
+      "expires_end_of": null
+    },
+    {
+      "name": "Foreign work, author died 2000, home date 2069",
+      "working": "UK term: 2000 + 70 = 2070. The home date 2069 does not exceed it, so it is the term.",
+      "work": {"computer_generated": false, "made": 1990, "available": 1990, "uk_origin": false, "origin_term": 2069},
+      "authors": [{"known_from": 1990, "died": 2000, "uk_national": false}],
+      "expires_end_of": 2069
+    },
+    {
+      "name": "Foreign work, author died 2000, home date 2070",
+      "working": "UK term: 2000 + 70 = 2070. The home date equals it, so does not exceed it.",
+      "work": {"computer_generated": false, "made": 1990, "available": 1990, "uk_origin": false, "origin_term": 2070},
+      "authors": [{"known_from": 1990, "died": 2000, "uk_national": false}],
+      "expires_end_of": 2070
+    },
+    {
+      "name": "Foreign work, author died 2000, home date 2071",
+      "working": "UK term: 2000 + 70 = 2070. The home date 2071 exceeds it, so the term is no longer than the UK's.",
+      "work": {"computer_generated": false, "made": 1990, "available": 1990, "uk_origin": false, "origin_term": 2071},
+      "authors": [{"known_from": 1990, "died": 2000, "uk_national": false}],
+      "expires_end_of": 2070
     }
   ]
 }

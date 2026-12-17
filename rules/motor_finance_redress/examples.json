@@ -2161,6 +2161,166 @@
       }
     },
     {
+      "name": "Commission of exactly 50% of the charge for credit and 22.5% of the credit, with a tie",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.1.1R(29), 5.4.3R, 5.4.4R and 5.4.34R",
+      "working": "Entered into 14 May 2018: CONRED 5. £6,400 of credit over 60 months at an APR of 15.71%, at which the formula's 60 payments of £154.65 come to £9,279, within £1 of the £9,280 payable. The commission of £1,440 is exactly 50% of the £2,880 charge for credit and exactly 22.5% of the credit: \"at least\" both, so a very high commission arrangement, and a high one. With the tie, neither disclosed, the remedy is commission repayment: the £1,440 with interest from 14 May 2018, £1,976.50. The next three cases stand a penny either side of each line.",
+      "term_months": 60,
+      "total_amount_of_credit_pence": 640000,
+      "total_charge_for_credit_pence": 288000,
+      "commission_pence": 144000,
+      "tied": true,
+      "apr_basis_points": 1571,
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": true,
+        "very_high_commission": true,
+        "relevant_arrangements": [
+          "high_commission",
+          "tied"
+        ],
+        "undisclosed_arrangements": [
+          "high_commission",
+          "tied"
+        ],
+        "unfair_relationship": true,
+        "loss": true,
+        "remedy": "commission_repayment",
+        "commission_repayment_pence": 197650,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": null,
+        "market_adjusted_payment_pence": null,
+        "apr_adjustment_pence": null,
+        "hybrid_formula_pence": null,
+        "caps": null,
+        "redress_pence": 197650,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "A penny more charge for credit, so the commission is a penny short of 50% of it",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.1.1R(9), 5.1.1R(29), 5.4.5R, 5.4.9R to 5.4.16R and 5.4.34R",
+      "working": "Entered into 14 May 2018: CONRED 5. £6,400 of credit over 60 months at an APR of 15.71%, at which the formula's 60 payments of £154.65 come to £9,279, within £1 of the £9,280.02 payable. With a charge for credit of £2,880.02, 50% of it is £1,440.01, a penny more than the £1,440 commission; the commission is still 22.5% of the credit. So it is high (at least 39% and 10%) but not very high, and with the tie the remedy is the hybrid: the APR of 15.71% is above the 2018 5th percentile of 2.92%. The redress is £1,334.23, against £1,976.50 at the line.",
+      "term_months": 60,
+      "total_amount_of_credit_pence": 640000,
+      "total_charge_for_credit_pence": 288002,
+      "commission_pence": 144000,
+      "tied": true,
+      "apr_basis_points": 1571,
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": true,
+        "very_high_commission": false,
+        "relevant_arrangements": [
+          "high_commission",
+          "tied"
+        ],
+        "undisclosed_arrangements": [
+          "high_commission",
+          "tied"
+        ],
+        "unfair_relationship": true,
+        "loss": true,
+        "remedy": "hybrid",
+        "commission_repayment_pence": 197650,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": 15465,
+        "market_adjusted_payment_pence": 14575,
+        "apr_adjustment_pence": 69196,
+        "hybrid_formula_pence": 133423,
+        "caps": {
+          "adjusted_commission_plus_interest_pence": 177885,
+          "adjusted_realised_cost_of_credit_pence": 310058,
+          "total_realised_cost_of_credit_pence": null
+        },
+        "redress_pence": 133423,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "Commission at exactly 50% of the charge for credit but a penny short of 22.5% of the credit",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.1.1R(9), 5.1.1R(29), 5.4.5R, 5.4.9R to 5.4.16R and 5.4.34R",
+      "working": "Entered into 14 May 2018: CONRED 5. £6,400 of credit over 60 months at an APR of 15.71%, at which the formula's 60 payments of £154.65 come to £9,279, within £1 of the £9,279.98 payable. The commission of £1,439.99 is exactly 50% of the £2,879.98 charge for credit, but 22.5% of the £6,400 credit is £1,440, a penny more. Very high needs both, so it is high only, and with the tie the remedy is the hybrid, £1,334.23.",
+      "term_months": 60,
+      "total_amount_of_credit_pence": 640000,
+      "total_charge_for_credit_pence": 287998,
+      "commission_pence": 143999,
+      "tied": true,
+      "apr_basis_points": 1571,
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": true,
+        "very_high_commission": false,
+        "relevant_arrangements": [
+          "high_commission",
+          "tied"
+        ],
+        "undisclosed_arrangements": [
+          "high_commission",
+          "tied"
+        ],
+        "unfair_relationship": true,
+        "loss": true,
+        "remedy": "hybrid",
+        "commission_repayment_pence": 197649,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": 15465,
+        "market_adjusted_payment_pence": 14575,
+        "apr_adjustment_pence": 69196,
+        "hybrid_formula_pence": 133423,
+        "caps": {
+          "adjusted_commission_plus_interest_pence": 177884,
+          "adjusted_realised_cost_of_credit_pence": 310058,
+          "total_realised_cost_of_credit_pence": null
+        },
+        "redress_pence": 133423,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "Commission a penny over 50% of the charge for credit and 22.5% of the credit",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.1.1R(29), 5.4.3R, 5.4.4R and 5.4.34R",
+      "working": "Entered into 14 May 2018: CONRED 5. £6,400 of credit over 60 months at an APR of 15.71%, at which the formula's 60 payments of £154.65 come to £9,279, within £1 of the £9,280 payable. The commission of £1,440.01 is over both lines, so very high, and with the tie the remedy is commission repayment: £1,440.01 with interest from 14 May 2018, £1,976.52.",
+      "term_months": 60,
+      "total_amount_of_credit_pence": 640000,
+      "total_charge_for_credit_pence": 288000,
+      "commission_pence": 144001,
+      "tied": true,
+      "apr_basis_points": 1571,
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": true,
+        "very_high_commission": true,
+        "relevant_arrangements": [
+          "high_commission",
+          "tied"
+        ],
+        "undisclosed_arrangements": [
+          "high_commission",
+          "tied"
+        ],
+        "unfair_relationship": true,
+        "loss": true,
+        "remedy": "commission_repayment",
+        "commission_repayment_pence": 197652,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": null,
+        "market_adjusted_payment_pence": null,
+        "apr_adjustment_pence": null,
+        "hybrid_formula_pence": null,
+        "caps": null,
+        "redress_pence": 197652,
+        "no_figure_because": null
+      }
+    },
+    {
       "name": "Exactly 55% and 26% under the 55% and 26% switch",
       "source": "Volkswagen's statement of grounds, ground 2; FCA Handbook, CONRED 5 (FCA 2026/19), 5.2.19R",
       "working": "Commission of £2,860 is exactly 55% of the £5,200 charge for credit and exactly 26% of the £11,000 credit: a high commission arrangement under this switch. It is the only relevant arrangement, so the hybrid remedy.",
@@ -9087,6 +9247,847 @@
           "part_period": "compound",
           "negative_differential": "netted",
           "running_total": "to_term"
+        }
+      }
+    },
+    {
+      "name": "The second day of CONRED 5",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.1.6R(2)(b)",
+      "working": "2 April 2014 is in the period beginning with 1 April 2014: CONRED 5. No arrangement is entered, and the default commission of £800 is under 39% of the £2,100 charge for credit, so there is no relevant arrangement: £0.",
+      "agreement_date": "2014-04-02",
+      "first_payment_date": "2014-05-02",
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": false,
+        "very_high_commission": false,
+        "relevant_arrangements": [],
+        "undisclosed_arrangements": [],
+        "unfair_relationship": false,
+        "loss": false,
+        "remedy": null,
+        "commission_repayment_pence": null,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": null,
+        "market_adjusted_payment_pence": null,
+        "apr_adjustment_pence": null,
+        "hybrid_formula_pence": null,
+        "caps": null,
+        "redress_pence": 0,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "The second day of CONRED 6",
+      "source": "FCA Handbook, CONRED 6 (FCA 2026/20), 6.1.6R(2)(b)",
+      "working": "7 April 2007 is in the period beginning with 6 April 2007: CONRED 6. No arrangement is entered, and the default commission of £800 is under 39% of the £2,100 charge for credit, so there is no relevant arrangement: £0.",
+      "agreement_date": "2007-04-07",
+      "first_payment_date": "2007-05-07",
+      "expect": {
+        "scheme": "CONRED 6",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": false,
+        "very_high_commission": false,
+        "relevant_arrangements": [],
+        "undisclosed_arrangements": [],
+        "unfair_relationship": false,
+        "loss": false,
+        "remedy": null,
+        "commission_repayment_pence": null,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": null,
+        "market_adjusted_payment_pence": null,
+        "apr_adjustment_pence": null,
+        "hybrid_formula_pence": null,
+        "caps": null,
+        "redress_pence": 0,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "£30,000 on 7 April 2008",
+      "source": "FCA Handbook, CONRED 6 (FCA 2026/20), 6.1.17R(1)(d) and 6.1.18R",
+      "working": "Entered into after 6 April 2008, so the 2008 limit of £38,000 applies and £30,000 is within it: a scheme case. No arrangement is entered, and the default commission of £800 is under 39% of the £2,100 charge for credit, so there is no relevant arrangement: £0.",
+      "agreement_date": "2008-04-07",
+      "first_payment_date": "2008-05-07",
+      "total_amount_of_credit_pence": 3000000,
+      "expect": {
+        "scheme": "CONRED 6",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": false,
+        "very_high_commission": false,
+        "relevant_arrangements": [],
+        "undisclosed_arrangements": [],
+        "unfair_relationship": false,
+        "loss": false,
+        "remedy": null,
+        "commission_repayment_pence": null,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": null,
+        "market_adjusted_payment_pence": null,
+        "apr_adjustment_pence": null,
+        "hybrid_formula_pence": null,
+        "caps": null,
+        "redress_pence": 0,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "£24,999.99 on 5 April 2008",
+      "source": "FCA Handbook, CONRED 6 (FCA 2026/20), the Note to the table in 6.1.18R",
+      "working": "Before 6 April 2008, and the credit does not exceed £25,000, so the agreement is not shut out as unregulated: a scheme case. No arrangement is entered, and the default commission of £800 is under 39% of the £2,100 charge for credit, so there is no relevant arrangement: £0.",
+      "agreement_date": "2008-04-05",
+      "first_payment_date": "2008-05-05",
+      "total_amount_of_credit_pence": 2499999,
+      "expect": {
+        "scheme": "CONRED 6",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": false,
+        "very_high_commission": false,
+        "relevant_arrangements": [],
+        "undisclosed_arrangements": [],
+        "unfair_relationship": false,
+        "loss": false,
+        "remedy": null,
+        "commission_repayment_pence": null,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": null,
+        "market_adjusted_payment_pence": null,
+        "apr_adjustment_pence": null,
+        "hybrid_formula_pence": null,
+        "caps": null,
+        "redress_pence": 0,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "Commission of £149.99 under CONRED 5",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.2.19R(2)(a)",
+      "working": "£149.99 is £150 or less, so the discretionary arrangement is not a relevant arrangement: £0.",
+      "commission_pence": 14999,
+      "discretionary_commission": {
+        "rate_basis_points": 690,
+        "lowest_rate_basis_points": 290
+      },
+      "adequately_disclosed": [
+        "discretionary_commission"
+      ],
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": false,
+        "very_high_commission": false,
+        "relevant_arrangements": [],
+        "undisclosed_arrangements": [],
+        "unfair_relationship": false,
+        "loss": false,
+        "remedy": null,
+        "commission_repayment_pence": null,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": null,
+        "market_adjusted_payment_pence": null,
+        "apr_adjustment_pence": null,
+        "hybrid_formula_pence": null,
+        "caps": null,
+        "redress_pence": 0,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "Commission of £119.99 under CONRED 6",
+      "source": "FCA Handbook, CONRED 6 (FCA 2026/20), 6.2.19R(2)(a)",
+      "working": "£119.99 is £120 or less, so the discretionary arrangement is not a relevant arrangement: £0.",
+      "agreement_date": "2011-03-01",
+      "first_payment_date": "2011-04-01",
+      "commission_pence": 11999,
+      "total_amount_of_credit_pence": 400000,
+      "total_charge_for_credit_pence": 90000,
+      "apr_basis_points": 1090,
+      "discretionary_commission": {
+        "rate_basis_points": 690,
+        "lowest_rate_basis_points": 290
+      },
+      "adequately_disclosed": [
+        "discretionary_commission"
+      ],
+      "expect": {
+        "scheme": "CONRED 6",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": false,
+        "very_high_commission": false,
+        "relevant_arrangements": [],
+        "undisclosed_arrangements": [],
+        "unfair_relationship": false,
+        "loss": false,
+        "remedy": null,
+        "commission_repayment_pence": null,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": null,
+        "market_adjusted_payment_pence": null,
+        "apr_adjustment_pence": null,
+        "hybrid_formula_pence": null,
+        "caps": null,
+        "redress_pence": 0,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "An APR of 0.01%, with the discretionary arrangement disclosed",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.2.19R(2)(b) and 5.3.8R",
+      "working": "The APR is not 0%, the commission is over £150 and the rate charged is not the lowest, so the discretionary arrangement is a relevant arrangement. It was adequately disclosed, so there is no unfair relationship: £0.",
+      "apr_basis_points": 1,
+      "discretionary_commission": {
+        "rate_basis_points": 1,
+        "lowest_rate_basis_points": 0
+      },
+      "adequately_disclosed": [
+        "discretionary_commission"
+      ],
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": false,
+        "very_high_commission": false,
+        "relevant_arrangements": [
+          "discretionary_commission"
+        ],
+        "undisclosed_arrangements": [],
+        "unfair_relationship": false,
+        "loss": false,
+        "remedy": null,
+        "commission_repayment_pence": null,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": null,
+        "market_adjusted_payment_pence": null,
+        "apr_adjustment_pence": null,
+        "hybrid_formula_pence": null,
+        "caps": null,
+        "redress_pence": 0,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "The rate charged one hundredth of a percent above the lowest, disclosed",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.2.19R(3) and 5.3.8R",
+      "working": "2.91% is not the lowest rate in the range, 2.90%, so the discretionary arrangement is a relevant arrangement. It was adequately disclosed, so there is no unfair relationship: £0.",
+      "discretionary_commission": {
+        "rate_basis_points": 291,
+        "lowest_rate_basis_points": 290
+      },
+      "adequately_disclosed": [
+        "discretionary_commission"
+      ],
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": false,
+        "very_high_commission": false,
+        "relevant_arrangements": [
+          "discretionary_commission"
+        ],
+        "undisclosed_arrangements": [],
+        "unfair_relationship": false,
+        "loss": false,
+        "remedy": null,
+        "commission_repayment_pence": null,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": null,
+        "market_adjusted_payment_pence": null,
+        "apr_adjustment_pence": null,
+        "hybrid_formula_pence": null,
+        "caps": null,
+        "redress_pence": 0,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "The day before the last day of CONRED 5",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.1.6R(2)(b)",
+      "working": "31 October 2024 is in the period ending with 1 November 2024: CONRED 5. No arrangement is entered, and the default commission of £800 is under 39% of the £2,100 charge for credit, so there is no relevant arrangement: £0.",
+      "agreement_date": "2024-10-31",
+      "first_payment_date": "2024-11-30",
+      "expect": {
+        "scheme": "CONRED 5",
+        "scheme_case": true,
+        "not_a_scheme_case_because": null,
+        "high_commission": false,
+        "very_high_commission": false,
+        "relevant_arrangements": [],
+        "undisclosed_arrangements": [],
+        "unfair_relationship": false,
+        "loss": false,
+        "remedy": null,
+        "commission_repayment_pence": null,
+        "minimal_cost_of_credit": false,
+        "monthly_payment_pence": null,
+        "market_adjusted_payment_pence": null,
+        "apr_adjustment_pence": null,
+        "hybrid_formula_pence": null,
+        "caps": null,
+        "redress_pence": 0,
+        "no_figure_because": null
+      }
+    },
+    {
+      "name": "Option 1: the lower-rate payments a penny under the contract's",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.4.10R(2), 5.4.12R and 5.4.14R",
+      "working": "Three instalments of £10,000, with the lender's own figures at the lower rates. The first is paid on its day, and £10 is paid off early the same day, which is also the redress date, so that no difference carries interest. The first two payments at the lower rate are a penny under what was or is to be paid, so each differs by 1p; the third differs by £1,000. D is £1,000.02.",
+      "tied": true,
+      "term_months": 3,
+      "total_amount_of_credit_pence": 2950000,
+      "total_charge_for_credit_pence": 50000,
+      "apr_basis_points": 1063,
+      "schedule_readings": {
+        "rework": "given"
+      },
+      "redress_date": "2018-06-14",
+      "payment_schedule": [
+        {
+          "due_date": "2018-06-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 999999,
+          "fifth_percentile_pence": 800000,
+          "paid_date": "2018-06-14",
+          "paid_pence": 1000000
+        },
+        {
+          "due_date": "2018-07-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 999999,
+          "fifth_percentile_pence": 800000
+        },
+        {
+          "due_date": "2018-08-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        }
+      ],
+      "early_settlement": [
+        {
+          "date": "2018-06-14",
+          "kind": "part",
+          "paid_pence": 1000
+        }
+      ],
+      "expect": {
+        "payment_option": 1,
+        "apr_adjustment_pence": 100002
+      }
+    },
+    {
+      "name": "Option 1: the lower-rate payments equal to the contract's",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.4.10R(2), 5.4.12R and 5.4.14R",
+      "working": "Three instalments of £10,000, with the lender's own figures at the lower rates. The first is paid on its day, and £10 is paid off early the same day, which is also the redress date, so that no difference carries interest. The first two payments are the same at both rates and differ by nothing; the third differs by £1,000. D is £1,000.",
+      "tied": true,
+      "term_months": 3,
+      "total_amount_of_credit_pence": 2950000,
+      "total_charge_for_credit_pence": 50000,
+      "apr_basis_points": 1063,
+      "schedule_readings": {
+        "rework": "given"
+      },
+      "redress_date": "2018-06-14",
+      "payment_schedule": [
+        {
+          "due_date": "2018-06-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 1000000,
+          "fifth_percentile_pence": 800000,
+          "paid_date": "2018-06-14",
+          "paid_pence": 1000000
+        },
+        {
+          "due_date": "2018-07-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 1000000,
+          "fifth_percentile_pence": 800000
+        },
+        {
+          "due_date": "2018-08-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        }
+      ],
+      "early_settlement": [
+        {
+          "date": "2018-06-14",
+          "kind": "part",
+          "paid_pence": 1000
+        }
+      ],
+      "expect": {
+        "payment_option": 1,
+        "apr_adjustment_pence": 100000
+      }
+    },
+    {
+      "name": "Option 1: a lower-rate payment a penny over what was paid",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.4.10R(2), 5.4.12R and 5.4.14R",
+      "working": "Three instalments of £10,000, with the lender's own figures at the lower rates. The first is paid on its day, and £10 is paid off early the same day, which is also the redress date, so that no difference carries interest. The first payment at the lower rate is a penny more than was paid, so the payment made is taken in its place and the difference is nil (5.4.12R(2)). The second is the same at both rates and the third differs by £1,000. D is £1,000.",
+      "tied": true,
+      "term_months": 3,
+      "total_amount_of_credit_pence": 2950000,
+      "total_charge_for_credit_pence": 50000,
+      "apr_basis_points": 1063,
+      "schedule_readings": {
+        "rework": "given"
+      },
+      "redress_date": "2018-06-14",
+      "payment_schedule": [
+        {
+          "due_date": "2018-06-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 1000001,
+          "fifth_percentile_pence": 800000,
+          "paid_date": "2018-06-14",
+          "paid_pence": 1000000
+        },
+        {
+          "due_date": "2018-07-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 1000000,
+          "fifth_percentile_pence": 800000
+        },
+        {
+          "due_date": "2018-08-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        }
+      ],
+      "early_settlement": [
+        {
+          "date": "2018-06-14",
+          "kind": "part",
+          "paid_pence": 1000
+        }
+      ],
+      "expect": {
+        "payment_option": 1,
+        "apr_adjustment_pence": 100000
+      }
+    },
+    {
+      "name": "Settled on the day of the agreement: the lower-rate figure a penny under the sum paid",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.4.10R(2), (3) and (6) and 5.4.12R; Consumer Credit (Early Settlement) Regulations 2004, regulation 4",
+      "working": "Settled in full on the day the agreement was made, which is also the redress date. No instalment had fallen due, no time had passed and nothing had been repaid, so regulation 4(1)'s balance at the lower rate is the credit: it is £29,499.99, a penny under the £29,500 paid, so D is 1p.",
+      "tied": true,
+      "term_months": 3,
+      "total_amount_of_credit_pence": 2949999,
+      "total_charge_for_credit_pence": 50000,
+      "apr_basis_points": 1063,
+      "schedule_readings": {
+        "rework": "given"
+      },
+      "redress_date": "2018-05-14",
+      "payment_schedule": [
+        {
+          "due_date": "2018-06-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        },
+        {
+          "due_date": "2018-07-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        },
+        {
+          "due_date": "2018-08-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        }
+      ],
+      "early_settlement": [
+        {
+          "date": "2018-05-14",
+          "kind": "full",
+          "paid_pence": 2950000
+        }
+      ],
+      "expect": {
+        "payment_option": 1,
+        "apr_adjustment_pence": 1
+      }
+    },
+    {
+      "name": "Settled on the day of the agreement: the lower-rate figure equal to the sum paid",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.4.10R(2), (3) and (6) and 5.4.12R; Consumer Credit (Early Settlement) Regulations 2004, regulation 4",
+      "working": "Settled in full on the day the agreement was made, which is also the redress date. No instalment had fallen due, no time had passed and nothing had been repaid, so regulation 4(1)'s balance at the lower rate is the credit: it is £29,500, the sum paid, so D is nothing.",
+      "tied": true,
+      "term_months": 3,
+      "total_amount_of_credit_pence": 2950000,
+      "total_charge_for_credit_pence": 50000,
+      "apr_basis_points": 1063,
+      "schedule_readings": {
+        "rework": "given"
+      },
+      "redress_date": "2018-05-14",
+      "payment_schedule": [
+        {
+          "due_date": "2018-06-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        },
+        {
+          "due_date": "2018-07-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        },
+        {
+          "due_date": "2018-08-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        }
+      ],
+      "early_settlement": [
+        {
+          "date": "2018-05-14",
+          "kind": "full",
+          "paid_pence": 2950000
+        }
+      ],
+      "expect": {
+        "payment_option": 1,
+        "apr_adjustment_pence": 0
+      }
+    },
+    {
+      "name": "Settled on the day of the agreement: the lower-rate figure a penny over the sum paid",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.4.10R(2), (3) and (6) and 5.4.12R; Consumer Credit (Early Settlement) Regulations 2004, regulation 4",
+      "working": "Settled in full on the day the agreement was made, which is also the redress date. No instalment had fallen due, no time had passed and nothing had been repaid, so regulation 4(1)'s balance at the lower rate is the credit: it is £29,500.01, a penny more than the £29,500 paid, so the sum paid is taken in its place and D is nothing (5.4.12R(2)).",
+      "tied": true,
+      "term_months": 3,
+      "total_amount_of_credit_pence": 2950001,
+      "total_charge_for_credit_pence": 50000,
+      "apr_basis_points": 1063,
+      "schedule_readings": {
+        "rework": "given"
+      },
+      "redress_date": "2018-05-14",
+      "payment_schedule": [
+        {
+          "due_date": "2018-06-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        },
+        {
+          "due_date": "2018-07-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        },
+        {
+          "due_date": "2018-08-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        }
+      ],
+      "early_settlement": [
+        {
+          "date": "2018-05-14",
+          "kind": "full",
+          "paid_pence": 2950000
+        }
+      ],
+      "expect": {
+        "payment_option": 1,
+        "apr_adjustment_pence": 0
+      }
+    },
+    {
+      "name": "Settled the day before the first instalment falls due",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.4.10R(2), (3) and (6) and 5.4.12R; Consumer Credit (Early Settlement) Regulations 2004, regulation 4",
+      "working": "The market adjusted APR is 10.63% times 0.83, 8.8229%, a monthly rate of 0.7071% to six places. Settled on 13 June 2018, 30 days into the 31-day first period, so no instalment is made before the settlement. The balance at the lower rate is £29,500 grown by 30/31 of a month, £29,701.84. £31,000 was paid, so D is £1,298.16.",
+      "tied": true,
+      "term_months": 3,
+      "total_amount_of_credit_pence": 2950000,
+      "total_charge_for_credit_pence": 50000,
+      "apr_basis_points": 1063,
+      "schedule_readings": {
+        "rework": "given"
+      },
+      "redress_date": "2018-06-13",
+      "payment_schedule": [
+        {
+          "due_date": "2018-06-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        },
+        {
+          "due_date": "2018-07-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        },
+        {
+          "due_date": "2018-08-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        }
+      ],
+      "early_settlement": [
+        {
+          "date": "2018-06-13",
+          "kind": "full",
+          "paid_pence": 3100000
+        }
+      ],
+      "expect": {
+        "payment_option": 1,
+        "apr_adjustment_pence": 129816
+      }
+    },
+    {
+      "name": "Settled on the day the first instalment falls due",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.4.10R(2), (3) and (6) and 5.4.12R; Consumer Credit (Early Settlement) Regulations 2004, regulation 4",
+      "working": "The market adjusted APR is 10.63% times 0.83, 8.8229%, a monthly rate of 0.7071% to six places. Settled on 14 June 2018. The instalment due that day does not fall due after the settlement date, so it counts as made before it: it differs by £1,000. The balance at the lower rate is £29,500 grown by one month less £9,000, £20,708.59. £31,000 was paid, which differs by £10,291.41. D is £11,291.41.",
+      "tied": true,
+      "term_months": 3,
+      "total_amount_of_credit_pence": 2950000,
+      "total_charge_for_credit_pence": 50000,
+      "apr_basis_points": 1063,
+      "schedule_readings": {
+        "rework": "given"
+      },
+      "redress_date": "2018-06-14",
+      "payment_schedule": [
+        {
+          "due_date": "2018-06-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000,
+          "paid_date": "2018-06-14",
+          "paid_pence": 1000000
+        },
+        {
+          "due_date": "2018-07-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        },
+        {
+          "due_date": "2018-08-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        }
+      ],
+      "early_settlement": [
+        {
+          "date": "2018-06-14",
+          "kind": "full",
+          "paid_pence": 3100000
+        }
+      ],
+      "expect": {
+        "payment_option": 1,
+        "apr_adjustment_pence": 1129141
+      }
+    },
+    {
+      "name": "Settled the day after the first instalment falls due",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.4.10R(2), (3) and (6) and 5.4.12R; Consumer Credit (Early Settlement) Regulations 2004, regulation 4",
+      "working": "The market adjusted APR is 10.63% times 0.83, 8.8229%, a monthly rate of 0.7071% to six places. Settled on 15 June 2018. The first instalment differs by £1,000, with one day's interest at 3%, 8p. The balance at the lower rate is £29,500 grown by one month less £9,000, then by 1/30 of the next month, £20,713.46. £31,000 was paid, which differs by £10,286.54. D is £11,286.62.",
+      "tied": true,
+      "term_months": 3,
+      "total_amount_of_credit_pence": 2950000,
+      "total_charge_for_credit_pence": 50000,
+      "apr_basis_points": 1063,
+      "schedule_readings": {
+        "rework": "given"
+      },
+      "redress_date": "2018-06-15",
+      "payment_schedule": [
+        {
+          "due_date": "2018-06-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000,
+          "paid_date": "2018-06-14",
+          "paid_pence": 1000000
+        },
+        {
+          "due_date": "2018-07-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        },
+        {
+          "due_date": "2018-08-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        }
+      ],
+      "early_settlement": [
+        {
+          "date": "2018-06-15",
+          "kind": "full",
+          "paid_pence": 3100000
+        }
+      ],
+      "expect": {
+        "payment_option": 1,
+        "apr_adjustment_pence": 1128662
+      }
+    },
+    {
+      "name": "Settled on the day of an instalment with no record of its payment",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.4.10R(2), (3) and (6) and 5.4.12R; Consumer Credit (Early Settlement) Regulations 2004, regulation 4",
+      "working": "The instalment due on the day of the settlement does not fall due after it, and its actual payment is not known. Not all actual payments are available, so option 1 does not apply and the contract's payments are used (5.4.10R(3)).",
+      "tied": true,
+      "term_months": 3,
+      "total_amount_of_credit_pence": 2950000,
+      "total_charge_for_credit_pence": 50000,
+      "apr_basis_points": 1063,
+      "schedule_readings": {
+        "rework": "given"
+      },
+      "redress_date": "2018-06-14",
+      "payment_schedule": [
+        {
+          "due_date": "2018-06-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        },
+        {
+          "due_date": "2018-07-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        },
+        {
+          "due_date": "2018-08-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        }
+      ],
+      "early_settlement": [
+        {
+          "date": "2018-06-14",
+          "kind": "full",
+          "paid_pence": 3100000
+        }
+      ],
+      "expect": {
+        "payment_option": 2
+      }
+    },
+    {
+      "name": "Settled the day after an instalment with no record of its payment",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.4.10R(2), (3) and (6) and 5.4.12R; Consumer Credit (Early Settlement) Regulations 2004, regulation 4",
+      "working": "The instalment due the day before the settlement had fallen due, and its actual payment is not known. Not all actual payments are available, so option 1 does not apply and the contract's payments are used (5.4.10R(3)).",
+      "tied": true,
+      "term_months": 3,
+      "total_amount_of_credit_pence": 2950000,
+      "total_charge_for_credit_pence": 50000,
+      "apr_basis_points": 1063,
+      "schedule_readings": {
+        "rework": "given"
+      },
+      "redress_date": "2018-06-15",
+      "payment_schedule": [
+        {
+          "due_date": "2018-06-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        },
+        {
+          "due_date": "2018-07-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        },
+        {
+          "due_date": "2018-08-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 900000,
+          "fifth_percentile_pence": 800000
+        }
+      ],
+      "early_settlement": [
+        {
+          "date": "2018-06-15",
+          "kind": "full",
+          "paid_pence": 3100000
+        }
+      ],
+      "expect": {
+        "payment_option": 2
+      }
+    },
+    {
+      "name": "Option 1 still running: an instalment due the day after the redress date",
+      "source": "FCA Handbook, CONRED 5 (FCA 2026/19), 5.4.4R, 5.4.19R to 5.4.21R; FCA, further information for firms, paragraph 7.12",
+      "working": "Redress on 13 July 2018, the day before the second instalment. C is £800 and 60 days' interest at 3%, £803.95; cap 1 is 90% of it, £723.56. Cap 2 is three differences of £1,000 over the 5th percentile payments and 29 days' interest on the first, £3,002.38. For cap 3 the payments are the £10,000 paid, the £10 paid off and the two instalments still to fall due: £30,010, which is £510 over the credit, with 60 days' interest, £512.52.",
+      "tied": true,
+      "term_months": 3,
+      "total_amount_of_credit_pence": 2950000,
+      "total_charge_for_credit_pence": 50000,
+      "apr_basis_points": 1063,
+      "schedule_readings": {
+        "rework": "given"
+      },
+      "redress_date": "2018-07-13",
+      "payment_schedule": [
+        {
+          "due_date": "2018-06-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 950000,
+          "fifth_percentile_pence": 900000,
+          "paid_date": "2018-06-14",
+          "paid_pence": 1000000
+        },
+        {
+          "due_date": "2018-07-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 950000,
+          "fifth_percentile_pence": 900000
+        },
+        {
+          "due_date": "2018-08-14",
+          "due_pence": 1000000,
+          "market_adjusted_pence": 950000,
+          "fifth_percentile_pence": 900000
+        }
+      ],
+      "early_settlement": [
+        {
+          "date": "2018-06-14",
+          "kind": "part",
+          "paid_pence": 1000
+        }
+      ],
+      "expect": {
+        "payment_option": 1,
+        "commission_repayment_pence": 80395,
+        "caps": {
+          "adjusted_commission_plus_interest_pence": 72356,
+          "adjusted_realised_cost_of_credit_pence": 300238,
+          "total_realised_cost_of_credit_pence": 51252
         }
       }
     }

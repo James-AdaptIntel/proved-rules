@@ -1,0 +1,150 @@
+{
+  "about": "Where each number and comparison in MODEL.bend comes from. CONTRIBUTING.md sets out the form; python3 check_figures.py rules/app_scam_deadlines checks it.",
+  "entries": [
+    {
+      "in": "close_days",
+      "code": "35n",
+      "quote": "The sending PSP can stop the clock as many times as necessary. However, it must close the claim before the end of the 35th business day following the reporting of the FPS APP scam claim by the victim (or their agent) to the sending PSP.",
+      "figure": "35th",
+      "unit": "count"
+    },
+    {
+      "in": "pay_days",
+      "code": "5n",
+      "quote": "The sending PSP must reimburse any reimbursable FPS APP scam payment to the victim within five business days of the victim making an FPS APP scam claim to the sending PSP, unless the sending PSP exercises the ‘stop the clock’ provision set out in paragraph 5.4 of this specific requirement.",
+      "figure": "five",
+      "unit": "count"
+    },
+    {
+      "in": "contribution_days",
+      "code": "5n",
+      "quote": "must pay the Reimbursable Contribution Amount to the Sending PSP within five Business days following the notification",
+      "figure": "five",
+      "unit": "count"
+    },
+    {
+      "in": "either",
+      "code": "Nat.min(1n+days, close)",
+      "quote": "The sending PSP can stop the clock as many times as necessary. However, it must close the claim before the end of the 35th business day following the reporting of the FPS APP scam claim by the victim (or their agent) to the sending PSP.",
+      "words": "before the end of",
+      "means": "<=",
+      "why": "The claim is closed, and so any reimbursable payment made, before the end of the 35th business day: the limit for paying is the earlier of the fifth counted day and that day, the 35th day itself included.",
+      "edges": {
+        "field": "information_requests.0.answered_on",
+        "base": "reported_on",
+        "offset": 49,
+        "below": "The fifth counted day falls the business day before the 35th",
+        "at": "The fifth counted day falls on the 35th business day",
+        "above": "The fifth counted day would fall a day after the 35th business day"
+      }
+    },
+    {
+      "in": "stopped_by",
+      "code": "D.no_later(requested, date)",
+      "quote": "Where a sending PSP exercises the ‘stop the clock’ provision, the five business-day reimbursement timescale is paused at the point when the sending PSP sends its request for information. The five-day clock resumes as soon as the sending PSP receives a response.",
+      "words": "at the point when",
+      "means": "<=",
+      "of": "requested",
+      "why": "The clock is paused from the point the request is sent, so (on the reading of whole days in README.md) a day is stopped only if the request was sent on or before it.",
+      "edges": {
+        "field": "information_requests.0.requested_on",
+        "base": "reported_on",
+        "offset": 7,
+        "below": "Information asked for the day before the fifth day and received the day after it",
+        "at": "Information asked for on what would be the fifth day",
+        "above": "Information asked for the day after the fifth day"
+      }
+    },
+    {
+      "in": "stopped_by",
+      "code": "D.earlier(date, answered)",
+      "quote": "Where a sending PSP exercises the ‘stop the clock’ provision, the five business-day reimbursement timescale is paused at the point when the sending PSP sends its request for information. The five-day clock resumes as soon as the sending PSP receives a response.",
+      "words": "resumes as soon as",
+      "means": ">",
+      "of": "answered",
+      "why": "The clock runs again once the answer is received, so (on the reading of whole days in README.md) a day is still stopped only if the answer came on a later day.",
+      "edges": {
+        "field": "information_requests.0.answered_on",
+        "base": "reported_on",
+        "offset": 7,
+        "below": "Information received the day before what would be the fifth day",
+        "at": "Information received on what would be the fifth day",
+        "above": "Information asked for the day before the fifth day and received the day after it"
+      }
+    },
+    {
+      "in": "D.weekend",
+      "code": "Nat.is_le(5n, weekday)",
+      "quote": "means any day (period of 24 hours beginning at midnight) that is not a Saturday or Sunday, or a bank holiday in any part of the United Kingdom.",
+      "words": "Saturday or Sunday",
+      "means": ">=",
+      "of": "weekday",
+      "why": "The model numbers the days from Monday 0, so Saturday and Sunday are the days numbered 5 and above.",
+      "no_edges": "The thing compared is the day of the week the model works out from a date, which no case gives as an input; the case 'Reported on a Saturday' and the other cases that count across weekends exercise it."
+    },
+    {
+      "in": "in_time",
+      "code": "D.no_later(done, D.ahead(days, start))",
+      "quote": [
+        "The sending PSP must reimburse any reimbursable FPS APP scam payment to the victim within five business days of the victim making an FPS APP scam claim to the sending PSP, unless the sending PSP exercises the ‘stop the clock’ provision set out in paragraph 5.4 of this specific requirement.",
+        "must pay the Reimbursable Contribution Amount to the Sending PSP within five Business days following the notification"
+      ],
+      "words": "within",
+      "of": "done",
+      "edges": {
+        "field": "paid_on",
+        "base": "expect.time_limit",
+        "below": "Paid the day before the last day",
+        "at": "Paid on the last day",
+        "above": "Paid a day late"
+      }
+    }
+  ],
+  "allow": [
+    {
+      "in": "close_days",
+      "code": "366n",
+      "reason": "How far the model looks for the day, a bound of the search and not a period in the rules; a claim whose day is not found in it is refused."
+    },
+    {
+      "in": "contribution_days",
+      "code": "366n",
+      "reason": "How far the model looks for the day, a bound of the search and not a period in the rules; a claim whose day is not found in it is refused."
+    },
+    {
+      "in": "found",
+      "code": "Nat.is_lt(0n, days)",
+      "reason": "List searching: 0n is the model's mark for no day found."
+    },
+    {
+      "in": "england_and_wales",
+      "code": "[ D.Date{24n, 12n, 25n}, D.Date{24n, 12n, 26n}, D.Date{25n, 1n, 1n}, D.Date{25n, 4n, 18n}, D.Date{25n, 4n, 21n}, D.Date{25n, 5n, 5n}, D.Date{25n, 5n, 26n}, D.Date{25n, 8n, 25n}, D.Date{25n, 12n, 25n}, D.Date{25n, 12n, 26n}, D.Date{26n, 1n, 1n}, D.Date{26n, 4n, 3n}, D.Date{26n, 4n, 6n}, D.Date{26n, 5n, 4n}, D.Date{26n, 5n, 25n}, D.Date{26n, 8n, 31n}, D.Date{26n, 12n, 25n}, D.Date{26n, 12n, 28n}, D.Date{27n, 1n, 1n}, D.Date{27n, 3n, 26n}, D.Date{27n, 3n, 29n}, D.Date{27n, 5n, 3n}, D.Date{27n, 5n, 31n}, D.Date{27n, 8n, 30n}, D.Date{27n, 12n, 27n}, D.Date{27n, 12n, 28n}, D.Date{28n, 1n, 3n}, D.Date{28n, 4n, 14n}, D.Date{28n, 4n, 17n}, D.Date{28n, 5n, 1n}, D.Date{28n, 5n, 29n}, D.Date{28n, 8n, 28n}, D.Date{28n, 12n, 25n}, D.Date{28n, 12n, 26n}, D.Date{29n, 1n, 1n}, D.Date{29n, 3n, 30n}, D.Date{29n, 4n, 2n}, D.Date{29n, 5n, 7n}, D.Date{29n, 5n, 28n}, D.Date{29n, 8n, 27n}, D.Date{29n, 12n, 25n}, D.Date{29n, 12n, 26n} ]",
+      "reason": "Generated from GOV.UK's bank-holidays.json (recorded in sources.json), not typed from legal wording: the England and Wales dates from 7 October 2024 to 31 December 2029. The three lists were compared with the downloaded file and are equal."
+    },
+    {
+      "in": "scotland",
+      "code": "[ D.Date{24n, 12n, 2n}, D.Date{24n, 12n, 25n}, D.Date{24n, 12n, 26n}, D.Date{25n, 1n, 1n}, D.Date{25n, 1n, 2n}, D.Date{25n, 4n, 18n}, D.Date{25n, 5n, 5n}, D.Date{25n, 5n, 26n}, D.Date{25n, 8n, 4n}, D.Date{25n, 12n, 1n}, D.Date{25n, 12n, 25n}, D.Date{25n, 12n, 26n}, D.Date{26n, 1n, 1n}, D.Date{26n, 1n, 2n}, D.Date{26n, 4n, 3n}, D.Date{26n, 5n, 4n}, D.Date{26n, 5n, 25n}, D.Date{26n, 6n, 15n}, D.Date{26n, 8n, 3n}, D.Date{26n, 11n, 30n}, D.Date{26n, 12n, 25n}, D.Date{26n, 12n, 28n}, D.Date{27n, 1n, 1n}, D.Date{27n, 1n, 4n}, D.Date{27n, 3n, 26n}, D.Date{27n, 5n, 3n}, D.Date{27n, 5n, 31n}, D.Date{27n, 8n, 2n}, D.Date{27n, 11n, 30n}, D.Date{27n, 12n, 27n}, D.Date{27n, 12n, 28n}, D.Date{28n, 1n, 3n}, D.Date{28n, 1n, 4n}, D.Date{28n, 4n, 14n}, D.Date{28n, 5n, 1n}, D.Date{28n, 5n, 29n}, D.Date{28n, 8n, 7n}, D.Date{28n, 11n, 30n}, D.Date{28n, 12n, 25n}, D.Date{28n, 12n, 26n}, D.Date{29n, 1n, 1n}, D.Date{29n, 1n, 2n}, D.Date{29n, 3n, 30n}, D.Date{29n, 5n, 7n}, D.Date{29n, 5n, 28n}, D.Date{29n, 8n, 6n}, D.Date{29n, 11n, 30n}, D.Date{29n, 12n, 25n}, D.Date{29n, 12n, 26n} ]",
+      "reason": "Generated from GOV.UK's bank-holidays.json (recorded in sources.json), not typed from legal wording: the Scotland dates from 7 October 2024 to 31 December 2029. The three lists were compared with the downloaded file and are equal."
+    },
+    {
+      "in": "northern_ireland",
+      "code": "[ D.Date{24n, 12n, 25n}, D.Date{24n, 12n, 26n}, D.Date{25n, 1n, 1n}, D.Date{25n, 3n, 17n}, D.Date{25n, 4n, 18n}, D.Date{25n, 4n, 21n}, D.Date{25n, 5n, 5n}, D.Date{25n, 5n, 26n}, D.Date{25n, 7n, 14n}, D.Date{25n, 8n, 25n}, D.Date{25n, 12n, 25n}, D.Date{25n, 12n, 26n}, D.Date{26n, 1n, 1n}, D.Date{26n, 3n, 17n}, D.Date{26n, 4n, 3n}, D.Date{26n, 4n, 6n}, D.Date{26n, 5n, 4n}, D.Date{26n, 5n, 25n}, D.Date{26n, 7n, 13n}, D.Date{26n, 8n, 31n}, D.Date{26n, 12n, 25n}, D.Date{26n, 12n, 28n}, D.Date{27n, 1n, 1n}, D.Date{27n, 3n, 17n}, D.Date{27n, 3n, 26n}, D.Date{27n, 3n, 29n}, D.Date{27n, 5n, 3n}, D.Date{27n, 5n, 31n}, D.Date{27n, 7n, 12n}, D.Date{27n, 8n, 30n}, D.Date{27n, 12n, 27n}, D.Date{27n, 12n, 28n}, D.Date{28n, 1n, 3n}, D.Date{28n, 3n, 17n}, D.Date{28n, 4n, 14n}, D.Date{28n, 4n, 17n}, D.Date{28n, 5n, 1n}, D.Date{28n, 5n, 29n}, D.Date{28n, 7n, 12n}, D.Date{28n, 8n, 28n}, D.Date{28n, 12n, 25n}, D.Date{28n, 12n, 26n}, D.Date{29n, 1n, 1n}, D.Date{29n, 3n, 19n}, D.Date{29n, 3n, 30n}, D.Date{29n, 4n, 2n}, D.Date{29n, 5n, 7n}, D.Date{29n, 5n, 28n}, D.Date{29n, 7n, 12n}, D.Date{29n, 8n, 27n}, D.Date{29n, 12n, 25n}, D.Date{29n, 12n, 26n} ]",
+      "reason": "Generated from GOV.UK's bank-holidays.json (recorded in sources.json), not typed from legal wording: the Northern Ireland dates from 7 October 2024 to 31 December 2029. The three lists were compared with the downloaded file and are equal."
+    },
+    {
+      "in": "last_year_on_file",
+      "code": "29n",
+      "reason": "The last year of the lists generated from GOV.UK's bank-holidays.json (2029, counted from 2000): a property of that data file, not a figure in the rules."
+    },
+    {
+      "in": "last_day_on_file",
+      "code": "12n, 31n",
+      "reason": "Calendar arithmetic: the last day of a year."
+    },
+    {
+      "in": "covered_by_the_list",
+      "code": "Nat.is_le(year, last_year_on_file())",
+      "reason": "Whether the lists on file reach a day: the coverage of the data file, not a limit in the rules."
+    }
+  ]
+}

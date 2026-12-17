@@ -255,6 +255,44 @@
       }
     },
     {
+      "name": "Second day of supervisory flexibility: EU-only equity on 4 August 2026",
+      "source": "FCA PS26/15 para. 6.13 and Table 1 (EU-only financial instruments)",
+      "working": "2026-08-04 is after 2026-08-03, the first day of the implementation period, and before 2028-04-03, so with flexibility.eu_only true the regime is uk_mifir_with_flexibility, as on the first day. There is no continuing UK/Gibraltar nexus and the basis is direct limb (a), so relief_under_supervisory_flexibility applies.",
+      "trade_date": "2026-08-04",
+      "flexibility": {
+        "eu_only": true,
+        "fx": false,
+        "index_over_reporting": false
+      },
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": true
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "uk_mifir_with_flexibility",
+        "status": "relief_under_supervisory_flexibility",
+        "basis": "limb_a_direct_venue",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
       "name": "Last day of supervisory flexibility: EU-only equity on 2 April 2028",
       "source": "FCA 2026/52 Commencement C; draft MAR TP 5.1.4G (00:00 UTC 3 April 2028)",
       "working": "2028-04-02 is strictly before 2028-04-03, so uk_mifir_with_flexibility still applies and returns relief_under_supervisory_flexibility.",
@@ -288,6 +326,82 @@
         "regime": "uk_mifir_with_flexibility",
         "status": "relief_under_supervisory_flexibility",
         "basis": "limb_a_direct_venue",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "First day of MAR 14: the same EU-only equity on 3 April 2028",
+      "source": "FCA 2026/52 Commencement C; draft MAR TP 5.1.4G (00:00 UTC 3 April 2028); MAR 14 Glossary 'qualifying trading venue'",
+      "working": "On 2028-04-03 MAR 14 applies and the supervisory flexibility has ended, whatever is asked for. Under MAR 14 a qualifying trading venue is a UK trading venue or a UK MTF/OTF of an overseas firm; an EU trading venue is neither, and there is no underlying, so the equity is out of scope: not_required.",
+      "trade_date": "2028-04-03",
+      "flexibility": {
+        "eu_only": true,
+        "fx": false,
+        "index_over_reporting": false
+      },
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": true
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "mar_14",
+        "status": "not_required",
+        "basis": "out_of_scope",
+        "immediate_underlying_only_applied": false,
+        "uk_emir_fx_gate_triggered": false
+      }
+    },
+    {
+      "name": "Second day of MAR 14: the same EU-only equity on 4 April 2028",
+      "source": "FCA 2026/52 Commencement C; draft MAR TP 5.1.4G (00:00 UTC 3 April 2028); MAR 14 Glossary 'qualifying trading venue'",
+      "working": "2028-04-04 is after 2028-04-03, so MAR 14 applies as on its first day. An EU trading venue is not a qualifying trading venue under MAR 14, and there is no underlying, so the equity is out of scope: not_required.",
+      "trade_date": "2028-04-04",
+      "flexibility": {
+        "eu_only": true,
+        "fx": false,
+        "index_over_reporting": false
+      },
+      "direct": {
+        "traded_or_admitted": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": true
+        },
+        "admission_requested": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        },
+        "totv_match": {
+          "uk_trading_venue": false,
+          "uk_overseas_mtf_otf": false,
+          "gibraltar_trading_venue": false,
+          "eu_trading_venue": false
+        }
+      },
+      "expect": {
+        "regime": "mar_14",
+        "status": "not_required",
+        "basis": "out_of_scope",
         "immediate_underlying_only_applied": false,
         "uk_emir_fx_gate_triggered": false
       }

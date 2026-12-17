@@ -6,7 +6,7 @@ because they give the answer away, and so is the expected answer. The same quest
 for all three ways of asking.
 
 Every sentence the model can be shown is one of the constants below, so this file is the
-whole of what was asked. To read the 24 questions as the model sees them:
+whole of what was asked. To read the 39 questions as the model sees them:
 
     python3 evals/run.py --questions
 """

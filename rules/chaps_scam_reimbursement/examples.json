@@ -1836,6 +1836,62 @@
      "to_receiving_firm_pence": 50000
     }
    }
+  },
+  {
+   "name": "Reported on 8 October 2024 with the figures left out",
+   "source": "CHAPS reimbursement rules, clause 1.3 (effective date) and the definitions of Maximum Reimbursement Amount and Maximum Claim Excess",
+   "working": "8 October 2024 is after the effective date, so the figures on file are used. The payment of £1,000, made on 7 October 2024, is reimbursable. £1,000 is paid in full with no excess; shared as if the £100 had been taken, half of £900 is £450.",
+   "reported_on": "2024-10-08",
+   "payments": [
+    {
+     "made_on": "2024-10-07",
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "figures_used": {
+     "maximum_reimbursement": {
+      "pence": 8500000,
+      "source": "on_file",
+      "period_from": "2024-10-07"
+     },
+     "maximum_excess": {
+      "pence": 10000,
+      "source": "on_file",
+      "period_from": "2024-10-07"
+     }
+    },
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 100000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 100000,
+    "required_reimbursement_pence": 100000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 45000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 45000,
+    "sending_firm_bears_pence": 55000
+   }
   }
  ]
 }

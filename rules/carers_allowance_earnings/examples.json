@@ -3949,6 +3949,415 @@
     "allowance_lost_pence": 112385,
     "averaging_used": true
    }
+  },
+  {
+   "name": "£203.99 in a week",
+   "source": "1976 reg 8(1): 'have exceeded'",
+   "working": "£203.99 does not exceed £204.",
+   "weeks": 1,
+   "pays": [
+    {
+     "pence": 20399,
+     "due": 0,
+     "next": 1,
+     "period": "days",
+     "days": 7
+    }
+   ],
+   "expect": {
+    "caught_weeks": [],
+    "allowance_lost_pence": 0,
+    "averaging_used": false
+   }
+  },
+  {
+   "name": "£127.99 in a week at a £128 limit",
+   "source": "1976 reg 8(1): 'have exceeded'",
+   "working": "£127.99 does not exceed £128.",
+   "weeks": 1,
+   "pays": [
+    {
+     "pence": 12799,
+     "due": 0,
+     "next": 1,
+     "period": "days",
+     "days": 7
+    }
+   ],
+   "limit_pence": 12800,
+   "expect": {
+    "caught_weeks": [],
+    "allowance_lost_pence": 0,
+    "averaging_used": false
+   }
+  },
+  {
+   "name": "£128.00 in a week at a £128 limit",
+   "source": "1976 reg 8(1): 'have exceeded'",
+   "working": "£128.00 does not exceed £128.",
+   "weeks": 1,
+   "pays": [
+    {
+     "pence": 12800,
+     "due": 0,
+     "next": 1,
+     "period": "days",
+     "days": 7
+    }
+   ],
+   "limit_pence": 12800,
+   "expect": {
+    "caught_weeks": [],
+    "allowance_lost_pence": 0,
+    "averaging_used": false
+   }
+  },
+  {
+   "name": "£128.01 in a week at a £128 limit",
+   "source": "1976 reg 8(1): 'have exceeded'",
+   "working": "£128.01 exceeds £128.",
+   "weeks": 1,
+   "pays": [
+    {
+     "pence": 12801,
+     "due": 0,
+     "next": 1,
+     "period": "days",
+     "days": 7
+    }
+   ],
+   "limit_pence": 12800,
+   "expect": {
+    "caught_weeks": [
+     1
+    ],
+    "allowance_lost_pence": 8645,
+    "averaging_used": false
+   }
+  },
+  {
+   "name": "Six days' pay of £204.01 is not scaled up",
+   "source": "1996 reg 8(1)(a): 'does not exceed a week'",
+   "working": "A period of a week or less: the weekly amount is £204.01, which exceeds £204.",
+   "weeks": 1,
+   "pays": [
+    {
+     "pence": 20401,
+     "due": 0,
+     "next": 1,
+     "period": "days",
+     "days": 6
+    }
+   ],
+   "expect": {
+    "caught_weeks": [
+     1
+    ],
+    "allowance_lost_pence": 8645,
+    "averaging_used": false
+   }
+  },
+  {
+   "name": "Eight days' pay of £233.15 is scaled to a week",
+   "source": "1996 reg 5, 8(1)(b)(iv)",
+   "working": "233.15 x 7 / 8 = £204.00625; the fraction of a penny is dropped, so £204.00, which does not exceed £204.",
+   "weeks": 1,
+   "pays": [
+    {
+     "pence": 23315,
+     "due": 0,
+     "next": 1,
+     "period": "days",
+     "days": 8
+    }
+   ],
+   "expect": {
+    "caught_weeks": [],
+    "allowance_lost_pence": 0,
+    "averaging_used": false
+   }
+  },
+  {
+   "name": "With a four-week cycle, averaging three weeks is not allowed",
+   "source": "1996 reg 8(3)(a): 'one complete cycle'",
+   "working": "Three weeks is not one complete cycle, so the request has no effect: £250 in weeks 0 and 2 exceeds £204.",
+   "weeks": 4,
+   "pays": [
+    {
+     "pence": 25000,
+     "due": 0,
+     "next": 1,
+     "period": "days",
+     "days": 7
+    },
+    {
+     "pence": 15000,
+     "due": 1,
+     "next": 2,
+     "period": "days",
+     "days": 7
+    },
+    {
+     "pence": 25000,
+     "due": 2,
+     "next": 3,
+     "period": "days",
+     "days": 7
+    },
+    {
+     "pence": 15000,
+     "due": 3,
+     "next": 4,
+     "period": "days",
+     "days": 7
+    }
+   ],
+   "facts": {
+    "cycle_weeks": 4
+   },
+   "averaging": [
+    {
+     "rule": "cycle",
+     "from_week": 0,
+     "weeks": 3,
+     "apply_from_week": 0,
+     "apply_weeks": 3
+    }
+   ],
+   "expect": {
+    "caught_weeks": [
+     1,
+     3
+    ],
+    "allowance_lost_pence": 17290,
+    "averaging_used": false
+   }
+  },
+  {
+   "name": "With a four-week cycle, averaging five weeks is not allowed",
+   "source": "1996 reg 8(3)(a): 'one complete cycle'",
+   "working": "Five weeks is not one complete cycle, so the request has no effect: £250 in weeks 0, 2 and 4 exceeds £204.",
+   "weeks": 5,
+   "pays": [
+    {
+     "pence": 25000,
+     "due": 0,
+     "next": 1,
+     "period": "days",
+     "days": 7
+    },
+    {
+     "pence": 15000,
+     "due": 1,
+     "next": 2,
+     "period": "days",
+     "days": 7
+    },
+    {
+     "pence": 25000,
+     "due": 2,
+     "next": 3,
+     "period": "days",
+     "days": 7
+    },
+    {
+     "pence": 15000,
+     "due": 3,
+     "next": 4,
+     "period": "days",
+     "days": 7
+    },
+    {
+     "pence": 25000,
+     "due": 4,
+     "next": 5,
+     "period": "days",
+     "days": 7
+    }
+   ],
+   "facts": {
+    "cycle_weeks": 4
+   },
+   "averaging": [
+    {
+     "rule": "cycle",
+     "from_week": 0,
+     "weeks": 5,
+     "apply_from_week": 0,
+     "apply_weeks": 5
+    }
+   ],
+   "expect": {
+    "caught_weeks": [
+     1,
+     3,
+     5
+    ],
+    "allowance_lost_pence": 25935,
+    "averaging_used": false
+   }
+  },
+  {
+   "name": "A £204.01 one-off due in the week before the salary's weeks begin",
+   "source": "1996 reg 6(2)(a), 6(3)",
+   "working": "The salary counts in weeks 2 to 5. The one-off's one week is week 1, which does not overlap them, so it stays there; £204.01 exceeds £204. The salary is £800 x 12 / 52 = £184.61 a week, within the limit.",
+   "weeks": 9,
+   "pays": [
+    {
+     "pence": 80000,
+     "due": 2,
+     "next": 6,
+     "period": "month"
+    },
+    {
+     "pence": 20401,
+     "due": 1,
+     "period": "none",
+     "kind": "one_off"
+    }
+   ],
+   "expect": {
+    "caught_weeks": [
+     2
+    ],
+    "allowance_lost_pence": 8645,
+    "averaging_used": false
+   }
+  },
+  {
+   "name": "A £204.01 one-off due in the first of the salary's weeks",
+   "source": "1996 reg 6(2)(a), 6(3)",
+   "working": "Week 2 overlaps the salary's weeks 2 to 5, so the one-off counts after them, in week 6. The salary is £800 x 12 / 52 = £184.61 a week, within the limit.",
+   "weeks": 9,
+   "pays": [
+    {
+     "pence": 80000,
+     "due": 2,
+     "next": 6,
+     "period": "month"
+    },
+    {
+     "pence": 20401,
+     "due": 2,
+     "period": "none",
+     "kind": "one_off"
+    }
+   ],
+   "expect": {
+    "caught_weeks": [
+     7
+    ],
+    "allowance_lost_pence": 8645,
+    "averaging_used": false
+   }
+  },
+  {
+   "name": "A £204.01 one-off due in the second of the salary's weeks",
+   "source": "1996 reg 6(2)(a), 6(3)",
+   "working": "Week 3 overlaps the salary's weeks 2 to 5, so the one-off counts after them, in week 6. The salary is £800 x 12 / 52 = £184.61 a week, within the limit.",
+   "weeks": 9,
+   "pays": [
+    {
+     "pence": 80000,
+     "due": 2,
+     "next": 6,
+     "period": "month"
+    },
+    {
+     "pence": 20401,
+     "due": 3,
+     "period": "none",
+     "kind": "one_off"
+    }
+   ],
+   "expect": {
+    "caught_weeks": [
+     7
+    ],
+    "allowance_lost_pence": 8645,
+    "averaging_used": false
+   }
+  },
+  {
+   "name": "A £204.01 one-off due in the last of the salary's weeks",
+   "source": "1996 reg 6(2)(a), 6(3)",
+   "working": "Week 5 is the last before the next pay is due in week 6, so it overlaps and the one-off counts in week 6. The salary is £800 x 12 / 52 = £184.61 a week, within the limit.",
+   "weeks": 9,
+   "pays": [
+    {
+     "pence": 80000,
+     "due": 2,
+     "next": 6,
+     "period": "month"
+    },
+    {
+     "pence": 20401,
+     "due": 5,
+     "period": "none",
+     "kind": "one_off"
+    }
+   ],
+   "expect": {
+    "caught_weeks": [
+     7
+    ],
+    "allowance_lost_pence": 8645,
+    "averaging_used": false
+   }
+  },
+  {
+   "name": "A £204.01 one-off due in the week the next pay is due",
+   "source": "1996 reg 6(2)(a), 6(3)",
+   "working": "The salary's weeks end the day before week 6, so there is no overlap: the one-off counts in week 6. The salary is £800 x 12 / 52 = £184.61 a week, within the limit.",
+   "weeks": 9,
+   "pays": [
+    {
+     "pence": 80000,
+     "due": 2,
+     "next": 6,
+     "period": "month"
+    },
+    {
+     "pence": 20401,
+     "due": 6,
+     "period": "none",
+     "kind": "one_off"
+    }
+   ],
+   "expect": {
+    "caught_weeks": [
+     7
+    ],
+    "allowance_lost_pence": 8645,
+    "averaging_used": false
+   }
+  },
+  {
+   "name": "A £204.01 one-off due in the week after the next pay is due",
+   "source": "1996 reg 6(2)(a), 6(3)",
+   "working": "No overlap: the one-off counts in week 7. The salary is £800 x 12 / 52 = £184.61 a week, within the limit.",
+   "weeks": 9,
+   "pays": [
+    {
+     "pence": 80000,
+     "due": 2,
+     "next": 6,
+     "period": "month"
+    },
+    {
+     "pence": 20401,
+     "due": 7,
+     "period": "none",
+     "kind": "one_off"
+    }
+   ],
+   "expect": {
+    "caught_weeks": [
+     8
+    ],
+    "allowance_lost_pence": 8645,
+    "averaging_used": false
+   }
   }
  ]
 }

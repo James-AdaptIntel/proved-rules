@@ -1068,6 +1068,22 @@ def add_quotations(
             quotations.append(Quotation(name, line, text[first + 1 : second]))
 
 
+def figure_quotations(rule: Path, problems: list[str]) -> list[Quotation]:
+    """Every "quote" in figures.json is a passage of the source, whole, with no marks round it."""
+    path = rule / "figures.json"
+    if not path.is_file():
+        return []
+    raw = path.read_text()
+    try:
+        record = json.loads(raw)
+        quotes = [entry.get("quote", []) for entry in record["entries"]]
+    except (ValueError, KeyError, TypeError, AttributeError) as error:
+        problems.append(f"could not read figures.json: {error}")
+        return []
+    strings = [text for quote in quotes for text in json_strings(quote)]
+    return [Quotation("figures.json", line, text) for text, line in json_blocks(raw, list(dict.fromkeys(strings)))]
+
+
 class _HtmlQuotations(HTMLParser):
     """Extract `<q>` elements and double-quoted prose passages from an HTML file."""
 
@@ -1204,6 +1220,7 @@ def quotations_in(rule: Path) -> tuple[list[Quotation], list[str]]:
             problems.append(f"could not read {name}: {error}")
             continue
         add_quotations(name, json_blocks(raw, json_strings(value)), quotations, problems)
+    quotations += figure_quotations(rule, problems)
     for path in sorted(rule.glob("*.bend")):
         add_quotations(path.name, bend_blocks(path.read_text()), quotations, problems)
     return quotations, problems

@@ -1,0 +1,46 @@
+{
+  "about": "Where each number and comparison in MODEL.bend comes from. CONTRIBUTING.md sets out the form; python3 check_figures.py rules/uk_transaction_reporting_scope checks it.",
+  "entries": [
+    {
+      "in": "flex_start",
+      "code": "D.Date{2026n, 8n, 3n}",
+      "quote": "We will not take supervisory action against firms that do not submit transaction reports for FX derivatives during the implementation period (from 3 August 2026 until the new rules come into force on and including 3 April 2028), provided these firms submit UK EMIR data for the same transactions.",
+      "figure": "3 August 2026",
+      "unit": "date"
+    },
+    {
+      "in": "mar14_start",
+      "code": "D.Date{2028n, 4n, 3n}",
+      "quote": [
+        "We will not take supervisory action against firms that do not submit transaction reports for FX derivatives during the implementation period (from 3 August 2026 until the new rules come into force on and including 3 April 2028), provided these firms submit UK EMIR data for the same transactions.",
+        "00:00 UTC, 3 April 2028"
+      ],
+      "figure": "3 April 2028",
+      "unit": "date"
+    },
+    {
+      "in": "determine_regime",
+      "code": "D.no_later(flex_start(), trade_date)",
+      "quote": "We will not take supervisory action against firms that do not submit transaction reports for FX derivatives during the implementation period (from 3 August 2026 until the new rules come into force on and including 3 April 2028), provided these firms submit UK EMIR data for the same transactions.",
+      "words": "from",
+      "means": ">=",
+      "of": "trade_date",
+      "why": "The implementation period runs from 3 August 2026, so a trade on that day is inside it: the flexibility can apply from the trade date 3 August 2026 on, and not before.",
+      "no_edges": "The line is 3 August 2026, held in flex_start and traced in the entry for it; the check can set worked examples against a date only where the date stands in the comparison itself. The examples at the line are ‘Boundary before supervisory flexibility: EU-only equity on 2 August 2026 with flexibility requested’, ‘First day of supervisory flexibility: EU-only equity on 3 August 2026’ and ‘Second day of supervisory flexibility: EU-only equity on 4 August 2026’, one day apart, and test_model.py runs them."
+    },
+    {
+      "in": "determine_regime",
+      "code": "D.no_later(mar14_start(), trade_date)",
+      "quote": [
+        "We will not take supervisory action against firms that do not submit transaction reports for FX derivatives during the implementation period (from 3 August 2026 until the new rules come into force on and including 3 April 2028), provided these firms submit UK EMIR data for the same transactions.",
+        "00:00 UTC, 3 April 2028"
+      ],
+      "words": "on and including",
+      "means": ">=",
+      "of": "trade_date",
+      "why": "The new rules come into force on and including 3 April 2028, and the draft MAR TP 5.1.4G puts the implementation date at 00:00 UTC that day, so a trade executed on 3 April 2028 is under MAR 14 and one on 2 April 2028 is not.",
+      "no_edges": "The line is 3 April 2028, held in mar14_start and traced in the entry for it; the check can set worked examples against a date only where the date stands in the comparison itself. The examples at the line are ‘Last day of supervisory flexibility: EU-only equity on 2 April 2028’, ‘First day of MAR 14: the same EU-only equity on 3 April 2028’ and ‘Second day of MAR 14: the same EU-only equity on 4 April 2028’, one day apart, and test_model.py runs them."
+    }
+  ],
+  "allow": []
+}

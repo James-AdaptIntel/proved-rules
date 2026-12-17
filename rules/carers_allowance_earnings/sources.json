@@ -43,6 +43,13 @@
       "hash_of": "text",
       "read_on": "2026-12-11",
       "sha256": "13ada5ddba048175a425709ba9a6cd6430e10195434df77cd547b4906d5e4af6"
+    },
+    {
+      "file": "uksi-2026-148-made.xml",
+      "url": "https://www.legislation.gov.uk/uksi/2026/148/made/data.xml",
+      "hash_of": "text",
+      "read_on": "2026-12-11",
+      "sha256": "1ea5016922cd3d6aa69185a7a89915d73fb1a18333c3015eb84e406acee3bf61"
     }
   ]
 }

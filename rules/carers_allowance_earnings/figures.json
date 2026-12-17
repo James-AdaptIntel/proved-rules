@@ -1,0 +1,292 @@
+{
+  "about": "Where each number and comparison in MODEL.bend comes from. CONTRIBUTING.md sets out the form; python3 check_figures.py rules/carers_allowance_earnings checks it.",
+  "helpers": {
+    "over": "<",
+    "same": "=="
+  },
+  "entries": [
+    {
+      "on_file": "limit_pence",
+      "quote": "a person shall not be treated as gainfully employed on any day in a week unless his earnings in the immediately preceding week have exceeded [ F3 £204 ]",
+      "figure": "£204",
+      "unit": "pence",
+      "set_by": {
+        "instrument": "Social Security Benefits Up-rating Regulations 2026 (S.I. 2026/218), regulation 4",
+        "date": "2026-04-06"
+      },
+      "words": "have exceeded",
+      "edges": {
+        "field": "pays.0.pence",
+        "below": "£203.99 in a week",
+        "at": "Exactly £204.00 in a week",
+        "above": "£204.01 in a week"
+      }
+    },
+    {
+      "in": "over",
+      "code": "Nat.is_le(Nat.mul(den, 1n+limit), num)",
+      "quote": [
+        "a person shall not be treated as gainfully employed on any day in a week unless his earnings in the immediately preceding week have exceeded [ F3 £204 ]",
+        "Where any calculation under these Regulations results in a fraction of a penny that fraction shall, if it would be to the claimant's advantage, be treated as a penny, otherwise it shall be disregarded."
+      ],
+      "words": "have exceeded",
+      "of": "num",
+      "edges": {
+        "field": "pays.0.pence",
+        "base": "limit_pence",
+        "below": "£127.99 in a week at a £128 limit",
+        "at": "£128.00 in a week at a £128 limit",
+        "above": "£128.01 in a week at a £128 limit"
+      }
+    },
+    {
+      "in": "judge",
+      "code": "over(l, a)",
+      "quote": "a person shall not be treated as gainfully employed on any day in a week unless his earnings in the immediately preceding week have exceeded [ F3 £204 ]",
+      "words": "have exceeded",
+      "of": "a",
+      "edges": {
+        "field": "pays.0.pence",
+        "base": "limit_pence",
+        "below": "£127.99 in a week at a £128 limit",
+        "at": "£128.00 in a week at a £128 limit",
+        "above": "£128.01 in a week at a £128 limit"
+      }
+    },
+    {
+      "in": "weeks_counted",
+      "code": "Nat.max(1n, Nat.sub(next, due))",
+      "times": 4,
+      "quote": "shall be a period equal to a benefit week or such number of benefit weeks as comprise the period commencing on the date on which earnings are treated as paid under regulation 7 (date on which earnings are treated as paid) and ending on the day before the date on which earnings of the same kind",
+      "words": "a benefit week or such number of benefit weeks",
+      "means": ">=",
+      "why": "The period is one benefit week or a number of them, so a payment made in respect of a period never counts for fewer than one.",
+      "edges": {
+        "field": "pays.0.next",
+        "base": "pays.0.due",
+        "offset": 1,
+        "below": {
+          "none": "That would be the next pay due in the same week as this one: run_model.mjs refuses a next week that is not later than due."
+        },
+        "at": "£204.01 in a week",
+        "above": "A fortnight's pay of £408.02"
+      }
+    },
+    {
+      "in": "days_amount",
+      "code": "Nat.mul(7n, pence)",
+      "quote": "in any other case, by multiplying the amount of the payment by 7 and dividing the product by the number equal to the number of days in the period in respect of which it is made.",
+      "figure": "7",
+      "unit": "count"
+    },
+    {
+      "in": "weekly",
+      "code": "Nat.is_le(days, 7n)",
+      "quote": "does not exceed a week, the weekly amount shall be the amount of that payment",
+      "figure": "a week",
+      "unit": "days",
+      "words": "does not exceed",
+      "of": "days",
+      "edges": {
+        "field": "pays.0.days",
+        "below": "Six days' pay of £204.01 is not scaled up",
+        "at": "£204.01 in a week",
+        "above": "Eight days' pay of £233.15 is scaled to a week"
+      }
+    },
+    {
+      "in": "weekly",
+      "code": "Amount{Nat.mul(12n, pence), 52n}",
+      "quote": "in a case where that period is a month, by multiplying the amount of that payment by 12 and dividing the product by 52",
+      "figure": [
+        "12",
+        "52"
+      ],
+      "unit": "count"
+    },
+    {
+      "in": "weekly",
+      "code": "Amount{Nat.mul(4n, pence), 52n}",
+      "quote": "in a case where that period is three months, by multiplying the amount of the payment by 4 and dividing the product by 52",
+      "figure": [
+        "4",
+        "52"
+      ],
+      "unit": "count"
+    },
+    {
+      "in": "weekly",
+      "code": "Amount{pence, 52n}",
+      "quote": "in a case where that period is a year, by dividing the amount of the payment by 52",
+      "figure": "52",
+      "unit": "count"
+    },
+    {
+      "in": "covers",
+      "code": "Nat.is_le(first, week)",
+      "quote": "shall be a period equal to a benefit week or such number of benefit weeks as comprise the period commencing on the date on which earnings are treated as paid under regulation 7 (date on which earnings are treated as paid) and ending on the day before the date on which earnings of the same kind",
+      "words": "commencing on",
+      "means": ">=",
+      "why": "A period commencing on the day a payment is treated as paid includes that week and later ones, none earlier.",
+      "of": "week",
+      "edges": {
+        "field": "pays.1.due",
+        "base": "pays.0.due",
+        "below": "A £204.01 one-off due in the week before the salary's weeks begin",
+        "at": "A £204.01 one-off due in the first of the salary's weeks",
+        "above": "A £204.01 one-off due in the second of the salary's weeks"
+      }
+    },
+    {
+      "in": "covers",
+      "code": "Nat.is_lt(week, Nat.add(first, weeks))",
+      "quote": "shall be a period equal to a benefit week or such number of benefit weeks as comprise the period commencing on the date on which earnings are treated as paid under regulation 7 (date on which earnings are treated as paid) and ending on the day before the date on which earnings of the same kind",
+      "words": "before",
+      "of": "week",
+      "edges": {
+        "field": "pays.1.due",
+        "base": "pays.0.next",
+        "below": "A £204.01 one-off due in the last of the salary's weeks",
+        "at": "A £204.01 one-off due in the week the next pay is due",
+        "above": "A £204.01 one-off due in the week after the next pay is due"
+      }
+    },
+    {
+      "in": "after_one",
+      "code": "Nat.is_eq(from, source)",
+      "quote": "Where earnings not of the same kind are derived from the same source and the periods in respect of which those earnings would, but for this paragraph, fall to be taken into account overlap, wholly or partly",
+      "words": "same source",
+      "means": "==",
+      "why": "Regulation 6(3) applies only to earnings from one source, so the two employer numbers must be equal.",
+      "no_edges": "The two values are labels naming employers, not quantities: one below or above a label has no meaning. Examples with the same and with a different employer cover both answers."
+    },
+    {
+      "in": "changes",
+      "code": "same(a, b)",
+      "quote": "Where the amount of the claimant's net earnings fluctuates and has changed more than once, or a claimant's regular pattern of work is such that he does not work every week",
+      "words": "has changed",
+      "means": "==",
+      "why": "The call asks whether two weeks' amounts are the same; one change is counted exactly when they are not.",
+      "no_edges": "An equality of two weekly amounts worked out from the payments: there is no figure or input to stand either side of."
+    },
+    {
+      "in": "gateway",
+      "code": "Nat.is_le(2n, changes(amounts))",
+      "quote": "Where the amount of the claimant's net earnings fluctuates and has changed more than once, or a claimant's regular pattern of work is such that he does not work every week",
+      "words": "more than",
+      "of": "changes(amounts)",
+      "why": "The code asks for at least two changes, which is more than one.",
+      "no_edges": "The number of changes is worked out from the payments and is not an input of a case, so no case field can be set against it. Examples with one change and with two cover both sides.",
+      "figure": "once",
+      "unit": "count",
+      "one_more": true
+    },
+    {
+      "in": "permitted_step",
+      "code": "Nat.is_le(1n, cycle)",
+      "quote": "(a) if there is a recognisable cycle of work, over the period of one complete cycle",
+      "words": "if there is a recognisable cycle of work",
+      "means": ">=",
+      "of": "cycle",
+      "why": "The facts give the length of the cycle in weeks, 0 for none, so there is a recognisable cycle exactly when the length is one or more.",
+      "no_edges": "The 1 stands for whether a cycle exists; the Regulations give no figure and no other input holds the threshold, so the check cannot set cases against it. Examples with cycle_weeks 4 and with none exist."
+    },
+    {
+      "in": "permitted_step",
+      "code": "Nat.is_eq(weeks, cycle)",
+      "quote": "(a) if there is a recognisable cycle of work, over the period of one complete cycle",
+      "words": "one complete cycle",
+      "means": "==",
+      "why": "One complete cycle is exactly as many weeks as the cycle lasts: fewer is part of one, more is more than one.",
+      "edges": {
+        "field": "averaging.0.weeks",
+        "base": "facts.cycle_weeks",
+        "below": "With a four-week cycle, averaging three weeks is not allowed",
+        "at": "A planned week off is part of the cycle",
+        "above": "With a four-week cycle, averaging five weeks is not allowed"
+      }
+    },
+    {
+      "in": "permitted_step",
+      "code": "Nat.is_eq(cycle, 0n)",
+      "quote": "(b) in any other case, over a period of five weeks or such other period as may, in the particular case, enable the claimant's average weekly earnings to be determined more accurately.",
+      "words": "in any other case",
+      "means": "==",
+      "why": "Any case other than a recognisable cycle of work, which the facts give as a cycle length of 0.",
+      "no_edges": "A test for the value that stands for no cycle: the Regulations give no figure, there is no length below 0, and no input holds the threshold."
+    },
+    {
+      "on_file": "weekly_rate_pence",
+      "quote": "Carer’s allowance … £86.45",
+      "figure": "£86.45",
+      "unit": "pence",
+      "set_by": {
+        "instrument": "Social Security Benefits Up-rating Order 2026 (S.I. 2026/148), article 3(1): Schedule 4 to the Social Security Contributions and Benefits Act 1992, Part III, paragraph 4",
+        "date": "2026-04-06"
+      }
+    }
+  ],
+  "allow": [
+    {
+      "in": "weeks_counted",
+      "code": "Nat.max(least, whole(pence, limit))",
+      "reason": "The floor is the caller's choice between two readings (0 as the formula reads, or 1), set out in README.md under 'A one-off smaller than the limit'. The Regulations state no minimum."
+    },
+    {
+      "in": "weekly",
+      "code": "Nat.max(1n, weeks)",
+      "reason": "Stops a division by nothing when a payment counts for no week; such a payment is put in no week, so the figure is never used."
+    },
+    {
+      "in": "after_one",
+      "code": "Nat.max(Nat.add(due, weeks_counted(period, pence, due, next)), so_far)",
+      "reason": "Keeps the latest end found while searching the list of regular payments. Which end to take where two cover the week is README.md's reading under 'Overlaps', not wording of regulation 6(3)."
+    },
+    {
+      "in": "listed",
+      "code": "Nat.is_eq(source, s)",
+      "reason": "Searching the list of employer numbers already taken."
+    },
+    {
+      "in": "add_by",
+      "code": "common(100n, b, d)",
+      "reason": "A bound on the number of steps in finding a common divisor: arithmetic only."
+    },
+    {
+      "in": "Amount.add",
+      "code": "add_by(Nat.is_eq(Nat.mod(b, d), 0n), Nat.is_eq(Nat.mod(d, b), 0n), a, b, c, d)",
+      "reason": "Asks whether one denominator divides the other, to choose how to add two fractions."
+    },
+    {
+      "in": "same",
+      "code": "Nat.is_eq(Nat.mul(a, d), Nat.mul(c, b))",
+      "reason": "The body of the helper: equality of two fractions by cross-multiplication. Its call is annotated."
+    },
+    {
+      "in": "within",
+      "code": "Nat.is_le(Nat.add(first, weeks), available)",
+      "reason": "Checks the weeks asked for are among the weeks the caller supplied: a completeness check on the input."
+    },
+    {
+      "in": "week_income",
+      "code": "over(limit, Amount{pence, 1n})",
+      "reason": "week_income is used only by claims in LAWS.bend."
+    },
+    {
+      "in": "whole",
+      "code": "1n+limit",
+      "reason": "The limit and a penny, by which reading of regulations 5 and 6(2)(b) a payment is divided into whole weeks (README); the source writes no such figure."
+    },
+    {
+      "in": "common",
+      "code": "1n+less",
+      "reason": "Greatest common divisor: rebuilds the number matched in the case above.",
+      "times": 3
+    },
+    {
+      "in": "count",
+      "code": "1n+count(rest)",
+      "reason": "Counting the weeks in a list."
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "about": "Why each number and comparison in the code of base/ that rules run is as it is. base/ has no source of its own, so each is a reason: a rule that relies on a line for what its source says quotes the source in its own figures.json. CONTRIBUTING.md sets out the form; python3 check_figures.py base checks it.",
+  "helpers": {
+    "earlier": "<",
+    "no_later": "<="
+  },
+  "entries": [],
+  "allow": [
+    {
+      "in": "next",
+      "code": "1n+a: match a: case 0n: 2n",
+      "reason": "Calendar arithmetic: the model's numbering of the days of the week."
+    },
+    {
+      "in": "next",
+      "code": "case 0n: 3n case 1n+c: match c: case 0n: 4n case 1n+d: match d: case 0n: 5n case 1n+e: match e: case 0n: 6n",
+      "reason": "Calendar arithmetic: the model's numbering of the days of the week."
+    },
+    {
+      "in": "leap",
+      "code": "Bool.or(Nat.is_eq(Nat.mod(year, 400n), 0n), Bool.and(Nat.is_eq(Nat.mod(year, 4n), 0n), Bool.not(Nat.is_eq(Nat.mod(year, 100n), 0n))))",
+      "reason": "Calendar arithmetic: the Gregorian leap year rule."
+    },
+    {
+      "in": "february",
+      "code": "29n case False{}: 28n",
+      "reason": "Calendar arithmetic: the length of February."
+    },
+    {
+      "in": "month_length",
+      "code": "match month:\n    case 0n:\n      31n\n    case 1n+a:\n      match a:\n        case 0n:\n          february(leap)\n        case 1n+b:\n          match b:\n            case 0n:\n              31n\n            case 1n+c:\n              match c:\n                case 0n:\n                  30n\n                case 1n+d:\n                  match d:\n                    case 0n:\n                      31n\n                    case 1n+e:\n                      match e:\n                        case 0n:\n                          30n\n                        case 1n+f:\n                          match f:\n                            case 0n:\n                              31n\n                            case 1n+g:\n                              match g:\n                                case 0n:\n                                  31n\n                                case 1n+h:\n                                  match h:\n                                    case 0n:\n                                      30n\n                                    case 1n+i:\n                                      match i:\n                                        case 0n:\n                                          31n\n                                        case 1n+j:\n                                          match j:\n                                            case 0n:\n                                              30n\n                                            case 1n+k:\n                                              31n",
+      "reason": "Calendar arithmetic: the lengths of the months of the year, nothing else is in this definition."
+    },
+    {
+      "in": "year_shift",
+      "code": "2n",
+      "reason": "Calendar arithmetic: a leap year of 366 days moves the day of the week on by two."
+    },
+    {
+      "in": "eve",
+      "code": "4n",
+      "reason": "Calendar arithmetic: 31 December 1999 was a Friday, numbered 4."
+    },
+    {
+      "in": "tomorrow",
+      "code": "Nat.is_lt(day, month_length(from_zero(month), leap(year))), Nat.is_lt(month, 12n)",
+      "reason": "Calendar arithmetic: whether the month or the year has another day, with twelve months in a year."
+    },
+    {
+      "in": "same",
+      "code": "Bool.and(Nat.is_eq(year_a, year_b), Bool.and(Nat.is_eq(month_a, month_b), Nat.is_eq(day_a, day_b)))",
+      "reason": "Date comparison helper: two dates are the same day."
+    },
+    {
+      "in": "earlier",
+      "code": "Bool.or(Nat.is_lt(year_a, year_b), Bool.and(Nat.is_eq(year_a, year_b), Bool.or(Nat.is_lt(month_a, month_b), Bool.and(Nat.is_eq(month_a, month_b), Nat.is_lt(day_a, day_b)))))",
+      "reason": "Date comparison helper: a is strictly before b."
+    },
+    {
+      "in": "no_later",
+      "code": "Bool.not(earlier(b, a))",
+      "reason": "Date comparison helper: a is on or before b; its calls are annotated."
+    },
+    {
+      "in": "weekend",
+      "code": "Nat.is_le(5n, weekday)",
+      "reason": "The days are numbered from Monday 0, so the days numbered 5 and above are Saturday and Sunday. What a business day is belongs to each rule: one that calls this, or business(), traces this line to its own source.",
+      "quoted_by_each_user": true
+    },
+    {
+      "in": "after",
+      "code": "2n+days",
+      "reason": "Arithmetic of the search: one more day added to the count of days on."
+    },
+    {
+      "in": "roll",
+      "code": "1n+day",
+      "reason": "Calendar arithmetic: the next day of the same month."
+    },
+    {
+      "in": "roll",
+      "code": "1n+month",
+      "reason": "Calendar arithmetic: the first day of the next month."
+    },
+    {
+      "in": "roll",
+      "code": "1n+year",
+      "reason": "Calendar arithmetic: 1 January of the next year."
+    },
+    {
+      "in": "nth",
+      "code": "1n+others",
+      "reason": "Counting through the list of days: rebuilds the number still wanted.",
+      "times": 2
+    },
+    {
+      "in": "real",
+      "code": "Bool.and(Nat.is_le(1n, month), Bool.and(Nat.is_le(month, 12n), Bool.and(Nat.is_le(1n, day), Nat.is_le(day, month_length(from_zero(month), leap(year))))))",
+      "reason": "Calendar arithmetic: a day of the calendar has a month from 1 to 12 and a day from 1 to the length of that month."
+    }
+  ]
+}

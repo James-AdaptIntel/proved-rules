@@ -85,7 +85,7 @@
     "scope": "The BendTT terms for the stated model satisfy the stated claims. Not that the claims are complete, that the reading is right, or that the JavaScript preserves them."
   },
   "tests": {
-    "worked_examples": 35,
+    "worked_examples": 39,
     "planted_mutations": {
       "count": 46,
       "note": "A finite mutation check, not a universal proof."
@@ -298,11 +298,11 @@
     },
     {
       "boundary": "proof",
-      "property": "The 35 worked examples give the hand-worked answers",
+      "property": "The 39 worked examples give the hand-worked answers",
       "stated": "yes",
       "enforced": "tested",
       "proved": "no",
-      "domain": "35 chosen case(s)",
+      "domain": "39 chosen case(s)",
       "evidence": [
         "examples.json",
         "test_model.py"

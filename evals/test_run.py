@@ -642,8 +642,8 @@ class QuestionsFlagTests(unittest.TestCase):
         code, out, err = go(["--questions"], loader=False)
         self.assertEqual(code, 0)
         headings = [line for line in out.splitlines() if line.startswith("## ")]
-        self.assertEqual(headings, [f"## Case {n}" for n in range(24)])
-        self.assertEqual(out.count("This is a question about how long copyright lasts"), 24)
+        self.assertEqual(headings, [f"## Case {n}" for n in range(39)])
+        self.assertEqual(out.count("This is a question about how long copyright lasts"), 39)
         for case in CASES:
             self.assertNotIn(case["name"], out)
         self.assertIn(q.question(CASES[11]), out)

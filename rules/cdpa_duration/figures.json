@@ -1,0 +1,116 @@
+{
+  "about": "Where each number and comparison in MODEL.bend comes from. CONTRIBUTING.md sets out the form; python3 check_figures.py rules/cdpa_duration checks it.",
+  "entries": [
+    {
+      "in": "seventy_years_from",
+      "code": "70n",
+      "quote": "Copyright expires at the end of the period of 70 years from the end of the calendar year in which the author dies, subject as follows.",
+      "figure": "70 years",
+      "unit": "years"
+    },
+    {
+      "in": "fifty_years_from",
+      "code": "50n",
+      "quote": "copyright expires at the end of the period of 50 years from the end of the calendar year in which the work was made",
+      "figure": "50 years",
+      "unit": "years"
+    },
+    {
+      "in": "Anonymous.end",
+      "code": "Nat.is_le(first, seventy_years_from(made))",
+      "quote": "if during that period the work is made available to the public, at the end of the period of 70 years from the end of the calendar year in which it is first so made available",
+      "words": "during",
+      "of": "first",
+      "edges": {
+        "field": "work.available",
+        "base": "work.made",
+        "offset": 70,
+        "below": "Anonymous work made 1990, first made available 2059: the year before the last year of the 70",
+        "at": "Anonymous work made 1990, first made available 2060: the last year of the 70",
+        "above": "Anonymous work made 1990, first made available 2061: the year after the 70 have run out"
+      }
+    },
+    {
+      "in": "Author.known_in_time",
+      "code": "Nat.is_le(year, period_end)",
+      "quote": "Subsection (2) applies if the identity of the author becomes known before the end of the period specified in paragraph (a) or (b) of subsection (3).",
+      "words": "before the end of the period",
+      "means": "<=",
+      "why": "The period ends at the end of a calendar year, so an identity that became known in that year or an earlier one became known before the end of it.",
+      "of": "year",
+      "edges": {
+        "field": "authors.0.known_from",
+        "base": "work.made",
+        "offset": 70,
+        "below": "Anonymous work made 1990, author (died 2050) identified in 2059",
+        "at": "Anonymous work made 1990, author (died 2050) identified in 2060",
+        "above": "Anonymous work made 1990, author (died 2050) identified in 2061"
+      }
+    },
+    {
+      "in": "Life.later",
+      "code": "Nat.max(x, y)",
+      "quote": "as a reference to the death of the last of them to die",
+      "words": "the last of them to die",
+      "means": ">=",
+      "why": "The last to die is the one with the later year of death.",
+      "no_edges": "The greater of two years of death: the words give no figure to stand either side of."
+    },
+    {
+      "in": "Life.death_reaches",
+      "code": "Nat.is_le(year, seventy_years_from(died))",
+      "quote": "the duration of copyright is that to which the work is entitled in the country of origin, provided that does not exceed the period which would apply under subsections (2) to (5).",
+      "words": "does not exceed",
+      "of": "year",
+      "edges": {
+        "field": "work.origin_term",
+        "base": "authors.1.died",
+        "offset": 70,
+        "below": "Foreign joint work, one author living and one who died 2025, home date 2094",
+        "at": "Foreign joint work, one author living and one who died 2025, home date 2095",
+        "above": "Foreign joint work, one author living and one who died 2025, home date 2096"
+      }
+    },
+    {
+      "in": "Term.abroad_ends_first",
+      "code": "Nat.is_le(x, seventy_years_from(made))",
+      "quote": "the duration of copyright is that to which the work is entitled in the country of origin, provided that does not exceed the period which would apply under subsections (2) to (5).",
+      "words": "does not exceed",
+      "of": "x",
+      "edges": {
+        "field": "work.origin_term",
+        "base": "work.made",
+        "offset": 70,
+        "below": "Foreign work made 2020, author living, home date 2089",
+        "at": "Foreign work made 2020, author living, home date 2090",
+        "above": "Foreign work made 2020, author living, home date 2091"
+      }
+    },
+    {
+      "in": "Term.shorter",
+      "code": "Nat.min(x, y)",
+      "quote": "the duration of copyright is that to which the work is entitled in the country of origin, provided that does not exceed the period which would apply under subsections (2) to (5).",
+      "words": "does not exceed",
+      "edges": {
+        "field": "work.origin_term",
+        "base": "authors.0.died",
+        "offset": 70,
+        "below": "Foreign work, author died 2000, home date 2069",
+        "at": "Foreign work, author died 2000, home date 2070",
+        "above": "Foreign work, author died 2000, home date 2071"
+      }
+    }
+  ],
+  "allow": [
+    {
+      "in": "Term.no_longer",
+      "code": "Nat.is_le(x, y)",
+      "reason": "Used by LAWS.bend to compare two answers. No provision of the Act."
+    },
+    {
+      "in": "Life.no_later",
+      "code": "Nat.is_le(x, y)",
+      "reason": "Used by LAWS.bend to compare two deaths. No provision of the Act."
+    }
+  ]
+}

@@ -410,8 +410,8 @@ Lean, the third prints the worked examples. After changing `MODEL.bend`, run `./
 
 ## Worked examples
 
-[`examples.json`](examples.json) has 29 cases with the days counted out by hand. We found
-no worked example that counts days in the sources listed above, so all 29 are invented
+[`examples.json`](examples.json) has 36 cases with the days counted out by hand. We found
+no worked example that counts days in the sources listed above, so all 36 are invented
 claims. A case that gives no bank holidays uses the list on file, England and Wales,
 Scotland and Northern Ireland together, as GOV.UK listed them on 9 December 2026; three
 cases give a list of their own. A few:

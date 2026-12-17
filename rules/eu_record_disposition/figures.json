@@ -1,0 +1,30 @@
+{
+  "about": "Where each number and comparison in MODEL.bend comes from. CONTRIBUTING.md sets out the form; python3 check_figures.py rules/eu_record_disposition checks it.",
+  "entries": [
+    {
+      "in": "decide_by_appraisal",
+      "code": "Nat.is_lt(yao, 30n)",
+      "quote": "shall establish its historical archives and open them to the public on the terms provided for by this Regulation after the expiry of a period of 30 years starting from the date of the creation of the document",
+      "figure": "30 years",
+      "unit": "years",
+      "words": "after the expiry of a period of",
+      "means": "<",
+      "why": "The words give the opening: after the expiry of 30 years. The code tests the other side, that the period has not yet expired, so it reads < 30. The period has expired once 30 whole years have been completed, so a record at exactly 30 is open to the public and one at 29 is not.",
+      "of": "yao",
+      "edges": {
+        "field": "years_since_archival_origin",
+        "below": "archive_selected_year_29_retains_internal",
+        "at": "archive_year_30_cleared_opens_haeu",
+        "above": "archive_31y_partial_redaction_access_copy"
+      }
+    }
+  ],
+  "allow": [
+    {
+      "in": "decide_by_appraisal",
+      "code": "Nat.is_lt(el_y, ret_y)",
+      "times": 3,
+      "reason": "Compares whole years elapsed since closure with the institution's own scheduled retention period, which the caller supplies as retention_years. No source gives that number (the README says no internal retention schedule is assumed), so there is no passage to quote. Strict less-than is the reading taken: a record has completed its retention period once elapsed_years equals retention_years (README, readings taken)."
+    }
+  ]
+}

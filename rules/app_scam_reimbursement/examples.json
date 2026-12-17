@@ -5083,6 +5083,865 @@
      "to_receiving_firm_pence": 50000
     }
    }
+  },
+  {
+   "name": "A loss a penny under the maximum given of £85,000",
+   "source": "Rule 4.15: up to the maximum level of reimbursement",
+   "working": "£84,999.99 is under the £85,000 given, so it is paid in full. Shared: £84,999.99 less the £100 maximum excess is £84,899.99; half, an odd penny dropped, is £42,449.99. The sending firm bears £42,550.",
+   "maximum_reimbursement_pence": 8500000,
+   "payments": [
+    {
+     "made_on": "2025-02-03",
+     "amount_pence": 8499999,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "figures_used": {
+     "maximum_reimbursement": {
+      "pence": 8500000,
+      "source": "given"
+     },
+     "maximum_excess": {
+      "pence": 10000,
+      "source": "on_file",
+      "period_from": "2024-10-07"
+     }
+    },
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 8499999,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 8499999,
+    "required_reimbursement_pence": 8499999,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 8499999,
+      "owes_pence": 4244999
+     }
+    ],
+    "receiving_firms_owe_total_pence": 4244999,
+    "sending_firm_bears_pence": 4255000
+   }
+  },
+  {
+   "name": "A loss exactly the maximum given of £85,000",
+   "source": "Rule 4.15: up to the maximum level of reimbursement",
+   "working": "£85,000 is up to the maximum, so it is paid in full. Shared: £84,900; half is £42,450. The sending firm bears £42,550.",
+   "maximum_reimbursement_pence": 8500000,
+   "payments": [
+    {
+     "made_on": "2025-02-03",
+     "amount_pence": 8500000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "figures_used": {
+     "maximum_reimbursement": {
+      "pence": 8500000,
+      "source": "given"
+     },
+     "maximum_excess": {
+      "pence": 10000,
+      "source": "on_file",
+      "period_from": "2024-10-07"
+     }
+    },
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 8500000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 8500000,
+    "required_reimbursement_pence": 8500000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 8500000,
+      "owes_pence": 4245000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 4245000,
+    "sending_firm_bears_pence": 4255000
+   }
+  },
+  {
+   "name": "A loss a penny over the maximum given of £85,000",
+   "source": "Rule 4.15: up to the maximum level of reimbursement",
+   "working": "£85,000 is paid and one penny is above the maximum. Shared: the maximum less £100 is £84,900; half is £42,450. The sending firm bears £42,550.",
+   "maximum_reimbursement_pence": 8500000,
+   "payments": [
+    {
+     "made_on": "2025-02-03",
+     "amount_pence": 8500001,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "figures_used": {
+     "maximum_reimbursement": {
+      "pence": 8500000,
+      "source": "given"
+     },
+     "maximum_excess": {
+      "pence": 10000,
+      "source": "on_file",
+      "period_from": "2024-10-07"
+     }
+    },
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 8500001,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 8500001,
+    "required_reimbursement_pence": 8500000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 1,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 8500001,
+      "owes_pence": 4245000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 4245000,
+    "sending_firm_bears_pence": 4255000
+   }
+  },
+  {
+   "name": "An excess a penny under the £100 maximum excess given",
+   "source": "Rule 4.15(i): up to the maximum claim excess value",
+   "working": "£99.99 is within the £100 maximum given: £900.01 is paid. Shared as if £100 had been taken: £900; half is £450.",
+   "excess_chosen_pence": 9999,
+   "maximum_excess_pence": 10000,
+   "payments": [
+    {
+     "made_on": "2025-02-03",
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "figures_used": {
+     "maximum_reimbursement": {
+      "pence": 8500000,
+      "source": "on_file",
+      "period_from": "2024-10-07"
+     },
+     "maximum_excess": {
+      "pence": 10000,
+      "source": "given"
+     }
+    },
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 100000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 100000,
+    "required_reimbursement_pence": 90001,
+    "excess_allowed_pence": 9999,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 9999,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 45000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 45000,
+    "sending_firm_bears_pence": 45001
+   }
+  },
+  {
+   "name": "An excess exactly the £100 maximum excess given",
+   "source": "Rule 4.15(i): up to the maximum claim excess value",
+   "working": "£100 is up to the maximum: £900 is paid. Shared £900; half is £450.",
+   "excess_chosen_pence": 10000,
+   "maximum_excess_pence": 10000,
+   "payments": [
+    {
+     "made_on": "2025-02-03",
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "figures_used": {
+     "maximum_reimbursement": {
+      "pence": 8500000,
+      "source": "on_file",
+      "period_from": "2024-10-07"
+     },
+     "maximum_excess": {
+      "pence": 10000,
+      "source": "given"
+     }
+    },
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 100000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 100000,
+    "required_reimbursement_pence": 90000,
+    "excess_allowed_pence": 10000,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 45000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 45000,
+    "sending_firm_bears_pence": 45000
+   }
+  },
+  {
+   "name": "An excess a penny over the £100 maximum excess given",
+   "source": "Rule 4.15(i): up to the maximum claim excess value",
+   "working": "Only £100 may be taken and one penny is not allowed: £900 is paid. Shared £900; half is £450.",
+   "excess_chosen_pence": 10001,
+   "maximum_excess_pence": 10000,
+   "payments": [
+    {
+     "made_on": "2025-02-03",
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "figures_used": {
+     "maximum_reimbursement": {
+      "pence": 8500000,
+      "source": "on_file",
+      "period_from": "2024-10-07"
+     },
+     "maximum_excess": {
+      "pence": 10000,
+      "source": "given"
+     }
+    },
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 100000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 100000,
+    "required_reimbursement_pence": 90000,
+    "excess_allowed_pence": 10000,
+    "excess_not_allowed_pence": 1,
+    "excess_above_the_maximum_excess": true,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 10000,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 45000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 45000,
+    "sending_firm_bears_pence": 45000
+   }
+  },
+  {
+   "name": "Linked claim: earlier claims paid a penny under the maximum given",
+   "source": "Rule 4.4: no new excess, and the maximum level of reimbursement applies across all linked claims",
+   "working": "One penny of the £85,000 is left, so one penny is paid; half of a penny, the fraction dropped, is nothing.",
+   "reported_on": "2025-03-20",
+   "maximum_reimbursement_pence": 8500000,
+   "earlier_linked_claims": {
+    "required_reimbursement_pence": 8499999,
+    "excess_taken_pence": 0
+   },
+   "payments": [
+    {
+     "made_on": "2025-02-20",
+     "amount_pence": 50000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 50000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 50000,
+    "required_reimbursement_pence": 1,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 49999,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 50000,
+      "owes_pence": 0
+     }
+    ],
+    "receiving_firms_owe_total_pence": 0,
+    "sending_firm_bears_pence": 1,
+    "linked_claims": {
+     "maximum_left_pence": 1,
+     "reimbursed_across_linked_claims_pence": 8500000,
+     "excess_across_linked_claims_pence": 0,
+     "earlier_claims_above_the_maximum": false,
+     "earlier_excess_above_the_maximum_excess": false
+    }
+   }
+  },
+  {
+   "name": "Linked claim: earlier claims paid exactly the maximum given",
+   "source": "Rule 4.4: no new excess, and the maximum level of reimbursement applies across all linked claims",
+   "working": "The earlier claims used the whole £85,000 and no more: nothing is left and nothing is paid.",
+   "reported_on": "2025-03-20",
+   "maximum_reimbursement_pence": 8500000,
+   "earlier_linked_claims": {
+    "required_reimbursement_pence": 8500000,
+    "excess_taken_pence": 0
+   },
+   "payments": [
+    {
+     "made_on": "2025-02-20",
+     "amount_pence": 50000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 50000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 50000,
+    "required_reimbursement_pence": 0,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 50000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 50000,
+      "owes_pence": 0
+     }
+    ],
+    "receiving_firms_owe_total_pence": 0,
+    "sending_firm_bears_pence": 0,
+    "linked_claims": {
+     "maximum_left_pence": 0,
+     "reimbursed_across_linked_claims_pence": 8500000,
+     "excess_across_linked_claims_pence": 0,
+     "earlier_claims_above_the_maximum": false,
+     "earlier_excess_above_the_maximum_excess": false
+    }
+   }
+  },
+  {
+   "name": "Linked claim: earlier claims paid a penny over the maximum given",
+   "source": "Rule 4.4: no new excess, and the maximum level of reimbursement applies across all linked claims",
+   "working": "The figures given for the earlier claims are a penny beyond the one maximum: the answer says so, and nothing is paid.",
+   "reported_on": "2025-03-20",
+   "maximum_reimbursement_pence": 8500000,
+   "earlier_linked_claims": {
+    "required_reimbursement_pence": 8500001,
+    "excess_taken_pence": 0
+   },
+   "payments": [
+    {
+     "made_on": "2025-02-20",
+     "amount_pence": 50000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 50000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 50000,
+    "required_reimbursement_pence": 0,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 50000,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 50000,
+      "owes_pence": 0
+     }
+    ],
+    "receiving_firms_owe_total_pence": 0,
+    "sending_firm_bears_pence": 0,
+    "linked_claims": {
+     "maximum_left_pence": 0,
+     "reimbursed_across_linked_claims_pence": 8500001,
+     "excess_across_linked_claims_pence": 0,
+     "earlier_claims_above_the_maximum": true,
+     "earlier_excess_above_the_maximum_excess": false
+    }
+   }
+  },
+  {
+   "name": "Linked claim: earlier excess a penny under the maximum excess given",
+   "source": "Rule 4.4: no new excess, and the maximum level of reimbursement applies across all linked claims; rule 4.15(i)",
+   "working": "£900 paid and £99.99 taken leaves £84,000.01 of the £85,000. £500 is paid in full with no new excess; half is £250.",
+   "reported_on": "2025-03-20",
+   "maximum_excess_pence": 10000,
+   "earlier_linked_claims": {
+    "required_reimbursement_pence": 90000,
+    "excess_taken_pence": 9999
+   },
+   "payments": [
+    {
+     "made_on": "2025-02-20",
+     "amount_pence": 50000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 50000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 50000,
+    "required_reimbursement_pence": 50000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 50000,
+      "owes_pence": 25000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 25000,
+    "sending_firm_bears_pence": 25000,
+    "linked_claims": {
+     "maximum_left_pence": 8400001,
+     "reimbursed_across_linked_claims_pence": 140000,
+     "excess_across_linked_claims_pence": 9999,
+     "earlier_claims_above_the_maximum": false,
+     "earlier_excess_above_the_maximum_excess": false
+    }
+   }
+  },
+  {
+   "name": "Linked claim: earlier excess exactly the maximum excess given",
+   "source": "Rule 4.4: no new excess, and the maximum level of reimbursement applies across all linked claims; rule 4.15(i)",
+   "working": "£900 paid and £100 taken leaves £84,000. £500 is paid; half is £250. The earlier excess is up to the maximum excess.",
+   "reported_on": "2025-03-20",
+   "maximum_excess_pence": 10000,
+   "earlier_linked_claims": {
+    "required_reimbursement_pence": 90000,
+    "excess_taken_pence": 10000
+   },
+   "payments": [
+    {
+     "made_on": "2025-02-20",
+     "amount_pence": 50000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 50000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 50000,
+    "required_reimbursement_pence": 50000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 50000,
+      "owes_pence": 25000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 25000,
+    "sending_firm_bears_pence": 25000,
+    "linked_claims": {
+     "maximum_left_pence": 8400000,
+     "reimbursed_across_linked_claims_pence": 140000,
+     "excess_across_linked_claims_pence": 10000,
+     "earlier_claims_above_the_maximum": false,
+     "earlier_excess_above_the_maximum_excess": false
+    }
+   }
+  },
+  {
+   "name": "Linked claim: earlier excess a penny over the maximum excess given",
+   "source": "Rule 4.4: no new excess, and the maximum level of reimbursement applies across all linked claims; rule 4.15(i)",
+   "working": "£900 paid and £100.01 taken leaves £83,999.99. £500 is paid; half is £250. The earlier excess is above the maximum excess, and the answer says so.",
+   "reported_on": "2025-03-20",
+   "maximum_excess_pence": 10000,
+   "earlier_linked_claims": {
+    "required_reimbursement_pence": 90000,
+    "excess_taken_pence": 10001
+   },
+   "payments": [
+    {
+     "made_on": "2025-02-20",
+     "amount_pence": 50000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 50000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 50000,
+    "required_reimbursement_pence": 50000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 50000,
+      "owes_pence": 25000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 25000,
+    "sending_firm_bears_pence": 25000,
+    "linked_claims": {
+     "maximum_left_pence": 8399999,
+     "reimbursed_across_linked_claims_pence": 140000,
+     "excess_across_linked_claims_pence": 10001,
+     "earlier_claims_above_the_maximum": false,
+     "earlier_excess_above_the_maximum_excess": true
+    }
+   }
+  },
+  {
+   "name": "Reported the day before the 13 months end",
+   "source": "Rule 3.11(6): no more than 13 months after the date of the final payment",
+   "working": "The only payment was on 3 February 2025, so 13 months after it is 3 March 2026. A report on 2 March 2026 is no more than 13 months after: £1,000 is paid; half of £900 is £450.",
+   "reported_on": "2026-03-02",
+   "payments": [
+    {
+     "made_on": "2025-02-03",
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 100000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 100000,
+    "required_reimbursement_pence": 100000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 45000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 45000,
+    "sending_firm_bears_pence": 55000
+   }
+  },
+  {
+   "name": "Reported on the day the 13 months end",
+   "source": "Rule 3.11(6): no more than 13 months after the date of the final payment",
+   "working": "The only payment was on 3 February 2025, so 13 months after it is 3 March 2026. A report on 3 March 2026 is no more than 13 months after: £1,000 is paid; half of £900 is £450.",
+   "reported_on": "2026-03-03",
+   "payments": [
+    {
+     "made_on": "2025-02-03",
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 100000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 100000,
+    "required_reimbursement_pence": 100000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 45000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 45000,
+    "sending_firm_bears_pence": 55000
+   }
+  },
+  {
+   "name": "Reported the day after the 13 months end",
+   "source": "Rule 3.11(6): no more than 13 months after the date of the final payment",
+   "working": "The only payment was on 3 February 2025, so 13 months after it is 3 March 2026. A report on 4 March 2026 is more than 13 months after: nothing is reimbursable.",
+   "reported_on": "2026-03-04",
+   "payments": [
+    {
+     "made_on": "2025-02-03",
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "claim_reported_in_time": false,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": false,
+      "grounds_for_refusal": [
+       "reported_late"
+      ]
+     }
+    ],
+    "claimed_pence": 100000,
+    "not_reimbursable_pence": 100000,
+    "reimbursable_pence": 0,
+    "required_reimbursement_pence": 0,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 0,
+      "owes_pence": 0
+     }
+    ],
+    "receiving_firms_owe_total_pence": 0,
+    "sending_firm_bears_pence": 0
+   }
+  },
+  {
+   "name": "Reported on 8 October 2024 with the figures left out",
+   "source": "The PSR notices, in force from 7 October 2024",
+   "working": "8 October 2024 is after the notices came into force, so the figures on file are used. £1,000 is paid; half of £900 is £450.",
+   "reported_on": "2024-10-08",
+   "payments": [
+    {
+     "made_on": "2024-10-07",
+     "amount_pence": 100000,
+     "receiving_firm": "Firm A"
+    }
+   ],
+   "expect": {
+    "figures_used": {
+     "maximum_reimbursement": {
+      "pence": 8500000,
+      "source": "on_file",
+      "period_from": "2024-10-07"
+     },
+     "maximum_excess": {
+      "pence": 10000,
+      "source": "on_file",
+      "period_from": "2024-10-07"
+     }
+    },
+    "claim_reported_in_time": true,
+    "caution_exception_lifted": false,
+    "excess_barred": false,
+    "payments": [
+     {
+      "reimbursable": true,
+      "grounds_for_refusal": []
+     }
+    ],
+    "claimed_pence": 100000,
+    "not_reimbursable_pence": 0,
+    "reimbursable_pence": 100000,
+    "required_reimbursement_pence": 100000,
+    "excess_allowed_pence": 0,
+    "excess_not_allowed_pence": 0,
+    "excess_above_the_maximum_excess": false,
+    "excess_entered_where_none_is_allowed": false,
+    "excess_entered_on_a_linked_claim": false,
+    "excess_taken_pence": 0,
+    "above_maximum_pence": 0,
+    "receiving_firms": [
+     {
+      "receiving_firm": "Firm A",
+      "reimbursable_sent_pence": 100000,
+      "owes_pence": 45000
+     }
+    ],
+    "receiving_firms_owe_total_pence": 45000,
+    "sending_firm_bears_pence": 55000
+   }
   }
  ]
 }

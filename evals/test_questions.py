@@ -59,14 +59,14 @@ CASE_11 = HEAD + (
 
 class QuestionTests(unittest.TestCase):
     def test_every_case_renders_without_its_name_working_or_source(self):
-        self.assertEqual(len(CASES), 24)
+        self.assertEqual(len(CASES), 39)
         for number, case in enumerate(CASES):
             text = q.question(case)
             for left_out in q.LEFT_OUT:
                 value = case.get(left_out)
                 if isinstance(value, str) and value:
                     self.assertNotIn(value, text, f"case {number}: {left_out}")
-            self.assertEqual(len(set(q.question(c) for c in CASES)), 24)
+            self.assertEqual(len(set(q.question(c) for c in CASES)), 39)
 
     def test_case_0_exact_text(self):
         self.assertEqual(q.question(CASES[0]), CASE_0)
