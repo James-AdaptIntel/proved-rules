@@ -38,6 +38,8 @@ const RULES = {
   app_scam_scope: { size: 100_000 },
   section_75_cca: { size: 100_000 },
   motor_finance_redress: { size: 10_000 },
+  uk_transaction_reporting_scope: { size: 100_000 },
+  eu_record_disposition: { size: 100_000 },
 };
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));

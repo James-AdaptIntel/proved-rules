@@ -19,9 +19,9 @@
     {
       "file": "ps26-3.pdf",
       "url": "https://www.fca.org.uk/publication/policy/ps26-3.pdf",
-      "read_on": "2026-12-09",
+      "read_on": "2026-12-15",
       "hash_of": "file",
-      "sha256": "adecc318e1c89d31aa7edd3a43f02f9ad9897775c02deae443dbea9e2828a355"
+      "sha256": "01120df3294d154469e7462078eb222291b766ab57843d0b885ed8bd92c48d08"
     },
     {
       "file": "ps26-3-technical-annex-1.pdf",
@@ -89,30 +89,44 @@
     {
       "file": "motor-finance-legal-challenge-be-heard-february-2027.html",
       "url": "https://www.fca.org.uk/news/statements/motor-finance-legal-challenge-be-heard-february-2027",
-      "read_on": "2026-12-11",
+      "read_on": "2026-12-15",
       "hash_of": "text",
-      "sha256": "b271dd2488defd14259430349b973c9bf6e1db9534e7051d847cdb9073260743"
+      "sha256": "a420da0bd598e9c8d77a3577394b119e5e2176d47b740af5ed1ad2c314519f79"
+    },
+    {
+      "file": "fca-not-defend-motor-finance-scheme-legal-challenges.html",
+      "url": "https://www.fca.org.uk/news/statements/fca-not-defend-motor-finance-scheme-legal-challenges-sets-out-no-scheme-plans",
+      "read_on": "2026-12-15",
+      "hash_of": "text",
+      "sha256": "de6092feeaeec5565d924ad1913d1d43d851a9915466850c75e022a1c8876fbb"
+    },
+    {
+      "file": "motor-finance-redress-analyst-briefing-december-2026-transcript.pdf",
+      "url": "https://www.fca.org.uk/publication/transcripts/motor-finance-redress-analyst-briefing-december-2026-transcript.pdf",
+      "read_on": "2026-12-15",
+      "hash_of": "file",
+      "sha256": "17693200de163942db6a8f250b4604173d10068e1035cbdab1b21ced64bf7370"
     },
     {
       "file": "motor-finance-compensation-scheme-calculation.html",
       "url": "https://www.fca.org.uk/news/statements/motor-finance-compensation-scheme-calculation",
-      "read_on": "2026-12-11",
+      "read_on": "2026-12-15",
       "hash_of": "text",
-      "sha256": "0b3e65128645a6e0d45a2ce4330698193e7fd37b68081229bb64a1968ff7f947"
+      "sha256": "9d62891282521b0b8dd3232e90780078947924c9db3dcedca194ef974bf25cf4"
     },
     {
       "file": "motor-finance-settlement-offers.html",
       "url": "https://www.fca.org.uk/firms/information-firms-motor-finance-complaints/settlement-offers",
-      "read_on": "2026-12-11",
+      "read_on": "2026-12-15",
       "hash_of": "text",
-      "sha256": "91c04fed5d3280f747b2d1907aa6d3550558b5be5e401bfbb945b830348a5ab7"
+      "sha256": "d085114bb0f7097c17c76ba7051c3c39193fc0de61f9daf2746e986cdad8da3d"
     },
     {
       "file": "motor-finance-further-information-firms.pdf",
       "url": "https://www.fca.org.uk/publication/corporate/motor-finance-further-information-firms.pdf",
-      "read_on": "2026-12-09",
+      "read_on": "2026-12-15",
       "hash_of": "file",
-      "sha256": "540371a6c15f12d31693a27ecac4bccf029ba673839337b9219da29b272a4070"
+      "sha256": "c7af0b4a187bdf72bad383d9ebdd6e189daed30be648539dca25e246aa8d5849"
     },
     {
       "file": "uksc_2024_0157_0158_0159_judgment_2bb00f4f49.pdf",

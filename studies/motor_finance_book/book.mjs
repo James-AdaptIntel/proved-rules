@@ -2,6 +2,7 @@
 //
 //   import { ASSUMPTIONS, makeBook } from './book.mjs';
 //   const book = makeBook(2026, 10000);   // [{ id, product, scheme, planted, facts }, ...]
+//   const shaped = makeBook(2026, 10000, { pcp_share: 0.7 });   // some assumptions overridden
 //
 // Each entry's `facts` is exactly what the rule takes (rules/motor_finance_redress/rule.json,
 // input properties); `id` goes in the input line and the batch runner takes it off. `product`
@@ -12,6 +13,11 @@
 // The draws are made by a small seeded generator (mulberry32), one stream per agreement, so
 // the same seed and size give the same book, byte for byte, and a smaller book is the start
 // of a larger one with the same seed. Nothing here describes any real lender's book.
+//
+// A third argument, a `shape`, overrides some of the assumptions (see SHAPE_FIELDS below and
+// README.md). With no shape, or an empty one, the book is the one ASSUMPTIONS describes, with
+// the same draws in the same order. `assumptionsFor(shape)` gives the assumptions, with their
+// labels, of the book a shape makes.
 
 export const ASSUMPTIONS = {
   agreement_date: {
@@ -177,12 +183,24 @@ export const settlementFigure = (credit, apr, first, paid, at) =>
 
 // ---- one agreement ------------------------------------------------------------------------
 
-function agreement(seed, index) {
-  const A = ASSUMPTIONS;
+function agreement(seed, index, A) {
   const rng = streamFor(seed, index);
   const id = `A${String(index + 1).padStart(6, '0')}`;
 
-  const agreed = dayText(between(rng, dayNumber(A.agreement_date.from), dayNumber(A.agreement_date.to)));
+  let dateFrom = dayNumber(A.agreement_date.from);
+  let dateTo = dayNumber(A.agreement_date.to);
+  if (A.agreement_date.years) {
+    // Only with a shape that weights the years: one more draw, before the day.
+    let yearPick = rng();
+    let year = A.agreement_date.years[A.agreement_date.years.length - 1][0];
+    for (const [each, share] of A.agreement_date.years) {
+      if (yearPick < share) { year = each; break; }
+      yearPick -= share;
+    }
+    dateFrom = Math.max(dateFrom, dayNumber(`${year}-01-01`));
+    dateTo = Math.min(dateTo, dayNumber(`${year}-12-31`));
+  }
+  const agreed = dayText(between(rng, dateFrom, dateTo));
   const firstDate = rng() < A.first_payment.one_month_share
     ? addMonths(agreed, 1)
     : dayText(dayNumber(agreed) + between(rng, A.first_payment.days_from, A.first_payment.days_to));
@@ -200,8 +218,9 @@ function agreement(seed, index) {
   const apr = rng() < A.apr.zero_share ? 0
     : A.apr.from_basis_points + A.apr.step_basis_points
       * between(rng, 0, (A.apr.to_basis_points - A.apr.from_basis_points) / A.apr.step_basis_points);
+  const balloonLow = Math.ceil(creditPounds * A.product.balloon_from);
   const balloon = pcp
-    ? 100 * between(rng, Math.ceil(creditPounds * A.product.balloon_from), Math.floor(creditPounds * A.product.balloon_to))
+    ? 100 * between(rng, balloonLow, Math.max(balloonLow, Math.floor(creditPounds * A.product.balloon_to)))
     : 0;
 
   // The schedule, fitted to the APR over the agreement's own first period.
@@ -221,9 +240,10 @@ function agreement(seed, index) {
     : { due_date: day, due_pence: amounts[i] }));
   const charge = amounts.reduce((sum, x) => sum + x, 0) - credit;
 
+  const chargeLow = Math.ceil(charge * A.commission.of_charge_from);
   const commission = apr === 0
     ? between(rng, Math.ceil(credit * A.commission.of_credit_at_zero_from), Math.floor(credit * A.commission.of_credit_at_zero_to))
-    : between(rng, Math.ceil(charge * A.commission.of_charge_from), Math.floor(charge * A.commission.of_charge_to));
+    : between(rng, chargeLow, Math.max(chargeLow, Math.floor(charge * A.commission.of_charge_to)));
 
   const facts = {
     agreement_date: agreed,
@@ -321,8 +341,200 @@ function agreement(seed, index) {
   };
 }
 
-export function makeBook(seed, size) {
+
+// ---- shapes -------------------------------------------------------------------------------
+
+export const SHAPE_FIELDS = [
+  'pcp_share', 'agreement_dates', 'agreement_years', 'term_months', 'credit_pounds', 'apr_percent',
+  'balloon_share_of_credit', 'commission_share_of_charge', 'discretionary_commission_share',
+  'tied_share', 'settled_early_share', 'voluntary_termination_share', 'repossession_share',
+];
+
+const SPAN = { from: ASSUMPTIONS.agreement_date.from, to: ASSUMPTIONS.agreement_date.to };
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const longDate = text => `${+text.slice(8, 10)} ${MONTHS[+text.slice(5, 7) - 1]} ${text.slice(0, 4)}`;
+const pc = x => `${Math.round(x * 1000) / 10}%`;
+const money = n => `£${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
+const isPlain = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+const isNumber = x => typeof x === 'number' && Number.isFinite(x);
+const joined = items => (items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
+
+const refuse = (field, message) => {
+  throw new RangeError(`shape.${field} ${message}`);
+};
+
+const share = (field, value) => {
+  if (!isNumber(value) || value < 0 || value > 1) refuse(field, `must be a number from 0 to 1 (got ${JSON.stringify(value)})`);
+  return value;
+};
+
+// An object with only the named keys.
+const object = (field, value, allowed) => {
+  if (!isPlain(value)) refuse(field, `must be an object with ${joined(allowed.map(key => `"${key}"`))}`);
+  for (const key of Object.keys(value)) {
+    if (!allowed.includes(key)) refuse(field, `has an unknown field "${key}"; the allowed fields are ${allowed.join(', ')}`);
+  }
+  return value;
+};
+
+const range = (field, value, [low, high], what) => {
+  if (!isNumber(value) || value < low || value > high) refuse(field, `must be ${what} from ${low} to ${high} (got ${JSON.stringify(value)})`);
+};
+
+// A date given as YYYY-MM-DD, a real day inside the span of the two schemes.
+const spanDay = (field, value) => {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || dayText(dayNumber(value)) !== value) {
+    refuse(field, `must be a real date written YYYY-MM-DD (got ${JSON.stringify(value)})`);
+  }
+  if (value < SPAN.from || value > SPAN.to) refuse(field, `must be from ${SPAN.from} to ${SPAN.to} (got ${value})`);
+  return value;
+};
+
+// Weights keyed by whole numbers: [[key, weight], ...] in key order, weights made to add to 1.
+const weights = (field, value, [low, high], what) => {
+  if (!isPlain(value) || Object.keys(value).length === 0) {
+    refuse(field, `must be an object of ${what} to weight, each from ${low} to ${high}, such as {"${low}": 1}`);
+  }
+  const rows = Object.entries(value).map(([key, weight]) => {
+    if (!/^\d+$/.test(key) || +key < low || +key > high) refuse(field, `has the key "${key}"; each key must be a whole number from ${low} to ${high}`);
+    if (!isNumber(weight) || weight < 0) refuse(field, `has the weight ${JSON.stringify(weight)} for "${key}"; each weight must be a number of 0 or more`);
+    return [+key, weight];
+  }).sort(([a], [b]) => a - b);
+  const total = rows.reduce((sum, [, weight]) => sum + weight, 0);
+  if (!(total > 0)) refuse(field, 'must give some key a weight above 0');
+  return rows.map(([key, weight]) => [key, weight / total]);
+};
+
+// The assumptions, with their labels, of the book a shape makes. A shape is a plain object
+// with any of SHAPE_FIELDS; one that overrides nothing gives ASSUMPTIONS itself.
+export function assumptionsFor(shape) {
+  if (shape === undefined || shape === null) return ASSUMPTIONS;
+  if (!isPlain(shape)) throw new RangeError(`shape must be an object with any of: ${SHAPE_FIELDS.join(', ')}`);
+  for (const key of Object.keys(shape)) {
+    if (!SHAPE_FIELDS.includes(key)) {
+      throw new RangeError(`shape.${key} is not a field of a shape; the allowed fields are ${SHAPE_FIELDS.join(', ')}`);
+    }
+  }
+  const given = SHAPE_FIELDS.filter(key => shape[key] !== undefined);
+  if (given.length === 0) return ASSUMPTIONS;
+  if (shape.agreement_dates !== undefined && shape.agreement_years !== undefined) {
+    throw new RangeError('shape.agreement_dates and shape.agreement_years cannot both be given: use one');
+  }
+  const A = structuredClone(ASSUMPTIONS);
+
+  if (shape.agreement_dates !== undefined) {
+    const d = object('agreement_dates', shape.agreement_dates, ['from', 'to']);
+    const from = d.from === undefined ? SPAN.from : spanDay('agreement_dates.from', d.from);
+    const to = d.to === undefined ? SPAN.to : spanDay('agreement_dates.to', d.to);
+    if (from > to) refuse('agreement_dates', `has "from" ${from} after "to" ${to}`);
+    A.agreement_date = {
+      label: `Agreement date: uniform by day from ${longDate(from)} to ${longDate(to)}.`, from, to,
+    };
+  }
+  if (shape.agreement_years !== undefined) {
+    const years = weights('agreement_years', shape.agreement_years, [+SPAN.from.slice(0, 4), +SPAN.to.slice(0, 4)], 'years');
+    A.agreement_date = {
+      label: `Agreement date: by year, ${joined(years.map(([year, w]) => `${year} ${pc(w)}`))}, then uniform by day within the year, kept within ${longDate(SPAN.from)} to ${longDate(SPAN.to)}, the span of the two schemes.`,
+      from: SPAN.from, to: SPAN.to, years,
+    };
+  }
+
+  if (shape.pcp_share !== undefined || shape.balloon_share_of_credit !== undefined) {
+    if (shape.pcp_share !== undefined) A.product.pcp_share = share('pcp_share', shape.pcp_share);
+    if (shape.balloon_share_of_credit !== undefined) {
+      const b = object('balloon_share_of_credit', shape.balloon_share_of_credit, ['min', 'max']);
+      if (b.min !== undefined) { range('balloon_share_of_credit.min', b.min, [0, 0.9], 'a share'); A.product.balloon_from = b.min; }
+      if (b.max !== undefined) { range('balloon_share_of_credit.max', b.max, [0, 0.9], 'a share'); A.product.balloon_to = b.max; }
+      if (A.product.balloon_from > A.product.balloon_to) refuse('balloon_share_of_credit', 'has "min" above "max"');
+    }
+    const p = A.product;
+    p.label = `Product: PCP ${pc(p.pcp_share)}, with a balloon of ${pc(p.balloon_from)} to ${pc(p.balloon_to)} of the credit (uniform, whole pounds) due a month after the last instalment, entered as a fixed sum; HP ${pc(1 - p.pcp_share)}, no balloon.`;
+  }
+
+  if (shape.term_months !== undefined) {
+    const shares = weights('term_months', shape.term_months, [12, 84], 'terms in whole months');
+    A.term_months = { label: `Term: ${shares.map(([months, w]) => `${months} months ${pc(w)}`).join(', ')}.`, shares };
+  }
+
+  if (shape.credit_pounds !== undefined) {
+    const c = object('credit_pounds', shape.credit_pounds, ['min', 'max']);
+    for (const key of ['min', 'max']) {
+      if (c[key] === undefined) continue;
+      if (!Number.isInteger(c[key]) || c[key] < 1000 || c[key] > 250000) {
+        refuse(`credit_pounds.${key}`, `must be a whole number of pounds from 1000 to 250000 (got ${JSON.stringify(c[key])})`);
+      }
+    }
+    const from = c.min ?? A.credit.from_pounds;
+    const to = c.max ?? A.credit.to_pounds;
+    if (from > to) refuse('credit_pounds', 'has "min" above "max"');
+    A.credit = { label: `Credit: ${money(from)} to ${money(to)}, uniform, whole pounds.`, from_pounds: from, to_pounds: to };
+  }
+
+  if (shape.apr_percent !== undefined) {
+    const r = object('apr_percent', shape.apr_percent, ['min', 'max', 'zero_share']);
+    const tenths = key => {
+      if (r[key] === undefined) return key === 'min' ? A.apr.from_basis_points : A.apr.to_basis_points;
+      if (!isNumber(r[key]) || r[key] < 0 || r[key] > 50 || Math.abs(r[key] * 10 - Math.round(r[key] * 10)) > 1e-9) {
+        refuse(`apr_percent.${key}`, `must be a number from 0 to 50 in steps of 0.1 (got ${JSON.stringify(r[key])})`);
+      }
+      return Math.round(r[key] * 10) * 10;
+    };
+    const from = tenths('min');
+    const to = tenths('max');
+    if (from > to) refuse('apr_percent', 'has "min" above "max"');
+    const zero = r.zero_share === undefined ? A.apr.zero_share : share('apr_percent.zero_share', r.zero_share);
+    const rate = bp => `${bp / 100}%`;
+    A.apr = {
+      label: zero === 0
+        ? `APR: ${rate(from)} to ${rate(to)} in steps of 0.1%, uniform; no share set apart at 0%.`
+        : `APR: 0% for ${pc(zero)} of agreements; otherwise ${rate(from)} to ${rate(to)} in steps of 0.1%, uniform.`,
+      zero_share: zero, from_basis_points: from, to_basis_points: to, step_basis_points: 10,
+    };
+  }
+
+  if (shape.commission_share_of_charge !== undefined) {
+    const c = object('commission_share_of_charge', shape.commission_share_of_charge, ['min', 'max']);
+    if (c.min !== undefined) { range('commission_share_of_charge.min', c.min, [0, 1], 'a share'); A.commission.of_charge_from = c.min; }
+    if (c.max !== undefined) { range('commission_share_of_charge.max', c.max, [0, 1], 'a share'); A.commission.of_charge_to = c.max; }
+    if (A.commission.of_charge_from > A.commission.of_charge_to) refuse('commission_share_of_charge', 'has "min" above "max"');
+    A.commission.label = `Commission: ${pc(A.commission.of_charge_from)} to ${pc(A.commission.of_charge_to)} of the charge for credit, uniform; for a 0% APR agreement, 1% to 3% of the credit.`;
+  }
+
+  if (shape.discretionary_commission_share !== undefined) {
+    const d = A.discretionary_commission;
+    d.share = share('discretionary_commission_share', shape.discretionary_commission_share);
+    d.label = `Discretionary commission arrangement: ${pc(d.share)} of agreements dated before 28 January 2021, none after. The rate charged is the APR; the lowest rate the broker could choose is the APR less 0 to 500 basis points, uniform, not below 0.`;
+  }
+  if (shape.tied_share !== undefined) {
+    A.tied.share = share('tied_share', shape.tied_share);
+    A.tied.label = `Tied arrangement: ${pc(A.tied.share)} of agreements; no captive or white label exception shown.`;
+  }
+
+  if (shape.settled_early_share !== undefined) {
+    const e = A.early_settlement;
+    e.share = share('settled_early_share', shape.settled_early_share);
+    e.label = `Full early settlement: ${pc(e.share)} of agreements, on a day uniform from 10% to 90% of the way from the agreement to the last instalment, kept only if before the redress date (otherwise the agreement runs on).`;
+  }
+  if (shape.voluntary_termination_share !== undefined) {
+    A.terminations.voluntary_termination = share('voluntary_termination_share', shape.voluntary_termination_share);
+  }
+  if (shape.repossession_share !== undefined) {
+    A.terminations.repossession = share('repossession_share', shape.repossession_share);
+  }
+  const ends = A.early_settlement.share + A.terminations.voluntary_termination + A.terminations.repossession;
+  if (ends > 1 + 1e-9) {
+    throw new RangeError('shape.settled_early_share, shape.voluntary_termination_share and shape.repossession_share must add up to 1 or less '
+      + `(they add up to ${Math.round(ends * 1e6) / 1e6})`);
+  }
+  if (shape.voluntary_termination_share !== undefined || shape.repossession_share !== undefined) {
+    A.terminations.label = `Terminations, refused by the rule on purpose: voluntary termination ${pc(A.terminations.voluntary_termination)}, repossession ${pc(A.terminations.repossession)}, dated as a settlement is and kept only if before the redress date.`;
+  }
+  return A;
+}
+
+export function makeBook(seed, size, shape) {
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw new RangeError('seed must be a whole number from 0 to 4294967295');
   if (!Number.isInteger(size) || size < 1) throw new RangeError('size must be a whole number from 1');
-  return Array.from({ length: size }, (_, i) => agreement(seed, i));
+  const A = assumptionsFor(shape);
+  return Array.from({ length: size }, (_, i) => agreement(seed, i, A));
 }

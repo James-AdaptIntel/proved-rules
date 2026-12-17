@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -18,11 +19,16 @@ test('list returns the rules, sorted', () => {
   assert.ok(names.includes('cdpa_duration') && names.includes('carers_allowance_earnings'));
 });
 
+const sha256File = path => createHash('sha256').update(readFileSync(path)).digest('hex');
+
 for (const name of list()) {
   test(`${name}: describe gives the rule and its recorded hash`, () => {
     const rule = describe(name);
     assert.equal(rule.name, name);
     assert.match(rule.module_sha256, /^[0-9a-f]{64}$/);
+    assert.equal(rule.module_sha256, sha256File(`${folder(name)}${name}.mjs`));
+    assert.equal(rule.wrapper_sha256, sha256File(`${folder(name)}${rule.entry.module}`));
+    assert.equal(rule.rule_json_sha256, sha256File(`${folder(name)}rule.json`));
     assert.deepEqual(checkSchema(rule.input, 'input'), []);
     assert.deepEqual(checkSchema(rule.output, 'output'), []);
   });
@@ -46,11 +52,13 @@ for (const name of list()) {
     const rule = describe(name);
     const envelope = await run(name, facts);
     for (const key of ['rule', 'title', 'answer', 'status', 'reviewed_by', 'caution', 'sources', 'applies_in',
-      'checked_on', 'review_by', 'past_review_date', 'not_covered', 'module_sha256']) {
+      'checked_on', 'review_by', 'past_review_date', 'not_covered', 'module_sha256', 'wrapper_sha256', 'rule_json_sha256']) {
       assert.ok(key in envelope, key);
     }
     assert.equal(envelope.rule, name);
     assert.equal(envelope.module_sha256, rule.module_sha256);
+    assert.equal(envelope.wrapper_sha256, rule.wrapper_sha256);
+    assert.equal(envelope.rule_json_sha256, rule.rule_json_sha256);
     assert.ok(envelope.caution.startsWith(statusSentence(rule)));
     assert.ok(envelope.caution.includes(rule.caution));
     assert.equal('figures_on_file' in envelope, 'figures_on_file' in rule);
@@ -277,7 +285,59 @@ test('a module changed after it was checked is refused, an untouched copy is not
     assert.throws(() => library.describe('cdpa_duration'), /recorded hash/);
     const facts = await firstExample('cdpa_duration');
     await assert.rejects(library.run('cdpa_duration', facts), /recorded hash/);
+
+    const wrapperChanged = make('wrapper-changed');
+    appendFileSync(join(wrapperChanged, 'rules', 'cdpa_duration', 'run_model.mjs'), '\n// edited\n');
+    const wrapperLib = await load(wrapperChanged);
+    assert.notEqual(wrapperLib.describe('cdpa_duration').wrapper_sha256, describe('cdpa_duration').wrapper_sha256);
+    assert.equal(wrapperLib.describe('cdpa_duration').module_sha256, describe('cdpa_duration').module_sha256);
+    const wrapperRun = await wrapperLib.run('cdpa_duration', facts);
+    assert.equal(wrapperRun.wrapper_sha256, wrapperLib.describe('cdpa_duration').wrapper_sha256);
+
+    const schemaChanged = make('schema-changed');
+    appendFileSync(join(schemaChanged, 'rules', 'cdpa_duration', 'rule.json'), '\n');
+    const schemaLib = await load(schemaChanged);
+    assert.notEqual(schemaLib.describe('cdpa_duration').rule_json_sha256, describe('cdpa_duration').rule_json_sha256);
+    const schemaRun = await schemaLib.run('cdpa_duration', facts);
+    assert.equal(schemaRun.rule_json_sha256, schemaLib.describe('cdpa_duration').rule_json_sha256);
   } finally {
     rmSync(scratch, { recursive: true, force: true });
+  }
+});
+
+test('uk_transaction_reporting_scope schema enforces trade_date and conditional underlying rules', async () => {
+  const base = await firstExample('uk_transaction_reporting_scope');
+  const rule = describe('uk_transaction_reporting_scope');
+  const venues = {
+    uk_trading_venue: false,
+    uk_overseas_mtf_otf: false,
+    gibraltar_trading_venue: false,
+    eu_trading_venue: false,
+  };
+
+  assert.deepEqual(validate(rule.input, base), []);
+
+  const invalidCases = [
+    [{ ...base, trade_date: '2020-12-31' }, 'trade_date:'],
+    [{ ...base, trade_date: '2200-01-01' }, 'trade_date:'],
+    [{ ...base, trade_date: '2025-02-29' }, 'trade_date:'],
+    [{ ...base, trade_date: '2026/07/06' }, 'trade_date:'],
+    [{ ...base, underlying: { kind: 'none', immediate: venues } }, 'underlying.immediate:'],
+    [{ ...base, underlying: { kind: 'single_chain', deeper: [] } }, 'underlying.immediate:'],
+    [{ ...base, underlying: { kind: 'single_chain', immediate: venues, constituents: [] } }, 'underlying.constituents:'],
+    [{ ...base, underlying: { kind: 'instrument_index', constituents: [] } }, 'underlying.constituents_confirmed:'],
+    [{ ...base, underlying: { kind: 'instrument_index', constituents_confirmed: true } }, 'underlying.constituents:'],
+    [{ ...base, underlying: { kind: 'instrument_index', constituents: [], constituents_confirmed: true, immediate: venues } }, 'underlying.immediate:'],
+    [{ ...base, underlying: { kind: 'basket' } }, 'underlying.constituents:'],
+    [{ ...base, underlying: { kind: 'basket', constituents: [], constituents_confirmed: false } }, 'underlying.constituents_confirmed:'],
+  ];
+
+  for (const [facts, pathPrefix] of invalidCases) {
+    const problems = validate(rule.input, facts);
+    assert.ok(problems.some(p => p.startsWith(pathPrefix)), `${pathPrefix} not in ${JSON.stringify(problems)}`);
+    await assert.rejects(
+      run('uk_transaction_reporting_scope', facts),
+      error => error instanceof RuleInputError && error.problems.some(p => p.startsWith(pathPrefix)),
+    );
   }
 });

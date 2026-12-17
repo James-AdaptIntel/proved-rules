@@ -88,12 +88,12 @@ jobs:
         env:
           VERSION: ${{ needs.tag.outputs.version }}
         run: |
-          if head="$(npm view "uk-proved-rules@$VERSION" gitHead 2>/dev/null)" && [ -n "$(npm view "uk-proved-rules@$VERSION" version 2>/dev/null)" ]; then
+          if head="$(npm view "proved-rules@$VERSION" gitHead 2>/dev/null)" && [ -n "$(npm view "proved-rules@$VERSION" version 2>/dev/null)" ]; then
             if [ "$head" != "$GITHUB_SHA" ]; then
-              echo "::error::uk-proved-rules $VERSION is already on npm, published from commit '${head:-unknown}', not $GITHUB_SHA."
+              echo "::error::proved-rules $VERSION is already on npm, published from commit '${head:-unknown}', not $GITHUB_SHA."
               exit 1
             fi
-            echo "::notice::uk-proved-rules $VERSION is already on npm from this commit. Nothing to publish."
+            echo "::notice::proved-rules $VERSION is already on npm from this commit. Nothing to publish."
             echo "already=true" >> "$GITHUB_OUTPUT"
           else
             echo "already=false" >> "$GITHUB_OUTPUT"

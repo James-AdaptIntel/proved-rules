@@ -10,7 +10,8 @@
       "challenge": "Do the proofs pass the strict checker as well as the fast one?",
       "outcome": "changed",
       "done": "Working out the day of the week of a date in 2024 ran out of fuel in the strict checker, because years were counted from nought. The model now counts years from 2000, which is itself a leap year by the 400 rule, so the leap year test is unchanged; the wrapper converts. Both checkers pass.",
-      "record": "bend PROOF.bend --verdict"
+      "record": "bend PROOF.bend --verdict",
+      "boundary": "proof"
     },
     {
       "id": 2,
@@ -19,7 +20,8 @@
       "using": "No outside reviewer",
       "challenge": "Is the 35th business day a limit on paying the victim, or only on finishing the assessment?",
       "outcome": "held",
-      "done": "Rule 4.9 requires the claim to be closed before the end of the 35th business day, and rule 4.13 says that to close it the victim must have been reimbursed for any reimbursable payments. The time limit for paying is therefore the earlier of the fifth counted day and the 35th business day. The other reading is set out on the page."
+      "done": "Rule 4.9 requires the claim to be closed before the end of the 35th business day, and rule 4.13 says that to close it the victim must have been reimbursed for any reimbursable payments. The time limit for paying is therefore the earlier of the fifth counted day and the 35th business day. The other reading is set out on the page.",
+      "boundary": "interpretation"
     },
     {
       "id": 3,
@@ -28,7 +30,8 @@
       "using": "No outside reviewer",
       "challenge": "Are the day a request is sent and the day its answer is received counted? The pause is described as a moment and the limit is counted in whole days.",
       "outcome": "changed",
-      "done": "The sources do not say. The reading taken (a day is not counted if the clock is stopped at the end of it) is stated in the caution of rule.json, at the head of the page and as reading 3, with the three other readings and how far each moves the answer. It is marked as the reading a specialist most needs to look at."
+      "done": "The sources do not say. The reading taken (a day is not counted if the clock is stopped at the end of it) is stated in the caution of rule.json, at the head of the page and as reading 3, with the three other readings and how far each moves the answer. It is marked as the reading a specialist most needs to look at.",
+      "boundary": "interpretation"
     },
     {
       "id": 4,
@@ -38,7 +41,8 @@
       "challenge": "Does every planted mistake make a named claim false and change a worked example? Twenty-nine were tried.",
       "outcome": "changed",
       "done": "Two mistakes changed worked examples but made no claim false: the last day of a time limit counted as late, and nought taken for a day found. A third, every fourth year taken for a leap year, was refused by the proofs but changed no worked example. Claims were added for the first two and a worked example reported in February 2100 for the third. All twenty-nine are now refused by the proofs and change at least one worked example.",
-      "record": "mutation_check.py"
+      "record": "mutation_check.py",
+      "boundary": "proof"
     },
     {
       "id": 5,
@@ -48,7 +52,8 @@
       "challenge": "Does the built module ever differ from the same arithmetic written out again in Python with that language's own calendar?",
       "outcome": "held",
       "done": "No difference on the worked examples, on 3,000 made-up claims, on a claim reported on each day from 7 October 2024 to the end of 2031, or on claims around the end of February and of December in every year to 2199.",
-      "record": "test_model.py"
+      "record": "test_model.py",
+      "boundary": "proof"
     },
     {
       "id": 6,
@@ -58,7 +63,8 @@
       "challenge": "Is it proved that stopping the clock never brings the time limit forward, and that another bank holiday never does?",
       "outcome": "held",
       "done": "Neither is proved. Both are tested on made-up claims with no exception found, and the page says in terms that these are tests and not proofs.",
-      "record": "test_model.py"
+      "record": "test_model.py",
+      "boundary": "proof"
     },
     {
       "id": 7,
@@ -68,7 +74,8 @@
       "challenge": "Is every statement about the sources on the page borne out by the source? The page was read against the texts, and every quotation checked by script.",
       "outcome": "changed",
       "done": "A sentence saying how a bank holiday comes to be added was removed, because none of the sources read says it. The description of what rule 4.11 holds was corrected in rule.json.",
-      "record": "check_quotations.py"
+      "record": "check_quotations.py",
+      "boundary": "interpretation"
     },
     {
       "id": 8,
@@ -78,7 +85,8 @@
       "challenge": "The page said the clock is stopped on a day exactly when one of the requests stops it, but only one direction was proved",
       "outcome": "changed",
       "done": "The other direction is now proved in two claims: a request that does not stop a day makes no difference, and with no request the clock is not stopped. A planted mistake that stops the clock on every day once any request is made is refused.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 9,
@@ -88,7 +96,8 @@
       "challenge": "The page said another reading of the day a request is sent and answered makes the time limit one business day later, or earlier, for each request; in many cases the difference is nothing",
       "outcome": "changed",
       "done": "The page now says up to one business day, and names the cases where there is no difference.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 10,
@@ -98,7 +107,8 @@
       "challenge": "rule.json cited rule 4.5 for the purposes a request may be made for; the six purposes are in rule 4.6",
       "outcome": "changed",
       "done": "rule.json now cites rules 4.5 and 4.6.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 11,
@@ -108,7 +118,8 @@
       "challenge": "Rule 4.14 was not mentioned. It counts the five business days from the sending firm's notice to the receiving firm under rule 4.1, which can fall on the business day after the report",
       "outcome": "changed",
       "done": "Checked against the rules: the wording is as the reviewer says. The count from the victim's report is kept, as rule 3.3 and Specific Requirement 1, paragraph 5.1 give it, and the page now sets rule 4.14 out as reading 8 with the other reading and a worked case. rule.json lists it under what is not covered.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 12,
@@ -118,7 +129,8 @@
       "challenge": "The page called 20 of the claims particular dates worked through; two of them are fixed facts, not dates",
       "outcome": "changed",
       "done": "The page now gives the three kinds separately.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 13,
@@ -128,7 +140,8 @@
       "challenge": "The list of periods left out gave rule 4.11 alone for the receiving firm's time to respond, and did not mention the two business hours in rule 4.1",
       "outcome": "changed",
       "done": "The page and rule.json now name rule 4.1 and rules 4.2 and 4.11.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 14,
@@ -138,7 +151,8 @@
       "challenge": "One planted mistake did not make the claim it names false: with it, the count finds no second or later day at all, so the claim that a day found is the one wanted still held",
       "outcome": "changed",
       "done": "Right. The mistake now names a new claim that it does make false: a day is found whenever enough days count. The reviewer read the other 28 planted mistakes against the claims they name and agreed with each.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 15,
@@ -148,7 +162,11 @@
       "challenge": "A claim reported late in 2199 was answered with a 35th business day in 2200, though no bank holiday in 2200 can be given",
       "outcome": "changed",
       "done": "An answer that would fall after 31 December 2199 is now refused, for the 35th business day and for the day a contribution is due, with a test of each.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "computational",
+      "secondary_boundaries": [
+        "factual"
+      ]
     },
     {
       "id": 16,
@@ -158,7 +176,8 @@
       "challenge": "No general claim said that the count finds a day at all",
       "outcome": "changed",
       "done": "Added and proved: if at least as many of the days looked at count as are wanted, a day is found.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 17,
@@ -168,7 +187,8 @@
       "challenge": "The same gap in what is proved about several requests, found again from the code",
       "outcome": "changed",
       "done": "As in challenge 8: two claims and a planted mistake.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 18,
@@ -178,7 +198,8 @@
       "challenge": "A test description spoke of three century years where the years it covers hold one",
       "outcome": "changed",
       "done": "Corrected: the century year 2100.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 19,
@@ -188,7 +209,8 @@
       "challenge": "Several refusals had no test: a date after 2199, 29 February in a year that is not a leap year, nothing where a date should be, unknown or missing facts inside a request or a contribution, and a contribution for which no fifth business day comes",
       "outcome": "changed",
       "done": "Seventeen cases were added, and four things that are not claims. All were already refused.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 20,
@@ -198,7 +220,8 @@
       "challenge": "The arithmetic written out again in the tests takes the same reading of the day a request is sent and answered as the model, so it cannot catch a mistake in that reading",
       "outcome": "changed",
       "done": "That is so and is now said in the test file. The reading is stated on the page as the one a specialist most needs to look at.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 21,
@@ -208,7 +231,8 @@
       "challenge": "No planted mistake took the later of the two limits, took a day to be before itself, or shortened the days in which the 35th business day is looked for",
       "outcome": "changed",
       "done": "Three planted mistakes were added, each naming a claim it makes false, and a mistake now counts as refused only when the checker reports a proof that fails at a named place. All 33 are refused and change a worked example.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 22,
@@ -218,7 +242,8 @@
       "challenge": "The wrapper works the 35th business day out more than once for one claim, and could be made quicker by calling a smaller function",
       "outcome": "held",
       "done": "Not taken. The wrapper calls the function the claims are about, so what is proved of the time limit is proved of what the wrapper returns. The saving is small.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 23,
@@ -228,7 +253,8 @@
       "challenge": "build.sh does not rerun the proofs with the Lean-proven kernel, and rule.json gives the limits on the lists in words only",
       "outcome": "changed",
       "done": "A note in build.sh now says where the second check happens. The library's reader of rule.json was taught the most entries a list may have, with a test, and rule.json now gives the limits on both lists as well as stating them in words.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 24,
@@ -238,7 +264,8 @@
       "challenge": "The day of the week is found by counting every day of every year since 2000, which is slow for late dates and could run out of stack",
       "outcome": "changed",
       "done": "Measured first: a claim reported in 2025 took 0.68 thousandths of a second and one reported in November 2199 took 4.8; the deepest ran in a stack of 130 KB where Node's own is 984 KB, so no date was near the limit. Taken in part: a year is now stepped over in one move, one day on for 365 days and two for a leap year, with a claim proved for every year that this is the same as counting each day of it, and two planted mistakes. Both claims now take about 0.1 thousandths of a second and the rule's tests 8 seconds where they took 31. Working the day out by remainders was not taken: it needs a further proof for no gain that could be measured.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 25,
@@ -248,7 +275,8 @@
       "challenge": "A request for information made on the day of the report and answered the next day stops no day: the reading that decides this should be shown to a specialist",
       "outcome": "changed",
       "done": "Checked by running it: reported Thursday 3 April 2025, asked that day, answered 4 April, the limit is Thursday 10 April with the request or without it. The reading is kept. The case is now set out under reading 3 with the other reading's answer (Friday 11 April) and a sentence asking a payments specialist to say which is right; it is a worked example and a claim about that one case, and a new claim proved for every date says no day from the answer on is stopped.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 26,
@@ -258,7 +286,8 @@
       "challenge": "A notice to the receiving firm dated before the victim was paid is answered and can show the receiving firm as late, though rule 5.1 makes the contribution payable only once the victim has been paid, rule 5.9(1) forbids asking for it before then, and SR1 paragraph 5.13 says the same",
       "outcome": "changed",
       "done": "Confirmed by running the reviewer's case: reported 3 April 2025, paid 10 April, notified 4 April, and the answer gave a day for the receiving firm to pay. The rule now refuses a notice dated before paid_on when both are given, naming rules 5.1 and 5.9(1). Notice and payment on the same day are answered. Without paid_on the rule cannot check and says so. Two refused cases and a test of the day before, the same day and no payment date are added, and reading 9 on the page sets out the rules and what is not checked (rule 4.2's three business days for the receiving firm to respond).",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "factual"
     },
     {
       "id": 27,
@@ -268,7 +297,8 @@
       "challenge": "In the worked example of the receiving firm's five business days, the victim is paid on 10 April and the receiving firm notified on 22 April, which looks late against rule 4.11(2)'s one business day after the assessment",
       "outcome": "changed",
       "done": "The dates are kept, as they are possible, and the working now gives the order of events: the victim was paid on 10 April, before the assessment was finished, as rule 4.2 allows; the assessment finished on Thursday 17 April; and the notice went on Tuesday 22 April, the next business day after the Easter holidays, within rule 4.11(2)'s one business day.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 28,
@@ -278,7 +308,8 @@
       "challenge": "That stopping the clock never brings the time limit forward, and that another bank holiday never does, are only tested; both can be proved from one lemma about the count",
       "outcome": "changed",
       "done": "Proved. Six claims are added: another request never brings the time limit forward; and another bank holiday never brings forward the 35th business day, the time limit, or the receiving firm's fifth business day, each where the day is found with the holiday listed (it is then found without it, and no later). bend PROOF.bend checks 58 claims and the checker built on the Lean-proven kernel agrees. Four planted mistakes aimed at these claims (two requests cancelling each other, only the first bank holiday looked at, for the time limit and for the receiving firm, and a time limit of one day when no fifth counted day comes) are each refused, 39 of 39 in all. The tests that checked the two properties on made-up claims still run.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 29,
@@ -288,7 +319,8 @@
       "challenge": "The rule gives two time limits, but the scheme's other time limits run on the same business days: the end of the third business day before which the assessment cannot be closed unless every receiving firm has answered (rule 4.2), the last day given to a receiving firm to answer a request (rule 4.7), one business day to tell the receiving firm the outcome (rules 4.11(2) and 4.12(2)), the repatriation days (rules 6.4 and 6.5), and the CHAPS rules' own business days, which leave out public holidays as well as bank holidays",
       "outcome": "open",
       "done": "Agreed that these belong here. Each is a new day for the rule to give, with its own reading of the rule's words and its own proofs and examples, and the CHAPS days need the CHAPS definition read clause by clause. Not done in this round; the page lists rule 4.2's three business days as not checked.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 30,
@@ -298,7 +330,8 @@
       "challenge": "bank_holidays was a required input and the rule held no bank holidays, so a list left short, or wrong, made the business-day clock quietly wrong, and nothing in the answer showed it",
       "outcome": "changed",
       "done": "The rule now holds the bank holidays: GOV.UK's three lists (England and Wales, Scotland and Northern Ireland, taken together, as the definition of a Business day counts a bank holiday in any part of the United Kingdom) from 7 October 2024 to 31 December 2029, generated from the file read on 9 December 2026. bank_holidays is optional; left out, the list on file is used, and a list given is used in its place, even an empty one. Every answer says which list it used (bank_holidays_used), naming the file, the day, the hash and the last day covered. A claim whose 35th business day or contribution day would fall after 31 December 2029 is refused with the list on file, and is not counted on without holidays. Twenty-one claims are added and proved: the list on file holds every bank holiday of each part and nothing else; it covers every day of a year to 2029 and none after; past its end there is no answer; and single cases at the edges (7 and 8 November 2029, 20 and 21 December 2029) and for St Andrew's Day, St Patrick's Day and the Battle of the Boyne holiday. Ten planted mistakes aimed at them are each refused, 49 of 49 in all. Five worked examples are added, and a test that the address, day and hash in the answer are those in sources.json.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "factual"
     },
     {
       "id": 31,
@@ -308,7 +341,8 @@
       "challenge": "run_model.mjs crashed when imported where node's first argument is not a file (as from node -e with an argument), and did nothing when run through a link where node keeps the link's path (--preserve-symlinks-main).",
       "outcome": "changed",
       "done": "Right, and reproduced: importing it from node -e with an argument threw ENOENT, and run through a linked copy of the library with --preserve-symlinks-main it printed nothing. Both paths are now resolved inside a try, so a link runs it and a first argument that is not a file means it is not being run. The library's tests/wrappers.test.mjs tests both cases for every rule; on the old wrapper both failed. No answer changes.",
-      "record": "tests/wrappers.test.mjs"
+      "record": "tests/wrappers.test.mjs",
+      "boundary": "implementation"
     }
   ]
 }

@@ -9,7 +9,8 @@
       "using": "No outside reviewer",
       "challenge": "Is the CHAPS arithmetic the Faster Payments arithmetic, so that the model can be used again and not copied? The two texts were read clause by clause.",
       "outcome": "changed",
-      "done": "The clauses are the same but for rule 3.11(1), which under the CHAPS wording saves a payment made while vulnerable only if the vulnerability had a material impact. The rule was built as a layer over the Faster Payments model with that one difference, and the claims prove where the two rules agree, where they part and which way."
+      "done": "The clauses are the same but for rule 3.11(1), which under the CHAPS wording saves a payment made while vulnerable only if the vulnerability had a material impact. The rule was built as a layer over the Faster Payments model with that one difference, and the claims prove where the two rules agree, where they part and which way.",
+      "boundary": "interpretation"
     },
     {
       "id": 2,
@@ -18,7 +19,8 @@
       "using": "No outside reviewer",
       "challenge": "Can a claim that mixes CHAPS and Faster Payments payments be answered? The CHAPS definitions set its maximum and its excess by what was done under the Faster Payments rules.",
       "outcome": "changed",
-      "done": "Left out, with the reason given on the page and in rule.json: the Faster Payments rules say nothing of such claims and the regulator made no provision, so a model would rest on a guess about the other side. The rule says wherever it describes itself that it takes claims made wholly of CHAPS payments."
+      "done": "Left out, with the reason given on the page and in rule.json: the Faster Payments rules say nothing of such claims and the regulator made no provision, so a model would rest on a guess about the other side. The rule says wherever it describes itself that it takes claims made wholly of CHAPS payments.",
+      "boundary": "interpretation"
     },
     {
       "id": 3,
@@ -27,7 +29,8 @@
       "using": "No outside reviewer",
       "challenge": "Should money recovered after the victim was paid be shared half and half until each firm has its money back, as the Faster Payments rule in this library does?",
       "outcome": "changed",
-      "done": "Not carried over. The half and half reading rests on a policy statement about Faster Payments. The CHAPS rule answers only once at least the required reimbursement has been recovered, where rule 6.3 settles every figure, and refuses a smaller sum with a message. It is proved that in the case answered the Faster Payments working gives the same three figures."
+      "done": "Not carried over. The half and half reading rests on a policy statement about Faster Payments. The CHAPS rule answers only once at least the required reimbursement has been recovered, where rule 6.3 settles every figure, and refuses a smaller sum with a message. It is proved that in the case answered the Faster Payments working gives the same three figures.",
+      "boundary": "interpretation"
     },
     {
       "id": 4,
@@ -37,7 +40,8 @@
       "challenge": "Do the proofs pass the strict checker as well as the fast one?",
       "outcome": "changed",
       "done": "A worked claim about the contribution on a 250,000 pound payment ran out of fuel in the strict checker. It was restated on a 1,000 pound payment, and the 250,000 pound case is kept as a worked example and in the tests.",
-      "record": "bend PROOF.bend --verdict"
+      "record": "bend PROOF.bend --verdict",
+      "boundary": "proof"
     },
     {
       "id": 5,
@@ -47,7 +51,8 @@
       "challenge": "Does every planted mistake make a named claim false and change a worked example? Fifteen were tried in this rule's layer.",
       "outcome": "changed",
       "done": "Two mistakes in the answer for each payment changed worked examples but made no claim false. Two worked claims were added (the payment is marked not reimbursable, and the ground given is the consumer standard of caution). All fifteen are now refused by the proofs and change at least one worked example.",
-      "record": "mutation_check.py"
+      "record": "mutation_check.py",
+      "boundary": "proof"
     },
     {
       "id": 6,
@@ -56,7 +61,8 @@
       "using": "No outside reviewer",
       "challenge": "Does a receiving firm ever owe more under this rule than under the Faster Payments rule on the same findings?",
       "outcome": "changed",
-      "done": "Yes: a payment refused under rule 3.11(1) drops out of the shares, so another firm's share of a smaller payment can be larger. No claim says otherwise. The case was added as a worked example and set out on the page under what writing it down brought out."
+      "done": "Yes: a payment refused under rule 3.11(1) drops out of the shares, so another firm's share of a smaller payment can be larger. No claim says otherwise. The case was added as a worked example and set out on the page under what writing it down brought out.",
+      "boundary": "interpretation"
     },
     {
       "id": 7,
@@ -66,7 +72,8 @@
       "challenge": "Is every statement about the sources on the page borne out by the source? The page was read against the texts, and every quotation checked by script.",
       "outcome": "changed",
       "done": "The page said rule 3.7 speaks of reimbursable payments; it does not, and the sentence now rests on rule 5.5, quoted. A table of recovered money gave a row that was not a worked example; it was replaced with rows that are. Three passages in quotation marks that were not quotations were reworded.",
-      "record": "check_quotations.py"
+      "record": "check_quotations.py",
+      "boundary": "interpretation"
     },
     {
       "id": 8,
@@ -76,7 +83,8 @@
       "challenge": "Did any test taken over from the Faster Payments rule fail against this rule for a reason other than the two differences in the wording?",
       "outcome": "held",
       "done": "None. The tests that changed are the caution ground, money recovered after payment, the hash record and the count of worked examples. 2,000 made-up claims run through both rules agree and differ exactly where the claims say.",
-      "record": "test_model.py"
+      "record": "test_model.py",
+      "boundary": "proof"
     },
     {
       "id": 9,
@@ -86,7 +94,8 @@
       "challenge": "The table of the two texts cited rule 3.11(7) of the Faster Payments rules for 7 October 2024; that rule has six tests and the date is in 3.11(6)",
       "outcome": "changed",
       "done": "Checked against the Faster Payments rules and corrected in the table.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 10,
@@ -96,7 +105,8 @@
       "challenge": "The page said that where the exception is lifted all four figures are the Faster Payments figures, but only three of the four were proved: what is not reimbursable was missing",
       "outcome": "changed",
       "done": "The fourth claim is added and proved, and a planted mistake that falsifies it is refused and changes worked examples.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 11,
@@ -106,7 +116,8 @@
       "challenge": "rule.json cited the Faster Payments clause numbers for the two dates",
       "outcome": "changed",
       "done": "The descriptions now cite the CHAPS clauses: 3.8.1 and 3.11(6) for the 13 months, and 3.2, 3.8.2 and 3.11(7) for 7 October 2024.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 12,
@@ -116,7 +127,8 @@
       "challenge": "Four of this rule's functions for linked claims (the part above the maximum, what each firm owes, what the firms owe in all and what the sending firm bears) appeared in no claim and no planted mistake, so a mistake in any of them would have passed the proofs",
       "outcome": "changed",
       "done": "Four claims are added, the same four the Faster Payments rule proves for its own answers, with four planted mistakes, each refused and each changing a worked example.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 13,
@@ -126,7 +138,8 @@
       "challenge": "On a linked claim the answer could give the warning that the excess entered is above the maximum excess",
       "outcome": "changed",
       "done": "Fixed in the Faster Payments model this rule is a layer over, with a claim and a planted mistake there; this rule's built module was rebuilt and its tests check it.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "computational"
     },
     {
       "id": 14,
@@ -136,7 +149,8 @@
       "challenge": "rule.json did not say that a receiving firm's label may not be blank, or that nothing goes to either firm when money is recovered before the victim is paid",
       "outcome": "changed",
       "done": "Both are now said, with the limit of 1,000 payments.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 15,
@@ -146,7 +160,8 @@
       "challenge": "A test of linked claims lowered the maximum in nearly every made-up scam where it said about half",
       "outcome": "changed",
       "done": "The test now does what it says.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 16,
@@ -156,7 +171,8 @@
       "challenge": "A test description gave the wrong number of keys, and the tests did not try nothing at all in place of a claim or an amount above the largest in a field other than a payment",
       "outcome": "changed",
       "done": "The description is corrected and the cases added: twelve inputs that are not a claim or carry a number that is not a number of pence, and an amount one above the largest in four fields.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 17,
@@ -166,7 +182,8 @@
       "challenge": "build.sh does not rerun the proofs with the Lean-proven kernel",
       "outcome": "changed",
       "done": "A note in build.sh now says where the second check happens. Nothing else was changed: the library's check reruns the proofs with the second checker and rebuilds the module to compare it byte for byte.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 18,
@@ -176,7 +193,8 @@
       "challenge": "The refusal for a claim too large said every claim whose reimbursable payments come to £562,949,953,421.31 or less is answered, but a claim with large payments that are not reimbursable, or with large figures for earlier linked claims, was refused below that",
       "outcome": "changed",
       "done": "Right, and both of the reviewer's claims were refused as described. No answer was ever wrong: the claims were refused. The guarantee now counts what the module adds up: every payment of the claim, reimbursable or not, and on a linked claim the earlier claims' required reimbursement and excess taken. The refusal and rule.json say so. A test answers claims at that size, linked and not, with refused payments among them, and refuses the reviewer's two claims with the new words. 3,000 made-up claims at that size, half of them linked, were all answered.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 19,
@@ -186,7 +204,8 @@
       "challenge": "excess_entered_where_none_is_allowed is false on a linked claim with an excess entered, although no excess is allowed there, so a program reading the name would take it that the excess was allowed",
       "outcome": "changed",
       "done": "True of the code, and the answer was already right: excess_not_allowed_pence gives the excess entered and excess_entered_on_a_linked_claim is true. The flag is the bar for a vulnerable victim (rule 4.15(iii)). rule.json now says that, says the flag is not raised by a linked claim on its own, and says that excess_not_allowed_pence above 0 is how to tell whether any excess entered is not allowed. The name is kept, because programs may already read it.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 20,
@@ -196,7 +215,8 @@
       "challenge": "On a linked claim, recovered_funds is worked out against this claim only, not across the linked claims",
       "outcome": "changed",
       "done": "Right. The input was already described as money recovered from the reimbursable payments of this claim. rule.json, and the Faster Payments rule's page that this page points to, now list among what is left out money recovered from an earlier claim's payments or shared across linked claims, and say that recovered_funds is worked out against what this claim requires and what its receiving firms owe.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "factual"
     },
     {
       "id": 21,
@@ -206,7 +226,8 @@
       "challenge": "The wrappers of this rule and the Faster Payments rule are about 95% the same and could share one module",
       "outcome": "changed",
       "done": "Done afterwards, the same day. The Faster Payments wrapper now holds the checks and the answer for both rules, and the CHAPS wrapper gives it the CHAPS model and the CHAPS way of sharing money recovered after the victim was paid (69 lines, from 328). Before and after were compared on every worked example of both rules, 4,000 made-up claims and 386 claims aimed at money recovered, the CHAPS-only refusal and claims too large: every answer and every refusal is the same, character for character, and so is what the command line prints.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 22,
@@ -216,7 +237,8 @@
       "challenge": "Linked claims are not always paid between them what one claim holding all their payments would be, and the docstring of this rule's linked-claims test said they were",
       "outcome": "changed",
       "done": "Right for this rule too, which reads linked claims as the Faster Payments rule does. The docstring now says what the test checks. Reading 1 points to the Faster Payments page's new table of where linked claims and one claim differ, and a new test runs each of its seven rows through this rule: every figure is the same.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 23,
@@ -226,7 +248,8 @@
       "challenge": "Money recovered in part after the victim was paid is refused, and so are claims mixing CHAPS and Faster Payments payments; Pay.UK's Best Practice Guide would settle them",
       "outcome": "held",
       "done": "Both are left out, with the reasons on the page (reading 3 and What is left out). The CHAPS rules send the reader to Pay.UK's Best Practice Guidance for partial repatriation, which is not published, and a hybrid claim needs what was done on the Faster Payments side, which neither set of rules provides for. Such claims are refused with a message, not answered on a guess.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 24,
@@ -236,7 +259,8 @@
       "challenge": "Where the firm paid the victim less than the rules require, what it claimed from each receiving firm is still compared with the contribution on full payment, so a claim of that full contribution is shown as agreeing, though rule 5.1 makes nothing payable until the victim is paid in full",
       "outcome": "changed",
       "done": "Confirmed: the comparison was the same code as the Faster Payments rule's. Where paid_to_victim_pence is less than required, no entry of claimed_from_receiving_firms now agrees: it says not_yet_payable and why, since rule 5.1 makes nothing payable until the victim has been paid. The CHAPS rules have no counterpart of the Faster Payments requirement that shares 50% of what was paid, so no figure is given for a victim paid in part (reading 7). 4 claims, 2 worked examples and 2 planted mistakes were added, among the mistakes one that puts the old comparison back.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "computational"
     },
     {
       "id": 25,
@@ -246,7 +270,8 @@
       "challenge": "The Maximum Reimbursement Amount and the Maximum Claim Excess were required inputs, though Annex A writes both figures in, and figures_on_file in rule.json was never used, so a caller who passed a wrong cap got a correctly computed wrong answer from a rule that already held the published figures",
       "outcome": "changed",
       "done": "Confirmed. The two figures are now optional, as under the Faster Payments rule, and the rule holds the figures written into Annex A (£85,000 and £100) for a claim reported on or after 7 October 2024, its effective date. Left out for an earlier claim, the claim is refused; a figure given is used in place of the one on file; every answer carries figures_used. The CHAPS model has its own period and figures, quoted from Annex A, and shares the choice between a figure given and one left out with the Faster Payments model. The new reading (6) says why the day of the report decides and what the other reading would change; 7 planted mistakes and 8 worked examples were added. A change to Annex A across linked claims is not covered, and is said to be left out.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "factual"
     },
     {
       "id": 26,
@@ -256,7 +281,8 @@
       "challenge": "owes_pence and agrees cite rule 5.1 without saying that it also needs the claim data listed in clause 5.3 before a contribution is payable",
       "outcome": "changed",
       "done": "Right. owes_pence now says the contribution is not payable until the victim has been paid what the rules require, and not_covered says that the data condition is not checked.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 27,
@@ -266,7 +292,8 @@
       "challenge": "The page's account of the wrapper leaves out its own answer on a claim made while the victim is paid short",
       "outcome": "changed",
       "done": "Right. The page now says it.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 28,
@@ -276,7 +303,8 @@
       "challenge": "No worked example has a linked claim and a victim paid short",
       "outcome": "changed",
       "done": "A worked example of one was added. A victim paid nothing, and a firm sent nothing reimbursable, get the same entry as any other short payment under this rule, so no separate cases were added for them.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 29,
@@ -286,7 +314,11 @@
       "challenge": "A £1,000 claim with the excess barred, £900 paid to the victim and all £1,000 recovered afterwards was answered as for payment in full: nothing to the victim and £500 to each firm, though the victim was £100 short and rule 6.3 applies only where the sending firm has paid the Reimbursable Amount",
       "outcome": "changed",
       "done": "Confirmed by running it. Where paid_to_victim_pence is less than required, money entered as recovered after the victim was paid is now refused, and money entered as recovered before (rule 6.2) goes to the victim only while it and what was paid are no more than the reimbursable payments. Past that it is refused too: the same case entered that way gave a victim who had £900 a further £1,000. Reading 8 says why and gives the other readings' figures. 9 claims, 2 worked examples and 2 planted mistakes were added.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "computational",
+      "secondary_boundaries": [
+        "interpretation"
+      ]
     },
     {
       "id": 30,
@@ -296,7 +328,8 @@
       "challenge": "The description of recovered_funds.when says the sending firm had not yet paid the victim, so a caller who has paid in part may not see that before_the_victim_was_paid is the one to use",
       "outcome": "changed",
       "done": "Right. The description now says the victim had not been paid what the rules require, which takes in money that came back after a part payment.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "factual"
     },
     {
       "id": 31,
@@ -306,7 +339,8 @@
       "challenge": "The refusal of money entered as recovered after a victim paid short does not tell the caller how to enter it",
       "outcome": "changed",
       "done": "Right. The message now says: enter it as before_the_victim_was_paid (rule 6.2).",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 32,
@@ -316,7 +350,8 @@
       "challenge": "within_the_loss adds the money recovered to what was paid even where the victim was paid in full, so a claim with the largest figure that can be entered as paid is now refused though it was answered before",
       "outcome": "changed",
       "done": "Confirmed by running it. The sum is now worked only while the victim is short, and a test sends the largest figure.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "computational"
     },
     {
       "id": 33,
@@ -326,7 +361,8 @@
       "challenge": "No test shows that the two new refusals are RangeErrors, or that more recovered than the claim's payments is still refused first on a claim paid short",
       "outcome": "changed",
       "done": "Right. A test was added for both.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 34,
@@ -336,7 +372,8 @@
       "challenge": "run_model.mjs, which uses app_scam_reimbursement's command-line part, crashed when imported where node's first argument is not a file (as from node -e with an argument), and did nothing when run through a link where node keeps the link's path (--preserve-symlinks-main).",
       "outcome": "changed",
       "done": "Right, and reproduced: importing it from node -e with an argument threw ENOENT, and run through a linked copy of the library with --preserve-symlinks-main it printed nothing. Both paths are now resolved inside a try, so a link runs it and a first argument that is not a file means it is not being run. The library's tests/wrappers.test.mjs tests both cases for every rule; on the old wrapper both failed. No answer changes. The fix is in app_scam_reimbursement's command-line part, which this rule's wrapper calls.",
-      "record": "tests/wrappers.test.mjs"
+      "record": "tests/wrappers.test.mjs",
+      "boundary": "implementation"
     }
   ]
 }

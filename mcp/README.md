@@ -18,7 +18,7 @@ node mcp/server.mjs
 Or from npm:
 
 ```bash
-npx -y uk-proved-rules
+npx -y proved-rules
 ```
 
 Most assistants that support MCP take a configuration like this. The exact place to put it
@@ -27,9 +27,9 @@ depends on the assistant:
 ```json
 {
   "mcpServers": {
-    "uk-proved-rules": {
+    "proved-rules": {
       "command": "npx",
-      "args": ["-y", "uk-proved-rules"]
+      "args": ["-y", "proved-rules"]
     }
   }
 }
@@ -89,14 +89,17 @@ in 1990 whose one UK author died in 2000:
     "An author's nationality, the work's country of origin (section 15A) and the term that country gives; you supply them.",
     "Whether the years you give are consistent with each other; the model does not check."
   ],
-  "module_sha256": "c89d536cdb5e25571a9f9caee25936b26cb4e2ea2fe7c88be4f4c6bb8cb07ed3"
+  "module_sha256": "886f357623f1fcd2c3d16df0059d937fdebd24dc0f16bd69078e048ff2c018d6",
+  "wrapper_sha256": "3c39d28a63f513ca549048fb31f5320cd2727518c8600854fe92a7d5bc3fb159",
+  "rule_json_sha256": "eb3366f88adb642d2e3cad4d9680a61cb3434dc58e258091a8930e7db04c4500"
 }
 ```
 
-`module_sha256` is the hash of the module built from the rule's model, as it is on the disk of
-the machine answering. It must equal the hash recorded when the rule was checked, and a call
-is refused if it does not. It covers that one file: not the hand-written wrapper beside it
-and not `rule.json`.
+These three digests define the exact per-rule verification boundary on the machine answering:
+
+- `module_sha256` is the SHA-256 of the Bend-compiled kernel (`<rule>.mjs`). Before executing, `index.mjs` hashes `<rule>.mjs` on disk and refuses the call if it does not match the digest recorded in `<rule>.mjs.sha256`.
+- `wrapper_sha256` is the SHA-256 of the rule's JS wrapper (`run_model.mjs`), and `rule_json_sha256` is the SHA-256 of `rule.json`, both hashed live from disk in Node (`index.mjs`) and pinned at build time inside `browser.mjs` (verified by `check.py` via `node lib/build_browser.mjs --check`).
+- Shared runtime files (`index.mjs`, `lib/envelope.mjs`, `lib/schema.mjs`, and `mcp/server.mjs`) are outside these per-rule digests and belong to the package/commit as a whole.
 
 The assistant is told, in the server's instructions and in each tool's description, to pass
 the status and caution on to the person. If the facts do not fit what the rule asks for, the
@@ -130,8 +133,8 @@ covers:
 
 Each rule also offers three resources: the readings it takes where its source leaves room,
 what it leaves out, and its whole page. Their addresses are
-`uk-proved-rules://rules/<rule>/readings`, `uk-proved-rules://rules/<rule>/left-out` and
-`uk-proved-rules://rules/<rule>/page`. An assistant lists them with `resources/list` and
+`proved-rules://rules/<rule>/readings`, `proved-rules://rules/<rule>/left-out` and
+`proved-rules://rules/<rule>/page`. An assistant lists them with `resources/list` and
 fetches one with `resources/read`, which hands back the text as markdown. They are the
 rule's own page (`rules/<rule>/README.md`) read from the disk beside the server, and
 nothing else: no other file, no web page. A part is offered only if the page has that
@@ -141,11 +144,14 @@ in revision 2026-07-28, and -32002 in the earlier revisions.
 
 ## Limits
 
-- There are seven rules: how long copyright lasts (section 12 of the Copyright, Designs and
+- There are ten rules: how long copyright lasts (section 12 of the Copyright, Designs and
   Patents Act 1988), the Carer's Allowance weekly earnings limit, whether a lender is liable
-  with a supplier (sections 75 and 75A of the Consumer Credit Act 1974), and four on
-  reimbursing the victim of a push payment scam: whether a Faster Payments claim is covered,
-  the amounts for Faster Payments, the amounts for CHAPS, and the time limits.
+  with a supplier (sections 75 and 75A of the Consumer Credit Act 1974), four on
+  reimbursing the victim of a push payment scam (Faster Payments scope, Faster Payments
+  amounts, CHAPS amounts, and Faster Payments time limits), FCA motor finance commission
+  redress (CONRED 5 and 6), EU and EIB record disposition and hold gating (Regulation (EU)
+  2018/1725 and Regulation 354/83), and UK transaction reporting instrument scope (UK MiFIR
+  Art. 26(2), PS26/15 flexibility, and FCA MAR 14).
 - None has been checked by a specialist. "Proved" means the program keeps the claims
   written about it. It does not show the rule reads the source correctly.
 - A rule fills in a figure only where it holds that figure on file for the case's period

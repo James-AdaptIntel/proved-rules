@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Release one version of uk-proved-rules.
+# Release one version of proved-rules.
 #
 #     tools/release.sh VERSION          show what would happen, change nothing
 #     tools/release.sh VERSION --go     do it
@@ -52,11 +52,13 @@ done
 [ -z "$(git status --porcelain)" ] || stop "this checkout has uncommitted changes"
 git fetch --quiet origin main --tags || stop "git fetch failed"
 [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || stop "main is not the same as origin/main"
-[ "$(git remote get-url origin | sed -E 's#.*[:/]([^/]+/[^/]+)$#\1#; s#\.git$##')" = "James-AdaptIntel/uk-proved-rules" ] \
-  || stop "origin is not James-AdaptIntel/uk-proved-rules"
-ON_NPM="$(npm view uk-proved-rules version)" || stop "could not ask npm for the current version"
-[ "$(printf '%s\n%s\n' "$ON_NPM" "$VERSION" | sort -V | tail -1)" = "$VERSION" ] && [ "$ON_NPM" != "$VERSION" ] \
-  || stop "$VERSION is not greater than $ON_NPM, which npm has"
+[ "$(git remote get-url origin | sed -E 's#.*[:/]([^/]+/[^/]+)$#\1#; s#\.git$##')" = "James-AdaptIntel/proved-rules" ] \
+  || stop "origin is not James-AdaptIntel/proved-rules"
+ON_NPM="$(npm view proved-rules version 2>/dev/null || true)"
+if [ -n "$ON_NPM" ]; then
+  [ "$(printf '%s\n%s\n' "$ON_NPM" "$VERSION" | sort -V | tail -1)" = "$VERSION" ] && [ "$ON_NPM" != "$VERSION" ] \
+    || stop "$VERSION is not greater than $ON_NPM, which npm has"
+fi
 git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && stop "tag $TAG already exists here"
 [ -z "$(git ls-remote --tags origin "refs/tags/$TAG")" ] || stop "tag $TAG already exists on origin"
 HAVE="$(node -p "require('./package.json').version")"
@@ -85,7 +87,7 @@ say "Waiting for the publish of $TAG"
 wait_for_run publish.yml "$COMMIT"
 HEAD_ON_NPM=""
 for _ in $(seq 1 30); do
-  HEAD_ON_NPM="$(npm view "uk-proved-rules@$VERSION" gitHead 2>/dev/null || true)"
+  HEAD_ON_NPM="$(npm view "proved-rules@$VERSION" gitHead 2>/dev/null || true)"
   [ -z "$HEAD_ON_NPM" ] || break
   sleep 10
 done

@@ -26,7 +26,7 @@ const CAPS = 'io.modelcontextprotocol/clientCapabilities';
 const SERVER_INFO = 'io.modelcontextprotocol/serverInfo';
 
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-const serverInfo = { name: 'uk-proved-rules', version };
+const serverInfo = { name: 'proved-rules', version };
 
 const INSTRUCTIONS =
   'These tools work out UK rules from facts the caller supplies. Every answer carries a status and a caution: ' +
@@ -128,9 +128,12 @@ function nullText(value, schema) {
   const types = Array.isArray(schema.type) ? schema.type : [schema.type];
   if (value === 'null' && types.includes('null') && !types.includes('string')) return null;
   if (isObject(value) && isObject(schema.properties)) {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, nullText(v, schema.properties[k])]));
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, nullText(v, Object.hasOwn(schema.properties, k) ? schema.properties[k] : undefined)]));
   }
-  if (Array.isArray(value) && isObject(schema.items)) return value.map(v => nullText(v, schema.items));
+  if (Array.isArray(value) && isObject(schema.items)) {
+    if (schema.maxItems !== undefined && value.length > schema.maxItems) return value;
+    return value.map(v => nullText(v, schema.items));
+  }
   return value;
 }
 
@@ -149,7 +152,12 @@ async function callTool(params) {
     };
   } catch (error) {
     if (error instanceof RuleInputError) {
-      const text = `These facts were not accepted, so nothing was worked out. Correct them and call again:\n${error.problems.map(p => `- ${p}`).join('\n')}`;
+      const MAX_SHOWN = 50;
+      const shown = error.problems.slice(0, MAX_SHOWN).map(p => `- ${p}`);
+      if (error.problems.length > MAX_SHOWN) {
+        shown.push(`- ... and ${error.problems.length - MAX_SHOWN} more`);
+      }
+      const text = `These facts were not accepted, so nothing was worked out. Correct them and call again:\n${shown.join('\n')}`;
       return { content: [{ type: 'text', text }], isError: true };
     }
     throw error;
@@ -238,7 +246,7 @@ async function handle(message) {
       return { jsonrpc: '2.0', id, error: { code: error.code, message: error.message, ...(error.data ? { data: error.data } : {}) } };
     }
     console.error(error);
-    return { jsonrpc: '2.0', id, error: { code: -32603, message: `Internal error: ${error.message}` } };
+    return { jsonrpc: '2.0', id, error: { code: -32603, message: `Internal error: ${error?.message ?? String(error)}` } };
   }
 }
 

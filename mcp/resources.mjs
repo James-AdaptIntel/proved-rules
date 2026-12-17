@@ -2,7 +2,7 @@
 // out, and its whole page. Pure text work on the rule's own markdown; no file reading
 // here, so it can be tested apart from the disk.
 
-export const SCHEME = 'uk-proved-rules://rules/';
+export const SCHEME = 'proved-rules://rules/';
 
 // The text of the first level-2 section whose heading starts with one of `starts`
 // (case set aside, after trimming), or null when there is none. The section runs from

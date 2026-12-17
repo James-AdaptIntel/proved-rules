@@ -23,6 +23,7 @@ the changes below, so they will not always match the files here.
 | [`code/continuation/`](code/continuation/) | The same files, asked for what the first reply did not reach | $1.20 |
 | [`confirm/`](confirm/) | The files after the changes below, with this record of them: asked three times, no reply (below) | $5.73 |
 | [`second-read/`](second-read/) | The same, read by a second reader of the authors' own (Claude Opus), which could run the code | none outside |
+| [`fca-statement/`](fca-statement/) | What this rule's page, its description, the study's page and two pages of provedrules.com say the FCA said on 15 December 2026, against four FCA pages: read by OpenAI GPT-6.3 Astra (`openai/gpt-6.3-astra`, through OpenRouter, 15 December 2026), and its confirming pass on the changes | $0.96 and $0.49 |
 
 The first reply to the code audit stopped at its length limit in the middle of finding 17.
 The same files were sent again with that reply, asking only for further findings, numbered
@@ -271,3 +272,69 @@ up two things.
    Right. With that setting a schedule may now fit at either monthly rate.
 2. **`part_settlement` `instalment_only` lowers some figures.** As readings 18 and 20 have
    it. Reading 18 now says so, with a case.
+
+## The FCA's statement of 15 December 2026: what was done with each finding
+
+On 15 December 2026 the FCA said it would not defend the challenges, and this page, `rule.json`
+and the rule's page on provedrules.com were changed the same day to say so. A model from a
+different maker was then sent those words beside the FCA's own, and asked to find every
+sentence that says more than the FCA said. It was sent four FCA pages as fetched that day: the
+statement of 15 December, the statement on the hearing, the statement on the calculation, and
+the page on settlement offers. It could not fetch anything else, so where it needed a document
+it did not have it said so and marked the finding blocked.
+
+It gave 19 findings. Each was checked against the FCA's words, or against the source the
+reviewer lacked, before anything changed: 18 changed something and 1 held. They are entries
+84 to 102 in [`challenges.json`](../challenges.json). The two web pages are not in this
+repository; they were corrected in the same change.
+
+The reply also pointed to the FCA's briefing for analysts of the same day, linked from the
+statement and not in the packet. Its transcript is now a source of this rule. It is where the
+FCA calls the scheme's caps "a starting point" for its talks with lenders.
+
+1. **The page said the book's total is the least the FCA wants an agreed programme to pay; the FCA speaks of what each consumer gets.** Right. The page, the homepage card and the README now say it of each consumer's figure, not of a lender's total.
+2. **The headline, the homepage card and the README turned 'would want consumers to get at least ... plus interest' into a fixed floor, and dropped the interest.** Right in part. They now give the FCA's words, with the interest, and say the statement does not settle whether that is more than the interest the scheme adds. 'Programme' is the FCA's own word, as the finding itself says.
+3. **The FCA's own example of an agreed approach relies on the scheme's caps, not its full calculation, and the pages left it out.** Right, and the most useful finding. The example is now on the page and in the README and rule.json, with the FCA's briefing for analysts (a new source) calling the caps its starting point. The README says an approach relying on the caps is not this rule's figure.
+4. **The page and rule.json had ordinary complaint handling begin after the stay date; the statement says once litigation ends, unless a lender has agreed its own approach.** Right as to the statement, whose words are now used, with the exception. The FCA's briefing slide of the same day does say 'From then', after the stay date; the statement is the fuller text.
+5. **'Most are terms a redress programme still has to settle' is the authors' inference, given as fact.** Right. The page now says some points bear on choices an agreed approach would still have to make, and that this is our reading, not the FCA's. The question is retitled.
+6. **The study's headline gave a total 'on 10,000 agreements' when the rule refused 500 of them.** Right. The page and the homepage card now say 9,500 answered and 500 refused, beside the figure.
+7. **'A single disputed term moves the total to between' two figures reads as one term's range; the ends come from two different illustrative switches.** Right. Now 'changing one disputed point at a time', and it says these are illustrations of what the grounds point to, not terms anyone has proposed.
+8. **The 'Said' list had the FCA discussing redress programmes with lenders one by one; it said it will discuss more structured ways to resolve claims, a lender's programme being its example.** Right. Reworded to the statement.
+9. **'The stay had not been granted when this was checked' says more than the statement can show.** Right. The page, the README and rule.json now say what the statement reports: a stay asked for, not one agreed.
+10. **That CONRED 5 and 6 had not been revoked, and 'until they are revoked or quashed they stay as made', go beyond the four pages sent.** Right in part. They now say the statement announces no change and that the suspension order continues to apply, and 'What may change' allows for a further order or an amendment. 'Most of both is suspended' stands on the Tribunal's direction and its list of retained rules, which are sources of this rule and were not in the packet.
+11. **rule.json said the Tribunal suspended 'the rest', but the README has CONRED 5.4.40R and 5.4.41G kept.** Right. Now 'nearly all of the rest'.
+12. **The pages gave the scheme's figure as the benchmark without the FCA's reason for stopping: errors in the data behind the calculation, and its view of their effect.** Right. The page and the README now give the reason and the FCA's view that the errors together are unlikely to move average compensation significantly, said of the average. The README's account of 26 November now says 'its first work suggested'.
+13. **The README said the FCA expects every voluntary settlement offer to match the scheme's maximum, and left out its request to one lender to pause.** Right. The expectation is now given for an offer worked out in line with the scheme, with the request to Barclays.
+14. **The page left out that a programme agreed as a voluntary requirement would bind the Financial Ombudsman, and what ordinary complaint handling gives a consumer.** Right in part. The binding of the Ombudsman is now on the page and in the README. The eight-week deadline is not added: the page says 'rules and deadlines'.
+15. **The page left out that the FCA still expects firms to contact consumers who have not complained.** Right. Added to the page and the README.
+16. **'Where the rule cannot answer, it says so' overstates: the rule cannot see a second agreement on the same vehicle, a set-off, or payments the lender holds and leaves out.** Right. The page now says the rule refuses where the facts given put a case outside what it works, and names what it cannot see.
+17. **'The FCA has stopped defending its scheme' reports a decision as a finished act.** Right. Now 'will not defend', the FCA's own words.
+18. **The README says PS26/3 and the further information for firms carry a notice pointing to the 15 December statement; neither was in the packet.** Both carry it. Each was fetched again on 15 December 2026, matched the hash recorded in sources.json, and has on its first pages: '15 December 2026: We've decided not to defend the legal challenges'.
+19. **'FCA statement, 26 October 2026' cites a statement first published on 13 October; and the FCA calls one lender Crédit Agricole Auto Finance, not CA Auto Finance.** Right on the date, now '13 October 2026, as updated on 26 October'. The name is kept: the lender's own statement of grounds, a source of this rule, opens 'The Applicant (CA Auto Finance UK Ltd, "CAAF")'.
+
+### The confirming pass
+
+The same model was then sent its first review, the list above, the changes to this page and
+`rule.json`, the corrected text of the two web pages, and the transcript beside the four FCA
+pages. [`fca-statement/confirm/`](fca-statement/confirm/) holds the prompt and the reply as
+received. It found 13 of the 19 resolved, 5 partly resolved, and 1 (finding 18) that it could
+not check without the two documents; none was made worse. It raised ten points, four of them
+new or sharper for having the transcript. Those four are entries 103 to 106 in
+[`challenges.json`](../challenges.json):
+
+1. **The headlines still read as a promise to every consumer, whichever route a lender takes. The FCA told analysts it does not intend to use the Consumer Duty to bring ordinary complaint handling back to the scheme's level.** Right. The headlines now say 'where it agrees an approach with a lender', and the page and the README say the FCA has not made the scheme the measure for ordinary complaint handling. The page and README also no longer call the rule's figure the amount to be matched: it is what the rules give on the facts and readings used.
+2. **'the hearing may never take place' is weaker than the transcript, where the FCA's General Counsel says it is conceding the litigation and there will be no hearing.** Right. The README and the page now say so, in his words, and that the stay still has to be agreed.
+3. **'a cap is never less than the scheme's figure' does not say on what basis; a cap without interest could be less than a redress figure with it.** The property holds as the rule works it: the redress is the least of the formula's figure and the caps, each with its own interest (proved, and true of all 87 hybrid worked examples, 23 of them at a cap). The README and the page now state the basis.
+4. **'not its formula', 'is not this figure either' and 'reports but does not pay' say more about the caps than the FCA's example does.** Right. Now: the example relies on the caps; an approach that relies on them need not give this figure, and gives the same one where a cap already decides the redress; the rule reports the caps beside its figure and does not work out an agreed approach.
+
+Of the other six: the question "What would the scheme have given each customer?" no longer
+calls the rule's figure the amount to be matched; the page now says what ordinary complaint
+handling gives a consumer (a response within eight weeks, and the Ombudsman for free); the
+homepage card now calls its range the effect of illustrative assumptions; and the page says
+the suspension order continues to apply "until a stay is agreed". The last two were findings
+18 and 19 again, which the reviewer could not check and which stand as above: both notices
+read "Read more in our statement", and the lender's name is as its own statement of grounds
+gives it.
+
+No third pass was sent. These last changes were checked by the authors against the statement
+and the transcript, and by the rule's own check.

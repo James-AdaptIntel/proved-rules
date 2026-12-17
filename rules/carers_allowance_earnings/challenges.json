@@ -10,7 +10,8 @@
       "challenge": "The draft design left out regulations 6 and 7 of the 1996 Regulations, which decide which weeks a payment belongs to.",
       "outcome": "changed",
       "done": "The design was changed before anything was built. The draft got the number of weeks wrong for monthly pay and for a one-off bonus; the rule as built starts from those two regulations. The review's other seven findings were carried into the build and gone over again by the review of the code, so they are not counted separately here.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 2,
@@ -20,7 +21,11 @@
       "challenge": "Disregarded weeks feeding an average",
       "outcome": "changed",
       "done": "The claim is narrowed and both readings are stated. The behaviour is unchanged.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof",
+      "secondary_boundaries": [
+        "interpretation"
+      ]
     },
     {
       "id": 3,
@@ -30,7 +35,8 @@
       "challenge": "Averaging periods running past the weeks supplied",
       "outcome": "changed",
       "done": "Taken. The model now declines to average them and the runner refuses them.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "computational"
     },
     {
       "id": 4,
@@ -40,7 +46,8 @@
       "challenge": "Which limit is used to spread a one-off",
       "outcome": "changed",
       "done": "Taken. It is the limit in force when the payment is due.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 5,
@@ -50,7 +57,8 @@
       "challenge": "Claims shown as general that were not",
       "outcome": "changed",
       "done": "Taken in part. The claims on the conditions for averaging, whole cycles, absences and the allowance are now general, and the page says which claims are about one step. The claims about the cliff and the row on a rise in the limit stay as they were: they were checked and say what the page says.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 6,
@@ -60,7 +68,8 @@
       "challenge": "Care charges, and which figure to enter",
       "outcome": "changed",
       "done": "Taken in the wording. They are still not worked out by the program.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "factual"
     },
     {
       "id": 7,
@@ -70,7 +79,8 @@
       "challenge": "Sources not in what was sent",
       "outcome": "changed",
       "done": "The guide was re-read in its current copy.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 8,
@@ -80,7 +90,8 @@
       "challenge": "Behaviours not stated",
       "outcome": "changed",
       "done": "Taken. Two one-offs moved into the same weeks are now refused.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "computational"
     },
     {
       "id": 9,
@@ -90,7 +101,8 @@
       "challenge": "Exact fractions outgrowing JavaScript numbers",
       "outcome": "changed",
       "done": "The built module stops and does not answer wrongly, and the runner reports a `RangeError`.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 10,
@@ -100,7 +112,11 @@
       "challenge": "Method",
       "outcome": "changed",
       "done": "Planted mistakes added for the order of averaging and where a period starts. A change of work pattern part-way and leaving out an unusually high week remain unmodelled, and the page says so.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof",
+      "secondary_boundaries": [
+        "interpretation"
+      ]
     },
     {
       "id": 11,
@@ -110,7 +126,8 @@
       "challenge": "Safeguards for a public calculator",
       "outcome": "held",
       "done": "Not a matter for the model. They were carried into the design of the calculator page.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "execution"
     },
     {
       "id": 12,
@@ -120,7 +137,8 @@
       "challenge": "Rounding in two working notes",
       "outcome": "changed",
       "done": "Taken.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 13,
@@ -130,7 +148,8 @@
       "challenge": "Adding weekly amounts multiplies their denominators together, so a long mixed pay history can be refused as too large although the answer is small",
       "outcome": "changed",
       "done": "Reproduced: a monthly salary beside a second job paid for runs of 10, 14, 9 and 11 days, averaged over 13 weeks, was refused as too large. The sum is now put over the smallest number both periods divide, found a step at a time, and the case is answered: £716.04 a month loses no week and £716.05 loses all 13. Two worked examples, two claims about single sums, two planted mistakes, and the test against Python's exact fractions now covers periods that share a divisor and checks the number found against Python's own. The refusal stays for figures that are still too large.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "computational"
     },
     {
       "id": 14,
@@ -140,7 +159,8 @@
       "challenge": "Where two regular payments from one employer both cover the week a one-off is due in, the one-off is moved past only the first listed, and can share weeks with the other",
       "outcome": "changed",
       "done": "Reproduced: payments covering weeks 0 to 4 and 2 to 7 and a £300 bonus due in week 3 put the bonus in week 5, beside the second payment. The model now starts the one-off after the last of the covering payments to end (week 8). Two claims proved for every case (it waits for the later of two; a payment that does not cover the week moves nothing), a worked example, two planted mistakes and a sentence under Overlaps. It is still not moved a second time.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "computational"
     },
     {
       "id": 15,
@@ -150,7 +170,8 @@
       "challenge": "The test for averaging compares exact weekly figures, before the rounding of regulation 5, so two weeks that differ by a fraction of a penny count as a change",
       "outcome": "changed",
       "done": "True, and kept: regulation 5 rounds whichever way helps the claimant, and which way that is cannot be known before the average is taken. The page now says so under the gateway reading and names the other reading, and a worked example shows months of £866.67, £866.68 and £866.67, all £200.00 a week and a fraction, counted as two changes.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 16,
@@ -160,7 +181,8 @@
       "challenge": "Moving limit_changes.from_week to run the other reading of which limit applies also changes the limit a one-off due that week is spread by",
       "outcome": "changed",
       "done": "Reproduced: a £400 one-off due in the week the limit rises from £196 to £204 is one week of £400 with the rise entered in that week and two weeks of £200 with it entered a week later. No new input: spread_limit_pence already holds the spread still. The page now says so under the reading, and three worked examples show the rise entered in each week and the spread held.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "computational"
     },
     {
       "id": 17,
@@ -170,7 +192,8 @@
       "challenge": "whole(), which spreads a payment with no period, counted out a penny at a time, so a £200 bonus spread by a limit of 0 ran out of call stack and £10 million took a billion steps (1.1)",
       "outcome": "changed",
       "done": "Reproduced: the £200 case threw 'Maximum call stack size exceeded' and a £1 million one-off took 348 ms. whole() is now Bend's own division, run as one step; the three claims about it (13 and 15) are now proved from lemmas about that division, copied into NAT.bend from app_scam_reimbursement, where they were first proved. Both cases now take under a millisecond, and a test runs them. The planted mistake that divided by the limit, not the limit and a penny, was restated for the new line.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "computational"
     },
     {
       "id": 18,
@@ -180,7 +203,8 @@
       "challenge": "limit_changes was checked only for changes that fell within the weeks assessed, from_week not at all, and rule.json set no least from_week (1.2)",
       "outcome": "changed",
       "done": "Reproduced: a change of -500 pence from week 99, and from_week -3 or \"x\", were all answered. Every change is now checked before anything is worked out, from_week must be a whole number of at least 0 (week 0 is the week before the first assessed, as for due), and rule.json says the same. The review suggested a least of 1; 0 is kept because a one-off due in week 0 is spread by the limit in force that week.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 19,
@@ -190,7 +214,8 @@
       "challenge": "next on a payment with no period, days on any period but days, and spread_limit_pence or least_weeks on any but none were ignored, though rule.json says to leave them out (2.1)",
       "outcome": "changed",
       "done": "Reproduced for next on \"none\". Each is now refused, naming the fact and the period, and rule.json says each is to be left out otherwise.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 20,
@@ -200,7 +225,8 @@
       "challenge": "Nothing bounded weeks, the length of a list or any number, though the built module runs out of call stack past a few thousand weeks and takes numbers only up to 2^48 - 1 (2.2)",
       "outcome": "changed",
       "done": "Reproduced: 10,000 weeks threw 'Maximum call stack size exceeded'; Node ran out at 4,000 weeks with an average and answered 2,000. weeks and every list are now at most 1,000, and every number at most 2^48 - 1, in the runner and in rule.json, as in the scam rules.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 21,
@@ -210,7 +236,8 @@
       "challenge": "Called directly, assess() accepted facts it does not have, such as limit_pences (2.3)",
       "outcome": "changed",
       "done": "Reproduced. The runner now refuses any fact it does not have, at every level (the case, a payment, facts, an averaging step, a limit change), as the scam rules' runners do. A worked example's name, expected answer, working and source are dropped before it is run.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 22,
@@ -220,7 +247,8 @@
       "challenge": "rule.json said nothing of where the rule applies (applies_in was null) (2.4)",
       "outcome": "changed",
       "done": "applies_in now says England and Wales, and not Scotland, where Carer Support Payment takes the place of Carer's Allowance, or Northern Ireland, which has its own regulations. The page says the same under what is left out.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 23,
@@ -230,7 +258,8 @@
       "challenge": "An average could be applied to weeks past the weeks supplied, which were then dropped without a word (3.1)",
       "outcome": "changed",
       "done": "Reproduced. Refused, as an averaging period running past the weeks already was, and rule.json says so.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "computational"
     },
     {
       "id": 24,
@@ -240,7 +269,8 @@
       "challenge": "The runner works out whether averaging is open twice, once for averaging_used and again inside averaged (3.2)",
       "outcome": "held",
       "done": "True, and kept. The runner calls averaged, the function the claims in LAWS.bend are about, so the figures returned are the ones proved. The second pass is a scan of at most 1,000 weeks.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 25,
@@ -250,7 +280,8 @@
       "challenge": "Called directly, does the runner refuse every fact the library would refuse? An optional fact given as null was read as its default",
       "outcome": "changed",
       "done": "Every other point of that review was already met here (challenges 17 to 24). Reproduced the one left: called directly, source, kind, least_weeks, spread_limit_pence, facts.cycle_weeks, facts.not_every_week, averaging and limit_changes given as null were each read as their default and answered, where the library refuses them against rule.json. Changed: the runner now refuses any fact given as null or undefined, so an optional fact is either left out or given. The website's calculator never sends null, so it is not affected.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 26,
@@ -260,7 +291,8 @@
       "challenge": "run_model.mjs crashed when imported where node's first argument is not a file (as from node -e with an argument), and did nothing when run through a link where node keeps the link's path (--preserve-symlinks-main).",
       "outcome": "changed",
       "done": "Right, and reproduced: importing it from node -e with an argument threw ENOENT, and run through a linked copy of the library with --preserve-symlinks-main it printed nothing. Both paths are now resolved inside a try, so a link runs it and a first argument that is not a file means it is not being run. The library's tests/wrappers.test.mjs tests both cases for every rule; on the old wrapper both failed. No answer changes.",
-      "record": "tests/wrappers.test.mjs"
+      "record": "tests/wrappers.test.mjs",
+      "boundary": "implementation"
     },
     {
       "id": 27,
@@ -270,7 +302,8 @@
       "challenge": "£86.45, the 2026/27 weekly rate of Carer's Allowance on the rule's page and in its worked examples, is in none of the sources the rule lists.",
       "outcome": "changed",
       "done": "The Social Security Benefits Up-rating Order 2026 (S.I. 2026/148), which sets the rate from 6 April 2026, is now a source, and figures.json quotes it.",
-      "record": "figures.json"
+      "record": "figures.json",
+      "boundary": "computational"
     }
   ]
 }

@@ -203,6 +203,7 @@
       },
       "claimed_from_receiving_firms_pence": {
         "type": "array",
+        "maxItems": 1000,
         "description": "Optional. What the sending firm actually claimed from each receiving firm, to be set beside what the rules give. If given, it must name every receiving firm of the claim exactly once. Give paid_to_victim_pence as well: without it each claim is compared as if the victim had been paid in full.",
         "items": {
           "type": "object",

@@ -127,8 +127,9 @@ const fromList = list => {
 // A list of plain objects, each fact of each read once.
 const entries = (value, name, most, fields) => {
   if (!Array.isArray(value)) refuse(`${name} must be a list`);
-  const items = Array.from(value);
-  if (items.length < 1 || items.length > most) refuse(`${name} must have from 1 to ${most} entries`);
+  if (value.length < 1 || value.length > most) refuse(`${name} must have from 1 to ${most} entries`);
+  const items = new Array(value.length);
+  for (let i = 0; i < value.length; i += 1) items[i] = value[i];
   return items.map((item, i) => {
     only(item, fields, `${name}[${i}]`);
     const copy = {};
@@ -426,10 +427,17 @@ export function assess(input) {
     dca = { $: 'HasDca', rate, lowest };
   }
   const flag = key => (given[key] === undefined ? false : yesOrNo(given[key], key));
-  if (given.adequately_disclosed !== undefined && !Array.isArray(given.adequately_disclosed)) refuse('adequately_disclosed must be a list');
-  const disclosed = given.adequately_disclosed === undefined ? [] : Array.from(given.adequately_disclosed);
-  for (const name of disclosed) if (!ARRANGEMENTS.includes(name)) refuse(`adequately_disclosed may list only ${ARRANGEMENTS.map(v => `"${v}"`).join(', ')}`);
-  if (new Set(disclosed).size !== disclosed.length) refuse('adequately_disclosed may name each arrangement once');
+  const disclosed = [];
+  if (given.adequately_disclosed !== undefined) {
+    if (!Array.isArray(given.adequately_disclosed)) refuse('adequately_disclosed must be a list');
+    if (given.adequately_disclosed.length > ARRANGEMENTS.length) refuse('adequately_disclosed may name each arrangement once');
+    for (let i = 0; i < given.adequately_disclosed.length; i += 1) {
+      const name = given.adequately_disclosed[i];
+      if (!ARRANGEMENTS.includes(name)) refuse(`adequately_disclosed may list only ${ARRANGEMENTS.map(v => `"${v}"`).join(', ')}`);
+      disclosed.push(name);
+    }
+    if (new Set(disclosed).size !== disclosed.length) refuse('adequately_disclosed may name each arrangement once');
+  }
   const paid = given.total_payments_made_pence === undefined ? none
     : some(pence(given.total_payments_made_pence, 'total_payments_made_pence', LARGEST_AMOUNT));
   const used = readings(given.readings, READINGS, 'readings');

@@ -3,3 +3,9 @@ __pycache__/
 .venv/
 node_modules/
 .DS_Store
+.claude/
+.env
+.env.*
+.dev.vars
+*.pem
+*.key

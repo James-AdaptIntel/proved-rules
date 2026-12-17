@@ -16,13 +16,14 @@
 // (RuleInputError if they do not fit), the answer against its output description, and the
 // review date. Every answer carries the rule's status, caution, sources and review date.
 //
-// What it does not check: that the module being run is the one that was checked. index.mjs
-// hashes each built module on disk and refuses one that does not match its recorded hash.
-// A browser cannot read the file it has loaded, so here module_sha256 is the hash recorded
-// when this file was generated, and nothing compares it with the module the page was
-// served. It is only as good as the copy of this library the page was given: serve these
-// files unchanged from a commit that passed check.py, which holds this file to the rule
-// descriptions and each built module to its hash.
+// What it does not check: that the files being run are the ones that were checked. index.mjs
+// hashes each built module on disk against its .sha256 record and computes live wrapper_sha256
+// and rule_json_sha256 digests. A browser cannot read the files it has loaded, so here
+// module_sha256, wrapper_sha256, and rule_json_sha256 are the digests recorded when this file
+// was generated, and nothing compares them with the files the page was served. It is only as
+// good as the copy of this library the page was given: serve these files unchanged from a commit
+// that passed check.py, which holds this file to rule.json, run_model.mjs, and each built
+// module to its recorded hash.
 //
 // Nothing this file loads needs Node. Each rule's run_model.mjs asks for node:fs and
 // node:url only in its command-line part, behind a test for process.argv that a browser
@@ -41,6 +42,7 @@ const LOADS = {
   eu_record_disposition: () => import('./rules/eu_record_disposition/run_model.mjs').then(module => module.run),
   motor_finance_redress: () => import('./rules/motor_finance_redress/run_model.mjs').then(module => module.run),
   section_75_cca: () => import('./rules/section_75_cca/run_model.mjs').then(module => module.run),
+  uk_transaction_reporting_scope: () => import('./rules/uk_transaction_reporting_scope/run_model.mjs').then(module => module.run),
 };
 
 const RULES = {
@@ -248,7 +250,9 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "cb471575edc5286cfb44c6818d6dcad13b38a7cbf1e78a6728cd70b7c55b45d7"
+    "module_sha256": "cb471575edc5286cfb44c6818d6dcad13b38a7cbf1e78a6728cd70b7c55b45d7",
+    "wrapper_sha256": "69351e48a0ed588e1bf43434a2cdd31812a52d7fce7a7e2d7f9726289767c898",
+    "rule_json_sha256": "6d745c73d80667027e46f99afbb5e545117fd804b6cb42f5f76e966eda594d26"
   },
   app_scam_reimbursement: {
     "name": "app_scam_reimbursement",
@@ -455,6 +459,7 @@ const RULES = {
         },
         "claimed_from_receiving_firms_pence": {
           "type": "array",
+          "maxItems": 1000,
           "description": "Optional. What the sending firm actually claimed from each receiving firm, to be set beside what the rules give. If given, it must name every receiving firm of the claim exactly once. Give paid_to_victim_pence as well: without it each claim is compared as if the victim had been paid in full.",
           "items": {
             "type": "object",
@@ -923,7 +928,9 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "251fa6563d67e8dfe29141046b6c31968231cf84fcacbd514aadd4e02c5108dc"
+    "module_sha256": "251fa6563d67e8dfe29141046b6c31968231cf84fcacbd514aadd4e02c5108dc",
+    "wrapper_sha256": "10d876615723633e17938a52335a8f1f8f20abceb389383e010aed2dd36558b3",
+    "rule_json_sha256": "87467d317bff20f501923ffe1748985f5556f151baa9bf6be9e63c99c9095195"
   },
   app_scam_scope: {
     "name": "app_scam_scope",
@@ -1304,7 +1311,9 @@ const RULES = {
       "module": "run_model.mjs",
       "export": "run"
     },
-    "module_sha256": "43b3ea3912c1d59fa1847eb2c81f4be7f36f09eaab1adaa108c6e8f42e63c5e8"
+    "module_sha256": "43b3ea3912c1d59fa1847eb2c81f4be7f36f09eaab1adaa108c6e8f42e63c5e8",
+    "wrapper_sha256": "e394a996f1b8be1b3425bb39a7aff1db6d54f1aa4638bc76f7c25aedfb95d83a",
+    "rule_json_sha256": "040ba1256efa24dd9a194b55304c93eb61aa5fac410cad6cf9029ea5a14c5498"
   },
   carers_allowance_earnings: {
     "name": "carers_allowance_earnings",
@@ -1637,7 +1646,9 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "cf3f4e4e1f1ae2b933fa09f46ac6df2e21f6ea6a331cc3dfe608717fb091abd4"
+    "module_sha256": "cf3f4e4e1f1ae2b933fa09f46ac6df2e21f6ea6a331cc3dfe608717fb091abd4",
+    "wrapper_sha256": "34d2f976ccaa2033869e5806355e1a79126af453b243c108a2c2c720826defc6",
+    "rule_json_sha256": "0f9674bcf3571757157913638ef0d0a648ac409901006b5b4691352757d45993"
   },
   cdpa_duration: {
     "name": "cdpa_duration",
@@ -1791,7 +1802,9 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "886f357623f1fcd2c3d16df0059d937fdebd24dc0f16bd69078e048ff2c018d6"
+    "module_sha256": "886f357623f1fcd2c3d16df0059d937fdebd24dc0f16bd69078e048ff2c018d6",
+    "wrapper_sha256": "3c39d28a63f513ca549048fb31f5320cd2727518c8600854fe92a7d5bc3fb159",
+    "rule_json_sha256": "eb3366f88adb642d2e3cad4d9680a61cb3434dc58e258091a8930e7db04c4500"
   },
   chaps_scam_reimbursement: {
     "name": "chaps_scam_reimbursement",
@@ -1974,6 +1987,7 @@ const RULES = {
         },
         "claimed_from_receiving_firms_pence": {
           "type": "array",
+          "maxItems": 1000,
           "description": "Optional. What the sending firm actually claimed from each receiving firm, to be set beside what the rules give. If given, it must name every receiving firm of the claim exactly once. Give paid_to_victim_pence as well: without it each claim is compared as if the victim had been paid in full.",
           "items": {
             "type": "object",
@@ -2435,7 +2449,9 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "98fc3233d00837ea9c5b8872eefb3efbf5d93cd46c9363236fbf14cff1de171e"
+    "module_sha256": "98fc3233d00837ea9c5b8872eefb3efbf5d93cd46c9363236fbf14cff1de171e",
+    "wrapper_sha256": "ce39a9e9c8cb3a3c6c9c9860b1fb6932aedd6d6a8a59847318c0bea656b9ce4d",
+    "rule_json_sha256": "6860e89532e2658e85291e2ab9c7bd7bffe93a093103a4eaa8982d6b4573f8f9"
   },
   eu_record_disposition: {
     "name": "eu_record_disposition",
@@ -2634,15 +2650,17 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "ef4f1a59b491f7a48dccfb433ff524b2d9d35c4014a11ad0b9409b0f77695d35"
+    "module_sha256": "ef4f1a59b491f7a48dccfb433ff524b2d9d35c4014a11ad0b9409b0f77695d35",
+    "wrapper_sha256": "4c927fb2b4769e0cd057870ca29e6b02ecaa658db7e5171616e6cf12bfe49b8c",
+    "rule_json_sha256": "832963356fba539285f79b7b5688f04a99130f27e2a67806a615eb841d9b6490"
   },
   motor_finance_redress: {
     "name": "motor_finance_redress",
     "title": "Motor finance commission redress (FCA Handbook CONRED 5 and 6), with the Upper Tribunal's choices as switches",
-    "question": "For one motor finance agreement under the FCA's motor finance commission redress schemes (CONRED 5 for agreements from 1 April 2014 to 1 November 2024, CONRED 6 from 6 April 2007 to 31 March 2014): is it a scheme case on the facts the rule checks, which commission arrangements count, is an unfair relationship causing loss presumed, which remedy applies, and how much redress is due on a given day? It answers under the rules as made and under switchable readings for the four challenges the Upper Tribunal hears from 16 February to 3 March 2027.",
+    "question": "For one motor finance agreement under the FCA's motor finance commission redress schemes (CONRED 5 for agreements from 1 April 2014 to 1 November 2024, CONRED 6 from 6 April 2007 to 31 March 2014): is it a scheme case on the facts the rule checks, which commission arrangements count, is an unfair relationship causing loss presumed, which remedy applies, and how much redress is due on a given day? It answers under the rules as made and under switchable readings for the four challenges brought in the Upper Tribunal, which were listed for hearing from 16 February to 3 March 2027 and which the FCA said on 15 December 2026 it would not defend.",
     "status": "proved",
     "reviewed_by": null,
-    "caution": "No lawyer or other specialist has checked this reading. Most of the schemes are suspended. The Upper Tribunal's list of retained rules keeps the definitions and which agreements are scheme cases (CONRED 5.1), which arrangements are relevant arrangements (5.2.18G to 5.2.25R), and parts of the rest of CONRED 5.2, and the same in CONRED 6. It has suspended the rest since 29 June 2026, until it decides the challenges, including the presumptions of unfairness and loss and every rule that works out redress: the figures are what the rules as made would give. With payment_schedule or early_settlement the actual or contractual payments and early settlement are used (options 1 and 2), on readings that no specialist has checked and that can move the figure a long way; without them the payments are worked out with the FCA's formula (option 3), which is not the scheme's figure where a lender holds the payments. The rules give no rounding, so the rounding is a choice set out in the README. Four of the switches are illustrations of what the grounds point to, not outcomes the Tribunal could order in those words. The lender's own determinations (arrangements, exceptions, disclosure, the rebuttals of unfairness and of loss) are taken as given. It is not advice about any agreement.",
+    "caution": "No lawyer or other specialist has checked this reading. Most of the schemes are suspended. On 15 December 2026 the FCA said it will not defend the challenges to the schemes and has asked for the litigation to be stayed until 16 February 2027. Once the litigation ends it expects complaints to be handled under its ordinary rules, without a scheme, unless a lender has agreed its own approach with the FCA. Its statement reports a stay asked for, not one agreed, and announces no change to CONRED 5 or 6. Under an agreed approach it would want each consumer to get at least what the scheme would have given them, plus interest, and its example relies on the scheme's caps. This rule reports the caps beside its figure; it does not work out an agreed approach. The FCA has not made the scheme the measure for ordinary complaint handling. The Upper Tribunal's list of retained rules keeps the definitions and which agreements are scheme cases (CONRED 5.1), which arrangements are relevant arrangements (5.2.18G to 5.2.25R), and parts of the rest of CONRED 5.2, and the same in CONRED 6. It has suspended nearly all of the rest since 29 June 2026, until further order or the final determination of the challenges, including the presumptions of unfairness and loss and every rule that works out redress: the figures are what the rules as made would give. With payment_schedule or early_settlement the actual or contractual payments and early settlement are used (options 1 and 2), on readings that no specialist has checked and that can move the figure a long way; without them the payments are worked out with the FCA's formula (option 3), which is not the scheme's figure where a lender holds the payments. The rules give no rounding, so the rounding is a choice set out in the README. Four of the switches are illustrations of what the grounds point to, not outcomes the Tribunal could order in those words. The lender's own determinations (arrangements, exceptions, disclosure, the rebuttals of unfairness and of loss) are taken as given. It is not advice about any agreement.",
     "applies_in": "United Kingdom. Regulated motor finance agreements with commission arrangements entered into from 6 April 2007 to 1 November 2024 (FCA Handbook CONRED 5 and 6, in force 31 March 2026; most of both suspended by the Upper Tribunal from 29 June 2026, see caution).",
     "sources": [
       {
@@ -2698,6 +2716,14 @@ const RULES = {
         "url": "https://www.fca.org.uk/news/statements/motor-finance-legal-challenge-be-heard-february-2027"
       },
       {
+        "title": "FCA statement: FCA will not defend motor finance scheme legal challenges and sets out no scheme plans (15 December 2026)",
+        "url": "https://www.fca.org.uk/news/statements/fca-not-defend-motor-finance-scheme-legal-challenges-sets-out-no-scheme-plans"
+      },
+      {
+        "title": "FCA, transcript of the motor finance redress briefing for analysts (15 December 2026)",
+        "url": "https://www.fca.org.uk/publication/transcripts/motor-finance-redress-analyst-briefing-december-2026-transcript.pdf"
+      },
+      {
         "title": "FCA statement: motor finance compensation scheme calculation (26 November 2026)",
         "url": "https://www.fca.org.uk/news/statements/motor-finance-compensation-scheme-calculation"
       },
@@ -2706,7 +2732,7 @@ const RULES = {
         "url": "https://supremecourt.uk/uploads/uksc_2024_0157_0158_0159_judgment_2bb00f4f49.pdf"
       },
       {
-        "title": "FCA, Motor finance scheme: settlement offers (3 November 2026, updated 12 November 2026)",
+        "title": "FCA, Motor finance scheme: settlement offers (3 November 2026, updated 15 December 2026)",
         "url": "https://www.fca.org.uk/firms/information-firms-motor-finance-complaints/settlement-offers"
       },
       {
@@ -2730,7 +2756,7 @@ const RULES = {
         "url": "https://www.legislation.gov.uk/uksi/2010/1010/regulation/101/made/data.xml"
       }
     ],
-    "checked_on": "2026-12-11",
+    "checked_on": "2026-12-15",
     "review_by": "2027-03-31",
     "not_covered": [
       "Voluntary termination, repossession and termination by the lender (refused), and a part early settlement under option 2 or 3 (refused).",
@@ -2932,7 +2958,7 @@ const RULES = {
               ]
             }
           },
-          "description": "The switches for the challenges heard by the Upper Tribunal from 16 February to 3 March 2027. Leave a switch out for the rules as made."
+          "description": "The switches for the four challenges brought in the Upper Tribunal (listed for hearing from 16 February to 3 March 2027; on 15 December 2026 the FCA said it would not defend them). Leave a switch out for the rules as made."
         },
         "fee_paid_at_signing_pence": {
           "type": "integer",
@@ -3622,7 +3648,9 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "55e3b42666e50fdaa27015ea8c1d86e1cc9129e096b3e633adc81ab155daa1d7"
+    "module_sha256": "55e3b42666e50fdaa27015ea8c1d86e1cc9129e096b3e633adc81ab155daa1d7",
+    "wrapper_sha256": "91facd4ed008dceb4fc13717b8bf5d72a0a0ad84ffdf32b82cb8cc30228e0b56",
+    "rule_json_sha256": "95dfb5dfed67618b5e6bf9beabf0b05ab4132ec165ca0fec8a5b3c11560573e6"
   },
   section_75_cca: {
     "name": "section_75_cca",
@@ -4144,7 +4172,650 @@ const RULES = {
         }
       }
     },
-    "module_sha256": "2b5754ac7323010795ac81a33a7efa5ffc749afb3a8c6d88ace948dd1fa466fd"
+    "module_sha256": "2b5754ac7323010795ac81a33a7efa5ffc749afb3a8c6d88ace948dd1fa466fd",
+    "wrapper_sha256": "a2e7abb3d615d44fb3e6a6b541e672e6db5612d017cc7d57e7537f44680deb10",
+    "rule_json_sha256": "0e0a840d7f8a1de41c64d873e00979debf2d0cd54bff04bfbb86506e77067be4"
+  },
+  uk_transaction_reporting_scope: {
+    "name": "uk_transaction_reporting_scope",
+    "title": "UK transaction reporting instrument scope (UK MiFIR Art. 26(2) and FCA MAR 14)",
+    "question": "When an investment firm executes an in-scope transaction, is the financial instrument within the scope of UK transaction reporting on that UTC execution date, under which statutory limb, and with what optional, indeterminate, or supervisory-flexibility treatment?",
+    "status": "proved",
+    "reviewed_by": null,
+    "caution": "No financial-markets or regulatory lawyer has checked this reading yet. This is not legal advice and decides no firm's regulatory obligation. FCA 2026/52 commences unconditionally on 3 April 2028, and the model assumes HM Treasury will repeal the overlapping statutory UK MiFIR transaction-reporting scope provisions ahead of that date so MAR 14 acts as the replacement scope regime; legacy EU Level 3 guidance (including ESMA Guidelines section 5.32 on immediate underlyings) will be withdrawn on 3 April 2028 and replaced by the FCA's new Transaction Reporting User Pack (expected by 3 April 2027). All venue, FIRDS, TOTV, EMIR, and asset-class facts are supplied by the caller.",
+    "applies_in": "United Kingdom. Executions from 1 January 2021 onward (under UK MiFIR Article 26(2), PS26/15 supervisory flexibility from 3 August 2026 to 2 April 2028, and FCA Handbook MAR 14 from 3 April 2028).",
+    "sources": [
+      {
+        "title": "Regulation (EU) No 600/2014 (UK MiFIR), Article 26",
+        "url": "https://www.legislation.gov.uk/eur/2014/600/article/26"
+      },
+      {
+        "title": "Regulation (EU) No 600/2014 (UK MiFIR), Article 2(1)",
+        "url": "https://www.legislation.gov.uk/eur/2014/600/article/2"
+      },
+      {
+        "title": "Financial Services and Markets Act 2000 (Regulated Activities) Order 2001 (S.I. 2001/544), Article 89",
+        "url": "https://www.legislation.gov.uk/uksi/2001/544/article/89"
+      },
+      {
+        "title": "FCA Market Watch 65 (September 2020)",
+        "url": "https://www.fca.org.uk/publication/newsletters/market-watch-65.pdf"
+      },
+      {
+        "title": "FCA Market Watch 70 (October 2022)",
+        "url": "https://www.fca.org.uk/publications/newsletters/market-watch-70"
+      },
+      {
+        "title": "FCA Policy Statement PS26/15: Improving the UK transaction reporting regime (August 2026, including FCA 2026/52)",
+        "url": "https://www.fca.org.uk/publication/policy/ps26-15.pdf"
+      },
+      {
+        "title": "FCA Consultation Paper CP26/34: Preparing for the new transaction reporting regime (October 2026, including draft MAR TP 5)",
+        "url": "https://www.fca.org.uk/publication/consultation/cp26-34.pdf"
+      }
+    ],
+    "checked_on": "2026-12-13",
+    "review_by": "2027-04-30",
+    "not_covered": [
+      "Whether the executing entity is an in-scope transaction reporting firm (beyond subject_to_uk_emir for 2026-2028 FX relief).",
+      "Whether an event is a transaction or falls under exclusions in RTS 22 Art. 2(5) or MAR 14.2.4R (SFTs, clearing/settlement, custodial transfers, corporate actions, collateral, or post-trade risk reduction services).",
+      "Conditional single-sided reporting / order transmission (RTS 22 Art. 4 / MAR 14.10) and trading venue operator reporting (Art. 26(5) / MAR 14.8).",
+      "Branch execution attribution under MAR 14.13.26R to 14.13.32G.",
+      "Population of the 65 (RTS 22) or 52 (MAR 14) XML transaction reporting fields or TVTIC rules.",
+      "Live FCA FIRDS lookups or determining whether an OTC derivative matches a FIRDS record under the ESMA 22 May 2017 TOTV opinion or MAR 14.5.4G.",
+      "Calculating the 3-year default / 5-year exceptional back-reporting window (MAR 14.15.4G).",
+      "Executions before 1 January 2021."
+    ],
+    "figures_on_file": [],
+    "entry": {
+      "module": "run_model.mjs",
+      "export": "run"
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Concrete execution date, firm EMIR/flexibility flags, instrument flags, direct venue/TOTV status, underlying structure, and optional reading switches.",
+      "required": [
+        "trade_date",
+        "subject_to_uk_emir",
+        "uk_emir_reported_same_txn",
+        "direct",
+        "underlying",
+        "instrument_flags",
+        "firds"
+      ],
+      "properties": {
+        "trade_date": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:20(?:2[1-9]|[3-9]\\d)|21\\d{2})-\\d{2}-\\d{2}$",
+          "description": "UTC execution date written YYYY-MM-DD (2021-01-01..2199-12-31)."
+        },
+        "flexibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Optional per-area PS26/15 supervisory flexibility switches (effective 2026-08-03 to 2028-04-02; each defaults to false).",
+          "properties": {
+            "eu_only": {
+              "type": "boolean",
+              "default": false,
+              "description": "Apply PS26/15 Table 1 EU-only instrument relief."
+            },
+            "fx": {
+              "type": "boolean",
+              "default": false,
+              "description": "Apply PS26/15 Table 1 FX derivative relief."
+            },
+            "index_over_reporting": {
+              "type": "boolean",
+              "default": false,
+              "description": "Apply PS26/15 Table 1 index over-reporting tolerance."
+            }
+          }
+        },
+        "subject_to_uk_emir": {
+          "type": "boolean",
+          "description": "True if the executing firm is subject to UK EMIR reporting requirements."
+        },
+        "uk_emir_reported_same_txn": {
+          "type": "boolean",
+          "description": "True if UK EMIR data is submitted for this specific transaction (PS26/15 para. 3.13 response)."
+        },
+        "direct": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "traded_or_admitted",
+            "admission_requested",
+            "totv_match"
+          ],
+          "description": "Direct venue admission/trading, request for admission, and OTC FIRDS TOTV matching venues.",
+          "properties": {
+            "traded_or_admitted": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "uk_trading_venue",
+                "uk_overseas_mtf_otf",
+                "gibraltar_trading_venue",
+                "eu_trading_venue"
+              ],
+              "properties": {
+                "uk_trading_venue": {
+                  "type": "boolean"
+                },
+                "uk_overseas_mtf_otf": {
+                  "type": "boolean"
+                },
+                "gibraltar_trading_venue": {
+                  "type": "boolean"
+                },
+                "eu_trading_venue": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "admission_requested": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "uk_trading_venue",
+                "uk_overseas_mtf_otf",
+                "gibraltar_trading_venue",
+                "eu_trading_venue"
+              ],
+              "properties": {
+                "uk_trading_venue": {
+                  "type": "boolean"
+                },
+                "uk_overseas_mtf_otf": {
+                  "type": "boolean"
+                },
+                "gibraltar_trading_venue": {
+                  "type": "boolean"
+                },
+                "eu_trading_venue": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "totv_match": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "uk_trading_venue",
+                "uk_overseas_mtf_otf",
+                "gibraltar_trading_venue",
+                "eu_trading_venue"
+              ],
+              "properties": {
+                "uk_trading_venue": {
+                  "type": "boolean"
+                },
+                "uk_overseas_mtf_otf": {
+                  "type": "boolean"
+                },
+                "gibraltar_trading_venue": {
+                  "type": "boolean"
+                },
+                "eu_trading_venue": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        },
+        "underlying": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "description": "Immediate and deeper underlying structure: none, single_chain, instrument_index, or basket.",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "none",
+                "single_chain",
+                "instrument_index",
+                "basket"
+              ]
+            },
+            "immediate": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "uk_trading_venue",
+                "uk_overseas_mtf_otf",
+                "gibraltar_trading_venue",
+                "eu_trading_venue"
+              ],
+              "properties": {
+                "uk_trading_venue": {
+                  "type": "boolean"
+                },
+                "uk_overseas_mtf_otf": {
+                  "type": "boolean"
+                },
+                "gibraltar_trading_venue": {
+                  "type": "boolean"
+                },
+                "eu_trading_venue": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "deeper": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "uk_trading_venue",
+                  "uk_overseas_mtf_otf",
+                  "gibraltar_trading_venue",
+                  "eu_trading_venue"
+                ],
+                "properties": {
+                  "uk_trading_venue": {
+                    "type": "boolean"
+                  },
+                  "uk_overseas_mtf_otf": {
+                    "type": "boolean"
+                  },
+                  "gibraltar_trading_venue": {
+                    "type": "boolean"
+                  },
+                  "eu_trading_venue": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "constituents": {
+              "type": "array",
+              "maxItems": 2000,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "uk_trading_venue",
+                  "uk_overseas_mtf_otf",
+                  "gibraltar_trading_venue",
+                  "eu_trading_venue"
+                ],
+                "properties": {
+                  "uk_trading_venue": {
+                    "type": "boolean"
+                  },
+                  "uk_overseas_mtf_otf": {
+                    "type": "boolean"
+                  },
+                  "gibraltar_trading_venue": {
+                    "type": "boolean"
+                  },
+                  "eu_trading_venue": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "constituents_confirmed": {
+              "type": "boolean"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "none"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "allOf": [
+                  {
+                    "not": {
+                      "required": [
+                        "immediate"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "deeper"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "constituents"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "constituents_confirmed"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "single_chain"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "required": [
+                  "immediate"
+                ],
+                "allOf": [
+                  {
+                    "not": {
+                      "required": [
+                        "constituents"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "constituents_confirmed"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "instrument_index"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "required": [
+                  "constituents",
+                  "constituents_confirmed"
+                ],
+                "allOf": [
+                  {
+                    "not": {
+                      "required": [
+                        "immediate"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "deeper"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "basket"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "required": [
+                  "constituents"
+                ],
+                "allOf": [
+                  {
+                    "not": {
+                      "required": [
+                        "immediate"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "deeper"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "constituents_confirmed"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "instrument_flags": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "is_fx_derivative",
+            "is_crypto_derivative",
+            "is_article_89_fractional_right",
+            "fractional_ref_venues",
+            "fractional_ref_admission_requested"
+          ],
+          "properties": {
+            "is_fx_derivative": {
+              "type": "boolean"
+            },
+            "is_crypto_derivative": {
+              "type": "boolean"
+            },
+            "is_article_89_fractional_right": {
+              "type": "boolean"
+            },
+            "fractional_ref_venues": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "uk_trading_venue",
+                "uk_overseas_mtf_otf",
+                "gibraltar_trading_venue",
+                "eu_trading_venue"
+              ],
+              "properties": {
+                "uk_trading_venue": {
+                  "type": "boolean"
+                },
+                "uk_overseas_mtf_otf": {
+                  "type": "boolean"
+                },
+                "gibraltar_trading_venue": {
+                  "type": "boolean"
+                },
+                "eu_trading_venue": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "fractional_ref_admission_requested": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "uk_trading_venue",
+                "uk_overseas_mtf_otf",
+                "gibraltar_trading_venue",
+                "eu_trading_venue"
+              ],
+              "properties": {
+                "uk_trading_venue": {
+                  "type": "boolean"
+                },
+                "uk_overseas_mtf_otf": {
+                  "type": "boolean"
+                },
+                "gibraltar_trading_venue": {
+                  "type": "boolean"
+                },
+                "eu_trading_venue": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        },
+        "firds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "instrument_absent_t7",
+            "underlying_or_ref_absent_t7"
+          ],
+          "properties": {
+            "instrument_absent_t7": {
+              "type": "boolean"
+            },
+            "underlying_or_ref_absent_t7": {
+              "type": "boolean"
+            }
+          }
+        },
+        "readings": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Optional reading switches corresponding to Readings 3, 5, 6, 7, 9, 10, 11, 12, and 13.",
+          "properties": {
+            "gibraltar_in_2026_flexibility": {
+              "type": "boolean",
+              "default": false
+            },
+            "apply_firds_t7_safe_harbour": {
+              "type": "boolean",
+              "default": true
+            },
+            "mar14_admission_requested_optional": {
+              "type": "boolean",
+              "default": true
+            },
+            "uk_overseas_mtf_otf_pre_2028": {
+              "type": "boolean",
+              "default": false
+            },
+            "pre_2028_fractional_in_scope": {
+              "type": "boolean",
+              "default": false
+            },
+            "mar14_confirmed_zero_index_optional": {
+              "type": "boolean",
+              "default": false
+            },
+            "fx_relief_requires_same_txn_emir": {
+              "type": "boolean",
+              "default": true
+            },
+            "eu_relief_covers_otc_underlyings": {
+              "type": "boolean",
+              "default": false
+            },
+            "eu_relief_blocked_by_other_uk_limb": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "regime",
+        "status",
+        "basis",
+        "immediate_underlying_only_applied",
+        "uk_emir_fx_gate_triggered"
+      ],
+      "properties": {
+        "regime": {
+          "type": "string",
+          "enum": [
+            "uk_mifir_strict",
+            "uk_mifir_with_flexibility",
+            "mar_14"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "required",
+            "not_required",
+            "relief_under_supervisory_flexibility",
+            "optional_voluntary_reporting",
+            "optional_under_firds_safe_harbour",
+            "indeterminate_must_confirm",
+            "indeterminate_confirm_or_voluntary_report",
+            "indeterminate_pre2028_fractional"
+          ]
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "limb_a_direct_venue",
+            "limb_a_admission_requested",
+            "limb_a_otc_totv_match",
+            "limb_b_immediate_underlying",
+            "limb_c_index",
+            "limb_c_basket",
+            "limb_d_fractional_right",
+            "excluded_fx_derivative",
+            "out_of_scope"
+          ]
+        },
+        "immediate_underlying_only_applied": {
+          "type": "boolean"
+        },
+        "uk_emir_fx_gate_triggered": {
+          "type": "boolean"
+        }
+      }
+    },
+    "module_sha256": "39b92dce4548185aec60636f8f9cca5b418ae0c0f8a3fdab91acd68429f8bfac",
+    "wrapper_sha256": "aa53cf32e564bad3ab3bf8b27337b58fd0e2c6ec9e2968b38508d42bf205ed1a",
+    "rule_json_sha256": "27e0738ef4d10e2e0e628c60debc27bfc0549f477fdd37142e1645e00da420c7"
   },
 };
 

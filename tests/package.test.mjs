@@ -20,7 +20,7 @@ let dir;
 let packed;
 
 before(() => {
-  dir = mkdtempSync(join(tmpdir(), 'uk-proved-rules-package-'));
+  dir = mkdtempSync(join(tmpdir(), 'proved-rules-package-'));
   const pack = spawnSync('npm', ['pack', '--json', '--pack-destination', dir, root], { encoding: 'utf8' });
   assert.equal(pack.status, 0, pack.stderr);
   [packed] = JSON.parse(pack.stdout);
@@ -45,7 +45,7 @@ test('the package holds what each rule needs and none of the tests or reviews', 
 test('installed, it lists, describes and answers exactly as the library here does', async () => {
   const cases = await Promise.all(list().map(async name => ({ name, facts: (await workedExamples(join(root, 'rules', name) + '/'))[0].facts })));
   const code = `
-    import { describe, list, run } from 'uk-proved-rules';
+    import { describe, list, run } from 'proved-rules';
     let input = '';
     for await (const chunk of process.stdin) input += chunk;
     const out = { list: list(), rules: {} };
@@ -64,7 +64,7 @@ test('installed, it lists, describes and answers exactly as the library here doe
 });
 
 test('installed, its command starts the tool server with every rule as a tool', async () => {
-  const child = spawn(join(dir, 'node_modules', '.bin', 'uk-proved-rules-mcp'), [], { cwd: dir, stdio: ['pipe', 'pipe', 'pipe'] });
+  const child = spawn(join(dir, 'node_modules', '.bin', 'proved-rules-mcp'), [], { cwd: dir, stdio: ['pipe', 'pipe', 'pipe'] });
   let out = '';
   child.stdout.on('data', d => (out += d));
   child.stdin.end(

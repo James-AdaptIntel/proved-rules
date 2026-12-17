@@ -2,7 +2,10 @@
 
 You do not need to write any code to make this library better. Pick a rule, give the prompt
 below to any capable model, and send us what it finds. Every challenge is logged in the
-rule's `challenges.json`, whether it leads to a change or not.
+rule's `challenges.json`, whether it leads to a change or not, and filed against one of
+seven boundaries (`interpretation`, `factual`, `authority`, `computational`, `proof`,
+`implementation`, `execution`: [CONTRIBUTING.md](CONTRIBUTING.md#how-a-challenge-is-handled)
+says what each covers). The tally by boundary is in the rule's `assurance.json`.
 
 What to give the model, for the rule you have picked under [`rules/`](rules/):
 
@@ -16,7 +19,7 @@ What to give the model, for the rule you have picked under [`rules/`](rules/):
 Then copy everything below the line and send it.
 
 When it answers,
-[open a challenge](https://github.com/James-AdaptIntel/uk-proved-rules/issues/new?template=challenge-a-reading.md)
+[open a challenge](https://github.com/James-AdaptIntel/proved-rules/issues/new?template=challenge-a-reading.md)
 and paste in what it found. If you can, check its best case yourself first: a model can be
 confidently wrong about what a rule does, and one case you have checked is worth ten you
 have not. If it found nothing, tell us that too, with the cases it tried.

@@ -86,10 +86,22 @@ const only = (object, names, what) => {
   }
 };
 
-// Array.from reads a gap in a list as a missing entry, which is then refused.
-const each = (value, name) => {
+const copyOwn = (object, names, what) => {
+  only(object, names, what);
+  const out = {};
+  for (const key of Object.keys(object)) out[key] = object[key];
+  return out;
+};
+
+// Copy slot-by-slot after checking length bounds so gaps become `undefined` (and get refused).
+const each = (value, name, most) => {
   if (!Array.isArray(value)) refuse(`${name} must be a list`);
-  return Array.from(value);
+  if (most !== undefined && value.length > most) {
+    refuse(`${name} must list no more than ${most} ${name === 'payments' ? 'payments' : 'entries'}`);
+  }
+  const out = new Array(value.length);
+  for (let i = 0; i < value.length; i += 1) out[i] = value[i];
+  return out;
 };
 
 const list = xs => xs.reduceRight((tail, head) => ({ $: 'Con', head, tail }), { $: 'Nil' });
@@ -193,8 +205,8 @@ export function expand(example) {
   return { ...rest, payments: rest.payments.map(p => ({ ...defaults, ...p })) };
 }
 
-function worked(model, recovery, short, input) {
-  only(input, CLAIM, 'a claim');
+function worked(model, recovery, short, rawInput) {
+  const input = copyOwn(rawInput, CLAIM, 'a claim');
   const reported = date(input.reported_on, 'reported_on');
   const maximumFigure = figure(input.maximum_reimbursement_pence, 'maximum_reimbursement_pence');
   const excessFigure = figure(input.maximum_excess_pence, 'maximum_excess_pence');
@@ -209,17 +221,20 @@ function worked(model, recovery, short, input) {
   const maximumExcess = model['maximum_excess_used'](reported, excessFigure, pound);
   const chosen = whole(input.excess_chosen_pence, 'excess_chosen_pence');
 
-  const given = each(input.payments, 'payments');
+  const given = each(input.payments, 'payments', MOST_PAYMENTS);
   if (given.length === 0) refuse('payments must list at least one payment (rule 3.4)');
-  if (given.length > MOST_PAYMENTS) refuse(`payments must list no more than ${MOST_PAYMENTS} payments`);
   const firms = [];
-  const payments = list(given.map((p, i) => {
+  const firmSet = new Set();
+  const payments = list(given.map((rawP, i) => {
     const at = `payments[${i}]`;
-    only(p, PAYMENT, 'a payment');
+    const p = copyOwn(rawP, PAYMENT, 'a payment');
     if (typeof p.receiving_firm !== 'string' || p.receiving_firm.trim() === '') {
       refuse(`${at}.receiving_firm must be a label for the receiving firm`);
     }
-    if (!firms.includes(p.receiving_firm)) firms.push(p.receiving_firm);
+    if (!firmSet.has(p.receiving_firm)) {
+      firmSet.add(p.receiving_firm);
+      firms.push(p.receiving_firm);
+    }
     const found = { $: 'Found' };
     for (const [field, name] of FOUND) found[field] = yesOrNo(p[name], `${at}.${name}`);
     // "This had a material impact" and "vulnerability affected" say something about a
@@ -245,10 +260,10 @@ function worked(model, recovery, short, input) {
   const linked = input.earlier_linked_claims !== undefined;
   let before = [];
   if (linked) {
-    only(input.earlier_linked_claims, ['required_reimbursement_pence', 'excess_taken_pence'], 'earlier_linked_claims');
+    const linkedInput = copyOwn(input.earlier_linked_claims, ['required_reimbursement_pence', 'excess_taken_pence'], 'earlier_linked_claims');
     before = [
-      whole(input.earlier_linked_claims.required_reimbursement_pence, 'earlier_linked_claims.required_reimbursement_pence'),
-      whole(input.earlier_linked_claims.excess_taken_pence, 'earlier_linked_claims.excess_taken_pence'),
+      whole(linkedInput.required_reimbursement_pence, 'earlier_linked_claims.required_reimbursement_pence'),
+      whole(linkedInput.excess_taken_pence, 'earlier_linked_claims.excess_taken_pence'),
     ];
   }
   const first = [reported, payments, maximum, maximumExcess];
@@ -310,9 +325,9 @@ function worked(model, recovery, short, input) {
   }
 
   if (input.recovered_funds !== undefined) {
-    only(input.recovered_funds, ['amount_pence', 'when'], 'recovered_funds');
-    const recovered = whole(input.recovered_funds.amount_pence, 'recovered_funds.amount_pence');
-    const when = input.recovered_funds.when;
+    const rf = copyOwn(input.recovered_funds, ['amount_pence', 'when'], 'recovered_funds');
+    const recovered = whole(rf.amount_pence, 'recovered_funds.amount_pence');
+    const when = rf.when;
     if (when !== BEFORE && when !== AFTER) refuse(`recovered_funds.when must be ${BEFORE} or ${AFTER}`);
     // Money recovered from payments that are not reimbursable is outside these rules.
     if (recovered > value) refuse('recovered_funds.amount_pence is more than the reimbursable payments of the claim');
@@ -346,24 +361,28 @@ function worked(model, recovery, short, input) {
     answer.paid_to_victim = beside(whole(input.paid_to_victim_pence, 'paid_to_victim_pence'), required);
   }
   if (input.claimed_from_receiving_firms_pence !== undefined) {
-    const claims = each(input.claimed_from_receiving_firms_pence, 'claimed_from_receiving_firms_pence');
-    const named = claims.map((c, i) => {
-      only(c, ['receiving_firm', 'claimed_pence'], 'a sum claimed from a receiving firm');
-      if (!firms.includes(c.receiving_firm)) {
+    const claims = each(input.claimed_from_receiving_firms_pence, 'claimed_from_receiving_firms_pence', MOST_PAYMENTS);
+    const byFirm = new Map();
+    for (let i = 0; i < claims.length; i += 1) {
+      const claim = copyOwn(claims[i], ['receiving_firm', 'claimed_pence'], 'a sum claimed from a receiving firm');
+      if (!firmSet.has(claim.receiving_firm)) {
         refuse(`claimed_from_receiving_firms_pence[${i}].receiving_firm is not a receiving firm of this claim`);
       }
-      whole(c.claimed_pence, `claimed_from_receiving_firms_pence[${i}].claimed_pence`);
-      return c.receiving_firm;
-    });
+      whole(claim.claimed_pence, `claimed_from_receiving_firms_pence[${i}].claimed_pence`);
+      if (byFirm.has(claim.receiving_firm)) {
+        refuse('claimed_from_receiving_firms_pence must name each receiving firm of the claim once');
+      }
+      byFirm.set(claim.receiving_firm, claim.claimed_pence);
+    }
     // One entry for each receiving firm of the claim: a firm left out is not read as nothing claimed.
-    if (named.length !== firms.length || firms.some(name => named.filter(n => n === name).length !== 1)) {
+    if (byFirm.size !== firms.length) {
       refuse('claimed_from_receiving_firms_pence must name each receiving firm of the claim once');
     }
     // What the victim was paid, as the module takes it: given, or left out.
     const paid = figure(input.paid_to_victim_pence, 'paid_to_victim_pence');
     const paidShort = model['paid_short'](paid, required);
     answer.claimed_from_receiving_firms = firms.map((name, i) => {
-      const claimed = claims[named.indexOf(name)].claimed_pence;
+      const claimed = byFirm.get(name);
       return {
         receiving_firm: name,
         agrees: model['claim_agrees'](paid, required, claimed, owed[i]),

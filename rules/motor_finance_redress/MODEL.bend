@@ -10,8 +10,9 @@
 # A CONRED 6 agreement made before 6 April 2008 with credit over 25 thousand pounds is not a
 # regulated agreement, so not a motor finance agreement (Note to the table in 6.1.18R).
 # The Upper Tribunal's order of 1 July 2026 suspends most of CONRED 5 and 6, with effect from
-# 29 June 2026, until it decides four challenges (hearing 16 February to 3 March 2027); its list
-# of retained rules keeps the definitions and scope (5.1) and parts of 5.2 (see README.md).
+# 29 June 2026, until further order or the final determination of four challenges (listed for
+# hearing 16 February to 3 March 2027; on 15 December 2026 the FCA said it would no longer
+# defend them); its list of retained rules keeps the definitions and scope (5.1) and parts of 5.2 (see README.md).
 # This model computes what
 # the rules as made give, and what they give under each reading a challenge asks for
 # (`Readings`). README.md quotes the wording beside each part. This is not advice about

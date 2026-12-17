@@ -65,5 +65,3 @@ However, **`base/LAWS.bend` does not pin down all of `base/DATE.bend`**. Mistake
    - `base/NAT.bend` lines 696–697 (`# The calendar\n# ------------`) and lines 736–737 (`# Dates and sums\n# --------------`).
    - `base/DATE.bend` lines 201–202 (duplicate `# -------------` under `# Business days`).
 4. **Deduplicate calendar proofs in `rules/app_scam_deadlines/PROOF.bend`:** `app_scam_deadlines/PROOF.bend` still carries its own ~150-line copy of `every_month_has_a_day`, `a_year_moves_the_day_on`, `the_next_day.either`, `the_next_day.is_a_day`, etc., which are now proved in `base/PROOF.bend`. Importing `../../base/PROOF.bend` (or `base/LAWS.bend`) would avoid maintaining two copies.
-
-<!-- model google/gemini-4-neon, tokens 228169 in / 10101 out, cost $0.836022 -->

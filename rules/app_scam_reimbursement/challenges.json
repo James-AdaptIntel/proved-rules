@@ -10,7 +10,8 @@
       "challenge": "The claims about what the receiving firms owe were too weak: a model that made the deduction for a vulnerable victim too broke no claim",
       "outcome": "changed",
       "done": "Claims added about what the firms owe itself: what is shared out for a vulnerable victim and for anyone else, every firm's figure wherever it is listed, and three particular claims. Each planted mistake must now name a claim it makes false.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 2,
@@ -20,7 +21,8 @@
       "challenge": "A refused claim above the maximum still showed a part above the maximum (£15,000 on a refused £100,000 claim)",
       "outcome": "changed",
       "done": "The figure is worked out in the model and is nought on a refused claim, with two new claims and a worked example.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "computational"
     },
     {
       "id": 3,
@@ -30,7 +32,8 @@
       "challenge": "Four rows of 'What is proved' said more than their claims",
       "outcome": "changed",
       "done": "Two rows narrowed to a reimbursable claim. The claims on a bigger loss and on the order of the firms made general.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 4,
@@ -40,7 +43,8 @@
       "challenge": "A large claim sent to one firm (£400,000) was refused as too large",
       "outcome": "changed",
       "done": "A firm sent the whole claim owes half of what is shared with nothing multiplied, proved to be the same proportion of half. The limit that remains for a claim spread over several firms is stated exactly.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 5,
@@ -50,7 +54,8 @@
       "challenge": "Cases with a 'victim beneficiary' were missing from rule.json and half stated on the page",
       "outcome": "changed",
       "done": "Both now cite the footnotes to rules 4.11.1 and 5.5.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 6,
@@ -60,7 +65,8 @@
       "challenge": "Three wordings for 'vulnerable' in the rules, one yes or no in the model",
       "outcome": "changed",
       "done": "The page sets out all three and says which is taken and that it serves all three purposes. Behaviour unchanged.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 7,
@@ -70,7 +76,11 @@
       "challenge": "Things that change an answer and were not proved or stated: a claim worth nothing, figures worked out in the wrapper, unknown keys",
       "outcome": "changed",
       "done": "A claim worth nothing is now an explicit case in the model. What the sending firm bears is worked out in the model with a claim. The page says which two things the wrapper still puts together. Unknown keys were left at first and taken after the code audit.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof",
+      "secondary_boundaries": [
+        "implementation"
+      ]
     },
     {
       "id": 8,
@@ -80,7 +90,8 @@
       "challenge": "Five small inaccuracies in the page, rule.json and the examples",
       "outcome": "changed",
       "done": "All five fixed: an unsourced sentence removed, the six tests of rule 3.11 explained, two sources added, one description completed, one cross-reference corrected.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 9,
@@ -90,7 +101,8 @@
       "challenge": "The reading on Specific Requirement 1, paragraph 5.15: found right, with one point on which text binds whom",
       "outcome": "changed",
       "done": "The page now says the requirement is placed on the operator and that Specific Direction 20 requires firms to comply with both.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 10,
@@ -100,7 +112,8 @@
       "challenge": "An excess entered above what is allowed is cut down without a warning",
       "outcome": "changed",
       "done": "Taken in the wording: the page and rule.json say there is no warning and what to compare. Behaviour unchanged.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "computational"
     },
     {
       "id": 11,
@@ -110,7 +123,8 @@
       "challenge": "What each kind of specialist would attack first",
       "outcome": "held",
       "done": "A summary of the other findings. The two points it names beyond them (a claim where only some payments are reimbursable; the built module tested against the model, not proved equal to it) are stated on the page.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 12,
@@ -120,7 +134,8 @@
       "challenge": "A list of firms with a gap in it was answered with the gap dropped",
       "outcome": "changed",
       "done": "A gap is read as a missing amount and refused.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 13,
@@ -130,7 +145,8 @@
       "challenge": "Something that is not a claim threw the wrong kind of error, and a fact the rule does not know was ignored",
       "outcome": "changed",
       "done": "Both are refused with a RangeError.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 14,
@@ -140,7 +156,8 @@
       "challenge": "A second way to reach the size limit: twice the value of a claim spread over several firms",
       "outcome": "changed",
       "done": "Stated on the page and in rule.json, and held by a test.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 15,
@@ -150,7 +167,8 @@
       "challenge": "The made-up claims in the tests never had a loss between the excess and the maximum",
       "outcome": "changed",
       "done": "Such losses are now made.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 16,
@@ -160,7 +178,8 @@
       "challenge": "A function in the model that nothing used or checked",
       "outcome": "changed",
       "done": "Removed.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 17,
@@ -170,7 +189,8 @@
       "challenge": "The hash test does not rebuild the module, and build.sh does not run the second checker",
       "outcome": "changed",
       "done": "The test's description now says what it compares. Nothing else: the library's check rebuilds the module and reruns the proofs with the second checker on every push.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 18,
@@ -180,7 +200,8 @@
       "challenge": "A placeholder in the page, and a date in December 2026",
       "outcome": "held",
       "done": "The placeholder stood in for the tally in the copy that was sent. The date is right: the sources were read on 8 December 2026.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 19,
@@ -190,7 +211,8 @@
       "challenge": "Refusals not tested, and no planted mistake for an unlawful purpose",
       "outcome": "changed",
       "done": "Tests added for the untested refusals, and a twenty-second planted mistake.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 20,
@@ -200,7 +222,8 @@
       "challenge": "The rule took one set of findings for the whole claim, but rule 3.11 tests each payment and rule 5.5 shares by the reimbursable payments",
       "outcome": "changed",
       "done": "The model now takes each payment with its date, amount, receiving firm and findings. It works out which payments are reimbursable, the 13 months from the dates and the start on 7 October 2024, and shares only across the reimbursable payments. The claims, proofs, examples and planted mistakes were rewritten around this.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 21,
@@ -210,7 +233,8 @@
       "challenge": "A claim over several firms was refused when its amounts multiplied together passed what the built module can hold",
       "outcome": "changed",
       "done": "The sharing is now worked out a step at a time, and proved equal to the plain sum for every claim. Every claim whose reimbursable payments come to 562,949,953,421.31 pounds or less is answered. Beyond that the refusal is in plain words.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "implementation"
     },
     {
       "id": 22,
@@ -220,7 +244,11 @@
       "challenge": "One vulnerability fact was doing the work of three different wordings (rules 3.11(1), 3.6 and 4.15(iii))",
       "outcome": "changed",
       "done": "Three facts for each payment, each doing what its own rule says. The page says which one governs the receiving firms' deduction and why, and gives the other reading.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation",
+      "secondary_boundaries": [
+        "factual"
+      ]
     },
     {
       "id": 23,
@@ -230,7 +258,8 @@
       "challenge": "An excess beyond what the rules allow was cut down without saying so, and the firm's own figures could not be set beside the rules'",
       "outcome": "changed",
       "done": "The answer now shows the part of the excess allowed and the part not, with a warning for each way of going over. It also takes what the firm paid the victim and claimed from each receiving firm, and says for each whether it agrees and by how much it differs. Claims proved for each.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "computational"
     },
     {
       "id": 24,
@@ -240,7 +269,11 @@
       "challenge": "The names of the grounds and the receiving firms' total were worked out in the wrapper, outside what is proved, and reordering was proved only for two neighbours changing places",
       "outcome": "changed",
       "done": "The grounds' names and the total are now in the model, with claims about them. Reordering is proved for any relisting of the payments and any reordering of the firms.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "proof",
+      "secondary_boundaries": [
+        "implementation"
+      ]
     },
     {
       "id": 25,
@@ -250,7 +283,8 @@
       "challenge": "A worked example's text cited rule 4.2 for a point about contributions; rule 4.2 is about the receiving firm's chance to respond",
       "outcome": "changed",
       "done": "The citation was removed. Every passage in double quotation marks is now checked against the sources by check_quotations.py.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "proof"
     },
     {
       "id": 26,
@@ -260,7 +294,8 @@
       "challenge": "A comment beside the worked cases gave PS25/5 paragraph 3.34 as the source of the regulator's table; the table is Table 5 of PS23/4",
       "outcome": "changed",
       "done": "Corrected. Paragraph 3.34 is quoted on the page for what it says itself.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 27,
@@ -270,7 +305,8 @@
       "challenge": "Each claim was worked out on its own, so a later claim for the same scam could be given a second excess and a second maximum, where rule 4.4 allows one of each across linked claims",
       "outcome": "changed",
       "done": "Linked claims added: an optional input for what the earlier claims required and the excess taken on them. A linked claim takes no excess and has what is left of the one maximum. Proved for any number of linked claims: across them the payments and the one excess never pass the one maximum, and they come to what one claim holding all the payments would be paid. Nine worked examples and ten planted mistakes.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 28,
@@ -280,7 +316,8 @@
       "challenge": "The rule took it that nothing was recovered, though section 6 of the rules says where recovered money goes",
       "outcome": "changed",
       "done": "Money recovered added where the text settles it: before the victim is paid (rule 6.2), and after the victim and the contribution are paid, for one receiving firm (rule 6.3 and SR1 paragraph 5.17). Proved: every penny goes to one of the three, neither firm gets back more than it paid, and the victim gets only what is left once both are covered. Part recoveries are a stated reading; the cases the text does not settle are refused or listed as left out, with the document that would settle them named.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 29,
@@ -290,7 +327,8 @@
       "challenge": "Rule 5.6 deducts the maximum excess from what the receiving firms share. Applied to a linked claim, on which the sending firm may take no excess, it would have the receiving firms owe less on every linked claim",
       "outcome": "changed",
       "done": "Taken as a reading and stated with the other one: no deduction on a linked claim, on the strength of the regulator's clarification that ties the deduction to the sending firm having a choice. Proved: on a linked claim the firms share what is paid on it.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 30,
@@ -300,7 +338,8 @@
       "challenge": "SR1 paragraph 5.17 read word for word (half each, each up to a maximum, any remainder to the victim) could give the victim money while the sending firm is still out of pocket; rule 6.3 and PS23/3 paragraph 5.43 put the firms first",
       "outcome": "changed",
       "done": "Taken as a reading and stated with the figures of both: what the receiving firm cannot take of its half goes to the sending firm, up to what it bore, before anything goes to the victim. Proved, with a worked example at £950 recovered of £1,000.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 31,
@@ -310,7 +349,8 @@
       "challenge": "For money recovered before the victim is paid, the answer shows all of it going to the victim beside the full figure the sending firm must pay, which could be read as the victim being due both",
       "outcome": "changed",
       "done": "The model is as rule 6.2 says and is unchanged. The page and rule.json now say that the other figures are as they stand without the recovery, and that what the sending firm must then still pay is not settled by the text read and is not worked out. Found while extending the tests, when a statement about the answer was checked against the model.",
-      "record": "README.md"
+      "record": "README.md",
+      "boundary": "execution"
     },
     {
       "id": 32,
@@ -320,7 +360,8 @@
       "challenge": "Could a planted mistake in the new parts slip past the proofs or the examples? Sixteen were tried: the earlier excess left out of what linked claims have used, an excess allowed on a linked claim, a deduction made on a linked claim, the receiving firm's half not held to its contribution, the sending firm held to all it paid, the victim paid before the firms are covered, and others",
       "outcome": "held",
       "done": "All sixteen are refused by the proofs and change at least one worked example. One of the first sixteen was not a well-formed change and was replaced before the run that counted.",
-      "record": "mutation_check.py"
+      "record": "mutation_check.py",
+      "boundary": "proof"
     },
     {
       "id": 33,
@@ -330,7 +371,8 @@
       "challenge": "On a linked claim with an excess entered that is more than the maximum excess, the answer gave the warning that the excess is above the maximum excess, although no excess at all may be taken on a linked claim and rule.json says the warning is for a claim on which one may",
       "outcome": "changed",
       "done": "The warning is now worked out in the model and is never given on a linked claim. Two claims say so, a planted mistake that gives it on a linked claim is refused, and there is a worked example of a £150 excess entered on a linked claim.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "computational"
     },
     {
       "id": 34,
@@ -340,7 +382,8 @@
       "challenge": "The working written beside the worked example of a very large claim over three firms gave the second firm's contribution as £14,149.99, where the sum comes to £14,150.00 exactly",
       "outcome": "changed",
       "done": "The working was wrong and the expected answer was right. The working now shows the sum: 8,490,000 x 166,666,666,667 / 1,000,000,000,002 is 1,415,000 exactly.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 35,
@@ -350,7 +393,8 @@
       "challenge": "A worked example was named as both of the firm's figures being short, when the payment was short and the claim on the receiving firm was over",
       "outcome": "changed",
       "done": "The example is renamed: the payment short, the claim over.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 36,
@@ -360,7 +404,8 @@
       "challenge": "Money recovered after the victim was paid is refused when the claim names two receiving firms, even where one of them was sent only payments that are not reimbursable and so owes nothing",
       "outcome": "changed",
       "done": "The behaviour is kept and now stated. The facts do not say which firm the money came back from, so a claim that names more than one receiving firm is refused whatever each was sent. The page and rule.json now say that a firm sent only payments that are not reimbursable counts as one.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "factual"
     },
     {
       "id": 37,
@@ -370,7 +415,8 @@
       "challenge": "The same warning on a linked claim, found again from the code, with the input that shows it",
       "outcome": "changed",
       "done": "Reproduced by running the input given, and fixed as in challenge 33: the model now works the warning out, and the wrapper only passes it on.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "computational"
     },
     {
       "id": 38,
@@ -380,7 +426,8 @@
       "challenge": "An amount above 281,474,976,710,655 pence was taken in the maximum, the maximum excess, the excess entered and the firm's own figures where the working never multiplies or adds it, and could come back in the answer, which rule.json forbids",
       "outcome": "changed",
       "done": "Reproduced by running it. Every amount above that figure is now refused by name, in every field, with tests for four of the fields.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 39,
@@ -390,7 +437,8 @@
       "challenge": "The arithmetic written out again in the tests repeated the mistake about the warning on a linked claim, and the tests never checked the proved claim that a warned excess is cut down to the maximum excess",
       "outcome": "changed",
       "done": "The tests' own arithmetic now gives no such warning on a linked claim, and every made-up claim is checked for it: where the warning is given, the excess allowed is the maximum excess and the claim is not linked.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 40,
@@ -400,7 +448,8 @@
       "challenge": "The quotation checker let an ellipsis stand for any amount of text, looked for each quotation in every source and not the one named beside it, fetched any address in sources.json and read a download of any size",
       "outcome": "changed",
       "done": "An ellipsis may now stand for no more than 600 characters, a source must have a web address, and a download is limited in size, each with a test. All quotations of this rule are still found. One part is not taken: the pages do not mark which source a quotation is from in a form a program can read, so the checker still looks in all of the rule's sources.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 41,
@@ -410,7 +459,8 @@
       "challenge": "A claim of several thousand payments ran out of call stack in the built module and was reported as an ordinary refusal",
       "outcome": "changed",
       "done": "Reproduced with 10,000 payments. A claim may now list no more than 1,000 payments and a longer one is refused in plain words. The page and rule.json say so, and a test answers a claim of exactly 1,000.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 42,
@@ -420,7 +470,8 @@
       "challenge": "The tests of refused input did not try a number that is not a number, a number past 2^53, nothing at all in place of a claim, or a receiving firm labelled with a name every JavaScript object carries",
       "outcome": "changed",
       "done": "All were tried. Each kind of bad input was already refused, and the labels were already answered correctly; the tests now hold both.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 43,
@@ -430,7 +481,8 @@
       "challenge": "build.sh does not rerun the proofs with the Lean-proven kernel, and the hash record covers the model and the built module but not the claims and proofs",
       "outcome": "changed",
       "done": "A note in build.sh now says where the second check happens. Nothing else was changed: the library's check reruns the proofs with the second checker and rebuilds the module from the model to compare it byte for byte.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 44,
@@ -440,7 +492,8 @@
       "challenge": "A test of linked claims said that in about half of its made-up scams the maximum is reached part-way through, but it lowered the maximum in nearly all of them",
       "outcome": "changed",
       "done": "The test now does what it says, so chains of linked claims that stay below the maximum are tested as well.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 45,
@@ -450,7 +503,8 @@
       "challenge": "No planted mistake changed the year the rules began or sent money to the sending firm before the victim is paid, and a mistake was counted as refused whenever the proof checker did not print its success line, even if it had failed for another reason",
       "outcome": "changed",
       "done": "Two planted mistakes were added, each naming a claim that was already there, and a third for the warning on a linked claim. A mistake now counts as refused only when the checker reports a proof that fails at a named place. All 66 are refused and change a worked example. Mistakes are still planted in the model only: the wrapper is held by the worked examples and the tests. The reviewer read 22 of the earlier 63 against the claims they name and agreed with each.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 46,
@@ -460,7 +514,8 @@
       "challenge": "The record of the second review said the limit on the size of a downloaded source has a test, and the quotation checker's tests had none",
       "outcome": "changed",
       "done": "Right. A test now gives the checker a download larger than the limit and holds that it is refused.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 47,
@@ -470,7 +525,8 @@
       "challenge": "The limit of 1,000 payments was stated in rule.json in words only, so a program reading the input shape would not see it",
       "outcome": "changed",
       "done": "The library's reader of rule.json now knows the most entries a list may have, with a test, and rule.json gives the limit of 1,000 payments in the input shape as well as in words.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 48,
@@ -480,7 +536,8 @@
       "challenge": "The 13 months are counted from the latest payment listed even where that payment is itself refused, so an excluded payment can bring an earlier one within time",
       "outcome": "changed",
       "done": "The reading is kept, and was already stated. Read again against the words quoted on the page: rules 3.8 and 3.11(6) say the final FPS APP scam payment of the claim, rule 3.11 calls a payment an FPS APP scam payment before it applies any test, and rule 4.15 says Reimbursable where it means those that passed. The reviewer's case is now a worked example (£1,000 in November 2024, a refused £500 in December 2025, reported February 2026: the £1,000 is reimbursable), and the reading says what turns on it, gives the other reading's answer and asks for a specialist to look at it.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 49,
@@ -490,7 +547,8 @@
       "challenge": "The refusal for a claim too large said every claim whose reimbursable payments come to £562,949,953,421.31 or less is answered, but a claim with large payments that are not reimbursable, or with large figures for earlier linked claims, was refused below that",
       "outcome": "changed",
       "done": "Right, and both of the reviewer's claims were refused as described. No answer was ever wrong: the claims were refused. The guarantee now counts what the module adds up: every payment of the claim, reimbursable or not, and on a linked claim the earlier claims' required reimbursement and excess taken. The refusal, the page and rule.json say so. A test answers claims at that size, linked and not, with refused payments among them, and refuses the reviewer's two claims with the new words. 3,000 made-up claims at that size, half of them linked, were all answered.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 50,
@@ -500,7 +558,8 @@
       "challenge": "excess_entered_where_none_is_allowed is false on a linked claim with an excess entered, although no excess is allowed there, so a program reading the name would take it that the excess was allowed",
       "outcome": "changed",
       "done": "True of the code, and the answer was already right: excess_not_allowed_pence gives the excess entered and excess_entered_on_a_linked_claim is true. The flag is the bar for a vulnerable victim (rule 4.15(iii)). rule.json now says that, says the flag is not raised by a linked claim on its own, and says that excess_not_allowed_pence above 0 is how to tell whether any excess entered is not allowed. The name is kept, because programs may already read it.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 51,
@@ -510,7 +569,8 @@
       "challenge": "On a linked claim, recovered_funds is worked out against this claim only, not across the linked claims",
       "outcome": "changed",
       "done": "Right. The input was already described as money recovered from the reimbursable payments of this claim. rule.json and the page now list among what is left out money recovered from an earlier claim's payments or shared across linked claims, and say that recovered_funds is worked out against what this claim requires and what its receiving firms owe.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 52,
@@ -520,7 +580,8 @@
       "challenge": "The claim that the victim never has more than the reimbursable payments with what comes back was made only for a claim that is not linked, though it holds for a linked claim too",
       "outcome": "changed",
       "done": "Right. The same claim is now made and proved for a linked claim, with the proof of the first reused: a linked claim pays no more than the reimbursable payments, and the sending firm bears at least half of it. A version of the claim made false on purpose was refused at that claim. The page says the claim holds for any claim. The rule now has 158 claims, 115 for every case.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 53,
@@ -530,7 +591,8 @@
       "challenge": "The wrappers of this rule and the CHAPS rule are about 95% the same and could share one module",
       "outcome": "changed",
       "done": "Done afterwards, the same day. The Faster Payments wrapper now holds the checks and the answer for both rules, and the CHAPS wrapper gives it the CHAPS model and the CHAPS way of sharing money recovered after the victim was paid (69 lines, from 328). Before and after were compared on every worked example of both rules, 4,000 made-up claims and 386 claims aimed at money recovered, the CHAPS-only refusal and claims too large: every answer and every refusal is the same, character for character, and so is what the command line prints.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 54,
@@ -540,7 +602,8 @@
       "challenge": "times_over does work in proportion to the square of its 48 steps, where returning the quotient and the remainder together would make it linear",
       "outcome": "held",
       "done": "True of the model. Measured: a claim of ten payments takes 0.08 ms with one receiving firm and 0.56 ms with ten, about 0.05 ms for each further firm. Changing it would mean proving the sharing again for no gain anyone would notice, so it is left as it is.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "execution"
     },
     {
       "id": 55,
@@ -550,7 +613,11 @@
       "challenge": "The page said linked claims are paid as one claim holding all their payments would be (in What is proved, item 10 of What writing it down brought out, and one reading), and a test's docstring said the same. The claim proved is narrower, and the rule's own readings make the two differ",
       "outcome": "changed",
       "done": "Right. Run through the rule, all four of the reviewer's cases come out as stated: £40 then £1,000 with the £100 excess is £940 as one claim and £1,000 as two linked claims; £60 then £1,000 with no excess leaves the receiving firm owing £480 as one claim and £500 as two; vulnerability at a later payment lifts the caution exception and bars the excess on one claim but not across linked claims (£2,000 against £1,000 or £1,900); and a first claim reported late loses its payment where one claim would not (£1,500 against £500). The page's own table already showed £50 then £1,000 paying £1,000. The three passages now say what is proved: across linked claims what the victim is paid and the one excess taken on the first claim come to their reimbursable payments together, up to the one maximum, which is one claim's figure only when the first claim took the whole excess and each payment is reimbursable on its own claim as it would be on one. A new table, Linked claims and one claim, sets out seven cases where they differ, each tied to its reading, and a new test checks every figure in it, for this rule and the CHAPS rule. The comment on the claim in LAWS.bend and the docstrings of both rules' linked-claims tests were corrected too.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof",
+      "secondary_boundaries": [
+        "interpretation"
+      ]
     },
     {
       "id": 56,
@@ -560,7 +627,8 @@
       "challenge": "A linked claim takes no excess even where nothing on the first claim was reimbursable, so that no excess was ever taken: the readings should say so, for a specialist to look at",
       "outcome": "changed",
       "done": "True of the rule: a first claim whose one payment was refused, then a £1,000 linked claim with the £100 excess chosen, is paid £1,000 and its receiving firm owes £500; worked as a claim not linked, £900 and £450. The reading that a linked claim takes no excess at all now names this case with those figures, gives the other reading (the unused excess, or all of it where none was taken, may be taken on the linked claim), and says that whether claims are linked is for the user to say. The model is unchanged: rule 4.4 says any additional or new excess, and which reading is right is for a payments specialist.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 57,
@@ -570,7 +638,8 @@
       "challenge": "Where the first claim took the £100 excess and a later linked claim was made while the victim was vulnerable in a way that bars the excess, the earlier excess still counts against the maximum, leaving the victim £100 short of £85,000: the readings should say so",
       "outcome": "changed",
       "done": "True of the rule: £50,000 with the £100 excess, then a linked £40,000 made while vulnerable, which affected the victim's ability to protect themselves, come to £49,900 and £35,000, £84,900, where one claim of £90,000 pays £85,000. A new reading says that vulnerability on a linked claim does not give back an excess taken on an earlier one, quotes rule 4.15(iii)'s words about the payments within the claim, gives the other reading and its figure, and notes that the rules say nothing about paying back an excess already taken. The case is a row of the new table and is tested.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 58,
@@ -580,7 +649,8 @@
       "challenge": "The claim that thirteen months after a month before December is the month after it, a year on, held for any number as a month, including numbers that are not months, where its comment speaks of a month before December",
       "outcome": "changed",
       "done": "True: the claim is an identity of the count of months and held for every number. It now says what its comment says: it is made for a month numbered 1 to 11, with that as its hypothesis. The proof needs nothing more, and checks.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 59,
@@ -590,7 +660,8 @@
       "challenge": "Rule 6.3 names the contribution calculated under clause 5.5 for both firms and does not mention clause 5.6, where the CHAPS rules add it; the reading on the receiving firm's limit should cite this",
       "outcome": "changed",
       "done": "Right, checked against both texts: the Faster Payments rule 6.3 says calculated under clause 5.5 for both firms, and the CHAPS clause 6.3 adds or clause 5.6, as applicable. The reading that the receiving firm's limit is what it actually contributed now sets this out: read word for word, rule 6.3 would give back the rule 5.5 figure, half of what the victim was paid (£500 on £1,000 with no excess, where the firm paid £450), which its own last words forbid. The figure the rule uses is unchanged.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 60,
@@ -600,7 +671,8 @@
       "challenge": "The answers could carry the codes of the regulator's Compliance Data Reporting Standard, and a further rule could decide whether a claim is in scope at all (who is a consumer, which accounts, account control)",
       "outcome": "held",
       "done": "Not taken into this rule. Each payment's grounds for refusal are already named in the answer; mapping them to the reporting codes is a table a firm can hold, and several of the codes (a payment system other than Faster Payments, an international payment, not a consumer, not an APP scam) are about scope, which this rule takes as decided and says so. Whether a claim is in scope is a rule of its own, with its own readings, and is to be written as one rather than inside this one.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 61,
@@ -610,7 +682,8 @@
       "challenge": "Money recovered in part after a claim with more than one receiving firm, and claims mixing CHAPS and Faster Payments payments, are refused or left out; Pay.UK's Best Practice Guide would settle them",
       "outcome": "held",
       "done": "Both are left out and the page says so, with the reason: the rules send the reader to the Best Practice Guide for partial recoveries, and it is distributed to scheme participants rather than published. A reading taken without it would be a guess. They stay left out until the guide can be read and cited; nothing is answered wrongly meanwhile, since such claims are refused with a message.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 62,
@@ -620,7 +693,8 @@
       "challenge": "Where the firm paid the victim less than the rules require, what it claimed from each receiving firm is still compared with the contribution on full payment, so a claim of that full contribution is shown as agreeing, though rule 5.1 makes nothing payable until the victim is paid in full and SR1 paragraph 5.12 caps the claim at half of the lower of what was paid and what was required",
       "outcome": "open",
       "done": "Confirmed by running it: required £1,000, paid £900, £500 claimed, and the comparison showed the claim as agreeing. No claim is now shown as agreeing while the victim has been paid less than required, and the part about one receiving firm is answered (challenge 64). What stays open is the figure where several receiving firms share the reimbursable payments and the way the shortfall is shared would change it: paragraph 5.12 takes what was paid that is attributable to each receiving firm's payments and does not say how a shortfall is shared among them, so those entries say not_settled and give no figure (reading 29).",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "computational"
     },
     {
       "id": 63,
@@ -630,7 +704,8 @@
       "challenge": "The maximum level of reimbursement and the maximum claim excess were required inputs, and figures_on_file in rule.json was never used, so a caller who passed a wrong cap got a correctly computed wrong answer from a rule that already held the published figures",
       "outcome": "changed",
       "done": "Confirmed. The two figures are now optional. Left out, the rule uses the figure it holds on file for the day the claim was reported (£85,000 and £100 for a claim reported on or after 7 October 2024); left out for an earlier claim, the claim is refused with a message that says why; a figure given is used in place of the one on file. Every answer now carries figures_used, saying for each figure its pence, whether it was given or on file and, for one on file, the day the figures begin. The figures and the period are in MODEL.bend, written as pounds times the pence in a pound; the wrapper only converts and checks. The new reading (27) says why the day of the report decides and what the other reading would change; the new claims are in the page's table, and 10 planted mistakes and 9 worked examples were added. Claims linked across a change to a figure are not covered, and are said to be left out.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "factual"
     },
     {
       "id": 64,
@@ -640,7 +715,8 @@
       "challenge": "A firm that paid the victim £900 of a required £1,000 and claimed £500 from the receiving firm is shown as claiming the right sum",
       "outcome": "changed",
       "done": "Confirmed. Where paid_to_victim_pence is less than required, no entry of claimed_from_receiving_firms agrees: it says not_yet_payable (rule 5.1) or not_settled, with the reason. With one receiving firm the claim is set beside cap_pence, 50% of the lower of what was paid and what was required (SR1 paragraph 5.12) and no more than the contribution on full payment: £450 here, so the claim of £500 is £50 over (reading 28). 15 claims, 11 worked examples and 8 planted mistakes were added, among the mistakes one that puts the old comparison back.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "computational"
     },
     {
       "id": 65,
@@ -650,7 +726,8 @@
       "challenge": "While the victim is paid short, a claim of nothing on a receiving firm that owes nothing even on full payment is marked as not agreeing",
       "outcome": "held",
       "done": "Kept. No entry of claimed_from_receiving_firms agrees while the victim is paid short, as rule.json says of agrees. The entry carries cap_pence 0 and shows the claim neither over nor short.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "computational"
     },
     {
       "id": 66,
@@ -660,7 +737,8 @@
       "challenge": "Money recovered 'after the victim and the contribution were paid' is shared as though payment had been in full, although paid_to_victim_pence shows it was short",
       "outcome": "changed",
       "done": "Confirmed by running it. Where paid_to_victim_pence is less than required, money entered as recovered after the victim was paid is now refused, and money entered as recovered before (rule 6.2) goes to the victim only while it and what was paid are no more than the reimbursable payments. Past that it is refused too: the same case entered that way gave a victim who had £900 a further £1,000. Reading 30 says why and gives the other readings' figures. 12 claims, 4 worked examples and 5 planted mistakes were added.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "computational"
     },
     {
       "id": 67,
@@ -670,7 +748,8 @@
       "challenge": "owes_pence and agrees cite rule 5.1 without saying that it also needs the claim data listed in clause 5.3 before a contribution is payable",
       "outcome": "changed",
       "done": "Right. owes_pence now says the contribution is not payable until the victim has been paid what the rules require, and not_covered says that the data condition is not checked.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "interpretation"
     },
     {
       "id": 68,
@@ -680,7 +759,8 @@
       "challenge": "The test shows that every cap given is right, but not that every entry marked not_settled has two ways of sharing that give different figures",
       "outcome": "changed",
       "done": "Right. The test now builds those two ways for every such entry and checks that they differ.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 69,
@@ -690,7 +770,8 @@
       "challenge": "No claim covers cap_when_short or cap_settled when nothing is said of what the victim was paid",
       "outcome": "held",
       "done": "Kept. The wrapper calls them only where the victim is paid short, which is never so when nothing is said, and both read a figure left out through the same function as the rest of the model.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 70,
@@ -700,7 +781,8 @@
       "challenge": "No worked example has three receiving firms and a victim paid short",
       "outcome": "changed",
       "done": "A worked example with three receiving firms was added: two caps are settled and one is not.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 71,
@@ -710,7 +792,8 @@
       "challenge": "The description of recovered_funds.when says the sending firm had not yet paid the victim, so a caller who has paid in part may not see that before_the_victim_was_paid is the one to use",
       "outcome": "changed",
       "done": "Right. The description now says the victim had not been paid what the rules require, which takes in money that came back after a part payment.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "factual"
     },
     {
       "id": 72,
@@ -720,7 +803,8 @@
       "challenge": "The refusal of money entered as recovered after a victim paid short does not tell the caller how to enter it",
       "outcome": "changed",
       "done": "Right. The message now says: enter it as before_the_victim_was_paid (rule 6.2).",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "implementation"
     },
     {
       "id": 73,
@@ -730,7 +814,8 @@
       "challenge": "within_the_loss adds the money recovered to what was paid even where the victim was paid in full, so a claim with the largest figure that can be entered as paid is now refused though it was answered before",
       "outcome": "changed",
       "done": "Confirmed by running it. The sum is now worked only while the victim is short, and a test sends the largest figure.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "computational"
     },
     {
       "id": 74,
@@ -740,7 +825,8 @@
       "challenge": "No test shows that the two new refusals are RangeErrors, or that more recovered than the claim's payments is still refused first on a claim paid short",
       "outcome": "changed",
       "done": "Right. A test was added for both.",
-      "record": "reviews/README.md"
+      "record": "reviews/README.md",
+      "boundary": "proof"
     },
     {
       "id": 75,
@@ -750,7 +836,8 @@
       "challenge": "run_model.mjs crashed when imported where node's first argument is not a file (as from node -e with an argument), and did nothing when run through a link where node keeps the link's path (--preserve-symlinks-main).",
       "outcome": "changed",
       "done": "Right, and reproduced: importing it from node -e with an argument threw ENOENT, and run through a linked copy of the library with --preserve-symlinks-main it printed nothing. Both paths are now resolved inside a try, so a link runs it and a first argument that is not a file means it is not being run. The library's tests/wrappers.test.mjs tests both cases for every rule; on the old wrapper both failed. No answer changes. The same command-line part serves chaps_scam_reimbursement, which is fixed with it.",
-      "record": "tests/wrappers.test.mjs"
+      "record": "tests/wrappers.test.mjs",
+      "boundary": "implementation"
     },
     {
       "id": 76,
@@ -760,7 +847,8 @@
       "challenge": "The wrapper took a date in the year 0000, which the calendar does not have, as a day long before 7 October 2024.",
       "outcome": "changed",
       "done": "Right. app_scam_scope refuses the year 0000 and this rule took it. It is now refused in plain words for made_on and reported_on, with a test; chaps_scam_reimbursement reads dates through the same wrapper and refuses it too. The page says so.",
-      "record": "test_model.py"
+      "record": "test_model.py",
+      "boundary": "implementation"
     }
   ]
 }
