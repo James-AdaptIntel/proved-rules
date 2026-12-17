@@ -513,7 +513,10 @@
     {
       "in": "factor",
       "code": "365n case False{}: 366n",
-      "quote": "365∗ (* if the calendar year is a leap year, the denominator is 366)",
+      "quote": [
+        "365∗",
+        "(* if the calendar year is a leap year, the denominator is 366)"
+      ],
       "figure": [
         "365",
         "366"
@@ -562,7 +565,13 @@
     {
       "in": "table11",
       "code": "758n <> 807n <> 852n <> 889n",
-      "quote": "2017 24.2 [18.5,29.5] 2018 19.3 [14.9,23.4] 2019 14.8 [11.3, 18.1] 2020 11.1 [7.8, 14.4]",
+      "quote": [
+        "Table 11: APR adjustment by year",
+        "24.2 [18.5,29.5]",
+        "2018 19.3 [14.9,23.4]",
+        "14.8 [11.3, 18.1] 11.1 [7.8, 14.4]"
+      ],
+      "why": "The rows of Table 11 are 2017 24.2, 2018 19.3, 2019 14.8 and 2020 11.1. The text of the PDF sets the years 2017, 2019 and 2020 apart from their figures, so each figure is quoted as that text holds it, in the table's order.",
       "figure": [
         "24.2",
         "19.3",

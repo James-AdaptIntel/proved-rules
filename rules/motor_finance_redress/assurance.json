@@ -9,13 +9,13 @@
   "identity": {
     "module_sha256": "55e3b42666e50fdaa27015ea8c1d86e1cc9129e096b3e633adc81ab155daa1d7",
     "wrapper_sha256": "91facd4ed008dceb4fc13717b8bf5d72a0a0ad84ffdf32b82cb8cc30228e0b56",
-    "rule_json_sha256": "95dfb5dfed67618b5e6bf9beabf0b05ab4132ec165ca0fec8a5b3c11560573e6",
+    "rule_json_sha256": "df605ed5455729c8578d5ec7342543460c751d48a560e5101cad1c2547aa32db",
     "model_sha256": "659790aa9a1385ffa91b1314fcb24d5384f4362d94efd6477a62268aac7c4ec3",
     "dependencies_sha256": {},
     "note": "SHA-256 identifies these files. It is not a proof that the module preserves the model."
   },
   "sources": {
-    "count": 23,
+    "count": 26,
     "list": [
       {
         "url": "https://api-handbook.fca.org.uk/files/instrument/GLOSSARY-FEES-DISP-CONRED/FCA%202026/19-2026-03-31.pdf",
@@ -131,6 +131,21 @@
         "url": "https://www.legislation.gov.uk/uksi/2010/1010/regulation/101/made/data.xml",
         "read_on": "2026-12-09",
         "sha256": "ede241784b069c16ac0bc0ce95892a349e52c0ec3fd95042ab2911b5a9e13e5d"
+      },
+      {
+        "url": "https://www.legislation.gov.uk/uksi/2010/1011/made/data.xml",
+        "read_on": "2026-12-11",
+        "sha256": "bc2fde73f96f0c9cbc39a12e13f6aa4b5da022e9c277fd3942a589810c3b554d"
+      },
+      {
+        "url": "https://www.legislation.gov.uk/uksi/1980/51/made/data.xml",
+        "read_on": "2026-12-11",
+        "sha256": "a55b5c634a350f35a2330df3c9c6c6559c9184fc716582abfd5afba6fc2dd13b"
+      },
+      {
+        "url": "https://www.legislation.gov.uk/uksi/1999/3177/made/data.xml",
+        "read_on": "2026-12-11",
+        "sha256": "421d5a0d3866ad5658f05b3f0e3692a9f4d5b408d4e94e165c0ef78cb273ac51"
       }
     ]
   },
@@ -143,7 +158,7 @@
     "scope": "The BendTT terms for the stated model satisfy the stated claims. Not that the claims are complete, that the reading is right, or that the JavaScript preserves them."
   },
   "tests": {
-    "worked_examples": 132,
+    "worked_examples": 157,
     "planted_mutations": {
       "count": 152,
       "note": "A finite mutation check, not a universal proof."
@@ -160,18 +175,18 @@
     }
   },
   "challenges": {
-    "total": 106,
+    "total": 110,
     "by_outcome": {
-      "changed": 94,
+      "changed": 99,
       "held": 9,
-      "open": 3
+      "open": 2
     },
     "by_boundary": {
-      "interpretation": 49,
+      "interpretation": 52,
       "factual": 2,
       "authority": 0,
       "computational": 3,
-      "proof": 28,
+      "proof": 29,
       "implementation": 19,
       "execution": 5
     },
@@ -186,9 +201,9 @@
     },
     "by_boundary_and_outcome": {
       "interpretation": {
-        "changed": 43,
+        "changed": 45,
         "held": 5,
-        "open": 1
+        "open": 2
       },
       "factual": {
         "changed": 2,
@@ -206,14 +221,14 @@
         "open": 0
       },
       "proof": {
-        "changed": 28,
+        "changed": 29,
         "held": 0,
         "open": 0
       },
       "implementation": {
-        "changed": 14,
+        "changed": 16,
         "held": 3,
-        "open": 2
+        "open": 0
       },
       "execution": {
         "changed": 4,
@@ -229,7 +244,7 @@
       "stated": "yes",
       "enforced": "weekly watch",
       "proved": "no",
-      "domain": "23 recorded source(s)",
+      "domain": "26 recorded source(s)",
       "evidence": [
         "sources.json",
         "check_quotations.py (weekly source watch)"
@@ -357,11 +372,11 @@
     },
     {
       "boundary": "proof",
-      "property": "The 132 worked examples give the hand-worked answers",
+      "property": "The 157 worked examples give the hand-worked answers",
       "stated": "yes",
       "enforced": "tested",
       "proved": "no",
-      "domain": "132 chosen case(s)",
+      "domain": "157 chosen case(s)",
       "evidence": [
         "examples.json",
         "test_model.py"

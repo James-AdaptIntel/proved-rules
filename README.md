@@ -24,17 +24,17 @@ All 10 rules are **Proved** (proofs in Bend 2, rechecked by a kernel proved soun
 
 | Rule | Area | Source | Claims | Examples | Mutants | Challenges |
 |---|---|---|---:|---:|---:|---:|
-| [Copyright duration](rules/cdpa_duration/) · [Try ↗](https://provedrules.com/copyright) | Copyright | CDPA 1988, s. 12 | 34 | 24 | 15 | [15](rules/cdpa_duration/challenges.json) |
-| [Carer's Allowance earnings](rules/carers_allowance_earnings/) · [Try ↗](https://provedrules.com/carers-allowance) | Benefits | 1976 Reg. 8 & 1996 Regs. 5–8 | 58 | 78 | 34 | [26](rules/carers_allowance_earnings/challenges.json) |
-| [Faster Payments APP scams](rules/app_scam_reimbursement/) · [Try ↗](https://provedrules.com/app-scams) | Money and consumer rights | Pay.UK Sch. 4 & PSR SR1 | 205 | 96 | 89 | [76](rules/app_scam_reimbursement/challenges.json) *(1 open)* |
-| [CHAPS APP scams](rules/chaps_scam_reimbursement/) · [Try ↗](https://provedrules.com/app-scams) | Money and consumer rights | BoE CHAPS Annex A | 79 | 35 | 31 | [34](rules/chaps_scam_reimbursement/challenges.json) |
-| [APP scam deadlines](rules/app_scam_deadlines/) · [Try ↗](https://provedrules.com/app-scams) | Money and consumer rights | Pay.UK Sch. 4 r. 3.3, 4.5–4.9, 5.7 | 68 | 29 | 45 | [31](rules/app_scam_deadlines/challenges.json) *(1 open)* |
-| [APP scam scope](rules/app_scam_scope/) · [Try ↗](https://provedrules.com/app-scams) | Money and consumer rights | Pay.UK Sch. 4 & PSR SD20 | 106 | 35 | 46 | [52](rules/app_scam_scope/challenges.json) |
-| [Section 75 lender liability](rules/section_75_cca/) | Money and consumer rights | CCA 1974, ss. 75 & 75A | 124 | 44 | 50 | [48](rules/section_75_cca/challenges.json) *(3 open)* |
-| [Motor finance redress](rules/motor_finance_redress/) · [Try ↗](https://provedrules.com/motor-finance) | Money and consumer rights | FCA CONRED 5 & 6 | 312 | 132 | 152 | [106](rules/motor_finance_redress/challenges.json) *(3 open)* |
+| [Copyright duration](rules/cdpa_duration/) · [Try ↗](https://provedrules.com/copyright) | Copyright | CDPA 1988, s. 12 | 34 | 39 | 15 | [15](rules/cdpa_duration/challenges.json) |
+| [Carer's Allowance earnings](rules/carers_allowance_earnings/) · [Try ↗](https://provedrules.com/carers-allowance) | Benefits | 1976 Reg. 8 & 1996 Regs. 5–8 | 58 | 92 | 34 | [27](rules/carers_allowance_earnings/challenges.json) |
+| [Faster Payments APP scams](rules/app_scam_reimbursement/) · [Try ↗](https://provedrules.com/app-scams) | Money and consumer rights | Pay.UK Sch. 4 & PSR SR1 | 205 | 112 | 89 | [76](rules/app_scam_reimbursement/challenges.json) *(1 open)* |
+| [CHAPS APP scams](rules/chaps_scam_reimbursement/) · [Try ↗](https://provedrules.com/app-scams) | Money and consumer rights | BoE CHAPS Annex A | 79 | 36 | 31 | [34](rules/chaps_scam_reimbursement/challenges.json) |
+| [APP scam deadlines](rules/app_scam_deadlines/) · [Try ↗](https://provedrules.com/app-scams) | Money and consumer rights | Pay.UK Sch. 4 r. 3.3, 4.5–4.9, 5.7 | 68 | 36 | 45 | [31](rules/app_scam_deadlines/challenges.json) *(1 open)* |
+| [APP scam scope](rules/app_scam_scope/) · [Try ↗](https://provedrules.com/app-scams) | Money and consumer rights | Pay.UK Sch. 4 & PSR SD20 | 106 | 39 | 46 | [52](rules/app_scam_scope/challenges.json) |
+| [Section 75 lender liability](rules/section_75_cca/) | Money and consumer rights | CCA 1974, ss. 75 & 75A | 124 | 60 | 50 | [48](rules/section_75_cca/challenges.json) *(3 open)* |
+| [Motor finance redress](rules/motor_finance_redress/) · [Try ↗](https://provedrules.com/motor-finance) | Money and consumer rights | FCA CONRED 5 & 6 | 312 | 157 | 152 | [110](rules/motor_finance_redress/challenges.json) *(2 open)* |
 | [EU / EIB record disposition](rules/eu_record_disposition/) · [Try ↗](https://provedrules.com/eu-record-disposition) | EU institutions and records | Reg. (EU) 2018/1725 & 354/83 | 34 | 30 | 23 | [11](rules/eu_record_disposition/challenges.json) *(3 open)* |
-| [UK MiFIR / FCA MAR 14 scope](rules/uk_transaction_reporting_scope/) · [Try ↗](https://provedrules.com/uk-transaction-reporting-scope) | Money and consumer rights | UK MiFIR Art. 26(2), PS26/15, MAR 14 | 70 | 46 | 36 | [13](rules/uk_transaction_reporting_scope/challenges.json) |
-| **Total (10 rules)** | | | **1,090** | **549** | **521** | **412** |
+| [UK MiFIR / FCA MAR 14 scope](rules/uk_transaction_reporting_scope/) · [Try ↗](https://provedrules.com/uk-transaction-reporting-scope) | Money and consumer rights | UK MiFIR Art. 26(2), PS26/15, MAR 14 | 70 | 49 | 36 | [13](rules/uk_transaction_reporting_scope/challenges.json) |
+| **Total (10 rules)** | | | **1,090** | **650** | **521** | **417** |
 
 - **Claims / Examples / Mutants:** `LAWS.bend` claims proved for every case or single cases, hand-worked `examples.json` edge cases, and deliberate `mistakes.py` errors (all 521 refused by both the proofs and examples).
 - **Challenges & Review:** Every attempt to break a rule is logged in its `challenges.json`, whether the rule changed or held; totals by outcome and by boundary are in [`docs/assurance-register.json`](docs/assurance-register.json). **Proved** means all automated checks pass; **Reviewed** is earned once an independent specialist checks the listed readings (none yet: see open issues).
@@ -109,6 +109,7 @@ flowchart LR
 | Verification layer | What it checks | Where it lives |
 |---|---|---|
 | **Machine proofs** | Every claim in `LAWS.bend` holds across all inputs or specified cases, rechecked by BendTT, a small kernel proved sound in Lean 4. The proofs are about the Bend model; the rule itself is not written in Lean | `MODEL.bend`, `LAWS.bend`, `PROOF.bend`, `base/` |
+| **Traced figures** | Every number and comparison in `MODEL.bend` is set against the words it comes from (the figure as written, the unit the code counts in, and the comparison the words give, so that "exceeded" is strictly greater), or allowed with a stated reason; each line the source draws has worked examples at it and either side, or a reason why not | `figures.json`, `check_figures.py` |
 | **Worked examples & mutants** | Edge-case answers match the text; deliberate mistakes break the named proof and fail an example (all 521 refused) | `examples.json`, `mistakes.py` |
 | **Listed readings & review** | Plain-English choices where wording is ambiguous, challenged by models from other makers, with each finding checked before it counts | Each rule's `README.md`, `reviews/`, `challenges.json` |
 | **Weekly quotation watch** | Scheduled check verifies every quoted passage word-for-word against its live source | `check_quotations.py`, `sources.json` |

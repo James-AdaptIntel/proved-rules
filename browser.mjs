@@ -1343,6 +1343,10 @@ const RULES = {
       {
         "title": "DWP, Sayce review into Carer's Allowance earnings-related overpayments: reassessment exercise, management information to September 2026 (context, not law)",
         "url": "https://www.gov.uk/government/publications/sayce-review-into-carers-allowance-earnings-related-overpayments-reassessment-exercise-management-information-to-september-2026/sayce-review-into-carers-allowance-earnings-related-overpayments-reassessment-exercise-management-information-to-september-2026"
+      },
+      {
+        "title": "The Social Security Benefits Up-rating Order 2026, SI 2026/148, as made",
+        "url": "https://www.legislation.gov.uk/uksi/2026/148/made/data.xml"
       }
     ],
     "checked_on": "2026-12-11",
@@ -1648,7 +1652,7 @@ const RULES = {
     },
     "module_sha256": "cf3f4e4e1f1ae2b933fa09f46ac6df2e21f6ea6a331cc3dfe608717fb091abd4",
     "wrapper_sha256": "34d2f976ccaa2033869e5806355e1a79126af453b243c108a2c2c720826defc6",
-    "rule_json_sha256": "0f9674bcf3571757157913638ef0d0a648ac409901006b5b4691352757d45993"
+    "rule_json_sha256": "b037a54647579cc52eedcc1e03b019f871172c129a706f850c3d42a72ac4b2ea"
   },
   cdpa_duration: {
     "name": "cdpa_duration",
@@ -2754,6 +2758,18 @@ const RULES = {
       {
         "title": "SI 2010/1010, regulation 101",
         "url": "https://www.legislation.gov.uk/uksi/2010/1010/regulation/101/made/data.xml"
+      },
+      {
+        "title": "The Consumer Credit (Total Charge for Credit) Regulations 2010, SI 2010/1011, as made",
+        "url": "https://www.legislation.gov.uk/uksi/2010/1011/made/data.xml"
+      },
+      {
+        "title": "The Consumer Credit (Total Charge for Credit) Regulations 1980, SI 1980/51, as made",
+        "url": "https://www.legislation.gov.uk/uksi/1980/51/made/data.xml"
+      },
+      {
+        "title": "The Consumer Credit (Total Charge for Credit and Rebate on Early Settlement) (Amendment) Regulations 1999, SI 1999/3177, as made",
+        "url": "https://www.legislation.gov.uk/uksi/1999/3177/made/data.xml"
       }
     ],
     "checked_on": "2026-12-15",
@@ -3650,7 +3666,7 @@ const RULES = {
     },
     "module_sha256": "55e3b42666e50fdaa27015ea8c1d86e1cc9129e096b3e633adc81ab155daa1d7",
     "wrapper_sha256": "91facd4ed008dceb4fc13717b8bf5d72a0a0ad84ffdf32b82cb8cc30228e0b56",
-    "rule_json_sha256": "95dfb5dfed67618b5e6bf9beabf0b05ab4132ec165ca0fec8a5b3c11560573e6"
+    "rule_json_sha256": "df605ed5455729c8578d5ec7342543460c751d48a560e5101cad1c2547aa32db"
   },
   section_75_cca: {
     "name": "section_75_cca",

@@ -17,16 +17,17 @@ Whatever comes out is reported here, including a model that does well without th
 ## Where this stands
 
 **No model has been run yet, so there are no results.** This is the first slice: one rule,
-`cdpa_duration` (how long copyright lasts, 24 worked examples), with the question template,
+`cdpa_duration` (how long copyright lasts, 39 worked examples), with the question template,
 the harness, the scorer and their tests. The machine it was built on had no open-weight
 model installed, and which model to install is the owner's choice.
 
-What has been run is a rehearsal: all 216 conversations against a stand-in for a model
-runner, written for the tests, with the real source pages and the real tool server. Given
-each case's facts, the tool returned the expected answer for all 24 cases. The harness has
-not yet talked to Ollama itself, so expect to fix something small on the first real run.
+What has been run is a rehearsal, when the rule had 24 worked examples: all 216
+conversations against a stand-in for a model runner, written for the tests, with the real
+source pages and the real tool server. Given each case's facts, the tool returned the
+expected answer for all 24 cases. The harness has not yet talked to Ollama itself, so
+expect to fix something small on the first real run.
 
-Still to do: run one model on `cdpa_duration`; then the other nine rules (525 more worked
+Still to do: run one model on `cdpa_duration`; then the other nine rules (611 more worked
 examples, each rule needing its own question template); then at least three open-weight
 models from different families.
 
@@ -39,7 +40,7 @@ Right answers out of questions asked. Each case is asked three times in each way
 | `cdpa_duration` | none run yet | | | |
 
 Two figures to read any result against: a model that answered 2070 to every question would
-be right in 6 of the 24 cases, and one that always answered null would be right in 4.
+be right in 8 of the 39 cases, and one that always answered null would be right in 6.
 
 ## Run it
 
@@ -52,7 +53,7 @@ fetches the rule's sources from their publisher once, at the start.
 python3 evals/run.py --model <model>
 ```
 
-That asks all 24 cases three ways, three times each (216 conversations), writes the run to
+That asks all 39 cases three ways, three times each (351 conversations), writes the run to
 `evals/runs/<date>-cdpa_duration-<model>/`, scores it and prints the tables. On a laptop
 with a small model expect an hour or more.
 
@@ -153,13 +154,13 @@ the question from one that misreported the answer:
   edges of the rule. Real questions are worded by people, come with facts missing or
   muddled, and need the facts found before any rule can be applied. Here the facts are
   handed over, complete and in order.
-- **The numbers are small.** 24 cases for this rule, 549 across the library. A difference of
+- **The numbers are small.** 39 cases for this rule, 650 across the library. A difference of
   a few cases between two ways of asking is within what the three repeats move by themselves.
 - **Other models may do better or worse.** A result is about the model named, at the size
   and quantisation named, with the settings recorded. It says nothing about another model.
 - **Right means agreeing with this library's reading.** The expected answers were worked out
   by hand under the readings on the rule's page, which no lawyer has yet checked. Where the
-  Act leaves room, a model that reads it another way is marked wrong. Four of the 24 cases
+  Act leaves room, a model that reads it another way is marked wrong. Four of the 39 cases
   come from the two results the [rule's page](../rules/cdpa_duration/README.md) says a
   drafter might not expect, and it says of one that a court might well decide otherwise.
 - **The question tells the model which section to apply** and that the transitional
