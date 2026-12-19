@@ -383,8 +383,8 @@ test('Regression: excluded-event over-reports and RCA discrepancy split (V1/V2)'
   assert.ok(exceptionsCsv.includes('upcoming_rca_gb_not_required'));
   assert.ok(summaryMd.includes('`reviewed_by: null`'));
   assert.ok(summaryMd.includes('PS26/15 para 6.13 non-correction for pre-3 Aug 2026 periods is not modelled'));
-  assert.ok(summaryMd.includes('FIRDS Upcoming RCA != GB with UK nexus'));
-  assert.ok(summaryMd.includes('upcoming_rca_gb_not_required'));
+  assert.ok(summaryMd.includes('Non-GB Upcoming RCA, but a UK connection'));
+  assert.ok(summaryMd.includes('Upcoming RCA = GB on an out-of-scope instrument'));
 });
 
 test('Astra P2-1 & P2-18: strict CSV header/ISIN/none validation and tri-state enrichment holding', async t => {
@@ -471,8 +471,8 @@ test('Astra P2-1 & P2-18: strict CSV header/ISIN/none validation and tri-state e
   assert.ok(exceptionsCsv.includes('enrichment_incomplete'));
   assert.ok(exceptionsCsv.includes('unknown:direct_venues'));
   assert.ok(exceptionsCsv.includes('trade_date_flex_status'));
-  assert.ok(summaryMd.includes('Held for incomplete enrichment'));
-  assert.ok(summaryMd.includes('Constant-Facts Rule Replay'));
+  assert.ok(summaryMd.includes('Held: missing reference data'));
+  assert.ok(summaryMd.includes('Constant-facts rule replay'));
 });
 
 test('Astra P2-3, P2-5, P2-6, P2-12, P2-14, P2-15, P2-16 analytics accuracy', async t => {
