@@ -68,7 +68,7 @@ const RULES = {
         "url": "https://www.psr.org.uk/media/rhelv4op/ps25-5-app-scams-reimbursement-consolidated-policy-statement-may-2025.pdf"
       },
       {
-        "title": "Payment Systems Regulator, APP scams policy roadmap (consultation planned for December 2026, decision for May 2027)",
+        "title": "Payment Systems Regulator, APP scams policy roadmap (consultation planned for January 2027, decision for July 2027)",
         "url": "https://www.psr.org.uk/our-work/app-scams/app-scams-policy-roadmap/"
       },
       {
@@ -76,7 +76,7 @@ const RULES = {
         "url": "https://www.gov.uk/bank-holidays.json"
       }
     ],
-    "checked_on": "2026-12-09",
+    "checked_on": "2026-12-29",
     "review_by": "2027-05-31",
     "not_covered": [
       "Deciding whether the clock could be stopped: whether a request for information was made for one of the purposes the rules allow (rules 4.5 and 4.6, and Specific Requirement 1, paragraph 5.4), and whether it was sent and answered when you say. You supply the day each request was sent and the day its answer was received.",
@@ -89,7 +89,7 @@ const RULES = {
       "Claims that cannot be resolved within 35 business days. The rules require the claim to be closed by then; the regulator has said it will consult on how such claims are treated.",
       "CHAPS payments. The Bank of England's CHAPS reimbursement rules set the same periods in the same clause numbers, with a business day defined to leave out a bank or public holiday; this rule was written from the Faster Payments rules and has not been proved against the CHAPS wording.",
       "Dates before 7 October 2024 for the report, and dates after 31 December 2199. With a list of your own, no bank holiday after that day can be given, so a claim whose 35th business day or whose contribution would fall after it is refused.",
-      "Any change that follows the regulator's consultation planned for December 2026."
+      "Any change that follows the regulator's consultation planned for January 2027."
     ],
     "figures_on_file": [],
     "entry": {
@@ -252,7 +252,7 @@ const RULES = {
     },
     "module_sha256": "cb471575edc5286cfb44c6818d6dcad13b38a7cbf1e78a6728cd70b7c55b45d7",
     "wrapper_sha256": "69351e48a0ed588e1bf43434a2cdd31812a52d7fce7a7e2d7f9726289767c898",
-    "rule_json_sha256": "6d745c73d80667027e46f99afbb5e545117fd804b6cb42f5f76e966eda594d26"
+    "rule_json_sha256": "dc56bb31331c9f404e5e71d409b3ec4db9466badab030b255d91b0155740e272"
   },
   app_scam_reimbursement: {
     "name": "app_scam_reimbursement",
@@ -308,11 +308,11 @@ const RULES = {
         "url": "https://www.psr.org.uk/our-work/app-scams/policy-clarifications/"
       },
       {
-        "title": "Payment Systems Regulator, APP scams policy roadmap (consultation planned for December 2026, decision for May 2027)",
+        "title": "Payment Systems Regulator, APP scams policy roadmap (consultation planned for January 2027, decision for July 2027)",
         "url": "https://www.psr.org.uk/our-work/app-scams/app-scams-policy-roadmap/"
       }
     ],
-    "checked_on": "2026-12-09",
+    "checked_on": "2026-12-29",
     "review_by": "2027-05-31",
     "not_covered": [
       "Deciding the facts: whether a payment was an authorised push payment scam, whether the victim was vulnerable, whether gross negligence is shown, whether an amount is the subject of a private civil dispute. You supply what the sending firm found about each payment.",
@@ -326,7 +326,7 @@ const RULES = {
       "Whether the rules apply at all: that the payer, the accounts and the payment are ones the rules cover (rule 3.10 and the definitions). And anything decided by the Financial Ombudsman Service or a court.",
       "Claims of an unreal size: every claim whose payments come to £562,949,953,421.31 or less in all is answered to the penny. That counts the payments that are not reimbursable as well as those that are and, on a claim linked to earlier claims, adds the earlier claims' required reimbursement and excess taken. A larger claim may be refused with no answer, and no single amount may be above £2,814,749,767,106.55. A claim that lists more than 1,000 payments is refused.",
       "A change to the figures. The figures on file are for claims reported on or after 7 October 2024 and are read for the day of the report. If a figure is varied, the new notice says from when, and is read then; until then a claim reported after the change is worked with the figures on file unless you give the new ones. Claims linked to each other (rule 4.4) that are reported either side of a change would need reading then, and are not covered: give the figures you hold to be right.",
-      "Any change that follows the regulator's consultation planned for December 2026.",
+      "Any change that follows the regulator's consultation planned for January 2027.",
       "Whether the sending firm has recorded the data listed in clause 5.3, which rule 5.1 also requires before a contribution is payable. agrees compares sums only."
     ],
     "figures_on_file": [
@@ -930,7 +930,7 @@ const RULES = {
     },
     "module_sha256": "251fa6563d67e8dfe29141046b6c31968231cf84fcacbd514aadd4e02c5108dc",
     "wrapper_sha256": "10d876615723633e17938a52335a8f1f8f20abceb389383e010aed2dd36558b3",
-    "rule_json_sha256": "87467d317bff20f501923ffe1748985f5556f151baa9bf6be9e63c99c9095195"
+    "rule_json_sha256": "9dae37872ac3769f1fa5b04607fab5dd5b3cc45862e839e98ec7b47cc11620f6"
   },
   app_scam_scope: {
     "name": "app_scam_scope",
@@ -986,7 +986,7 @@ const RULES = {
         "url": "https://www.psr.org.uk/information-for-consumers/app-scams-reimbursement-dashboard/"
       }
     ],
-    "checked_on": "2026-12-09",
+    "checked_on": "2026-12-29",
     "review_by": "2027-05-31",
     "not_covered": [
       "Deciding the facts: whether a payment was an APP scam, whether the payer authorised it, whether they can use the account paid into, where an account is held, whether the payer or the holder of the account paid into takes part in Faster Payments, whether an account keeps a record of each customer's money, whether a body is a charity under the Charities Acts or an enterprise, how its staff are counted and how its figures are turned into euros.",
@@ -1313,7 +1313,7 @@ const RULES = {
     },
     "module_sha256": "43b3ea3912c1d59fa1847eb2c81f4be7f36f09eaab1adaa108c6e8f42e63c5e8",
     "wrapper_sha256": "e394a996f1b8be1b3425bb39a7aff1db6d54f1aa4638bc76f7c25aedfb95d83a",
-    "rule_json_sha256": "040ba1256efa24dd9a194b55304c93eb61aa5fac410cad6cf9029ea5a14c5498"
+    "rule_json_sha256": "5ae37feca1301cfa6589fa3a4640ede8bc4d58ae389c62acaeeaa2003a6b2254"
   },
   carers_allowance_earnings: {
     "name": "carers_allowance_earnings",
@@ -1840,11 +1840,11 @@ const RULES = {
         "url": "https://www.wearepay.uk/wp-content/uploads/2024/12/FPS-Reimbursement-Rules-Schedule-4-v4.0.pdf"
       },
       {
-        "title": "Payment Systems Regulator, APP scams policy roadmap (consultation planned for December 2026, decision for May 2027)",
+        "title": "Payment Systems Regulator, APP scams policy roadmap (consultation planned for January 2027, decision for July 2027)",
         "url": "https://www.psr.org.uk/our-work/app-scams/app-scams-policy-roadmap/"
       }
     ],
-    "checked_on": "2026-12-09",
+    "checked_on": "2026-12-29",
     "review_by": "2027-05-31",
     "not_covered": [
       "Deciding the facts: whether a payment was an authorised push payment scam, whether the victim was vulnerable, whether that had a material impact, whether gross negligence is shown, whether an amount is the subject of a private civil dispute. You supply what the sending firm found about each payment.",
@@ -1858,7 +1858,7 @@ const RULES = {
       "Which payment system the receiving firm uses to pay its contribution, and what must be reported to the Bank of England.",
       "Claims of an unreal size: every claim whose payments come to £562,949,953,421.31 or less in all is answered to the penny. That counts the payments that are not reimbursable as well as those that are and, on a claim linked to earlier claims, adds the earlier claims' required reimbursement and excess taken. A larger claim may be refused with no answer, and no single amount may be above £2,814,749,767,106.55. A claim that lists more than 1,000 payments is refused.",
       "A change to the figures. The figures on file are for claims reported on or after 7 October 2024 and are read for the day of the report. If a figure is varied, the new version of Annex A says from when, and is read then; until then a claim reported after the change is worked with the figures on file unless you give the new ones. Claims linked to each other (rule 4.4) that are reported either side of a change would need reading then, and are not covered: give the figures you hold to be right.",
-      "Any change to the CHAPS rules that follows a change to the Faster Payments rules, or the consultation in the regulator's APP scams policy roadmap planned for December 2026. The roadmap page does not mention CHAPS.",
+      "Any change to the CHAPS rules that follows a change to the Faster Payments rules, or the consultation in the regulator's APP scams policy roadmap planned for January 2027. The roadmap page does not mention CHAPS.",
       "Whether the sending firm has given the receiving firm the data listed in clause 5.3, which rule 5.1 also requires before a contribution is payable. agrees compares sums only."
     ],
     "figures_on_file": [
@@ -2455,7 +2455,7 @@ const RULES = {
     },
     "module_sha256": "98fc3233d00837ea9c5b8872eefb3efbf5d93cd46c9363236fbf14cff1de171e",
     "wrapper_sha256": "ce39a9e9c8cb3a3c6c9c9860b1fb6932aedd6d6a8a59847318c0bea656b9ce4d",
-    "rule_json_sha256": "6860e89532e2658e85291e2ab9c7bd7bffe93a093103a4eaa8982d6b4573f8f9"
+    "rule_json_sha256": "584024b0970eb852f96c30c8c903ad4834a893e7cbf427c35daa9287fa111d1d"
   },
   eu_record_disposition: {
     "name": "eu_record_disposition",
@@ -2736,7 +2736,7 @@ const RULES = {
         "url": "https://supremecourt.uk/uploads/uksc_2024_0157_0158_0159_judgment_2bb00f4f49.pdf"
       },
       {
-        "title": "FCA, Motor finance scheme: settlement offers (3 November 2026, updated 15 December 2026)",
+        "title": "FCA, Motor finance scheme: settlement offers (3 November 2026, updated 24 December 2026)",
         "url": "https://www.fca.org.uk/firms/information-firms-motor-finance-complaints/settlement-offers"
       },
       {
@@ -2772,7 +2772,7 @@ const RULES = {
         "url": "https://www.legislation.gov.uk/uksi/1999/3177/made/data.xml"
       }
     ],
-    "checked_on": "2026-12-15",
+    "checked_on": "2026-12-29",
     "review_by": "2027-03-31",
     "not_covered": [
       "Voluntary termination, repossession and termination by the lender (refused), and a part early settlement under option 2 or 3 (refused).",
@@ -3666,7 +3666,7 @@ const RULES = {
     },
     "module_sha256": "55e3b42666e50fdaa27015ea8c1d86e1cc9129e096b3e633adc81ab155daa1d7",
     "wrapper_sha256": "91facd4ed008dceb4fc13717b8bf5d72a0a0ad84ffdf32b82cb8cc30228e0b56",
-    "rule_json_sha256": "df605ed5455729c8578d5ec7342543460c751d48a560e5101cad1c2547aa32db"
+    "rule_json_sha256": "379c55381b9679dc5f46772c5a89427473bd72928ba7dc87365aa63e916f1e46"
   },
   section_75_cca: {
     "name": "section_75_cca",

@@ -20,7 +20,7 @@
       "url": "https://www.psr.org.uk/media/rhelv4op/ps25-5-app-scams-reimbursement-consolidated-policy-statement-may-2025.pdf"
     },
     {
-      "title": "Payment Systems Regulator, APP scams policy roadmap (consultation planned for December 2026, decision for May 2027)",
+      "title": "Payment Systems Regulator, APP scams policy roadmap (consultation planned for January 2027, decision for July 2027)",
       "url": "https://www.psr.org.uk/our-work/app-scams/app-scams-policy-roadmap/"
     },
     {
@@ -28,7 +28,7 @@
       "url": "https://www.gov.uk/bank-holidays.json"
     }
   ],
-  "checked_on": "2026-12-09",
+  "checked_on": "2026-12-29",
   "review_by": "2027-05-31",
   "not_covered": [
     "Deciding whether the clock could be stopped: whether a request for information was made for one of the purposes the rules allow (rules 4.5 and 4.6, and Specific Requirement 1, paragraph 5.4), and whether it was sent and answered when you say. You supply the day each request was sent and the day its answer was received.",
@@ -41,7 +41,7 @@
     "Claims that cannot be resolved within 35 business days. The rules require the claim to be closed by then; the regulator has said it will consult on how such claims are treated.",
     "CHAPS payments. The Bank of England's CHAPS reimbursement rules set the same periods in the same clause numbers, with a business day defined to leave out a bank or public holiday; this rule was written from the Faster Payments rules and has not been proved against the CHAPS wording.",
     "Dates before 7 October 2024 for the report, and dates after 31 December 2199. With a list of your own, no bank holiday after that day can be given, so a claim whose 35th business day or whose contribution would fall after it is refused.",
-    "Any change that follows the regulator's consultation planned for December 2026."
+    "Any change that follows the regulator's consultation planned for January 2027."
   ],
   "figures_on_file": [],
   "entry": {

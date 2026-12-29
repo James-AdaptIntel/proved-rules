@@ -707,9 +707,9 @@ the £100 maximum excess:
 ## What may change
 
 The regulator's APP scams policy roadmap says it will hold a formal consultation in
-December 2026, including on "the treatment of claims that cannot be resolved within 35
+January 2027, including on "the treatment of claims that cannot be resolved within 35
 business days and the treatment of 'returns from investment'", and will publish its
-decision and revised legal directions in May 2027, with changes taking effect within six
+decision and revised legal directions in July 2027, with changes taking effect within six
 months of that. It also says its engagement with firms and consumer bodies will consider
 "the 13 month reporting requirement". When we read the regulator's consultations page on
 8 December 2026 the consultation had not yet been published. This rule is the position in

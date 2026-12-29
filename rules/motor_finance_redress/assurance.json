@@ -4,12 +4,12 @@
   "title": "Motor finance commission redress (FCA Handbook CONRED 5 and 6), with the Upper Tribunal's choices as switches",
   "status": "proved",
   "reviewed_by": null,
-  "checked_on": "2026-12-15",
+  "checked_on": "2026-12-29",
   "review_by": "2027-03-31",
   "identity": {
     "module_sha256": "55e3b42666e50fdaa27015ea8c1d86e1cc9129e096b3e633adc81ab155daa1d7",
     "wrapper_sha256": "91facd4ed008dceb4fc13717b8bf5d72a0a0ad84ffdf32b82cb8cc30228e0b56",
-    "rule_json_sha256": "df605ed5455729c8578d5ec7342543460c751d48a560e5101cad1c2547aa32db",
+    "rule_json_sha256": "379c55381b9679dc5f46772c5a89427473bd72928ba7dc87365aa63e916f1e46",
     "model_sha256": "659790aa9a1385ffa91b1314fcb24d5384f4362d94efd6477a62268aac7c4ec3",
     "dependencies_sha256": {},
     "note": "SHA-256 identifies these files. It is not a proof that the module preserves the model."
@@ -99,8 +99,8 @@
       },
       {
         "url": "https://www.fca.org.uk/firms/information-firms-motor-finance-complaints/settlement-offers",
-        "read_on": "2026-12-15",
-        "sha256": "d085114bb0f7097c17c76ba7051c3c39193fc0de61f9daf2746e986cdad8da3d"
+        "read_on": "2026-12-29",
+        "sha256": "f37632ab7a69ab31f5a8c166c107de943cad19502cd43c48ed9125105da65e69"
       },
       {
         "url": "https://www.fca.org.uk/publication/corporate/motor-finance-further-information-firms.pdf",

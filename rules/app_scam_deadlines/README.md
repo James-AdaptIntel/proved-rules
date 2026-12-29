@@ -331,7 +331,7 @@ end of 2031, and the ends of February and of the year in every year to 2199.
 
 The regulator's
 [APP scams policy roadmap](https://www.psr.org.uk/our-work/app-scams/app-scams-policy-roadmap/)
-plans a formal consultation for December 2026, and says of it: "this includes the treatment
+plans a formal consultation for January 2027, and says of it: "this includes the treatment
 of claims that cannot be resolved within 35 business days". The 35 business day limit, and
 with it step 5 above, is therefore the part of this rule most likely to change.
 

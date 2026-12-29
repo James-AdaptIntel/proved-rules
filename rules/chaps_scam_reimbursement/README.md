@@ -361,7 +361,7 @@ Both are small points of drafting and neither changes a figure on the reading ta
 The Bank maintains the CHAPS rules and has said it will try to keep them aligned with the
 Faster Payments rules, so a change there may be followed here. The regulator's
 [APP scams policy roadmap](https://www.psr.org.uk/our-work/app-scams/app-scams-policy-roadmap/)
-plans a consultation for December 2026; the roadmap page does not mention CHAPS. The
+plans a consultation for January 2027; the roadmap page does not mention CHAPS. The
 explanatory notes compare
 the CHAPS rules with an earlier version of the Faster Payments rules than the one read
 here. `review_by` in [`rule.json`](rule.json) is 31 May 2027.

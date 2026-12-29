@@ -78,8 +78,8 @@ whole of CONRED 5.3 (whether the relationship was unfair and caused loss) and of
 suspended rules. No lender has to pay under those now. A lender may still make a
 voluntary full and final settlement offer. Where the offer is worked out in line with the
 scheme, the FCA expects the lender to be able to show it is "no less than the maximum redress
-that would be available under the scheme" for that consumer (its page on settlement offers,
-3 November 2026). Its statement on the errors in the calculation says it asked one lender,
+that would have been available under the scheme" for that consumer (its page on settlement offers,
+3 November 2026, updated 24 December 2026). Its statement on the errors in the calculation says it asked one lender,
 Barclays, to "pause making these offers" while it worked through them. On 15 December 2026 it said it would "discuss with
 firms that wish to make settlement offers the most appropriate basis for doing so", so that
 expectation may change. The figures here are
@@ -198,7 +198,7 @@ rules at the links.
 - The FCA's [further information for firms](https://www.fca.org.uk/publication/corporate/motor-finance-further-information-firms.pdf)
   on the scheme (October 2026, last updated 19 October 2026).
 - The FCA's page on [settlement offers](https://www.fca.org.uk/firms/information-firms-motor-finance-complaints/settlement-offers)
-  during the suspension (3 November 2026, updated 15 December 2026).
+  (3 November 2026, updated 24 December 2026).
 - The Consumer Credit (Early Settlement) Regulations 2004 (SI 2004/1483),
   [as made](https://www.legislation.gov.uk/uksi/2004/1483/made) and
   [as amended](https://www.legislation.gov.uk/uksi/2004/1483), with regulations

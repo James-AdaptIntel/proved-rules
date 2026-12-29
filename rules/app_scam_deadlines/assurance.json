@@ -4,12 +4,12 @@
   "title": "The time limits for reimbursing a push payment scam (Faster Payments)",
   "status": "proved",
   "reviewed_by": null,
-  "checked_on": "2026-12-09",
+  "checked_on": "2026-12-29",
   "review_by": "2027-05-31",
   "identity": {
     "module_sha256": "cb471575edc5286cfb44c6818d6dcad13b38a7cbf1e78a6728cd70b7c55b45d7",
     "wrapper_sha256": "69351e48a0ed588e1bf43434a2cdd31812a52d7fce7a7e2d7f9726289767c898",
-    "rule_json_sha256": "6d745c73d80667027e46f99afbb5e545117fd804b6cb42f5f76e966eda594d26",
+    "rule_json_sha256": "dc56bb31331c9f404e5e71d409b3ec4db9466badab030b255d91b0155740e272",
     "model_sha256": "a4c7e16a8e8cff1443f5de3d219d31975e6b7d494e53c7ad03a1e99a723da495",
     "dependencies_sha256": {
       "../../base/DATE.bend": "0f43eaa9cce724a42a890eafb39c99d7d3f0b800d35dcbbbdad353f5f2e9350d"
@@ -36,8 +36,8 @@
       },
       {
         "url": "https://www.psr.org.uk/our-work/app-scams/app-scams-policy-roadmap/",
-        "read_on": "2026-12-11",
-        "sha256": "1ab9dac6cb70968a0a0a5c5b01c8830921b9f3f1d128514df9007e6e50dd8638"
+        "read_on": "2026-12-29",
+        "sha256": "2fea3274d9b4264bb15ca04364965462839fdadc530b2c1d32a6216461cae3fa"
       },
       {
         "url": "https://www.gov.uk/bank-holidays.json",

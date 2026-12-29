@@ -4,12 +4,12 @@
   "title": "Is a push payment scam claim covered at all? (Faster Payments)",
   "status": "proved",
   "reviewed_by": null,
-  "checked_on": "2026-12-09",
+  "checked_on": "2026-12-29",
   "review_by": "2027-05-31",
   "identity": {
     "module_sha256": "43b3ea3912c1d59fa1847eb2c81f4be7f36f09eaab1adaa108c6e8f42e63c5e8",
     "wrapper_sha256": "e394a996f1b8be1b3425bb39a7aff1db6d54f1aa4638bc76f7c25aedfb95d83a",
-    "rule_json_sha256": "040ba1256efa24dd9a194b55304c93eb61aa5fac410cad6cf9029ea5a14c5498",
+    "rule_json_sha256": "5ae37feca1301cfa6589fa3a4640ede8bc4d58ae389c62acaeeaa2003a6b2254",
     "model_sha256": "43606a936c9e49fc0a64b149e3bd2254834020cd89f7df466d04bbf223f3e88e",
     "dependencies_sha256": {
       "../../base/DATE.bend": "0f43eaa9cce724a42a890eafb39c99d7d3f0b800d35dcbbbdad353f5f2e9350d"
@@ -66,8 +66,8 @@
       },
       {
         "url": "https://www.psr.org.uk/our-work/app-scams/app-scams-policy-roadmap/",
-        "read_on": "2026-12-11",
-        "sha256": "1ab9dac6cb70968a0a0a5c5b01c8830921b9f3f1d128514df9007e6e50dd8638"
+        "read_on": "2026-12-29",
+        "sha256": "2fea3274d9b4264bb15ca04364965462839fdadc530b2c1d32a6216461cae3fa"
       },
       {
         "url": "https://www.psr.org.uk/information-for-consumers/app-scams-reimbursement-dashboard/",
